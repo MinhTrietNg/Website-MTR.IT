@@ -1,0 +1,133 @@
+import type { AlgorithmVisualization, StructureView, VizGraph } from '../types';
+import {
+  TraceRecorder,
+  arrayView,
+  buildAdjacency,
+  itemsOf,
+  lineFinder,
+} from '../algorithms-shared/trace';
+
+const code = `// Thuật toán Kahn trên DAG: adj[u] chứa v nếu có cung u -> v
+vector<int> adj[N];
+int indeg[N];
+
+vector<int> topoSort() {
+    for (int u = 1; u <= n; u++)
+        for (int v : adj[u]) indeg[v]++;
+    queue<int> q;
+    for (int u = 1; u <= n; u++)
+        if (indeg[u] == 0) q.push(u);
+    vector<int> order;
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        order.push_back(u);
+        for (int v : adj[u]) {
+            indeg[v]--;
+            if (indeg[v] == 0) q.push(v);
+        }
+    }
+    // order.size() < n nghĩa là đồ thị có chu trình
+    return order;
+}`;
+
+const graph: VizGraph = {
+  directed: true,
+  nodes: [
+    { id: '1', x: 10, y: 14 },
+    { id: '2', x: 10, y: 56 },
+    { id: '3', x: 36, y: 30 },
+    { id: '4', x: 40, y: 62 },
+    { id: '5', x: 64, y: 12 },
+    { id: '6', x: 66, y: 46 },
+    { id: '7', x: 90, y: 30 },
+  ],
+  edges: [
+    { id: 'e13', from: '1', to: '3' },
+    { id: 'e15', from: '1', to: '5' },
+    { id: 'e23', from: '2', to: '3' },
+    { id: 'e24', from: '2', to: '4' },
+    { id: 'e36', from: '3', to: '6' },
+    { id: 'e35', from: '3', to: '5' },
+    { id: 'e46', from: '4', to: '6' },
+    { id: 'e57', from: '5', to: '7' },
+    { id: 'e67', from: '6', to: '7' },
+  ],
+};
+
+function buildTrace() {
+  const L = lineFinder(code);
+  const adj = buildAdjacency(graph);
+  const ids = graph.nodes.map((n) => n.id);
+  const rec = new TraceRecorder(graph);
+  const indeg: Record<string, number> = {};
+  for (const id of ids) indeg[id] = 0;
+  const q: string[] = [];
+  const order: string[] = [];
+
+  const view = (mark?: string, qMarks: Parameters<typeof itemsOf>[1] = {}): StructureView[] => [
+    arrayView('indeg[]', ids, (id) => String(indeg[id]), mark),
+    { kind: 'queue', title: 'queue<int> q', items: itemsOf(q, qMarks) },
+    { kind: 'list', title: 'order', items: itemsOf(order, order.length ? { [order.length - 1]: 'new' } : {}) },
+  ];
+  const setBadge = (id: string) => {
+    rec.badges[id] = `in=${indeg[id]}`;
+  };
+
+  for (const u of ids) {
+    for (const { to: v } of adj.get(u) ?? []) indeg[v]++;
+  }
+  for (const id of ids) setBadge(id);
+  rec.snap(L('indeg[v]++'), `Đếm bậc vào: indeg[v] là số cung đi vào v. Đỉnh có bậc vào 0: ${ids.filter((id) => indeg[id] === 0).join(', ')}.`, view(), {});
+
+  for (const u of ids) {
+    if (indeg[u] === 0) {
+      q.push(u);
+      rec.nodes[u] = 'frontier';
+      rec.snap(L('if (indeg[u] == 0) q.push(u)'), `indeg[${u}] = 0: không có việc nào phải làm trước ${u}, đẩy ${u} vào queue.`, view(u, { [q.length - 1]: 'new' }), { u });
+    }
+  }
+
+  while (q.length > 0) {
+    const u = q[0];
+    rec.nodes[u] = 'active';
+    rec.snap(L('int u = q.front(); q.pop();'), `Lấy đỉnh ${u} ra khỏi queue.`, view(undefined, { 0: 'removed' }), { u });
+    q.shift();
+    order.push(u);
+    rec.snap(L('order.push_back(u)'), `Thêm ${u} vào thứ tự topo: ${order.join(' → ')}.`, view(), { u });
+    for (const { to: v, edgeId } of adj.get(u) ?? []) {
+      rec.edges[edgeId] = 'active';
+      indeg[v]--;
+      setBadge(v);
+      rec.snap(L('indeg[v]--'), `Bỏ cung ${u} → ${v}: indeg[${v}] giảm còn ${indeg[v]}.`, view(v), { u, v });
+      if (indeg[v] === 0) {
+        q.push(v);
+        rec.nodes[v] = 'frontier';
+        rec.snap(L('if (indeg[v] == 0) q.push(v)'), `indeg[${v}] = 0: mọi đỉnh phải đứng trước ${v} đã xếp xong, đẩy ${v} vào queue.`, view(v, { [q.length - 1]: 'new' }), { u, v });
+      } else {
+        rec.snap(L('if (indeg[v] == 0) q.push(v)'), `indeg[${v}] = ${indeg[v]} > 0: ${v} còn phải chờ đỉnh khác.`, view(v), { u, v });
+      }
+      rec.edges[edgeId] = 'tree';
+    }
+    rec.nodes[u] = 'done';
+    rec.snap(L('while (!q.empty())'), `Xong đỉnh ${u}. Queue hiện có ${q.length} phần tử.`, view(), {});
+  }
+  rec.snap(L('return order'), `Queue rỗng. Thứ tự topo: ${order.join(' → ')} (đủ ${order.length}/${ids.length} đỉnh nên đồ thị không có chu trình).`, view(), {});
+  return rec.steps;
+}
+
+const topologicalSort: AlgorithmVisualization = {
+  id: 'topological-sort',
+  title: 'Sắp xếp topo — thuật toán Kahn',
+  code,
+  graph,
+  legend: [
+    { kind: 'node', state: 'active', label: 'Đỉnh vừa lấy ra' },
+    { kind: 'node', state: 'frontier', label: 'Bậc vào 0, trong queue' },
+    { kind: 'node', state: 'done', label: 'Đã xếp vào order' },
+    { kind: 'edge', state: 'active', label: 'Cung đang bỏ' },
+    { kind: 'edge', state: 'tree', label: 'Cung đã xử lý' },
+  ],
+  buildTrace,
+};
+
+export default topologicalSort;
