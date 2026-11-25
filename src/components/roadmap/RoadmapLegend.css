@@ -1,0 +1,66 @@
+.roadmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-5);
+  row-gap: var(--space-2);
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.roadmap-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.roadmap-legend__item dt,
+.roadmap-legend__item dd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.roadmap-legend__item--done dt {
+  color: var(--accent);
+}
+
+.roadmap-legend__item--open dt {
+  color: var(--viz-active);
+}
+
+.roadmap-legend__item--locked dt {
+  color: var(--text-faint);
+}
+
+.roadmap-legend__item--viz dt {
+  color: var(--viz-highlight);
+}
+
+.roadmap-legend__sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+}
+
+.roadmap-legend__sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .roadmap-legend__sep {
+    display: none;
+  }
+}
+
+.roadmap-legend__hint {
+  flex-basis: 100%;
+  color: var(--text-faint);
+}

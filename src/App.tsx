@@ -1,0 +1,23 @@
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import AppLayout from './components/layout/AppLayout';
+import HomePage from './pages/HomePage';
+
+const SubjectPage = lazy(() => import('./pages/SubjectPage'));
+const TopicPage = lazy(() => import('./pages/TopicPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+
+export default function App() {
+  return (
+    <AppLayout>
+      <Suspense fallback={<div className="page-loading">Đang tải…</div>}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/hoc/:subjectId" element={<SubjectPage />} />
+          <Route path="/hoc/:subjectId/:topicId" element={<TopicPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </AppLayout>
+  );
+}

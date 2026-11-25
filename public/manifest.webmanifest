@@ -1,0 +1,19 @@
+{
+  "name": "MTR.IT - Học thuật toán trực quan",
+  "short_name": "MTR.IT",
+  "description": "Học thuật toán bằng hình ảnh: lộ trình, mô phỏng code từng bước và bài tập luyện thi HSG Tin học.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

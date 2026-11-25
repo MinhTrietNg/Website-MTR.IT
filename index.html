@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MTR.IT - Học thuật toán trực quan</title>
+    <meta
+      name="description"
+      content="MTR.IT - học thuật toán bằng hình ảnh: lộ trình, mô phỏng code từng bước và bài tập luyện thi HSG Tin học."
+    />
+    <meta name="theme-color" content="#0a0d14" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="MTR.IT" />
+    <meta property="og:title" content="MTR.IT - Học thuật toán trực quan" />
+    <meta
+      property="og:description"
+      content="Lộ trình thuật toán cho HSG Tin học: lý thuyết ngắn gọn, mô phỏng code C++ từng bước và bài tập chọn lọc."
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Nền tối tối thiểu để không chớp trắng trước khi CSS chính tải xong -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0a0d14;
+        color: #e6ebf5;
+      }
+      #root:empty::before {
+        content: 'MTR.IT';
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font: 700 1.25rem/1 system-ui, 'Segoe UI', Roboto, sans-serif;
+        letter-spacing: 0.08em;
+        color: #4fd1c5;
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 1rem">MTR.IT cần bật JavaScript để hoạt động.</p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

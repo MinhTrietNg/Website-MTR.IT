@@ -1,0 +1,17 @@
+.roadmap-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.roadmap-dots__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--viz-default);
+}
+
+.roadmap-dots__dot.is-on {
+  background: var(--viz-active);
+}

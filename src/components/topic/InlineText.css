@@ -1,0 +1,16 @@
+.topic-inline-code {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--text);
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+}
+
+.topic-inline-strong {
+  font-weight: 650;
+  color: var(--text);
+}
