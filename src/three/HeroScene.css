@@ -1,0 +1,29 @@
+.home-hero-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.home-hero-scene canvas {
+  outline: none;
+}
+
+.home-hero-static {
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+}
+
+.home-hero-static line {
+  stroke: var(--border-strong);
+  stroke-width: 0.5;
+}
+
+.home-hero-static circle {
+  fill: var(--viz-visited);
+  filter: drop-shadow(0 0 2px var(--viz-visited));
+}
+
+.home-hero-static circle[data-layer='0'] {
+  fill: var(--viz-active);
+  filter: drop-shadow(0 0 2px var(--viz-active));
+}
