@@ -1,0 +1,1326 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Nền tảng đồ thị",
+      "goal": "Hiểu đồ thị là gì, các thuật ngữ cơ bản và cách lưu đồ thị trong bộ nhớ để mọi thuật toán sau này dùng được.",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "Duyệt đồ thị và ứng dụng cơ bản",
+      "goal": "Thành thạo DFS, BFS và dùng chúng để đếm thành phần liên thông, loang trên lưới, tìm đường đi ngắn nhất không trọng số, tô hai màu và phát hiện chu trình.",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Đường đi ngắn nhất có trọng số",
+      "goal": "Biết chọn đúng thuật toán đường đi ngắn nhất (0-1 BFS, Dijkstra, Bellman-Ford, Floyd-Warshall) theo trọng số cạnh và giới hạn đề bài.",
+      "order": 3
+    },
+    {
+      "id": "stage-4",
+      "title": "Đồ thị có hướng không chu trình (DAG)",
+      "goal": "Sắp xếp thứ tự phụ thuộc bằng topo sort và quy hoạch động trên DAG.",
+      "order": 4
+    },
+    {
+      "id": "stage-5",
+      "title": "DSU và cây khung nhỏ nhất",
+      "goal": "Quản lý các tập rời nhau bằng DSU và giải bài toán nối mọi đỉnh với chi phí nhỏ nhất bằng Kruskal, Prim.",
+      "order": 5
+    },
+    {
+      "id": "stage-6",
+      "title": "Liên thông nâng cao",
+      "goal": "Dùng cây DFS và mảng num/low để tìm cầu, khớp, thành phần liên thông mạnh; làm quen các khái niệm 2-liên thông.",
+      "order": 6
+    },
+    {
+      "id": "stage-7",
+      "title": "Cây và các kỹ thuật trên cây",
+      "goal": "Làm việc với cây có gốc: đường kính, quy hoạch động trên cây, Euler tour và LCA bằng binary lifting.",
+      "order": 7
+    },
+    {
+      "id": "stage-8",
+      "title": "Chủ đề mở rộng",
+      "goal": "Đường đi Euler (hay gặp trong đề), cùng phần giới thiệu cặp ghép hai phía và luồng cực đại (nâng cao, ngoài phạm vi HSG TP).",
+      "order": 8
+    }
+  ],
+  "topics": [
+    {
+      "id": "graph-representation",
+      "title": "Đồ thị và cách biểu diễn: ma trận kề, danh sách kề, danh sách cạnh",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "estimatedHours": 3.5,
+      "summary": "Bài mở đầu: đồ thị gồm đỉnh (vertex) và cạnh (edge); phân biệt vô hướng, có hướng, có trọng số, bậc, đường đi, chu trình, cây. Sau đó học ba cách lưu đồ thị trong C++: ma trận kề, danh sách kề, danh sách cạnh; hầu hết bài thi dùng danh sách kề vector<int> adj[N].",
+      "intuition": "Đồ thị giống bản đồ thành phố: thành phố là đỉnh, đường là cạnh. Ma trận kề giống bảng khoảng cách mọi cặp thành phố (tra nhanh nhưng bảng lớn), danh sách kề giống danh bạ chỉ ghi người quen, danh sách cạnh giống sổ ghi từng con đường.",
+      "keyIdeas": [
+        "Thuật ngữ: G = (V, E), n = |V|, m = |E|; vô hướng và có hướng; trọng số; cạnh song song và khuyên; bậc (in-degree, out-degree); đường đi, chu trình, liên thông; cây có n - 1 cạnh.",
+        "Mô hình hóa bài toán: xác định đỉnh là gì, cạnh nối khi nào, có hướng không, trọng số là gì.",
+        "Ma trận kề a[u][v]: kiểm tra cạnh O(1), bộ nhớ O(n^2), chỉ hợp với n nhỏ (vài nghìn trở xuống).",
+        "Danh sách kề adj[u]: bộ nhớ O(n + m), duyệt các đỉnh kề của u trong O(deg(u)); có trọng số thì lưu cặp (đỉnh kề, trọng số).",
+        "Danh sách cạnh (u, v, w): gọn, dùng cho Kruskal và Bellman-Ford.",
+        "Đồ thị vô hướng thêm cạnh hai chiều, có hướng chỉ thêm một chiều."
+      ],
+      "complexity": {
+        "time": "Thêm cạnh O(1); duyệt kề của u: O(deg(u)) với danh sách kề, O(n) với ma trận kề",
+        "space": "Danh sách kề O(V + E); ma trận kề O(V^2)"
+      },
+      "pitfalls": [
+        "Với n = 1e5, ma trận kề cần khoảng 1e10 phần tử nên vượt bộ nhớ ngay.",
+        "Quên thêm cạnh theo chiều ngược lại ở đồ thị vô hướng, hoặc thêm cả hai chiều ở đồ thị có hướng.",
+        "Lệch chỉ số 0 hoặc 1: mảng khai báo N nhưng đỉnh đánh số 1..n thì phải khai báo n + 1.",
+        "Không xóa dữ liệu cũ khi đề có nhiều test.",
+        "Nhầm đồ thị vô hướng với có hướng hoặc bỏ qua cạnh song song và khuyên khi đề cho phép."
+      ],
+      "visualizationIdea": "Hiển thị đồng thời đồ thị (bấm vào đỉnh để thấy bậc và cạnh kề), ma trận kề, danh sách kề và danh sách cạnh; thêm hoặc xóa cạnh thì cả ba cấu trúc cùng cập nhật; chuyển được giữa vô hướng và có hướng.",
+      "references": [
+        {
+          "label": "VNOI Wiki - Tổng quan về lý thuyết đồ thị",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/Graph"
+        },
+        {
+          "label": "USACO Guide - Graph Traversal",
+          "url": "https://usaco.guide/silver/graph-traversal"
+        }
+      ]
+    },
+    {
+      "id": "dfs",
+      "title": "Tìm kiếm theo chiều sâu (DFS)",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [
+        "graph-representation"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "estimatedHours": 3,
+      "summary": "DFS đi sâu theo một nhánh đến khi hết đường mới quay lui rồi thử nhánh khác. Cài đặt bằng đệ quy hoặc ngăn xếp (stack). DFS là nền móng của rất nhiều thuật toán đồ thị.",
+      "intuition": "Giống đi trong mê cung và cuộn một cuộn chỉ: gặp ngã rẽ thì cứ đi mãi theo một hướng, bí đường thì lần theo chỉ quay lại ngã rẽ gần nhất rồi thử hướng khác.",
+      "keyIdeas": [
+        "Mảng visited[] đánh dấu đỉnh đã thăm để không thăm lại và không lặp vô hạn.",
+        "Đệ quy dfs(u): đánh dấu u, với mỗi v kề u chưa thăm thì gọi dfs(v).",
+        "Thời điểm vào (tin) và ra (tout) của đỉnh cho biết cấu trúc lồng nhau của quá trình duyệt.",
+        "Có thể khử đệ quy bằng stack tự quản lý khi độ sâu lớn.",
+        "Duyệt từ mọi đỉnh chưa thăm để phủ cả đồ thị không liên thông."
+      ],
+      "complexity": {
+        "time": "O(V + E) với danh sách kề; O(V^2) với ma trận kề",
+        "space": "O(V) cho visited và ngăn xếp đệ quy"
+      },
+      "pitfalls": [
+        "Đệ quy quá sâu (đồ thị dạng đường thẳng 1e5 hoặc 1e6 đỉnh) gây tràn stack; cần cài bằng stack tự quản lý khi n lớn.",
+        "Quên đánh dấu visited trước khi đi tiếp, dẫn đến lặp vô hạn trên đồ thị có chu trình.",
+        "Không reset visited giữa các test hoặc giữa các lần chạy thuật toán.",
+        "Quên duyệt mọi đỉnh gốc nên bỏ sót thành phần liên thông khác."
+      ],
+      "visualizationIdea": "Đồ thị bên trái; bên phải là ngăn xếp gọi đệ quy (call stack) cùng mảng visited, tin, tout. Mỗi bước tô màu đỉnh đang xét, đỉnh đã thăm, đỉnh đã xong; cạnh đang đi được tô đậm.",
+      "references": [
+        {
+          "label": "cp-algorithms - Depth First Search",
+          "url": "https://cp-algorithms.com/graph/depth-first-search.html"
+        },
+        {
+          "label": "USACO Guide - Graph Traversal",
+          "url": "https://usaco.guide/silver/graph-traversal"
+        }
+      ]
+    },
+    {
+      "id": "bfs",
+      "title": "Tìm kiếm theo chiều rộng (BFS)",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [
+        "graph-representation"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "estimatedHours": 3,
+      "summary": "BFS duyệt đồ thị theo từng lớp: thăm đỉnh xuất phát, rồi các đỉnh cách 1 cạnh, rồi cách 2 cạnh,... Dùng hàng đợi (queue). BFS là nền tảng để tìm đường đi ngắn nhất trong đồ thị không trọng số.",
+      "intuition": "Thả một hòn đá xuống mặt hồ: sóng lan ra thành các vòng tròn đồng tâm, vòng nào gần tâm hơn thì chạm tới trước.",
+      "keyIdeas": [
+        "Hàng đợi chứa các đỉnh chờ xử lý theo thứ tự đến trước, xử lý trước (FIFO).",
+        "Đánh dấu đỉnh là đã thăm ngay khi đưa vào hàng đợi, không đợi đến lúc lấy ra.",
+        "Các đỉnh được lấy ra khỏi hàng đợi theo thứ tự khoảng cách (số cạnh) tăng dần.",
+        "Mỗi đỉnh và mỗi cạnh được xử lý một số lần hằng số.",
+        "BFS nhiều nguồn (multi-source): đưa đồng thời nhiều đỉnh xuất phát vào hàng đợi lúc đầu."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Đánh dấu visited khi lấy ra khỏi hàng đợi thay vì khi đưa vào làm một đỉnh bị đẩy vào nhiều lần, có thể làm chương trình chậm hoặc sai.",
+        "Dùng stack thay queue sẽ thành DFS, không còn đảm bảo khoảng cách ngắn nhất.",
+        "Quên khởi tạo hoặc reset mảng khoảng cách và visited."
+      ],
+      "visualizationIdea": "Hiển thị hàng đợi dạng ô nối tiếp (push ở cuối, pop ở đầu), đồ thị với các đỉnh tô màu theo lớp (khoảng cách), bảng dist[] cập nhật theo từng bước.",
+      "references": [
+        {
+          "label": "VNOI Wiki - BFS (Breadth-first search)",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/breadth-first-search"
+        },
+        {
+          "label": "cp-algorithms - Breadth First Search",
+          "url": "https://cp-algorithms.com/graph/breadth-first-search.html"
+        },
+        {
+          "label": "USACO Guide - Graph Traversal",
+          "url": "https://usaco.guide/silver/graph-traversal"
+        }
+      ]
+    },
+    {
+      "id": "connected-components",
+      "title": "Thành phần liên thông",
+      "stage": "stage-2",
+      "order": 3,
+      "prerequisites": [
+        "dfs",
+        "bfs"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "estimatedHours": 2,
+      "summary": "Thành phần liên thông là một nhóm đỉnh mà hai đỉnh bất kỳ trong nhóm đều đi được tới nhau. Ta chạy DFS hoặc BFS từ mỗi đỉnh chưa thăm để đếm và gán nhãn các thành phần.",
+      "intuition": "Mỗi hòn đảo là một thành phần liên thông: trên cùng một đảo đi bộ được tới mọi nơi, còn sang đảo khác thì không có cầu nối.",
+      "keyIdeas": [
+        "Duyệt qua mọi đỉnh; gặp đỉnh chưa thăm thì tăng đếm và loang (DFS hoặc BFS) toàn bộ thành phần chứa nó.",
+        "Lưu comp[v] là chỉ số thành phần của v để trả lời nhanh truy vấn hai đỉnh có cùng thành phần không.",
+        "Có thể tính thêm kích thước, số cạnh hoặc tổng trọng số của từng thành phần.",
+        "Cây có n - 1 cạnh: đồ thị n đỉnh có k thành phần mà không có chu trình thì có n - k cạnh.",
+        "Muốn nối đồ thị thành liên thông cần ít nhất k - 1 cạnh thêm."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Chỉ chạy từ đỉnh 1 rồi kết luận về cả đồ thị.",
+        "Với đồ thị có hướng, đây chưa phải thành phần liên thông mạnh; khái niệm đó khác và khó hơn.",
+        "Bỏ sót đỉnh cô lập (không có cạnh nào) khi đếm."
+      ],
+      "visualizationIdea": "Đồ thị nhiều cụm; vòng lặp ngoài quét các đỉnh, mỗi lần gặp đỉnh mới thì một đợt loang tô màu mới; bảng comp[] và bộ đếm số thành phần cập nhật.",
+      "references": [
+        {
+          "label": "cp-algorithms - Finding connected components",
+          "url": "https://cp-algorithms.com/graph/search-for-connected-components.html"
+        },
+        {
+          "label": "CSES - Building Roads",
+          "url": "https://cses.fi/problemset/task/1666"
+        }
+      ]
+    },
+    {
+      "id": "flood-fill",
+      "title": "Loang trên lưới (Flood Fill)",
+      "stage": "stage-2",
+      "order": 4,
+      "prerequisites": [
+        "dfs",
+        "bfs"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "estimatedHours": 2.5,
+      "summary": "Lưới ô vuông cũng là một đồ thị: mỗi ô là một đỉnh, hai ô kề nhau (4 hoặc 8 hướng) nối bởi cạnh. Flood fill dùng DFS hoặc BFS để đếm vùng, tính diện tích vùng, kiểm tra vùng bị bao kín,...",
+      "intuition": "Giống đổ nước loang trên bản đồ địa hình có tường chắn: nước chảy tới mọi ô nối liền với điểm đổ mà không bị tường chặn.",
+      "keyIdeas": [
+        "Không cần dựng danh sách kề: dùng mảng dx[], dy[] để sinh ô láng giềng.",
+        "Điều kiện hợp lệ của ô: nằm trong lưới, không phải tường, chưa thăm.",
+        "Đếm số vùng, tìm vùng lớn nhất, phân biệt 4 hướng và 8 hướng.",
+        "Loang từ biên vào hoặc loang từ ngoài để xác định ô bị bao kín.",
+        "Với lưới lớn nên dùng BFS hoặc DFS khử đệ quy để tránh tràn stack."
+      ],
+      "complexity": {
+        "time": "O(R * C)",
+        "space": "O(R * C)"
+      },
+      "pitfalls": [
+        "Quên kiểm tra biên lưới trước khi truy cập mảng.",
+        "Nhầm thứ tự chỉ số (hàng, cột) hoặc nhầm R với C khi đọc input.",
+        "Dùng 8 hướng khi đề chỉ cho 4 hướng, hoặc ngược lại.",
+        "DFS đệ quy trên lưới 1000 x 1000 dễ tràn stack."
+      ],
+      "visualizationIdea": "Lưới ô vuông có tường; chọn ô bắt đầu rồi vùng được tô loang dần theo từng bước (hiển thị hàng đợi hoặc stack), có nút chuyển 4 hướng và 8 hướng; đếm số vùng tăng khi bắt đầu vùng mới.",
+      "references": [
+        {
+          "label": "USACO Guide - Flood Fill",
+          "url": "https://usaco.guide/silver/flood-fill"
+        },
+        {
+          "label": "CSES - Counting Rooms",
+          "url": "https://cses.fi/problemset/task/1192"
+        }
+      ]
+    },
+    {
+      "id": "shortest-path-unweighted",
+      "title": "BFS tìm đường đi ngắn nhất (không trọng số)",
+      "stage": "stage-2",
+      "order": 5,
+      "prerequisites": [
+        "bfs"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "estimatedHours": 2.5,
+      "summary": "Khi mọi cạnh có độ dài như nhau, BFS cho khoảng cách ngắn nhất (tính theo số cạnh) từ đỉnh xuất phát tới mọi đỉnh. Ghi thêm đỉnh cha để truy vết đường đi cụ thể.",
+      "intuition": "Hỏi đường đi qua ít ngã tư nhất: sóng loang tới đâu trước thì đường tới đó ít bước nhất, và mỗi nơi nhớ mình được sóng truyền từ đâu để lần ngược về.",
+      "keyIdeas": [
+        "dist[s] = 0; khi từ u đi tới v lần đầu thì dist[v] = dist[u] + 1.",
+        "BFS lần đầu chạm tới một đỉnh luôn là chạm bằng đường ngắn nhất.",
+        "Mảng parent[v] lưu đỉnh trước v; truy vết từ đích về nguồn rồi đảo ngược để in đường đi.",
+        "BFS nhiều nguồn: tính khoảng cách tới điểm nguồn gần nhất.",
+        "BFS trên lưới cho đường đi ngắn nhất qua mê cung."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Chỉ đúng khi mọi cạnh có cùng độ dài; cạnh có trọng số khác nhau cần Dijkstra hoặc 0-1 BFS.",
+        "Không có đường tới đích mà vẫn truy vết, cần kiểm tra dist = -1 hoặc INF trước.",
+        "Quên đảo ngược đường đi sau khi truy vết từ đích về nguồn."
+      ],
+      "visualizationIdea": "Hàng đợi, mảng dist[] và parent[] cùng cập nhật; sau khi BFS xong, đường truy vết từ đích về nguồn được tô sáng lần lượt; có chế độ lưới mê cung.",
+      "references": [
+        {
+          "label": "cp-algorithms - Breadth First Search",
+          "url": "https://cp-algorithms.com/graph/breadth-first-search.html"
+        },
+        {
+          "label": "CSES - Message Route",
+          "url": "https://cses.fi/problemset/task/1667"
+        },
+        {
+          "label": "CSES - Labyrinth",
+          "url": "https://cses.fi/problemset/task/1193"
+        }
+      ]
+    },
+    {
+      "id": "bipartite",
+      "title": "Đồ thị hai phía (kiểm tra bằng tô hai màu)",
+      "stage": "stage-2",
+      "order": 6,
+      "prerequisites": [
+        "bfs",
+        "dfs"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "estimatedHours": 2,
+      "summary": "Đồ thị hai phía là đồ thị mà các đỉnh chia được thành hai nhóm sao cho mọi cạnh nối hai nhóm khác nhau. Kiểm tra bằng cách tô hai màu xen kẽ bằng BFS hoặc DFS; đồ thị hai phía khi và chỉ khi không có chu trình độ dài lẻ.",
+      "intuition": "Chia lớp thành hai đội cho trò chơi mà hai bạn đang giận nhau không được chung đội: gặp một bạn thì xếp bạn giận vào đội kia; nếu tới lúc nào đó buộc phải xếp hai bạn giận nhau chung đội thì không thể chia.",
+      "keyIdeas": [
+        "Tô đỉnh xuất phát màu 0; đỉnh kề được tô màu ngược lại.",
+        "Nếu gặp cạnh nối hai đỉnh cùng màu thì đồ thị không phải hai phía.",
+        "Đồ thị hai phía khi và chỉ khi mọi chu trình đều có độ dài chẵn.",
+        "Chạy tô màu cho từng thành phần liên thông của đồ thị.",
+        "Ứng dụng: chia đội, xếp hai nhóm, và là bước đầu để học cặp ghép hai phía."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Chỉ tô màu từ một đỉnh nên bỏ sót các thành phần liên thông khác.",
+        "Đồ thị có khuyên (cạnh nối đỉnh với chính nó) luôn không là hai phía.",
+        "Dùng một mảng visited và một mảng màu riêng rồi quên đồng bộ."
+      ],
+      "visualizationIdea": "Loang BFS và tô các đỉnh hai màu xanh, cam xen kẽ; khi phát hiện cạnh cùng màu thì cạnh đó nhấp nháy đỏ và làm nổi bật chu trình lẻ gây xung đột.",
+      "references": [
+        {
+          "label": "cp-algorithms - Check whether a graph is bipartite",
+          "url": "https://cp-algorithms.com/graph/bipartite-check.html"
+        },
+        {
+          "label": "CSES - Building Teams",
+          "url": "https://cses.fi/problemset/task/1668"
+        }
+      ]
+    },
+    {
+      "id": "cycle-detection",
+      "title": "Phát hiện chu trình",
+      "stage": "stage-2",
+      "order": 7,
+      "prerequisites": [
+        "dfs"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 2.5,
+      "summary": "Phát hiện đồ thị có chu trình hay không và in ra một chu trình. Với đồ thị vô hướng dùng DFS kèm đỉnh cha (hoặc DSU), với đồ thị có hướng dùng DFS ba màu: trắng, xám, đen.",
+      "intuition": "Đi trong khu phố và rải vụn bánh mì: nếu bạn quay lại đúng một chỗ đang có vụn bánh trên đường hiện tại (chưa đi xong) thì bạn vừa đi một vòng tròn.",
+      "keyIdeas": [
+        "Vô hướng: trong DFS, gặp đỉnh đã thăm không phải là cha trực tiếp của u thì có chu trình.",
+        "Có hướng: ba trạng thái; gặp đỉnh xám (đang nằm trên đường đệ quy hiện tại) nghĩa là có cạnh ngược (back edge) tạo chu trình.",
+        "Truy vết chu trình bằng mảng parent từ đỉnh u ngược về đỉnh xám v.",
+        "Vô hướng cũng có thể dùng DSU: cạnh nối hai đỉnh đã cùng tập thì tạo chu trình.",
+        "Đồ thị có hướng không chu trình (DAG) là đối tượng của topo sort ở bài sau."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Đồ thị vô hướng có cạnh song song: bỏ qua cha theo đỉnh sẽ bỏ sót chu trình độ dài 2; nên bỏ qua theo chỉ số cạnh.",
+        "Dùng cách kiểm tra cha của đồ thị vô hướng cho đồ thị có hướng sẽ sai.",
+        "Đồ thị có hướng: gặp đỉnh đen (đã xong) không phải chu trình.",
+        "Quên chạy từ mọi đỉnh chưa thăm."
+      ],
+      "visualizationIdea": "Đỉnh đổi màu trắng, xám, đen theo DFS; khi gặp cạnh trỏ tới đỉnh xám, cạnh đó tô đỏ và chu trình được tô sáng bằng cách đi ngược theo parent.",
+      "references": [
+        {
+          "label": "cp-algorithms - Finding a negative cycle / Finding cycles",
+          "url": "https://cp-algorithms.com/graph/finding-cycle.html"
+        },
+        {
+          "label": "CSES - Round Trip",
+          "url": "https://cses.fi/problemset/task/1669"
+        },
+        {
+          "label": "CSES - Round Trip II",
+          "url": "https://cses.fi/problemset/task/1678"
+        }
+      ]
+    },
+    {
+      "id": "bfs-01",
+      "title": "BFS 0-1 (0-1 BFS)",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [
+        "shortest-path-unweighted"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "estimatedHours": 2,
+      "summary": "Khi trọng số mỗi cạnh chỉ là 0 hoặc 1, ta tìm đường ngắn nhất bằng BFS dùng hàng đợi hai đầu (deque): cạnh 0 đẩy vào đầu, cạnh 1 đẩy vào cuối. Nhanh hơn Dijkstra và code ngắn gọn.",
+      "intuition": "Giống xếp hàng có cửa ưu tiên: bước đi miễn phí (trọng số 0) được chen lên đầu hàng vì không làm tăng chi phí, còn bước tốn phí (trọng số 1) phải đứng cuối hàng.",
+      "keyIdeas": [
+        "Deque luôn giữ đỉnh theo khoảng cách không giảm từ đầu đến cuối, chênh nhiều nhất là 1.",
+        "Relax cạnh (u, v, w): nếu dist[u] + w < dist[v] thì cập nhật; w = 0 thì push_front, w = 1 thì push_back.",
+        "Một đỉnh có thể vào deque nhiều lần; khi lấy ra cần xử lý đúng.",
+        "Ứng dụng: bài lưới có thể đi tiếp miễn phí hoặc tốn 1 đơn vị để đổi hướng hoặc phá tường.",
+        "Mở rộng ý tưởng: BFS nhiều tầng (dial) cho trọng số nguyên nhỏ."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Nhầm push_front và push_back cho cạnh 0 và 1.",
+        "Đánh dấu visited ngay khi push như BFS thường: ở đây phải dùng điều kiện dist cải thiện.",
+        "Dùng cho đồ thị có trọng số ngoài 0 và 1 thì cho kết quả sai."
+      ],
+      "visualizationIdea": "Hiển thị deque với hai đầu; cạnh 0 chèn vào đầu (mũi tên màu xanh), cạnh 1 chèn cuối (mũi tên màu cam); mảng dist[] cập nhật và so sánh với Dijkstra.",
+      "references": [
+        {
+          "label": "cp-algorithms - 0-1 BFS",
+          "url": "https://cp-algorithms.com/graph/01_bfs.html"
+        }
+      ]
+    },
+    {
+      "id": "dijkstra",
+      "title": "Thuật toán Dijkstra",
+      "stage": "stage-3",
+      "order": 2,
+      "prerequisites": [
+        "shortest-path-unweighted"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 4,
+      "summary": "Dijkstra tìm đường đi ngắn nhất từ một đỉnh nguồn tới mọi đỉnh trong đồ thị có trọng số không âm. Mỗi lần chọn đỉnh chưa chốt có khoảng cách nhỏ nhất rồi cập nhật (relax) các đỉnh kề. Cài đặt hiệu quả bằng priority_queue.",
+      "intuition": "Giống lan truyền tin đồn mất thời gian khác nhau trên mỗi con đường: người nhận tin sớm nhất chắc chắn đã nhận bằng đường nhanh nhất, ta chốt họ rồi xem họ truyền tin tiếp cho ai.",
+      "keyIdeas": [
+        "dist[] khởi tạo INF, dist[nguồn] = 0.",
+        "Hàng đợi ưu tiên lưu cặp (khoảng cách, đỉnh); lấy ra đỉnh có khoảng cách nhỏ nhất.",
+        "Relax: nếu dist[u] + w < dist[v] thì cập nhật dist[v] và đẩy (dist[v], v) vào hàng đợi.",
+        "Bỏ qua phần tử cũ (lazy deletion): nếu d > dist[u] thì continue.",
+        "Đúng nhờ trọng số không âm: đỉnh được chốt sẽ không bao giờ được cải thiện thêm.",
+        "Lưu parent[] để truy vết đường đi; có thể dùng bản O(V^2) cho đồ thị dày."
+      ],
+      "complexity": {
+        "time": "O((V + E) log V) với priority_queue; O(V^2) với bản mảng",
+        "space": "O(V + E)"
+      },
+      "pitfalls": [
+        "Dùng cho đồ thị có cạnh âm sẽ cho kết quả sai.",
+        "priority_queue của C++ là max-heap: phải dùng greater hoặc đẩy giá trị âm.",
+        "Dùng int khi khoảng cách có thể vượt 2e9; nên dùng long long và đặt INF đủ lớn nhưng tránh tràn khi cộng.",
+        "Quên bước bỏ qua phần tử cũ làm chương trình chậm đáng kể."
+      ],
+      "visualizationIdea": "Đồ thị có trọng số, bảng dist[], đỉnh chốt tô đậm; hiển thị nội dung priority_queue theo thứ tự; mỗi bước relax cạnh nào thì cạnh đó sáng lên và dist cập nhật.",
+      "references": [
+        {
+          "label": "cp-algorithms - Dijkstra",
+          "url": "https://cp-algorithms.com/graph/dijkstra.html"
+        },
+        {
+          "label": "cp-algorithms - Dijkstra on sparse graphs",
+          "url": "https://cp-algorithms.com/graph/dijkstra_sparse.html"
+        },
+        {
+          "label": "VNOI Wiki - Các thuật toán tìm đường đi ngắn nhất (Phần 1)",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/shortest-path"
+        },
+        {
+          "label": "USACO Guide - Shortest Paths with Non-Negative Edge Weights",
+          "url": "https://usaco.guide/gold/shortest-paths"
+        },
+        {
+          "label": "CSES - Shortest Routes I",
+          "url": "https://cses.fi/problemset/task/1671"
+        }
+      ]
+    },
+    {
+      "id": "bellman-ford",
+      "title": "Bellman-Ford và SPFA",
+      "stage": "stage-3",
+      "order": 3,
+      "prerequisites": [
+        "dijkstra"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 3,
+      "summary": "Bellman-Ford tìm đường đi ngắn nhất khi đồ thị có cạnh trọng số âm bằng cách relax toàn bộ cạnh nhiều vòng, và phát hiện được chu trình âm. SPFA là phiên bản dùng hàng đợi, thường nhanh hơn nhưng không đảm bảo trong trường hợp xấu.",
+      "intuition": "Giống cập nhật bảng giá vé nhiều lượt: mỗi lượt xem có tuyến nào làm giá tới một nơi rẻ hơn không. Đường ngắn nhất không có vòng lặp nên dùng tối đa V - 1 chặng, nên sau V - 1 lượt thì bảng giá ổn định; nếu lượt thứ V vẫn còn rẻ hơn thì có vòng làm giá giảm mãi (chu trình âm).",
+      "keyIdeas": [
+        "Lặp V - 1 lần: duyệt toàn bộ cạnh (u, v, w) và relax dist[v] = min(dist[v], dist[u] + w).",
+        "Nếu ở lần lặp thứ V vẫn còn relax được thì có chu trình âm tới được từ nguồn.",
+        "Dừng sớm nếu một vòng không cập nhật gì.",
+        "SPFA: chỉ đưa đỉnh vừa được cải thiện vào hàng đợi; đếm số lần vào hàng đợi để phát hiện chu trình âm.",
+        "Chỉ đường đi ngắn nhất tới các đỉnh bị chu trình âm ảnh hưởng là không xác định (-vô cùng)."
+      ],
+      "complexity": {
+        "time": "O(V * E) Bellman-Ford; SPFA trung bình nhanh hơn nhưng xấu nhất vẫn O(V * E)",
+        "space": "O(V + E)"
+      },
+      "pitfalls": [
+        "Relax từ đỉnh có dist = INF làm giá trị INF + w (w âm) trông như hợp lệ; cần bỏ qua đỉnh chưa tới được.",
+        "SPFA có thể bị test đặc biệt làm chậm tới mức quá thời gian; cân nhắc Dijkstra nếu không có cạnh âm.",
+        "Chu trình âm không tới được từ nguồn thì không ảnh hưởng đến kết quả.",
+        "Đồ thị vô hướng có cạnh âm tự động có chu trình âm (đi qua lại một cạnh)."
+      ],
+      "visualizationIdea": "Bảng dist[] qua từng vòng lặp (hàng là vòng, cột là đỉnh) với ô thay đổi tô sáng; chế độ SPFA hiển thị hàng đợi; ví dụ chu trình âm cho thấy dist giảm mãi ở vòng thứ V.",
+      "references": [
+        {
+          "label": "cp-algorithms - Bellman-Ford",
+          "url": "https://cp-algorithms.com/graph/bellman_ford.html"
+        },
+        {
+          "label": "VNOI Wiki - Các thuật toán tìm đường đi ngắn nhất (Phần 2)",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/shortest-path-2"
+        },
+        {
+          "label": "CSES - High Score",
+          "url": "https://cses.fi/problemset/task/1673"
+        },
+        {
+          "label": "CSES - Cycle Finding",
+          "url": "https://cses.fi/problemset/task/1197"
+        }
+      ]
+    },
+    {
+      "id": "floyd-warshall",
+      "title": "Floyd-Warshall (đường đi ngắn nhất mọi cặp)",
+      "stage": "stage-3",
+      "order": 4,
+      "prerequisites": [
+        "dijkstra"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "estimatedHours": 2.5,
+      "summary": "Floyd-Warshall tính khoảng cách ngắn nhất giữa mọi cặp đỉnh chỉ bằng ba vòng for lồng nhau. Phù hợp khi số đỉnh nhỏ (khoảng vài trăm), dễ cài đặt, xử lý được cạnh âm nhưng không có chu trình âm.",
+      "intuition": "Với mỗi thành phố k, tự hỏi: đi từ i tới j qua k có ngắn hơn đi trực tiếp không? Cho phép từng thành phố làm điểm trung gian, lần lượt k = 1, 2, ..., n.",
+      "keyIdeas": [
+        "d[i][j] ban đầu là trọng số cạnh (INF nếu không có), d[i][i] = 0.",
+        "Vòng ngoài cùng là k (đỉnh trung gian), hai vòng trong là i, j: d[i][j] = min(d[i][j], d[i][k] + d[k][j]).",
+        "Sau khi dùng các đỉnh 1..k làm trung gian, d[i][j] là đường ngắn nhất chỉ đi qua các đỉnh trung gian trong 1..k.",
+        "Truy vết đường đi bằng mảng next[i][j] hoặc trung gian.",
+        "Bao đóng bắc cầu (transitive closure): kiểm tra i có đi tới j được không bằng phép OR."
+      ],
+      "complexity": {
+        "time": "O(V^3)",
+        "space": "O(V^2)"
+      },
+      "pitfalls": [
+        "Thứ tự vòng lặp sai: k phải là vòng ngoài cùng.",
+        "INF + INF tràn số khi dùng int; chọn INF vừa đủ lớn hoặc kiểm tra trước khi cộng.",
+        "Quên đặt d[i][i] = 0 hoặc quên xử lý cạnh song song (phải lấy cạnh nhỏ nhất).",
+        "Dùng với V cỡ nghìn trở lên sẽ quá chậm."
+      ],
+      "visualizationIdea": "Ma trận d[][] hiển thị bên cạnh đồ thị; chọn k hiện tại, tô sáng hàng k và cột k, các ô được cải thiện nhấp sáng cùng đường đi mới trên đồ thị.",
+      "references": [
+        {
+          "label": "cp-algorithms - Floyd-Warshall",
+          "url": "https://cp-algorithms.com/graph/all-pair-shortest-path-floyd-warshall.html"
+        },
+        {
+          "label": "VNOI Wiki - Các thuật toán tìm đường đi ngắn nhất (Phần 2)",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/shortest-path-2"
+        },
+        {
+          "label": "CSES - Shortest Routes II",
+          "url": "https://cses.fi/problemset/task/1672"
+        }
+      ]
+    },
+    {
+      "id": "topological-sort",
+      "title": "Sắp xếp Tô-pô (Topological Sort)",
+      "stage": "stage-4",
+      "order": 1,
+      "prerequisites": [
+        "bfs",
+        "dfs",
+        "cycle-detection"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 3,
+      "summary": "Topo sort xếp các đỉnh của đồ thị có hướng không chu trình (DAG) thành một dãy sao cho mọi cạnh u -> v đều có u đứng trước v. Có hai cách: thuật toán Kahn (dùng bậc vào và hàng đợi) và DFS (đảo thứ tự hoàn thành).",
+      "intuition": "Xếp lịch học các môn có điều kiện tiên quyết: môn nào không đòi môn nào thì học trước; học xong một môn thì các môn phụ thuộc nó bớt đi một ràng buộc.",
+      "keyIdeas": [
+        "Kahn: tính in-degree, đưa các đỉnh có in-degree = 0 vào queue; lấy ra một đỉnh rồi giảm in-degree các đỉnh kề, đỉnh nào về 0 thì đưa vào queue.",
+        "DFS: khi duyệt xong một đỉnh thì đưa vào danh sách; đảo ngược danh sách ta được thứ tự topo.",
+        "Nếu số đỉnh được xếp ít hơn V thì đồ thị có chu trình, không tồn tại thứ tự topo.",
+        "Thứ tự topo không duy nhất; muốn thứ tự từ điển nhỏ nhất thì thay queue bằng priority_queue.",
+        "Ứng dụng: lập lịch, kiểm tra DAG, tính toán theo thứ tự phụ thuộc."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Quên kiểm tra số đỉnh xếp được để phát hiện chu trình.",
+        "Dùng DFS mà quên đảo ngược danh sách kết quả.",
+        "Nhầm hướng cạnh khi tính in-degree.",
+        "Muốn thứ tự từ điển nhỏ nhất mà dùng queue thường thì sai."
+      ],
+      "visualizationIdea": "Hai chế độ cạnh nhau: Kahn (bảng in-degree giảm dần, queue, dãy kết quả) và DFS (đỉnh hoàn thành được thêm vào stack); đồ thị có chu trình cho thấy thuật toán bị kẹt.",
+      "references": [
+        {
+          "label": "VNOI Wiki - Sắp xếp Tô-pô (Topological Sort)",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/topological-sort"
+        },
+        {
+          "label": "cp-algorithms - Topological Sorting",
+          "url": "https://cp-algorithms.com/graph/topological-sort.html"
+        },
+        {
+          "label": "USACO Guide - Topological Sort",
+          "url": "https://usaco.guide/gold/toposort"
+        },
+        {
+          "label": "CSES - Course Schedule",
+          "url": "https://cses.fi/problemset/task/1679"
+        }
+      ]
+    },
+    {
+      "id": "dag-dp",
+      "title": "Quy hoạch động trên DAG",
+      "stage": "stage-4",
+      "order": 2,
+      "prerequisites": [
+        "topological-sort"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 3,
+      "summary": "Trên DAG, ta tính dp theo thứ tự topo để mỗi đỉnh chỉ phụ thuộc các đỉnh đã tính xong. Dùng để đếm số đường đi, tìm đường đi dài nhất hay ngắn nhất, và nhiều bài quy hoạch động khác coi như đồ thị trạng thái không chu trình.",
+      "intuition": "Giống tính tiền thưởng dây chuyền: số tiền ở mỗi trạm chỉ phụ thuộc các trạm đứng trước; cứ đi theo thứ tự topo thì khi tới trạm nào, các trạm trước nó đã có sẵn kết quả.",
+      "keyIdeas": [
+        "Xác định thứ tự topo, rồi duyệt đỉnh theo thứ tự đó.",
+        "Đếm đường đi: dp[v] = tổng dp[u] qua các cạnh u -> v; lấy modulo nếu đề yêu cầu.",
+        "Đường đi dài nhất: dp[v] = max(dp[u] + w(u, v)); đây là bài NP-khó trên đồ thị tổng quát nhưng đơn giản trên DAG.",
+        "Có thể dùng DFS có nhớ (memoization) thay vì topo sort tường minh.",
+        "Nhiều bài quy hoạch động (dãy con, xếp lịch) chính là DAG trạng thái."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Duyệt sai thứ tự nên dùng giá trị dp chưa tính xong.",
+        "Khởi tạo sai: đường dài nhất cần -INF cho đỉnh chưa tới được, đếm đường đi cần dp[nguồn] = 1.",
+        "Quên lấy modulo hoặc tràn số khi đếm đường đi.",
+        "Đồ thị thực ra có chu trình nhưng được coi là DAG."
+      ],
+      "visualizationIdea": "DAG xếp theo thứ tự topo từ trái sang phải; mỗi bước tính dp của một đỉnh cho thấy các cạnh vào được cộng hoặc lấy max, giá trị dp hiện ngay trên đỉnh; có chế độ đếm đường đi và đường dài nhất.",
+      "references": [
+        {
+          "label": "USACO Guide - Topological Sort",
+          "url": "https://usaco.guide/gold/toposort"
+        },
+        {
+          "label": "VNOI Wiki - Sắp xếp Tô-pô (Topological Sort)",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/topological-sort"
+        }
+      ]
+    },
+    {
+      "id": "dsu",
+      "title": "Cấu trúc dữ liệu tập rời nhau (DSU)",
+      "stage": "stage-5",
+      "order": 1,
+      "prerequisites": [
+        "connected-components"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 3,
+      "summary": "DSU (Disjoint Set Union, còn gọi union-find) quản lý các tập rời nhau với hai thao tác: find cho biết phần tử thuộc tập nào, unite gộp hai tập. Nhờ nén đường đi và gộp theo kích thước, mỗi thao tác gần như O(1).",
+      "intuition": "Mỗi nhóm có một trưởng nhóm. Hỏi hai bạn có cùng nhóm không thì hỏi trưởng nhóm của từng bạn. Gộp hai nhóm thì cho trưởng nhóm này nhận trưởng nhóm kia làm cấp trên.",
+      "keyIdeas": [
+        "parent[x]: cha của x; gốc của cây là đại diện của tập (parent[x] = x).",
+        "find(x): đi lên tới gốc; nén đường đi (path compression) bằng cách nối thẳng mọi nút tới gốc.",
+        "unite(a, b): tìm gốc của a và b, nếu khác nhau thì gắn gốc nhỏ hơn dưới gốc lớn hơn (union by size).",
+        "Có thể trả lời liên thông động: cạnh được thêm dần, hỏi hai đỉnh đã liên thông chưa.",
+        "Duy trì thêm thông tin trên mỗi tập như kích thước, tổng, số lượng thành phần."
+      ],
+      "complexity": {
+        "time": "Gần O(alpha(n)) trung bình mỗi thao tác (alpha là hàm Ackermann ngược, rất nhỏ)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "So sánh parent[a] với parent[b] thay vì find(a) với find(b).",
+        "Quên khởi tạo parent[i] = i.",
+        "Chỉ dùng nén đường đi mà không gộp theo kích thước thì vẫn tốt nhưng find đệ quy có thể sâu; cân nhắc cài lặp.",
+        "Đếm sai số thành phần: chỉ giảm bộ đếm khi hai gốc khác nhau."
+      ],
+      "visualizationIdea": "Rừng các cây nhỏ; khi unite thì một gốc được gắn dưới gốc kia với hoạt ảnh; khi find có nén đường đi thì các nút chạy thẳng lên dưới gốc; mảng parent[] và size[] hiển thị song song.",
+      "references": [
+        {
+          "label": "VNOI Wiki - Disjoint Set Union",
+          "url": "https://wiki.vnoi.info/algo/data-structures/disjoint-set-union"
+        },
+        {
+          "label": "cp-algorithms - Disjoint Set Union",
+          "url": "https://cp-algorithms.com/data_structures/disjoint_set_union.html"
+        },
+        {
+          "label": "USACO Guide - Disjoint Set Union",
+          "url": "https://usaco.guide/gold/dsu"
+        },
+        {
+          "label": "CSES - Road Construction",
+          "url": "https://cses.fi/problemset/task/1676"
+        }
+      ]
+    },
+    {
+      "id": "mst-kruskal",
+      "title": "Cây khung nhỏ nhất: thuật toán Kruskal",
+      "stage": "stage-5",
+      "order": 2,
+      "prerequisites": [
+        "dsu"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 3,
+      "summary": "Cây khung nhỏ nhất (MST) là tập n - 1 cạnh nối mọi đỉnh của đồ thị liên thông vô hướng với tổng trọng số nhỏ nhất. Kruskal sắp xếp cạnh tăng dần rồi lần lượt nhận cạnh nào không tạo chu trình (kiểm tra bằng DSU).",
+      "intuition": "Cần nối mạng cho các làng với chi phí ít nhất: ưu tiên kéo đường rẻ nhất trước, bỏ qua tuyến nào nối hai làng đã thông nhau sẵn rồi, cho tới khi mọi làng đều thông.",
+      "keyIdeas": [
+        "Sắp xếp danh sách cạnh theo trọng số tăng dần.",
+        "Với mỗi cạnh (u, v, w): nếu find(u) khác find(v) thì nhận cạnh và unite; ngược lại bỏ qua.",
+        "Dừng khi đã nhận n - 1 cạnh; nếu không đủ thì đồ thị không liên thông (có rừng khung).",
+        "Tính đúng nhờ tính chất cắt (cut property): cạnh nhỏ nhất qua một lát cắt luôn thuộc một MST nào đó.",
+        "Biến thể: cây khung lớn nhất (sắp giảm dần), tìm cạnh bắt buộc, nối các thành phần với chi phí nhỏ nhất."
+      ],
+      "complexity": {
+        "time": "O(E log E) do sắp xếp",
+        "space": "O(V + E)"
+      },
+      "pitfalls": [
+        "Dùng int cho tổng trọng số khi tổng có thể vượt 2e9.",
+        "Quên kiểm tra đồ thị có liên thông không (số cạnh nhận được < n - 1).",
+        "MST không phải đường đi ngắn nhất: hai bài toán khác nhau.",
+        "Sắp xếp theo sai khóa hoặc quên lưu kèm đỉnh đầu mút."
+      ],
+      "visualizationIdea": "Danh sách cạnh đã sắp ở bên phải, con trỏ chạy qua từng cạnh; cạnh được nhận tô xanh, cạnh bị bỏ (tạo chu trình) tô đỏ; DSU hiển thị song song, tổng trọng số tăng dần.",
+      "references": [
+        {
+          "label": "VNOI Wiki - Bài toán tìm cây khung nhỏ nhất trong đồ thị",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/minimum-spanning-tree"
+        },
+        {
+          "label": "cp-algorithms - Minimum Spanning Tree: Kruskal",
+          "url": "https://cp-algorithms.com/graph/mst_kruskal.html"
+        },
+        {
+          "label": "USACO Guide - Minimum Spanning Trees",
+          "url": "https://usaco.guide/gold/mst"
+        },
+        {
+          "label": "CSES - Road Reparation",
+          "url": "https://cses.fi/problemset/task/1675"
+        }
+      ]
+    },
+    {
+      "id": "mst-prim",
+      "title": "Cây khung nhỏ nhất: thuật toán Prim",
+      "stage": "stage-5",
+      "order": 3,
+      "prerequisites": [
+        "mst-kruskal",
+        "dijkstra"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "estimatedHours": 2,
+      "summary": "Prim xây MST bằng cách mở rộng dần một cây từ một đỉnh bất kỳ: mỗi lần thêm cạnh nhẹ nhất nối cây với một đỉnh bên ngoài. Cài đặt giống Dijkstra nhưng khóa ưu tiên là trọng số cạnh chứ không phải khoảng cách tích lũy.",
+      "intuition": "Bắt đầu từ một làng, mỗi lần nối thêm làng ngoài mạng gần nhất tới mạng hiện có, như một vết dầu loang tìm hướng rẻ nhất.",
+      "keyIdeas": [
+        "Chọn đỉnh bắt đầu, đánh dấu đã vào cây, đưa các cạnh kề vào priority_queue.",
+        "Lấy cạnh nhẹ nhất; nếu đầu kia chưa vào cây thì nhận cạnh và đẩy tiếp các cạnh kề của nó.",
+        "Bản O(V^2) dùng mảng key[] hợp với đồ thị dày; bản heap hợp với đồ thị thưa.",
+        "Kruskal thuận lợi khi có danh sách cạnh, Prim thuận lợi với đồ thị dày hoặc ma trận kề.",
+        "Cả hai cho tổng trọng số MST như nhau (cây có thể khác nhau khi có cạnh cùng trọng số)."
+      ],
+      "complexity": {
+        "time": "O(E log V) với heap; O(V^2) với mảng",
+        "space": "O(V + E)"
+      },
+      "pitfalls": [
+        "Nhầm khóa của heap: ở Prim là trọng số cạnh, không cộng dồn như Dijkstra.",
+        "Không kiểm tra đỉnh đã vào cây khi lấy cạnh ra khỏi heap.",
+        "Đồ thị không liên thông thì chỉ phủ được một thành phần; phải chạy lại từ các thành phần khác nếu cần rừng khung."
+      ],
+      "visualizationIdea": "Cây MST lớn dần từ đỉnh xuất phát; các cạnh biên (nối cây với ngoài) hiển thị trong heap; cạnh nhẹ nhất được chọn tô sáng; so sánh trực tiếp thứ tự chọn với Kruskal.",
+      "references": [
+        {
+          "label": "cp-algorithms - Minimum Spanning Tree: Prim",
+          "url": "https://cp-algorithms.com/graph/mst_prim.html"
+        },
+        {
+          "label": "VNOI Wiki - Bài toán tìm cây khung nhỏ nhất trong đồ thị",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/minimum-spanning-tree"
+        }
+      ]
+    },
+    {
+      "id": "dfs-tree",
+      "title": "Cây DFS và phân loại cạnh",
+      "stage": "stage-6",
+      "order": 1,
+      "prerequisites": [
+        "dfs",
+        "cycle-detection"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "estimatedHours": 2.5,
+      "summary": "Khi chạy DFS, các cạnh đã đi qua để tới đỉnh mới tạo thành cây DFS. Các cạnh còn lại được phân loại: cạnh cây, cạnh ngược, cạnh xuôi, cạnh chéo. Hiểu cấu trúc này là chìa khóa cho cầu, khớp và thành phần liên thông mạnh.",
+      "intuition": "Dấu vết của người đi mê cung vạch ra một cái cây. Những lối tắt còn lại hoặc nối ngược về tổ tiên, hoặc nối sang nhánh khác đã đi xong.",
+      "keyIdeas": [
+        "Cây DFS (tree edge): cạnh dẫn tới đỉnh chưa thăm lần đầu.",
+        "Đồ thị vô hướng: mọi cạnh không thuộc cây đều là cạnh ngược (back edge), nối đỉnh với tổ tiên của nó, không có cạnh chéo.",
+        "Đồ thị có hướng: có thêm cạnh xuôi (forward) và cạnh chéo (cross) bên cạnh cạnh cây và cạnh ngược.",
+        "num[u] (hoặc tin) là thứ tự thăm; tout cho phép kiểm tra tổ tiên và hậu duệ.",
+        "Cạnh ngược là dấu hiệu có chu trình; số cạnh ngược quyết định nhiều tính chất liên thông."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Nhầm cạnh ngược với cạnh về cha trực tiếp trong đồ thị vô hướng.",
+        "Áp dụng kết luận của đồ thị vô hướng (không có cạnh chéo) cho đồ thị có hướng.",
+        "Quên rằng đồ thị không liên thông cho ra rừng DFS gồm nhiều cây."
+      ],
+      "visualizationIdea": "Chạy DFS và vẽ cây DFS bằng nét đậm, cạnh ngược nét đứt màu đỏ, cạnh xuôi và cạnh chéo (chế độ có hướng) các màu khác; hiển thị num/tin và tout bên cạnh mỗi đỉnh.",
+      "references": [
+        {
+          "label": "VNOI Wiki - Cây DFS (Depth-First Search Tree) và ứng dụng",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/Depth-First-Search-Tree"
+        }
+      ]
+    },
+    {
+      "id": "bridges-articulation",
+      "title": "Cầu, khớp và 2-liên thông (Tarjan num/low)",
+      "stage": "stage-6",
+      "order": 2,
+      "prerequisites": [
+        "dfs-tree"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "estimatedHours": 5.5,
+      "summary": "Cầu (bridge) là cạnh mà bỏ đi thì số thành phần liên thông tăng lên; khớp (articulation point) là đỉnh có tính chất tương tự. Tarjan tìm chúng trong O(V + E) bằng hai mảng: num[u] là thứ tự thăm và low[u] là num nhỏ nhất đạt được từ cây con của u qua nhiều nhất một cạnh ngược. Cuối bài giới thiệu 2-cạnh-liên thông và 2-đỉnh-liên thông (mức giới thiệu).",
+      "intuition": "Trong mạng đường, cầu là con đường độc đạo: bỏ nó đi thì một khu vực bị cô lập. Khớp là ngã tư then chốt: bỏ nó thì khu vực phía sau không còn đường vòng nào quay lại.",
+      "keyIdeas": [
+        "num[u]: thứ tự DFS thăm u; low[u] = min(num[u], num[v] với cạnh ngược u-v, low[c] với con c của u).",
+        "Cạnh cây (u, v) là cầu nếu low[v] > num[u]: cây con của v không có đường vòng về u hoặc tổ tiên của u.",
+        "Đỉnh u không phải gốc là khớp nếu có con v với low[v] >= num[u].",
+        "Đỉnh gốc là khớp nếu có từ 2 con trực tiếp trở lên trong cây DFS.",
+        "2-cạnh-liên thông: bỏ mọi cầu, mỗi thành phần còn lại là một thành phần 2-cạnh-liên thông; nối chúng bằng các cầu ta được cây cầu. Số cạnh ít nhất cần thêm để cả đồ thị liên thông này thành 2-cạnh-liên thông là ceil(số lá của cây cầu / 2).",
+        "2-đỉnh-liên thông (khối, block): chia theo khớp; cây khối-khớp (block-cut tree) biểu diễn quan hệ giữa khối và khớp. Phần này ở mức giới thiệu, thường vượt mức HSG TP."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V)"
+      },
+      "pitfalls": [
+        "Quên bỏ qua cạnh về cha khi duyệt; với cạnh song song phải bỏ qua theo chỉ số cạnh chứ không theo đỉnh cha.",
+        "Điều kiện cầu là low[v] > num[u] còn khớp là low[v] >= num[u]; dễ viết nhầm dấu.",
+        "Xử lý riêng đỉnh gốc: điều kiện khớp của gốc khác đỉnh thường.",
+        "Đồ thị không liên thông cần chạy từ mọi gốc; DFS đệ quy cũng có thể tràn stack với n lớn."
+      ],
+      "visualizationIdea": "Hiển thị cây DFS với bảng num và low; khi quay lui, low của con cập nhật cho cha, cạnh thỏa low[v] > num[u] chuyển thành màu đỏ (cầu), đỉnh thỏa điều kiện khớp được khoanh tròn.",
+      "references": [
+        {
+          "label": "cp-algorithms - Finding bridges",
+          "url": "https://cp-algorithms.com/graph/bridge-searching.html"
+        },
+        {
+          "label": "cp-algorithms - Finding articulation points",
+          "url": "https://cp-algorithms.com/graph/cutpoints.html"
+        },
+        {
+          "label": "VNOI Wiki - Cây DFS (Depth-First Search Tree) và ứng dụng",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/Depth-First-Search-Tree"
+        }
+      ]
+    },
+    {
+      "id": "scc",
+      "title": "Thành phần liên thông mạnh (SCC)",
+      "stage": "stage-6",
+      "order": 3,
+      "prerequisites": [
+        "dfs-tree",
+        "topological-sort"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "estimatedHours": 4,
+      "summary": "Trong đồ thị có hướng, một thành phần liên thông mạnh (SCC) là nhóm đỉnh lớn nhất mà hai đỉnh bất kỳ đều đi được tới nhau theo chiều cạnh. Có thể tìm bằng Tarjan (một lượt DFS, dùng stack và low-link) hoặc Kosaraju (hai lượt DFS). Thu gọn mỗi SCC thành một đỉnh ta được một DAG.",
+      "intuition": "Trong mạng đường một chiều, một vòng xuyến là nơi mọi người đi vòng tới được nhau. Mỗi cụm như vậy gộp thành một điểm thì các cụm chỉ còn nối với nhau theo một chiều, không bao giờ vòng lại.",
+      "keyIdeas": [
+        "Tarjan: num[u], low[u] và một stack; khi low[u] == num[u] thì u là gốc của một SCC, lấy các đỉnh từ stack tới u.",
+        "Kosaraju: DFS lần 1 lấy thứ tự hoàn thành, DFS lần 2 trên đồ thị đảo chiều theo thứ tự hoàn thành giảm dần, mỗi lần chạy ra một SCC.",
+        "Đồ thị thu gọn các SCC (condensation) là DAG; có thể áp dụng topo sort và quy hoạch động trên DAG.",
+        "Dùng cờ onStack khi cập nhật low qua cạnh tới đỉnh đã thăm (Tarjan).",
+        "Ứng dụng: bài toán đạt tới nhau được, đếm đỉnh nguồn hoặc đỉnh đích của DAG sau thu gọn, 2-SAT (nâng cao)."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V + E)"
+      },
+      "pitfalls": [
+        "Tarjan: chỉ được cập nhật low bằng num[v] khi v còn trong stack.",
+        "Kosaraju: nhầm thứ tự duyệt ở lượt hai hoặc quên dựng đồ thị đảo chiều.",
+        "Nhầm SCC với thành phần liên thông thường của đồ thị vô hướng.",
+        "DFS đệ quy dễ tràn stack với đồ thị lớn."
+      ],
+      "visualizationIdea": "Đồ thị có hướng với bảng num/low và stack Tarjan; khi một SCC được lấy ra khỏi stack thì các đỉnh của nó đồng loạt đổi sang một màu; bước cuối thu gọn các SCC để hiện DAG.",
+      "references": [
+        {
+          "label": "cp-algorithms - Strongly connected components and the condensation graph",
+          "url": "https://cp-algorithms.com/graph/strongly-connected-components.html"
+        },
+        {
+          "label": "CSES - Flight Routes Check",
+          "url": "https://cses.fi/problemset/task/1682"
+        },
+        {
+          "label": "CSES - Planets and Kingdoms",
+          "url": "https://cses.fi/problemset/task/1683"
+        },
+        {
+          "label": "CSES - Coin Collector",
+          "url": "https://cses.fi/problemset/task/1686"
+        }
+      ]
+    },
+    {
+      "id": "tree-basics",
+      "title": "Cây có gốc: cha, độ sâu, kích thước cây con",
+      "stage": "stage-7",
+      "order": 1,
+      "prerequisites": [
+        "dfs"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "estimatedHours": 2.5,
+      "summary": "Chọn một đỉnh làm gốc rồi duyệt cây bằng DFS để tính cha, độ sâu, kích thước cây con. Đây là nền tảng cho hầu hết kỹ thuật trên cây. Cây có n đỉnh và n - 1 cạnh, giữa hai đỉnh chỉ có đúng một đường đi.",
+      "intuition": "Gia phả của một dòng họ: chọn tổ tiên làm gốc thì mỗi người có đúng một cha, có độ đời (độ sâu) và có số con cháu (kích thước cây con).",
+      "keyIdeas": [
+        "DFS từ gốc với tham số cha, không cần mảng visited vì cây không có chu trình.",
+        "depth[v] = depth[cha] + 1; size[v] = 1 + tổng size các con.",
+        "Khái niệm: lá, đỉnh trong, tổ tiên, hậu duệ, đường đi duy nhất giữa hai đỉnh.",
+        "Cây không gốc được chuyển thành có gốc bằng cách chọn gốc tùy ý (ví dụ đỉnh 1).",
+        "Khử đệ quy hoặc BFS theo thứ tự để tính khi n rất lớn."
+      ],
+      "complexity": {
+        "time": "O(N)",
+        "space": "O(N)"
+      },
+      "pitfalls": [
+        "Quên truyền tham số cha nên DFS đi ngược lại cạnh vừa đi và lặp vô hạn.",
+        "Đệ quy quá sâu trên cây dạng đường thẳng.",
+        "Đồ thị đề cho là cây nhưng thực ra không liên thông hoặc dư cạnh; nên kiểm tra n - 1 cạnh.",
+        "Nhầm chiều dài đường đi (số cạnh) với số đỉnh."
+      ],
+      "visualizationIdea": "Vẽ cây theo tầng; chạy DFS từ gốc, mỗi đỉnh hiển thị depth ngay khi vào và size khi quay lui (cộng dồn các con); có thể đổi gốc để thấy các giá trị thay đổi.",
+      "references": [
+        {
+          "label": "CSES - Subordinates",
+          "url": "https://cses.fi/problemset/task/1674"
+        },
+        {
+          "label": "USACO Guide - DP on Trees - Introduction",
+          "url": "https://usaco.guide/gold/dp-trees"
+        }
+      ]
+    },
+    {
+      "id": "tree-diameter",
+      "title": "Đường kính của cây",
+      "stage": "stage-7",
+      "order": 2,
+      "prerequisites": [
+        "tree-basics",
+        "bfs"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 2.5,
+      "summary": "Đường kính của cây là độ dài đường đi dài nhất giữa hai đỉnh bất kỳ. Có hai cách quen thuộc: chạy BFS hoặc DFS hai lần, hoặc dùng quy hoạch động trên cây. Cả hai đều O(N).",
+      "intuition": "Hai người ở xa nhau nhất trong một ngôi làng hình cây. Bắt đầu từ bất kỳ ai, người xa nhất mình luôn là một trong hai đầu mút; từ đầu mút đó đi tiếp tới người xa nhất sẽ ra đầu mút còn lại.",
+      "keyIdeas": [
+        "Cách hai lần duyệt: từ đỉnh bất kỳ tìm đỉnh xa nhất A, rồi từ A tìm đỉnh xa nhất B; độ dài A - B là đường kính.",
+        "Cách quy hoạch động: h[v] là độ cao lớn nhất xuống cây con; đường đi qua v dài nhất bằng tổng hai độ cao lớn nhất trong các con cộng cạnh.",
+        "Truy vết đường kính bằng parent để in các đỉnh trên đường.",
+        "Tâm của cây là một hoặc hai đỉnh nằm giữa đường kính.",
+        "Ứng dụng: bài toán tìm đỉnh xa nhất, bán kính, tối ưu đặt trạm."
+      ],
+      "complexity": {
+        "time": "O(N)",
+        "space": "O(N)"
+      },
+      "pitfalls": [
+        "Cách hai lần duyệt chỉ đúng khi trọng số không âm; với cạnh âm phải dùng quy hoạch động.",
+        "Dùng int khi tổng trọng số lớn; nên dùng long long.",
+        "Quên đếm trường hợp đường kính nằm gọn trong một cây con khi dùng quy hoạch động.",
+        "Nhầm đường kính theo số cạnh với theo số đỉnh."
+      ],
+      "visualizationIdea": "Chế độ hai lần duyệt: BFS lần 1 tô đỉnh xa nhất A, BFS lần 2 từ A tô đỉnh xa nhất B và làm sáng đường A - B; chế độ DP hiển thị h[v] và ứng viên đường đi qua mỗi đỉnh.",
+      "references": [
+        {
+          "label": "CSES - Tree Diameter",
+          "url": "https://cses.fi/problemset/task/1131"
+        },
+        {
+          "label": "CSES - Tree Distances I",
+          "url": "https://cses.fi/problemset/task/1132"
+        }
+      ]
+    },
+    {
+      "id": "tree-dp",
+      "title": "Quy hoạch động trên cây",
+      "stage": "stage-7",
+      "order": 3,
+      "prerequisites": [
+        "tree-basics"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "estimatedHours": 5,
+      "summary": "Quy hoạch động trên cây tính giá trị dp[v] của mỗi đỉnh từ dp của các con, theo thứ tự từ lá lên gốc. Đây là dạng bài rất phổ biến: tập độc lập lớn nhất, ghép cặp, chọn đỉnh phủ, đếm cách tô màu,...",
+      "intuition": "Một công ty có cấp bậc: mỗi trưởng phòng chỉ cần báo cáo tổng kết từ các nhân viên trực tiếp rồi gửi lên cấp trên; giám đốc ở gốc nhận bản tổng kết cuối cùng.",
+      "keyIdeas": [
+        "Xác định trạng thái cho mỗi đỉnh, thường có thêm một chiều, ví dụ dp[v][0/1] là không chọn hoặc chọn v.",
+        "Công thức chuyển: tổng hoặc max/min trên các con; tính xong con rồi mới tính cha (hậu thứ tự, post-order).",
+        "Kết quả thường nằm ở dp[gốc] hoặc là max trên mọi đỉnh.",
+        "Ví dụ kinh điển: tập độc lập lớn nhất, ghép cặp trên cây, khoảng cách tới mọi đỉnh.",
+        "Đổi gốc (rerooting) là kỹ thuật mở rộng để tính đáp án cho mọi gốc, ở mức giới thiệu."
+      ],
+      "complexity": {
+        "time": "O(N) với mỗi đỉnh xử lý một lần",
+        "space": "O(N)"
+      },
+      "pitfalls": [
+        "Chuyển trạng thái sai khi quên trường hợp đỉnh lá hoặc đỉnh chỉ có một con.",
+        "Dùng cha trong công thức dp mà chưa tính xong cha.",
+        "Tràn int khi đếm hoặc cộng dồn; nhớ dùng long long hoặc modulo.",
+        "Đệ quy quá sâu trên cây dạng đường thẳng."
+      ],
+      "visualizationIdea": "Cây có gốc, mỗi đỉnh hiển thị bảng dp hai trạng thái; DFS quay lui từ lá, mỗi bước tô các con đóng góp vào công thức và giá trị dp của cha hiện lên.",
+      "references": [
+        {
+          "label": "USACO Guide - DP on Trees - Introduction",
+          "url": "https://usaco.guide/gold/dp-trees"
+        },
+        {
+          "label": "CSES - Tree Matching",
+          "url": "https://cses.fi/problemset/task/1130"
+        }
+      ]
+    },
+    {
+      "id": "euler-tour",
+      "title": "Euler tour trên cây (tin/tout)",
+      "stage": "stage-7",
+      "order": 4,
+      "prerequisites": [
+        "tree-basics"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "estimatedHours": 3,
+      "summary": "Euler tour trên cây ghi lại thời điểm vào (tin) và ra (tout) của mỗi đỉnh khi DFS. Cây con của một đỉnh trở thành một đoạn liên tiếp trong dãy, nên các truy vấn trên cây quy về truy vấn trên đoạn của mảng.",
+      "intuition": "Đi quanh bờ tường của một cái cây vẽ trên giấy: mỗi nhánh được đi hết rồi mới ra, nên các đỉnh của một nhánh luôn nằm liền nhau trên đường đi.",
+      "keyIdeas": [
+        "tin[v] là thứ tự vào, tout[v] là mốc ngay sau khi duyệt hết cây con của v.",
+        "Đỉnh x thuộc cây con của v khi và chỉ khi tin[v] <= tin[x] < tout[v].",
+        "Làm phẳng cây thành mảng theo thứ tự tin để dùng với cấu trúc dữ liệu trên đoạn (prefix sum, BIT, segment tree).",
+        "Kiểm tra tổ tiên và hậu duệ trong O(1).",
+        "Biến thể: Euler tour ghi cả lúc quay lui (độ dài 2N - 1) dùng cho LCA bằng RMQ."
+      ],
+      "complexity": {
+        "time": "O(N) tiền xử lý, kiểm tra tổ tiên O(1)",
+        "space": "O(N)"
+      },
+      "pitfalls": [
+        "Nhầm cận tout: dùng nửa khoảng [tin, tout) nhất quán, không lẫn với đóng cả hai đầu.",
+        "Quên rằng chỉ số mảng được làm phẳng là theo tin chứ không phải theo nhãn đỉnh.",
+        "Đệ quy quá sâu; cần cài lặp khi cây lớn."
+      ],
+      "visualizationIdea": "DFS đi quanh cây; mỗi đỉnh nhận tin và tout; bên dưới là mảng làm phẳng với đoạn cây con của đỉnh được chọn tô sáng; nhấp vào hai đỉnh để kiểm tra quan hệ tổ tiên.",
+      "references": [
+        {
+          "label": "USACO Guide - (Optional) Euler Tour Technique",
+          "url": "https://usaco.guide/gold/tree-euler"
+        },
+        {
+          "label": "CSES - Subtree Queries",
+          "url": "https://cses.fi/problemset/task/1137"
+        }
+      ]
+    },
+    {
+      "id": "lca",
+      "title": "LCA bằng binary lifting",
+      "stage": "stage-7",
+      "order": 5,
+      "prerequisites": [
+        "tree-basics",
+        "euler-tour"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "estimatedHours": 4,
+      "summary": "Tổ tiên chung gần nhất (LCA) của hai đỉnh u, v là đỉnh sâu nhất là tổ tiên của cả hai. Binary lifting lưu up[k][v] là tổ tiên thứ 2^k của v, nhờ đó nhảy lên cao theo lũy thừa của 2 và trả lời mỗi truy vấn trong O(log N).",
+      "intuition": "Hai người tìm tổ tiên chung trong gia phả khổng lồ: thay vì đi lên từng đời, mỗi người có sẵn các bước nhảy 1, 2, 4, 8,... đời để nhảy nhanh tới gần tổ tiên chung.",
+      "keyIdeas": [
+        "up[0][v] là cha của v; up[k][v] = up[k-1][up[k-1][v]].",
+        "Đưa hai đỉnh về cùng độ sâu bằng cách nhảy đỉnh sâu hơn lên theo các bit của hiệu độ sâu.",
+        "Nếu hai đỉnh trùng nhau thì đó là LCA; ngược lại nhảy cả hai lên từ k lớn xuống nhỏ khi up[k][u] khác up[k][v].",
+        "LCA là cha của u sau vòng nhảy cuối.",
+        "Khoảng cách giữa u và v là depth[u] + depth[v] - 2 * depth[LCA]; cũng tìm được tổ tiên thứ k bằng cách tương tự.",
+        "Cách khác: Euler tour kết hợp RMQ cho truy vấn O(1) (ngoài phạm vi bài này)."
+      ],
+      "complexity": {
+        "time": "O(N log N) tiền xử lý, O(log N) mỗi truy vấn",
+        "space": "O(N log N)"
+      },
+      "pitfalls": [
+        "Chọn LOG quá nhỏ so với độ sâu tối đa của cây (cây dạng đường thẳng cần ít nhất log2(N) + 1 mức).",
+        "Cha của gốc phải gán là chính gốc hoặc đỉnh quy ước (0) để không truy cập ngoài mảng.",
+        "Duyệt k theo thứ tự tăng thay vì giảm khi nhảy hai đỉnh.",
+        "Quên bước đưa hai đỉnh về cùng độ sâu trước."
+      ],
+      "visualizationIdea": "Cây có gốc và bảng up[k][v]; với hai đỉnh được chọn, hiển thị từng bước: san bằng độ sâu bằng các bước nhảy 2^k (mũi tên cong), rồi hai mũi tên nhảy song song cho tới khi gặp LCA.",
+      "references": [
+        {
+          "label": "cp-algorithms - LCA with binary lifting",
+          "url": "https://cp-algorithms.com/graph/lca_binary_lifting.html"
+        },
+        {
+          "label": "USACO Guide - Binary Jumping",
+          "url": "https://usaco.guide/plat/binary-jump"
+        },
+        {
+          "label": "CSES - Company Queries II",
+          "url": "https://cses.fi/problemset/task/1688"
+        },
+        {
+          "label": "CSES - Distance Queries",
+          "url": "https://cses.fi/problemset/task/1135"
+        }
+      ]
+    },
+    {
+      "id": "euler-path",
+      "title": "Đường đi và chu trình Euler",
+      "stage": "stage-8",
+      "order": 1,
+      "prerequisites": [
+        "dfs",
+        "connected-components"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "estimatedHours": 3.5,
+      "summary": "Đường đi Euler đi qua mỗi cạnh đúng một lần; chu trình Euler là đường đi Euler khép kín. Có điều kiện tồn tại rõ ràng theo bậc các đỉnh và thuật toán Hierholzer dựng đường đi trong O(V + E).",
+      "intuition": "Bài toán bảy cây cầu ở Konigsberg: có thể đi qua mỗi cây cầu đúng một lần rồi trở về chỗ cũ không? Câu trả lời phụ thuộc vào việc mỗi khu đất có số cầu chẵn hay lẻ.",
+      "keyIdeas": [
+        "Vô hướng: chu trình Euler cần mọi đỉnh bậc chẵn; đường đi Euler (không khép kín) cần đúng 0 hoặc 2 đỉnh bậc lẻ; mọi cạnh phải nằm trong một thành phần liên thông.",
+        "Có hướng: chu trình Euler cần in-degree = out-degree ở mọi đỉnh; đường đi Euler cần đúng một đỉnh xuất phát có out = in + 1 và một đỉnh kết thúc có in = out + 1.",
+        "Hierholzer: DFS theo cạnh chưa dùng, khi hết cạnh thì đưa đỉnh vào kết quả; đảo ngược kết quả.",
+        "Đánh dấu cạnh đã dùng (đặc biệt ở đồ thị vô hướng) và dùng con trỏ cạnh để mỗi cạnh chỉ xét một lần.",
+        "Phân biệt với đường đi Hamilton (qua mỗi đỉnh một lần), một bài toán khó hơn nhiều."
+      ],
+      "complexity": {
+        "time": "O(V + E)",
+        "space": "O(V + E)"
+      },
+      "pitfalls": [
+        "Quên kiểm tra các cạnh có nằm cùng một thành phần liên thông (bỏ qua các đỉnh cô lập không có cạnh).",
+        "Đồ thị vô hướng: quên đánh dấu cạnh ngược chiều là đã dùng nên đi lại cạnh.",
+        "Quên đảo ngược đường đi sau Hierholzer, nhất là đồ thị có hướng.",
+        "Nhầm điều kiện của vô hướng và có hướng."
+      ],
+      "visualizationIdea": "Bảng bậc các đỉnh với kết luận tồn tại hay không; Hierholzer chạy từng bước với ngăn xếp đỉnh, cạnh đã dùng xám dần và đường đi cuối cùng được vẽ theo thứ tự đánh số trên cạnh.",
+      "references": [
+        {
+          "label": "cp-algorithms - Euler Path",
+          "url": "https://cp-algorithms.com/graph/euler_path.html"
+        },
+        {
+          "label": "CSES - Mail Delivery",
+          "url": "https://cses.fi/problemset/task/1691"
+        },
+        {
+          "label": "CSES - Teleporters Path",
+          "url": "https://cses.fi/problemset/task/1693"
+        }
+      ]
+    },
+    {
+      "id": "bipartite-matching",
+      "title": "Cặp ghép cực đại trên đồ thị hai phía (nâng cao, ngoài HSG TP)",
+      "stage": "stage-8",
+      "order": 2,
+      "prerequisites": [
+        "bipartite",
+        "dfs"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "advanced",
+      "estimatedHours": 3,
+      "summary": "Cặp ghép (matching) là tập cạnh đôi một không chung đỉnh. Trên đồ thị hai phía, thuật toán Kuhn tìm cặp ghép lớn nhất bằng cách liên tục tìm đường mở rộng (augmenting path) bằng DFS. Đây là phần giới thiệu, thường vượt quá mức đề HSG TP.",
+      "intuition": "Ghép các bạn nam với các bạn nữ để nhảy đôi mà mỗi bạn chỉ có một bạn nhảy. Khi một bạn muốn người đã có đôi, ta thử thu xếp để người đó đổi sang bạn khác rồi mở thêm chỗ trống.",
+      "keyIdeas": [
+        "Đồ thị hai phía có phần trái L và phần phải R; match[v] cho biết đỉnh phải v đang ghép với đỉnh trái nào.",
+        "Kuhn: với mỗi đỉnh trái, DFS tìm đường mở rộng; nếu đỉnh phải đã ghép thì thử đổi cặp cho đỉnh trái đang giữ nó.",
+        "Mỗi lần tìm được đường mở rộng thì kích thước cặp ghép tăng thêm 1.",
+        "Định lý Konig: trong đồ thị hai phía, cặp ghép lớn nhất bằng phủ đỉnh nhỏ nhất.",
+        "Hopcroft-Karp nhanh hơn (O(E * sqrt(V))); cặp ghép cũng là trường hợp riêng của luồng cực đại."
+      ],
+      "complexity": {
+        "time": "O(V * E) Kuhn; O(E * sqrt(V)) Hopcroft-Karp",
+        "space": "O(V + E)"
+      },
+      "pitfalls": [
+        "Quên reset mảng visited trước mỗi lần DFS của một đỉnh trái.",
+        "Nhầm phía trái và phải khi cài đặt hoặc dùng sai kích thước mảng match.",
+        "Dùng thuật toán này cho đồ thị không hai phía; cặp ghép tổng quát cần thuật toán khác (blossom).",
+        "Đây là chủ đề nâng cao, cần cân nhắc mức độ phù hợp với mục tiêu HSG TP."
+      ],
+      "visualizationIdea": "Hai cột đỉnh trái và phải; các cạnh đã ghép tô đậm; khi tìm đường mở rộng, đường xen kẽ cạnh chưa ghép và đã ghép sáng lên, sau đó đảo trạng thái các cạnh trên đường đó.",
+      "references": [
+        {
+          "label": "cp-algorithms - Kuhn's algorithm for maximum bipartite matching",
+          "url": "https://cp-algorithms.com/graph/kuhn_maximum_bipartite_matching.html"
+        },
+        {
+          "label": "CSES - School Dance",
+          "url": "https://cses.fi/problemset/task/1696"
+        }
+      ]
+    },
+    {
+      "id": "max-flow",
+      "title": "Luồng cực đại (nâng cao, ngoài HSG TP)",
+      "stage": "stage-8",
+      "order": 3,
+      "prerequisites": [
+        "shortest-path-unweighted",
+        "bipartite-matching"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "estimatedHours": 5,
+      "summary": "Mạng luồng gồm đồ thị có hướng với sức chứa (capacity) trên cạnh, một nguồn và một đích. Bài toán luồng cực đại tìm lượng lớn nhất có thể đẩy từ nguồn tới đích. Giới thiệu Ford-Fulkerson, Edmonds-Karp (BFS) và Dinic; định lý luồng cực đại bằng lát cắt nhỏ nhất. Đây là phần giới thiệu, ngoài phạm vi HSG TP.",
+      "intuition": "Hệ thống ống dẫn nước từ nhà máy tới khu dân cư, mỗi ống có công suất tối đa. Ta tìm cách đẩy nhiều nước nhất, liên tục tìm đường còn dư công suất và đẩy thêm nước qua đó.",
+      "keyIdeas": [
+        "Đồ thị thặng dư (residual graph): mỗi cạnh có thêm cạnh ngược với công suất bằng lượng luồng đã đẩy, để có thể rút lại quyết định trước.",
+        "Đường tăng luồng (augmenting path): đường từ nguồn tới đích chỉ đi qua cạnh còn công suất dư; tăng luồng một lượng bằng cạnh nhỏ nhất trên đường.",
+        "Edmonds-Karp: luôn chọn đường tăng luồng có ít cạnh nhất bằng BFS; Dinic: chia tầng bằng BFS rồi dùng DFS chặn.",
+        "Định lý max-flow min-cut: giá trị luồng cực đại bằng sức chứa lát cắt nhỏ nhất.",
+        "Ứng dụng: cặp ghép hai phía, bài toán lát cắt, phân phối tài nguyên."
+      ],
+      "complexity": {
+        "time": "O(V * E^2) Edmonds-Karp; O(V^2 * E) Dinic",
+        "space": "O(V + E)"
+      },
+      "pitfalls": [
+        "Quên thêm cạnh ngược (công suất 0) vào đồ thị thặng dư nên kết quả sai.",
+        "Cạnh vô hướng cần thêm hai chiều với cùng công suất.",
+        "Tràn int khi công suất lớn; dùng long long.",
+        "Đây là chủ đề nâng cao, không cần cho HSG TP; chỉ nên học sau khi đã vững các phần trước."
+      ],
+      "visualizationIdea": "Mạng với số dạng luồng/công suất trên mỗi cạnh; mỗi bước BFS tìm đường tăng luồng được tô sáng, luồng cập nhật và cạnh ngược của đồ thị thặng dư hiển thị bên cạnh; kết thúc tô lát cắt nhỏ nhất.",
+      "references": [
+        {
+          "label": "VNOI Wiki - Bài toán Luồng cực đại trên mạng",
+          "url": "https://wiki.vnoi.info/algo/graph-theory/flow"
+        },
+        {
+          "label": "cp-algorithms - Maximum flow: Edmonds-Karp",
+          "url": "https://cp-algorithms.com/graph/edmonds_karp.html"
+        },
+        {
+          "label": "cp-algorithms - Maximum flow: Dinic",
+          "url": "https://cp-algorithms.com/graph/dinic.html"
+        },
+        {
+          "label": "USACO Guide - Maximum Flow",
+          "url": "https://usaco.guide/adv/max-flow"
+        },
+        {
+          "label": "CSES - Download Speed",
+          "url": "https://cses.fi/problemset/task/1694"
+        }
+      ]
+    }
+  ]
+}
