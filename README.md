@@ -1,17 +1,27 @@
 # MTR.IT
 
-Website học thuật toán trực quan bằng tiếng Việt, hướng tới học sinh ôn thi học sinh giỏi
-Tin học. Mỗi chủ đề có lý thuyết ngắn gọn, mô phỏng code C++ chạy từng bước và danh sách
-bài tập chọn lọc dẫn về đề gốc.
+Website học lập trình thi đấu trực quan bằng tiếng Việt, đi từ con số 0 (cú pháp C++,
+vòng lặp) tới các chủ đề của kỳ thi học sinh giỏi Tin học cấp thành phố và quốc gia. Mỗi
+chủ đề có lý thuyết ngắn gọn, code mẫu C++, bài tập chọn lọc dẫn về đề gốc; các chủ đề
+trọng tâm có thêm mô phỏng code chạy từng bước và mô hình 3D.
+
+Nội dung chia thành 9 chuyên đề theo ba nhóm: nền tảng (C++ cơ bản, nền tảng thuật toán),
+cốt lõi (số học và tổ hợp, quy hoạch động, cấu trúc dữ liệu, lý thuyết đồ thị, xử lý xâu)
+và nâng cao (hình học tính toán, kỹ thuật nâng cao).
 
 Website hoàn toàn tĩnh: không server, không cơ sở dữ liệu. Tiến độ học lưu trong
 `localStorage` của trình duyệt. Sau lần mở đầu tiên, trang dùng được khi mất mạng.
 
 ## Tính năng
 
-- Lộ trình theo giai đoạn, thể hiện quan hệ tiên quyết giữa các chủ đề.
-- Trang chủ đề: trực giác, ý chính, độ phức tạp, lỗi thường gặp, code mẫu C++.
-- Mô phỏng thuật toán từng bước, đồng bộ dòng code với trạng thái đồ thị.
+- Lộ trình tổng xuyên chuyên đề và lộ trình từng chuyên đề theo giai đoạn, thể hiện quan
+  hệ tiên quyết và mức kỳ thi (THCS, THPT, quốc gia) của từng chủ đề.
+- Trang chủ đề chia tab: tổng quan (trực giác, lý thuyết, lỗi thường gặp), mô phỏng, code
+  mẫu C++, bài tập.
+- Mô phỏng code từng bước nằm gọn trong một khung nhìn: dòng code đang chạy đồng bộ với
+  cảnh đồ thị/cây hoặc cảnh bảng/mảng (mảng, xâu, bảng quy hoạch động) và các cấu trúc dữ
+  liệu phụ.
+- Mô hình 3D xoay, phóng to được cho các chủ đề có mô phỏng.
 - Bài tập theo chủ đề, liên kết tới đề gốc.
 - Ghi nhớ tiến độ trên máy, dùng offline (service worker), chạy được trên hosting tĩnh miễn phí.
 
@@ -73,17 +83,22 @@ duyệt. Server chỉ lắng nghe `127.0.0.1`, máy khác trong mạng không tr
 ### Thêm chuyên đề mới
 
 1. Thêm một phần tử vào `src/content/subjects.ts` (`id`, `title`, `tagline`,
-   `description`, `status`, `glyph`).
+   `description`, `status`, `glyph`, `track` là `foundation` / `core` / `advanced`,
+   `order` là thứ tự học giữa các chuyên đề).
 2. Tạo thư mục `src/content/<id>/` với `roadmap.json`, `problems.json` và thư mục
    `topics/`, theo đúng cấu trúc của `src/content/graph/`. Bộ nạp tự nhận thư mục mới.
 3. Chạy `npm run validate:content`.
+
+Id chủ đề phải duy nhất trên toàn bộ website (không chỉ trong một chuyên đề) vì mô phỏng
+được tra theo id chủ đề.
 
 ### Thêm chủ đề
 
 1. Thêm chủ đề vào `topics` trong `roadmap.json` của chuyên đề. Trường bắt buộc theo
    `TopicMeta` (`src/content/types.ts`): `id` (chữ thường, số, dấu `-`), `stage` phải là
    một stage có sẵn, `prerequisites` chỉ tham chiếu id có thật và không tạo vòng,
-   `difficulty` từ 1 đến 5, `hsgRelevance` là `core` / `important` / `advanced`.
+   `difficulty` từ 1 đến 5, `hsgRelevance` là `core` / `important` / `advanced`,
+   `level` (tuỳ chọn) là `thcs` / `thpt` / `voi`.
 2. Tạo `src/content/<chuyên đề>/topics/<id>.ts`, `export default` một `TopicContent`.
 3. Chạy `npm run validate:content`.
 
@@ -104,6 +119,14 @@ Tạo `src/visualizer/algorithms/<topic-id>.ts` (tên file trùng id chủ đề
 một `AlgorithmVisualization` theo `src/visualizer/types.ts`: `id`, `title`, `code` (C++),
 `graph`, `legend` (tuỳ chọn) và `buildTrace()` trả về toàn bộ các bước. `buildTrace` phải
 là hàm thuần. `registry.ts` tự phát hiện file mới, không cần đăng ký thủ công.
+
+Có hai loại cảnh chính:
+
+- Cảnh đồ thị (mặc định): khai báo `graph` với toạ độ đỉnh, mỗi bước cho trạng thái đỉnh
+  và cạnh. Dùng cho đồ thị, cây, heap, segment tree, trie.
+- Cảnh bảng: đặt `stage: 'board'`, `graph: EMPTY_GRAPH`, và mỗi bước có `board` gồm các
+  hàng ô kèm trạng thái, con trỏ chỉ số và nhãn cột. Dùng cho mảng, xâu, sắp xếp, bảng
+  quy hoạch động. Cảnh đồ thị cũng có thể kèm `board` để hiện mảng gốc bên cạnh cây.
 
 ## Phát hành
 
