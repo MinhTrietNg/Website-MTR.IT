@@ -136,7 +136,7 @@ export default function RoadmapStages({
                   {g.stage.title}
                 </h2>
                 {g.stage.goal && (
-                  <p className="rm-stage__goal" title={g.stage.goal}>
+                  <p className="rm-stage__goal">
                     {g.stage.goal}
                   </p>
                 )}
@@ -178,7 +178,6 @@ export default function RoadmapStages({
                         className={cls}
                         data-topic={t.id}
                         data-mark={mark ? 'next' : undefined}
-                        title={t.title}
                         aria-label={`${t.title}. ${STATUS_LABEL[status]}. Mức ${LEVEL_LABEL[lvl]}${
                           out && level ? ` (ngoài mức ${LEVEL_LABEL[level]})` : ''
                         }${needNames.length ? `. Cần học trước: ${needNames.join(', ')}` : ''}`}

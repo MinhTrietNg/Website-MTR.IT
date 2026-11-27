@@ -1,0 +1,91 @@
+/*
+ * Công thức KaTeX trong nội dung.
+ * Nội dòng: cỡ 1.13em để chiều cao chữ x bằng chữ thân (đo 7,99px so với 8,00px ở
+ * 16px), màu theo chữ xung quanh. Trong bảng, pill độ phức tạp, tóm tắt: kế thừa
+ * cỡ chữ của chỗ chứa nên tự nhỏ theo.
+ */
+:root .katex {
+  font-size: var(--fs-math);
+  color: inherit;
+}
+
+/*
+ * Công thức nội dòng dài (trên 20 ký tự hiển thị) được KaTeX cho xuống dòng sau
+ * dấu quan hệ hay phép toán hai ngôi; công thức ngắn giữ trọn trên một dòng.
+ */
+.topic-inline-math.is-short {
+  white-space: nowrap;
+}
+
+/*
+ * Không ngắt dòng bên trong ngoặc: "dp[k+" / "1][r]" hay "min(0 +" / "36, …".
+ * Phần trong ngoặc được gói lúc dựng (src/lib/katex-nobreak.ts).
+ */
+.katex-nobreak {
+  white-space: nowrap;
+}
+
+/* Ngoặc mở trước và dấu câu sau công thức đi cùng dòng với công thức. */
+.topic-math-glue {
+  white-space: nowrap;
+}
+
+.topic-math-glue > .topic-inline-math:not(.is-short) {
+  white-space: normal;
+}
+
+/* Công thức sai: KaTeX hiện nguyên văn TeX; đánh dấu rõ để biên tập viên thấy. */
+.katex-error {
+  padding: 0 2px;
+  border-bottom: 2px dashed var(--danger);
+  color: var(--danger) !important;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+/* ---------- Công thức đứng riêng ---------- */
+.topic-math-fig {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--topic-prose-w);
+  margin: 0;
+}
+
+.topic-math {
+  max-width: 100%;
+  padding: var(--space-2) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-align: center;
+}
+
+.topic-math:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.topic-math .katex-display {
+  margin: 0;
+}
+
+/* Khối rộng hơn khung thì cuộn từ mép trái, không bị cắt mất đầu công thức. */
+.topic-math .katex-display > .katex {
+  display: inline-block;
+  max-width: none;
+  padding: 0 var(--space-1);
+  text-align: left;
+}
+
+.topic-math .katex-display > .katex > .katex-html {
+  white-space: nowrap;
+}
+
+.topic-math__caption {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-faint);
+  text-align: center;
+}

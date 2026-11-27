@@ -93,7 +93,16 @@
   /* Trang chủ đề */
   --topic-bar-h: 48px;
   --topic-aside-w: 400px;
-  --topic-prose-w: 72ch;
+  /* Cột chữ khoảng 65 đến 75 ký tự mỗi dòng ở cỡ thân 16px */
+  --topic-prose-w: 33rem;
+  /* Cùng mục tiêu ký tự cho chữ cỡ 14px (summary, Tóm tắt nhanh): khoảng 72 ký tự */
+  --topic-prose-w-sm: 28.5rem;
+  /* Cột chính: bảng và khối code được rộng hơn cột chữ, mép trái thẳng hàng */
+  --topic-main-w: 39rem;
+  /* Dòng của văn bản đọc dài (lý thuyết, giải thích code) */
+  --lh-prose: 1.7;
+  /* Cỡ công thức nội dòng: chiều cao chữ x của KaTeX bằng chữ thân */
+  --fs-math: 1.13em;
   --ws-pad: var(--space-4);
 
   /* Khung trang: menu chuyên đề */

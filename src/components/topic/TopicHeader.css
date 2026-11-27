@@ -185,14 +185,9 @@
 }
 
 .topic-head__summary {
-  display: -webkit-box;
-  max-width: var(--topic-prose-w);
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  max-width: var(--topic-prose-w-sm);
   font-size: var(--fs-sm);
-  line-height: 22px;
+  line-height: var(--lh-body);
   color: var(--text-muted);
 }
 

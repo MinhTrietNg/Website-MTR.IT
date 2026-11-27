@@ -153,11 +153,12 @@ a.topic-bar-nav__btn:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  max-width: var(--topic-prose-w-sm);
   margin: 0;
   padding-left: var(--space-5);
   color: var(--text);
   font-size: var(--fs-sm);
-  line-height: 22px;
+  line-height: var(--lh-body);
 }
 
 .topic-summary__list li::marker {
@@ -250,6 +251,16 @@ a.topic-bar-nav__btn:hover {
   flex-direction: column;
   gap: var(--space-7);
   min-width: 0;
+  /* Cột chính cho bảng và code; văn bản tự giới hạn ở --topic-prose-w. */
+  max-width: var(--topic-main-w);
+}
+
+/* Khối văn bản của tab Tổng quan nằm trong cột chữ, mép trái thẳng hàng với bảng. */
+.topic-summary,
+.topic-intuition,
+.topic-keyideas,
+.topic-check,
+.topic-refs {
   max-width: var(--topic-prose-w);
 }
 
@@ -320,7 +331,7 @@ a.topic-bar-nav__btn:hover {
   border-radius: var(--radius);
   background: var(--accent-soft);
   font-size: var(--fs-base);
-  line-height: var(--lh-body);
+  line-height: var(--lh-prose);
   color: var(--text);
 }
 
@@ -338,7 +349,7 @@ a.topic-bar-nav__btn:hover {
   position: relative;
   padding-left: var(--space-7);
   font-size: var(--fs-base);
-  line-height: var(--lh-body);
+  line-height: var(--lh-prose);
   color: var(--text);
   counter-increment: idea;
 }
@@ -351,7 +362,7 @@ a.topic-bar-nav__btn:hover {
   width: 32px;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  line-height: calc(var(--fs-base) * 1.6);
+  line-height: calc(var(--fs-base) * var(--lh-prose));
   color: var(--accent);
 }
 
@@ -368,8 +379,8 @@ a.topic-bar-nav__btn:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  height: 32px;
-  padding: 0 var(--space-3);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface-2);
@@ -377,11 +388,14 @@ a.topic-bar-nav__btn:hover {
 }
 
 .topic-complexity__k {
+  flex: none;
   color: var(--text-muted);
 }
 
-.topic-complexity code {
-  font-size: var(--fs-code);
+/* Giá trị: chữ thường (không mono) để chữ Việt và công thức cùng một kiểu. */
+.topic-complexity__v {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
   color: var(--text);
 }
 

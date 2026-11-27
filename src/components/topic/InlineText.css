@@ -8,10 +8,38 @@
   color: var(--text);
   white-space: break-spaces;
   overflow-wrap: anywhere;
+  /* Ô gãy sang dòng sau vẫn có viền và đệm ở cả hai mảnh. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .topic-inline-code.is-short {
+  white-space: pre;
+}
+
+/* Code dài: chỉ ngắt ở dấu cách giữa các mảnh (sau dấu phẩy, dấu gán). */
+.topic-inline-code.is-split {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+.topic-inline-code__part {
+  white-space: pre;
+}
+
+/* Từ đứng trước code dài đi cùng dòng với mảnh đầu của code. */
+.topic-code-glue {
   white-space: nowrap;
+}
+
+/*
+ * Code ngắn có chỗ ngắt dự phòng (sau dấu so sánh, dấu gán): trong ô bảng chữ ở
+ * màn hẹp được xuống dòng giữa các mảnh, không gãy giữa một mảnh.
+ */
+@media (max-width: 480px) {
+  .topic-table:not(.topic-table--run) .topic-inline-code.is-soft {
+    white-space: normal;
+  }
 }
 
 .topic-inline-strong {

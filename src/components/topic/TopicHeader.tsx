@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { TopicMeta } from '@/content/types';
 import DifficultyDots from '@/components/roadmap/DifficultyDots';
 import StatusIcon from '@/components/roadmap/StatusIcon';
+import InlineText from '@/components/topic/InlineText';
 import LevelBadge from '@/components/topic/LevelBadge';
 import { RELEVANCE_LABEL } from '@/lib/taxonomy';
 import './TopicHeader.css';
@@ -17,7 +18,7 @@ interface TopicHeaderProps {
   simHref?: string;
 }
 
-/** Đầu trang chủ đề gọn: đường dẫn + thông số một hàng, tiêu đề, tóm tắt 2 dòng. */
+/** Đầu trang chủ đề gọn: đường dẫn + thông số một hàng, tiêu đề, tóm tắt. */
 export default function TopicHeader({
   subjectId,
   subjectTitle,
@@ -88,8 +89,9 @@ export default function TopicHeader({
       </div>
 
       {meta.summary && (
-        <p className="topic-head__summary" title={meta.summary}>
-          {meta.summary}
+        // Hiện đủ, không cắt dòng: điện thoại không có tooltip để đọc phần bị cắt.
+        <p className="topic-head__summary">
+          <InlineText text={meta.summary} />
         </p>
       )}
     </header>

@@ -107,7 +107,7 @@ const PREVIEW_STEPS: PreviewStep[] = [
   },
   {
     lines: [7, 8],
-    text: 'Đỉnh 4 chưa thăm: đánh dấu, khoảng cách d[4] = 2.',
+    text: 'Đỉnh 4 chưa thăm: đánh dấu và đẩy vào hàng đợi. Đỉnh 4 thuộc lớp 2.',
     queue: [3, 4],
     nodes: { 1: 'done', 2: 'active', 3: 'frontier', 4: 'frontier' },
     edges: { '1-2': 'tree', '1-3': 'tree', '2-4': 'tree' },
@@ -148,7 +148,7 @@ const PREVIEW_STEPS: PreviewStep[] = [
   },
   {
     lines: [4, 7, 8],
-    text: 'u = 4: đỉnh 6 chưa thăm, đẩy vào hàng đợi. Sóng lan tới lớp 3.',
+    text: 'u = 4: đỉnh 6 chưa thăm, đánh dấu và đẩy vào hàng đợi. Đỉnh 6 thuộc lớp 3.',
     queue: [5, 6],
     nodes: {
       1: 'done',
@@ -256,7 +256,7 @@ function CodePreview() {
         </div>
         <span className="home-sim-file">bfs.cpp</span>
         <span className="home-sim-counter">
-          Bước {index + 1} / {PREVIEW_STEPS.length}
+          Bước {index + 1}/{PREVIEW_STEPS.length}
         </span>
       </div>
 

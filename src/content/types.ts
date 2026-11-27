@@ -52,11 +52,17 @@ export interface Roadmap {
 }
 
 /**
- * Khối nội dung lý thuyết. Chuỗi văn bản hỗ trợ định dạng nội dòng:
- * `code` và **in đậm**.
+ * Khối nội dung lý thuyết. Chuỗi văn bản hỗ trợ định dạng nội dòng (xem
+ * `inline-tokens.ts`): `code`, công thức $...$ (LaTeX), dấu đô-la thật \$ và
+ * **in đậm**. Tiêu đề (`heading`, `callout.title`) là văn bản thuần.
+ *
+ * Block `math` là công thức đứng riêng: `tex` là LaTeX không có dấu $ bao ngoài,
+ * `caption` là cụm ngắn bằng văn bản thuần (còn làm nhãn cho trình đọc màn hình),
+ * không chấm cuối.
  */
 export type Block =
   | { type: 'p'; text: string }
+  | { type: 'math'; tex: string; caption?: string }
   | { type: 'list'; items: string[] }
   | { type: 'steps'; items: string[] }
   | {
@@ -73,6 +79,7 @@ export interface TheorySection {
 }
 
 export interface CodeSample {
+  /** Văn bản thuần, không có $...$ hay backtick. */
   title: string;
   /** Mã nguồn C++ đầy đủ, biên dịch được. */
   source: string;

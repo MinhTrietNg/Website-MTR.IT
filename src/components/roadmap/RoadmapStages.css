@@ -112,12 +112,8 @@
   color: var(--text);
 }
 
+/* Mục tiêu chặng hiện đủ: điện thoại không có tooltip để đọc phần bị cắt. */
 .rm-stage__goal {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
   color: var(--text-muted);
   font-size: var(--fs-sm);
   line-height: 20px;
@@ -187,13 +183,9 @@
   color: var(--text-muted);
 }
 
+/* Tên chủ đề hiện đủ, không cắt bằng dấu ba chấm. */
 .rm-card__title {
-  display: -webkit-box;
   min-width: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 20px;
@@ -307,11 +299,6 @@
   .rm-stage__cards {
     padding-left: calc(var(--stage-dot) + var(--space-3));
   }
-
-  .rm-stage__goal {
-    -webkit-line-clamp: unset;
-    line-clamp: none;
-  }
 }
 
 /* Mobile: danh sách dọc */
@@ -327,11 +314,5 @@
 
   .rm-card {
     min-height: 0;
-  }
-
-  /* Mục tiêu chặng 2 dòng để thẻ đầu tiên lên sớm; đầy đủ ở title */
-  .rm-stage__goal {
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
   }
 }

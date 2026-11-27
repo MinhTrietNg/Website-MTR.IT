@@ -261,7 +261,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
         >
           <span
             className="topic-bar-progress__text"
-            title={`Số chủ đề bạn đã đánh dấu học xong trong chuyên đề ${subjectTitle} (không phải số bài tập)`}
+            title={`Số chủ đề đã đánh dấu học xong trong chuyên đề ${subjectTitle} (không phải số bài tập)`}
           >
             <span className="topic-bar-progress__long">Chuyên đề: </span>
             {doneCount}/{ordered.length} chủ đề
@@ -354,13 +354,17 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
       {time && (
         <li>
           <span className="topic-complexity__k">Thời gian</span>
-          <code>{time}</code>
+          <span className="topic-complexity__v">
+            <InlineText text={time} />
+          </span>
         </li>
       )}
       {space && (
         <li>
           <span className="topic-complexity__k">Bộ nhớ</span>
-          <code>{space}</code>
+          <span className="topic-complexity__v">
+            <InlineText text={space} />
+          </span>
         </li>
       )}
     </ul>
@@ -381,7 +385,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
         Tóm tắt nhanh
       </h2>
       <ul className="topic-summary__list">
-        {keyIdeas.slice(0, 5).map((k, i) => (
+        {keyIdeas.map((k, i) => (
           <li key={i}>
             <InlineText text={k} />
           </li>

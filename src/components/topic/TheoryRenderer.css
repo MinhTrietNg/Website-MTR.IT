@@ -1,3 +1,8 @@
+/*
+ * Lý thuyết của trang chủ đề.
+ * Văn bản (p, list, steps, callout, công thức đứng riêng) nằm trong cột chữ
+ * --topic-prose-w (khoảng 65 đến 75 ký tự mỗi dòng); bảng được rộng tới cột chính.
+ */
 .topic-theory {
   display: flex;
   flex-direction: column;
@@ -11,15 +16,25 @@
 }
 
 .topic-theory__heading {
-  margin: 0;
-  font-size: 17px;
+  /* Tiêu đề cách khối đầu 12px, các khối cách nhau 16px. */
+  margin: 0 0 calc(var(--space-3) - var(--space-4));
+  font-size: var(--fs-md);
   font-weight: 600;
+  line-height: var(--lh-tight);
   color: var(--text);
+}
+
+.topic-theory__p,
+.topic-theory__list,
+.topic-theory__steps,
+.topic-callout {
+  max-width: var(--topic-prose-w);
+  font-size: var(--fs-base);
+  line-height: var(--lh-prose);
 }
 
 .topic-theory__p {
   margin: 0;
-  line-height: 1.7;
   color: var(--text-muted);
 }
 
@@ -29,7 +44,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  line-height: 1.65;
   color: var(--text-muted);
 }
 
@@ -44,7 +58,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  line-height: 1.65;
   color: var(--text-muted);
 }
 
@@ -54,6 +67,10 @@
   gap: var(--space-3);
 }
 
+.topic-theory__steps li > span:last-child {
+  min-width: 0;
+}
+
 .topic-theory__step-no {
   display: inline-flex;
   align-items: center;
@@ -61,11 +78,12 @@
   flex-shrink: 0;
   width: 24px;
   height: 24px;
-  margin-top: 1px;
+  /* Căn tâm vòng số với dòng chữ đầu (dòng cao 16px × 1.7). */
+  margin-top: calc((var(--fs-base) * var(--lh-prose) - 24px) / 2);
   border: 1px solid var(--border-strong);
   border-radius: 50%;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--accent);
 }
 
@@ -90,6 +108,7 @@
   margin: 0 0 var(--space-1);
   font-size: 13px;
   font-weight: 600;
+  line-height: var(--lh-body);
   color: var(--viz-frontier);
 }
 
@@ -103,17 +122,29 @@
 
 .topic-callout__text {
   margin: 0;
-  line-height: 1.65;
   color: var(--text-muted);
 }
 
 /* Bảng tương tác */
+/*
+ * Bảng rộng hơn khung thì cuộn ngang; mép còn nội dung hiện một dải sáng nhạt
+ * làm dấu hiệu cuộn. Hai lớp che (attachment local) đi theo nội dung và che dải
+ * sáng khi đã cuộn tới mép, nên bảng vừa khung không có dải nào.
+ */
 .topic-table {
+  --table-hint: color-mix(in srgb, var(--accent) 28%, transparent);
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg-elevated);
+  background:
+    linear-gradient(to right, var(--bg-elevated) 40%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--bg-elevated) 40%, transparent) right / 32px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--table-hint), transparent) left / 12px 100%
+      no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--table-hint), transparent) right / 12px 100%
+      no-repeat scroll,
+    var(--bg-elevated);
 }
 
 .topic-table:focus-visible {
@@ -124,7 +155,7 @@
 .topic-table__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 
 .topic-table__table th,
@@ -137,26 +168,92 @@
 }
 
 .topic-table__table th {
-  white-space: nowrap;
-}
-
-.topic-table__table td {
-  min-width: 96px;
-  line-height: 1.55;
-}
-
-.topic-table__table th {
   position: sticky;
   top: 0;
+  white-space: nowrap;
   background: var(--surface);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
+  line-height: var(--lh-body);
   letter-spacing: 0.02em;
   color: var(--text-muted);
 }
 
 .topic-table__table td {
+  min-width: 96px;
+  line-height: 1.55;
   color: var(--text);
+}
+
+/*
+ * Bảng chữ ở màn hẹp (342px): cột nhiều chữ nhất (lớp `is-prose`, chọn lúc dựng
+ * theo tổng độ dài ô) giữ tối thiểu khoảng 147px để mỗi ô không quá 4 dòng; các
+ * cột khác, thường là tên hay ghi chú ngắn, được hẹp tới 70px. Code ngắn trong ô
+ * ngắt sau dấu so sánh (InlineText.css), không gãy giữa một mảnh.
+ */
+@media (max-width: 480px) {
+  .topic-table:not(.topic-table--run) .topic-table__table th,
+  .topic-table:not(.topic-table--run) .topic-table__table td {
+    padding-right: var(--space-2);
+    padding-left: var(--space-2);
+  }
+
+  /* Tiêu đề cột dài ("Nhãn mới đến nút") được xuống dòng, không ép cột rộng ra. */
+  .topic-table:not(.topic-table--run) .topic-table__table th {
+    white-space: normal;
+  }
+
+  .topic-table:not(.topic-table--run) .topic-table__table td {
+    min-width: 5em;
+  }
+
+  .topic-table:not(.topic-table--run) .topic-table__table td.is-prose {
+    min-width: 10.5em;
+  }
+}
+
+/*
+ * Bảng chỉ tràn khung vài pixel (TheoryRenderer.tsx, TIGHT_MAX): giảm đệm ngang
+ * của ô để vừa khung, không bắt cuộn ngang. Đặt sau các luật trên để thắng.
+ */
+.topic-table.is-tight .topic-table__table th,
+.topic-table.is-tight .topic-table__table td {
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+/* Đệm 6px vẫn chưa vừa (bảng chạy tay, hay bảng chữ thiếu vài pixel): đệm 4px. */
+.topic-table.is-tight-2 .topic-table__table th,
+.topic-table.is-tight-2 .topic-table__table td {
+  padding-right: 4px;
+  padding-left: 4px;
+}
+
+/* Bảng chạy tay: cột là chỉ số, ô là số; số thẳng cột, ô gọn, căn giữa. */
+.topic-table--run .topic-table__table {
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-table--run .topic-table__table th,
+.topic-table--run .topic-table__table td {
+  min-width: 0;
+  padding: 6px var(--space-2);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.topic-table--run .topic-table__table th:first-child,
+.topic-table--run .topic-table__table td:first-child {
+  text-align: left;
+}
+
+/* Màn hẹp: nhãn hàng xuống dòng để các cột số (kể cả cột đáp án) vừa khung. */
+@media (max-width: 480px) {
+  .topic-table--run .topic-table__table th:first-child,
+  .topic-table--run .topic-table__table td:first-child {
+    min-width: 5.5em;
+    white-space: normal;
+  }
 }
 
 .topic-table__table tbody tr:last-child td {

@@ -58,6 +58,9 @@ code,
 pre,
 kbd {
   font-family: var(--font-mono);
+  /* Cascadia Code ghép != thành ≠, <= thành ≤: học sinh phải thấy đúng ký tự gõ vào. */
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
 }
 
 button {

@@ -127,12 +127,17 @@
   white-space: pre;
 }
 
+/*
+ * Lời giải thích dưới code: cỡ thân bài, dòng chữ không vượt cột chữ dù khung code
+ * rộng hết trang (đệm phải co giãn, đường kẻ trên vẫn chạy hết khung).
+ */
 .topic-code__explain {
   margin: 0;
   padding: var(--space-3) var(--space-4);
+  padding-right: max(var(--space-4), calc(100% - var(--topic-prose-w) - var(--space-4)));
   border-top: 1px solid var(--border);
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: var(--fs-base);
+  line-height: var(--lh-prose);
   color: var(--text-muted);
 }
 
