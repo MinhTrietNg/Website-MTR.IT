@@ -149,8 +149,10 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const keyIdeas = (meta.keyIdeas ?? []).filter(Boolean);
   const pitfalls = (meta.pitfalls ?? []).filter(Boolean);
   const references = (meta.references ?? []).filter((r) => r.url);
-  const time = meta.complexity?.time?.trim();
-  const space = meta.complexity?.space?.trim();
+  // Bài cú pháp ghi '—' vì không có độ phức tạp: coi như không có để ẩn mục này.
+  const real = (v?: string) => (v && v.trim() !== '—' ? v.trim() : undefined);
+  const time = real(meta.complexity?.time);
+  const space = real(meta.complexity?.space);
 
   /* ---------- Tab và URL ---------- */
   const tabs: TabDef<TabKey>[] = [
@@ -335,7 +337,8 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const tocKey = toc.map((t) => t.id).join('|');
   // ≥1200: 3D ở cột phải (rộng --topic-aside-w, 4:3). Nhỏ hơn: nằm trong luồng, sau phần mở đầu.
   const modelH = wide ? 300 : narrow ? 260 : 320;
-  const hasAside = wide && (viz || toc.length > 1);
+  const hasAside =
+    wide && (viz || toc.length > 1 || code.length > 0 || problems.length > 0);
 
   const model = viz && (
     <TopicModel3D
@@ -459,6 +462,37 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
       {hasAside && (
         <aside className="topic-overview__aside" aria-label="Mô hình và mục lục">
           {model}
+          {!viz && (
+            // Bài không có mô hình 3D: cột phải hướng dẫn thứ tự học thay vì để trống.
+            <div className="topic-study">
+              <p className="topic-study__title">Học bài này theo thứ tự</p>
+              <ol className="topic-study__steps">
+                <li className="topic-study__step is-current">
+                  <span className="topic-study__no">1</span>
+                  <span className="topic-study__label">Đọc lý thuyết</span>
+                  <span className="topic-study__meta">đang xem</span>
+                </li>
+                {code.length > 0 && (
+                  <li className="topic-study__step">
+                    <button type="button" onClick={() => select('code', 'push')}>
+                      <span className="topic-study__no">2</span>
+                      <span className="topic-study__label">Xem code mẫu</span>
+                      <span className="topic-study__meta">{code.length} chương trình</span>
+                    </button>
+                  </li>
+                )}
+                {problems.length > 0 && (
+                  <li className="topic-study__step">
+                    <button type="button" onClick={() => select('bai-tap', 'push')}>
+                      <span className="topic-study__no">{code.length > 0 ? 3 : 2}</span>
+                      <span className="topic-study__label">Làm bài tập</span>
+                      <span className="topic-study__meta">{problems.length} bài</span>
+                    </button>
+                  </li>
+                )}
+              </ol>
+            </div>
+          )}
           <TopicToc key={tocKey} items={toc} />
         </aside>
       )}
