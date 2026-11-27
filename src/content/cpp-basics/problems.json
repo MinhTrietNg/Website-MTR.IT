@@ -7,8 +7,8 @@
       "url": "https://atcoder.jp/contests/abc200/tasks/abc200_a",
       "topic": "hello-cpp",
       "difficulty": "easy",
-      "summaryVi": "Cho một năm N, in ra năm đó thuộc thế kỷ thứ mấy (năm 1 đến 100 là thế kỷ 1).",
-      "hintVi": "Bài này cần thêm lệnh nhập `cin` (học ở bài Biến, kiểu dữ liệu và nhập xuất) và phép chia nguyên `/` (học ở bài Phép toán và biểu thức). Hãy quay lại làm sau bài Phép toán: thử tay với năm 1, 100, 101 để tìm công thức.",
+      "summaryVi": "Làm sau khi học xong bài Phép toán và biểu thức: cho một năm N, in ra năm đó thuộc thế kỷ thứ mấy (năm 1 đến 100 là thế kỷ 1).",
+      "hintVi": "Làm sau khi học xong bài Phép toán và biểu thức: bài này cần lệnh nhập `cin` (bài Biến, kiểu dữ liệu và nhập xuất) và phép chia nguyên `/` (bài Phép toán và biểu thức). Thử tay với năm 1, 100, 101 để tìm công thức.",
       "verified": true
     },
     {
@@ -19,7 +19,7 @@
       "topic": "variables-io",
       "difficulty": "easy",
       "summaryVi": "Nhập ba số nguyên dương, in trung bình cộng của chúng với đúng 3 chữ số sau dấu chấm.",
-      "hintVi": "Đọc ba số bằng `cin`, cộng lại rồi chia cho `3.0` (có phần thập phân thì kết quả là số thực), in bằng `fixed << setprecision(3)`.",
+      "hintVi": "Khai báo `double` và chia cho `3.0` để không bị chia nguyên (chia cho `3` giữa các số nguyên sẽ mất phần thập phân). Đọc ba số bằng `cin`, cộng lại rồi chia cho `3.0`, in bằng `fixed << setprecision(3)` (cần `#include <iomanip>`).",
       "verified": true
     },
     {
@@ -41,7 +41,7 @@
       "topic": "online-judge",
       "difficulty": "easy",
       "summaryVi": "Bài làm quen với trang chấm: đọc ba số nguyên a, b, c và một chữ s, in tổng a + b + c, dấu cách, rồi in s.",
-      "hintVi": "Chữ (nhiều ký tự) được cất trong biến kiểu `string`: viết `string s; cin >> s;` (kiểu này sẽ học kỹ ở bài Xâu ký tự). In trên đúng một dòng như đề yêu cầu.",
+      "hintVi": "s là một từ: khai báo `string s;` rồi `cin >> s;` (kiểu `string` sẽ học kỹ ở bài Xâu ký tự). In tổng a + b + c, một dấu cách, rồi s, tất cả trên đúng một dòng.",
       "verified": true
     },
     {
@@ -140,7 +140,7 @@
       "topic": "loops",
       "difficulty": "easy",
       "summaryVi": "Cho n và n - 1 số khác nhau trong khoảng 1..n, tìm số còn thiếu.",
-      "hintVi": "Dùng vòng `for` đọc từng số và cộng dồn bằng `s += x`. Tổng 1 + 2 + ... + n bằng `n * (n + 1) / 2`; hiệu hai tổng là đáp án. Nhớ dùng `long long`.",
+      "hintVi": "Không cần mảng: lấy tổng 1 + 2 + ... + n (bằng `n * (n + 1) / 2`) trừ đi tổng các số đã đọc. Dùng vòng `for` đọc từng số và cộng dồn `s += x`; khai báo `n`, `s` kiểu `long long` để không tràn số.",
       "verified": true
     },
     {
@@ -173,7 +173,7 @@
       "topic": "loops",
       "difficulty": "medium",
       "summaryVi": "Có nhiều test (T dòng). Mỗi test cho hai đống xu a, b; mỗi bước lấy 1 xu ở đống này và 2 xu ở đống kia. Hỏi có lấy hết sạch được không.",
-      "hintVi": "Đọc T rồi dùng `while (T--)`. Thử tay vài cặp nhỏ để thấy hai điều kiện: tổng a + b chia hết cho 3, và đống lớn không quá 2 lần đống nhỏ.",
+      "hintVi": "Bài thử thách, có thể để sau: Đọc T rồi dùng `while (T--)`. Thử tay vài cặp nhỏ để thấy hai điều kiện: tổng a + b chia hết cho 3, và đống lớn không quá 2 lần đống nhỏ.",
       "verified": true
     },
     {
@@ -184,7 +184,7 @@
       "topic": "loops",
       "difficulty": "medium",
       "summaryVi": "Có nhiều test. Mỗi test cho hàng y, cột x của một bảng số xếp kiểu xoắn ốc rất lớn, tìm số ở ô đó.",
-      "hintVi": "Dùng `while (T--)`. Vẽ tay góc 5 x 5 của bảng, nhìn theo số lớn hơn giữa x và y, xét thêm số đó chẵn hay lẻ. Giá trị tới 10^18 nên dùng `long long`.",
+      "hintVi": "Bài thử thách, có thể để sau: Dùng `while (T--)`. Vẽ tay góc 5 x 5 của bảng, nhìn theo số lớn hơn giữa x và y, xét thêm số đó chẵn hay lẻ. Giá trị tới 10^18 nên dùng `long long`.",
       "verified": true
     },
     {

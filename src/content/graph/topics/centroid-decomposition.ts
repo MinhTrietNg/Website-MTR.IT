@@ -138,6 +138,115 @@ int main() {
       explain:
         'Có `O(log n)` tầng, mỗi tầng duyệt tổng cộng `O(n)` đỉnh nên độ phức tạp `O(n log n)`. Chú ý ghép mỗi nhánh với các nhánh trước rồi mới thêm vào `cnt`, để không đếm cặp cùng nhánh.',
     },
+    {
+      title: 'Tô màu đỉnh, hỏi đỉnh đã tô gần nhất (Xenia and Tree)',
+      source: `// Input: n m, n-1 dòng "u v" (cây, đỉnh từ 1), rồi m truy vấn "t v"
+//   t = 1: tô đỏ đỉnh v; t = 2: in khoảng cách từ v tới đỉnh đỏ gần nhất
+// Ban đầu chỉ đỉnh 1 màu đỏ. Không dùng đệ quy (an toàn với cây đường thẳng).
+#include <bits/stdc++.h>
+using namespace std;
+
+const int N = 200005, LOG = 18, INF = 1e9;
+int n, m;
+vector<int> adj[N];
+bool removed_[N];
+int cpar[N], clev[N];   // cha và mức của đỉnh trên cây trọng tâm
+int dist_[LOG][N];      // dist_[k][v]: khoảng cách từ v tới tổ tiên trọng tâm mức k
+int best[N];            // best[c]: khoảng cách nhỏ nhất từ c tới đỉnh đỏ đã tô
+int par_[N], sz[N];
+
+// BFS trong thành phần chứa r (bỏ qua đỉnh removed_), trả về thứ tự duyệt
+vector<int> bfsOrder(int r) {
+    vector<int> order = {r};
+    par_[r] = 0;
+    for (size_t i = 0; i < order.size(); i++) {
+        int u = order[i];
+        for (int v : adj[u])
+            if (v != par_[u] && !removed_[v]) { par_[v] = u; order.push_back(v); }
+    }
+    return order;
+}
+
+void build() {
+    // mỗi phần tử: (một đỉnh của thành phần, trọng tâm cha)
+    vector<pair<int, int>> st = {{1, 0}};
+    while (!st.empty()) {
+        auto [r, p] = st.back();
+        st.pop_back();
+        vector<int> order = bfsOrder(r);
+        for (int i = (int)order.size() - 1; i >= 0; i--) { // kích thước, duyệt ngược
+            int u = order[i];
+            sz[u] = 1;
+            for (int v : adj[u])
+                if (v != par_[u] && !removed_[v]) sz[u] += sz[v];
+        }
+        int total = order.size(), c = r;
+        while (true) { // đi xuống nhánh còn quá nửa
+            int nxt = 0;
+            for (int v : adj[c])
+                if (v != par_[c] && !removed_[v] && sz[v] * 2 > total) nxt = v;
+            if (!nxt) break;
+            c = nxt;
+        }
+        cpar[c] = p;
+        clev[c] = p ? clev[p] + 1 : 0;
+        int k = clev[c];
+        // BFS từ trọng tâm: khoảng cách tới c của mọi đỉnh trong thành phần
+        vector<int> q = {c};
+        par_[c] = 0;
+        dist_[k][c] = 0;
+        for (size_t i = 0; i < q.size(); i++) {
+            int u = q[i];
+            for (int v : adj[u])
+                if (v != par_[u] && !removed_[v]) {
+                    par_[v] = u;
+                    dist_[k][v] = dist_[k][u] + 1;
+                    q.push_back(v);
+                }
+        }
+        removed_[c] = true;
+        for (int v : adj[c])
+            if (!removed_[v]) st.push_back({v, c});
+    }
+}
+
+void paint(int v) { // cập nhật mọi tổ tiên trọng tâm của v
+    for (int c = v; c; c = cpar[c])
+        best[c] = min(best[c], dist_[clev[c]][v]);
+}
+
+int query(int v) {
+    int res = INF;
+    for (int c = v; c; c = cpar[c])
+        res = min(res, best[c] + dist_[clev[c]][v]);
+    return res;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n >> m;
+    for (int i = 1; i < n; i++) {
+        int u, v;
+        cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    build();
+    fill(best, best + n + 1, INF);
+    paint(1);
+    while (m--) {
+        int t, v;
+        cin >> t >> v;
+        if (t == 1) paint(v);
+        else cout << query(v) << "\\n";
+    }
+    return 0;
+}
+`,
+      explain:
+        'Khi dựng cây trọng tâm, lưu `cpar[c]` (trọng tâm cha), `clev[c]` (mức) và `dist_[k][v]` (khoảng cách từ `v` tới tổ tiên trọng tâm mức `k`, tính bằng BFS trong thành phần). Đường đi giữa hai đỉnh bất kỳ luôn đi qua một tổ tiên trọng tâm chung của chúng, nên `paint` cập nhật `best` trên chuỗi `O(log n)` tổ tiên và `query` lấy min `best[c] + dist_[clev[c]][v]` trên cùng chuỗi. Dựng `O(n log n)`, mỗi thao tác `O(log n)`. Toàn bộ dùng stack và BFS tường minh nên không tràn stack trên cây đường thẳng.',
+    },
   ],
 };
 

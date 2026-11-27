@@ -50,7 +50,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'info',
           title: 'Vì sao đúng',
-          text: 'Nếu `u` là tổ tiên của `v` thì mọi đỉnh trong `(tin[u], tin[v]]` nằm trong cây con của `u`; đỉnh nông nhất là con của `u` trên đường xuống `v`, cha của nó là `u`. Ngược lại, gọi `c` là con của `lca` chứa `v`: `tin[c]` nằm trong đoạn, và đoạn không chứa `lca` hay tổ tiên của nó, nên đỉnh nông nhất có độ sâu `d[lca] + 1` và cha là `lca`.',
+          text: 'Nếu `u` là tổ tiên của `v` thì mọi đỉnh trong `(tin[u], tin[v]]` nằm trong cây con của `u`; con của `u` trên đường xuống `v` nằm trong đoạn nên đỉnh nông nhất có độ sâu `d[u] + 1`, tức là **một con nào đó** của `u` (không nhất thiết là con chứa `v` nếu nhiều đỉnh cùng độ sâu), và cha của nó luôn là `u`. Ngược lại, gọi `c` là con của `lca` chứa `v`: `tin[c]` nằm trong đoạn, và đoạn không chứa `lca` hay tổ tiên của nó, nên đỉnh nông nhất có độ sâu `d[lca] + 1` và cha là `lca`.',
         },
         {
           type: 'p',

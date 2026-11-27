@@ -1245,7 +1245,7 @@
         "Nếu hai đỉnh trùng nhau thì đó là LCA; ngược lại nhảy cả hai lên từ k lớn xuống nhỏ khi up[k][u] khác up[k][v].",
         "LCA là cha của u sau vòng nhảy cuối.",
         "Khoảng cách giữa u và v là depth[u] + depth[v] - 2 * depth[LCA]; cũng tìm được tổ tiên thứ k bằng cách tương tự.",
-        "Cách khác: Euler tour kết hợp RMQ cho truy vấn O(1) (ngoài phạm vi bài này)."
+        "LCA O(1) mỗi truy vấn: xem mục Nâng cao (thứ tự DFS + sparse table, tiền xử lý O(n log n))."
       ],
       "complexity": {
         "time": "O(N log N) tiền xử lý, O(log N) mỗi truy vấn",

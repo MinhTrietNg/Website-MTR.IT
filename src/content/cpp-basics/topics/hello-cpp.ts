@@ -77,6 +77,18 @@ const content: TopicContent = {
           title: 'Thói quen tốt',
           text: 'Mỗi lần viết thêm vài dòng thì build và chạy thử ngay. Lỗi phát hiện sớm thì dễ tìm hơn nhiều so với viết hết rồi mới chạy.',
         },
+        {
+          type: 'p',
+          text: '**Tự luyện ngay (không cần nộp)**: ba bài dưới đây chỉ cần `cout`, tự viết rồi chạy và so với kết quả mong đợi.',
+        },
+        {
+          type: 'list',
+          items: [
+            'In tên và lớp của em trên hai dòng. Ví dụ kết quả mong đợi: dòng 1 là `Nguyen Van An`, dòng 2 là `Lop 6A` (thay bằng tên và lớp của em).',
+            'In một hình tam giác bằng dấu `*` gồm 3 dòng. Kết quả mong đợi: dòng 1 là `*`, dòng 2 là `**`, dòng 3 là `***`.',
+            'In kết quả của 12 + 30 bằng cách để máy tính tự tính: viết `cout << 12 + 30;` (không đặt trong nháy kép). Kết quả mong đợi: `42`.',
+          ],
+        },
       ],
     },
   ],
@@ -96,15 +108,15 @@ int main() {
     cout << "2 + 3 = " << 2 + 3 << "\\n"; // nối chữ và số trong một lệnh
 
     // Vẽ một khung chữ nhật bằng ký tự
-    cout << "+-------+\\n";
-    cout << "|  C++  |\\n";
-    cout << "+-------+\\n";
+    cout << "+-----+\\n";
+    cout << "| C++ |\\n";
+    cout << "+-----+\\n";
 
     return 0;                            // kết thúc chương trình
 }
 `,
       explain:
-        'Chương trình chạy từ trên xuống, mỗi lệnh `cout` in một phần. Ví dụ chạy: không cần Input; Output gồm 7 dòng: `Xin chao!`, `Toi dang hoc C++.`, `5`, `2 + 3 = 5`, `+-------+`, `|  C++  |`, `+-------+`. Chú ý `"2 + 3"` (trong nháy kép) in ra đúng chữ, còn `2 + 3` (không nháy) in ra `5`.',
+        'Chương trình chạy từ trên xuống, mỗi lệnh `cout` in một phần. Ví dụ chạy: không cần Input; Output gồm 7 dòng: `Xin chao!`, `Toi dang hoc C++.`, `5`, `2 + 3 = 5`, `+-----+`, `| C++ |`, `+-----+`. Chú ý `"2 + 3"` (trong nháy kép) in ra đúng chữ, còn `2 + 3` (không nháy) in ra `5`.',
     },
   ],
 };

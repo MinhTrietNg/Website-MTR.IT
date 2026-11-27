@@ -83,7 +83,7 @@ typedef long long ll;
 
 const ll MOD = 1e9 + 7;
 const int N = 1000000;
-ll fact[N + 1], invFact[N + 1];
+ll fact[N + 1], invFact[N + 1], inv[N + 1];
 
 ll power(ll a, ll b) {
     ll res = 1;
@@ -109,6 +109,12 @@ int main() {
     invFact[N] = power(fact[N], MOD - 2);  // Fermat: a^(p-2) là nghịch đảo
     for (int i = N; i >= 1; i--) invFact[i - 1] = invFact[i] * i % MOD;
 
+    // Nghịch đảo của 1..N trong O(N), không cần lũy thừa (chỉ đúng khi MOD nguyên tố)
+    inv[1] = 1;
+    for (int i = 2; i <= N; i++) inv[i] = (MOD - MOD / i) * inv[MOD % i] % MOD;
+    // Kiểm tra chéo: 1/i = (i-1)! / i!
+    assert(inv[N] == fact[N - 1] * invFact[N] % MOD);
+
     int q;
     cin >> q;
     while (q--) {
@@ -120,7 +126,7 @@ int main() {
 }
 `,
       explain:
-        'Tiền xử lý `O(N + log p)`, mỗi truy vấn `O(1)`. Chỉ gọi lũy thừa nhanh một lần cho `invFact[N]`; gọi cho từng `i` cũng đúng nhưng chậm hơn `log p` lần.',
+        'Tiền xử lý `O(N + log p)`, mỗi truy vấn `O(1)`. Chỉ gọi lũy thừa nhanh một lần cho `invFact[N]`; gọi cho từng `i` cũng đúng nhưng chậm hơn `log p` lần. Mảng `inv[i] = (MOD - MOD / i) * inv[MOD % i] % MOD` cho nghịch đảo của mọi `1..N` trong `O(N)`; công thức này và định lý Fermat đều cần `MOD` nguyên tố. Khi modulo không nguyên tố (chỉ cần `gcd(a, m) = 1`), dùng Euclid mở rộng ở bài Euclid mở rộng và định lý thặng dư Trung Hoa.',
     },
   ],
 };
