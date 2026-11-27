@@ -28,7 +28,8 @@ Website hoàn toàn tĩnh: không server, không cơ sở dữ liệu. Tiến đ
 ## Công nghệ
 
 React 19, TypeScript, Vite 6, React Router (HashRouter), three.js với
-`@react-three/fiber` / `@react-three/drei`, Framer Motion.
+`@react-three/fiber` / `@react-three/drei`, Framer Motion, KaTeX (font tự phục vụ, không
+dùng CDN).
 
 ## Cấu trúc thư mục
 
@@ -101,6 +102,27 @@ Id chủ đề phải duy nhất trên toàn bộ website (không chỉ trong m�
    `level` (tuỳ chọn) là `thcs` / `thpt` / `voi`.
 2. Tạo `src/content/<chuyên đề>/topics/<id>.ts`, `export default` một `TopicContent`.
 3. Chạy `npm run validate:content`.
+
+### Viết công thức và trình bày
+
+Quy ước đầy đủ nằm ở `docs/quy-uoc-trinh-bay.md`. Tóm tắt:
+
+- Công thức nội dòng viết giữa hai dấu `$...$` theo LaTeX và được dựng bằng KaTeX, ví dụ
+  `$O(n \log n)$`, `$1 \le n \le 10^5$`. Dấu đô-la thật viết `\$`.
+- Công thức đứng riêng là block `{ type: 'math', tex, caption? }` trong `sections`.
+- Thứ thuộc về chương trình (tên biến nhiều chữ, lời gọi hàm, toán tử C++) giữ ở dạng
+  `` `code` ``.
+- Tiêu đề chủ đề, tiêu đề mục và tên bài tập là văn bản thuần, không chứa công thức.
+- Lời mô tả bước trong `src/visualizer/algorithms/` là văn bản thuần, ký hiệu toán dùng
+  Unicode (≤, ≥, ≠, ×).
+- Trong chuỗi TypeScript và JSON, mỗi dấu `\` của LaTeX phải viết thành `\\`.
+
+Kiểm tra tự động (KaTeX dựng được, thiếu dấu `\`, câu quá dài, cụm từ sáo rỗng):
+
+```bash
+npm run check:math                       # toàn bộ nội dung
+npm run check:math -- <file> [<file>...] # chỉ các file nêu ra
+```
 
 ### Nhập dữ liệu hàng loạt
 

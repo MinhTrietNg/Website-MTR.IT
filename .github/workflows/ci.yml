@@ -25,4 +25,5 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run validate:content
+      - run: npm run check:math
       - run: npm run build
