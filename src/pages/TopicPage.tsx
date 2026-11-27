@@ -257,8 +257,13 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
           aria-label={`Đã học ${doneCount} trên ${ordered.length} chủ đề của chuyên đề ${subjectTitle}`}
           role="img"
         >
-          <span className="topic-bar-progress__text">
-            {doneCount}/{ordered.length} đã học
+          <span
+            className="topic-bar-progress__text"
+            title={`Số chủ đề bạn đã đánh dấu học xong trong chuyên đề ${subjectTitle} (không phải số bài tập)`}
+          >
+            <span className="topic-bar-progress__long">Chuyên đề: </span>
+            {doneCount}/{ordered.length} chủ đề
+            <span className="topic-bar-progress__long"> đã học</span>
           </span>
           <span className="topic-bar-progress__track" aria-hidden="true">
             <span className="topic-bar-progress__fill" style={{ width: `${pct}%` }} />
@@ -319,7 +324,10 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   /* ---------- Tổng quan ---------- */
   const toc: TocItem[] = [];
   if (meta.intuition) toc.push({ id: 'truc-giac', label: 'Trực giác' });
-  if (keyIdeas.length) toc.push({ id: 'y-chinh', label: 'Ý chính' });
+  if (keyIdeas.length) {
+    if (sections.length) toc.unshift({ id: 'y-chinh', label: 'Tóm tắt nhanh' });
+    else toc.push({ id: 'y-chinh', label: 'Ý chính' });
+  }
   if (sections.length) toc.push({ id: 'ly-thuyet', label: 'Lý thuyết' });
   if (time || space) toc.push({ id: 'do-phuc-tap', label: 'Độ phức tạp' });
   if (pitfalls.length) toc.push({ id: 'tu-kiem-tra', label: 'Tự kiểm tra' });
@@ -362,7 +370,22 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
       </p>
     </Section>
   );
-  const ideas = keyIdeas.length > 0 && (
+  // Đã có lý thuyết: "Ý chính" thành khối tóm tắt gọn ở đầu tab, không như phần lý thuyết thứ hai.
+  const summaryMode = sections.length > 0 && keyIdeas.length > 0;
+  const ideas = summaryMode ? (
+    <section id="y-chinh" tabIndex={-1} className="topic-summary" aria-labelledby="y-chinh-h">
+      <h2 id="y-chinh-h" className="topic-summary__title">
+        Tóm tắt nhanh
+      </h2>
+      <ul className="topic-summary__list">
+        {keyIdeas.slice(0, 5).map((k, i) => (
+          <li key={i}>
+            <InlineText text={k} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : keyIdeas.length > 0 && (
     <Section id="y-chinh" title="Ý chính">
       <ol className="topic-keyideas">
         {keyIdeas.map((k, i) => (
@@ -377,8 +400,9 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const overview = (
     <div className={hasAside ? 'container topic-overview has-aside' : 'container topic-overview'}>
       <div className="topic-overview__main">
+        {summaryMode && ideas}
         {intro}
-        {ideas}
+        {!summaryMode && ideas}
         {inlineModel}
         {load.status === 'loading' && <Loading label="Đang tải nội dung lý thuyết…" />}
         {load.status === 'error' && (

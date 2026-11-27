@@ -95,8 +95,10 @@ function buildTrace(): TraceStep[] {
   const vars1 = (): Record<string, string> => ({
     n: String(N1),
     s: String(s),
-    i: i >= 1 ? String(i) : '-',
+    i: i >= 1 && !loopEnded ? String(i) : '—',
   });
+  // Sau khi vòng for kết thúc, biến i (khai báo trong for) không còn tồn tại.
+  let loopEnded = false;
 
   push(
     [L('int n = 5;'), L('int s = 0;')],
@@ -139,12 +141,15 @@ function buildTrace(): TraceStep[] {
       push(
         L('for (int i = 1;'),
         `Chạy i++: i từ ${oldI} thành ${i}. Kiểm i <= n: ${i} <= ${N1} SAI, ` +
-          `nên vòng for dừng. Thân vòng đã chạy đúng ${N1} lần (i = 1, 2, ..., ${N1}).`,
+          `nên vòng for dừng. Thân vòng đã chạy đúng ${N1} lần (i = 1, 2, ..., ${N1}). ` +
+          'Vì i được khai báo ngay trong for, ra khỏi vòng lặp thì biến i không còn ' +
+          'tồn tại nữa (từ bước sau, ô i hiển thị "—").',
         board1('default', -1, `i = ${i} > n = ${N1}: thoát vòng for · s = ${s}`),
         vars1(),
       );
     }
   }
+  loopEnded = true;
   push(
     L('cout << "Tong = "'),
     `In ra "Tong = ${s}". Kiểm lại bằng tay: 1 + 2 + 3 + 4 + 5 = ${s}. ` +

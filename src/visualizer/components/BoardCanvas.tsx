@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import type { BoardPointer, BoardRow, BoardView, CellState } from '../types';
 import { useElementSize } from '../hooks';
@@ -112,10 +112,24 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
         }
       });
     }
-    return { cols, rows, hasLabel, hasColLabels, hasCaption, barsMax, isBars };
+    // Độ dài nhãn hàng và giá trị ô dài nhất (để đặt bề rộng nhãn và cỡ chữ ô).
+    let labelChars = 0;
+    let valueChars = 1;
+    for (const b of boards) {
+      for (const r of b?.rows ?? []) {
+        labelChars = Math.max(labelChars, [...(r.label ?? '')].length);
+        if (r.display !== 'bars') {
+          for (const c of r.cells) valueChars = Math.max(valueChars, [...c.value].length);
+        }
+      }
+    }
+    return { cols, rows, hasLabel, hasColLabels, hasCaption, barsMax, isBars, labelChars, valueChars };
   }, [boards]);
 
-  const labelW = shape.hasLabel ? LABEL_W : 0;
+  // Nhãn hàng rộng theo nhãn dài nhất (mono 12px ≈ 7.3px/ký tự), trong khoảng 56–150px.
+  const labelW = shape.hasLabel
+    ? Math.min(150, Math.max(LABEL_W, Math.ceil(shape.labelChars * 7.3) + 16))
+    : 0;
   const n = Math.max(1, shape.cols);
   const avail = Math.max(0, size.width - 2 * PAD - labelW);
   const cellMax = compact ? 40 : CELL_MAX;
@@ -169,34 +183,57 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
         ? 64
         : Math.max(64, Math.min(320, (size.height - fixedH) / barsCount));
 
-  // Giữ ô đang xử lý / con trỏ đầu tiên trong tầm nhìn, chỉ cuộn bên trong cảnh.
-  useEffect(() => {
+  // Giữ các ô đang xử lý trong tầm nhìn: đặt scrollTop/scrollLeft của chính khung cảnh
+  // (không cuộn trang). Nhiều ô thì giữ cả cụm nếu vừa, không thì ưu tiên ô ở hàng dưới
+  // cùng (thường là ô đang tính của bảng DP).
+  useLayoutEffect(() => {
     const box = scrollRef.current;
     if (!box) return;
-    const el =
-      box.querySelector<HTMLElement>('.viz-bcell--active, .viz-bcell--swap, .viz-bcell--compare') ??
-      box.querySelector<HTMLElement>('.viz-ptr');
-    if (!el) return;
+    let els = [
+      ...box.querySelectorAll<HTMLElement>('.viz-bcell--active, .viz-bcell--swap, .viz-bcell--compare'),
+    ];
+    if (els.length === 0) els = [...box.querySelectorAll<HTMLElement>('.viz-ptr')].slice(0, 1);
+    if (els.length === 0) return;
     const b = box.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
     const stickyL = labelW + PAD;
     const stickyT = shape.hasColLabels ? COL_LABEL_H + PAD : PAD;
-    let dx = 0;
-    let dy = 0;
-    if (r.left < b.left + stickyL) dx = r.left - b.left - stickyL - 8;
-    else if (r.right > b.right) dx = r.right - b.right + 8;
-    if (r.top < b.top + stickyT) dy = r.top - b.top - stickyT - 8;
-    else if (r.bottom > b.bottom) dy = r.bottom - b.bottom + 8;
-    if (dx !== 0 || dy !== 0) {
-      box.scrollBy({ left: dx, top: dy, behavior: reducedMotion ? 'auto' : 'smooth' });
+    const rs = els.map((e) => e.getBoundingClientRect());
+    // Toạ độ trong nội dung cuộn.
+    const toY = (y: number) => y - b.top + box.scrollTop;
+    const toX = (x: number) => x - b.left + box.scrollLeft;
+    let top = Math.min(...rs.map((r) => toY(r.top)));
+    let bottom = Math.max(...rs.map((r) => toY(r.bottom)));
+    let left = Math.min(...rs.map((r) => toX(r.left)));
+    let right = Math.max(...rs.map((r) => toX(r.right)));
+    const viewH = box.clientHeight - stickyT;
+    const viewW = box.clientWidth - stickyL;
+    if (bottom - top > viewH - 8) {
+      const last = rs.reduce((a, r) => (r.bottom > a.bottom ? r : a));
+      top = toY(last.top);
+      bottom = toY(last.bottom);
     }
-  }, [index, labelW, shape.hasColLabels, reducedMotion]);
+    if (right - left > viewW - 8) {
+      const first = rs[0];
+      left = toX(first.left);
+      right = toX(first.right);
+    }
+    let st = box.scrollTop;
+    if (top < st + stickyT) st = top - stickyT - 4;
+    else if (bottom > st + box.clientHeight) st = bottom - box.clientHeight + 4;
+    let sl = box.scrollLeft;
+    if (left < sl + stickyL) sl = left - stickyL - 4;
+    else if (right > sl + box.clientWidth) sl = right - box.clientWidth + 4;
+    box.scrollTop = Math.max(0, st);
+    box.scrollLeft = Math.max(0, sl);
+  }, [index, labelW, shape.hasColLabels, reducedMotion, cell]);
 
   const style = {
     '--cell-size': `${cell}px`,
     '--cell-gap': `${GAP}px`,
     '--label-w': `${labelW}px`,
     '--cols': n,
+    // Chữ trong ô co theo giá trị dài nhất để không bị cắt giữa chừng (tối thiểu 9px).
+    '--cell-fs': `${Math.max(9, Math.min(14, Math.floor((cell - 6) / (shape.valueChars * 0.62))))}px`,
   } as CSSProperties;
 
   const fontSmall = cell < 34;

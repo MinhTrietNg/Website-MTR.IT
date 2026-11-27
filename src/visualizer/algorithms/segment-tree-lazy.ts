@@ -221,7 +221,9 @@ function buildTrace(): TraceStep[] {
   snap(
     L('int a[8]'),
     `Mảng a = [${A0.join(', ')}]. Segment tree 8 lá: mỗi nút giữ tổng một đoạn; ` +
-      'nút id có hai con 2·id và 2·id+1. lz[id] là phần "cộng thêm" chưa kịp đẩy xuống con.',
+      'nút id có hai con 2·id và 2·id+1. lz[id] là phần "cộng thêm" chưa kịp đẩy xuống con. ' +
+      'Lưu ý: đây là bản rút gọn chỉ có nhãn cộng đoạn; phần kết hợp cả gán đoạn và cộng ' +
+      'đoạn xem ở tab Code mẫu.',
   );
   build(1, 0, N - 1);
   opEdge = {};
@@ -379,7 +381,7 @@ function buildTrace(): TraceStep[] {
 
 const viz: AlgorithmVisualization = {
   id: 'segment-tree-lazy',
-  title: 'Segment tree với lan truyền lười (lazy propagation)',
+  title: 'Segment tree với lan truyền lười (lazy propagation) — bản rút gọn chỉ có cộng đoạn',
   code,
   graph: { directed: false, nodes, edges },
   legend: [

@@ -80,12 +80,13 @@ function buildTrace() {
   while (q.length > 0) {
     // Gộp while + front + pop: ảnh chụp ở bước này đã không còn u trong queue.
     const u = q[0];
-    const before = q.length;
+    const before = `[${q.join(', ')}]`;
     q.shift();
+    const after = q.length > 0 ? `queue còn [${q.join(', ')}]` : 'queue rỗng';
     rec.nodes[u] = 'active';
     rec.snap(
       [L('int u = q.front()'), L('q.pop()')],
-      `Queue còn ${before} phần tử: lấy đỉnh ${u} ở đầu (dist[${u}] = ${dist[u]}) và xoá khỏi queue. Xét các đỉnh kề của ${u}.`,
+      `Queue đang là ${before}: lấy đỉnh ${u} ở đầu (dist[${u}] = ${dist[u]}), ${after}. Xét các đỉnh kề của ${u}.`,
       view(),
       { u },
     );

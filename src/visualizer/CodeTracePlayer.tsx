@@ -126,16 +126,24 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     if (!m || !d || descSize.width === 0) return;
     const p = m.querySelector('p');
     if (!p) return;
+    const hint = m.querySelector<HTMLElement>('.viz-player__hint');
     let max = 0;
+    if (hint) hint.style.display = 'none';
     for (const text of longest) {
       p.textContent = text;
+      max = Math.max(max, m.offsetHeight);
+    }
+    // Bước 0 có thêm dòng gợi ý phím: đo cả mô tả bước 0 lẫn dòng gợi ý.
+    if (hint && Array.isArray(trace) && trace.length > 0) {
+      hint.style.display = '';
+      p.textContent = trace[0].description;
       max = Math.max(max, m.offsetHeight);
     }
     const cs = getComputedStyle(d);
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
     const h = Math.min(150, Math.max(64, Math.ceil(max + pad)));
     setStepH((prev) => (prev === h ? prev : h));
-  }, [longest, descSize.width]);
+  }, [longest, descSize.width, trace]);
 
   // Mô tả dài hơn khung: về đầu và hiện mờ đáy báo còn chữ (cuộn trong khung).
   useEffect(() => {
@@ -409,6 +417,10 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
               Bước {total}/{total}
             </span>
             <p />
+            <p className="viz-player__hint">
+              <span className="viz-hide-sm">Bấm ▶| Bước sau hoặc phím → để chạy từng dòng.</span>
+              <span className="viz-only-sm">Chạm ▶| để chạy từng dòng.</span>
+            </p>
           </div>
         </div>
 

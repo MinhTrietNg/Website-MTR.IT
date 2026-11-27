@@ -177,7 +177,8 @@
   align-items: center;
   min-width: 0;
   min-height: 0;
-  max-height: 40px;
+  /* Tối đa 3 dòng (3 × 16 + 2 × 2 khoảng cách), không cắt nửa dòng. */
+  max-height: 56px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -763,7 +764,7 @@
   background: var(--viz-cell-bg);
   border: 1px solid var(--border-strong);
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--cell-fs, 14px);
   font-weight: 700;
   color: var(--text);
   overflow: hidden;
@@ -774,7 +775,7 @@
     opacity var(--dur) var(--ease);
 }
 .viz-board__inner--small .viz-bcell {
-  font-size: var(--fs-xs);
+  font-size: min(var(--cell-fs, 12px), var(--fs-xs));
 }
 .viz-bcell--empty {
   visibility: hidden;
@@ -953,8 +954,8 @@
     height: 100%;
   }
   .viz-player--board .viz-struct {
-    flex: 1 0 200px;
-    min-width: 200px;
+    flex: 1 1 160px;
+    min-width: 140px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -965,8 +966,8 @@
     height: 100%;
   }
   .viz-player--graph .viz-struct {
-    flex: 1 0 200px;
-    min-width: 200px;
+    flex: 1 1 160px;
+    min-width: 140px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
