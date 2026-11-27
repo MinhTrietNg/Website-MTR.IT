@@ -1,0 +1,335 @@
+import type {
+  AlgorithmVisualization,
+  BoardCell,
+  BoardPointer,
+  BoardRow,
+  CellState,
+  TraceStep,
+} from '../types';
+import { EMPTY_GRAPH } from '../types';
+
+const code = [
+  'vector<int> prefixFunction(const string& s) {',
+  '    int n = s.size();',
+  '    vector<int> pi(n, 0);',
+  '    for (int i = 1; i < n; i++) {',
+  '        int j = pi[i - 1];',
+  '        while (j > 0 && s[i] != s[j]) j = pi[j - 1];',
+  '        if (s[i] == s[j]) j++;',
+  '        pi[i] = j;',
+  '    }',
+  '    return pi;',
+  '}',
+  '',
+  'vector<int> kmpSearch(const string& t, const string& p) {',
+  '    vector<int> pi = prefixFunction(p);',
+  '    int n = t.size(), m = p.size(), j = 0;',
+  '    vector<int> res;',
+  '    for (int i = 0; i < n; i++) {',
+  '        while (j > 0 && t[i] != p[j]) j = pi[j - 1];',
+  '        if (t[i] == p[j]) j++;',
+  '        if (j == m) {',
+  '            res.push_back(i - m + 1);',
+  '            j = pi[j - 1]; // tìm tiếp lần xuất hiện sau',
+  '        }',
+  '    }',
+  '    return res;',
+  '}',
+  '',
+  '// main: kmpSearch("AABABABCABAB", "ABABCABAB");',
+].join('\n');
+
+const lines = code.split('\n');
+const L = (needle: string): number => {
+  const k = lines.findIndex((l) => l.includes(needle));
+  if (k < 0) throw new Error(needle);
+  return k + 1;
+};
+
+const PAT = 'ABABCABAB';
+const TEXT = 'AABABABCABAB';
+const COLS = 12;
+
+function buildTrace(): TraceStep[] {
+  const steps: TraceStep[] = [];
+  const m = PAT.length;
+  const n = TEXT.length;
+  const pi: number[] = Array<number>(m).fill(0);
+  const known: boolean[] = Array<boolean>(m).fill(false);
+  const res: number[] = [];
+  const found = new Set<number>();
+
+  // Trạng thái hiển thị của bước hiện tại.
+  let phase: 1 | 2 = 1;
+  let offset = 0; // cột của p[0] trên bảng
+  let ci = -1; // biến i
+  let cj = 0; // biến j
+  let patSt: Record<number, CellState> = {}; // theo chỉ số trong mẫu
+  let piSt: Record<number, CellState> = {};
+  let txtSt: Record<number, CellState> = {};
+  let vars: Record<string, string> = {};
+
+  const q = (c: string) => `'${c}'`;
+
+  const snap = (line: number | number[], description: string) => {
+    const tCells: BoardCell[] = [];
+    for (let c = 0; c < COLS; c++) {
+      let st: CellState = phase === 1 ? 'muted' : 'default';
+      if (found.has(c)) st = 'selected';
+      if (txtSt[c]) st = txtSt[c];
+      tCells.push({ value: TEXT[c], state: st });
+    }
+    const pCells: BoardCell[] = [];
+    const piCells: BoardCell[] = [];
+    for (let c = 0; c < COLS; c++) {
+      const k = c - offset;
+      if (k < 0 || k >= m) {
+        pCells.push({ value: '', state: 'muted' });
+        piCells.push({ value: '', state: 'muted' });
+        continue;
+      }
+      pCells.push({ value: PAT[k], state: patSt[k] ?? 'default' });
+      piCells.push({
+        value: known[k] ? String(pi[k]) : '',
+        state: piSt[k] ?? (known[k] ? 'sorted' : 'default'),
+      });
+    }
+    const tPtr: BoardPointer[] = [];
+    const pPtr: BoardPointer[] = [];
+    if (phase === 1) {
+      if (ci >= 0) pPtr.push({ index: ci, label: 'i' });
+      if (ci >= 0) pPtr.push({ index: cj, label: 'j' });
+    } else if (ci >= 0 && ci < COLS) {
+      tPtr.push({ index: ci, label: 'i' });
+      if (offset + cj < COLS) pPtr.push({ index: offset + cj, label: 'j' });
+    }
+    const rows: BoardRow[] = [
+      { label: 't', cells: tCells, pointers: tPtr },
+      { label: phase === 1 ? 's = p' : 'p', cells: pCells, pointers: pPtr },
+      { label: 'pi', cells: piCells },
+    ];
+    steps.push({
+      line,
+      description,
+      nodes: {},
+      edges: {},
+      structures: [
+        {
+          kind: 'list',
+          title: 'res (vị trí xuất hiện)',
+          items: res.map((r) => ({ label: String(r) })),
+        },
+      ],
+      variables: { ...vars },
+      board: {
+        rows,
+        colLabels: Array.from({ length: COLS }, (_, c) => String(c)),
+        caption:
+          phase === 1
+            ? `Giai đoạn 1: tính pi trên mẫu ${PAT}`
+            : `Giai đoạn 2: so khớp mẫu với văn bản ${TEXT}`,
+      },
+    });
+  };
+
+  // ---------- Giai đoạn 1: hàm tiền tố ----------
+  known[0] = true;
+  piSt = { 0: 'swap' };
+  vars = { n: String(m) };
+  snap(
+    L('vector<int> pi(n, 0);'),
+    `pi[k] = độ dài tiền tố thật dài nhất của s[0..k] đồng thời là hậu tố của nó. ` +
+      `pi[0] = 0 vì một ký tự không có tiền tố thật nào khác rỗng.`,
+  );
+  for (let i = 1; i < m; i++) {
+    ci = i;
+    let j = pi[i - 1];
+    cj = j;
+    // Tô biên độ dài len: tiền tố s[0..len-1] và hậu tố kết thúc tại end.
+    const borderSt = (len: number, end = i - 1): Record<number, CellState> => {
+      const r: Record<number, CellState> = {};
+      for (let k = 0; k < len; k++) {
+        r[k] = 'window';
+        r[end - len + 1 + k] = 'window';
+      }
+      return r;
+    };
+    patSt = { ...borderSt(j), [i]: 'compare', [j]: 'compare' };
+    piSt = { [i - 1]: 'highlight' };
+    vars = { i: String(i), j: String(j) };
+    snap(
+      L('int j = pi[i - 1];'),
+      j > 0
+        ? `i = ${i}: s[0..${i - 1}] có biên dài pi[${i - 1}] = ${j} (tô nền). Thử nối dài biên này ` +
+            `bằng cách so s[${i}] = ${q(PAT[i])} với s[${j}] = ${q(PAT[j])}.`
+        : `i = ${i}: pi[${i - 1}] = 0 nên chưa có biên nào để nối dài; j = 0, ` +
+            `so s[${i}] = ${q(PAT[i])} với s[0] = ${q(PAT[0])}.`,
+    );
+    while (j > 0 && PAT[i] !== PAT[j]) {
+      const nj = pi[j - 1];
+      patSt = { ...borderSt(j), [i]: 'compare', [j]: 'compare' };
+      piSt = { [j - 1]: 'highlight' };
+      vars = { i: String(i), j: String(j) };
+      snap(
+        L('while (j > 0 && s[i] != s[j])'),
+        `s[${i}] = ${q(PAT[i])} ≠ s[${j}] = ${q(PAT[j])}: không nối dài được biên dài ${j}. ` +
+          `Lùi về biên dài nhất kế tiếp: j = pi[${j - 1}] = ${nj} (ô pi được tô).`,
+      );
+      j = nj;
+      cj = j;
+    }
+    const match = PAT[i] === PAT[j];
+    if (match) j++;
+    pi[i] = j;
+    known[i] = true;
+    patSt = match
+      ? { ...borderSt(j, i), [i]: 'selected', [j - 1]: 'selected' }
+      : { [i]: 'compare', 0: 'compare' };
+    piSt = { [i]: 'swap' };
+    cj = match ? j - 1 : j;
+    vars = { i: String(i), j: String(j) };
+    snap(
+      [L('if (s[i] == s[j]) j++;'), L('pi[i] = j;')],
+      match
+        ? `s[${i}] = s[${j - 1}] = ${q(PAT[i])} nên biên dài thêm 1: pi[${i}] = ${j} ` +
+            `(${PAT.slice(0, j)} vừa là tiền tố vừa là hậu tố của ${PAT.slice(0, i + 1)}).`
+        : `s[${i}] = ${q(PAT[i])} ≠ s[0] = ${q(PAT[0])} và không còn biên nào để lùi, nên pi[${i}] = 0.`,
+    );
+  }
+  ci = -1;
+  patSt = {};
+  piSt = {};
+  vars = {};
+  snap(
+    L('return pi;'),
+    `Xong mảng pi = [${pi.join(', ')}]. Ví dụ pi[8] = 4: ABAB vừa là tiền tố vừa là hậu tố ` +
+      `của ABABCABAB. Mỗi lần lùi j giảm ít nhất 1 nên tổng thời gian là O(m).`,
+  );
+
+  // ---------- Giai đoạn 2: so khớp ----------
+  phase = 2;
+  let j = 0;
+  offset = 0;
+  ci = 0;
+  cj = 0;
+  vars = { n: String(n), m: String(m), j: '0' };
+  snap(
+    L('int n = t.size(), m = p.size(), j = 0;'),
+    `Giờ so khớp mẫu với văn bản. j = số ký tự của mẫu đang khớp liên tiếp, kết thúc tại t[i - 1]. ` +
+      `Mẫu được vẽ dịch sao cho p[j] nằm ngay dưới t[i].`,
+  );
+  const matchedSt = (): void => {
+    patSt = {};
+    txtSt = {};
+    for (let k = 0; k < j; k++) {
+      patSt[k] = 'window';
+      txtSt[offset + k] = 'window';
+    }
+  };
+  for (let i = 0; i < n; i++) {
+    ci = i;
+    while (j > 0 && TEXT[i] !== PAT[j]) {
+      const nj = pi[j - 1];
+      offset = i - j;
+      cj = j;
+      matchedSt();
+      patSt[j] = 'compare';
+      txtSt[i] = 'compare';
+      piSt = { [j - 1]: 'highlight' };
+      vars = { i: String(i), j: String(j) };
+      snap(
+        L('while (j > 0 && t[i] != p[j])'),
+        `t[${i}] = ${q(TEXT[i])} ≠ p[${j}] = ${q(PAT[j])}. ` +
+          (nj > 0
+            ? `Đoạn ${PAT.slice(0, j)} đã khớp có pi[${j - 1}] = ${nj}, nên ${nj} ký tự cuối của nó ` +
+              `trùng với p[0..${nj - 1}]: nhảy j = pi[${j - 1}] = ${nj}, không cần lùi i.`
+            : `Đoạn ${PAT.slice(0, j)} đã khớp có pi[${j - 1}] = 0 (không có biên): ` +
+              `j = 0, bắt đầu lại từ đầu mẫu nhưng vẫn không lùi i.`),
+      );
+      j = nj;
+      offset = i - j;
+      cj = j;
+      matchedSt();
+      for (let k = 0; k < j; k++) patSt[k] = 'highlight';
+      patSt[j] = 'compare';
+      txtSt[i] = 'compare';
+      piSt = {};
+      vars = { i: String(i), j: String(j) };
+      snap(
+        L('while (j > 0 && t[i] != p[j])'),
+        j > 0
+          ? `Mẫu trượt để p[0] nằm ở cột ${offset}: ${PAT.slice(0, j)} (tô nổi bật) chắc chắn ` +
+              `đã khớp với t[${offset}..${i - 1}], so tiếp p[${j}] = ${q(PAT[j])} với t[${i}].`
+          : `j về 0: không còn tiền tố nào khớp, mẫu trượt để p[0] nằm dưới t[${i}].`,
+      );
+    }
+    offset = i - j;
+    cj = j;
+    const match = TEXT[i] === PAT[j];
+    matchedSt();
+    if (match) {
+      patSt[j] = 'selected';
+      txtSt[i] = 'selected';
+    } else {
+      patSt[j] = 'compare';
+      txtSt[i] = 'muted';
+    }
+    piSt = {};
+    const before = j;
+    if (match) j++;
+    vars = { i: String(i), j: String(j) };
+    snap(
+      L('if (t[i] == p[j]) j++;'),
+      match
+        ? `t[${i}] = p[${before}] = ${q(TEXT[i])}: khớp thêm một ký tự, j = ${j}.`
+        : `t[${i}] = ${q(TEXT[i])} ≠ p[0] = ${q(PAT[0])} và j = 0: không lần xuất hiện nào ` +
+            `bắt đầu được ở đây, sang i = ${i + 1}.`,
+    );
+    if (j === m) {
+      const pos = i - m + 1;
+      res.push(pos);
+      for (let k = pos; k <= i; k++) found.add(k);
+      patSt = {};
+      for (let k = 0; k < m; k++) patSt[k] = 'selected';
+      txtSt = {};
+      vars = { i: String(i), j: String(j) };
+      snap(
+        L('res.push_back(i - m + 1);'),
+        `j = m = ${m}: cả mẫu đã khớp với t[${pos}..${i}]. Ghi nhận vị trí ${i} - ${m} + 1 = ${pos}.`,
+      );
+      const nj = pi[j - 1];
+      piSt = { [j - 1]: 'highlight' };
+      vars = { i: String(i), j: String(nj) };
+      snap(
+        L('// tìm tiếp'),
+        `Để tìm cả các lần xuất hiện chồng nhau, không đặt j = 0 mà nhảy j = pi[${j - 1}] = ${nj}: ` +
+          `${PAT.slice(0, nj)} ở cuối đoạn vừa khớp đã là tiền tố của mẫu.`,
+      );
+      j = nj;
+      cj = j;
+    }
+  }
+  ci = -1;
+  patSt = {};
+  txtSt = {};
+  piSt = {};
+  offset = n - j;
+  vars = { j: String(j) };
+  snap(
+    L('return res;'),
+    `Kết thúc: mẫu ${PAT} xuất hiện trong ${TEXT} tại vị trí ${res.join(', ')}. ` +
+      `i chỉ tăng, j tăng tổng cộng ≤ n và mỗi lần nhảy giảm j, nên KMP chạy O(n + m).`,
+  );
+  return steps;
+}
+
+const viz: AlgorithmVisualization = {
+  id: 'kmp',
+  title: 'Hàm tiền tố và thuật toán KMP',
+  code,
+  stage: 'board',
+  graph: EMPTY_GRAPH,
+  buildTrace,
+};
+
+export default viz;

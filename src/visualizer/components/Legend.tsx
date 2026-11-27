@@ -1,4 +1,5 @@
-import type { LegendItem } from '../types';
+import type { CellState, LegendItem } from '../types';
+import { CELL_TEXT } from './BoardCanvas';
 
 const DEFAULT_LEGEND: LegendItem[] = [
   { kind: 'node', state: 'default', label: 'Chưa xét' },
@@ -10,8 +11,26 @@ const DEFAULT_LEGEND: LegendItem[] = [
   { kind: 'edge', state: 'tree', label: 'Cạnh được chọn' },
 ];
 
-/** Chú giải màu trạng thái đỉnh/cạnh. */
-export default function Legend({ items }: { items?: LegendItem[] }) {
+export interface LegendProps {
+  items?: LegendItem[];
+  /** Trạng thái ô xuất hiện trong trace (cảnh dạng bảng). */
+  cellStates?: CellState[];
+}
+
+/** Chú giải màu trạng thái trên một hàng, cuộn ngang khi chật. */
+export default function Legend({ items, cellStates }: LegendProps) {
+  if (cellStates && cellStates.length > 0) {
+    return (
+      <ul className="viz-legend" aria-label="Chú giải trạng thái ô">
+        {cellStates.map((s) => (
+          <li key={s} className="viz-legend__item">
+            <span className={`viz-legend__swatch viz-legend__swatch--cell viz-bcell--${s}`} aria-hidden="true" />
+            {CELL_TEXT[s]}
+          </li>
+        ))}
+      </ul>
+    );
+  }
   const list = items && items.length > 0 ? items : DEFAULT_LEGEND;
   return (
     <ul className="viz-legend" aria-label="Chú giải màu">

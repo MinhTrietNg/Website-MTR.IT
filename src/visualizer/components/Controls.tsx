@@ -1,3 +1,5 @@
+import type { CSSProperties, ReactNode } from 'react';
+
 export const SPEEDS = [0.5, 1, 2] as const;
 export type Speed = (typeof SPEEDS)[number];
 
@@ -6,91 +8,204 @@ export interface ControlsProps {
   total: number;
   playing: boolean;
   speed: Speed;
+  legendOpen: boolean;
+  focused: boolean;
   onTogglePlay: () => void;
   onPrev: () => void;
   onNext: () => void;
   onReset: () => void;
   onSeek: (i: number) => void;
   onSpeed: (s: Speed) => void;
+  onToggleLegend: () => void;
+  onToggleFocus: () => void;
 }
 
-/** Thanh điều khiển phát, tua và tốc độ. */
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg className="viz-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      {children}
+    </svg>
+  );
+}
+
+const I = {
+  first: (
+    <Icon>
+      <rect x="2.5" y="3" width="1.8" height="10" rx="0.6" fill="currentColor" />
+      <path d="M13.5 3.2v9.6L5.6 8z" fill="currentColor" />
+    </Icon>
+  ),
+  prev: (
+    <Icon>
+      <path d="M12 3.2v9.6L4.2 8z" fill="currentColor" />
+    </Icon>
+  ),
+  play: (
+    <Icon>
+      <path d="M4.5 2.8v10.4L13 8z" fill="currentColor" />
+    </Icon>
+  ),
+  pause: (
+    <Icon>
+      <rect x="3.5" y="2.8" width="3" height="10.4" rx="0.8" fill="currentColor" />
+      <rect x="9.5" y="2.8" width="3" height="10.4" rx="0.8" fill="currentColor" />
+    </Icon>
+  ),
+  replay: (
+    <Icon>
+      <path
+        d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M3 2.5v2.8h2.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  ),
+  next: (
+    <Icon>
+      <path d="M2.8 3.2v9.6L10.6 8z" fill="currentColor" />
+      <rect x="11.6" y="3" width="1.8" height="10" rx="0.6" fill="currentColor" />
+    </Icon>
+  ),
+  legend: (
+    <Icon>
+      <circle cx="4" cy="4.5" r="1.8" fill="currentColor" />
+      <circle cx="4" cy="11.5" r="1.8" fill="currentColor" />
+      <rect x="7.5" y="3.7" width="6" height="1.6" rx="0.8" fill="currentColor" />
+      <rect x="7.5" y="10.7" width="6" height="1.6" rx="0.8" fill="currentColor" />
+    </Icon>
+  ),
+  expand: (
+    <Icon>
+      <path
+        d="M2.8 6V2.8H6M10 2.8h3.2V6M13.2 10v3.2H10M6 13.2H2.8V10"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  ),
+  collapse: (
+    <Icon>
+      <path
+        d="M6 2.8V6H2.8M13.2 6H10V2.8M10 13.2V10h3.2M2.8 10H6v3.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  ),
+};
+
+/** Thanh điều khiển dính đáy player: phát, tua, tốc độ, chú giải, tập trung. */
 export default function Controls(p: ControlsProps) {
   const atEnd = p.index >= p.total - 1;
-  const playLabel = p.playing ? 'Tạm dừng' : atEnd ? 'Chạy lại' : p.index === 0 ? 'Start' : 'Tiếp tục';
+  const playLabel = p.playing ? 'Tạm dừng' : atEnd ? 'Chạy lại' : p.index === 0 ? 'Chạy' : 'Tiếp tục';
+  const playIcon = p.playing ? I.pause : atEnd ? I.replay : I.play;
+  const pct = p.total > 1 ? (p.index / (p.total - 1)) * 100 : 0;
   return (
     <div className="viz-controls" role="group" aria-label="Điều khiển mô phỏng">
       <div className="viz-controls__buttons">
         <button
           type="button"
-          className="viz-btn"
+          className="viz-btn viz-btn--icon viz-hide-sm"
           onClick={p.onReset}
           disabled={p.index === 0}
           aria-label="Về bước đầu (Home)"
-          title="Về đầu (Home)"
+          title="Về bước đầu (Home)"
         >
-          <span aria-hidden="true">⏮</span>
+          {I.first}
         </button>
         <button
           type="button"
-          className="viz-btn"
+          className="viz-btn viz-btn--icon"
           onClick={p.onPrev}
           disabled={p.index === 0}
           aria-label="Bước trước (mũi tên trái)"
           title="Bước trước (←)"
         >
-          <span aria-hidden="true">◀</span>
+          {I.prev}
         </button>
         <button
           type="button"
           className="viz-btn viz-btn--primary"
           onClick={p.onTogglePlay}
           aria-label={`${playLabel} (phím cách)`}
-          aria-pressed={p.playing}
+          title={`${playLabel} (phím cách)`}
         >
-          <span aria-hidden="true">{p.playing ? '❚❚' : '▶'}</span>
+          {playIcon}
           <span>{playLabel}</span>
         </button>
         <button
           type="button"
-          className="viz-btn"
+          className="viz-btn viz-btn--icon"
           onClick={p.onNext}
           disabled={atEnd}
           aria-label="Bước sau (mũi tên phải)"
           title="Bước sau (→)"
         >
-          <span aria-hidden="true">▶</span>
+          {I.next}
         </button>
       </div>
 
-      <label className="viz-controls__seek">
-        <span className="viz-controls__count">
-          Bước {p.index + 1} / {p.total}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={Math.max(0, p.total - 1)}
-          value={p.index}
-          onChange={(e) => p.onSeek(Number(e.target.value))}
-          aria-label="Chọn bước"
-          aria-valuetext={`Bước ${p.index + 1} trên ${p.total}`}
-        />
-      </label>
+      <input
+        className="viz-seek"
+        type="range"
+        min={0}
+        max={Math.max(0, p.total - 1)}
+        value={p.index}
+        onChange={(e) => p.onSeek(Number(e.target.value))}
+        aria-label="Chọn bước"
+        aria-valuetext={`Bước ${p.index + 1} trên ${p.total}`}
+        style={{ '--pct': `${pct}%` } as CSSProperties}
+      />
+      <span className="viz-controls__count viz-hide-sm" aria-hidden="true">
+        {p.index + 1}/{p.total}
+      </span>
 
-      <div className="viz-controls__speed" role="radiogroup" aria-label="Tốc độ phát">
+      <div className="viz-controls__speed viz-hide-sm" role="radiogroup" aria-label="Tốc độ phát">
         {SPEEDS.map((s) => (
           <button
             key={s}
             type="button"
             role="radio"
             aria-checked={p.speed === s}
+            aria-label={`Tốc độ ${s} lần`}
             className={`viz-chip${p.speed === s ? ' viz-chip--on' : ''}`}
             onClick={() => p.onSpeed(s)}
           >
             {s}×
           </button>
         ))}
+      </div>
+
+      <div className="viz-controls__tools">
+        <button
+          type="button"
+          className="viz-btn viz-btn--icon viz-hide-sm"
+          onClick={p.onToggleLegend}
+          aria-pressed={p.legendOpen}
+          aria-label={p.legendOpen ? 'Ẩn chú giải' : 'Hiện chú giải'}
+          title={p.legendOpen ? 'Ẩn chú giải' : 'Hiện chú giải'}
+        >
+          {I.legend}
+        </button>
+        <button
+          type="button"
+          className="viz-btn viz-btn--icon"
+          onClick={p.onToggleFocus}
+          aria-pressed={p.focused}
+          aria-label={p.focused ? 'Thoát chế độ tập trung (Esc)' : 'Chế độ tập trung (F)'}
+          title={p.focused ? 'Thoát tập trung (Esc)' : 'Tập trung (F)'}
+        >
+          {p.focused ? I.collapse : I.expand}
+        </button>
       </div>
     </div>
   );

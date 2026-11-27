@@ -1,4 +1,5 @@
-import type { EdgeState, NodeState, VizGraph } from '../types';
+import { useMemo } from 'react';
+import type { EdgeState, NodeState, VizEdge, VizGraph } from '../types';
 
 export interface GraphCanvasProps {
   graph: VizGraph;
@@ -8,6 +9,13 @@ export interface GraphCanvasProps {
 }
 
 const R = 4.4; // bán kính đỉnh trong hệ viewBox
+const W_FS = 2.9; // cỡ chữ trọng số
+const B_FS = 2.5; // cỡ chữ nhãn phụ
+const B_H = 3.8; // chiều cao nhãn phụ
+const CH = 0.62; // bề ngang một ký tự mono theo em
+const MARGIN = 7; // lề quanh đồ thị để chừa chỗ cho nhãn phụ
+const CURVE = 5; // độ cong của cặp cạnh ngược chiều
+const LABEL_MIN = 3.0; // cỡ chữ đỉnh nhỏ nhất (≈ 11px ở khung 1366)
 
 const NODE_TEXT: Record<NodeState, string> = {
   default: 'chưa xét',
@@ -19,14 +27,212 @@ const NODE_TEXT: Record<NodeState, string> = {
   muted: 'mờ',
 };
 
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface EdgeGeom {
+  edge: VizEdge;
+  path: string;
+  /** Điểm trên cạnh tại tham số t (0..1). */
+  at: (t: number) => [number, number];
+  label?: Box & { text: string };
+}
+
+function overlap(a: Box, b: Box, pad = 0.4): number {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + pad;
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + pad;
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+function circleHit(b: Box, cx: number, cy: number, r: number): number {
+  const nx = Math.max(b.x, Math.min(cx, b.x + b.w));
+  const ny = Math.max(b.y, Math.min(cy, b.y + b.h));
+  const d = Math.hypot(nx - cx, ny - cy);
+  return d < r ? (r - d) * 10 : 0;
+}
+
+/** Số đoạn thẳng nhỏ của cạnh đi qua hộp (ước lượng mức đè lên cạnh). */
+function edgeHits(b: Box, geoms: EdgeGeom[]): number {
+  let hits = 0;
+  for (const g of geoms) {
+    for (let i = 1; i < 12; i++) {
+      const [x, y] = g.at(i / 12);
+      if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) hits++;
+    }
+  }
+  return hits;
+}
+
+/**
+ * Hình học cạnh + vị trí trọng số + vị trí nhãn phụ tính một lần cho cả
+ * trace: vị trí nhãn không đổi giữa các bước nên mắt không phải dò lại.
+ */
+function useLayout(graph: VizGraph, allBadges: Record<string, number>) {
+  return useMemo(() => {
+    const pos = new Map(graph.nodes.map((n) => [n.id, n]));
+    const pairs = new Set(graph.edges.map((e) => `${e.from}>${e.to}`));
+    const geoms: EdgeGeom[] = [];
+    for (const e of graph.edges) {
+      const a = pos.get(e.from);
+      const b = pos.get(e.to);
+      if (!a || !b) continue;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      // Cặp cạnh u→v và v→u: uốn cong mỗi cạnh về một phía để không chồng nhau.
+      const bend = graph.directed && pairs.has(`${e.to}>${e.from}`) ? CURVE : 0;
+      const nx = -uy;
+      const ny = ux;
+      const cx = (a.x + b.x) / 2 + nx * bend;
+      const cy = (a.y + b.y) / 2 + ny * bend;
+      const endGap = graph.directed ? R + 0.8 : R;
+      let x1: number;
+      let y1: number;
+      let x2: number;
+      let y2: number;
+      if (bend) {
+        const sa = Math.hypot(cx - a.x, cy - a.y);
+        const sb = Math.hypot(cx - b.x, cy - b.y);
+        x1 = a.x + ((cx - a.x) / sa) * R;
+        y1 = a.y + ((cy - a.y) / sa) * R;
+        x2 = b.x + ((cx - b.x) / sb) * endGap;
+        y2 = b.y + ((cy - b.y) / sb) * endGap;
+      } else {
+        x1 = a.x + ux * R;
+        y1 = a.y + uy * R;
+        x2 = b.x - ux * endGap;
+        y2 = b.y - uy * endGap;
+      }
+      const at = (t: number): [number, number] => {
+        const s = 1 - t;
+        return [
+          s * s * a.x + 2 * s * t * cx + t * t * b.x,
+          s * s * a.y + 2 * s * t * cy + t * t * b.y,
+        ];
+      };
+      const path = bend
+        ? `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`
+        : `M${x1},${y1} L${x2},${y2}`;
+      geoms.push({ edge: e, path, at });
+    }
+
+    const nodeHit = (box: Box, skip?: string[]) => {
+      let s = 0;
+      for (const n of graph.nodes) {
+        if (skip?.includes(n.id)) continue;
+        s += circleHit(box, n.x, n.y, R + 0.6);
+      }
+      return s;
+    };
+
+    // Trọng số: trượt dọc cạnh tới chỗ không đè đỉnh hoặc trọng số khác.
+    const placed: Box[] = [];
+    for (const g of geoms) {
+      if (g.edge.weight === undefined) continue;
+      const text = String(g.edge.weight);
+      const w = Math.max(3.8, text.length * W_FS * CH + 1.8);
+      const h = W_FS + 1.7;
+      let best: Box | null = null;
+      let bestScore = Infinity;
+      for (const t of [0.5, 0.42, 0.58, 0.35, 0.65, 0.3, 0.7]) {
+        const [x, y] = g.at(t);
+        const box = { x: x - w / 2, y: y - h / 2, w, h };
+        let score = nodeHit(box) * 4 + Math.abs(t - 0.5) * 2;
+        for (const p of placed) score += overlap(box, p) * 6;
+        if (score < bestScore) {
+          bestScore = score;
+          best = box;
+        }
+        if (score === 0) break;
+      }
+      if (best) {
+        g.label = { ...best, text };
+        placed.push(best);
+      }
+    }
+
+    // Nhãn phụ: thử 8 hướng quanh đỉnh, chọn chỗ ít đè nhất (đỉnh, nhãn khác, cạnh).
+    const xs = graph.nodes.map((n) => n.x);
+    const ys = graph.nodes.map((n) => n.y);
+    const minX = Math.min(...xs) - R - MARGIN;
+    const maxX = Math.max(...xs) + R + MARGIN;
+    const minY = Math.min(...ys) - R - MARGIN;
+    const maxY = Math.max(...ys) + R + MARGIN;
+    const badgeBoxes = new Map<string, Box>();
+    const order = [...graph.nodes].sort((p, q) => p.y - q.y || p.x - q.x);
+    for (const n of order) {
+      const chars = allBadges[n.id];
+      if (!chars) continue;
+      const w = chars * B_FS * CH + 1.8;
+      const h = B_H;
+      const d = R + 0.8;
+      const cands: [number, number][] = [
+        [n.x + d * 0.55, n.y - d - h * 0.35], // trên-phải
+        [n.x - w / 2, n.y - d - h], // trên
+        [n.x - d * 0.55 - w, n.y - d - h * 0.35], // trên-trái
+        [n.x + d, n.y - h / 2], // phải
+        [n.x - d - w, n.y - h / 2], // trái
+        [n.x - w / 2, n.y + d], // dưới
+        [n.x + d * 0.55, n.y + d * 0.35], // dưới-phải
+        [n.x - d * 0.55 - w, n.y + d * 0.35], // dưới-trái
+      ];
+      let best: Box | null = null;
+      let bestScore = Infinity;
+      cands.forEach(([x, y], k) => {
+        const box = { x, y, w, h };
+        let score = k * 0.05;
+        score += nodeHit(box) * 5;
+        for (const p of placed) score += overlap(box, p) * 8;
+        for (const p of badgeBoxes.values()) score += overlap(box, p) * 8;
+        score += edgeHits(box, geoms) * 0.6;
+        if (x < minX || x + w > maxX || y < minY || y + h > maxY) score += 50;
+        if (score < bestScore) {
+          bestScore = score;
+          best = box;
+        }
+      });
+      if (best) badgeBoxes.set(n.id, best);
+    }
+
+    // Khung nhìn bao trọn đồ thị + nhãn, cố định trong cả trace.
+    let vx0 = minX;
+    let vy0 = minY;
+    let vx1 = maxX;
+    let vy1 = maxY;
+    for (const b of [...badgeBoxes.values(), ...placed]) {
+      vx0 = Math.min(vx0, b.x - 1);
+      vy0 = Math.min(vy0, b.y - 1);
+      vx1 = Math.max(vx1, b.x + b.w + 1);
+      vy1 = Math.max(vy1, b.y + b.h + 1);
+    }
+    const viewBox = `${vx0} ${vy0} ${vx1 - vx0} ${vy1 - vy0}`;
+    return { pos, geoms, badgeBoxes, viewBox };
+  }, [graph, allBadges]);
+}
+
 /** Vẽ đồ thị bằng SVG co giãn, màu theo trạng thái từng bước. */
-export default function GraphCanvas({ graph, nodes, edges, badges }: GraphCanvasProps) {
-  const pos = new Map(graph.nodes.map((n) => [n.id, n]));
+export default function GraphCanvas({
+  graph,
+  nodes,
+  edges,
+  badges,
+  badgeChars,
+}: GraphCanvasProps & {
+  /** Độ dài nhãn phụ dài nhất của mỗi đỉnh qua cả trace (giữ vị trí ổn định). */
+  badgeChars: Record<string, number>;
+}) {
+  const { geoms, badgeBoxes, viewBox } = useLayout(graph, badgeChars);
 
   return (
     <svg
       className="viz-graph"
-      viewBox="0 0 100 70"
+      viewBox={viewBox}
       preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label={`Đồ thị ${graph.directed ? 'có hướng' : 'vô hướng'} gồm ${graph.nodes.length} đỉnh`}
@@ -49,44 +255,15 @@ export default function GraphCanvas({ graph, nodes, edges, badges }: GraphCanvas
       </defs>
 
       <g className="viz-graph__edges">
-        {graph.edges.map((e) => {
-          const a = pos.get(e.from);
-          const b = pos.get(e.to);
-          if (!a || !b) return null;
-          const st = edges[e.id] ?? 'default';
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const len = Math.hypot(dx, dy) || 1;
-          const ux = dx / len;
-          const uy = dy / len;
-          // Đầu mũi tên dừng ở viền đỉnh đích.
-          const endGap = graph.directed ? R + 0.8 : R;
-          const x1 = a.x + ux * R;
-          const y1 = a.y + uy * R;
-          const x2 = b.x - ux * endGap;
-          const y2 = b.y - uy * endGap;
-          const mx = (a.x + b.x) / 2;
-          const my = (a.y + b.y) / 2;
-          const wText = e.weight !== undefined ? String(e.weight) : '';
-          const wW = Math.max(3.6, wText.length * 1.9 + 1.6);
+        {geoms.map((g) => {
+          const st = edges[g.edge.id] ?? 'default';
           return (
-            <g key={e.id} className={`viz-edge viz-edge--${st}`}>
-              <line
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                markerEnd={graph.directed ? `url(#viz-arrow-${st})` : undefined}
-              />
-              {wText && (
-                <g className="viz-edge__weight">
-                  <rect x={mx - wW / 2} y={my - 2.3} width={wW} height={4.6} rx={1.2} />
-                  <text x={mx} y={my} dominantBaseline="central" textAnchor="middle">
-                    {wText}
-                  </text>
-                </g>
-              )}
-            </g>
+            <path
+              key={g.edge.id}
+              className={`viz-edge viz-edge--${st}`}
+              d={g.path}
+              markerEnd={graph.directed ? `url(#viz-arrow-${st})` : undefined}
+            />
           );
         })}
       </g>
@@ -96,20 +273,23 @@ export default function GraphCanvas({ graph, nodes, edges, badges }: GraphCanvas
           const st = nodes[n.id] ?? 'default';
           const label = n.label ?? n.id;
           const badge = badges?.[n.id];
-          const bW = badge ? badge.length * 1.5 + 1.8 : 0;
-          // Nhãn dài hơn 2 ký tự thu nhỏ để không tràn hình tròn.
-          const labelSize = label.length <= 2 ? 3.6 : Math.max(2.2, 7.2 / label.length);
-          // Nhãn phụ đặt phía trên, nếu sát mép trên thì đặt phía dưới.
-          const bY = n.y - R - 4.2 < 0.5 ? n.y + R + 1 : n.y - R - 4.2;
-          const bX = Math.min(Math.max(n.x - bW / 2, 0.5), 99.5 - bW);
+          // Chữ vừa hình tròn thì giữ tròn; nhãn dài thì đỉnh thành viên thuốc, chữ không nhỏ hơn 3.0.
+          const fit = (2 * R - 1.6) / (label.length * CH);
+          const pill = fit < LABEL_MIN;
+          const labelSize = pill ? LABEL_MIN : Math.min(3.6, fit);
+          const pw = pill ? label.length * LABEL_MIN * CH + 2.4 : 0;
           return (
             <g
               key={n.id}
               className={`viz-node viz-node--${st}`}
               aria-label={`Đỉnh ${label}: ${NODE_TEXT[st]}${badge ? `, ${badge}` : ''}`}
             >
-              {st === 'active' && <circle className="viz-node__pulse" cx={n.x} cy={n.y} r={R} />}
-              <circle className="viz-node__body" cx={n.x} cy={n.y} r={R} />
+              {st === 'active' && !pill && <circle className="viz-node__pulse" cx={n.x} cy={n.y} r={R} />}
+              {pill ? (
+                <rect className="viz-node__body" x={n.x - pw / 2} y={n.y - R} width={pw} height={2 * R} rx={R} />
+              ) : (
+                <circle className="viz-node__body" cx={n.x} cy={n.y} r={R} />
+              )}
               <text
                 className="viz-node__label"
                 style={{ fontSize: `${labelSize}px` }}
@@ -120,14 +300,36 @@ export default function GraphCanvas({ graph, nodes, edges, badges }: GraphCanvas
               >
                 {label}
               </text>
-              {badge && (
-                <g className="viz-node__badge">
-                  <rect x={bX} y={bY} width={bW} height={3.6} rx={1} />
-                  <text x={bX + bW / 2} y={bY + 1.8} dominantBaseline="central" textAnchor="middle">
-                    {badge}
-                  </text>
-                </g>
-              )}
+            </g>
+          );
+        })}
+      </g>
+
+      {/* Lớp nhãn vẽ sau cùng để không bị cạnh hay đỉnh che. */}
+      <g className="viz-graph__labels" aria-hidden="true">
+        {geoms.map((g) => {
+          if (!g.label) return null;
+          const st = edges[g.edge.id] ?? 'default';
+          const b = g.label;
+          return (
+            <g key={g.edge.id} className={`viz-weight viz-weight--${st}`}>
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={1.2} />
+              <text x={b.x + b.w / 2} y={b.y + b.h / 2} dominantBaseline="central" textAnchor="middle">
+                {b.text}
+              </text>
+            </g>
+          );
+        })}
+        {graph.nodes.map((n) => {
+          const badge = badges?.[n.id];
+          const b = badgeBoxes.get(n.id);
+          if (!badge || !b) return null;
+          return (
+            <g key={n.id} className="viz-badge">
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={1} />
+              <text x={b.x + b.w / 2} y={b.y + b.h / 2} dominantBaseline="central" textAnchor="middle">
+                {badge}
+              </text>
             </g>
           );
         })}

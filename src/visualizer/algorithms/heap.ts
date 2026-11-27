@@ -1,0 +1,336 @@
+import type {
+  AlgorithmVisualization,
+  BoardView,
+  CellState,
+  EdgeState,
+  NodeState,
+  StructureView,
+  TraceStep,
+  VizGraph,
+} from '../types';
+
+const code = `// Max-heap trên mảng, gốc ở h[1]; con của i là 2i và 2i+1
+int h[N], sz = 0;
+
+void push(int x) {
+    h[++sz] = x;                 // đặt vào lá cuối
+    int i = sz;
+    while (i > 1 && h[i / 2] < h[i]) {
+        swap(h[i / 2], h[i]);    // sift-up: đổi với cha
+        i /= 2;
+    }
+}
+
+int pop() {
+    int top = h[1];
+    h[1] = h[sz--];              // đưa lá cuối lên gốc
+    int i = 1;
+    while (2 * i <= sz) {
+        int c = 2 * i;
+        if (c + 1 <= sz && h[c + 1] > h[c]) c++;
+        if (h[i] >= h[c]) break;
+        swap(h[i], h[c]);        // sift-down: đổi với con lớn hơn
+        i = c;
+    }
+    return top;
+}
+
+// Tương đương priority_queue<int> pq: pq.push(x), pq.top(), pq.pop()
+int main() {
+    for (int x : {4, 7, 2, 9, 5, 8}) push(x);
+    for (int t = 0; t < 3; t++) cout << pop() << ' ';
+}`;
+
+/** Số ô tối đa của heap trong ví dụ (vị trí 1..CAP). */
+const CAP = 6;
+const INPUT = [4, 7, 2, 9, 5, 8];
+const POPS = 3;
+
+const pid = (p: number): string => `p${p}`;
+const eid = (child: number): string => `e${child}`;
+
+const graph: VizGraph = {
+  directed: false,
+  nodes: [
+    { id: 'p1', label: 'h[1]', x: 50, y: 12 },
+    { id: 'p2', label: 'h[2]', x: 28, y: 34 },
+    { id: 'p3', label: 'h[3]', x: 72, y: 34 },
+    { id: 'p4', label: 'h[4]', x: 16, y: 58 },
+    { id: 'p5', label: 'h[5]', x: 40, y: 58 },
+    { id: 'p6', label: 'h[6]', x: 60, y: 58 },
+  ],
+  edges: [
+    { id: 'e2', from: 'p1', to: 'p2' },
+    { id: 'e3', from: 'p1', to: 'p3' },
+    { id: 'e4', from: 'p2', to: 'p4' },
+    { id: 'e5', from: 'p2', to: 'p5' },
+    { id: 'e6', from: 'p3', to: 'p6' },
+  ],
+};
+
+/** Đánh dấu cho một bước: vị trí đang di chuyển, đang so sánh, vừa đổi. */
+interface Marks {
+  active?: number;
+  cmp?: number[];
+  swapped?: [number, number];
+  top?: boolean;
+  /** Vừa lấy gốc ra khỏi heap. */
+  justPopped?: boolean;
+  /** Cạnh (theo vị trí con) đang so sánh hoặc vừa đổi. */
+  edge?: { child: number; state: EdgeState };
+}
+
+function buildTrace(): TraceStep[] {
+  const lines = code.split('\n');
+  const L = (needle: string): number => {
+    const k = lines.findIndex((l) => l.includes(needle));
+    if (k < 0) throw new Error(needle);
+    return k + 1;
+  };
+
+  const h: number[] = new Array<number>(CAP + 1).fill(0);
+  let sz = 0;
+  const popped: number[] = [];
+  const steps: TraceStep[] = [];
+
+  const snap = (
+    line: number | number[],
+    description: string,
+    m: Marks,
+    variables: Record<string, string>,
+  ): void => {
+    const nodes: Record<string, NodeState> = {};
+    const edges: Record<string, EdgeState> = {};
+    const badges: Record<string, string> = {};
+    const cells: { value: string; state?: CellState }[] = [];
+    for (let p = 1; p <= CAP; p++) {
+      let ns: NodeState = 'default';
+      let cs: CellState = 'default';
+      if (p > sz) {
+        ns = 'muted';
+        cs = 'muted';
+      } else {
+        badges[pid(p)] = String(h[p]);
+      }
+      if (m.cmp?.includes(p)) {
+        ns = 'frontier';
+        cs = 'compare';
+      }
+      if (m.swapped && m.swapped.includes(p)) cs = 'swap';
+      if (m.active === p) {
+        ns = 'active';
+        if (cs !== 'swap') cs = 'active';
+      }
+      if (m.top && p === 1) {
+        ns = 'highlight';
+        cs = 'highlight';
+      }
+      nodes[pid(p)] = ns;
+      cells.push({ value: p <= sz ? String(h[p]) : '', state: cs });
+      if (p > 1) edges[eid(p)] = p > sz ? 'muted' : 'default';
+    }
+    if (m.edge) edges[eid(m.edge.child)] = m.edge.state;
+
+    const pointers: { index: number; label: string }[] = [];
+    if (m.active !== undefined && m.active >= 1 && m.active <= CAP) {
+      pointers.push({ index: m.active - 1, label: 'i' });
+    }
+    const cmp = m.cmp ?? [];
+    for (const p of cmp) {
+      if (p === m.active) continue;
+      let label = 'c';
+      if (p < (m.active ?? 0)) label = 'cha';
+      else if (cmp.length === 2) label = p % 2 === 0 ? '2i' : '2i+1';
+      pointers.push({ index: p - 1, label });
+    }
+    const board: BoardView = {
+      rows: [{ label: 'h', cells, pointers }],
+      colLabels: Array.from({ length: CAP }, (_, k) => String(k + 1)),
+      caption: `Mảng h[1..${sz}] (sz = ${sz}); ô mờ nằm ngoài heap`,
+    };
+    const structures: StructureView[] = [
+      {
+        kind: 'list',
+        title: 'Thứ tự pop() ra',
+        items: popped.map((v, k) => ({
+          label: String(v),
+          state: k === popped.length - 1 && m.justPopped ? 'new' : 'default',
+        })),
+      },
+    ];
+    steps.push({
+      line,
+      description,
+      nodes,
+      edges,
+      badges,
+      structures,
+      variables: { sz: String(sz), ...variables },
+      board,
+    });
+  };
+
+  snap(
+    L('int h[N], sz = 0'),
+    `Heap rỗng (sz = 0). Ta sẽ lần lượt push ${INPUT.join(', ')} rồi pop ${POPS} lần. ` +
+      'Quy tắc max-heap: mỗi nút cha luôn ≥ hai nút con, nên phần tử lớn nhất nằm ở gốc h[1].',
+    {},
+    {},
+  );
+
+  // ---- push: thêm vào lá cuối rồi sift-up ----
+  for (const x of INPUT) {
+    snap(L('for (int x :'), `Gọi push(${x}).`, {}, { x: String(x) });
+    sz++;
+    h[sz] = x;
+    let i = sz;
+    snap(
+      L('h[++sz] = x'),
+      i === 1
+        ? `Heap đang rỗng nên ${x} thành gốc h[1]; sz = 1.`
+        : `Tăng sz lên ${sz} và đặt ${x} vào lá cuối h[${sz}] — vị trí duy nhất giữ cây "đầy đủ từ trái sang". ` +
+            `Cha của nó là h[${Math.floor(i / 2)}] = ${h[Math.floor(i / 2)]}.`,
+      { active: i },
+      { x: String(x), i: String(i) },
+    );
+    while (true) {
+      if (i <= 1) {
+        snap(
+          L('while (i > 1'),
+          sz === 1
+            ? `i = 1 là gốc, không còn cha để so sánh: push(${x}) xong.`
+            : `${x} đã lên tới gốc (i = 1) — nó lớn nhất heap. push(${x}) xong.`,
+          { active: i },
+          { x: String(x), i: String(i) },
+        );
+        break;
+      }
+      const p = Math.floor(i / 2);
+      if (!(h[p] < h[i])) {
+        snap(
+          L('while (i > 1'),
+          `So sánh với cha: h[${p}] = ${h[p]} ≥ h[${i}] = ${h[i]}, tính chất heap đã đúng nên dừng sift-up. push(${x}) xong.`,
+          { active: i, cmp: [p], edge: { child: i, state: 'active' } },
+          { x: String(x), i: String(i) },
+        );
+        break;
+      }
+      snap(
+        L('while (i > 1'),
+        `So sánh với cha: h[${p}] = ${h[p]} < h[${i}] = ${h[i]} — cha nhỏ hơn con là sai quy tắc max-heap, phải đổi chỗ.`,
+        { active: i, cmp: [p], edge: { child: i, state: 'active' } },
+        { x: String(x), i: String(i) },
+      );
+      [h[p], h[i]] = [h[i], h[p]];
+      snap(
+        [L('swap(h[i / 2], h[i])'), L('i /= 2')],
+        `Đổi chỗ: ${x} lên h[${p}], ${h[i]} xuống h[${i}]; i = ${i} / 2 = ${p}. Tiếp tục so sánh ${x} với cha mới.`,
+        { active: p, swapped: [p, i], edge: { child: i, state: 'highlight' } },
+        { x: String(x), i: String(p) },
+      );
+      i = p;
+    }
+  }
+
+  // ---- pop: lấy gốc, đưa lá cuối lên rồi sift-down ----
+  for (let t = 0; t < POPS; t++) {
+    snap(L('cout << pop()'), `Gọi pop() lần ${t + 1}.`, {}, { t: String(t) });
+    const top = h[1];
+    snap(
+      L('int top = h[1]'),
+      `Gốc h[1] = ${top} là phần tử lớn nhất heap — đây là giá trị pop() trả về (giống pq.top()).`,
+      { top: true },
+      { top: String(top) },
+    );
+    const last = sz;
+    h[1] = h[sz];
+    sz--;
+    popped.push(top);
+    snap(
+      L('h[1] = h[sz--]'),
+      last === 1
+        ? `Heap chỉ còn một phần tử nên chỉ cần giảm sz về 0.`
+        : `Không thể "khoét" gốc, nên lấy lá cuối h[${last}] = ${h[1]} đè lên gốc và giảm sz còn ${sz}. ` +
+            `Cây vẫn đầy đủ nhưng gốc ${h[1]} có thể nhỏ hơn con — cần sift-down.`,
+      { active: 1, swapped: [1, 1], justPopped: true },
+      { top: String(top), i: '1' },
+    );
+    let i = 1;
+    while (true) {
+      if (2 * i > sz) {
+        snap(
+          L('while (2 * i <= sz)'),
+          `2·i = ${2 * i} > sz = ${sz}: h[${i}] = ${h[i]} không có con, sift-down dừng. Trả về ${top}.`,
+          { active: i },
+          { top: String(top), i: String(i) },
+        );
+        break;
+      }
+      let c = 2 * i;
+      const hasRight = c + 1 <= sz;
+      const pick = hasRight && h[c + 1] > h[c] ? c + 1 : c;
+      snap(
+        [L('int c = 2 * i'), L('if (c + 1 <= sz')],
+        hasRight
+          ? `Hai con của h[${i}] là h[${c}] = ${h[c]} và h[${c + 1}] = ${h[c + 1]}; chọn con lớn hơn c = ${pick} ` +
+              `vì chỉ con lớn nhất mới được phép lên làm cha của con còn lại.`
+          : `h[${i}] chỉ có một con h[${c}] = ${h[c]}, nên c = ${c}.`,
+        { active: i, cmp: hasRight ? [c, c + 1] : [c] },
+        { top: String(top), i: String(i), c: String(pick) },
+      );
+      c = pick;
+      if (h[i] >= h[c]) {
+        snap(
+          L('if (h[i] >= h[c]) break'),
+          `h[${i}] = ${h[i]} ≥ con lớn nhất h[${c}] = ${h[c]}: tính chất heap đã đúng, dừng. Trả về ${top}.`,
+          { active: i, cmp: [c], edge: { child: c, state: 'active' } },
+          { top: String(top), i: String(i), c: String(c) },
+        );
+        break;
+      }
+      snap(
+        L('if (h[i] >= h[c]) break'),
+        `h[${i}] = ${h[i]} < h[${c}] = ${h[c]}: cha nhỏ hơn con, phải đổi chỗ.`,
+        { active: i, cmp: [c], edge: { child: c, state: 'active' } },
+        { top: String(top), i: String(i), c: String(c) },
+      );
+      [h[i], h[c]] = [h[c], h[i]];
+      snap(
+        [L('swap(h[i], h[c])'), L('i = c;')],
+        `Đổi chỗ: ${h[i]} lên h[${i}], ${h[c]} xuống h[${c}]; i = ${c}. Tiếp tục kiểm tra ${h[c]} với các con mới.`,
+        { active: c, swapped: [i, c], edge: { child: c, state: 'highlight' } },
+        { top: String(top), i: String(c) },
+      );
+      i = c;
+    }
+  }
+
+  const rest = h.slice(1, sz + 1);
+  snap(
+    L('return top'),
+    `Kết thúc: ba lần pop() in ra ${popped.join(' ')} — giảm dần, đúng thứ tự của priority_queue<int>. ` +
+      `Heap còn ${sz} phần tử h[1..${sz}] = [${rest.join(', ')}], gốc ${h[1]} là lớn nhất. ` +
+      'Mỗi push/pop chỉ đi một đường từ lá tới gốc nên tốn O(log n).',
+    {},
+    {},
+  );
+  return steps;
+}
+
+const heap: AlgorithmVisualization = {
+  id: 'heap',
+  title: 'Hàng đợi ưu tiên (priority_queue) và heap',
+  code,
+  graph,
+  legend: [
+    { kind: 'node', state: 'active', label: 'Phần tử đang di chuyển (i)' },
+    { kind: 'node', state: 'frontier', label: 'Đang so sánh' },
+    { kind: 'node', state: 'highlight', label: 'Gốc — phần tử lớn nhất' },
+    { kind: 'node', state: 'muted', label: 'Ô trống (ngoài sz)' },
+    { kind: 'edge', state: 'active', label: 'Cặp cha–con đang so sánh' },
+    { kind: 'edge', state: 'highlight', label: 'Vừa đổi chỗ' },
+  ],
+  buildTrace,
+};
+
+export default heap;

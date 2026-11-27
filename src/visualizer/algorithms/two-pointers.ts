@@ -1,0 +1,171 @@
+import type {
+  AlgorithmVisualization,
+  BoardView,
+  CellState,
+  TraceStep,
+} from '../types';
+import { EMPTY_GRAPH } from '../types';
+
+const code = `// Đoạn con dài nhất có tổng <= S, mọi a[i] > 0
+int longestWindow(const vector<int>& a, long long S) {
+    int n = a.size();
+    long long sum = 0;           // tổng cửa sổ [l, r]
+    int best = 0, bestL = 0;
+    int l = 0;
+    for (int r = 0; r < n; r++) {
+        sum += a[r];             // mở rộng sang phải
+        while (sum > S) {        // vượt S: co từ trái
+            sum -= a[l];
+            l++;
+        }
+        // lúc này [l, r] là đoạn dài nhất kết thúc tại r
+        if (r - l + 1 > best) {
+            best = r - l + 1;
+            bestL = l;
+        }
+    }
+    // đáp án: đoạn [bestL, bestL + best - 1]
+    return best;
+}`;
+
+const A = [2, 1, 3, 2, 4, 1, 1, 3, 2, 1];
+const S = 7;
+
+function buildTrace(): TraceStep[] {
+  const lines = code.split('\n');
+  const L = (needle: string): number => {
+    const k = lines.findIndex((l) => l.includes(needle));
+    if (k < 0) throw new Error(needle);
+    return k + 1;
+  };
+  const steps: TraceStep[] = [];
+  const n = A.length;
+  let l = 0;
+  let r = -1;
+  let sum = 0;
+  let best = 0;
+  let bestL = 0;
+
+  // Vẽ bảng: hàng a (cửa sổ + con trỏ) và hàng đoạn tốt nhất
+  const snap = (
+    line: number | number[],
+    description: string,
+    mark: Record<number, CellState> = {},
+    bestState: CellState = 'selected',
+  ): void => {
+    const cells = A.map((v, k) => {
+      let state: CellState = 'default';
+      if (k < l) state = 'muted';
+      else if (k <= r) state = 'window';
+      if (mark[k] !== undefined) state = mark[k];
+      return { value: String(v), state };
+    });
+    const pointers = [{ index: l, label: 'l' }];
+    if (r >= 0) pointers.push({ index: r, label: 'r' });
+    const bestCells = A.map((v, k) =>
+      best > 0 && k >= bestL && k < bestL + best
+        ? { value: String(v), state: bestState }
+        : { value: '', state: 'default' as CellState },
+    );
+    const board: BoardView = {
+      rows: [
+        { label: 'a', cells, pointers },
+        { label: 'tốt nhất', cells: bestCells },
+      ],
+      colLabels: A.map((_, k) => String(k)),
+      caption: `S = ${S} · tổng cửa sổ sum = ${sum}${
+        r >= 0 ? ` (đoạn [${l}, ${r}])` : ''
+      }`,
+    };
+    steps.push({
+      line,
+      description,
+      nodes: {},
+      edges: {},
+      structures: [],
+      variables: {
+        l: String(l),
+        r: r >= 0 ? String(r) : '-',
+        sum: String(sum),
+        best: String(best),
+        bestL: String(bestL),
+      },
+      board: JSON.parse(JSON.stringify(board)) as BoardView,
+    });
+  };
+
+  snap(
+    [L('long long sum = 0'), L('int l = 0')],
+    `Dãy có ${n} số dương, cần đoạn con liên tiếp dài nhất có tổng không vượt S = ${S}. ` +
+      'Cửa sổ ban đầu rỗng: l = 0, sum = 0, best = 0.',
+  );
+
+  for (r = 0; r < n; r++) {
+    sum += A[r];
+    snap(
+      L('sum += a[r]'),
+      `r tiến tới ${r}: đưa a[${r}] = ${A[r]} vào cửa sổ, sum = ${sum}. ` +
+        (sum > S
+          ? `sum = ${sum} > ${S} nên cửa sổ [${l}, ${r}] không hợp lệ, phải co lại.`
+          : `sum = ${sum} <= ${S} nên cửa sổ [${l}, ${r}] vẫn hợp lệ.`),
+      { [r]: 'active' },
+    );
+    while (sum > S) {
+      const removed = A[l];
+      const oldL = l;
+      sum -= removed;
+      l++;
+      snap(
+        [L('sum -= a[l]'), L('l++')],
+        `Bỏ a[${oldL}] = ${removed} khỏi cửa sổ: sum = ${sum}, l = ${l}. ` +
+          (sum > S
+            ? `Vẫn ${sum} > ${S} nên tiếp tục co. `
+            : `Giờ ${sum} <= ${S}, dừng co. `) +
+          `Vì mọi số đều dương, mọi đoạn bắt đầu từ ${oldL} và kết thúc ở r' >= ${r} ` +
+          `đều có tổng > ${S}, nên l không bao giờ cần lùi lại.`,
+        { [oldL]: 'highlight' },
+      );
+    }
+    const len = r - l + 1;
+    if (len > best) {
+      const old = best;
+      best = len;
+      bestL = l;
+      snap(
+        [L('if (r - l + 1 > best)'), L('bestL = l;')],
+        `Cửa sổ [${l}, ${r}] dài ${len} > best cũ = ${old}: cập nhật best = ${best}, ` +
+          `bestL = ${bestL}.`,
+        {},
+        'swap',
+      );
+    } else {
+      snap(
+        L('if (r - l + 1 > best)'),
+        `Cửa sổ [${l}, ${r}] dài ${len}, không dài hơn best = ${best} ` +
+          `(đoạn [${bestL}, ${bestL + best - 1}]) nên giữ nguyên.`,
+      );
+    }
+  }
+
+  r = n - 1;
+  const seg = A.slice(bestL, bestL + best);
+  snap(
+    L('return best;'),
+    `Hết dãy. Đoạn dài nhất có tổng <= ${S} là [${bestL}, ${bestL + best - 1}] ` +
+      `gồm ${seg.join(' + ')} = ${seg.reduce((x, y) => x + y, 0)}, độ dài ${best}. ` +
+      `Mỗi con trỏ chỉ tiến tối đa ${n} lần nên tổng thời gian là O(n).`,
+    Object.fromEntries(seg.map((_, k) => [bestL + k, 'selected' as CellState])),
+  );
+  return steps;
+}
+
+const viz: AlgorithmVisualization = {
+  id: 'two-pointers',
+  title: 'Hai con trỏ và cửa sổ trượt',
+  code,
+  stage: 'board',
+  graph: EMPTY_GRAPH,
+  buildTrace,
+};
+
+export default viz;

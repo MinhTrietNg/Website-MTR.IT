@@ -3,6 +3,8 @@ import type { StructureItem, StructureView } from '../types';
 export interface StructurePanelProps {
   structures: StructureView[];
   variables?: Record<string, string>;
+  /** Tên biến xuất hiện ở bất kỳ bước nào, để khối Biến không đổi cao. */
+  varNames: string[];
 }
 
 const STATE_TEXT: Record<NonNullable<StructureItem['state']>, string> = {
@@ -12,16 +14,25 @@ const STATE_TEXT: Record<NonNullable<StructureItem['state']>, string> = {
   removed: ' (vừa lấy ra)',
 };
 
-function Item({ item, kind }: { item: StructureItem; kind: StructureView['kind'] }) {
+const HINT: Partial<Record<StructureView['kind'], string>> = {
+  queue: 'đầu → cuối',
+  stack: 'đáy → đỉnh',
+};
+
+function Item({ item, kind, top }: { item: StructureItem; kind: StructureView['kind']; top: boolean }) {
   const st = item.state ?? 'default';
-  const text = kind === 'heap' && item.value !== undefined
-    ? `(${item.value}, ${item.label})`
-    : item.value !== undefined
-      ? `${item.label}: ${item.value}`
-      : item.label;
+  const text =
+    kind === 'heap' && item.value !== undefined
+      ? `(${item.value}, ${item.label})`
+      : item.value !== undefined
+        ? `${item.label}: ${item.value}`
+        : item.label;
   return (
-    <li className={`viz-item viz-item--${st}`} aria-label={`${text}${STATE_TEXT[st]}`}>
-      {kind === 'heap' && item.value !== undefined ? (
+    <li
+      className={`viz-item viz-item--${st}${top ? ' viz-item--top' : ''}`}
+      aria-label={`${text}${top ? ' (đỉnh)' : ''}${STATE_TEXT[st]}`}
+    >
+      {item.value !== undefined ? (
         <>
           <span className="viz-item__sub">{item.value}</span>
           <span className="viz-item__main">{item.label}</span>
@@ -44,8 +55,8 @@ function ArrayView({ view }: { view: StructureView }) {
             className={`viz-cell viz-cell--${st}`}
             aria-label={`${view.title.replace('[]', '')}[${it.label}] = ${it.value ?? ''}${STATE_TEXT[st]}`}
           >
-            <span className="viz-cell__value">{it.value ?? ''}</span>
             <span className="viz-cell__index">{it.label}</span>
+            <span className="viz-cell__value">{it.value ?? ''}</span>
           </li>
         );
       })}
@@ -55,50 +66,50 @@ function ArrayView({ view }: { view: StructureView }) {
 
 function View({ view }: { view: StructureView }) {
   if (view.kind === 'array') return <ArrayView view={view} />;
-  const empty = view.items.length === 0;
-  const listCls = `viz-seq viz-seq--${view.kind}`;
-  const items = view.kind === 'stack' ? [...view.items].reverse() : view.items;
+  if (view.items.length === 0) return <p className="viz-seq__empty">(rỗng)</p>;
+  const last = view.items.length - 1;
   return (
-    <div className={`viz-seq-wrap viz-seq-wrap--${view.kind}`}>
-      {view.kind === 'queue' && <span className="viz-seq__end">front</span>}
-      {view.kind === 'stack' && <span className="viz-seq__end">top</span>}
-      {empty ? (
-        <span className="viz-seq__empty">(rỗng)</span>
-      ) : (
-        <ol className={listCls} aria-label={view.title}>
-          {items.map((it, i) => (
-            <Item key={`${it.label}-${it.value ?? ''}-${i}`} item={it} kind={view.kind} />
-          ))}
-        </ol>
-      )}
-      {view.kind === 'queue' && <span className="viz-seq__end">back</span>}
-    </div>
+    <ol className={`viz-seq viz-seq--${view.kind}`} aria-label={view.title}>
+      {view.items.map((it, i) => (
+        <Item
+          key={`${it.label}-${it.value ?? ''}-${i}`}
+          item={it}
+          kind={view.kind}
+          top={view.kind === 'stack' && i === last}
+        />
+      ))}
+    </ol>
   );
 }
 
-/** Các cấu trúc dữ liệu phụ và biến đang theo dõi. */
-export default function StructurePanel({ structures, variables }: StructurePanelProps) {
-  const vars = variables ? Object.entries(variables) : [];
+/** Biến đang theo dõi và các cấu trúc dữ liệu phụ; chip tự xuống dòng. */
+export default function StructurePanel({ structures, variables, varNames }: StructurePanelProps) {
   return (
     <div className="viz-structs">
-      {structures.map((s) => (
-        <section key={s.title} className={`viz-struct viz-struct--${s.kind}`}>
-          <h4 className="viz-struct__title">{s.title}</h4>
-          <View view={s} />
-        </section>
-      ))}
-      {vars.length > 0 && (
-        <section className="viz-struct viz-struct--vars">
+      {varNames.length > 0 && (
+        <section className="viz-struct viz-struct--vars" aria-label="Biến">
           <h4 className="viz-struct__title">Biến</h4>
           <dl className="viz-vars">
-            {vars.map(([k, v]) => (
+            {varNames.map((k) => (
               <div key={k} className="viz-var">
                 <dt>{k}</dt>
-                <dd>{v}</dd>
+                <dd>{variables?.[k] ?? '—'}</dd>
               </div>
             ))}
           </dl>
         </section>
+      )}
+      {structures.map((s) => (
+        <section key={s.title} className={`viz-struct viz-struct--${s.kind}`} aria-label={s.title}>
+          <h4 className="viz-struct__title">
+            <span>{s.title}</span>
+            {HINT[s.kind] && <span className="viz-struct__hint">{HINT[s.kind]}</span>}
+          </h4>
+          <View view={s} />
+        </section>
+      ))}
+      {varNames.length === 0 && structures.length === 0 && (
+        <p className="viz-seq__empty">Bước này không có cấu trúc phụ.</p>
       )}
     </div>
   );

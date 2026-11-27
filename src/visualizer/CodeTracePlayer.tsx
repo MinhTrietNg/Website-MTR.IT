@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import { loadVisualization } from './registry';
-import type { AlgorithmVisualization, TraceStep } from './types';
+import type { AlgorithmVisualization, CellState, TraceStep } from './types';
 import CodePanel from './components/CodePanel';
 import GraphCanvas from './components/GraphCanvas';
+import BoardCanvas from './components/BoardCanvas';
 import StructurePanel from './components/StructurePanel';
 import Controls from './components/Controls';
 import type { Speed } from './components/Controls';
 import Legend from './components/Legend';
+import { useElementSize, usePrefersReducedMotion } from './hooks';
 import './components/visualizer.css';
 
 export interface CodeTracePlayerProps {
@@ -21,22 +23,23 @@ type LoadState =
   | { status: 'error'; message: string }
   | { status: 'ready'; viz: AlgorithmVisualization };
 
+/** Player đang giữ phím tắt mức trang (chỉ một player nhận phím). */
+let keyOwner: symbol | null = null;
+
 /** Thời gian mỗi bước ở tốc độ 1× (ms). */
 const BASE_DELAY = 1100;
 
-function usePrefersReducedMotion(): boolean {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [reduced, setReduced] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return reduced;
-}
+const CELL_ORDER: CellState[] = [
+  'default',
+  'active',
+  'compare',
+  'swap',
+  'window',
+  'selected',
+  'sorted',
+  'highlight',
+  'muted',
+];
 
 export default function CodeTracePlayer({ topicId }: CodeTracePlayerProps) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
@@ -94,10 +97,89 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
+  const [legendOpen, setLegendOpen] = useState(true);
+  const [focused, setFocused] = useState(false);
+  // Điện thoại: mặc định xem "Dữ liệu" (cảnh + cấu trúc), code mở bằng tab.
+  const [panel, setPanel] = useState<'code' | 'data'>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? 'data' : 'code',
+  );
   const reducedMotion = usePrefersReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const descRef = useRef<HTMLDivElement>(null);
+  const [descMore, setDescMore] = useState(false);
 
-  const total = Array.isArray(trace) ? trace.length : 0;
+  // Hộp mô tả cao theo câu dài nhất của cả trace (đo theo bề ngang hiện tại, cố định
+  // suốt trace nên không nhảy), trong giới hạn 64–150px.
+  const measureRef = useRef<HTMLDivElement>(null);
+  const descSize = useElementSize(descRef);
+  const [stepH, setStepH] = useState<number | null>(null);
+  const longest = useMemo(() => {
+    if (!Array.isArray(trace)) return [] as string[];
+    return [...trace]
+      .map((s) => s.description)
+      .sort((a, b) => b.length - a.length)
+      .slice(0, 6);
+  }, [trace]);
+  useLayoutEffect(() => {
+    const m = measureRef.current;
+    const d = descRef.current;
+    if (!m || !d || descSize.width === 0) return;
+    const p = m.querySelector('p');
+    if (!p) return;
+    let max = 0;
+    for (const text of longest) {
+      p.textContent = text;
+      max = Math.max(max, m.offsetHeight);
+    }
+    const cs = getComputedStyle(d);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    const h = Math.min(150, Math.max(64, Math.ceil(max + pad)));
+    setStepH((prev) => (prev === h ? prev : h));
+  }, [longest, descSize.width]);
+
+  // Mô tả dài hơn khung: về đầu và hiện mờ đáy báo còn chữ (cuộn trong khung).
+  useEffect(() => {
+    const d = descRef.current;
+    if (!d) return;
+    d.scrollTop = 0;
+    const check = () => setDescMore(d.scrollHeight > d.clientHeight + 1 && d.scrollTop + d.clientHeight < d.scrollHeight - 1);
+    check();
+    d.addEventListener('scroll', check, { passive: true });
+    return () => d.removeEventListener('scroll', check);
+  }, [index]);
+
+  const steps = Array.isArray(trace) ? trace : [];
+  const total = steps.length;
   const last = total - 1;
+
+  // Thông tin suy ra từ cả trace để bố cục không nhảy giữa các bước.
+  const derived = useMemo(() => {
+    const isBoard =
+      viz.stage === 'board' ||
+      (viz.graph.nodes.length === 0 && steps.some((s) => s.board !== undefined));
+    const varNames: string[] = [];
+    const seenVar = new Set<string>();
+    const badgeChars: Record<string, number> = {};
+    const cellSeen = new Set<CellState>();
+    for (const s of steps) {
+      for (const k of Object.keys(s.variables ?? {})) {
+        if (!seenVar.has(k)) {
+          seenVar.add(k);
+          varNames.push(k);
+        }
+      }
+      for (const [id, b] of Object.entries(s.badges ?? {})) {
+        badgeChars[id] = Math.max(badgeChars[id] ?? 0, [...b].length);
+      }
+      for (const r of s.board?.rows ?? []) {
+        for (const c of r.cells) cellSeen.add(c.state ?? 'default');
+      }
+    }
+    const cellStates = CELL_ORDER.filter((c) => cellSeen.has(c));
+    const boards = steps.map((s) => s.board);
+    const hasBoard = boards.some((b) => b !== undefined);
+    return { isBoard, hasBoard, varNames, badgeChars, cellStates, boards };
+  }, [viz, steps]);
 
   // Tự chạy bước tiếp theo khi đang phát; dừng ở bước cuối.
   useEffect(() => {
@@ -109,6 +191,23 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     const t = window.setTimeout(() => setIndex((i) => Math.min(i + 1, last)), BASE_DELAY / speed);
     return () => window.clearTimeout(t);
   }, [playing, index, last, speed]);
+
+  // Chế độ tập trung: khoá cuộn trang phía sau, Esc để thoát.
+  useEffect(() => {
+    if (!focused) return;
+    // Khoá cuộn trang bằng class (global.css lo phần style), không ghi style inline lên html.
+    const html = document.documentElement;
+    html.classList.add('is-viz-focus');
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setFocused(false);
+    };
+    window.addEventListener('keydown', onKey);
+    rootRef.current?.focus({ preventScroll: true });
+    return () => {
+      html.classList.remove('is-viz-focus');
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [focused]);
 
   const togglePlay = useCallback(() => {
     if (playing) {
@@ -134,25 +233,76 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     setPlaying(false);
     setIndex(i);
   }, []);
+  const toggleFocus = useCallback(() => setFocused((f) => !f), []);
+  const toggleLegend = useCallback(() => setLegendOpen((o) => !o), []);
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const tag = (e.target as HTMLElement).tagName;
-    const native = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
-    const onButton = tag === 'BUTTON';
-    if (e.key === ' ' && !native && !onButton) {
-      e.preventDefault();
-      togglePlay();
-    } else if (e.key === 'ArrowLeft' && !native) {
-      e.preventDefault();
-      prev();
-    } else if (e.key === 'ArrowRight' && !native) {
-      e.preventDefault();
-      next();
-    } else if (e.key === 'Home' && !native) {
-      e.preventDefault();
-      reset();
+  /** Xử lý phím tắt; trả về true nếu đã dùng phím. */
+  const handleKey = (e: { key: string; target: EventTarget | null; ctrlKey: boolean; altKey: boolean; metaKey: boolean }, global: boolean): boolean => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return false;
+    const el = e.target instanceof HTMLElement ? e.target : null;
+    if (el) {
+      const tag = el.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el.isContentEditable) return false;
+      // Ở mức trang: nhường phím cho nút/liên kết/thanh tab đang có focus bên ngoài player.
+      if (global && el !== document.body && el.closest('button, a, [role="tablist"], [role="menu"], [role="listbox"], [role="slider"]')) {
+        return false;
+      }
+      if (e.key === ' ' && tag === 'BUTTON') return false;
+    }
+    switch (e.key) {
+      case ' ':
+        togglePlay();
+        return true;
+      case 'ArrowLeft':
+        prev();
+        return true;
+      case 'ArrowRight':
+        next();
+        return true;
+      case 'Home':
+        reset();
+        return true;
+      case 'f':
+      case 'F':
+        toggleFocus();
+        return true;
+      default:
+        return false;
     }
   };
+  const keyRef = useRef(handleKey);
+  keyRef.current = handleKey;
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (handleKey(e, false)) e.preventDefault();
+  };
+
+  // Phím tắt ở mức trang khi player đang hiển thị và focus chưa ở đâu cụ thể.
+  // Chỉ player được thấy gần nhất nhận phím.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const me = Symbol('player');
+    let visible = false;
+    const io = new IntersectionObserver(([en]) => {
+      visible = (en?.intersectionRatio ?? 0) > 0.3;
+      if (visible) keyOwner = me;
+      else if (keyOwner === me) keyOwner = null;
+    }, { threshold: [0, 0.3, 0.6] });
+    io.observe(el);
+    const onDocKey = (e: globalThis.KeyboardEvent) => {
+      if (e.defaultPrevented || !visible || keyOwner !== me) return;
+      if (el.contains(e.target as Node)) return; // đã xử lý ở onKeyDown của player
+      if (keyRef.current(e, true)) e.preventDefault();
+    };
+    document.addEventListener('keydown', onDocKey);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('keydown', onDocKey);
+      if (keyOwner === me) keyOwner = null;
+    };
+    // Gắn một lần cho mỗi player; phím đọc handler mới nhất qua keyRef.
+  }, [total]);
 
   if (!Array.isArray(trace)) {
     return (
@@ -170,46 +320,144 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   }
 
   const step = trace[Math.min(index, last)];
+  // Dải "dòng đang chạy" cho điện thoại khi đang xem tab Dữ liệu.
+  const firstLine = Array.isArray(step.line) ? Math.min(...step.line) : step.line;
+  const runLine = { no: firstLine, text: (viz.code.split('\n')[firstLine - 1] ?? '').trim() };
+  const cls = [
+    'viz-player',
+    derived.isBoard ? 'viz-player--board' : 'viz-player--graph',
+    reducedMotion ? 'viz-player--still' : '',
+    focused ? 'viz-player--focus' : '',
+    legendOpen ? '' : 'viz-player--nolegend',
+    `viz-player--panel-${panel}`,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div
-      className={`viz-player${reducedMotion ? ' viz-player--still' : ''}`}
+      ref={rootRef}
+      className={cls}
       tabIndex={0}
       onKeyDown={onKeyDown}
       role="region"
-      aria-label={`Mô phỏng ${viz.title}. Phím cách: phát hoặc dừng, mũi tên trái/phải: lùi/tới, Home: về đầu.`}
+      data-step={Math.min(index, last)}
+      data-total={total}
+      aria-label={`Mô phỏng ${viz.title}. Phím cách: chạy hoặc dừng; mũi tên trái, phải: lùi, tới; Home: về đầu; F: tập trung.`}
     >
-      <header className="viz-player__head">
-        <h3 className="viz-player__title">{viz.title}</h3>
-        <Legend items={viz.legend} />
-      </header>
-
-      <div className="viz-player__grid">
+      <h2 className="viz-sr">{viz.title}</h2>
+      <div
+        className="viz-player__grid"
+        style={stepH ? ({ '--viz-step-h': `${stepH}px` } as CSSProperties) : undefined}
+      >
         <div className="viz-player__code">
           <CodePanel code={viz.code} line={step.line} reducedMotion={reducedMotion} />
         </div>
-        <div className="viz-player__graph">
-          <GraphCanvas graph={viz.graph} nodes={step.nodes} edges={step.edges} badges={step.badges} />
+
+        {legendOpen && (
+          <div className="viz-player__legend">
+            <Legend items={viz.legend} cellStates={derived.isBoard ? derived.cellStates : undefined} />
+          </div>
+        )}
+
+        <div className="viz-player__stage">
+          {derived.isBoard ? (
+            <BoardCanvas boards={derived.boards} index={Math.min(index, last)} reducedMotion={reducedMotion} />
+          ) : (
+            <div className={`viz-scene${derived.hasBoard ? ' viz-scene--dual' : ''}`}>
+              <div className="viz-scene__graph">
+                <GraphCanvas
+                  graph={viz.graph}
+                  nodes={step.nodes}
+                  edges={step.edges}
+                  badges={step.badges}
+                  badgeChars={derived.badgeChars}
+                />
+              </div>
+              {derived.hasBoard && (
+                <div className="viz-scene__board">
+                  <BoardCanvas
+                    boards={derived.boards}
+                    index={Math.min(index, last)}
+                    reducedMotion={reducedMotion}
+                    compact
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </div>
-        <div className="viz-player__desc" aria-live="polite" aria-atomic="true">
-          <span className="viz-player__step">Bước {index + 1}</span>
-          <p>{step.description}</p>
+
+        <div
+          ref={descRef}
+          className={`viz-player__desc${descMore ? ' viz-player__desc--more' : ''}`}
+          aria-live={playing ? 'off' : 'polite'}
+          aria-atomic="true"
+        >
+          <span className="viz-player__step">
+            Bước {index + 1}/{total}
+          </span>
+          <p key={index}>{step.description}</p>
+          {index === 0 && !playing && (
+            <p className="viz-player__hint">
+              <span className="viz-hide-sm">Bấm ▶| Bước sau hoặc phím → để chạy từng dòng.</span>
+              <span className="viz-only-sm">Chạm ▶| để chạy từng dòng.</span>
+            </p>
+          )}
+          <div className="viz-desc-measure" ref={measureRef} aria-hidden="true">
+            <span className="viz-player__step">
+              Bước {total}/{total}
+            </span>
+            <p />
+          </div>
         </div>
-        <div className="viz-player__structs">
-          <StructurePanel structures={step.structures} variables={step.variables} />
+
+        <div className="viz-player__tabs" role="group" aria-label="Chọn bảng hiển thị">
+          <button
+            type="button"
+            className={`viz-tab${panel === 'code' ? ' viz-tab--on' : ''}`}
+            aria-pressed={panel === 'code'}
+            onClick={() => setPanel('code')}
+          >
+            Code
+          </button>
+          <button
+            type="button"
+            className={`viz-tab${panel === 'data' ? ' viz-tab--on' : ''}`}
+            aria-pressed={panel === 'data'}
+            onClick={() => setPanel('data')}
+          >
+            Dữ liệu
+          </button>
+          <span className="viz-runline" aria-hidden="true" title={runLine.text}>
+            <b>{runLine.no}</b> {runLine.text}
+          </span>
         </div>
-        <div className="viz-player__controls">
+
+        <aside className="viz-player__rail" aria-label="Biến và cấu trúc dữ liệu" tabIndex={0}>
+          <StructurePanel
+            structures={step.structures}
+            variables={step.variables}
+            varNames={derived.varNames}
+          />
+        </aside>
+
+        <div className="viz-player__dock">
           <Controls
             index={index}
             total={total}
             playing={playing}
             speed={speed}
+            legendOpen={legendOpen}
+            focused={focused}
             onTogglePlay={togglePlay}
             onPrev={prev}
             onNext={next}
             onReset={reset}
             onSeek={seek}
             onSpeed={setSpeed}
+            onToggleLegend={toggleLegend}
+            onToggleFocus={toggleFocus}
           />
         </div>
       </div>

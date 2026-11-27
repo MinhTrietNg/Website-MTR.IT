@@ -1,0 +1,342 @@
+import type {
+  AlgorithmVisualization,
+  EdgeState,
+  NodeState,
+  StructureItem,
+  StructureView,
+  TraceStep,
+  VizEdge,
+  VizNode,
+} from '../types';
+
+const code = [
+  '// Phần 1: Fibonacci đệ quy',
+  'int fib(int n) {',
+  '    if (n <= 1) return n;            // điểm dừng',
+  '    return fib(n - 1) + fib(n - 2);  // công thức đệ quy',
+  '}',
+  '',
+  '// Phần 2: sinh mọi dãy nhị phân độ dài n',
+  'int n = 3, x[4];',
+  'void gen(int i) {',
+  '    if (i > n) {                     // đã điền đủ n bit',
+  '        for (int j = 1; j <= n; j++) cout << x[j];',
+  "        cout << '\\n';",
+  '        return;',
+  '    }',
+  '    for (int c = 0; c <= 1; c++) {',
+  '        x[i] = c;                    // chọn bit thứ i',
+  '        gen(i + 1);                  // điền tiếp bit i + 1',
+  '    }',
+  '}',
+  '',
+  '// main: cout << fib(5) << "\\n"; gen(1);',
+].join('\n');
+
+const lines = code.split('\n');
+const L = (needle: string): number => {
+  const k = lines.findIndex((l) => l.includes(needle));
+  if (k < 0) throw new Error(needle);
+  return k + 1;
+};
+
+const FIB_N = 5;
+const BITS = 3;
+
+// Cây lời gọi fib(5): đỉnh đánh số theo thứ tự được gọi (n1 = fib(5)).
+interface CallNode {
+  id: string;
+  n: number;
+  depth: number;
+  parent: string | null;
+  kids: string[];
+}
+
+function buildCallTree(): CallNode[] {
+  const out: CallNode[] = [];
+  const rec = (n: number, depth: number, parent: string | null): string => {
+    const id = `n${out.length + 1}`;
+    const node: CallNode = { id, n, depth, parent, kids: [] };
+    out.push(node);
+    if (n > 1) {
+      node.kids.push(rec(n - 1, depth + 1, id));
+      node.kids.push(rec(n - 2, depth + 1, id));
+    }
+    return id;
+  };
+  rec(FIB_N, 0, null);
+  return out;
+}
+
+const CALLS = buildCallTree();
+const byId = new Map(CALLS.map((c) => [c.id, c]));
+
+// Bố cục: lá cách đều theo thứ tự trái sang phải, đỉnh trong ở giữa hai con.
+function layout(): VizNode[] {
+  const xs = new Map<string, number>();
+  let leaf = 0;
+  const place = (id: string): number => {
+    const c = byId.get(id);
+    if (!c) throw new Error(id);
+    if (c.kids.length === 0) {
+      const x = 8 + 12 * leaf;
+      leaf += 1;
+      xs.set(id, x);
+      return x;
+    }
+    const a = place(c.kids[0]);
+    const b = place(c.kids[1]);
+    const x = (a + b) / 2;
+    xs.set(id, x);
+    return x;
+  };
+  place('n1');
+  return CALLS.map((c) => ({
+    id: c.id,
+    label: `f(${c.n})`,
+    x: xs.get(c.id) ?? 50,
+    y: 8 + 14 * c.depth,
+  }));
+}
+
+const nodes = layout();
+const edges: VizEdge[] = CALLS.filter((c) => c.parent !== null).map((c) => ({
+  id: `${c.parent}-${c.id}`,
+  from: c.parent ?? '',
+  to: c.id,
+}));
+
+function buildTrace(): TraceStep[] {
+  const steps: TraceStep[] = [];
+  const nodeSt: Record<string, NodeState> = {};
+  const edgeSt: Record<string, EdgeState> = {};
+  const badges: Record<string, string> = {};
+  for (const c of CALLS) nodeSt[c.id] = 'muted';
+  for (const e of edges) edgeSt[e.id] = 'muted';
+
+  // Phần 1: ngăn xếp lời gọi fib, giá trị đã biết và số lần gọi theo n.
+  const stack: string[] = [];
+  const known: (number | null)[] = Array<number | null>(FIB_N + 1).fill(null);
+  const cnt: number[] = Array<number>(FIB_N + 1).fill(0);
+  let totalCalls = 0;
+
+  // Phần 2: mảng x, ngăn xếp gen, các dãy đã in.
+  const x: number[] = Array<number>(BITS + 1).fill(-1);
+  const genStack: { i: number; c: number }[] = [];
+  const printed: string[] = [];
+  let phase = 1;
+  let vars: Record<string, string> = {};
+
+  const snap = (line: number | number[], description: string) => {
+    const structures: StructureView[] = [];
+    if (phase === 1) {
+      structures.push({
+        kind: 'stack',
+        title: 'Call stack',
+        items: stack.map((id, k) => ({
+          label: `fib(${byId.get(id)?.n ?? 0})`,
+          state: k === stack.length - 1 ? 'active' : 'default',
+        })),
+      });
+      structures.push({
+        kind: 'array',
+        title: 'fib(n) đã tính',
+        items: known.map((v, k) => ({ label: String(k), value: v === null ? '-' : String(v) })),
+      });
+      structures.push({
+        kind: 'array',
+        title: 'Số lần gọi fib(n)',
+        items: cnt.map((v, k) => ({
+          label: String(k),
+          value: String(v),
+          state: v > 1 ? 'new' : 'default',
+        })),
+      });
+    } else {
+      structures.push({
+        kind: 'stack',
+        title: 'Call stack',
+        items: genStack.map((f, k) => ({
+          label: `gen(${f.i})`,
+          value: f.c >= 0 ? `c=${f.c}` : undefined,
+          state: k === genStack.length - 1 ? 'active' : 'default',
+        })),
+      });
+      const cur = genStack.length ? genStack[genStack.length - 1].i : 0;
+      structures.push({
+        kind: 'array',
+        title: 'x[1..3]',
+        items: x.slice(1).map((v, k) => ({
+          label: String(k + 1),
+          value: v < 0 ? '-' : String(v),
+          state: k + 1 === cur ? 'active' : 'default',
+        })),
+      });
+      const items: StructureItem[] = printed.map((s, k) => ({
+        label: s,
+        state: k === printed.length - 1 ? 'new' : 'default',
+      }));
+      structures.push({ kind: 'list', title: 'Các dãy đã in', items });
+    }
+    steps.push({
+      line,
+      description,
+      nodes: { ...nodeSt },
+      edges: { ...edgeSt },
+      badges: { ...badges },
+      structures,
+      variables: { ...vars },
+    });
+  };
+
+  snap(
+    L('int fib(int n)'),
+    'Bắt đầu với fib(5). Mỗi đỉnh của cây là một lời gọi hàm; đỉnh mờ là lời gọi chưa xảy ra. ' +
+      'Lời gọi đang chạy nằm trên đỉnh call stack.',
+  );
+
+  const fib = (id: string): number => {
+    const c = byId.get(id);
+    if (!c) throw new Error(id);
+    const n = c.n;
+    totalCalls += 1;
+    cnt[n] += 1;
+    if (stack.length) nodeSt[stack[stack.length - 1]] = 'frontier';
+    stack.push(id);
+    nodeSt[id] = 'active';
+    if (c.parent) edgeSt[`${c.parent}-${id}`] = 'active';
+    vars = { n: String(n), 'số lời gọi': String(totalCalls), 'độ sâu stack': String(stack.length) };
+    const parentN = c.parent ? byId.get(c.parent)?.n ?? 0 : 0;
+    const from = c.parent ? `fib(${parentN}) gọi fib(${n}). ` : '';
+    const again = cnt[n] > 1 && n >= 2 ?` Đây là lần thứ ${cnt[n]} fib(${n}) được gọi: tính lại từ đầu!` : '';
+    let res: number;
+    if (n <= 1) {
+      res = n;
+      badges[id] = `=${res}`;
+      known[n] = res;
+      snap(
+        L('if (n <= 1)'),
+        `${from}n = ${n} ≤ 1 là điểm dừng: trả về ngay ${res}, không gọi đệ quy nữa.${again}`,
+      );
+    } else {
+      snap(
+        L('int fib(int n)'),
+        `${from}n = ${n} > 1 nên chưa biết ngay: phải gọi fib(${n - 1}) rồi fib(${n - 2}). ` +
+          `fib(${n}) tạm dừng chờ trên stack.${again}`,
+      );
+      const a = fib(c.kids[0]);
+      nodeSt[id] = 'active';
+      const b = fib(c.kids[1]);
+      nodeSt[id] = 'active';
+      res = a + b;
+      badges[id] = `=${res}`;
+      known[n] = res;
+      vars = { n: String(n), 'fib(n-1)': String(a), 'fib(n-2)': String(b), 'số lời gọi': String(totalCalls) };
+      snap(
+        L('return fib(n - 1)'),
+        `Hai lời gọi con của fib(${n}) đã xong: fib(${n - 1}) = ${a}, fib(${n - 2}) = ${b}. ` +
+          `fib(${n}) trả về ${a} + ${b} = ${res} rồi rời khỏi stack.`,
+      );
+    }
+    known[n] = res;
+    stack.pop();
+    nodeSt[id] = 'done';
+    if (c.parent) edgeSt[`${c.parent}-${id}`] = 'tree';
+    if (stack.length) nodeSt[stack[stack.length - 1]] = 'active';
+    return res;
+  };
+
+  const ans = fib('n1');
+  // Tô các lời gọi bị lặp lại (gốc của cây con trùng).
+  const seenN = new Set<number>();
+  const dup: string[] = [];
+  for (const c of CALLS) {
+    if (c.n >= 2 && seenN.has(c.n)) dup.push(c.id);
+    seenN.add(c.n);
+  }
+  for (const id of dup) nodeSt[id] = 'highlight';
+  vars = { 'fib(5)': String(ans), 'số lời gọi': String(totalCalls) };
+  snap(
+    L('return fib(n - 1)'),
+    `fib(5) = ${ans} nhưng phải gọi hàm ${totalCalls} lần. Các đỉnh tô đậm là bài toán con bị tính lại: ` +
+      `fib(3) gọi ${cnt[3]} lần, fib(2) gọi ${cnt[2]} lần. n càng lớn càng lặp nhiều (tăng theo hàm mũ); ` +
+      'lưu lại kết quả đã tính chính là ý tưởng của quy hoạch động.',
+  );
+
+  // Phần 2: sinh dãy nhị phân. Cây fib giữ lại ở trạng thái mờ.
+  phase = 2;
+  for (const c of CALLS) nodeSt[c.id] = 'muted';
+  for (const e of edges) edgeSt[e.id] = 'muted';
+  vars = { n: String(BITS) };
+
+  const gen = (i: number) => {
+    genStack.push({ i, c: -1 });
+    vars = { i: String(i), n: String(BITS) };
+    if (i > BITS) {
+      const s = x.slice(1).join('');
+      printed.push(s);
+      vars = { i: String(i), 'dãy': s, 'đã in': String(printed.length) };
+      snap(
+        [L('if (i > n)'), L('cout << x[j]')],
+        `gen(${i}): i = ${i} > n = ${BITS} nghĩa là cả ${BITS} bit đã được chọn, đây là điểm dừng. ` +
+          `In dãy ${s} (dãy thứ ${printed.length}) rồi quay lui về gen(${i - 1}).`,
+      );
+      genStack.pop();
+      return;
+    }
+    if (i === 1) {
+      snap(
+        L('void gen(int i)'),
+        'Phần 2, cây fib để mờ phía sau. Gọi gen(1): cần điền bit thứ 1. Mỗi lời gọi gen(i) thử lần lượt hai lựa chọn 0 và 1 cho x[i], ' +
+          'rồi giao phần còn lại cho gen(i + 1).',
+      );
+    }
+    for (let c = 0; c <= 1; c++) {
+      x[i] = c;
+      for (let k = i + 1; k <= BITS; k++) x[k] = -1;
+      genStack[genStack.length - 1].c = c;
+      vars = { i: String(i), c: String(c), n: String(BITS) };
+      const prefix = x.slice(1, i + 1).join('');
+      const why =
+        c === 0
+          ? `Thử bit 0 trước cho x[${i}].`
+          : `Nhánh x[${i}] = 0 đã sinh xong mọi dãy của nó, giờ quay lui và thử bit 1.`;
+      snap(
+        [L('x[i] = c;'), L('gen(i + 1);')],
+        `gen(${i}): ${why} Tiền tố hiện tại là ${prefix}, gọi gen(${i + 1}) để điền tiếp.`,
+      );
+      gen(i + 1);
+    }
+    genStack.pop();
+  };
+
+  gen(1);
+  for (let k = 1; k <= BITS; k++) x[k] = -1;
+  vars = { 'số dãy': String(printed.length) };
+  snap(
+    L('void gen(int i)'),
+    `Hoàn tất: in đủ ${printed.length} = 2^${BITS} dãy theo thứ tự ${printed.join(', ')}. ` +
+      'Mỗi tầng đệ quy chọn một bit; chọn xong thì quay lui để đổi lựa chọn, đó chính là khung của quay lui.',
+  );
+  return steps;
+}
+
+const recursion: AlgorithmVisualization = {
+  id: 'recursion',
+  title: 'Đệ quy: cây lời gọi fib(5) và sinh dãy nhị phân',
+  code,
+  stage: 'graph',
+  graph: { directed: true, nodes, edges },
+  legend: [
+    { kind: 'node', state: 'active', label: 'Lời gọi đang chạy (đỉnh stack)' },
+    { kind: 'node', state: 'frontier', label: 'Đang chờ con trả về (trong stack)' },
+    { kind: 'node', state: 'done', label: 'Đã trả về (badge là giá trị)' },
+    { kind: 'node', state: 'highlight', label: 'Bài toán con bị tính lại' },
+    { kind: 'node', state: 'muted', label: 'Chưa được gọi' },
+    { kind: 'edge', state: 'active', label: 'Lời gọi đang mở' },
+    { kind: 'edge', state: 'tree', label: 'Lời gọi đã xong' },
+  ],
+  buildTrace,
+};
+
+export default recursion;

@@ -1,0 +1,233 @@
+import type {
+  AlgorithmVisualization,
+  BoardPointer,
+  BoardView,
+  CellState,
+  TraceStep,
+} from '../types';
+import { EMPTY_GRAPH } from '../types';
+
+const code = `// a[0..n-1] đã sắp xếp tăng dần
+int n, a[N];
+
+// Vị trí đầu tiên i có a[i] >= x (trả về n nếu không có)
+int lowerBound(int x) {
+    int lo = 0, hi = n - 1, ans = n;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] >= x) {
+            ans = mid;      // mid thỏa, thử tìm tiếp bên trái
+            hi = mid - 1;
+        } else {
+            lo = mid + 1;   // a[mid] < x: bỏ cả nửa trái
+        }
+    }
+    return ans;
+}
+
+// Số lần x xuất hiện = (vị trí đầu tiên > x) - (vị trí đầu tiên >= x)
+int countEqual(int x) {
+    int first = lowerBound(x);
+    int last = lowerBound(x + 1);   // với số nguyên: upper_bound(x)
+    return last - first;
+}`;
+
+/** Mảng ví dụ đã sắp, có giá trị lặp để thấy vì sao cần lower_bound. */
+const A = [1, 3, 3, 4, 7, 7, 7, 9, 12, 15, 15, 20];
+const X = 7;
+
+function buildTrace(): TraceStep[] {
+  const lines = code.split('\n');
+  const L = (needle: string): number => {
+    const k = lines.findIndex((l) => l.includes(needle));
+    if (k < 0) throw new Error(needle);
+    return k + 1;
+  };
+  const n = A.length;
+  const steps: TraceStep[] = [];
+
+  // Trạng thái đang mô phỏng
+  let x = X;
+  let lo = -1;
+  let hi = -1;
+  let mid = -1;
+  let ans = -1;
+  let inLoop = false;
+  let pred: (boolean | undefined)[] = [];
+  let first = -1;
+  let last = -1;
+  let finalRange = false;
+
+  const board = (): BoardView => {
+    const aCells = A.map((v, i) => {
+      let state: CellState = 'default';
+      if (finalRange) {
+        state = i >= first && i < last ? 'selected' : 'default';
+      } else if (inLoop) {
+        if (i === mid) state = 'compare';
+        else if (i >= lo && i <= hi) state = 'window';
+        else state = 'muted';
+      } else if (lo >= 0) {
+        state = 'muted';
+      }
+      return { value: String(v), state };
+    });
+    const ptr: BoardPointer[] = [];
+    if (inLoop) {
+      if (lo >= 0 && lo < n) ptr.push({ index: lo, label: 'lo' });
+      if (hi >= 0 && hi < n) ptr.push({ index: hi, label: 'hi' });
+      if (mid >= 0 && mid < n) ptr.push({ index: mid, label: 'mid' });
+    }
+    const pCells = A.map((_, i) => {
+      const p = pred[i];
+      let state: CellState = p === undefined ? 'muted' : 'default';
+      if (!finalRange && i === ans && ans < n) state = 'selected';
+      return { value: p === undefined ? '·' : p ? 'Đ' : 'S', state };
+    });
+    const ansPtr: BoardPointer[] =
+      !finalRange && ans >= 0 && ans < n ? [{ index: ans, label: 'ans' }] : [];
+    return {
+      rows: [
+        { label: 'a', cells: aCells, pointers: ptr },
+        { label: 'a≥x?', cells: pCells, pointers: ansPtr },
+      ],
+      colLabels: A.map((_, i) => String(i)),
+      caption: `Tìm vị trí đầu tiên có a[i] ≥ ${x}; Đ/S là kết quả so sánh đã kiểm tra`,
+    };
+  };
+
+  const show = (v: number): string => (v >= 0 && v <= n ? String(v) : '–');
+  const snap = (line: number | number[], description: string): void => {
+    const variables: Record<string, string> = { x: String(x) };
+    if (lo >= 0 || inLoop) {
+      variables.lo = String(lo);
+      variables.hi = String(hi);
+      variables.mid = mid >= 0 ? String(mid) : '–';
+      variables.ans = show(ans);
+    }
+    if (first >= 0) variables.first = String(first);
+    if (last >= 0) variables.last = String(last);
+    steps.push({
+      line,
+      description,
+      nodes: {},
+      edges: {},
+      structures: [],
+      variables,
+      board: board(),
+    });
+  };
+
+  // Kiểm chứng độc lập bằng duyệt tuyến tính
+  const linearLB = (v: number): number => {
+    const k = A.findIndex((y) => y >= v);
+    return k < 0 ? n : k;
+  };
+
+  const lowerBound = (v: number, firstCall: boolean): number => {
+    x = v;
+    pred = [];
+    lo = 0;
+    hi = n - 1;
+    ans = n;
+    mid = -1;
+    inLoop = true;
+    snap(
+      L('int lo = 0, hi = n - 1, ans = n;'),
+      firstCall
+        ? `Gọi lowerBound(${v}). Đáp án chắc chắn nằm trong đoạn [0, ${n - 1}] hoặc ` +
+            `bằng n = ${n} (khi mọi phần tử < ${v}), nên khởi tạo lo = 0, hi = ${n - 1}, ans = ${n}.`
+        : `Gọi lowerBound(${v}) để tìm vị trí đầu tiên có a[i] > ${v - 1}. Lại bắt đầu ` +
+            `với cả mảng: lo = 0, hi = ${n - 1}, ans = ${n}.`,
+    );
+    let iter = 0;
+    while (lo <= hi) {
+      iter++;
+      mid = lo + Math.floor((hi - lo) / 2);
+      snap(
+        [L('while (lo <= hi)'), L('int mid = lo +')],
+        `Đoạn còn xét [${lo}, ${hi}] có ${hi - lo + 1} phần tử. Lấy phần tử giữa: ` +
+          `mid = ${lo} + (${hi} − ${lo}) / 2 = ${mid}, a[${mid}] = ${A[mid]}.`,
+      );
+      if (A[mid] >= v) {
+        pred[mid] = true;
+        const oldHi = hi;
+        ans = mid;
+        hi = mid - 1;
+        const dup =
+          A[mid] === v
+            ? ` Dù a[${mid}] đúng bằng ${v}, chưa dừng được: bên trái có thể còn ${v} khác.`
+            : '';
+        snap(
+          [L('if (a[mid] >= x)'), L('ans = mid;'), L('hi = mid - 1;')],
+          `a[${mid}] = ${A[mid]} ≥ ${v} nên vị trí ${mid} thỏa; mọi ô từ ${mid} đến ` +
+            `${oldHi} đều ≥ ${v} (mảng tăng dần). Ghi nhận ans = ${mid} rồi tìm vị trí ` +
+            `nhỏ hơn bên trái: hi = ${mid} − 1 = ${hi}.${dup}`,
+        );
+      } else {
+        pred[mid] = false;
+        const oldLo = lo;
+        lo = mid + 1;
+        snap(
+          [L('if (a[mid] >= x)'), L('lo = mid + 1;')],
+          `a[${mid}] = ${A[mid]} < ${v} nên mọi ô từ ${oldLo} đến ${mid} đều < ${v} ` +
+            `(mảng tăng dần), đáp án phải nằm bên phải: lo = ${mid} + 1 = ${lo}.`,
+        );
+      }
+    }
+    mid = -1;
+    inLoop = false;
+    snap(
+      L('return ans;'),
+      `lo = ${lo} > hi = ${hi}: đoạn tìm kiếm rỗng sau ${iter} lần chia đôi ` +
+        `(log₂${n} ≈ ${Math.log2(n).toFixed(1)}). Mỗi lần lặp đoạn [lo, hi] giảm ít nhất ` +
+        `một nửa nên vòng lặp chắc chắn dừng. Trả về ans = ${ans}` +
+        (ans < n ? ` (a[${ans}] = ${A[ans]}).` : ' (không có phần tử nào thỏa).'),
+    );
+    if (ans !== linearLB(v)) throw new Error(`lowerBound(${v}) sai`);
+    return ans;
+  };
+
+  snap(
+    L('int countEqual(int x)'),
+    `Mảng a có ${n} phần tử đã sắp tăng dần. Cần đếm số lần ${X} xuất hiện mà không ` +
+      `duyệt cả mảng: tìm vị trí đầu tiên ≥ ${X} và vị trí đầu tiên > ${X} bằng tìm ` +
+      `kiếm nhị phân, mỗi lần O(log n).`,
+  );
+  first = lowerBound(X, true);
+  snap(
+    L('int first = lowerBound(x);'),
+    `first = ${first}: các ô bên trái vị trí ${first} đều < ${X}. Tiếp theo tìm vị ` +
+      `trí đầu tiên > ${X}. Với số nguyên, "> ${X}" chính là "≥ ${X + 1}" nên gọi ` +
+      `lại cùng hàm với x + 1 = ${X + 1}.`,
+  );
+  last = lowerBound(X + 1, false);
+  x = X;
+  pred = [];
+  lo = -1;
+  hi = -1;
+  ans = -1;
+  finalRange = true;
+  const cnt = last - first;
+  const direct = A.filter((v) => v === X).length;
+  if (cnt !== direct) throw new Error('countEqual sai');
+  snap(
+    L('return last - first;'),
+    `Các ô từ first = ${first} đến last − 1 = ${last - 1} đều bằng ${X}, nên ${X} xuất ` +
+      `hiện last − first = ${last} − ${first} = ${cnt} lần. Tổng cộng chỉ cần ` +
+      `khoảng 2·log₂n phép so sánh thay vì ${n}. Cách này cũng đếm được số phần tử ` +
+      `trong đoạn giá trị [u, v]: lowerBound(v + 1) − lowerBound(u).`,
+  );
+  return steps;
+}
+
+const viz: AlgorithmVisualization = {
+  id: 'binary-search',
+  title: 'Tìm kiếm nhị phân',
+  code,
+  stage: 'board',
+  graph: EMPTY_GRAPH,
+  buildTrace,
+};
+
+export default viz;

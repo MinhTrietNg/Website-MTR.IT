@@ -1,24 +1,75 @@
-/* Trình mô phỏng code từng bước. Chỉ dùng biến trong tokens.css. */
+/*
+ * Trình mô phỏng code từng bước. Chỉ dùng biến trong tokens.css.
+ * Mọi số đo bố cục là biến cục bộ --viz-* trên .viz-player, mỗi biến đọc token
+ * --sim-* tương ứng nếu đã có (đội thiết kế chỉnh ở tokens.css), không thì dùng mặc định.
+ */
 
 .viz-player {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-4);
+  /* Chiều cao: tự co vào khung nhìn; trang có thể đặt --viz-h ở phần tử bao. */
+  --viz-gap: var(--sim-gap, var(--space-3));
+  --viz-code-w: var(--sim-code-w, clamp(340px, 34%, 560px));
+  --viz-code-w2: clamp(300px, 38%, 520px);
+  --viz-rail-w: var(--sim-rail-w, clamp(260px, 21%, 320px));
+  --viz-legend-h: var(--sim-legend-h, 32px);
+  --viz-step-h: var(--sim-step-h, 76px);
+  --viz-dock-h: var(--sim-dock-h, 56px);
+  --viz-strip-h: var(--sim-strip-h, 132px);
+  --viz-tabs-h: 36px;
+  --viz-btn: 36px;
+  --viz-min-h: 520px;
+  --viz-step-fs: var(--fs-sm);
+  --viz-step-lh: 20px;
+  /* Màu suy ra cho trạng thái ô (không có token riêng). */
+  --viz-cell-bg: var(--surface-2);
+  --viz-mix: 26%;
+
+  container: viz / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  --viz-h-auto: calc(var(--app-h, 100vh - var(--header-h)) - 2 * var(--space-4));
+  height: var(--viz-h, var(--viz-h-auto));
+  min-height: var(--viz-min-h);
+  padding: var(--viz-gap);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   color: var(--text);
   font-family: var(--font-sans);
   outline: none;
+  overflow: hidden;
 }
 .viz-player:focus-visible {
-  box-shadow: 0 0 0 2px var(--accent);
+  outline: var(--focus-outline, 2px solid var(--accent));
+  outline-offset: -2px;
 }
+.viz-player *,
+.viz-player *::before,
+.viz-player *::after {
+  box-sizing: border-box;
+}
+
+/* Màn hình thấp: chế độ gọn. */
+@media (min-width: 768px) and (max-height: 700px) {
+  .viz-player {
+    --viz-gap: var(--space-2);
+    --viz-legend-h: 28px;
+    --viz-step-h: 64px;
+    --sim-step-h-wide: 82px;
+    --viz-dock-h: 48px;
+    --viz-strip-h: 112px;
+    --viz-btn: 32px;
+    --viz-min-h: 440px;
+    --viz-step-fs: 13px;
+    --viz-step-lh: 18px;
+  }
+}
+
 .viz-player--state {
-  flex-direction: row;
+  display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-3);
+  /* Trạng thái tải/lỗi cao đúng khung player để không nhảy bố cục. */
   min-height: 220px;
   color: var(--text-muted);
 }
@@ -36,91 +87,288 @@
   }
 }
 
-.viz-player__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.viz-player__title {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 650;
+.viz-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
+/* Chế độ tập trung: phủ kín khung nhìn. */
+.viz-player--focus {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay, 80);
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+  border: 0;
+  animation: viz-focus-in var(--dur) var(--ease);
+}
+@keyframes viz-focus-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* ---------- Lưới ---------- */
+/* Mặc định (bề ngang trung bình, và mọi cảnh dạng bảng): code | cảnh + dải cấu trúc. */
 .viz-player__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  height: 100%;
+  gap: var(--viz-gap);
+  grid-template-columns: var(--viz-code-w2) minmax(0, 1fr);
+  grid-template-rows:
+    minmax(var(--viz-legend-h), auto) minmax(0, 1fr) var(--viz-step-h) var(--viz-strip-h)
+    var(--viz-dock-h);
   grid-template-areas:
-    'code graph'
+    'code legend'
+    'code stage'
     'code desc'
-    'code structs'
-    'controls controls';
-  grid-template-rows: auto auto 1fr auto;
-  gap: var(--space-4);
+    'code rail'
+    'dock dock';
 }
+.viz-player--nolegend .viz-player__grid {
+  grid-template-rows:
+    0 minmax(0, 1fr) var(--viz-step-h) var(--viz-strip-h)
+    var(--viz-dock-h);
+  row-gap: var(--viz-gap);
+}
+.viz-player--nolegend .viz-player__grid > .viz-player__stage {
+  margin-top: calc(-1 * var(--viz-gap));
+}
+
+/* Rộng: code | cảnh | cột cấu trúc (chỉ cảnh đồ thị). */
+@container viz (min-width: 1080px) {
+  .viz-player--graph .viz-player__grid {
+    /* Cột giữa hẹp hơn: mô tả cần 4 dòng. */
+    --viz-step-h: var(--sim-step-h-wide, 96px);
+    grid-template-columns: var(--viz-code-w) minmax(0, 1fr) var(--viz-rail-w);
+    grid-template-rows: minmax(var(--viz-legend-h), auto) minmax(0, 1fr) var(--viz-step-h) var(--viz-dock-h);
+    grid-template-areas:
+      'code legend rail'
+      'code stage rail'
+      'code desc rail'
+      'dock dock dock';
+  }
+  .viz-player--graph.viz-player--nolegend .viz-player__grid {
+    grid-template-rows: 0 minmax(0, 1fr) var(--viz-step-h) var(--viz-dock-h);
+  }
+  .viz-player--board .viz-player__grid {
+    grid-template-columns: var(--viz-code-w) minmax(0, 1fr);
+  }
+}
+
 .viz-player__code {
   grid-area: code;
-  min-height: 0;
-  min-width: 0;
   display: flex;
+  min-width: 0;
+  min-height: 0;
 }
-.viz-player__graph {
-  grid-area: graph;
+.viz-player__legend {
+  grid-area: legend;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  max-height: 40px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.viz-player__legend::-webkit-scrollbar {
+  display: none;
+}
+.viz-player__stage {
+  grid-area: stage;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--space-2);
 }
 .viz-player__desc {
   grid-area: desc;
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
-  padding: var(--space-3) var(--space-4);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--accent-soft);
   border: 1px solid var(--accent-strong);
-  border-left: 4px solid var(--accent);
+  border-left: 3px solid var(--accent);
   border-radius: var(--radius);
-  min-height: 4.2em;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+/* Pill nổi bên trái để chữ tràn xuống dưới pill, tận dụng hết bề ngang. */
+.viz-player__desc {
+  display: block;
+}
+.viz-player__desc {
+  position: relative;
+}
+/* Bản sao ẩn để đo chiều cao câu mô tả dài nhất. */
+.viz-desc-measure {
+  position: absolute;
+  top: 0;
+  left: var(--space-3);
+  right: var(--space-3);
+  display: flow-root;
+  visibility: hidden;
+  pointer-events: none;
+}
+.viz-desc-measure p {
+  animation: none;
+}
+.viz-player__desc--more {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 16px), transparent);
 }
 .viz-player__desc p {
   margin: 0;
-  line-height: 1.5;
-  font-size: 0.98rem;
+  font-size: var(--viz-step-fs);
+  line-height: var(--viz-step-lh);
+  animation: viz-fade var(--dur-fast) var(--ease);
+}
+@keyframes viz-fade {
+  from {
+    opacity: 0.35;
+  }
 }
 .viz-player__step {
-  flex: none;
-  font-size: 0.75rem;
+  float: left;
+  margin-right: var(--space-2);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  color: var(--bg);
+  line-height: 18px;
+  color: var(--accent-contrast);
   background: var(--accent);
   border-radius: var(--radius-sm);
-  padding: 2px var(--space-2);
-  margin-top: 2px;
+  padding: 0 var(--space-2);
+  margin-top: 1px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.viz-player__structs {
-  grid-area: structs;
+.viz-player__tabs {
+  grid-area: tabs;
+  display: none;
+}
+.viz-player__rail {
+  grid-area: rail;
   min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
-.viz-player__controls {
-  grid-area: controls;
+.viz-player__rail:focus-visible,
+.viz-code__scroll:focus-visible,
+.viz-board__scroll:focus-visible {
+  outline: var(--focus-outline, 2px solid var(--accent));
+  outline-offset: -2px;
+}
+.viz-player__dock {
+  grid-area: dock;
+  min-width: 0;
+  min-height: 0;
 }
 
-@media (max-width: 900px) {
-  .viz-player {
-    padding: var(--space-3);
-  }
+/* Hẹp (điện thoại): xếp dọc, cảnh + mô tả + điều khiển luôn cùng một màn hình;
+   code và dữ liệu dùng chung một ô, chọn bằng tab. */
+@container viz (max-width: 639px) {
+  /* Biến đặt ở lưới vì container query không áp lên chính container. */
   .viz-player__grid {
+    --viz-step-h: 88px;
+    --viz-legend-h: 28px;
+    --viz-btn: 44px;
+    --viz-step-fs: 13px;
+    --viz-step-lh: 18px;
+  }
+  .viz-player__grid,
+  .viz-player--nolegend .viz-player__grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'graph' 'desc' 'controls' 'structs' 'code';
-    grid-template-rows: none;
+    grid-template-rows:
+      minmax(var(--viz-legend-h), auto) clamp(160px, 30dvh, 320px) var(--viz-step-h)
+      var(--viz-tabs-h) minmax(96px, 1fr) auto;
+    grid-template-areas: 'legend' 'stage' 'desc' 'tabs' 'panel' 'dock';
   }
-  .viz-code__scroll {
-    max-height: 340px;
+  .viz-player--nolegend .viz-player__stage {
+    margin-top: 0;
   }
+  /* Cảnh kép (cây + mảng) cần cao hơn để chữ trong đỉnh không quá nhỏ. */
+  .viz-player__grid:has(.viz-scene--dual) {
+    grid-template-rows:
+      minmax(var(--viz-legend-h), auto) clamp(200px, 38dvh, 380px) var(--viz-step-h)
+      var(--viz-tabs-h) minmax(96px, 1fr) auto;
+  }
+  .viz-player--nolegend .viz-player__grid {
+    grid-template-rows:
+      0 clamp(160px, 34dvh, 360px) var(--viz-step-h) var(--viz-tabs-h)
+      minmax(96px, 1fr) auto;
+  }
+  .viz-player__code,
+  .viz-player__rail {
+    grid-area: panel;
+  }
+  .viz-player--panel-code .viz-player__rail,
+  .viz-player--panel-data .viz-player__code {
+    display: none;
+  }
+  .viz-player__tabs {
+    display: flex;
+    gap: var(--space-1);
+    padding: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .viz-hide-sm {
+    display: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .viz-player {
+    /* Mặc định khi trang không đặt --viz-h: trừ header, thanh tab (44) và lề. */
+    --viz-h-auto: calc(var(--app-h, 100vh - var(--header-h)) - var(--topic-bar-h, 44px) - var(--space-4));
+    --viz-min-h: 480px;
+    --viz-gap: var(--space-2);
+    border-radius: var(--radius);
+  }
+}
+.viz-tab {
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.viz-tab--on {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.viz-tab:focus-visible {
+  outline: var(--focus-outline, 2px solid var(--accent));
+  outline-offset: -2px;
 }
 
 /* ---------- Code ---------- */
@@ -136,13 +384,16 @@
   overflow: hidden;
 }
 .viz-code__head {
+  flex: none;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  height: var(--viz-legend-h);
+  padding: 0 var(--space-3);
   border-bottom: 1px solid var(--border);
-  font-size: 0.75rem;
-  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
 }
 .viz-code__lang {
   font-weight: 700;
@@ -151,42 +402,29 @@
 .viz-code__scroll {
   position: relative;
   flex: 1;
-  overflow: auto;
-  max-height: 640px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   min-height: 0;
   min-width: 0;
+  outline: none;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
-}
-.viz-code__scroll::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-.viz-code__scroll::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: var(--radius-sm);
-}
-.viz-code__scroll::-webkit-scrollbar-track,
-.viz-code__scroll::-webkit-scrollbar-corner {
-  background: transparent;
 }
 .viz-code__pre {
   margin: 0;
   padding: var(--space-2) 0;
-  width: max-content;
-  min-width: 100%;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 20px;
   tab-size: 4;
 }
 .viz-code__line {
   display: flex;
-  min-width: max-content;
   border-left: 3px solid transparent;
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease;
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
 }
 .viz-code__line--active {
   background: color-mix(in srgb, var(--viz-active) 18%, transparent);
@@ -194,8 +432,8 @@
 }
 .viz-code__num {
   flex: none;
-  width: 3ch;
-  margin: 0 var(--space-3) 0 var(--space-2);
+  width: 4ch;
+  padding-right: 1.5ch;
   text-align: right;
   color: var(--text-faint);
   user-select: none;
@@ -204,9 +442,15 @@
   color: var(--viz-active);
   font-weight: 700;
 }
+/* Xuống dòng mềm với thụt treo 2ch so với mã. */
 .viz-code__text {
-  white-space: pre;
-  padding-right: var(--space-4);
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: calc(var(--ind, 0ch) + 2ch);
+  padding-right: var(--space-3);
+  text-indent: -2ch;
 }
 .viz-tok--keyword {
   color: var(--accent-2);
@@ -237,39 +481,44 @@
 /* ---------- Đồ thị ---------- */
 .viz-graph {
   display: block;
+  flex: 1;
   width: 100%;
-  height: auto;
-  max-height: 440px;
+  height: 100%;
+  min-height: 0;
+  padding: var(--space-2);
   font-family: var(--font-sans);
 }
-.viz-edge line {
+.viz-edge {
+  fill: none;
   stroke: var(--viz-default);
   stroke-width: 0.7;
   stroke-linecap: round;
   transition:
-    stroke 0.3s ease,
-    stroke-width 0.3s ease,
-    opacity 0.3s ease;
+    stroke var(--dur-slow) var(--ease),
+    stroke-width var(--dur-slow) var(--ease),
+    opacity var(--dur-slow) var(--ease);
 }
-.viz-edge--active line {
+.viz-edge--active {
   stroke: var(--viz-active);
   stroke-width: 1.2;
 }
-.viz-edge--tree line {
+.viz-edge--tree {
   stroke: var(--viz-done);
   stroke-width: 1.1;
 }
-.viz-edge--rejected line {
+.viz-edge--rejected {
   stroke: var(--viz-rejected);
   stroke-dasharray: 1.6 1.2;
   opacity: 0.8;
 }
-.viz-edge--highlight line {
+.viz-edge--highlight {
   stroke: var(--viz-highlight);
   stroke-width: 1.2;
 }
-.viz-edge--muted line {
+.viz-edge--muted {
   stroke: var(--viz-muted);
+  stroke-width: 0.45;
+  opacity: 0.45;
 }
 .viz-arrow {
   fill: var(--viz-default);
@@ -289,23 +538,29 @@
 .viz-arrow--muted {
   fill: var(--viz-muted);
 }
-.viz-edge__weight rect {
+.viz-weight rect {
   fill: var(--bg);
   stroke: var(--border-strong);
   stroke-width: 0.25;
 }
-.viz-edge__weight text {
-  text-anchor: middle;
-  dominant-baseline: central;
+.viz-weight text {
   fill: var(--text);
+  font-family: var(--font-mono);
   font-size: 2.9px;
   font-weight: 700;
 }
-.viz-edge--active .viz-edge__weight rect {
+.viz-weight--active rect {
   stroke: var(--viz-active);
 }
-.viz-edge--active .viz-edge__weight text {
+.viz-weight--active text {
   fill: var(--viz-active);
+}
+.viz-weight--tree rect {
+  stroke: var(--viz-done);
+}
+.viz-weight--rejected text,
+.viz-weight--muted text {
+  fill: var(--text-faint);
 }
 
 .viz-node__body {
@@ -313,17 +568,15 @@
   stroke: var(--border-strong);
   stroke-width: 0.4;
   transition:
-    fill 0.3s ease,
-    stroke 0.3s ease;
+    fill var(--dur-slow) var(--ease),
+    stroke var(--dur-slow) var(--ease);
 }
 .viz-node__label {
-  text-anchor: middle;
-  dominant-baseline: central;
   fill: var(--text);
   font-size: 3.6px;
   font-weight: 700;
   pointer-events: none;
-  transition: fill 0.3s ease;
+  transition: fill var(--dur-slow) var(--ease);
 }
 .viz-node--active .viz-node__body {
   fill: var(--viz-active);
@@ -372,109 +625,438 @@
     opacity: 0;
   }
 }
-.viz-node__badge rect {
+.viz-badge rect {
   fill: var(--surface-2);
   stroke: var(--border-strong);
   stroke-width: 0.2;
 }
-.viz-node__badge text {
-  text-anchor: middle;
-  dominant-baseline: central;
+.viz-badge text {
   fill: var(--text);
-  font-size: 2.4px;
+  font-size: 2.5px;
   font-weight: 600;
   font-family: var(--font-mono);
+}
+
+/* Cảnh kép: đồ thị/cây ở trên, dải mảng ở dưới; cả hai luôn hiện. */
+.viz-scene {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.viz-scene__graph {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 96px;
+}
+.viz-scene__board {
+  display: flex;
+  flex: 0 1 auto;
+  max-height: 45%;
+  min-height: 72px;
+  border-top: 1px solid var(--border);
+}
+.viz-board--compact .viz-board__scroll {
+  flex: 0 1 auto;
+  padding: var(--space-2) 12px;
+}
+
+/* ---------- Bảng / mảng ---------- */
+.viz-board {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.viz-board__caption {
+  flex: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  min-height: 24px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viz-board__scroll {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.viz-board__inner {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cell-gap);
+}
+.viz-board__cols,
+.viz-board__row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell-size));
+  gap: var(--cell-gap);
+  align-items: end;
+}
+.viz-board__cols:has(.viz-board__corner),
+.viz-board__row:has(.viz-board__rowlabel) {
+  grid-template-columns: var(--label-w) repeat(var(--cols), var(--cell-size));
+}
+.viz-board__cols {
+  position: sticky;
+  top: -12px;
+  z-index: 2;
+  height: 20px;
+  background: var(--bg);
+}
+.viz-board__col {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 20px;
+  text-align: center;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.viz-board__corner,
+.viz-board__rowlabel {
+  position: sticky;
+  left: -12px;
+  z-index: 1;
+  background: var(--bg);
+}
+.viz-board__corner {
+  z-index: 3;
+  align-self: stretch;
+}
+.viz-board__rowlabel {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viz-bcell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  border-radius: var(--radius-sm);
+  background: var(--viz-cell-bg);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+.viz-board__inner--small .viz-bcell {
+  font-size: var(--fs-xs);
+}
+.viz-bcell--empty {
+  visibility: hidden;
+}
+/* Mỗi trạng thái khác nhau ở cả màu lẫn kiểu viền/dấu (không chỉ dựa vào màu). */
+.viz-bcell--active {
+  background: color-mix(in srgb, var(--viz-active) var(--viz-mix), var(--viz-cell-bg));
+  border: 2px solid var(--viz-active);
+}
+.viz-bcell--compare {
+  background: color-mix(in srgb, var(--viz-frontier) var(--viz-mix), var(--viz-cell-bg));
+  border: 2px dashed var(--viz-frontier);
+}
+.viz-bcell--swap {
+  background: color-mix(in srgb, var(--viz-highlight) var(--viz-mix), var(--viz-cell-bg));
+  border: 2px solid var(--viz-highlight);
+}
+.viz-bcell--window {
+  background: var(--accent-soft);
+  border-top: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.viz-bcell--selected {
+  background: color-mix(in srgb, var(--viz-visited) var(--viz-mix), var(--viz-cell-bg));
+  border-color: var(--viz-visited);
+}
+.viz-bcell--selected::after {
+  content: '✓';
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--viz-visited);
+}
+.viz-bcell--sorted {
+  background: color-mix(in srgb, var(--viz-done) var(--viz-mix), var(--viz-cell-bg));
+  border-color: var(--viz-done);
+}
+.viz-bcell--highlight {
+  background: color-mix(in srgb, var(--viz-highlight) var(--viz-mix), var(--viz-cell-bg));
+  border: 2px dotted var(--viz-highlight);
+}
+.viz-bcell--muted {
+  /* Không dùng opacity (giữ tương phản chữ). */
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-faint);
+}
+
+/* Cột cao theo giá trị. */
+.viz-bbar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  width: var(--cell-size);
+  gap: 2px;
+  font-family: var(--font-mono);
+}
+.viz-bbar__val {
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  text-align: center;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.viz-bbar__bar {
+  display: block;
+  border-radius: var(--radius-sm) var(--radius-sm) 2px 2px;
+  background: var(--viz-default);
+  border: 1px solid var(--border-strong);
+  transition:
+    height var(--dur-slow) var(--ease),
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.viz-bbar.viz-bcell--active,
+.viz-bbar.viz-bcell--compare,
+.viz-bbar.viz-bcell--swap,
+.viz-bbar.viz-bcell--window,
+.viz-bbar.viz-bcell--selected,
+.viz-bbar.viz-bcell--sorted,
+.viz-bbar.viz-bcell--highlight {
+  background: none;
+  border: 0;
+}
+.viz-bbar.viz-bcell--selected::after {
+  content: none;
+}
+.viz-bbar.viz-bcell--active .viz-bbar__bar {
+  background: var(--viz-active);
+  border-color: var(--viz-active);
+}
+.viz-bbar.viz-bcell--compare .viz-bbar__bar {
+  background: color-mix(in srgb, var(--viz-frontier) 60%, var(--viz-cell-bg));
+  border: 2px dashed var(--viz-frontier);
+}
+.viz-bbar.viz-bcell--swap .viz-bbar__bar,
+.viz-bbar.viz-bcell--highlight .viz-bbar__bar {
+  background: var(--viz-highlight);
+  border-color: var(--viz-highlight);
+}
+.viz-bbar.viz-bcell--window .viz-bbar__bar {
+  background: color-mix(in srgb, var(--accent) 45%, var(--viz-cell-bg));
+  border-color: var(--accent);
+}
+.viz-bbar.viz-bcell--selected .viz-bbar__bar {
+  background: var(--viz-visited);
+  border-color: var(--viz-visited);
+}
+.viz-bbar.viz-bcell--sorted .viz-bbar__bar {
+  background: var(--viz-done);
+  border-color: var(--viz-done);
+}
+.viz-bbar.viz-bcell--active .viz-bbar__val,
+.viz-bbar.viz-bcell--swap .viz-bbar__val {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Làn con trỏ dưới hàng. */
+.viz-board__lane {
+  position: relative;
+}
+.viz-ptr {
+  --ptr: var(--text-muted);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform var(--dur-slow) var(--ease);
+  will-change: transform;
+}
+.viz-ptr--lo {
+  --ptr: var(--viz-frontier);
+}
+.viz-ptr--hi {
+  --ptr: var(--accent-2);
+}
+.viz-ptr--mid {
+  --ptr: var(--viz-active);
+}
+.viz-ptr__tip {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 6px solid var(--ptr);
+}
+.viz-ptr__chip {
+  padding: 0 5px;
+  border: 1px solid var(--ptr);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ptr);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 14px;
+  white-space: nowrap;
 }
 
 /* ---------- Cấu trúc dữ liệu ---------- */
 .viz-structs {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
+}
+/* Dải ngang (bố cục hai cột): các thẻ nằm cạnh nhau, mỗi thẻ cuộn trong. */
+@container viz (min-width: 640px) {
+  .viz-player--board .viz-structs {
+    flex-direction: row;
+    height: 100%;
+  }
+  .viz-player--board .viz-struct {
+    flex: 1 0 200px;
+    min-width: 200px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@container viz (min-width: 640px) and (max-width: 1079px) {
+  .viz-player--graph .viz-structs {
+    flex-direction: row;
+    height: 100%;
+  }
+  .viz-player--graph .viz-struct {
+    flex: 1 0 200px;
+    min-width: 200px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 .viz-struct {
+  /* Chip đã tự xuống dòng; chặn vài px tràn tạm thời khi chip đang nảy (viz-pop). */
+  overflow-x: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 .viz-struct__title {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
   margin: 0 0 var(--space-2);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
 }
-.viz-seq-wrap {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 40px;
-  overflow-x: auto;
-}
-.viz-seq-wrap--stack {
-  flex-direction: column;
-  align-items: flex-start;
-}
-.viz-seq__end {
-  flex: none;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.viz-struct__hint {
+  font-family: var(--font-sans);
+  font-weight: 400;
   color: var(--text-faint);
+  white-space: nowrap;
 }
 .viz-seq__empty {
-  font-size: 0.85rem;
+  margin: 0;
+  font-size: 13px;
   color: var(--text-faint);
   font-style: italic;
 }
 .viz-seq {
   display: flex;
-  flex-wrap: nowrap;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.viz-seq--stack {
-  flex-direction: column;
-}
-.viz-seq--heap,
-.viz-seq--list {
-  flex-wrap: wrap;
-}
 .viz-item {
+  position: relative;
   display: inline-flex;
   align-items: baseline;
-  gap: var(--space-1);
-  min-width: 34px;
+  gap: 3px;
+  min-width: 28px;
+  max-width: 100%;
+  min-height: 28px;
+  align-items: center;
   justify-content: center;
-  padding: var(--space-1) var(--space-2);
+  padding: 2px 6px;
+  overflow-wrap: anywhere;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
   font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 18px;
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    opacity 0.25s ease;
-}
-.viz-seq--stack .viz-item {
-  min-width: 96px;
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
 }
 .viz-item__sub {
-  font-size: 0.72rem;
+  font-size: 11px;
   color: var(--text-muted);
 }
 .viz-item__sub::after {
   content: ' ·';
 }
+.viz-item--top {
+  border-color: var(--accent-2);
+}
+.viz-item--top::after {
+  content: 'đỉnh';
+  margin-left: 4px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent-2);
+}
 .viz-item--new {
   border-color: var(--viz-frontier);
   background: color-mix(in srgb, var(--viz-frontier) 22%, var(--surface-2));
-  animation: viz-pop 0.35s ease-out;
+  animation: viz-pop var(--dur) var(--ease);
 }
 .viz-item--active {
   border-color: var(--viz-active);
@@ -499,35 +1081,39 @@
 
 .viz-array {
   display: flex;
-  gap: 2px;
+  flex-wrap: wrap;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-x: auto;
 }
 .viz-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 36px;
-  flex: 1 0 36px;
+  min-width: 28px;
 }
 .viz-cell__value {
-  width: 100%;
-  text-align: center;
-  padding: var(--space-1) 0;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 13px;
+  white-space: nowrap;
   transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease;
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
 }
 .viz-cell__index {
-  font-size: 0.7rem;
+  font-size: 11px;
+  line-height: 14px;
   color: var(--text-faint);
   font-family: var(--font-mono);
 }
@@ -541,21 +1127,24 @@
 }
 
 .viz-vars {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-1);
   margin: 0;
 }
 .viz-var {
   display: flex;
   gap: var(--space-1);
+  min-width: 0;
   padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 13px;
+  line-height: 20px;
 }
 .viz-var dt {
+  flex: none;
   color: var(--accent-2);
 }
 .viz-var dt::after {
@@ -564,136 +1153,231 @@
 }
 .viz-var dd {
   margin: 0;
+  min-width: 0;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Điều khiển ---------- */
 .viz-controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) var(--space-4);
-  padding: var(--space-3);
+  gap: var(--space-3);
+  height: 100%;
+  padding: 0 var(--space-3);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  min-width: 0;
 }
-.viz-controls__buttons {
+.viz-controls__buttons,
+.viz-controls__tools {
   display: flex;
+  flex: none;
   gap: var(--space-2);
+}
+.viz-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 .viz-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-width: 40px;
-  height: 40px;
-  padding: 0 var(--space-3);
+  min-width: var(--viz-btn);
+  height: var(--viz-btn);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+.viz-btn--icon {
+  width: var(--viz-btn);
+  padding: 0;
 }
 .viz-btn:hover:not(:disabled) {
   border-color: var(--accent);
 }
+.viz-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
 .viz-btn:focus-visible,
-.viz-chip:focus-visible {
-  outline: 2px solid var(--accent);
+.viz-chip:focus-visible,
+.viz-seek:focus-visible {
+  outline: var(--focus-outline, 2px solid var(--accent));
   outline-offset: 2px;
 }
 .viz-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
+.viz-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .viz-btn--primary {
-  min-width: 128px;
+  width: 112px;
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: var(--accent-contrast);
   font-weight: 700;
 }
 .viz-btn--primary:hover:not(:disabled) {
   background: var(--accent-strong);
 }
-.viz-controls__seek {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex: 1 1 220px;
-  min-width: 0;
+.viz-seek {
+  --pct: 0%;
+  flex: 1 1 120px;
+  min-width: 80px;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
 }
-.viz-controls__seek input {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--accent);
+.viz-seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--accent) var(--pct),
+    var(--surface-2) var(--pct)
+  );
+}
+.viz-seek::-moz-range-track {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+.viz-seek::-moz-range-progress {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.viz-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--accent);
+}
+.viz-seek::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--accent);
 }
 .viz-controls__count {
   flex: none;
-  font-size: 0.85rem;
+  min-width: 7ch;
+  text-align: right;
+  font-size: 13px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 .viz-controls__speed {
   display: flex;
-  gap: var(--space-1);
+  flex: none;
+  padding: 2px;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 .viz-chip {
-  height: 32px;
-  min-width: 44px;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
+  height: 26px;
+  min-width: 38px;
+  padding: 0 var(--space-1);
+  border-radius: calc(var(--radius-sm) - 2px);
+  border: 0;
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 13px;
   cursor: pointer;
 }
 .viz-chip--on {
   background: var(--accent-soft);
-  border-color: var(--accent);
   color: var(--accent);
   font-weight: 700;
 }
+@container viz (max-width: 760px) {
+  .viz-controls__speed {
+    display: none;
+  }
+}
+@container viz (max-width: 639px) {
+  .viz-controls {
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+  }
+  .viz-btn--primary {
+    width: auto;
+    padding: 0 var(--space-3);
+  }
+  .viz-btn--primary span {
+    display: none;
+  }
+}
 
 /* ---------- Chú giải ---------- */
+/* Chú giải xuống dòng khi chật (tối đa 2 dòng; nội dung cố định suốt trace nên không nhảy bố cục). */
 .viz-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  gap: 2px var(--space-3);
   margin: 0;
-  padding: 0;
+  padding: 0 var(--space-4) 0 var(--space-1);
   list-style: none;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
+  line-height: 16px;
   color: var(--text-muted);
 }
 .viz-legend__item {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 6px;
 }
 .viz-legend__swatch--node {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--sw);
   border: 1px solid var(--border-strong);
 }
 .viz-legend__swatch--edge {
-  width: 18px;
+  width: 16px;
   height: 0;
   border-top: 3px solid var(--sw);
 }
 .viz-legend__swatch--edge.viz-sw--rejected {
   border-top-style: dashed;
+}
+.viz-legend__swatch--cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--viz-cell-bg);
+  border: 1px solid var(--border-strong);
+}
+.viz-legend__swatch--cell.viz-bcell--selected::after {
+  content: none;
 }
 .viz-sw--default {
   --sw: var(--viz-default);
@@ -723,6 +1407,7 @@
 
 /* ---------- Giảm chuyển động ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .viz-player,
   .viz-player *,
   .viz-player *::before,
   .viz-player *::after {
@@ -732,4 +1417,51 @@
 }
 .viz-player--still .viz-node__pulse {
   display: none;
+}
+
+/* Gợi ý ở bước 0 và dải dòng đang chạy (điện thoại). */
+.viz-player__hint {
+  clear: both;
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  color: var(--text-muted);
+}
+.viz-only-sm,
+.viz-runline {
+  display: none;
+}
+@container viz (max-width: 639px) {
+  .viz-only-sm {
+    display: inline;
+  }
+  .viz-tab {
+    flex: 0 0 72px;
+    position: relative;
+  }
+  .viz-tab::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  .viz-runline {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    align-self: center;
+    padding: 0 var(--space-2);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--viz-active);
+  }
+  .viz-runline b {
+    color: var(--text-faint);
+    font-weight: 600;
+  }
+  .viz-player__dock {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }

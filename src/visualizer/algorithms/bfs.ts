@@ -78,18 +78,27 @@ function buildTrace() {
   rec.snap(L('q.push(s)'), `Đẩy đỉnh nguồn ${s} vào cuối queue.`, view(undefined, { 0: 'new' }), { s });
 
   while (q.length > 0) {
-    rec.snap(L('while (!q.empty())'), `Queue còn ${q.length} phần tử nên vòng lặp tiếp tục.`, view(), {});
+    // Gộp while + front + pop: ảnh chụp ở bước này đã không còn u trong queue.
     const u = q[0];
-    rec.nodes[u] = 'active';
-    rec.snap(L('int u = q.front()'), `Lấy đỉnh ${u} ở đầu queue (dist[${u}] = ${dist[u]}).`, view(undefined, { 0: 'active' }), { u });
-    rec.snap(L('q.pop()'), `Xoá ${u} khỏi queue. Xét các đỉnh kề của ${u}.`, view(undefined, { 0: 'removed' }), { u });
+    const before = q.length;
     q.shift();
+    rec.nodes[u] = 'active';
+    rec.snap(
+      [L('int u = q.front()'), L('q.pop()')],
+      `Queue còn ${before} phần tử: lấy đỉnh ${u} ở đầu (dist[${u}] = ${dist[u]}) và xoá khỏi queue. Xét các đỉnh kề của ${u}.`,
+      view(),
+      { u },
+    );
     for (const { to: v, edgeId } of adj.get(u) ?? []) {
       const prev = rec.edges[edgeId];
-      if (prev !== 'tree') rec.edges[edgeId] = 'active';
-      rec.snap(L('for (int v : adj[u])'), `Xét cạnh ${u} – ${v}.`, view(), { u, v });
       if (dist[v] !== -1) {
-        rec.snap(L('if (dist[v] != -1) continue'), `Đỉnh ${v} đã có dist[${v}] = ${dist[v]}, bỏ qua.`, view(v), { u, v });
+        if (prev !== 'tree') rec.edges[edgeId] = 'active';
+        rec.snap(
+          [L('for (int v : adj[u])'), L('if (dist[v] != -1) continue')],
+          `Xét cạnh ${u} – ${v}: đỉnh ${v} đã có dist[${v}] = ${dist[v]}, bỏ qua.`,
+          view(v),
+          { u, v },
+        );
         if (prev !== 'tree') rec.edges[edgeId] = 'muted';
         continue;
       }
@@ -97,9 +106,13 @@ function buildTrace() {
       setBadge(v);
       rec.edges[edgeId] = 'tree';
       rec.nodes[v] = 'frontier';
-      rec.snap(L('dist[v] = dist[u] + 1'), `Đỉnh ${v} chưa thăm: dist[${v}] = dist[${u}] + 1 = ${dist[v]}.`, view(v), { u, v });
       q.push(v);
-      rec.snap(L('q.push(v)'), `Đẩy ${v} vào cuối queue.`, view(undefined, { [q.length - 1]: 'new' }), { u, v });
+      rec.snap(
+        [L('dist[v] = dist[u] + 1'), L('q.push(v)')],
+        `Xét cạnh ${u} – ${v}: ${v} chưa thăm nên dist[${v}] = dist[${u}] + 1 = ${dist[v]}, đẩy ${v} vào cuối queue.`,
+        view(v, { [q.length - 1]: 'new' }),
+        { u, v },
+      );
     }
     rec.nodes[u] = 'done';
     rec.snap(L('for (int v : adj[u])'), `Đã xét hết đỉnh kề của ${u}; ${u} xử lý xong.`, view(), { u });

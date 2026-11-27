@@ -77,7 +77,55 @@ export interface TraceStep {
   structures: StructureView[];
   /** Biến vô hướng đang theo dõi, ví dụ { u: "3", v: "5" }. */
   variables?: Record<string, string>;
+  /**
+   * Cảnh chính dạng bảng/mảng (bắt buộc ở mọi bước khi `stage === 'board'`).
+   * Dùng cho mảng, xâu, bảng quy hoạch động, sắp xếp, hai con trỏ...
+   */
+  board?: BoardView;
 }
+
+export type CellState =
+  | 'default'
+  | 'active' // ô đang xử lý
+  | 'compare' // ô đang được so sánh
+  | 'swap' // ô vừa đổi chỗ / vừa ghi giá trị mới
+  | 'window' // ô nằm trong đoạn/cửa sổ đang xét
+  | 'selected' // ô được chọn vào kết quả
+  | 'sorted' // ô đã ở đúng vị trí cuối / đã chốt
+  | 'highlight' // nhấn mạnh đặc biệt
+  | 'muted'; // ô đã loại khỏi phạm vi tìm kiếm
+
+export interface BoardCell {
+  value: string;
+  state?: CellState;
+}
+
+export interface BoardPointer {
+  /** Chỉ số cột (tính từ 0) mà con trỏ đang trỏ tới. */
+  index: number;
+  /** Tên biến: "l", "r", "mid", "i", "j"... */
+  label: string;
+}
+
+export interface BoardRow {
+  /** Tên mảng hiển thị đầu hàng: "a", "pref", "dp[2]"... */
+  label?: string;
+  cells: BoardCell[];
+  /** Con trỏ vẽ ngay dưới hàng này. */
+  pointers?: BoardPointer[];
+  /** 'bars': vẽ cột cao theo giá trị số (sắp xếp); mặc định 'cells'. */
+  display?: 'cells' | 'bars';
+}
+
+export interface BoardView {
+  rows: BoardRow[];
+  /** Nhãn cột dùng chung (chỉ số 0..n-1, ký tự của xâu, sức chứa balo...). */
+  colLabels?: string[];
+  caption?: string;
+}
+
+/** Đồ thị rỗng cho các mô phỏng dạng bảng. */
+export const EMPTY_GRAPH: VizGraph = { directed: false, nodes: [], edges: [] };
 
 export interface LegendItem {
   kind: 'node' | 'edge';
@@ -91,6 +139,11 @@ export interface AlgorithmVisualization {
   title: string;
   /** Mã C++ hiển thị ở khung bên trái. */
   code: string;
+  /**
+   * 'graph' (mặc định): cảnh chính là đồ thị/cây. 'board': cảnh chính là
+   * `TraceStep.board`, khi đó `graph` dùng `EMPTY_GRAPH`.
+   */
+  stage?: 'graph' | 'board';
   graph: VizGraph;
   legend?: LegendItem[];
   /** Sinh toàn bộ các bước; phải thuần (không phụ thuộc trạng thái ngoài). */

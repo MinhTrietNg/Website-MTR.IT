@@ -1,0 +1,180 @@
+import type {
+  AlgorithmVisualization,
+  BoardView,
+  CellState,
+  TraceStep,
+} from '../types';
+import { EMPTY_GRAPH } from '../types';
+
+const code = `#include <iostream>
+using namespace std;
+
+int main() {
+    int d;
+    cin >> d;                    // nhập điểm, từ 0 đến 10
+    if (d >= 8) {
+        cout << "Gioi\\n";
+    } else if (d >= 7) {
+        cout << "Kha\\n";
+    } else if (d >= 5) {
+        cout << "Trung binh\\n";
+    } else {
+        cout << "Yeu\\n";
+    }
+    return 0;
+}`;
+
+/** Ba lần chạy chương trình với ba điểm khác nhau. */
+const SCORES = [9, 6, 3];
+const CONDS = ['d >= 8', 'd >= 7', 'd >= 5', 'else'];
+const LIMITS = [8, 7, 5];
+const OUTS = ['Gioi', 'Kha', 'Trung binh', 'Yeu'];
+
+function buildTrace(): TraceStep[] {
+  const lines = code.split('\n');
+  const L = (needle: string): number => {
+    const k = lines.findIndex((l) => l.includes(needle));
+    if (k < 0) throw new Error(needle);
+    return k + 1;
+  };
+  const condLine = [L('if (d >= 8)'), L('if (d >= 7)'), L('if (d >= 5)'), L('} else {')];
+  const outLine = [
+    L('"Gioi'),
+    L('"Kha'),
+    L('"Trung binh'),
+    L('"Yeu'),
+  ];
+  const steps: TraceStep[] = [];
+  // Kết quả kiểm từng điều kiện của lần chạy hiện tại
+  let res: string[] = ['', '', '', ''];
+  let resState: CellState[] = ['default', 'default', 'default', 'default'];
+  let chosen = -1;
+  let run = 0;
+  let d: number | null = null;
+
+  const snap = (line: number | number[], description: string, cur = -1): void => {
+    const board: BoardView = {
+      rows: [
+        {
+          label: 'điều kiện',
+          cells: CONDS.map((c, k) => ({
+            value: c,
+            state: (k === cur ? 'compare' : 'default') as CellState,
+          })),
+          pointers: cur >= 0 ? [{ index: cur, label: 'đang kiểm' }] : [],
+        },
+        {
+          label: 'kết quả',
+          cells: res.map((v, k) => ({ value: v, state: resState[k] })),
+        },
+        {
+          label: 'in ra',
+          cells: OUTS.map((o, k) => ({
+            value: o,
+            state: (k === chosen ? 'selected' : chosen >= 0 ? 'muted' : 'default') as CellState,
+          })),
+        },
+      ],
+      colLabels: ['nhánh 1', 'nhánh 2', 'nhánh 3', 'nhánh cuối'],
+      caption:
+        d === null
+          ? 'Chương trình sẽ được chạy 3 lần với d = 9, 6, 3'
+          : `Lần chạy ${run + 1}/3 · d = ${d}`,
+    };
+    steps.push({
+      line,
+      description,
+      nodes: {},
+      edges: {},
+      structures: [],
+      variables: { d: d === null ? '?' : String(d), 'lần chạy': String(run + 1) },
+      board: JSON.parse(JSON.stringify(board)) as BoardView,
+    });
+  };
+
+  snap(
+    L('int d;'),
+    'Chương trình xếp loại điểm d. Máy kiểm các điều kiện TỪ TRÊN XUỐNG và ' +
+      'chạy nhánh của điều kiện ĐÚNG ĐẦU TIÊN, các nhánh còn lại bị bỏ qua. ' +
+      'Ta chạy thử 3 lần với d = 9, d = 6 và d = 3.',
+  );
+
+  for (run = 0; run < SCORES.length; run++) {
+    res = ['', '', '', ''];
+    resState = ['default', 'default', 'default', 'default'];
+    chosen = -1;
+    d = SCORES[run];
+    snap(
+      L('cin >> d;'),
+      `Lần chạy ${run + 1}: người dùng gõ ${d}, lệnh cin >> d cất ${d} vào biến d.`,
+    );
+    let hit = -1;
+    for (let k = 0; k < 3; k++) {
+      const ok = d >= LIMITS[k];
+      res[k] = ok ? 'đúng' : 'sai';
+      resState[k] = ok ? 'selected' : 'muted';
+      snap(
+        condLine[k],
+        `${k === 0 ? 'Kiểm' : 'Điều kiện trước sai nên chuyển xuống else if, kiểm'} ` +
+          `${CONDS[k]}: ${d} >= ${LIMITS[k]} là ${ok ? 'ĐÚNG' : 'SAI'}. ` +
+          (ok
+            ? 'Vào nhánh này.'
+            : k < 2
+              ? 'Không vào nhánh này, xét điều kiện kế tiếp.'
+              : 'Không còn else if nào nữa, nên sẽ rơi vào else.'),
+        k,
+      );
+      if (ok) {
+        hit = k;
+        break;
+      }
+    }
+    if (hit < 0) {
+      hit = 3;
+      res[3] = 'chạy';
+      resState[3] = 'selected';
+      snap(
+        condLine[3],
+        `Cả ba điều kiện đều sai (${d} nhỏ hơn 5), nên nhánh else chạy. ` +
+          'else không có điều kiện: nó là "trường hợp còn lại".',
+        3,
+      );
+    }
+    chosen = hit;
+    for (let k = hit + 1; k < 4; k++) {
+      res[k] = 'bỏ qua';
+      resState[k] = 'muted';
+    }
+    snap(
+      outLine[hit],
+      `In ra "${OUTS[hit]}". ` +
+        (hit < 3
+          ? hit === 0
+            ? `Các điều kiện bên dưới KHÔNG được kiểm nữa, dù ${d} >= 7 và ` +
+              `${d} >= 5 cũng đúng: chỉ một nhánh được chạy.`
+            : 'Nhánh else bên dưới bị bỏ qua: chỉ một nhánh được chạy.'
+          : 'Đây là nhánh duy nhất được chạy trong lần này.'),
+    );
+    snap(
+      L('return 0;'),
+      `Ra khỏi khối if, chạy return 0 và kết thúc lần chạy ${run + 1}. ` +
+        `Lần này đã kiểm ${Math.min(hit + 1, 3)} điều kiện.` +
+        (run === SCORES.length - 1
+          ? ' Nhận xét: thứ tự điều kiện quan trọng; vì d >= 8 đứng trước nên ' +
+            'điểm 9 không bị xếp thành "Kha".'
+          : ''),
+    );
+  }
+  return steps;
+}
+
+const viz: AlgorithmVisualization = {
+  id: 'conditionals',
+  title: 'Câu lệnh rẽ nhánh if / else if / else',
+  code,
+  stage: 'board',
+  graph: EMPTY_GRAPH,
+  buildTrace,
+};
+
+export default viz;

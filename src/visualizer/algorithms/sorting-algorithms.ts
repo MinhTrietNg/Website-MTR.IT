@@ -1,0 +1,343 @@
+import type {
+  AlgorithmVisualization,
+  BoardPointer,
+  BoardRow,
+  CellState,
+  TraceStep,
+} from '../types';
+import { EMPTY_GRAPH } from '../types';
+
+const code = [
+  'int a[N], b[N], tmp[N];',
+  '',
+  'void mergeSort(int l, int r) {',
+  '    if (l >= r) return;',
+  '    int m = (l + r) / 2;',
+  '    mergeSort(l, m);',
+  '    mergeSort(m + 1, r);',
+  '    int i = l, j = m + 1, k = l;',
+  '    while (i <= m && j <= r) {',
+  '        if (a[i] <= a[j]) tmp[k++] = a[i++];',
+  '        else tmp[k++] = a[j++];',
+  '    }',
+  '    while (i <= m) tmp[k++] = a[i++];',
+  '    while (j <= r) tmp[k++] = a[j++];',
+  '    for (int t = l; t <= r; t++) a[t] = tmp[t];',
+  '}',
+  '',
+  'void insertionSort(int n) {',
+  '    for (int i = 1; i < n; i++) {',
+  '        int key = b[i], j = i - 1;',
+  '        while (j >= 0 && b[j] > key) {',
+  '            b[j + 1] = b[j];  // đẩy sang phải',
+  '            j--;',
+  '        }',
+  '        b[j + 1] = key;',
+  '    }',
+  '}',
+  '',
+  '// main: a = b = {7, 3, 8, 5, 1, 6, 2, 4};',
+  '//       mergeSort(0, n - 1); insertionSort(n);',
+].join('\n');
+
+const lines = code.split('\n');
+const L = (needle: string): number => {
+  const k = lines.findIndex((l) => l.includes(needle));
+  if (k < 0) throw new Error(needle);
+  return k + 1;
+};
+
+const DATA = [7, 3, 8, 5, 1, 6, 2, 4];
+const N = DATA.length;
+
+function buildTrace(): TraceStep[] {
+  const steps: TraceStep[] = [];
+  const a = DATA.slice();
+  const b = DATA.slice();
+  const tmp: (number | null)[] = Array<number | null>(N).fill(null);
+  let cmpMerge = 0;
+  let cmpIns = 0;
+
+  // Trạng thái hiển thị, đặt lại trước mỗi snapshot.
+  let aSt: CellState[] = [];
+  let tSt: CellState[] = [];
+  let bSt: CellState[] = [];
+  let aPtr: BoardPointer[] = [];
+  let tPtr: BoardPointer[] = [];
+  let bPtr: BoardPointer[] = [];
+  let tmpShown: [number, number] | null = null;
+  let vars: Record<string, string> = {};
+  let caption = '';
+
+  const clear = () => {
+    aSt = Array<CellState>(N).fill('default');
+    tSt = Array<CellState>(N).fill('muted');
+    bSt = Array<CellState>(N).fill('default');
+    aPtr = [];
+    tPtr = [];
+    bPtr = [];
+  };
+  clear();
+
+  const snap = (line: number | number[], description: string) => {
+    const rows: BoardRow[] = [
+      {
+        label: 'a (merge)',
+        display: 'bars',
+        cells: a.map((v, k) => ({ value: String(v), state: aSt[k] })),
+        pointers: aPtr.map((p) => ({ ...p })),
+      },
+      {
+        label: 'tmp',
+        cells: tmp.map((v, k) => {
+          const inside = tmpShown !== null && k >= tmpShown[0] && k <= tmpShown[1];
+          return { value: inside && v !== null ? String(v) : '-', state: tSt[k] };
+        }),
+        pointers: tPtr.map((p) => ({ ...p })),
+      },
+      {
+        label: 'b (chèn)',
+        display: 'bars',
+        cells: b.map((v, k) => ({ value: String(v), state: bSt[k] })),
+        pointers: bPtr.map((p) => ({ ...p })),
+      },
+    ];
+    steps.push({
+      line,
+      description,
+      nodes: {},
+      edges: {},
+      structures: [],
+      variables: {
+        ...vars,
+        'so sánh (merge)': String(cmpMerge),
+        'so sánh (chèn)': String(cmpIns),
+      },
+      board: {
+        rows,
+        colLabels: Array.from({ length: N }, (_, k) => String(k)),
+        caption,
+      },
+    });
+  };
+
+  const fmt = (arr: number[], l: number, r: number) => arr.slice(l, r + 1).join(', ');
+
+  caption = 'Merge sort trên hàng a; hàng b giữ cùng dãy để chạy insertion sort sau.';
+  snap(
+    L('void mergeSort'),
+    `Dãy ban đầu {${DATA.join(', ')}} được chép vào cả a và b. Trước tiên merge sort sắp a ` +
+      'theo kiểu chia để trị: chia đôi tới khi mỗi đoạn còn 1 phần tử, rồi trộn ngược lên.',
+  );
+
+  const markSorted = (l: number, r: number) => {
+    // Các đoạn đã trộn xong được ghi nhớ để tô lại ở các bước sau.
+    for (let k = l; k <= r; k++) done[k] = Math.max(done[k], r - l + 1);
+  };
+  const done: number[] = Array<number>(N).fill(1);
+  const baseA = () => {
+    clear();
+    for (let k = 0; k < N; k++) if (done[k] === N) aSt[k] = 'sorted';
+  };
+
+  const mergeSort = (l: number, r: number) => {
+    if (l >= r) return;
+    const m = Math.floor((l + r) / 2);
+    baseA();
+    for (let k = l; k <= r; k++) aSt[k] = 'window';
+    aPtr = [
+      { index: l, label: 'l' },
+      { index: m, label: 'm' },
+      { index: r, label: 'r' },
+    ];
+    tmpShown = null;
+    vars = { l: String(l), r: String(r), m: String(m) };
+    snap(
+      L('int m = (l + r) / 2;'),
+      `Chia đoạn [${l}, ${r}] = {${fmt(a, l, r)}} tại m = (${l} + ${r}) / 2 = ${m}: ` +
+        `sắp riêng nửa trái [${l}, ${m}] và nửa phải [${m + 1}, ${r}] rồi mới trộn.`,
+    );
+    mergeSort(l, m);
+    mergeSort(m + 1, r);
+
+    const len = r - l + 1;
+    const detail = len >= 4;
+    let i = l;
+    let j = m + 1;
+    let k = l;
+    tmpShown = [l, k - 1];
+    const show = (line: number | number[], text: string, wrote: number, src: number) => {
+      baseA();
+      for (let t = l; t <= r; t++) aSt[t] = 'window';
+      for (let t = l; t < k; t++) tSt[t] = t === wrote ? 'swap' : 'default';
+      for (let t = l; t < i; t++) aSt[t] = 'muted';
+      for (let t = m + 1; t < j; t++) aSt[t] = 'muted';
+      aSt[src] = 'selected';
+      if (i <= m) aSt[i] = 'compare';
+      if (j <= r) aSt[j] = 'compare';
+      aPtr = [];
+      if (i <= m) aPtr.push({ index: i, label: 'i' });
+      if (j <= r) aPtr.push({ index: j, label: 'j' });
+      tPtr = k <= r ? [{ index: k, label: 'k' }] : [];
+      tmpShown = [l, k - 1];
+      vars = { l: String(l), m: String(m), r: String(r), i: String(i), j: String(j), k: String(k) };
+      snap(line, text);
+    };
+
+    while (i <= m && j <= r) {
+      cmpMerge += 1;
+      const ai = a[i];
+      const aj = a[j];
+      if (ai <= aj) {
+        tmp[k] = ai;
+        k += 1;
+        i += 1;
+        if (detail)
+          show(
+            [L('if (a[i] <= a[j])')],
+            `So sánh a[${i - 1}] = ${ai} với a[${j}] = ${aj}: ${ai} ≤ ${aj} nên ${ai} là số nhỏ nhất còn lại, ` +
+              `chép vào tmp[${k - 1}] và tăng i. (Dùng ≤ để số bằng nhau giữ thứ tự cũ: sắp xếp ổn định.)`,
+            k - 1,
+            i - 1,
+          );
+      } else {
+        tmp[k] = aj;
+        k += 1;
+        j += 1;
+        if (detail)
+          show(
+            [L('if (a[i] <= a[j])'), L('else tmp[k++]')],
+            `So sánh a[${i}] = ${ai} với a[${j - 1}] = ${aj}: ${ai} > ${aj} nên lấy ${aj} từ nửa phải ` +
+              `chép vào tmp[${k - 1}] và tăng j.`,
+            k - 1,
+            j - 1,
+          );
+      }
+    }
+    const leftOver = i <= m;
+    while (i <= m) {
+      tmp[k] = a[i];
+      k += 1;
+      i += 1;
+      if (detail)
+        show(
+          L('while (i <= m) tmp'),
+          `Nửa phải đã hết, phần còn lại của nửa trái vốn đã tăng dần nên chép thẳng ${a[i - 1]} ` +
+            `vào tmp[${k - 1}] mà không cần so sánh.`,
+          k - 1,
+          i - 1,
+        );
+    }
+    while (j <= r) {
+      tmp[k] = a[j];
+      k += 1;
+      j += 1;
+      if (detail)
+        show(
+          L('while (j <= r) tmp'),
+          `Nửa trái đã hết, chép thẳng ${a[j - 1]} của nửa phải vào tmp[${k - 1}] mà không cần so sánh.`,
+          k - 1,
+          j - 1,
+        );
+    }
+    const before = fmt(a, l, r);
+    for (let t = l; t <= r; t++) a[t] = tmp[t] ?? a[t];
+    markSorted(l, r);
+    baseA();
+    for (let t = l; t <= r; t++) {
+      aSt[t] = len === N ? 'sorted' : 'swap';
+      tSt[t] = 'default';
+    }
+    tmpShown = [l, r];
+    aPtr = [
+      { index: l, label: 'l' },
+      { index: r, label: 'r' },
+    ];
+    tPtr = [];
+    vars = { l: String(l), r: String(r) };
+    const how = detail
+      ? `Trộn xong ${len} phần tử`
+      : `Trộn hai phần tử: ${before.replace(', ', ' và ')} (${leftOver ? 'đổi chỗ' : 'giữ nguyên'})`;
+    snap(
+      [L('for (int t = l; t <= r; t++) a[t]')],
+      `${how}, chép tmp về a: đoạn [${l}, ${r}] thành {${fmt(a, l, r)}} đã tăng dần.` +
+        (len === N ? ` Merge sort xong với ${cmpMerge} phép so sánh.` : ''),
+    );
+  };
+
+  mergeSort(0, N - 1);
+
+  // Insertion sort trên b.
+  caption = 'Insertion sort trên hàng b (hàng a đã sắp xong bằng merge sort).';
+  const aDone = () => {
+    clear();
+    for (let k = 0; k < N; k++) aSt[k] = 'sorted';
+    tmpShown = null;
+  };
+  for (let i = 1; i < N; i++) {
+    const key = b[i];
+    aDone();
+    for (let k = 0; k < i; k++) bSt[k] = 'window';
+    bSt[i] = 'active';
+    bPtr = [{ index: i, label: 'i' }];
+    vars = { i: String(i), key: String(key) };
+    snap(
+      L('int key = b[i]'),
+      `Đoạn b[0..${i - 1}] = {${fmt(b, 0, i - 1)}} đã tăng dần. Lấy key = b[${i}] = ${key} ra ` +
+        'để chèn vào đúng chỗ trong đoạn đó.',
+    );
+    let j = i - 1;
+    let used = 0;
+    const shifted: number[] = [];
+    while (j >= 0) {
+      cmpIns += 1;
+      used += 1;
+      if (!(b[j] > key)) break;
+      shifted.push(b[j]);
+      b[j + 1] = b[j];
+      j -= 1;
+    }
+    b[j + 1] = key;
+    aDone();
+    for (let k = 0; k <= i; k++) bSt[k] = 'window';
+    for (let k = j + 2; k <= i; k++) bSt[k] = 'swap';
+    bSt[j + 1] = 'active';
+    bPtr = [{ index: j + 1, label: 'j+1' }];
+    if (i === N - 1) for (let k = 0; k < N; k++) bSt[k] = 'sorted';
+    vars = { i: String(i), key: String(key), j: String(j) };
+    const stop =
+      j < 0
+        ? `đi hết về đầu mảng (j = -1) vì ${key} nhỏ hơn mọi số trước nó`
+        : `dừng ở b[${j}] = ${b[j]} ≤ ${key}`;
+    const moved = shifted.length
+      ? `${shifted.length} số lớn hơn ${key} (${shifted.join(', ')}) bị đẩy sang phải một ô, ${stop}`
+      : `b[${i - 1}] = ${b[i - 1]} ≤ ${key} nên không phải đẩy số nào`;
+    snap(
+      [L('while (j >= 0 && b[j] > key)'), L('b[j + 1] = key;')],
+      `${moved}. Đặt ${key} vào b[${j + 1}]; lượt này tốn ${used} phép so sánh.`,
+    );
+  }
+
+  aDone();
+  for (let k = 0; k < N; k++) bSt[k] = 'sorted';
+  vars = {};
+  caption = 'Cả hai hàng đều đã tăng dần.';
+  snap(
+    L('// main'),
+    `Kết quả cả hai cách: {${a.join(', ')}}. Merge sort dùng ${cmpMerge} phép so sánh, insertion sort ` +
+      `dùng ${cmpIns}. Insertion sort phải đẩy từng số qua mọi số lớn hơn đứng trước (O(n²) khi dãy lộn xộn), ` +
+      'còn merge sort luôn O(n log n) nhưng cần thêm mảng tmp.',
+  );
+  return steps;
+}
+
+const sortingAlgorithms: AlgorithmVisualization = {
+  id: 'sorting-algorithms',
+  title: 'Merge sort và insertion sort',
+  code,
+  stage: 'board',
+  graph: EMPTY_GRAPH,
+  buildTrace,
+};
+
+export default sortingAlgorithms;
