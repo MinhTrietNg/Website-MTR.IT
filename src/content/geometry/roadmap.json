@@ -29,17 +29,36 @@
       "difficulty": 2,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "struct Point với phép toán vector, tích vô hướng, tích có hướng và hướng quay (CCW), khoảng cách điểm tới đường thẳng, ưu tiên số nguyên, chỉ dùng epsilon khi bắt buộc.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 3,
+      "summary": "Biểu diễn điểm và vector bằng tọa độ nguyên, dùng tích vô hướng để biết góc nhọn/vuông/tù và tích có hướng để biết trái/phải/thẳng hàng. Đây là bộ công cụ nền cho mọi bài hình học tính toán.",
+      "intuition": "Đứng ở A nhìn về B: tích có hướng giống như hỏi C nằm bên tay trái hay tay phải của bạn, còn tích vô hướng hỏi C ở phía trước hay phía sau.",
+      "keyIdeas": [
+        "Vector AB = B - A",
+        "dot(u,v) = u.x*v.x + u.y*v.y: dấu cho biết góc nhọn, vuông hay tù",
+        "cross(u,v) = u.x*v.y - u.y*v.x: dấu cho biết trái, phải hay thẳng hàng; trị tuyệt đối là diện tích hình bình hành",
+        "Khoảng cách điểm C tới đường AB = |cross(B-A, C-A)| / |B-A|",
+        "Tính bằng long long, chỉ đổi sang số thực ở bước cuối; epsilon chỉ khi dữ liệu là số thực"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(1) mỗi phép toán",
+        "space": "O(1)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Dùng int cho cross khi tọa độ tới 1e9 gây tràn",
+        "Dùng double để xét dấu cross với tọa độ nguyên, sai ở trường hợp thẳng hàng",
+        "So sánh khoảng cách bằng sqrt thay vì so bình phương"
+      ],
+      "visualizationIdea": "Kéo điểm C quanh đoạn AB và tô màu nửa mặt phẳng trái/phải theo dấu cross, kèm hình bình hành có diện tích bằng |cross|.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "segment-intersection",
@@ -52,17 +71,35 @@
       "difficulty": 3,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Kiểm tra điểm nằm trên đoạn, hai đoạn có cắt nhau không (kể cả trường hợp thẳng hàng), tìm giao điểm hai đường thẳng.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 3,
+      "summary": "Kiểm tra hai đoạn thẳng có điểm chung bằng dấu tích có hướng, xử lý riêng trường hợp chạm đầu mút và thẳng hàng. Tìm giao điểm hai đường thẳng bằng một phép chia duy nhất ở cuối.",
+      "intuition": "Hai chiếc đũa đặt trên bàn bắt chéo nhau khi hai đầu của chiếc này nằm hai bên chiếc kia và ngược lại.",
+      "keyIdeas": [
+        "Cắt chéo khi ccw(A,B,C)*ccw(A,B,D) < 0 và ccw(C,D,A)*ccw(C,D,B) < 0",
+        "P trên đoạn AB khi cross(B-A,P-A) = 0 và dot(A-P,B-P) <= 0",
+        "Các trường hợp chạm và thẳng hàng quy về kiểm tra điểm trên đoạn",
+        "Giao điểm hai đường: A + (B-A)*t, t = cross(C-A,D-C)/cross(B-A,D-C)"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(1)",
+        "space": "O(1)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Bỏ sót trường hợp bốn điểm thẳng hàng",
+        "Nhân hai giá trị cross gốc làm tràn long long thay vì nhân dấu",
+        "Chia cho cross(B-A,D-C) khi hai đường song song (bằng 0)"
+      ],
+      "visualizationIdea": "Hai đoạn kéo thả được, hiển thị bốn dấu ccw và tô màu kết quả cắt/chạm/rời.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "polygon-area",
@@ -75,17 +112,37 @@
       "difficulty": 3,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Công thức shoelace, định lý Pick đếm điểm nguyên, kiểm tra điểm trong/trên/ngoài đa giác bằng tia và bằng số vòng (winding).",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Tính diện tích đa giác bằng công thức shoelace, đếm điểm nguyên bên trong bằng định lý Pick, và xác định điểm nằm trong, trên hay ngoài đa giác bằng tia hoặc số vòng.",
+      "intuition": "Bắn một tia từ điểm sang phải: mỗi lần tia xuyên qua bờ tường là đổi trạng thái trong/ngoài, như đi qua một cánh cửa.",
+      "keyIdeas": [
+        "2S = |tổng cross(P[i], P[i+1])| luôn là số nguyên",
+        "Số điểm nguyên trên cạnh = gcd(|dx|,|dy|)",
+        "Pick: S = I + B/2 - 1",
+        "Kiểm tra điểm trên biên trước, rồi đếm số cạnh tia cắt: lẻ là trong",
+        "Winding number cộng/trừ theo chiều cạnh đi qua tia"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n) diện tích; O(n) mỗi truy vấn điểm",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Đỉnh không theo thứ tự quanh biên",
+        "Quên kiểm tra điểm nằm trên cạnh",
+        "Tia đi qua đúng đỉnh bị đếm hai lần nếu không dùng điều kiện nửa mở",
+        "Chia 2 bằng số nguyên làm mất phần .5 của diện tích"
+      ],
+      "visualizationIdea": "Vẽ tia từ điểm truy vấn sang phải, đánh số từng cạnh bị cắt và đổi màu trong/ngoài theo tính chẵn lẻ.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "convex-hull",
@@ -98,17 +155,41 @@
       "difficulty": 4,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Dựng bao lồi O(n log n) bằng monotone chain, xử lý điểm trùng và thẳng hàng, chu vi/diện tích bao lồi, kiểm tra điểm trong đa giác lồi O(log n); mở rộng cuối bài: hai con trỏ trên bao lồi (rotating calipers) tìm cặp điểm xa nhất.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 5,
+      "summary": "Dựng bao lồi bằng monotone chain trong O(n log n): sắp xếp điểm, dựng nửa dưới và nửa trên, bỏ đỉnh khi rẽ sai. Sau đó tính chu vi, diện tích, kiểm tra điểm trong đa giác lồi O(log n) và tìm cặp điểm xa nhất bằng rotating calipers.",
+      "intuition": "Đóng đinh tại mỗi điểm rồi thả dây chun bao quanh: dây co lại ôm sát các đinh ngoài cùng, đó là bao lồi.",
+      "keyIdeas": [
+        "Sắp xếp theo (x, y) và xóa điểm trùng",
+        "Nửa dưới đi trái sang phải, nửa trên đi phải sang trái, pop khi cross <= 0",
+        "Dấu <= 0 loại điểm thẳng hàng, < 0 giữ lại",
+        "Điểm trong đa giác lồi: chặt nhị phân hình quạt từ đỉnh P0",
+        "Rotating calipers: con trỏ j chỉ đi một vòng, cặp xa nhất trong O(h)"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Đặt 12 điểm theo tọa độ, mô phỏng monotone chain duyệt điểm đã sắp, thêm điểm vào chuỗi và bật điểm khi tạo hướng quay sai, dựng nửa dưới rồi nửa trên.",
-      "references": []
+      "pitfalls": [
+        "Không xóa điểm trùng",
+        "Quên trường hợp n < 3 hoặc mọi điểm thẳng hàng",
+        "Nhầm dấu <= 0 và < 0 so với yêu cầu đề",
+        "Vòng calipers chạy mãi khi bao suy biến"
+      ],
+      "visualizationIdea": "Hoạt cảnh ngăn xếp dựng nửa dưới rồi nửa trên, tô đỏ đỉnh bị loại khi ba điểm cuối rẽ phải.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "sweep-line",
@@ -121,17 +202,40 @@
       "difficulty": 4,
       "hsgRelevance": "advanced",
       "level": "voi",
-      "estimatedHours": 2,
-      "summary": "Mở rộng quét sự kiện một chiều lên mặt phẳng: cặp điểm gần nhất, đếm giao điểm đoạn ngang - dọc kết hợp BIT, diện tích hợp các hình chữ nhật bằng segment tree.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 6,
+      "summary": "Đường quét biến bài toán hai chiều thành dãy sự kiện sắp theo x, kết hợp một cấu trúc dữ liệu lưu các đối tượng đang cắt đường quét. Áp dụng cho cặp điểm gần nhất, đếm giao đoạn ngang - dọc bằng BIT và diện tích hợp hình chữ nhật bằng segment tree.",
+      "intuition": "Như máy quét tài liệu: thanh sáng trượt qua tờ giấy, tại mỗi thời điểm chỉ cần biết những gì đang nằm dưới thanh sáng.",
+      "keyIdeas": [
+        "Mỗi đối tượng sinh ra sự kiện mở/đóng hoặc hỏi",
+        "Thứ tự sự kiện khi trùng tọa độ quyết định tính đúng ở đầu mút",
+        "Giao ngang - dọc: BIT đếm đoạn ngang đang mở theo y nén",
+        "Cặp điểm gần nhất: set theo y các điểm cách đường quét dưới d",
+        "Diện tích hợp: segment tree trên các khoảng y nén, lưu cnt và độ dài bị phủ"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Sai thứ tự sự kiện cùng x làm bỏ sót giao ở đầu mút",
+        "Đáp án đếm giao tràn int",
+        "Segment tree diện tích quản lý điểm thay vì khoảng giữa hai tọa độ nén"
+      ],
+      "visualizationIdea": "Một đường dọc trượt qua các đoạn, làm sáng các đoạn ngang đang mở và hiển thị giá trị BIT theo y.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
     }
   ]
 }

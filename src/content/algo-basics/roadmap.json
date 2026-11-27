@@ -42,16 +42,34 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Ký hiệu O lớn, đếm số phép tính, bảng quy đổi n tối đa theo O(n), O(n log n), O(n^2), O(2^n) trong 1 giây; độ phức tạp bộ nhớ.",
-      "intuition": "",
-      "keyIdeas": [],
+      "summary": "Độ phức tạp cho biết số phép tính của chương trình tăng nhanh thế nào khi n tăng. Dùng ký hiệu O lớn và mốc khoảng 10^8 phép tính mỗi giây để biết cách làm có kịp thời gian, kịp bộ nhớ hay không.",
+      "intuition": "Như đi chợ: mua n món mà mỗi món đi một chuyến là O(n); nếu mỗi món lại phải so giá với mọi món khác thì thành O(n^2), chợ đóng cửa trước khi bạn mua xong.",
+      "keyIdeas": [
+        "Đếm số vòng lặp lồng nhau để ra O(...), bỏ hằng số và các số hạng nhỏ.",
+        "Máy chấm làm được khoảng 10^8 phép tính đơn giản trong 1 giây.",
+        "Nhìn giới hạn n trong đề để đoán độ phức tạp cần đạt (bảng quy đổi).",
+        "Độ phức tạp bộ nhớ: đếm số ô nhớ; 256 MB chứa khoảng 6·10^7 số int."
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "—",
+        "space": "—"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Quên chi phí ẩn của hàm thư viện gọi trong vòng lặp (find, erase, xóa đầu vector).",
+        "Quên nhân với số test khi một file có nhiều test.",
+        "Khai báo mảng 2 chiều quá lớn làm vượt giới hạn bộ nhớ."
+      ],
+      "visualizationIdea": "Biểu đồ số phép tính theo n của O(log n), O(n), O(n log n), O(n^2), O(2^n) cùng một đường ngang 10^8 để thấy n tối đa của từng loại.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "brute-force",
@@ -64,17 +82,37 @@
       "difficulty": 2,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Duyệt mọi cặp, bộ ba, mọi đoạn con; mô phỏng đúng theo đề (đếm bước, lịch/ngày tháng, xử lý biên); giảm số vòng lặp bằng nhận xét toán học; dùng vét cạn lấy điểm subtask. Phần cuối bài: stress test với code đầy đủ (bộ sinh test ngẫu nhiên, lời giải trâu, lời giải chính và vòng lặp so sánh kết quả).",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 3,
+      "summary": "Vét cạn thử mọi khả năng, mô phỏng làm đúng từng bước theo đề. Đây là cách lấy điểm subtask chắc chắn và là lời giải trâu để stress test lời giải chính.",
+      "intuition": "Như tìm chìa khóa trong chùm chìa: thử lần lượt từng chiếc, chậm nhưng chắc chắn mở được cửa.",
+      "keyIdeas": [
+        "Duyệt mọi cặp, bộ ba, mọi đoạn con bằng các vòng lặp lồng nhau với chỉ số sau bắt đầu từ chỉ số trước cộng 1.",
+        "Mô phỏng: làm đúng từng bước đề mô tả, cẩn thận ở biên (năm nhuận, đầu/cuối mảng).",
+        "Nhận xét toán học giúp bỏ bớt vòng lặp, ví dụ đếm cặp bằng nhau bằng c·(c−1)/2.",
+        "Nộp vét cạn để lấy điểm subtask khi chưa có lời giải tốt.",
+        "Stress test: sinh test nhỏ ngẫu nhiên, so lời giải trâu với lời giải chính."
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n^3) với bộ ba, O(n^2) với cặp/đoạn con",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Đếm trùng do vòng lặp trong bắt đầu từ 0 thay vì từ chỉ số ngoài cộng 1.",
+        "Sai biên khi mô phỏng ngày tháng, năm nhuận.",
+        "Stress test với test quá lớn nên khó tìm ra lỗi.",
+        "Tràn số int khi cộng tổng hoặc đếm số cặp."
+      ],
+      "visualizationIdea": "Lưới n×n tô lần lượt từng ô (i, j) với i < j để thấy số cặp phải thử, cạnh đó là vòng stress test sinh test, chạy hai lời giải và báo khớp/không khớp.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
     },
     {
       "id": "recursion",
@@ -87,17 +125,38 @@
       "difficulty": 2,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Cơ chế đệ quy: điểm dừng và công thức đệ quy, call stack, giai thừa/Fibonacci/tổng chữ số, đệ quy trên mảng, chia đôi kiểu tính lũy thừa và tháp Hà Nội, chi phí của đệ quy trùng lặp (dẫn tới quy hoạch động); sinh dãy nhị phân làm cầu nối sang quay lui.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Đệ quy là hàm tự gọi chính nó với bài toán nhỏ hơn, gồm điểm dừng và công thức đệ quy. Bài học đi qua giai thừa, tổng chữ số, Fibonacci, lũy thừa chia đôi, tháp Hà Nội và chỉ ra chi phí của việc tính trùng lặp.",
+      "intuition": "Như búp bê Nga: mở một con ra lại thấy con nhỏ hơn giống hệt, cho tới con nhỏ nhất không mở được nữa, đó là điểm dừng.",
+      "keyIdeas": [
+        "Mỗi hàm đệ quy cần điểm dừng và công thức đưa bài lớn về bài nhỏ hơn.",
+        "Call stack giữ các lời gọi đang chờ: gọi sau thì xong trước; đệ quy quá sâu gây tràn stack.",
+        "Lũy thừa chia đôi chỉ gọi một lần a^(b/2) nên chạy O(log b).",
+        "Tháp Hà Nội cần 2^n − 1 lần chuyển.",
+        "Fibonacci viết thẳng tính trùng lặp rất nhiều, là động lực của quy hoạch động.",
+        "Sinh dãy nhị phân bằng đệ quy là cầu nối sang quay lui."
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(2^n) với tháp Hà Nội, O(log b) với lũy thừa chia đôi",
+        "space": "O(độ sâu đệ quy)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Vẽ cây lời gọi đệ quy của fib(5) và sinh dãy nhị phân độ dài 3, tô sáng lời gọi đang chạy trên call stack.",
-      "references": []
+      "pitfalls": [
+        "Thiếu điểm dừng hoặc tham số không giảm dần, gây gọi vô hạn và tràn stack.",
+        "Gọi power(a, b/2) hai lần thay vì lưu vào biến, làm mất lợi ích chia đôi.",
+        "Dùng Fibonacci đệ quy thẳng với n lớn nên quá thời gian.",
+        "Tràn số khi giai thừa vượt 20!."
+      ],
+      "visualizationIdea": "Cây lời gọi của F(5) với các nút trùng được tô cùng màu, kèm call stack lớn lên và co lại theo từng lời gọi.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "sorting-algorithms",
@@ -111,17 +170,37 @@
       "difficulty": 2,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Ý tưởng sắp xếp chọn, chèn, nổi bọt; merge sort (dùng đệ quy) và quicksort ở mức ý tưởng; counting sort khi giá trị nhỏ; tính ổn định (stable). Đếm nghịch thế chỉ nêu như bài tập, bài dạy chính ở Fenwick tree.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Giới thiệu các thuật toán sắp xếp chọn, chèn, nổi bọt (O(n^2)), merge sort và quicksort (O(n log n)), counting sort khi giá trị nhỏ. Bài học cũng giải thích tính ổn định và cài đặt merge sort bằng đệ quy.",
+      "intuition": "Sắp xếp chèn giống xếp bài trên tay: rút từng lá rồi nhét vào đúng chỗ giữa các lá đã xếp; merge sort giống hai hàng học sinh đã xếp theo chiều cao nhập lại thành một hàng.",
+      "keyIdeas": [
+        "Chọn, chèn, nổi bọt đều O(n^2), dễ cài nhưng chỉ dùng khi n nhỏ.",
+        "Merge sort chia đôi, sắp đệ quy rồi trộn, luôn O(n log n) và ổn định.",
+        "Quicksort trung bình O(n log n) nhưng xấu nhất O(n^2), không ổn định.",
+        "Counting sort O(n + V) khi giá trị không vượt quá V nhỏ.",
+        "Ổn định: các phần tử bằng nhau giữ nguyên thứ tự ban đầu."
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n) với merge sort",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Mô phỏng merge sort chia đôi rồi trộn trên dãy 8 số, so sánh song song với insertion sort trên cùng dãy.",
-      "references": []
+      "pitfalls": [
+        "Dùng < thay vì <= khi trộn làm mất tính ổn định.",
+        "Quên chép phần còn lại của một nửa sau vòng trộn.",
+        "Tạo mảng phụ mới trong mỗi lời gọi đệ quy làm chương trình chậm.",
+        "Dùng thuật toán O(n^2) khi n cỡ 10^5."
+      ],
+      "visualizationIdea": "Các cột chiều cao khác nhau được đổi chỗ theo từng bước của sắp xếp chèn và merge sort, tô màu hai con trỏ khi trộn.",
+      "references": [
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        }
+      ]
     },
     {
       "id": "custom-sort",
@@ -135,16 +214,36 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "sort với lambda/comparator, sắp theo nhiều khóa, stable_sort, sắp chỉ số thay vì giá trị, quy tắc strict weak ordering để tránh lỗi.",
-      "intuition": "",
-      "keyIdeas": [],
+      "summary": "Dùng std::sort với hàm so sánh (lambda) để sắp theo thứ tự tùy ý, theo nhiều khóa, giảm dần hay sắp chỉ số. Bài học giải thích stable_sort và quy tắc strict weak ordering để tránh lỗi khi viết hàm so sánh.",
+      "intuition": "Như xếp hạng thi đua: trước hết so điểm, bằng điểm thì xét tên theo bảng chữ cái; hàm so sánh chính là bộ luật xếp hạng đó.",
+      "keyIdeas": [
+        "cmp(x, y) trả true nghĩa là x phải đứng trước y.",
+        "Nhiều khóa: so khóa 1, khác nhau thì trả luôn, bằng nhau mới so khóa 2.",
+        "stable_sort giữ thứ tự ban đầu của các phần tử bằng nhau, sort thì không hứa.",
+        "Sắp mảng chỉ số để giữ nguyên mảng gốc và biết vị trí ban đầu.",
+        "Hàm so sánh phải thỏa strict weak ordering: cmp(x, x) luôn false."
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Dùng <= hoặc >= trong hàm so sánh, gây sai hoặc lỗi khi chạy.",
+        "Truyền struct theo giá trị thay vì const T&, làm chậm vì sao chép.",
+        "Nghĩ sort giữ thứ tự nhập cho phần tử bằng nhau trong khi cần stable_sort.",
+        "Nhầm chiều tăng/giảm của từng khóa."
+      ],
+      "visualizationIdea": "Bảng học sinh được sắp lại theo khóa điểm rồi khóa tên, so sánh song song kết quả sort và stable_sort với các dòng bằng điểm được tô màu.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "prefix-sums",
@@ -157,17 +256,41 @@
       "difficulty": 2,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Tổng đoạn O(1) sau tiền xử lý O(n); cộng dồn 2D; đếm đoạn con có tổng bằng k bằng prefix + map; prefix cho đếm, xor.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 3,
+      "summary": "Tính trước tổng các tiền tố của mảng để trả lời tổng một đoạn bất kỳ bằng một phép trừ. Ý tưởng mở rộng cho bảng 2D, cho đếm và cho XOR.",
+      "intuition": "Như số km trên cột mốc dọc quốc lộ: muốn biết quãng đường giữa hai cột, chỉ cần lấy số km cột sau trừ cột trước, không cần đo lại từng đoạn.",
+      "keyIdeas": [
+        "pre[i] = pre[i-1] + a[i], pre[0] = 0",
+        "Tổng đoạn [l, r] = pre[r] - pre[l-1] trong O(1)",
+        "Cộng dồn 2D dùng bao hàm - loại trừ với 4 ô",
+        "Đoạn (i, j] có tổng k khi pre[j] - pre[i] = k, đếm bằng map",
+        "Cùng khuôn dùng được cho đếm số phần tử thoả điều kiện và cho XOR"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n) tiền xử lý, O(1) mỗi truy vấn",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Mô phỏng xây bảng cộng dồn 2D và truy vấn hình chữ nhật bằng 4 ô cộng trừ trên lưới 6x6.",
-      "references": []
+      "pitfalls": [
+        "Dùng int cho mảng cộng dồn gây tràn số",
+        "Lệch chỉ số khi l = 1 nếu đánh chỉ số từ 0",
+        "Quên cnt[0] = 1 khi đếm đoạn có tổng bằng k",
+        "Sai dấu ở ô P[x1-1][y1-1] trong công thức 2D"
+      ],
+      "visualizationIdea": "Thanh mảng với các cột cao dần biểu diễn pre[i], tô sáng hai cột pre[r] và pre[l-1] để thấy phần chênh lệch chính là tổng đoạn.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
     },
     {
       "id": "difference-array",
@@ -181,16 +304,36 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Cộng một giá trị vào cả đoạn [l, r] trong O(1) rồi khôi phục bằng cộng dồn; mảng hiệu 2D; đếm số đoạn phủ mỗi điểm khi tọa độ nhỏ (tọa độ lớn chuyển sang quét sự kiện).",
-      "intuition": "",
-      "keyIdeas": [],
+      "summary": "Mảng hiệu cho phép cộng một giá trị vào cả đoạn chỉ bằng hai phép gán, rồi khôi phục mảng bằng cộng dồn. Mở rộng được cho bảng 2D và cho bài đếm số đoạn phủ mỗi điểm.",
+      "intuition": "Như bật và tắt đèn dọc hành lang: chỉ cần ghi 'bật ở cửa l' và 'tắt ở cửa r+1', đi dọc hành lang là biết đoạn nào sáng, không cần đi bật từng bóng.",
+      "keyIdeas": [
+        "Lệnh cộng x vào [l, r]: d[l] += x, d[r+1] -= x",
+        "Cộng dồn mảng d cho ra lượng đã cộng vào từng vị trí",
+        "Mảng hiệu là phép ngược của mảng cộng dồn",
+        "Đếm số đoạn phủ mỗi điểm: mỗi đoạn là lệnh cộng 1, chỉ dùng khi tọa độ nhỏ",
+        "Mảng hiệu 2D cập nhật 4 góc rồi cộng dồn 2D"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n + q)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Không cấp phát ô n+1 nên d[r+1] ghi ra ngoài mảng",
+        "Dùng int khi tổng các lệnh cộng có thể tràn",
+        "Dùng mảng hiệu khi đề có câu hỏi xen giữa các lệnh cập nhật",
+        "Dựng mảng đếm cỡ 10^9 khi tọa độ lớn thay vì quét sự kiện"
+      ],
+      "visualizationIdea": "Các mũi tên +x tại l và -x tại r+1 trên trục số, sau đó một con trỏ chạy từ trái sang cộng dồn và tô màu chiều cao từng ô.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "binary-search",
@@ -203,17 +346,41 @@
       "difficulty": 2,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Tìm kiếm nhị phân trên mảng đã sắp, bất biến vòng lặp, lower_bound/upper_bound, đếm số phần tử trong khoảng, tránh vòng lặp vô hạn.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 3,
+      "summary": "Trên mảng đã sắp xếp, tìm kiếm nhị phân xét phần tử giữa rồi bỏ một nửa, nên chỉ mất O(log n) bước. Nắm vững bất biến vòng lặp giúp viết đúng lower_bound, upper_bound và đếm số phần tử trong khoảng.",
+      "intuition": "Như tra từ điển giấy: mở ở giữa, thấy chữ cái đứng sau từ cần tìm thì gập bỏ nửa sau, cứ thế vài lần là tới đúng trang.",
+      "keyIdeas": [
+        "Chỉ dùng được khi điều kiện đơn điệu: trái toàn sai, phải toàn đúng",
+        "Khoảng nửa mở [lo, hi) với bất biến rõ ràng",
+        "a[mid] >= x thì hi = mid, ngược lại lo = mid + 1",
+        "lower_bound: đầu tiên >= x; upper_bound: đầu tiên > x",
+        "Số phần tử trong [L, R] = upper_bound(R) - lower_bound(L)"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(log n) mỗi lần tìm",
+        "space": "O(1)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Mô phỏng con trỏ lo, hi, mid thu hẹp dần khi tìm lower_bound của x trên mảng đã sắp 16 phần tử.",
-      "references": []
+      "pitfalls": [
+        "Quên sắp xếp mảng trước khi tìm",
+        "Vòng lặp vô hạn do lo = mid với mid làm tròn xuống",
+        "Nhầm lower_bound với upper_bound khi có phần tử trùng",
+        "Không xử lý trường hợp không tìm thấy (kết quả bằng n)"
+      ],
+      "visualizationIdea": "Mảng các ô có hai con trỏ lo và hi thu hẹp dần, ô mid nhấp nháy và nửa bị loại chuyển sang màu xám.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "two-pointers",
@@ -227,17 +394,41 @@
       "difficulty": 3,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Hai con trỏ cùng chiều (cửa sổ trượt, đoạn con thỏa điều kiện đơn điệu) và ngược chiều (tìm cặp tổng trên mảng đã sắp); chứng minh O(n).",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 3,
+      "summary": "Hai chỉ số l và r cùng tiến trên mảng và không bao giờ lùi, nên tổng số bước chỉ O(n). Kỹ thuật có hai dạng: cửa sổ trượt cùng chiều và hai con trỏ ngược chiều trên mảng đã sắp.",
+      "intuition": "Như con sâu đo bò trên thước kẻ: đầu vươn lên trước, đuôi kéo theo sau khi thân quá dài, cả hai chỉ tiến chứ không lùi.",
+      "keyIdeas": [
+        "Mỗi con trỏ chỉ tiến, tổng số bước tối đa 2n",
+        "Cửa sổ trượt cần điều kiện đơn điệu trên đoạn con",
+        "Mở rộng bằng r, thu hẹp bằng l khi vi phạm",
+        "Ngược chiều trên mảng sắp xếp: tổng nhỏ thì tăng l, lớn thì giảm r",
+        "Vòng while bên trong không làm độ phức tạp thành O(n^2)"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n) (thêm O(n log n) nếu phải sắp xếp)",
+        "space": "O(1) ngoài mảng đầu vào"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Mô phỏng hai con trỏ l, r tìm đoạn con dài nhất có tổng không vượt S trên dãy số dương, kèm tổng cửa sổ hiện tại.",
-      "references": []
+      "pitfalls": [
+        "Dùng cửa sổ trượt theo tổng khi mảng có số âm",
+        "Quên sắp xếp trước khi dùng hai con trỏ ngược chiều",
+        "Cập nhật đáp án trước khi thu hẹp xong cửa sổ",
+        "Lấy cùng một phần tử hai lần do dùng l <= r"
+      ],
+      "visualizationIdea": "Khung cửa sổ màu trên dãy ô, mép phải nhích từng bước, mép trái đuổi theo khi tổng hiển thị vượt S.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
     },
     {
       "id": "coordinate-compression",
@@ -250,17 +441,37 @@
       "difficulty": 2,
       "hsgRelevance": "important",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Sắp xếp, unique rồi lower_bound để ánh xạ giá trị lớn về 0..k-1; dùng làm bước chuẩn bị cho mảng đếm, BIT và quét đoạn.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 1.5,
+      "summary": "Thay mỗi giá trị lớn bằng thứ hạng của nó trong các giá trị khác nhau, đưa về đoạn 0..k-1 mà vẫn giữ thứ tự. Đây là bước chuẩn bị cho mảng đếm, cây Fenwick và quét đoạn.",
+      "intuition": "Như xếp hạng thi chạy: không cần nhớ thời gian chính xác của từng người, chỉ cần biết ai về nhất, nhì, ba là đủ để so sánh.",
+      "keyIdeas": [
+        "Sao chép, sort, unique rồi erase để lấy các giá trị khác nhau",
+        "Hạng của x là lower_bound(vals, x) - vals.begin()",
+        "Thứ tự và quan hệ bằng nhau được giữ nguyên",
+        "Gom cả giá trị trong truy vấn vào trước khi nén",
+        "Tra ngược giá trị gốc bằng vals[c]"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Gọi unique khi chưa sắp xếp hoặc quên erase",
+        "Quên thêm giá trị trong truy vấn vào mảng nén",
+        "Dùng hạng như khoảng cách thật khi bài cần độ dài",
+        "Lệch 1 khi cấu trúc dữ liệu cần chỉ số bắt đầu từ 1"
+      ],
+      "visualizationIdea": "Trục số dài với vài điểm cách nhau rất xa, rồi các điểm trượt về sát nhau thành các ô 0, 1, 2, ... giữ nguyên thứ tự.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "binary-search-answer",
@@ -273,17 +484,37 @@
       "difficulty": 3,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Nhận ra hàm kiểm tra đơn điệu, chặt nhị phân đáp án nguyên và số thực (lặp cố định số lần), các bài min-max/max-min; nhắc tìm kiếm tam phân trên hàm lồi.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Khi đề hỏi giá trị lớn nhất hoặc nhỏ nhất thỏa một điều kiện, ta đoán đáp án rồi kiểm tra. Nếu hàm kiểm tra đơn điệu, chặt nhị phân trên đáp án để tìm điểm đổi từ Đúng sang Sai.",
+      "intuition": "Như chỉnh độ cao lưỡi cưa: hạ thấp thì được nhiều gỗ hơn, nâng cao thì được ít hơn; ta chỉ cần tìm độ cao cao nhất mà vẫn đủ gỗ.",
+      "keyIdeas": [
+        "Hàm check(x) phải đơn điệu: các giá trị làm được nằm liền một phía",
+        "Tìm lớn nhất: mid làm tròn lên, đúng thì lo = mid; tìm nhỏ nhất: mid làm tròn xuống, đúng thì hi = mid",
+        "Đáp án số thực: lặp cố định khoảng 100 lần thay vì so sánh lo < hi",
+        "Bài min-max/max-min: chặt giá trị biên, check thường là một vòng tham lam",
+        "Hàm lồi thì dùng tìm kiếm tam phân để tìm cực trị"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(log(khoảng đáp án) × chi phí check)",
+        "space": "O(1) ngoài dữ liệu vào"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Dùng mid làm tròn xuống kèm lo = mid gây lặp vô hạn",
+        "Tổng trong check tràn int, cần long long",
+        "Chọn khoảng [lo, hi] không chứa đáp án",
+        "Hàm check không thật sự đơn điệu nên chặt nhị phân cho kết quả sai"
+      ],
+      "visualizationIdea": "Một dải ô Đ Đ Đ S S trên trục đáp án, hai con trỏ lo/hi co lại sau mỗi lần gọi check, kèm hình các cây bị cưa ở độ cao mid.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide"
+        },
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com"
+        }
+      ]
     },
     {
       "id": "event-sweep",
@@ -297,17 +528,37 @@
       "difficulty": 3,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Biến mỗi đoạn [l, r] thành hai sự kiện vào/ra, sắp xếp với quy tắc phá hòa đúng, quét để tìm điểm được phủ nhiều nhất, tổng độ dài hợp các đoạn, số người có mặt cùng lúc; thay mảng hiệu khi tọa độ đến 1e9. Quét trên mặt phẳng để ở Hình học.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 3,
+      "summary": "Biến mỗi đoạn [l, r] thành hai sự kiện vào và ra, sắp xếp rồi quét từ trái sang phải với một biến đếm. Cách này tìm điểm bị phủ nhiều nhất, độ dài hợp các đoạn hay số người có mặt cùng lúc khi tọa độ tới 1e9.",
+      "intuition": "Như người bảo vệ đứng ở cửa phòng họp: chỉ cần ghi lại lúc ai vào, lúc ai ra theo thứ tự thời gian là biết lúc nào trong phòng đông nhất.",
+      "keyIdeas": [
+        "Số đoạn đang phủ chỉ thay đổi tại đầu mút, nên chỉ cần xét 2n sự kiện",
+        "Sự kiện vào cộng 1, sự kiện ra trừ 1, quét theo tọa độ tăng dần",
+        "Quy tắc phá hòa: đoạn đóng thì vào trước ra sau, đoạn nửa mở thì ra trước vào sau",
+        "Độ dài hợp: cộng x - prev mỗi khi cnt > 0 trước khi xử lý sự kiện tại x",
+        "Thay mảng hiệu khi tọa độ lớn, độ phức tạp không phụ thuộc giá trị tọa độ"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Phá hòa sai thứ tự tại tọa độ trùng nhau làm đáp án lệch 1",
+        "Dùng int cho tổng độ dài hợp có thể vượt 2·10^9",
+        "Cập nhật best sau khi trừ thay vì ngay sau khi cộng",
+        "Nhầm đoạn đóng với đoạn nửa mở theo cách đề mô tả"
+      ],
+      "visualizationIdea": "Trục số với các đoạn xếp chồng, một đường quét dọc chạy từ trái sang phải và bộ đếm cnt nhảy lên xuống tại từng đầu mút.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        }
+      ]
     },
     {
       "id": "backtracking",
@@ -320,17 +571,38 @@
       "difficulty": 3,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Sinh dãy nhị phân, tổ hợp, hoán vị và hoán vị theo thứ tự từ điển bằng next_permutation; khuôn mẫu quay lui thử - đánh dấu - gỡ đánh dấu, liệt kê cấu hình thỏa điều kiện, cắt nhánh bằng cận để tăng tốc; ước lượng số trạng thái.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 5,
+      "summary": "Quay lui liệt kê mọi cấu hình bằng cách điền từng vị trí, thử mọi lựa chọn rồi quay lại thử lựa chọn khác. Nhánh cận cắt bỏ những nhánh chắc chắn không cho kết quả tốt hơn.",
+      "intuition": "Như đi trong mê cung: tới ngã rẽ thì chọn một lối, đi cụt thì quay lại ngã rẽ gần nhất và thử lối khác.",
+      "keyIdeas": [
+        "Hàm Try(i) điền vị trí i, điền xong n vị trí thì xử lý cấu hình",
+        "Nhịp thử - đánh dấu - gọi đệ quy - gỡ đánh dấu",
+        "Dãy nhị phân có 2^n, hoán vị có n!, tổ hợp có C(n, k) cấu hình",
+        "Ước lượng số trạng thái trước khi code để biết có kịp thời gian",
+        "next_permutation sinh hoán vị kế tiếp theo thứ tự từ điển",
+        "Nhánh cận: cắt nhánh khi cấu hình dở đã không thể tốt hơn đáp án hiện có"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n · n!) với hoán vị, O(n · 2^n) với dãy nhị phân",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Mô phỏng đặt và gỡ quân trên bàn cờ 6x6 của bài N quân hậu, tô các ô bị khống chế và các nhánh bị cắt.",
-      "references": []
+      "pitfalls": [
+        "Quên gỡ đánh dấu sau lời gọi đệ quy",
+        "Dùng next_permutation trên mảng chưa sắp xếp tăng dần",
+        "In bằng endl khi số dòng lớn gây chậm",
+        "Không ước lượng số trạng thái, n quá lớn nên quá thời gian"
+      ],
+      "visualizationIdea": "Cây tìm kiếm của hoán vị 1 2 3: mỗi tầng là một vị trí, tô sáng đường đang đi và các nhánh bị cắt.",
+      "references": [
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset"
+        }
+      ]
     },
     {
       "id": "bit-manipulation",
@@ -343,17 +615,38 @@
       "difficulty": 3,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Biểu diễn nhị phân, các toán tử bit, bật/tắt/kiểm tra bit, __builtin_popcount, tính chất XOR; duyệt tập con bằng mask là cách thay cho quay lui khi n ≤ 20; duyệt tập con của mask.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Mỗi số nguyên là một dãy bit 0/1, nên có thể dùng nó để biểu diễn một tập con. Duyệt mask từ 0 tới 2^n - 1 là cách đơn giản để thử mọi tập con khi n ≤ 20.",
+      "intuition": "Một hàng n công tắc đèn: mỗi cách bật/tắt là một tập con, và số nhị phân đọc từ hàng công tắc chính là mask.",
+      "keyIdeas": [
+        "Bit i của x là (x >> i) & 1",
+        "Bật, tắt, đảo bit i bằng |, & ~, ^ với (1 << i)",
+        "__builtin_popcount đếm số bit 1",
+        "XOR: x ^ x = 0, x ^ 0 = x, giao hoán và kết hợp",
+        "Duyệt mask 0..2^n - 1 thay cho quay lui khi n ≤ 20",
+        "Duyệt tập con của mask: s = (s - 1) & m"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n · 2^n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Thiếu ngoặc vì &, |, ^ có độ ưu tiên thấp hơn ==",
+        "Dịch 1 << i với i ≥ 31 bị tràn, cần 1LL << i",
+        "Dùng __builtin_popcount cho long long thay vì __builtin_popcountll",
+        "Quên xét tập rỗng khi duyệt tập con của mask"
+      ],
+      "visualizationIdea": "Bảng 8 dòng mask 000 tới 111, mỗi bit là một ô sáng/tối và cột bên phải hiện tập con cùng tổng tương ứng.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide"
+        }
+      ]
     },
     {
       "id": "greedy",
@@ -366,17 +659,38 @@
       "difficulty": 3,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Chọn đoạn không giao nhau, đổi tiền, ghép cặp sau sắp xếp; cách chứng minh hoặc tìm phản ví dụ cho một chiến lược tham lam; tham lam kết hợp priority_queue: xếp lịch theo hạn chót để lợi nhuận lớn nhất. Mở rộng THPT: tham lam có hoàn tác (regret greedy) ở mức giới thiệu.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 5,
+      "summary": "Tham lam chọn phương án có lợi nhất ở từng bước và không quay lại sửa. Cách này nhanh nhưng chỉ đúng với một số bài, nên phải chứng minh hoặc thử tìm phản ví dụ trước khi dùng.",
+      "intuition": "Như xếp lịch họp trong một ngày: luôn nhận cuộc họp kết thúc sớm nhất để còn nhiều thời gian cho các cuộc sau.",
+      "keyIdeas": [
+        "Tham lam thường đi kèm sắp xếp theo một tiêu chí",
+        "Chọn đoạn không giao nhau: sắp theo đầu mút phải",
+        "Chứng minh bằng lập luận đổi chỗ, bác bỏ bằng một phản ví dụ",
+        "Đổi tiền tham lam chỉ đúng với một số hệ mệnh giá",
+        "Xếp lịch theo hạn chót: heap min, vượt hạn thì bỏ việc lãi ít nhất",
+        "Tham lam có hoàn tác: nhận trước, rút lại lựa chọn tệ nhất khi vi phạm"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Dùng tham lam nghe hợp lý nhưng sai, không thử phản ví dụ",
+        "Nhầm điều kiện chạm đầu mút giữa > và >=",
+        "Sắp xếp sai tiêu chí (theo độ dài thay vì theo đầu mút phải)",
+        "Tổng lợi nhuận tràn int"
+      ],
+      "visualizationIdea": "Các đoạn vẽ trên trục thời gian, sắp theo đầu mút phải; tô xanh đoạn được nhận, gạch đỏ đoạn bị bỏ vì chạm đoạn vừa nhận.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset"
+        }
+      ]
     },
     {
       "id": "constructive-adhoc",
@@ -390,17 +704,38 @@
       "difficulty": 4,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Tìm quy luật bằng thử tay và vét cạn n nhỏ, tìm bất biến và đại lượng đơn điệu, xây dựng cấu hình thỏa điều kiện, chứng minh không tồn tại; luyện qua câu khó đề HSG THCS/THPT và bài ad-hoc Codeforces/AtCoder mức dễ.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 6,
+      "summary": "Bài ad-hoc và bài xây dựng không có khuôn thuật toán sẵn, phải tự tìm tính chất riêng của bài. Công cụ chính là thử tay hoặc vét cạn n nhỏ, tìm bất biến, đại lượng đơn điệu và chứng minh khi nào không tồn tại.",
+      "intuition": "Như giải câu đố xếp hình: thử vài lần với miếng nhỏ để nhận ra quy luật, rồi mới xếp cả bức tranh lớn.",
+      "keyIdeas": [
+        "Thử tay hoặc viết vét cạn cho n nhỏ để tìm quy luật",
+        "Bất biến giúp chứng minh không tồn tại cấu hình",
+        "Đại lượng đơn điệu giúp chứng minh quá trình phải dừng",
+        "Xét chẵn lẻ và đồng dư thường mở ra cách xây dựng",
+        "Xử lý riêng trường hợp nhỏ ngoại lệ",
+        "Dùng chương trình vét cạn để kiểm tra lời giải cuối"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n) với bài ví dụ",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Quên các trường hợp nhỏ ngoại lệ như n = 1, 2, 3",
+        "Đoán quy luật từ quá ít ví dụ mà không kiểm tra",
+        "Cố in đúng như đáp án mẫu trong khi đề chấp nhận mọi cấu hình hợp lệ",
+        "Không chứng minh được trường hợp vô nghiệm nên in sai NO"
+      ],
+      "visualizationIdea": "Dãy 1..n tô màu chẵn/lẻ, kéo các số chẵn lên trước, đánh dấu chỗ nối và hiển thị hiệu giữa hai số kề nhau.",
+      "references": [
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide"
+        }
+      ]
     },
     {
       "id": "contest-strategy",
@@ -416,17 +751,37 @@
       "difficulty": 3,
       "hsgRelevance": "core",
       "level": "thcs",
-      "estimatedHours": 2,
-      "summary": "Chiến thuật làm bài, không dạy kỹ thuật mới: đọc subtask, đoán kỹ thuật từ giới hạn, viết trâu lấy điểm, phân bổ thời gian, checklist nộp bài (tên file .INP/.OUT, long long, test biên). Luyện bằng câu 1–3 của đề HSG THCS, chỉ chọn câu giải được bằng vét cạn, sắp xếp, cộng dồn, chặt nhị phân hoặc tham lam; làm lại một đề trọn vẹn sau khi xong mốc THCS của Số học, Quy hoạch động, Cấu trúc dữ liệu và Đồ thị.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Cách lấy nhiều điểm nhất khi làm một đề HSG: đọc subtask, đoán kỹ thuật từ giới hạn, viết lời giải trâu trước, chia thời gian và kiểm tra trước khi nộp. Luyện trên các câu dễ của đề HSG THCS.",
+      "intuition": "Làm đề giống đi chợ với số tiền có hạn: mua trước những món rẻ mà chắc chắn cần, món đắt và khó chọn để sau cùng.",
+      "keyIdeas": [
+        "Đọc hết đề trong 10 phút đầu, ghi giới hạn và tỉ lệ điểm từng subtask",
+        "Từ giới hạn n đoán độ phức tạp cần: n ≤ 20 thì O(2^n), n ≤ 5000 thì O(n^2), n ≤ 2·10^5 thì O(n log n)",
+        "Viết lời giải trâu trước để giữ chắc điểm subtask nhỏ, rồi mới tối ưu",
+        "Giữ hàm trâu và dùng nó để so kết quả với lời giải nhanh trên test nhỏ",
+        "Đặt mốc dừng cho từng câu, 15 phút cuối chỉ kiểm tra checklist"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "—",
+        "space": "—"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Sai tên file .INP/.OUT hoặc quên đọc/ghi file làm mất trắng cả câu",
+        "Dùng int cho tổng, tích hoặc số cặp vượt 2·10^9",
+        "Sa đà vào một câu khó, bỏ lỡ điểm dễ ở câu khác",
+        "Không thử test biên như n = 1, số âm, mọi số bằng nhau"
+      ],
+      "visualizationIdea": "Thanh thời gian 180 phút chia khối cho từng câu, kèm bảng tra giới hạn n sang độ phức tạp cần dùng.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     }
   ]
 }

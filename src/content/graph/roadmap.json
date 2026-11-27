@@ -615,17 +615,42 @@
       "difficulty": 4,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "BFS/Dijkstra trên đồ thị trạng thái mở rộng (đỉnh kèm số lần dùng phép đặc biệt, hướng đi, mask nhỏ), đếm số đường đi ngắn nhất, xác định đỉnh/cạnh nằm trên mọi đường ngắn nhất bằng dist từ s và dist tới t, Dijkstra nhiều nguồn và Dijkstra trên đồ thị ngược.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 5,
+      "summary": "Học cách đưa thông tin phụ (số lần dùng phép đặc biệt, hướng đi, mask) vào trong đỉnh để biến bài lạ thành bài đường đi ngắn nhất quen thuộc. Kết hợp khoảng cách từ s và tới t để đếm đường đi ngắn nhất và tìm đỉnh, cạnh nằm trên đường ngắn nhất.",
+      "intuition": "Giống chơi game có vé đi tắt: vị trí trên bản đồ chưa đủ, bạn còn phải nhớ mình còn bao nhiêu vé. Vị trí cộng số vé mới là một ô thật sự trên bản đồ trạng thái.",
+      "keyIdeas": [
+        "Đỉnh trạng thái = (đỉnh gốc, thông tin cần nhớ); số đỉnh = n nhân số trạng thái",
+        "Chọn BFS, 0-1 BFS hay Dijkstra theo trọng số cạnh trên đồ thị trạng thái",
+        "Đếm đường ngắn nhất: cập nhật cnt khi tìm được đường ngắn hơn hoặc bằng",
+        "Dist tới t = Dijkstra từ t trên đồ thị đảo chiều",
+        "Cạnh u->v thuộc đường ngắn nhất khi ds[u] + w + dt[v] = D; đỉnh thuộc mọi đường khi cs[v]*ct[v] = cs[t]",
+        "Đa nguồn: đẩy mọi nguồn vào hàng đợi với dist = 0"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O((n·S + m·S) log(m·S)) với S là số trạng thái",
+        "space": "O(n·S + m)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Quên đảo chiều cạnh khi tính khoảng cách tới t trên đồ thị có hướng",
+        "Số đường đi tràn số hoặc trùng nhầm khi so sánh theo modulo",
+        "Cạnh trọng số 0 làm phép đếm đường đi sai",
+        "Số trạng thái quá lớn gây quá thời gian hoặc bộ nhớ"
+      ],
+      "visualizationIdea": "Vẽ đồ thị gốc thành nhiều tầng chồng lên nhau (mỗi tầng một giá trị trạng thái) và tô sáng cạnh nhảy tầng khi dùng phép đặc biệt.",
+      "references": [
+        {
+          "label": "cp-algorithms: Dijkstra",
+          "url": "https://cp-algorithms.com/graph/dijkstra.html"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
     },
     {
       "id": "topological-sort",
@@ -879,17 +904,38 @@
       "difficulty": 4,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "DSU lưu độ lệch tới gốc (quan hệ chẵn lẻ, hiệu giá trị), DSU không nén đường để rollback, xử lý xóa cạnh offline theo thời gian ở mức giới thiệu.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 5,
+      "summary": "Mở rộng DSU để lưu độ lệch của mỗi phần tử so với gốc, nhờ đó trả lời được hiệu giá trị hoặc quan hệ chẵn lẻ giữa hai phần tử. Học thêm DSU không nén đường để có thể quay lui, nền tảng cho kỹ thuật xóa cạnh offline.",
+      "intuition": "Mỗi nhóm như một gia đình có trưởng họ; mỗi người ghi mình cao hơn trưởng họ bao nhiêu cm. Muốn biết hai người chênh nhau bao nhiêu, chỉ cần trừ hai con số đó.",
+      "keyIdeas": [
+        "d[v] lưu độ lệch tới cha, sau khi nén đường thành độ lệch tới gốc",
+        "Khi nén đường: cộng d[p[v]] vào d[v] trước khi đổi cha",
+        "Gộp hai gốc: d[rv] = w + d[u] - d[v] suy từ a[v] - a[u] = w",
+        "Quan hệ chẵn lẻ: thay phép cộng bằng XOR",
+        "Rollback: bỏ nén đường, gộp theo kích thước, lưu lịch sử vào ngăn xếp",
+        "Xóa cạnh offline: chia khoảng sống của cạnh lên cây phân đoạn thời gian rồi DFS kèm rollback"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "Gần O(1) mỗi thao tác (có trọng số); O(log n) mỗi find (rollback)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Đổi cha trước khi cộng độ lệch trong find",
+        "Sai dấu khi đổi chiều nối hai gốc theo kích thước",
+        "Dùng nén đường trong DSU cần rollback",
+        "Tràn int khi cộng dồn độ lệch"
+      ],
+      "visualizationIdea": "Vẽ cây DSU với số d ghi trên mỗi cạnh, cho thấy các số được cộng dồn khi nén đường và các cạnh bị gỡ khi rollback.",
+      "references": [
+        {
+          "label": "cp-algorithms: Disjoint Set Union",
+          "url": "https://cp-algorithms.com/data_structures/disjoint_set_union.html"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        }
+      ]
     },
     {
       "id": "dfs-tree",
@@ -1041,17 +1087,37 @@
       "difficulty": 4,
       "hsgRelevance": "advanced",
       "level": "voi",
-      "estimatedHours": 2,
-      "summary": "Mô hình hóa ràng buộc hai biến boolean thành đồ thị suy diễn, giải bằng SCC và dựng nghiệm theo thứ tự topo của các thành phần.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 5,
+      "summary": "Giải bài toán gán đúng/sai cho n biến thỏa mọi điều kiện dạng (a hoặc b). Mỗi điều kiện biến thành hai phép suy diễn trên đồ thị, rồi dùng thành phần liên thông mạnh để kiểm tra và dựng nghiệm.",
+      "intuition": "Như xếp lịch mỗi bạn chọn ca sáng hoặc ca chiều với các luật dạng 'nếu An không đi sáng thì Bình phải đi chiều'. Vẽ mũi tên cho từng luật 'nếu... thì...'; nếu theo mũi tên mà 'An đi sáng' dẫn tới 'An không đi sáng' và ngược lại thì không xếp được.",
+      "keyIdeas": [
+        "(a OR b) tương đương hai cạnh: không a -> b và không b -> a",
+        "Đồ thị suy diễn có 2n đỉnh, phủ định của đỉnh k là k ^ 1",
+        "Vô nghiệm khi và chỉ khi x và không x cùng một SCC",
+        "Tarjan đánh số SCC theo thứ tự topo ngược: chọn x đúng khi comp[x] < comp[không x]",
+        "Mọi ràng buộc hai biến (XOR, bằng nhau, kéo theo, bắt buộc) đều đổi được về mệnh đề OR"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n + m)",
+        "space": "O(n + m)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Chỉ thêm một trong hai cạnh suy diễn",
+        "Nhầm quy ước so sánh comp giữa Tarjan và Kosaraju",
+        "Tràn stack do đệ quy sâu khi n lớn",
+        "Đánh số literal sai khiến k ^ 1 không phải phủ định"
+      ],
+      "visualizationIdea": "Vẽ 2n đỉnh thành hai hàng (x và không x), thêm cạnh suy diễn theo từng mệnh đề và tô màu các SCC, làm nổi bật cặp x, không x cùng màu khi vô nghiệm.",
+      "references": [
+        {
+          "label": "cp-algorithms: 2-SAT",
+          "url": "https://cp-algorithms.com/graph/2SAT.html"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
     },
     {
       "id": "tree-basics",
@@ -1290,17 +1356,37 @@
       "difficulty": 4,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Cấu trúc rho của đồ thị hàm, tìm chu trình và độ dài đuôi, nhảy k bước bằng binary lifting, thuật toán Floyd tìm chu trình (rùa và thỏ).",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Đồ thị hàm là đồ thị mà mỗi đỉnh có đúng một cạnh ra. Đi từ một đỉnh luôn tạo hình chữ rho gồm đuôi và chu trình; ta học cách tìm chúng bằng thuật toán Floyd và nhảy k bước rất lớn bằng binary lifting.",
+      "intuition": "Như trò chuyền thư: mỗi người chỉ chuyền cho đúng một người cố định. Lá thư đi qua vài người rồi rơi vào một vòng tròn và chạy vòng mãi.",
+      "keyIdeas": [
+        "Mỗi thành phần có đúng một chu trình, các cây treo vào chu trình",
+        "Đường đi từ một đỉnh có dạng rho: đuôi dài mu, chu trình dài lambda",
+        "Floyd rùa và thỏ tìm mu, lambda với bộ nhớ O(1)",
+        "Binary lifting up[j][v] = up[j-1][up[j-1][v]] để nhảy k bước trong O(log k)",
+        "Khi k >= mu, chỉ cần đi mu + (k - mu) mod lambda bước"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log k) dựng bảng, O(log k) mỗi truy vấn; Floyd O(mu + lambda)",
+        "space": "O(n log k)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Dùng int cho k hoặc viết 1 << j thay vì 1LL << j",
+        "Bảng up quá lớn so với giới hạn bộ nhớ",
+        "Nhầm điểm gặp đầu tiên của rùa và thỏ là đầu chu trình",
+        "Quên rằng đồ thị có thể có nhiều thành phần, mỗi thành phần một chu trình"
+      ],
+      "visualizationIdea": "Vẽ đường đi hình chữ rho, cho rùa và thỏ chạy từng bước với hai màu khác nhau, tô sáng điểm gặp và đầu chu trình.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
     },
     {
       "id": "rerooting-dp",
@@ -1313,17 +1399,41 @@
       "difficulty": 4,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Tính dp xuôi (con lên cha) rồi dp ngược (cha xuống con), xử lý loại trừ một con bằng prefix/suffix max; bài tổng khoảng cách tới mọi đỉnh và đỉnh xa nhất cho mọi gốc.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Quy hoạch động đổi gốc tính một đại lượng cho mọi đỉnh làm gốc chỉ trong O(n). Lượt xuôi tính dp trên cây con từ gốc cố định, lượt ngược dời gốc từ cha sang con và chỉ sửa phần thay đổi, dùng prefix/suffix để loại trừ một con.",
+      "intuition": "Như đổi chỗ ngồi trong lớp: khi bạn dịch sang bàn bên cạnh, bạn không cần đo lại khoảng cách tới từng người, chỉ cần biết bao nhiêu người gần thêm và bao nhiêu người xa thêm.",
+      "keyIdeas": [
+        "Lượt xuôi tính sz, down, h từ con lên cha với gốc cố định",
+        "Dời gốc u sang con v: ans[v] = ans[u] - sz[v] + (n - sz[v])",
+        "up[v] là đường dài nhất đi ra ngoài cây con của v, tính từ up[u] và các con khác của u",
+        "Prefix/suffix max giúp loại trừ đúng một con trong O(1)",
+        "Dùng thứ tự BFS để tránh đệ quy sâu"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Dùng int cho tổng khoảng cách bị tràn",
+        "Tính lượt ngược theo sai thứ tự (con trước cha)",
+        "Quên giá trị 0 trong max khi đường dừng tại chính u",
+        "Tính lại các con khác bằng vòng lặp làm thành O(n^2) trên cây hình sao"
+      ],
+      "visualizationIdea": "Kéo gốc từ đỉnh u sang con v và tô màu hai nhóm: các đỉnh gần thêm 1 (cây con của v) và các đỉnh xa thêm 1 (phần còn lại).",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        }
+      ]
     },
     {
       "id": "euler-path",
@@ -1485,17 +1595,37 @@
       "difficulty": 4,
       "hsgRelevance": "advanced",
       "level": "voi",
-      "estimatedHours": 2,
-      "summary": "Gộp tập/map của cây con nhỏ vào cây con lớn với tổng O(n log n), DSU on tree (Sack) để trả lời truy vấn về mọi cây con; cùng lập luận gộp theo kích thước: cái túi trên cây gộp con với chứng minh tổng O(n^2).",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 6,
+      "summary": "Khi cần thông tin cho mọi cây con, ta gộp dữ liệu của các con lên cha nhưng luôn đổ tập nhỏ vào tập lớn, nhờ đó mỗi phần tử chỉ bị chuyển O(log n) lần. Cùng lập luận về kích thước cho ra DSU on tree (Sack) và chứng minh cái túi trên cây chạy O(n^2).",
+      "intuition": "Hai nhóm bạn nhập lại thành một lớp: cho nhóm ít người chuyển sang phòng của nhóm đông người thì ít người phải xách đồ nhất. Mỗi lần ai đó phải chuyển phòng, phòng mới đông ít nhất gấp đôi phòng cũ.",
+      "keyIdeas": [
+        "Luôn đổ tập nhỏ vào tập lớn; swap hai set chỉ tốn O(1)",
+        "Mỗi phần tử bị chuyển tối đa log n lần vì kích thước tập chứa nó ít nhất gấp đôi",
+        "Ghi đáp án của đỉnh trước khi gộp tập của nó lên cha",
+        "Sack: giữ dữ liệu con nặng, xóa và thêm lại con nhẹ, tổng O(n log n)",
+        "Cái túi trên cây: vòng lặp chạy tới kích thước thật, mỗi cặp đỉnh ghép một lần tại LCA nên tổng O(n^2)"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log^2 n) với set; O(n log n) với Sack",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Copy cả set thay vì swap",
+        "Gộp tập lớn vào tập nhỏ làm độ phức tạp thành O(n^2)",
+        "Vòng lặp cái túi chạy tới K thay vì sz hiện tại",
+        "Tràn stack khi DFS đệ quy trên cây dạng đường thẳng"
+      ],
+      "visualizationIdea": "Tô màu từng phần tử và đếm số lần nó bị chuyển khi gộp các tập từ lá lên gốc, cho thấy tập chứa nó luôn lớn gấp đôi sau mỗi lần chuyển.",
+      "references": [
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
     },
     {
       "id": "heavy-light-decomposition",
@@ -1509,17 +1639,41 @@
       "difficulty": 5,
       "hsgRelevance": "advanced",
       "level": "voi",
-      "estimatedHours": 2,
-      "summary": "Chia cây thành chuỗi nặng, đánh số để mỗi chuỗi là một đoạn liên tiếp, trả lời truy vấn/cập nhật trên đường đi bằng segment tree (học trước ở Cấu trúc dữ liệu).",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 6,
+      "summary": "Phân rã nặng nhẹ chia cây thành các chuỗi nặng sao cho mọi đường đi chỉ cắt qua O(log n) chuỗi. Đánh số DFS đi con nặng trước để mỗi chuỗi là một đoạn liên tiếp, rồi dùng segment tree để truy vấn và cập nhật trên đường đi.",
+      "intuition": "Giống hệ thống đường cao tốc: đi theo cao tốc (chuỗi nặng) thì nhanh, mỗi lần rẽ vào đường nhỏ (cạnh nhẹ) thì khu vực còn lại co lại một nửa, nên chỉ phải rẽ vài lần.",
+      "keyIdeas": [
+        "Con nặng là con có cây con lớn nhất; cạnh nhẹ làm kích thước cây con giảm ít nhất một nửa",
+        "Mọi đường từ gốc xuống đi qua tối đa log n cạnh nhẹ",
+        "DFS đi con nặng trước để chuỗi nặng thành đoạn pos liên tiếp, cây con vẫn là đoạn liên tiếp",
+        "Truy vấn đường: nhảy đỉnh có head sâu hơn lên par[head], mỗi bước một đoạn segment tree",
+        "Giá trị trên cạnh thì gán cho đỉnh con và bỏ đỉnh LCA ở đoạn cuối"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n + q log² n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "So sánh dep[u] thay vì dep[head[u]] khi chọn đỉnh để nhảy",
+        "Quên bỏ LCA khi giá trị nằm trên cạnh",
+        "DFS đệ quy tràn stack với cây dạng đường dài",
+        "Đánh số không ưu tiên con nặng nên chuỗi bị đứt đoạn"
+      ],
+      "visualizationIdea": "Tô màu từng chuỗi nặng trên cây và hiển thị dải pos tương ứng bên dưới, rồi tô sáng các đoạn được lấy khi truy vấn đường u-v.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        }
+      ]
     },
     {
       "id": "centroid-decomposition",
@@ -1532,17 +1686,41 @@
       "difficulty": 5,
       "hsgRelevance": "advanced",
       "level": "voi",
-      "estimatedHours": 2,
-      "summary": "Tìm trọng tâm, dựng cây trọng tâm độ sâu O(log n), đếm cặp đỉnh có khoảng cách thỏa điều kiện, truy vấn đỉnh gần nhất được tô màu.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 6,
+      "summary": "Trọng tâm là đỉnh mà xoá đi thì mọi mảnh còn lại có không quá n/2 đỉnh. Lặp lại việc tìm trọng tâm, xử lý các đường đi qua nó rồi xoá nó, ta được cây trọng tâm sâu O(log n), giúp đếm cặp đỉnh theo khoảng cách hoặc trả lời truy vấn đỉnh tô màu gần nhất.",
+      "intuition": "Như chia một đất nước thành tỉnh: chọn thủ đô ở giữa để mỗi vùng còn lại không quá nửa dân số, rồi mỗi vùng lại chọn thủ phủ riêng; chỉ vài cấp là tới từng làng.",
+      "keyIdeas": [
+        "Trọng tâm luôn tồn tại; tìm bằng cách đi xuống con có sz lớn hơn nửa mảnh",
+        "Mỗi tầng kích thước mảnh giảm một nửa nên cây trọng tâm sâu O(log n)",
+        "Mỗi đường đi u-v được xử lý đúng một lần, tại trọng tâm chọn sớm nhất trên đường",
+        "Ghép nhánh mới với các nhánh đã duyệt để tránh đếm cặp cùng nhánh",
+        "Truy vấn đỉnh tô gần nhất: cập nhật và hỏi qua O(log n) tổ tiên trên cây trọng tâm"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Không tính lại sz cho mảnh hiện tại trước khi tìm trọng tâm",
+        "Xoá toàn bộ mảng đếm mỗi lần làm thành O(n^2)",
+        "Quên bỏ qua đỉnh đã xoá trong các DFS",
+        "Tràn số khi đếm cặp, cần long long"
+      ],
+      "visualizationIdea": "Minh hoạ từng tầng: tô trọng tâm, gạch đi rồi tô các mảnh con bằng màu khác, song song dựng dần cây trọng tâm bên cạnh.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/"
+        },
+        {
+          "label": "VNOI Wiki",
+          "url": "https://wiki.vnoi.info/"
+        },
+        {
+          "label": "USACO Guide",
+          "url": "https://usaco.guide/"
+        }
+      ]
     }
   ]
 }

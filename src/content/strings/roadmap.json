@@ -29,17 +29,33 @@
       "difficulty": 3,
       "hsgRelevance": "core",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Hash đa thức trên tiền tố, lấy hash đoạn con O(1), chọn cơ số và modulo, xác suất đụng độ và hash kép; so sánh xâu con, tìm mẫu, đếm xâu con phân biệt kết hợp chặt nhị phân.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Biến mỗi xâu thành một con số bằng hash đa thức để so sánh hai đoạn con trong O(1). Tính hash tiền tố một lần, sau đó lấy hash mọi đoạn con ngay lập tức; dùng hash kép để gần như không bao giờ đụng độ.",
+      "intuition": "Giống như mã vạch trên hàng hoá: thay vì so từng chi tiết của hai món hàng, chỉ cần quét và so hai mã số.",
+      "keyIdeas": [
+        "hash(s) = s[0]·B^(m-1) + ... + s[m-1] mod M, coi xâu như số viết ở hệ cơ số B",
+        "h[i+1] = h[i]·B + s[i]; hash đoạn [l, r) = h[r] - h[l]·B^(r-l) mod M",
+        "Cơ số lớn hơn số loại ký tự, modulo nguyên tố cỡ 10^9, mã ký tự khác 0",
+        "Xác suất đụng độ khoảng n/M cho mỗi lần so; hash kép với hai modulo cho độ an toàn cao",
+        "Kết hợp chặt nhị phân để tìm tiền tố chung dài nhất, so sánh thứ tự từ điển hai đoạn"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n) tiền xử lý, O(1) mỗi truy vấn",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Quên cộng M khi trừ nên hash âm",
+        "Nhân hai số cỡ 10^9 bằng int gây tràn số",
+        "Dùng mod 2^64 tự nhiên và bị test chống hash làm đụng độ",
+        "Mã ký tự bằng 0 khiến \"a\" và \"aa\" cùng hash"
+      ],
+      "visualizationIdea": "Hiện mảng hash tiền tố và cho học sinh kéo chọn một đoạn [l, r) để thấy phép trừ h[r] - h[l]·B^(r-l) ra hash của đoạn đó.",
+      "references": [
+        {
+          "label": "cp-algorithms: String Hashing",
+          "url": "https://cp-algorithms.com/string/string-hashing.html"
+        }
+      ]
     },
     {
       "id": "trie",
@@ -50,17 +66,33 @@
       "difficulty": 3,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Cài trie bằng mảng con, chèn/tìm/đếm tiền tố, sắp xếp từ điển, trie nhị phân cho bài XOR lớn nhất của cặp và của đoạn con.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Trie lưu tập xâu bằng cách gộp chung các tiền tố, mỗi cạnh là một ký tự. Chèn, tìm và đếm số từ có tiền tố cho trước đều tốn thời gian bằng độ dài xâu. Trie nhị phân trên các bit giải bài XOR lớn nhất của cặp số và của đoạn con.",
+      "intuition": "Giống mục lục từ điển: mọi từ bắt đầu bằng \"an\" đều nằm chung một trang, rồi mới tách ra theo chữ cái tiếp theo.",
+      "keyIdeas": [
+        "Cài bằng mảng nxt[u][c], nút 0 là gốc, cấp nút mới khi thiếu",
+        "cnt[u] đếm số từ đi qua nút, endHere[u] đếm số từ kết thúc tại nút",
+        "DFS theo thứ tự a tới z cho ra các từ theo thứ tự từ điển",
+        "Trie nhị phân: tham lam đi nhánh ngược bit từ bit cao để XOR lớn nhất",
+        "XOR đoạn con bằng XOR hai tiền tố, nên quy về bài XOR lớn nhất của cặp (nhớ chèn 0)"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(L) mỗi thao tác (L là độ dài xâu hoặc số bit)",
+        "space": "O(tổng độ dài · kích thước bảng chữ cái)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Chèn lần lượt các từ vào trie, tô đường đi khi tìm kiếm tiền tố; chế độ trie nhị phân tìm cặp XOR lớn nhất.",
-      "references": []
+      "pitfalls": [
+        "Khai báo mảng nxt quá lớn gây vượt bộ nhớ",
+        "Quên chèn số 0 (tiền tố rỗng) trong bài XOR đoạn con",
+        "Truy vấn XOR trên trie còn rỗng",
+        "Duyệt không đủ số bit cho số nhỏ"
+      ],
+      "visualizationIdea": "Vẽ trie lớn dần khi chèn từng từ, tô sáng đường đi khi truy vấn tiền tố và hiện số cnt tại mỗi nút.",
+      "references": [
+        {
+          "label": "cp-algorithms: Aho-Corasick (phần dựng trie)",
+          "url": "https://cp-algorithms.com/string/aho_corasick.html"
+        }
+      ]
     },
     {
       "id": "kmp",
@@ -73,17 +105,33 @@
       "difficulty": 4,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Hàm tiền tố pi, tìm mọi lần xuất hiện của mẫu trong O(n + m), chu kỳ nhỏ nhất của xâu, đếm số lần xuất hiện của mỗi tiền tố.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 5,
+      "summary": "Hàm tiền tố pi[i] cho độ dài lớn nhất của đoạn vừa là tiền tố vừa là hậu tố của s[0..i]. Nhờ nó, thuật toán KMP tìm mọi lần xuất hiện của mẫu trong O(n + m) mà không bao giờ phải so lại từ đầu.",
+      "intuition": "Như đọc thuộc lòng một bài thơ có điệp khúc: quên ở giữa thì quay về đoạn điệp khúc gần nhất đã thuộc, không phải đọc lại từ câu đầu.",
+      "keyIdeas": [
+        "pi[i] là độ dài tiền tố thật dài nhất trùng hậu tố của s[0..i]",
+        "Khi không khớp, lùi k = pi[k-1] thay vì về 0",
+        "Tìm mẫu bằng cách tính pi trên P + \"#\" + T, vị trí có pi = m là một lần xuất hiện",
+        "Chu kỳ nhỏ nhất p = m - pi[m-1]; xâu là khối lặp khi m chia hết cho p",
+        "Đếm số lần xuất hiện của mỗi tiền tố bằng cách dồn ans theo pi"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n + m)",
+        "space": "O(n + m)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "Tính mảng pi trên mẫu ABABCABAB rồi so khớp với văn bản, tô vị trí nhảy về pi[j-1] khi không khớp.",
-      "references": []
+      "pitfalls": [
+        "Lùi sai thành k = pi[k] hoặc k--",
+        "Ký tự ngăn cách có xuất hiện trong P hoặc T",
+        "Nhầm chỉ số khi đổi vị trí trên xâu nối về vị trí trong T",
+        "Kết luận chu kỳ m - pi[m-1] mà quên kiểm tra chia hết"
+      ],
+      "visualizationIdea": "Đặt mẫu trượt dưới văn bản, khi gặp ký tự sai thì cho mẫu nhảy sang phải đúng theo pi và tô màu phần tiền tố-hậu tố được giữ lại.",
+      "references": [
+        {
+          "label": "cp-algorithms: Prefix function, Knuth-Morris-Pratt",
+          "url": "https://cp-algorithms.com/string/prefix-function.html"
+        }
+      ]
     },
     {
       "id": "z-function",
@@ -96,17 +144,33 @@
       "difficulty": 4,
       "hsgRelevance": "important",
       "level": "thpt",
-      "estimatedHours": 2,
-      "summary": "Mảng z với cửa sổ [l, r], tìm mẫu bằng nối P + # + T, so sánh và chuyển đổi giữa Z và hàm tiền tố.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 4,
+      "summary": "Hàm Z cho biết đoạn bắt đầu tại mỗi vị trí khớp với tiền tố của xâu dài bao nhiêu. Nhờ cửa sổ [l, r) mượn kết quả đã tính, toàn bộ mảng z được tính trong O(n), và tìm mẫu chỉ cần tính z của P + \"#\" + T.",
+      "intuition": "Như chép bài từ bản nháp đã soát: phần nào đã chắc chắn đúng thì chép luôn, chỉ dò lại phần mới phía sau.",
+      "keyIdeas": [
+        "z[i] là độ dài khớp dài nhất giữa s[i..] và tiền tố của s",
+        "Cửa sổ [l, r) là đoạn khớp tiền tố có đầu phải xa nhất",
+        "Trong cửa sổ, khởi tạo z[i] = min(r - i, z[i - l]) rồi mở rộng tiếp",
+        "Tìm mẫu: z[i] == m trên P + \"#\" + T",
+        "Đổi được qua lại với hàm tiền tố; s có chu kỳ p khi p + z[p] == n"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Quên chặn min(r - i, ...) nên lấy giá trị vượt ra ngoài cửa sổ",
+        "Ký tự ngăn cách có trong P hoặc T",
+        "Nhầm quy ước z[0] khi đếm hoặc so sánh",
+        "Lệch một chỉ số khi đổi vị trí về T"
+      ],
+      "visualizationIdea": "Hiện xâu với cửa sổ [l, r) tô màu và mũi tên chỉ vị trí gương i - l, cho thấy phần z được mượn và phần phải so thêm.",
+      "references": [
+        {
+          "label": "cp-algorithms: Z-function",
+          "url": "https://cp-algorithms.com/string/z-function.html"
+        }
+      ]
     },
     {
       "id": "manacher",
@@ -119,17 +183,33 @@
       "difficulty": 4,
       "hsgRelevance": "advanced",
       "level": "voi",
-      "estimatedHours": 2,
-      "summary": "Tìm bán kính đối xứng tại mọi tâm trong O(n), xử lý độ dài chẵn lẻ, xâu con đối xứng dài nhất, đếm xâu con đối xứng; so với cách dùng hash.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 5,
+      "summary": "Thuật toán Manacher tìm bán kính đối xứng lớn nhất tại mọi tâm của xâu trong O(n). Chèn ký tự # để gộp hai trường hợp độ dài chẵn và lẻ, rồi dùng tính chất gương để mượn kết quả đã tính, từ đó lấy được xâu con đối xứng dài nhất và đếm mọi xâu con đối xứng.",
+      "intuition": "Như soi gương: nếu đang đứng trong một khung đối xứng lớn, hình ảnh bên phải giống hệt bên trái nên không cần nhìn lại từng chi tiết.",
+      "keyIdeas": [
+        "Mỗi xâu đối xứng có tâm là một ký tự hoặc một khe giữa hai ký tự",
+        "Chèn # để mọi tâm đều là ký tự của xâu mới t dài 2n + 1",
+        "Giữ đoạn đối xứng [l, r] có r xa nhất; khởi tạo k = min(d[l + r - i], r - i + 1)",
+        "Độ dài trong s là d[i] - 1, số xâu đối xứng có tâm i là d[i] / 2",
+        "So với hash + chặt nhị phân O(n log n), Manacher O(n) và không có đụng độ"
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Quên chặn bằng r - i + 1 khi mượn bán kính qua gương",
+        "Sai công thức đổi chỉ số giữa t và s",
+        "Tổng số xâu con đối xứng tràn int",
+        "Chỉ xử lý độ dài lẻ và bỏ sót xâu đối xứng độ dài chẵn"
+      ],
+      "visualizationIdea": "Vẽ xâu đã chèn # với đoạn [l, r] tô màu, vị trí i và tâm gương j = l + r - i nối bằng cung, rồi cho bán kính d[i] mở rộng từng bước.",
+      "references": [
+        {
+          "label": "cp-algorithms: Manacher's Algorithm",
+          "url": "https://cp-algorithms.com/string/manacher.html"
+        }
+      ]
     },
     {
       "id": "aho-corasick",
@@ -143,17 +223,33 @@
       "difficulty": 5,
       "hsgRelevance": "advanced",
       "level": "voi",
-      "estimatedHours": 2,
-      "summary": "Liên kết hậu tố (failure link) trên trie, tìm mọi lần xuất hiện của nhiều mẫu, kết hợp quy hoạch động trên automaton.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 6,
+      "summary": "Aho-Corasick tìm mọi lần xuất hiện của nhiều mẫu trong một văn bản chỉ bằng một lần quét. Thuật toán dựng trie của các mẫu rồi thêm liên kết hậu tố cho mỗi nút, giống hàm tiền tố của KMP nhưng làm trên cây. Automaton thu được còn dùng làm trạng thái cho quy hoạch động.",
+      "intuition": "Như một người tra từ điển đọc văn bản từng chữ: khi chữ tiếp theo không khớp, thay vì bắt đầu lại từ đầu, người đó nhảy sang từ dài nhất trong từ điển trùng với phần đuôi vừa đọc.",
+      "keyIdeas": [
+        "Trie chứa mọi mẫu; mỗi nút là một tiền tố của một mẫu nào đó.",
+        "link[u] là nút ứng với hậu tố thật dài nhất của u có trong trie, tính bằng BFS: link[v] = nxt[link[u]][c].",
+        "Gán nxt[u][c] = nxt[link[u]][c] cho cạnh thiếu để được automaton đầy đủ, quét văn bản không cần vòng while.",
+        "Một nút khớp mọi mẫu là hậu tố của nó: gộp thông tin theo chuỗi link (cộng ngược theo thứ tự BFS).",
+        "Quy hoạch động dp[i][trạng thái] trên automaton giải các bài đếm xâu chứa/không chứa mẫu."
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(26·S + |T|)",
+        "space": "O(26·S)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Quên xét các mẫu là hậu tố của nút hiện tại (chỉ kiểm tra nút kết thúc mẫu) nên bỏ sót kết quả.",
+        "Nhảy hết chuỗi link ở mỗi ký tự văn bản, bị quá thời gian với mẫu dạng aaa...a.",
+        "Mảng nxt[S][26] quá lớn so với giới hạn bộ nhớ khi tổng độ dài mẫu cỡ 10^6.",
+        "Số lần xuất hiện tràn int; cần long long."
+      ],
+      "visualizationIdea": "Vẽ trie của he, she, his, hers với các mũi tên liên kết hậu tố nét đứt, rồi tô nút hiện tại khi đọc từng chữ của văn bản ushers.",
+      "references": [
+        {
+          "label": "cp-algorithms: Aho-Corasick algorithm",
+          "url": "https://cp-algorithms.com/string/aho_corasick.html"
+        }
+      ]
     },
     {
       "id": "suffix-array",
@@ -166,17 +262,34 @@
       "difficulty": 5,
       "hsgRelevance": "advanced",
       "level": "voi",
-      "estimatedHours": 2,
-      "summary": "Dựng mảng hậu tố O(n log n) bằng nhân đôi, mảng LCP bằng Kasai, đếm xâu con phân biệt, xâu con chung dài nhất của hai xâu.",
-      "intuition": "",
-      "keyIdeas": [],
+      "estimatedHours": 7,
+      "summary": "Mảng hậu tố liệt kê mọi hậu tố của xâu theo thứ tự từ điển, mảng LCP cho biết hai hậu tố đứng cạnh nhau chung phần đầu dài bao nhiêu. Dựng mảng hậu tố bằng nhân đôi trong O(n log n) và LCP bằng Kasai trong O(n). Từ đó đếm được xâu con phân biệt và tìm xâu con chung dài nhất của hai xâu.",
+      "intuition": "Như xếp mọi đuôi của một từ vào từ điển: những đuôi bắt đầu giống nhau sẽ nằm sát nhau, nên muốn biết phần nào bị lặp chỉ cần so mỗi mục với mục ngay sau nó.",
+      "keyIdeas": [
+        "Mọi xâu con là tiền tố của một hậu tố; sắp xếp hậu tố gom các phần giống nhau lại cạnh nhau.",
+        "Nhân đôi: thứ tự đoạn độ dài 2k suy ra từ cặp lớp (c[i], c[i+k]) của hai đoạn độ dài k.",
+        "Kasai: duyệt hậu tố theo vị trí trong xâu, LCP giảm tối đa 1 mỗi bước nên tổng O(n).",
+        "Số xâu con phân biệt = n(n+1)/2 - tổng lcp.",
+        "Xâu con chung dài nhất của A, B: max lcp giữa hai hậu tố kề nhau thuộc hai xâu khác nhau trong A#B.",
+        "LCP của hai hậu tố bất kỳ là min của đoạn lcp giữa chúng."
+      ],
       "complexity": {
-        "time": "",
-        "space": ""
+        "time": "O(n log n)",
+        "space": "O(n)"
       },
-      "pitfalls": [],
-      "visualizationIdea": "",
-      "references": []
+      "pitfalls": [
+        "Ký tự canh không nhỏ nhất (hoặc lớn hơn dấu ngăn #) làm thứ tự hậu tố sai.",
+        "Mảng đếm vòng đầu không đủ 256 phần tử cho mã ký tự.",
+        "Tính n(n+1)/2 bằng int bị tràn.",
+        "Khi nối A#B quên kiểm tra hai hậu tố kề nhau thuộc hai xâu khác nhau."
+      ],
+      "visualizationIdea": "Bảng các hậu tố của banana trước và sau sắp xếp, tô phần tiền tố chung giữa các dòng kề nhau để thấy mảng LCP.",
+      "references": [
+        {
+          "label": "cp-algorithms: Suffix Array",
+          "url": "https://cp-algorithms.com/string/suffix-array.html"
+        }
+      ]
     }
   ]
 }
