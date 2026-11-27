@@ -110,14 +110,14 @@ function buildTrace(): TraceStep[] {
   showSorted = true;
   snap(
     L('stable_sort'),
-    'Sắp xếp cạnh tăng dần theo trọng số: tham lam luôn thử cạnh rẻ nhất còn lại trước.',
+    'Sắp xếp các cạnh tăng dần theo trọng số. Thuật toán tham lam luôn thử cạnh rẻ nhất còn lại trước.',
   );
   let total = 0;
   let cnt = 0;
   vars = { total: '0', cnt: '0' };
   snap(
     [L('par[i] = i'), L('long long total'), L('int cnt')],
-    'Mỗi đỉnh là một thành phần riêng (par[i] = i). total = 0, cnt = 0.',
+    'Ban đầu mỗi đỉnh là một thành phần riêng: par[i] = i. Gán total = 0, cnt = 0.',
     Array.from({ length: N }, (_, i) => i + 1),
   );
 
@@ -137,7 +137,7 @@ function buildTrace(): TraceStep[] {
     snap(
       L('int a = find(u)'),
       `find(${u}) = ${a}, find(${v}) = ${b}` +
-        (a === b ? ': cùng gốc.' : ': khác gốc, hai đỉnh đang ở hai thành phần khác nhau.'),
+        (a === b ? ': cùng gốc.' : ': khác gốc, tức hai đỉnh đang ở hai thành phần khác nhau.'),
       changed,
     );
     if (a === b) {
@@ -151,7 +151,7 @@ function buildTrace(): TraceStep[] {
       continue;
     }
     par[b] = a;
-    snap(L('par[b] = a;'), `Hợp hai thành phần: par[${b}] = ${a}.`, [b]);
+    snap(L('par[b] = a;'), `Gộp hai thành phần: gán par[${b}] = ${a}.`, [b]);
     total += w;
     cnt++;
     itemSt[i] = 'new';
@@ -168,7 +168,7 @@ function buildTrace(): TraceStep[] {
       for (let k = i + 1; k < sorted.length; k++) edgeSt[sorted[k].id] = 'muted';
       snap(
         L('if (cnt == n - 1) break;'),
-        `cnt = ${cnt} = n - 1: cây khung đã đủ cạnh, dừng sớm, không cần xét ` +
+        `cnt = ${cnt} = n - 1 nên cây khung đã đủ cạnh. Dừng sớm, bỏ qua ` +
           `${sorted.length - i - 1} cạnh còn lại.`,
       );
       break;
@@ -186,7 +186,7 @@ function buildTrace(): TraceStep[] {
 
 const viz: AlgorithmVisualization = {
   id: 'mst-kruskal',
-  title: 'Cây khung nhỏ nhất - Kruskal',
+  title: 'Kruskal: cây khung nhỏ nhất',
   code,
   graph: {
     directed: false,

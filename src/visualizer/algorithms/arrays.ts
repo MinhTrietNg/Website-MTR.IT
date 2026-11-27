@@ -95,8 +95,8 @@ function buildTrace(): TraceStep[] {
 
   snap(
     [L('int n = 10;'), L('int a[10]')],
-    `Khai báo mảng a gồm ${n} số. Các ô đánh số từ 0 (không phải 1): a[0] = ${A[0]}, ` +
-      `a[1] = ${A[1]}, ..., a[${n - 1}] = ${A[n - 1]}. Hàng số phía trên là chỉ số.`,
+    `Khai báo mảng a gồm ${n} số. Chỉ số bắt đầu từ 0, không phải từ 1: a[0] = ${A[0]}, ` +
+      `a[1] = ${A[1]}, …, a[${n - 1}] = ${A[n - 1]}. Hàng số phía trên là chỉ số.`,
     'default',
   );
   best = A[0];
@@ -105,7 +105,7 @@ function buildTrace(): TraceStep[] {
   snap(
     [L('int best = a[0];'), L('int pos = 0;')],
     `Tạm coi phần tử đầu tiên là lớn nhất: best = a[0] = ${best}, pos = 0. ` +
-      'Không nên đặt best = 0, vì nếu mảng toàn số âm thì đáp án sẽ sai.',
+      'Không đặt best = 0, vì nếu mảng toàn số âm thì đáp án sẽ sai.',
     'default',
   );
   for (i = 1; i < n; i++) {
@@ -114,7 +114,7 @@ function buildTrace(): TraceStep[] {
       const old = best;
       snap(
         [L('for (int i = 1;'), L('if (a[i] > best)')],
-        `i = ${i}: so sánh a[${i}] = ${v} với best = ${old}. ${v} > ${old} ĐÚNG, ` +
+        `i = ${i}: so sánh a[${i}] = ${v} với best = ${old}. ${v} > ${old} là ĐÚNG ` +
           'nên vào trong if.',
       );
       best = v;
@@ -122,8 +122,8 @@ function buildTrace(): TraceStep[] {
       bestHist[i] = best;
       snap(
         [L('best = a[i];'), L('pos = i;')],
-        `Cập nhật best = ${best} và pos = ${pos}: đây là số lớn nhất trong ` +
-          `các ô từ 0 đến ${i}.`,
+        `Cập nhật best = ${best} và pos = ${pos}. Trong các ô từ 0 đến ${i}, ` +
+          `${best} là số lớn nhất.`,
         'swap',
         true,
       );
@@ -133,22 +133,22 @@ function buildTrace(): TraceStep[] {
         [L('for (int i = 1;'), L('if (a[i] > best)')],
         `i = ${i}: so sánh a[${i}] = ${v} với best = ${best}. ` +
           (v === best
-            ? `${v} > ${best} SAI vì hai số bằng nhau. Dùng dấu > (không phải >=) ` +
-              `nên pos vẫn giữ vị trí ĐẦU TIÊN là ${pos}.`
-            : `${v} > ${best} SAI, bỏ qua, best và pos giữ nguyên.`),
+            ? `${v} > ${best} là SAI vì hai số bằng nhau. Code dùng dấu > chứ không ` +
+              `phải >=, nên pos giữ vị trí xuất hiện đầu tiên là ${pos}.`
+            : `${v} > ${best} là SAI nên bỏ qua; best và pos giữ nguyên.`),
       );
     }
   }
   snap(
     L('for (int i = 1;'),
-    `i++ làm i = ${n}. Kiểm i < n: ${n} < ${n} SAI, vòng for dừng. ` +
+    `i++ làm i = ${n}. Kiểm i < n: ${n} < ${n} là SAI nên vòng for dừng. ` +
       `Đã xét đủ ${n - 1} ô từ a[1] đến a[${n - 1}].`,
     'default',
   );
   snap(
     [L('cout << "Lon nhat: "'), L('return 0;')],
-    `In ra "Lon nhat: ${best} tai vi tri ${pos}". Số ${best} xuất hiện ở ô ${pos} và ô 7, ` +
-      `nhưng ta in vị trí đầu tiên ${pos} vì chỉ cập nhật khi gặp số LỚN HƠN HẲN.`,
+    `In ra "Lon nhat: ${best} tai vi tri ${pos}". Số ${best} có ở ô ${pos} và ô 7. ` +
+      `Chương trình in vị trí đầu tiên là ${pos}, vì chỉ cập nhật khi gặp số lớn hơn hẳn best.`,
     'default',
   );
   return steps;

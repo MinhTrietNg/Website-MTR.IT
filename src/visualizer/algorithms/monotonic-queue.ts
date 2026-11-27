@@ -130,15 +130,15 @@ function buildTrace(): TraceStep[] {
         ],
         colLabels: A.map((_, j) => String(j)),
         caption:
-          'Hàng dq: giá trị các chỉ số đang nằm trong deque; hàng min: min của cửa sổ kết thúc tại cột đó',
+          'Hàng dq ghi giá trị tại các chỉ số đang nằm trong deque, hàng min ghi min của cửa sổ kết thúc tại cột đó',
       },
     });
   };
 
   snap(
     L('deque<int> dq;'),
-    `Dãy a có ${n} số, cửa sổ độ dài k = ${K}. Deque lưu chỉ số các "ứng viên làm min", ` +
-      'giữ a[] tăng dần từ đầu tới cuối, nên đầu deque luôn là min của cửa sổ.',
+    `Dãy a có ${n} số, cửa sổ độ dài k = ${K}. Deque lưu chỉ số của các phần tử còn có thể là min. ` +
+      'Giá trị a tại các chỉ số đó tăng dần từ đầu tới cuối, nên đầu deque luôn là min của cửa sổ.',
     {},
   );
 
@@ -200,7 +200,7 @@ function buildTrace(): TraceStep[] {
       L('dq.push_back(i)'),
       dq.length === 1
         ? `Đẩy ${i} vào deque (đang rỗng). Lúc này a[${i}] = ${A[i]} là ứng viên duy nhất.`
-        : `Đẩy ${i} vào cuối deque. Các giá trị trong deque: ${dq.map((j) => A[j]).join(' < ')} — vẫn tăng dần.`,
+        : `Đẩy ${i} vào cuối deque. Các giá trị trong deque là ${dq.map((j) => A[j]).join(' < ')}, vẫn tăng dần.`,
       { window: true, pushed: i },
     );
 
@@ -226,7 +226,7 @@ function buildTrace(): TraceStep[] {
   snap(
     L('return res'),
     `Xong: min của ${res.length} cửa sổ là ${res.join(', ')}. Mỗi chỉ số được đẩy vào và bật ra ` +
-      `deque nhiều nhất một lần, nên tổng thời gian là O(n) thay vì O(n·k).`,
+      `deque nhiều nhất một lần, nên tổng thời gian là O(n) thay vì O(n × k).`,
     {},
   );
   return steps;

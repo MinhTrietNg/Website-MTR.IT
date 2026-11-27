@@ -177,7 +177,7 @@ function buildTrace(): TraceStep[] {
       built.add(id);
       snap(
         L('if (l == r) { t[id] = a[l]'),
-        `Nút ${id} quản lý đúng một phần tử a[${l}] (lá) nên t[${id}] = a[${l}] = ${a[l]}.`,
+        `Nút ${id} là lá, quản lý đúng một phần tử a[${l}], nên t[${id}] = a[${l}] = ${a[l]}.`,
       );
     } else {
       build(2 * id);
@@ -195,13 +195,13 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int n, a[N]'),
-    `Mảng a có ${N} phần tử. Nút 1 quản lý cả đoạn [0, 7]; nút id chia đôi đoạn của nó cho hai con 2·id (nửa trái) và 2·id + 1 (nửa phải). Các nút xám chưa được tính.`,
+    `Mảng a có ${N} phần tử. Nút 1 quản lý cả đoạn [0, 7]. Nút id chia đôi đoạn của nó cho hai con: 2 × id giữ nửa trái, 2 × id + 1 giữ nửa phải. Các nút xám chưa được tính.`,
   );
   build(1);
   vars = {};
   snap(
     L('build(2 * id + 1, m + 1, r);'),
-    `Xây xong ${IDS.length} nút trong O(n): mỗi nút được tính đúng một lần. Gốc t[1] = ${t[1]} là tổng cả mảng.`,
+    `Xây xong ${IDS.length} nút trong O(n), vì mỗi nút được tính đúng một lần. Gốc t[1] = ${t[1]} là tổng cả mảng.`,
   );
 
   // get: trả về tổng phần giao của đoạn nút với [u, v].
@@ -216,7 +216,7 @@ function buildTrace(): TraceStep[] {
       if (show) {
         snap(
           L('if (v < l || r < u) return 0;'),
-          `Đoạn ${segText(id)} không giao [${u}, ${v}] nên nút ${id} trả 0, không cần đi xuống các con của nó.`,
+          `Đoạn ${segText(id)} không giao [${u}, ${v}] nên nút ${id} trả về 0, không cần đi xuống các con của nó.`,
         );
       }
       res = 0;
@@ -227,7 +227,7 @@ function buildTrace(): TraceStep[] {
       if (show) {
         snap(
           L('if (u <= l && r <= v) return t[id];'),
-          `Đoạn ${segText(id)} nằm trọn trong [${u}, ${v}] nên lấy luôn t[${id}] = ${t[id]}, không đi xuống. Tổng đã lấy: ${sum}.`,
+          `Đoạn ${segText(id)} nằm trọn trong [${u}, ${v}] nên lấy luôn t[${id}] = ${t[id]}, không đi xuống. Tổng đã lấy là ${sum}.`,
         );
       }
       res = t[id];
@@ -258,7 +258,7 @@ function buildTrace(): TraceStep[] {
   inQuery = true;
   snap(
     L('// main: build'),
-    `Truy vấn tổng a[${Q[0]}..${Q[1]}] (vùng tô trên mảng). Ý tưởng: ghép đoạn [${Q[0]}, ${Q[1]}] từ ít nút nhất có đoạn nằm trọn bên trong.`,
+    `Truy vấn tổng a[${Q[0]}..${Q[1]}], là vùng tô trên mảng. Cách làm: ghép đoạn [${Q[0]}, ${Q[1]}] từ ít nút nhất mà đoạn của mỗi nút nằm trọn bên trong.`,
   );
   const ans1 = get(1, true);
   const brute1 = a.slice(Q[0], Q[1] + 1).reduce((s, x) => s + x, 0);
@@ -266,7 +266,7 @@ function buildTrace(): TraceStep[] {
   vars = { 'kết quả': String(ans1) };
   snap(
     L('// main: build'),
-    `get(1, 0, 7, ${Q[0]}, ${Q[1]}) = ${ans1}, ghép từ ${[...taken].map((id) => `nút ${id} ${segText(id)}`).join(', ')}. Chỉ thăm ${taken.size + outside.size + split.size} trên ${IDS.length} nút.`,
+    `get(1, 0, 7, ${Q[0]}, ${Q[1]}) = ${ans1}, ghép từ ${[...taken].map((id) => `nút ${id} ${segText(id)}`).join(', ')}. Chỉ phải thăm ${taken.size + outside.size + split.size} trên ${IDS.length} nút.`,
   );
   const firstTaken = [...taken];
 
@@ -289,14 +289,14 @@ function buildTrace(): TraceStep[] {
       t[id] = val;
       snap(
         L('if (l == r) { t[id] = val'),
-        `Tới lá nút ${id} của a[${pos}]: gán t[${id}] = ${val} (trước đó là ${old}).`,
+        `Tới nút lá ${id} ứng với a[${pos}]: gán t[${id}] = ${val} (trước đó là ${old}).`,
       );
     } else {
       const m = Math.floor((l + r) / 2);
       const goLeft = pos <= m;
       snap(
         goLeft ? L('if (pos <= m) update') : L('else update('),
-        `m = ${m}; pos = ${pos} ${goLeft ? `≤ ${m} nên a[${pos}] thuộc nửa trái, đi xuống nút ${2 * id}` : `> ${m} nên a[${pos}] thuộc nửa phải, đi xuống nút ${2 * id + 1}`}. Nhánh còn lại không chứa pos nên giữ nguyên.`,
+        `m = ${m}, pos = ${pos} ${goLeft ? `≤ ${m} nên a[${pos}] thuộc nửa trái, đi xuống nút ${2 * id}` : `> ${m} nên a[${pos}] thuộc nửa phải, đi xuống nút ${2 * id + 1}`}. Nhánh còn lại không chứa pos nên giữ nguyên.`,
       );
       update(goLeft ? 2 * id : 2 * id + 1);
       const before = t[id];
@@ -304,20 +304,20 @@ function buildTrace(): TraceStep[] {
       vars = { id: String(id), l: String(l), r: String(r), pos: String(pos), val: String(val) };
       snap(
         L('// tính lại'),
-        `Con của nút ${id} vừa đổi nên tính lại t[${id}] = ${t[2 * id]} + ${t[2 * id + 1]} = ${t[id]} (cũ ${before}).`,
+        `Con của nút ${id} vừa đổi nên tính lại t[${id}] = ${t[2 * id]} + ${t[2 * id + 1]} = ${t[id]} (giá trị cũ là ${before}).`,
       );
     }
     stack.pop();
   };
   snap(
     L('//       update'),
-    `Gán a[${pos}] = ${val} (đang là ${old}). Chỉ các nút có đoạn chứa vị trí ${pos} bị ảnh hưởng: một đường từ gốc xuống lá.`,
+    `Gán a[${pos}] = ${val} (đang là ${old}). Chỉ các nút có đoạn chứa vị trí ${pos} bị ảnh hưởng, tức một đường từ gốc xuống lá.`,
   );
   update(1);
   vars = {};
   snap(
     L('//       update'),
-    `Cập nhật xong sau ${Math.log2(IDS.length + 1)} tầng: chỉ ${Math.log2(IDS.length + 1)} nút trên đường gốc–lá được tính lại, O(log n). Gốc giờ là t[1] = ${t[1]}.`,
+    `Cập nhật xong sau ${Math.log2(IDS.length + 1)} tầng. Chỉ ${Math.log2(IDS.length + 1)} nút trên đường từ gốc tới lá được tính lại, tức O(log n). Gốc giờ là t[1] = ${t[1]}.`,
   );
 
   // Hỏi lại cùng đoạn sau cập nhật (chạy nhanh, không tách bước).
@@ -335,7 +335,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int get(int id'),
-    `Tổng kết: tổng a[${Q[0]}..${Q[1]}] = ${ans1}; sau khi gán a[${pos}] = ${val} thì bằng ${ans2}. Truy vấn ghép từ ${firstTaken.length} nút trọn vẹn, cập nhật đi một đường gốc–lá: cả hai đều O(log n).`,
+    `Tổng a[${Q[0]}..${Q[1]}] ban đầu là ${ans1}, sau khi gán a[${pos}] = ${val} thì bằng ${ans2}. Truy vấn ghép từ ${firstTaken.length} nút nằm trọn trong đoạn, cập nhật đi một đường từ gốc tới lá, nên cả hai đều O(log n).`,
   );
   return steps;
 }
@@ -351,7 +351,7 @@ const viz: AlgorithmVisualization = {
     { kind: 'node', state: 'frontier', label: 'Đang chờ con trả về' },
     { kind: 'node', state: 'highlight', label: 'Lấy trọn vào đáp án' },
     { kind: 'node', state: 'visited', label: 'Giao một phần, đã chia đôi' },
-    { kind: 'node', state: 'muted', label: 'Chưa xây / nằm ngoài đoạn' },
+    { kind: 'node', state: 'muted', label: 'Chưa xây hoặc nằm ngoài đoạn' },
     { kind: 'edge', state: 'tree', label: 'Đường gọi đệ quy' },
     { kind: 'edge', state: 'rejected', label: 'Nhánh bị cắt' },
   ],

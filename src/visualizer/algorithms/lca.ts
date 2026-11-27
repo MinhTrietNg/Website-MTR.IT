@@ -106,7 +106,7 @@ function buildTrace(): TraceStep[] {
     for (let k = 0; k < LOG; k++) {
       structures.push({
         kind: 'array',
-        title: `up[·][${k}] (tổ tiên thứ ${1 << k})`,
+        title: `up[v][${k}] (tổ tiên thứ ${1 << k})`,
         items: Array.from({ length: N }, (_, i) => ({
           label: String(i + 1),
           value: up[i + 1][k] ? String(up[i + 1][k]) : '-',
@@ -145,7 +145,7 @@ function buildTrace(): TraceStep[] {
     snap(
       L('up[u][0] = p;'),
       u === p
-        ? `Gốc 1: depth[1] = 0 và up[1][0] = 1 (cho gốc tự làm cha để các bước nhảy vượt quá gốc dừng ở gốc).`
+        ? `Gốc 1: depth[1] = 0 và up[1][0] = 1. Gốc tự làm cha của chính nó, nên bước nhảy nào vượt quá gốc cũng dừng ở gốc.`
         : `Thăm ${u}: depth[${u}] = depth[${p}] + 1 = ${depth[u]}, cha trực tiếp up[${u}][0] = ${p}.`,
     );
     for (const v of adj[u]) {
@@ -170,8 +170,8 @@ function buildTrace(): TraceStep[] {
       vars = { k: String(k), v: String(v) };
       snap(
         L('up[v][k] = up[up[v][k - 1]][k - 1];'),
-        `up[${v}][${k}] = up[up[${v}][${k - 1}]][${k - 1}] = up[${mid}][${k - 1}] = ${up[v][k]}: ` +
-          `nhảy ${1 << k} bước = nhảy ${1 << (k - 1)} bước hai lần.`,
+        `up[${v}][${k}] = up[up[${v}][${k - 1}]][${k - 1}] = up[${mid}][${k - 1}] = ${up[v][k]}, ` +
+          `vì nhảy ${1 << k} bước bằng nhảy ${1 << (k - 1)} bước hai lần.`,
       );
     }
   }
@@ -198,7 +198,7 @@ function buildTrace(): TraceStep[] {
     snap(
       L('int diff = depth[u] - depth[v];'),
       `diff = depth[${u}] - depth[${v}] = ${depth[u]} - ${depth[v]} = ${diff} ` +
-        `(nhị phân ${diff.toString(2)}): cần nâng u lên ${diff} mức.`,
+        `(nhị phân ${diff.toString(2)}), nên cần nâng u lên ${diff} mức.`,
     );
     for (let k = 0; k < LOG; k++) {
       if (((diff >> k) & 1) === 0) continue;
@@ -215,10 +215,10 @@ function buildTrace(): TraceStep[] {
     if (u === v) {
       nodeSt = { [String(u)]: 'highlight' };
       vars = { u: String(u), v: String(v) };
-      snap(L('if (u == v) return u;'), `Sau khi bằng độ sâu, u = v = ${u}: ${v0} là tổ tiên của ${u0}, LCA = ${u}.`);
+      snap(L('if (u == v) return u;'), `Sau khi về cùng độ sâu thì u = v = ${u}, tức ${v0} là tổ tiên của ${u0}. Vậy LCA = ${u}.`);
       return u;
     }
-    snap(L('if (u == v) return u;'), `u = ${u} ≠ v = ${v} dù đã cùng độ sâu ${depth[u]}: nhảy đồng thời.`);
+    snap(L('if (u == v) return u;'), `u = ${u} ≠ v = ${v} dù đã cùng độ sâu ${depth[u]}, nên cho hai đỉnh nhảy đồng thời.`);
     for (let k = LOG - 1; k >= 0; k--) {
       const a = up[u][k];
       const b = up[v][k];
@@ -230,8 +230,8 @@ function buildTrace(): TraceStep[] {
         vars = { u: String(a), v: String(b), k: String(k) };
         snap(
           [L('            u = up[u][k];'), L('            v = up[v][k];')],
-          `up[${u}][${k}] = ${a} ≠ up[${v}][${k}] = ${b}: tổ tiên thứ ${1 << k} còn khác nhau nên ` +
-            `LCA nằm cao hơn, nhảy cả hai: u = ${a}, v = ${b}.`,
+          `up[${u}][${k}] = ${a} ≠ up[${v}][${k}] = ${b}, tức tổ tiên thứ ${1 << k} còn khác nhau nên ` +
+            `LCA nằm cao hơn. Nhảy cả hai: u = ${a}, v = ${b}.`,
         );
         u = a;
         v = b;
@@ -284,11 +284,11 @@ const viz: AlgorithmVisualization = {
     edges,
   },
   legend: [
-    { kind: 'node', state: 'active', label: 'u, v hiện tại / đỉnh đang xét' },
-    { kind: 'node', state: 'frontier', label: 'Vị trí trước bước nhảy / đỉnh trung gian' },
+    { kind: 'node', state: 'active', label: 'u, v hiện tại hoặc đỉnh đang xét' },
+    { kind: 'node', state: 'frontier', label: 'Vị trí trước bước nhảy hoặc đỉnh trung gian' },
     { kind: 'node', state: 'highlight', label: 'Kết quả (tổ tiên tìm được)' },
     { kind: 'node', state: 'visited', label: 'Đã thăm trong DFS' },
-    { kind: 'edge', state: 'tree', label: 'Cạnh cây đã duyệt / nối tới LCA' },
+    { kind: 'edge', state: 'tree', label: 'Cạnh cây đã duyệt hoặc cạnh nối tới LCA' },
     { kind: 'edge', state: 'active', label: 'Đoạn vừa nhảy qua' },
   ],
   buildTrace,

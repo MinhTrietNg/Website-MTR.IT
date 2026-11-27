@@ -120,8 +120,8 @@ function buildTrace(): TraceStep[] {
   for (let j = 0; j <= m; j++) mark[key(0, j)] = 'swap';
   snap(
     [L('dp[i][0] = 0'), L('dp[0][j] = 0')],
-    `So "${SA}" (${n} ký tự) với "${SB}" (${m} ký tự). Hàng 0 và cột 0 bằng 0: ` +
-      'một xâu rỗng không có ký tự chung nào với xâu khác.',
+    `So "${SA}" (${n} ký tự) với "${SB}" (${m} ký tự). Hàng 0 và cột 0 bằng 0, ` +
+      'vì xâu rỗng không có ký tự chung nào với xâu khác.',
     { n: String(n), m: String(m) },
   );
 
@@ -139,7 +139,7 @@ function buildTrace(): TraceStep[] {
         line = L('dp[i][j] = dp[i - 1][j - 1] + 1');
         desc =
           `i = ${i}, j = ${j}: a[${i - 1}] = '${ca}' trùng b[${j - 1}] = '${cb}', nên ghép ` +
-          `cặp này vào LCS của hai tiền tố ngắn hơn (ô chéo): dp[${i}][${j}] = ` +
+          `cặp này vào LCS của hai tiền tố ngắn hơn ở ô chéo. Vậy dp[${i}][${j}] = ` +
           `dp[${i - 1}][${j - 1}] + 1 = ${dp[i][j]}.`;
       } else {
         const up = dp[i - 1][j];
@@ -150,8 +150,8 @@ function buildTrace(): TraceStep[] {
         line = L('max(dp[i - 1][j], dp[i][j - 1])');
         desc =
           `i = ${i}, j = ${j}: '${ca}' ≠ '${cb}' nên hai ký tự cuối không cùng nằm trong ` +
-          `LCS; bỏ bớt một trong hai và lấy kết quả tốt hơn: max(trên ${up}, trái ${left}) = ` +
-          `${dp[i][j]}.`;
+          `LCS. Bỏ bớt một trong hai rồi lấy số lớn hơn giữa ô trên (${up}) và ô trái ` +
+          `(${left}), được ${dp[i][j]}.`;
       }
       mark[key(i, j)] = ca === cb ? 'selected' : 'swap';
       snap(line, desc, {
@@ -208,15 +208,15 @@ function buildTrace(): TraceStep[] {
       path[key(i, j)] = 'window';
       line = L('dp[i - 1][j] >= dp[i][j - 1]');
       desc =
-        `Ô (${fromI}, ${fromJ}): '${ca}' ≠ '${cb}'; giá trị ${dp[i][j]} đến từ ô trên ` +
-        `(dp[${i - 1}][${j}] = ${dp[i - 1][j]} ≥ trái ${dp[i][j - 1]}), nên bỏ '${ca}': i--.`;
+        `Ô (${fromI}, ${fromJ}): '${ca}' ≠ '${cb}'. Giá trị ${dp[i][j]} lấy từ ô trên vì ` +
+        `dp[${i - 1}][${j}] = ${dp[i - 1][j]} ≥ ô trái ${dp[i][j - 1]}, nên bỏ '${ca}' (i--).`;
       i--;
     } else {
       path[key(i, j)] = 'window';
       line = L('else j--;');
       desc =
-        `Ô (${fromI}, ${fromJ}): '${ca}' ≠ '${cb}'; ô trái dp[${i}][${j - 1}] = ` +
-        `${dp[i][j - 1]} lớn hơn ô trên ${dp[i - 1][j]}, nên bỏ '${cb}': j--.`;
+        `Ô (${fromI}, ${fromJ}): '${ca}' ≠ '${cb}'. Ô trái dp[${i}][${j - 1}] = ` +
+        `${dp[i][j - 1]} lớn hơn ô trên ${dp[i - 1][j]}, nên bỏ '${cb}' (j--).`;
       j--;
     }
     showPath(key(i, j));
@@ -231,7 +231,7 @@ function buildTrace(): TraceStep[] {
   snap(
     L('reverse(res.begin()'),
     `Chạm biên (i = ${i}, j = ${j}) nên dừng. res được ghép từ cuối về đầu ("${res.join('')}"), ` +
-      `đảo ngược được LCS = "${ans}" dài ${ans.length}, đúng bằng dp[${n}][${m}]. Các ô ` +
+      `đảo ngược lại được LCS là "${ans}", dài ${ans.length}, đúng bằng dp[${n}][${m}]. Các ô ` +
       'được chọn trên đường đi là chỗ hai ký tự khớp nhau.',
     { res: `"${ans}"`, 'dp[n][m]': String(dp[n][m]) },
   );

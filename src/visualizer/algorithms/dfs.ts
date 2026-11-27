@@ -78,41 +78,41 @@ function buildTrace() {
     rec.nodes[u] = 'active';
     if (parent) rec.nodes[parent] = 'visited';
     rec.snap(L('void dfs(int u)'), parent
-      ? `Gọi đệ quy dfs(${u}) từ ${parent}: đẩy lời gọi lên call stack.`
-      : `Gọi dfs(${u}) từ main: bắt đầu duyệt từ đỉnh ${u}.`, view(undefined, 'new'), { u });
+      ? `Từ đỉnh ${parent} gọi đệ quy dfs(${u}), lời gọi mới được đẩy lên call stack.`
+      : `Vào dfs(${u}): bắt đầu duyệt từ đỉnh ${u}.`, view(undefined, 'new'), { u });
     visited[u] = true;
     rec.snap(L('visited[u] = true'), `Đánh dấu visited[${u}] = 1.`, view(u), { u });
     order.push(u);
-    rec.snap(L('order.push_back(u)'), `Thêm ${u} vào thứ tự thăm: ${order.join(' → ')}.`, view(), { u });
+    rec.snap(L('order.push_back(u)'), `Thêm ${u} vào thứ tự thăm, nay là ${order.join(', ')}.`, view(), { u });
     for (const { to: v, edgeId } of adj.get(u) ?? []) {
       const prev = rec.edges[edgeId];
       if (prev !== 'tree') rec.edges[edgeId] = 'active';
       rec.snap(L('for (int v : adj[u])'), `Xét đỉnh kề ${v} của ${u}.`, view(), { u, v });
       if (visited[v]) {
-        rec.snap(L('if (visited[v]) continue'), `visited[${v}] = 1: đỉnh ${v} đã thăm, bỏ qua.`, view(v), { u, v });
+        rec.snap(L('if (visited[v]) continue'), `visited[${v}] = 1 nên đỉnh ${v} đã thăm, bỏ qua.`, view(v), { u, v });
         if (prev !== 'tree') rec.edges[edgeId] = 'muted';
         continue;
       }
       rec.edges[edgeId] = 'tree';
-      rec.snap(L('dfs(v);'), `Đỉnh ${v} chưa thăm: đi sâu xuống, gọi dfs(${v}).`, view(), { u, v });
+      rec.snap(L('dfs(v);'), `Đỉnh ${v} chưa thăm nên đi sâu xuống: gọi dfs(${v}).`, view(), { u, v });
       dfs(v, u);
       rec.nodes[u] = 'active';
-      rec.snap(L('dfs(v);'), `Quay lui về dfs(${u}) sau khi dfs(${v}) kết thúc. Tiếp tục xét đỉnh kề khác của ${u}.`, view(), { u, v });
+      rec.snap(L('dfs(v);'), `Lời gọi dfs(${v}) kết thúc, quay lui về dfs(${u}). Xét tiếp các đỉnh kề còn lại của ${u}.`, view(), { u, v });
     }
     rec.nodes[u] = 'done';
-    rec.snap(L('// quay lui'), `Đã xét hết đỉnh kề của ${u}: dfs(${u}) kết thúc, lấy khỏi call stack.`, view(undefined, 'removed'), { u });
+    rec.snap(L('// quay lui'), `Đã xét hết đỉnh kề của ${u}. Lời gọi dfs(${u}) kết thúc và được lấy khỏi call stack.`, view(undefined, 'removed'), { u });
     stack.pop();
   };
 
   rec.snap(L('dfs(1);'), 'Hàm main gọi dfs(1).', view(), {});
   dfs('1', null);
-  rec.snap(L('dfs(1);'), `DFS hoàn tất. Thứ tự thăm: ${order.join(' → ')}.`, view(), {});
+  rec.snap(L('dfs(1);'), `DFS hoàn tất. Thứ tự thăm: ${order.join(', ')}.`, view(), {});
   return rec.steps;
 }
 
 const dfsViz: AlgorithmVisualization = {
   id: 'dfs',
-  title: 'DFS — duyệt theo chiều sâu (đệ quy)',
+  title: 'DFS: duyệt theo chiều sâu (đệ quy)',
   code,
   graph,
   legend: [

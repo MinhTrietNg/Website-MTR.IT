@@ -128,7 +128,7 @@ function buildTrace(): TraceStep[] {
         const nxt = i + lowbit(i);
         snap(
           L('bit[i] += delta;'),
-          `update(1, ${a[p]}): đoạn ${segOf(i)} của bit[${i}] chứa vị trí 1 nên bit[${i}] += ${a[p]} → ${bit[i]}. Nhảy tiếp i += lowbit(${i}) = ${lowbit(i)} → i = ${nxt}${nxt > N ? ` > n nên dừng` : ''}.`,
+          `update(1, ${a[p]}): đoạn ${segOf(i)} của bit[${i}] chứa vị trí 1 nên bit[${i}] += ${a[p]}, thành ${bit[i]}. Nhảy tiếp i += lowbit(${i}) = ${lowbit(i)}, được i = ${nxt}${nxt > N ? ` > n nên dừng` : ''}.`,
           {
             a: aP,
             bit: { ...done, [i]: 'swap' },
@@ -191,7 +191,7 @@ function buildTrace(): TraceStep[] {
       const nxt = i - lowbit(i);
       snap(
         L('s += bit[i];'),
-        `bit[${i}] = ${bit[i]} là tổng đoạn ${segOf(i)}, cộng vào: s = ${s}. ${nxt > 0 ? `Phần còn thiếu là a[1..${nxt}], nên i -= lowbit(${i}) = ${lowbit(i)} → i = ${nxt}.` : `Đã phủ hết a[1..${q}]: i -= ${lowbit(i)} → i = 0 thì dừng.`}`,
+        `bit[${i}] = ${bit[i]} là tổng đoạn ${segOf(i)}, cộng vào được s = ${s}. ${nxt > 0 ? `Phần còn thiếu là a[1..${nxt}], nên i -= lowbit(${i}) = ${lowbit(i)}, được i = ${nxt}.` : `Đã phủ hết a[1..${q}]. i -= ${lowbit(i)}, được i = 0 nên dừng.`}`,
         {
           a: aP,
           bit: bP,
@@ -211,7 +211,7 @@ function buildTrace(): TraceStep[] {
     }
     snap(
       L('return s;'),
-      `query(${q}) = ${taken.map((t) => `bit[${t}]`).join(' + ')} = ${s}. Chỉ ${taken.length} ô bit ghép khít thành a[1..${q}] (mỗi lần nhảy xoá một bit 1 của i).`,
+      `query(${q}) = ${taken.map((t) => `bit[${t}]`).join(' + ')} = ${s}. Chỉ ${taken.length} ô bit ghép khít thành a[1..${q}] (mỗi lần nhảy xóa một bit 1 của i).`,
       { a: aP, bit: bP, vars: { s: String(s) }, caption: `query(${q})` },
     );
     return s;
@@ -238,7 +238,7 @@ function buildTrace(): TraceStep[] {
       aP[pos] = 'swap';
       snap(
         L('bit[i] += delta;'),
-        `Đoạn ${segOf(i)} chứa vị trí ${pos} nên bit[${i}] += ${delta} → ${bit[i]}. Ô kế tiếp có đoạn lớn hơn và cũng chứa ${pos}: i += ${lowbit(i)} → ${i + lowbit(i)}.`,
+        `Đoạn ${segOf(i)} chứa vị trí ${pos} nên bit[${i}] += ${delta}, thành ${bit[i]}. Ô kế tiếp có đoạn lớn hơn và cũng chứa vị trí ${pos}: i += ${lowbit(i)}, được i = ${i + lowbit(i)}.`,
         {
           a: aP,
           bit: { ...done, [i]: 'swap' },
@@ -283,7 +283,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('// main'),
-    `Tổng kết: query(11) = ${q11}; sau update(${pos}, ${delta}) thì rangeSum(${l}, ${r}) = ${ans}. Mỗi thao tác chỉ đi qua tối đa ⌈log₂ n⌉ + 1 ô vì mỗi bước thêm hoặc xoá một bit thấp nhất của i.`,
+    `Tổng kết: query(11) = ${q11}; sau update(${pos}, ${delta}) thì rangeSum(${l}, ${r}) = ${ans}. Mỗi thao tác chỉ đi qua tối đa ⌈log₂ n⌉ + 1 ô, vì mỗi bước thêm hoặc xóa một bit thấp nhất của i.`,
     { caption: 'Mỗi thao tác O(log n)' },
   );
 

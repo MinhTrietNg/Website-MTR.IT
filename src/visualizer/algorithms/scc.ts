@@ -115,7 +115,7 @@ function buildTrace(): TraceStep[] {
     vars = { u: String(u) };
     snap(
       L('onStack[u] = true;'),
-      `Vào dfs(${u}): num[${u}] = low[${u}] = ${t}, đẩy ${u} vào stack (còn chờ xếp vào SCC).`,
+      `Vào dfs(${u}): gán num[${u}] = low[${u}] = ${t}, đẩy ${u} vào stack để chờ xếp vào SCC.`,
       [u],
     );
     for (const v of adj[u]) {
@@ -124,7 +124,7 @@ function buildTrace(): TraceStep[] {
       if (!num[v]) {
         edgeSt[id] = 'tree';
         nodeSt[String(u)] = 'frontier';
-        snap(L('dfs(v);'), `Cạnh ${u}→${v}: ${v} chưa thăm, gọi đệ quy dfs(${v}).`);
+        snap(L('dfs(v);'), `Cạnh ${u} → ${v}: đỉnh ${v} chưa thăm nên gọi đệ quy dfs(${v}).`);
         dfs(v);
         nodeSt[String(u)] = 'active';
         const old = low[u];
@@ -134,9 +134,9 @@ function buildTrace(): TraceStep[] {
           L('low[u] = min(low[u], low[v]);'),
           `Quay về ${u}: low[${u}] = min(${old}, low[${v}] = ${low[v]}) = ${low[u]}` +
             (comp[v]
-              ? `. (${v} đã thuộc SCC ${comp[v]} nên low[${v}] lớn, không kéo low[${u}] xuống.)`
+              ? `. Đỉnh ${v} đã thuộc SCC ${comp[v]} nên low[${v}] lớn, không kéo low[${u}] xuống.`
               : low[u] < old
-                ? `: từ cây con của ${v} có đường quay về đỉnh thăm sớm hơn.`
+                ? `, giảm xuống vì từ cây con của ${v} có đường quay về đỉnh thăm sớm hơn.`
                 : '.'),
           [u],
         );
@@ -147,15 +147,15 @@ function buildTrace(): TraceStep[] {
         edgeSt[id] = 'active';
         snap(
           L('low[u] = min(low[u], num[v]);'),
-          `Cạnh ${u}→${v}: ${v} đã thăm và vẫn còn trong stack (cùng SCC đang dựng). ` +
-            `low[${u}] = min(${old}, num[${v}] = ${num[v]}) = ${low[u]}.`,
+          `Cạnh ${u} → ${v}: đỉnh ${v} đã thăm và vẫn còn trong stack, tức cùng SCC đang dựng. ` +
+            `Cập nhật low[${u}] = min(${old}, num[${v}] = ${num[v]}) = ${low[u]}.`,
           [u],
         );
         edgeSt[id] = prev;
       } else {
         snap(
           L('} else if (onStack[v])'),
-          `Cạnh ${u}→${v}: ${v} đã thuộc SCC ${comp[v]} xong, không còn trong stack nên bỏ qua.`,
+          `Cạnh ${u} → ${v}: đỉnh ${v} đã thuộc SCC ${comp[v]} và không còn trong stack nên bỏ qua.`,
         );
       }
     }
@@ -164,8 +164,8 @@ function buildTrace(): TraceStep[] {
       nodeSt[String(u)] = 'visited';
       snap(
         L('if (low[u] == num[u])'),
-        `low[${u}] = ${low[u]} ≠ num[${u}] = ${num[u]}: ${u} nối được về đỉnh thăm sớm hơn, ` +
-          `không phải gốc SCC; ${u} vẫn nằm trong stack.`,
+        `low[${u}] = ${low[u]} ≠ num[${u}] = ${num[u]}: đỉnh ${u} nối được về đỉnh thăm sớm hơn ` +
+          `nên không phải gốc SCC. Đỉnh ${u} vẫn nằm trong stack.`,
       );
       return;
     }
@@ -173,7 +173,7 @@ function buildTrace(): TraceStep[] {
     nodeSt[String(u)] = 'highlight';
     snap(
       L('nComp++;'),
-      `low[${u}] = num[${u}] = ${num[u]}: ${u} là gốc của SCC ${nComp}. ` +
+      `low[${u}] = num[${u}] = ${num[u]} nên đỉnh ${u} là gốc của SCC ${nComp}. ` +
         `Lấy các đỉnh khỏi stack cho tới khi gặp ${u}.`,
     );
     const members: number[] = [];
@@ -185,7 +185,7 @@ function buildTrace(): TraceStep[] {
       members.push(v);
       nodeSt[String(v)] = 'done';
       vars = { u: String(u), v: String(v) };
-      snap(L('comp[v] = nComp;'), `Lấy ${v} khỏi stack: comp[${v}] = ${nComp}.`);
+      snap(L('comp[v] = nComp;'), `Lấy ${v} khỏi stack, gán comp[${v}] = ${nComp}.`);
     } while (v !== u);
     for (const [a, b] of RAW) {
       if (comp[a] === nComp && comp[b] === nComp) edgeSt[`${a}-${b}`] = 'highlight';
@@ -193,7 +193,7 @@ function buildTrace(): TraceStep[] {
     snap(
       L('} while (v != u);'),
       `Tách xong SCC ${nComp} = {${members.sort((x, y) => x - y).join(', ')}}: ` +
-        'mọi cặp đỉnh trong nhóm đi được tới nhau.',
+        'hai đỉnh bất kỳ trong nhóm đều đi được tới nhau.',
     );
   };
 
@@ -208,7 +208,7 @@ function buildTrace(): TraceStep[] {
   }
   snap(
     L('// main:'),
-    `Kết quả: ${nComp} thành phần liên thông mạnh: ${groups.join('; ')}. ` +
+    `Có ${nComp} thành phần liên thông mạnh: ${groups.join('; ')}. ` +
       'Tarjan tách SCC theo thứ tự topo ngược (SCC nằm cuối được tách trước).',
   );
   return steps;

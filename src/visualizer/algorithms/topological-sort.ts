@@ -77,13 +77,13 @@ function buildTrace() {
     for (const { to: v } of adj.get(u) ?? []) indeg[v]++;
   }
   for (const id of ids) setBadge(id);
-  rec.snap(L('indeg[v]++'), `Đếm bậc vào: indeg[v] là số cung đi vào v. Đỉnh có bậc vào 0: ${ids.filter((id) => indeg[id] === 0).join(', ')}.`, view(), {});
+  rec.snap(L('indeg[v]++'), `Đếm bậc vào, với indeg[v] là số cung đi vào v. Các đỉnh có bậc vào 0 là ${ids.filter((id) => indeg[id] === 0).join(', ')}.`, view(), {});
 
   for (const u of ids) {
     if (indeg[u] === 0) {
       q.push(u);
       rec.nodes[u] = 'frontier';
-      rec.snap(L('if (indeg[u] == 0) q.push(u)'), `indeg[${u}] = 0: không có việc nào phải làm trước ${u}, đẩy ${u} vào queue.`, view(u, { [q.length - 1]: 'new' }), { u });
+      rec.snap(L('if (indeg[u] == 0) q.push(u)'), `indeg[${u}] = 0 nên không có đỉnh nào phải đứng trước ${u}. Đẩy ${u} vào queue.`, view(u, { [q.length - 1]: 'new' }), { u });
     }
   }
 
@@ -93,7 +93,7 @@ function buildTrace() {
     rec.snap(L('int u = q.front(); q.pop();'), `Lấy đỉnh ${u} ra khỏi queue.`, view(undefined, { 0: 'removed' }), { u });
     q.shift();
     order.push(u);
-    rec.snap(L('order.push_back(u)'), `Thêm ${u} vào thứ tự topo: ${order.join(' → ')}.`, view(), { u });
+    rec.snap(L('order.push_back(u)'), `Thêm ${u} vào thứ tự topo, giờ là ${order.join(', ')}.`, view(), { u });
     for (const { to: v, edgeId } of adj.get(u) ?? []) {
       rec.edges[edgeId] = 'active';
       indeg[v]--;
@@ -102,22 +102,22 @@ function buildTrace() {
       if (indeg[v] === 0) {
         q.push(v);
         rec.nodes[v] = 'frontier';
-        rec.snap(L('if (indeg[v] == 0) q.push(v)'), `indeg[${v}] = 0: mọi đỉnh phải đứng trước ${v} đã xếp xong, đẩy ${v} vào queue.`, view(v, { [q.length - 1]: 'new' }), { u, v });
+        rec.snap(L('if (indeg[v] == 0) q.push(v)'), `indeg[${v}] = 0 nên mọi đỉnh phải đứng trước ${v} đã được xếp. Đẩy ${v} vào queue.`, view(v, { [q.length - 1]: 'new' }), { u, v });
       } else {
-        rec.snap(L('if (indeg[v] == 0) q.push(v)'), `indeg[${v}] = ${indeg[v]} > 0: ${v} còn phải chờ đỉnh khác.`, view(v), { u, v });
+        rec.snap(L('if (indeg[v] == 0) q.push(v)'), `indeg[${v}] = ${indeg[v]} > 0 nên đỉnh ${v} còn phải chờ đỉnh khác.`, view(v), { u, v });
       }
       rec.edges[edgeId] = 'tree';
     }
     rec.nodes[u] = 'done';
     rec.snap(L('while (!q.empty())'), `Xong đỉnh ${u}. Queue hiện có ${q.length} phần tử.`, view(), {});
   }
-  rec.snap(L('return order'), `Queue rỗng. Thứ tự topo: ${order.join(' → ')} (đủ ${order.length}/${ids.length} đỉnh nên đồ thị không có chu trình).`, view(), {});
+  rec.snap(L('return order'), `Queue rỗng. Thứ tự topo là ${order.join(', ')}, có đủ ${order.length}/${ids.length} đỉnh nên đồ thị không có chu trình.`, view(), {});
   return rec.steps;
 }
 
 const topologicalSort: AlgorithmVisualization = {
   id: 'topological-sort',
-  title: 'Sắp xếp topo — thuật toán Kahn',
+  title: 'Sắp xếp topo: thuật toán Kahn',
   code,
   graph,
   legend: [

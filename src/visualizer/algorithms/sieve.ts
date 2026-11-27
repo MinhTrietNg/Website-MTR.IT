@@ -101,8 +101,8 @@ function buildTrace(): TraceStep[] {
         rows,
         colLabels: Array.from({ length: COLS }, (_, k) => String(k)),
         caption:
-          'Số trong ô = nhãn hàng + nhãn cột (hàng 30, cột 7 là 37). ' +
-          'Ô mờ: đã bị gạch (hợp số).',
+          'Số trong ô bằng nhãn hàng cộng nhãn cột (hàng 30, cột 7 là ô 37). ' +
+          'Ô mờ là số đã bị gạch.',
       },
     });
   };
@@ -116,8 +116,8 @@ function buildTrace(): TraceStep[] {
   // Khởi tạo
   snap(
     L('isPrime[i] = true'),
-    `Ban đầu coi mọi số từ 0 đến ${N} đều có thể là số nguyên tố; ` +
-      'sàng sẽ lần lượt gạch đi các hợp số.',
+    `Ban đầu coi mọi số từ 0 đến ${N} đều có thể là số nguyên tố. ` +
+      'Sàng sẽ lần lượt gạch đi các hợp số.',
     none,
     [],
     {},
@@ -143,8 +143,8 @@ function buildTrace(): TraceStep[] {
       const f = smallestFactor(p);
       snap(
         L('if (!isPrime[p]) continue'),
-        `p = ${p}: ${p} đã bị gạch (là bội của ${f}) nên là hợp số. ` +
-          `Mọi bội của ${p} cũng là bội của ${f} và đã bị gạch rồi, bỏ qua.`,
+        `p = ${p}: số ${p} đã bị gạch vì là bội của ${f}, nên ${p} là hợp số. ` +
+          `Mọi bội của ${p} cũng là bội của ${f} và đã bị gạch rồi, nên bỏ qua.`,
         new Map<number, CellState>([[p, 'compare']]),
         [{ label: 'p', x: p }],
         vars,
@@ -154,9 +154,9 @@ function buildTrace(): TraceStep[] {
     confirmed.add(p);
     snap(
       L('if (!isPrime[p]) continue'),
-      `p = ${p}, p*p = ${p * p} ≤ ${N}. ${p} chưa bị gạch, tức không số ` +
+      `p = ${p}, p × p = ${p * p} ≤ ${N}. Số ${p} chưa bị gạch, tức không số ` +
         `nguyên tố nào nhỏ hơn chia hết nó, nên ${p} là số nguyên tố. ` +
-        `Giờ gạch các bội của ${p}.`,
+        `Tiếp theo gạch các bội của ${p}.`,
       new Map<number, CellState>([[p, 'active']]),
       [{ label: 'p', x: p }],
       vars,
@@ -190,21 +190,21 @@ function buildTrace(): TraceStep[] {
         for (let k = 2; k < p; k++) smaller.push(p * k);
         desc =
           smaller.length === 0
-            ? `j bắt đầu từ p*p = ${p * p}: bội nhỏ nhất của ${p} khác chính ` +
+            ? `j bắt đầu từ p × p = ${p * p}, là bội nhỏ nhất của ${p} khác chính ` +
               `nó. Gạch ${p * p}.`
-            : `j bắt đầu từ p*p = ${p * p}, không phải ${2 * p}: các bội nhỏ ` +
+            : `j bắt đầu từ p × p = ${p * p} chứ không phải ${2 * p}, vì các bội nhỏ ` +
               `hơn (${smaller.join(', ')}) có ước nhỏ hơn ${p} nên đã bị gạch ` +
               `từ trước. Gạch ${p * p}.`;
       } else {
         const row = Math.floor(jLast / COLS) * COLS;
-        desc = `j += ${p}: gạch các bội của ${p} trong hàng ${row}`;
-        desc += fresh.length > 0 ? `: ${fresh.join(', ')}` : '';
+        desc = `j += ${p}, gạch các bội của ${p} trong hàng ${row}`;
+        desc += fresh.length > 0 ? `: ${fresh.join(', ')}.` : '.';
         desc +=
           already.length > 0
-            ? `${fresh.length > 0 ? '; ' : ': '}${already.join(', ')} đã bị ` +
-              `gạch trước đó (có ước nguyên tố nhỏ hơn ${p}), gạch lại không ` +
+            ? ` ${already.length > 1 ? 'Các số' : 'Số'} ${already.join(', ')} đã bị ` +
+              `gạch trước đó vì có ước nguyên tố nhỏ hơn ${p}, gạch lại không ` +
               'đổi gì.'
-            : '.';
+            : '';
       }
       snap(
         gi === 0
@@ -225,9 +225,9 @@ function buildTrace(): TraceStep[] {
   for (let x = 2; x <= N; x++) if (isPrime[x]) confirmed.add(x);
   snap(
     L('for (int p = 2; p * p <= n; p++)'),
-    `p = ${p}: p*p = ${p * p} > ${N} nên dừng. Mọi hợp số ≤ ${N} có một ` +
-      `ước nguyên tố ≤ √${N} ≈ ${Math.sqrt(N).toFixed(1)}, nên đã bị gạch; ` +
-      'các số còn lại chưa bị gạch đều là số nguyên tố.',
+    `p = ${p}, p × p = ${p * p} > ${N} nên dừng. Mọi hợp số ≤ ${N} có một ` +
+      `ước nguyên tố ≤ √${N} ≈ ${Math.sqrt(N).toFixed(1).replace('.', ',')} nên đã bị gạch. ` +
+      'Các số chưa bị gạch đều là số nguyên tố.',
     none,
     [],
     { p: String(p), 'p*p': String(p * p) },
@@ -254,8 +254,8 @@ function buildTrace(): TraceStep[] {
     for (const x of found) marks.set(x, 'swap');
     snap(
       [L('if (isPrime[i])'), L('primes.push_back(i)'), L('cnt++')],
-      `i chạy từ ${lo} đến ${hi}: các số chưa bị gạch ${found.join(', ')} ` +
-        `được thêm vào primes, cnt = ${cnt}.`,
+      `i chạy từ ${lo} đến ${hi}: các số chưa bị gạch là ${found.join(', ')}, ` +
+        `được thêm vào primes. Giờ cnt = ${cnt}.`,
       marks,
       [{ label: 'i', x: hi }],
       { i: String(hi), cnt: String(cnt) },
@@ -268,8 +268,8 @@ function buildTrace(): TraceStep[] {
     L('return cnt'),
     `Kết quả: có ${cnt} số nguyên tố trong [1, ${N}]. Sàng đã gán ` +
       `isPrime[j] = false tổng cộng ${totalCross} lần cho ${composites} hợp ` +
-      'số: mỗi hợp số chỉ bị gạch bởi các ước nguyên tố của nó, nên tổng ' +
-      'công việc cỡ n log log n.',
+      'số. Mỗi hợp số chỉ bị gạch bởi các ước nguyên tố của nó, nên tổng ' +
+      'số phép tính cỡ n log log n.',
     none,
     [],
     { cnt: String(cnt) },

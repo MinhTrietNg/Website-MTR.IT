@@ -127,8 +127,8 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('bool solve(int i)'),
-    `Bàn cờ ${n}x${n} trống. Gọi solve(0): đặt lần lượt mỗi hàng đúng một hậu, ` +
-      'hàng i thử các cột j từ trái sang phải.',
+    `Bàn cờ ${n} × ${n} còn trống. Gọi solve(0). Mỗi hàng đặt đúng một hậu; ` +
+      'ở hàng i, ta thử các cột j từ trái sang phải.',
     { i: 0, j: null },
   );
 
@@ -152,10 +152,10 @@ function buildTrace(): TraceStep[] {
       snap(
         [L('col[i] = j;'), L('= true;')],
         (cut.length > 0
-          ? `Hàng ${i}: cột ${cut.join(', ')} bị hậu ở trên khống chế nên cắt nhánh ngay. `
+          ? `Hàng ${i}: cột ${cut.join(', ')} bị các hậu ở hàng trên khống chế nên cắt nhánh ngay. `
           : `Hàng ${i}: `) +
-          `Ô (${i}, ${j}) an toàn, đặt hậu và đánh dấu cột ${j}, ` +
-          `chéo i+j = ${i + j}, chéo i-j = ${i - j}.` +
+          `Ô (${i}, ${j}) an toàn. Đặt hậu, đánh dấu cột ${j}, ` +
+          `chéo i + j = ${i + j} và chéo i - j = ${i - j}.` +
           (i + 1 < n ? ` Gọi solve(${i + 1}).` : ''),
         { i, j },
         { active: [i, j], prunedIn: { row: i, upTo: j } },
@@ -165,8 +165,8 @@ function buildTrace(): TraceStep[] {
       usedCol[j] = d1[i + j] = d2[i - j + n - 1] = false;
       snap(
         [L('return false;'), L('= false;')],
-        `solve(${i + 1}) trả về false: không thể đặt tiếp các hàng dưới. ` +
-          `Gỡ hậu ở (${i}, ${j}), bỏ đánh dấu cột và hai đường chéo để thử cột tiếp theo.`,
+        `solve(${i + 1}) trả về false: các hàng dưới không đặt tiếp được. ` +
+          `Gỡ hậu ở (${i}, ${j}), bỏ đánh dấu cột và hai đường chéo, rồi thử cột tiếp theo.`,
         { i, j },
         { removed: [i, j] },
       );
@@ -176,7 +176,7 @@ function buildTrace(): TraceStep[] {
       snap(
         L('return false;'),
         `Hàng ${i}: cả ${n} ô đều bị khống chế, không có cột nào hợp lệ. ` +
-          `Nhánh này chết, solve(${i}) trả về false để quay lui lên hàng ${i - 1}.`,
+          `Nhánh này không đi tiếp được: solve(${i}) trả về false để quay lui lên hàng ${i - 1}.`,
         { i, j: null },
         { deadRow: i },
       );
@@ -188,9 +188,9 @@ function buildTrace(): TraceStep[] {
   snap(
     L('if (i == n) return true;'),
     ok
-      ? `Đã đặt đủ ${n} hậu: col = [${col.join(', ')}]. Chỉ cần ${placements} lần đặt hậu, ` +
-          `còn ${pruned} lựa chọn bị cắt ngay nhờ mảng đánh dấu cột/chéo (O(1) mỗi lần kiểm tra), ` +
-          `ít hơn rất nhiều so với ${n}^${n} = ${Math.pow(n, n)} cấu hình nếu duyệt vét cạn.`
+      ? `Đã đặt đủ ${n} hậu: col = [${col.join(', ')}]. Chỉ mất ${placements} lần đặt hậu. ` +
+          `Có ${pruned} lựa chọn bị cắt ngay nhờ mảng đánh dấu cột và chéo, mỗi lần kiểm tra O(1). ` +
+          `Duyệt vét cạn phải xét ${Math.pow(n, n)} cấu hình (mỗi hàng chọn một trong ${n} cột).`
       : `Không tìm được cách đặt ${n} hậu.`,
     { i: n, j: null },
   );

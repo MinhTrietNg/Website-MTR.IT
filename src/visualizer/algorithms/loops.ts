@@ -102,8 +102,8 @@ function buildTrace(): TraceStep[] {
 
   push(
     [L('int n = 5;'), L('int s = 0;')],
-    `Tạo hai biến: n = ${N1} (tính tổng tới ${N1}) và s = 0. Biến s là "cái giỏ" ` +
-      'chứa tổng, ban đầu chưa có gì nên bằng 0.',
+    `Tạo hai biến: n = ${N1} (tính tổng từ 1 đến ${N1}) và s = 0. Biến s giữ tổng ` +
+      'đang cộng dồn. Ban đầu chưa cộng số nào nên s bằng 0.',
     board1('default'),
     vars1(),
   );
@@ -140,10 +140,10 @@ function buildTrace(): TraceStep[] {
     } else {
       push(
         L('for (int i = 1;'),
-        `Chạy i++: i từ ${oldI} thành ${i}. Kiểm i <= n: ${i} <= ${N1} SAI, ` +
-          `nên vòng for dừng. Thân vòng đã chạy đúng ${N1} lần (i = 1, 2, ..., ${N1}). ` +
+        `Chạy i++: i từ ${oldI} thành ${i}. Kiểm i <= n: ${i} <= ${N1} sai, ` +
+          `nên vòng for dừng. Thân vòng đã chạy đúng ${N1} lần (i lần lượt từ 1 đến ${N1}). ` +
           'Vì i được khai báo ngay trong for, ra khỏi vòng lặp thì biến i không còn ' +
-          'tồn tại nữa (từ bước sau, ô i hiển thị "—").',
+          'tồn tại nữa (từ bước sau, ô của biến i chỉ còn một gạch ngang).',
         board1('default', -1, `i = ${i} > n = ${N1}: thoát vòng for · s = ${s}`),
         vars1(),
       );
@@ -209,8 +209,8 @@ function buildTrace(): TraceStep[] {
 
   push(
     [L('n = 4096;'), L('int cnt = 0;')],
-    `Phần 2. Gán lại n = ${N2} (biến cũ được ghi đè, giá trị 5 mất đi) và tạo ` +
-      'cnt = 0 để đếm số chữ số. Ý tưởng: cứ bỏ chữ số cuối của n và đếm, ' +
+    `Phần 2: gán lại n = ${N2} (giá trị cũ 5 bị ghi đè) và tạo ` +
+      'cnt = 0 để đếm số chữ số. Cách làm: bỏ dần chữ số cuối của n và đếm, ' +
       'tới khi n hết chữ số (n = 0) thì dừng.',
     board2('none'),
     vars2(),
@@ -220,14 +220,14 @@ function buildTrace(): TraceStep[] {
       push(
         L('while (n > 0)'),
         `Kiểm điều kiện n > 0: ${n} > 0 đúng, nên chạy thân vòng while. ` +
-          'Khác for, while chỉ có điều kiện; việc thay đổi n nằm trong thân vòng.',
+          'Khác với for, while chỉ có điều kiện, còn việc thay đổi n nằm trong thân vòng.',
         board2('cond'),
         vars2(),
       );
     } else {
       push(
         L('while (n > 0)'),
-        `Kiểm điều kiện n > 0: ${n} > 0 SAI, nên vòng while dừng. ` +
+        `Kiểm điều kiện n > 0: ${n} > 0 sai, nên vòng while dừng. ` +
           `Thân vòng đã chạy ${round} lần, mỗi lần bỏ đúng một chữ số.`,
         board2('none', `n = 0: thoát vòng while · cnt = ${cnt}`),
         vars2(),
@@ -242,7 +242,7 @@ function buildTrace(): TraceStep[] {
     push(
       L('n /= 10;'),
       `n /= 10 nghĩa là n = n / 10. Chia hai số nguyên thì C++ bỏ phần lẻ: ` +
-        `${old} / 10 = ${n} (không phải ${(old / 10).toFixed(1)}). ` +
+        `${old} / 10 = ${n} (không phải ${(old / 10).toFixed(1).replace('.', ',')}). ` +
         `Chữ số cuối ${old % 10} bị bỏ đi.`,
       board2('n'),
       vars2(),

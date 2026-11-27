@@ -138,7 +138,7 @@ function buildTrace(): TraceStep[] {
   vars = { n: String(m) };
   snap(
     L('vector<int> pi(n, 0);'),
-    `pi[k] = độ dài tiền tố thật dài nhất của s[0..k] đồng thời là hậu tố của nó. ` +
+    `pi[k] là độ dài tiền tố thật dài nhất của s[0..k] đồng thời là hậu tố của nó (gọi là biên). ` +
       `pi[0] = 0 vì một ký tự không có tiền tố thật nào khác rỗng.`,
   );
   for (let i = 1; i < m; i++) {
@@ -215,7 +215,7 @@ function buildTrace(): TraceStep[] {
   vars = { n: String(n), m: String(m), j: '0' };
   snap(
     L('int n = t.size(), m = p.size(), j = 0;'),
-    `Giờ so khớp mẫu với văn bản. j = số ký tự của mẫu đang khớp liên tiếp, kết thúc tại t[i - 1]. ` +
+    `Bắt đầu so khớp mẫu với văn bản. j là số ký tự của mẫu đang khớp liên tiếp, kết thúc tại t[i - 1]. ` +
       `Mẫu được vẽ dịch sao cho p[j] nằm ngay dưới t[i].`,
   );
   const matchedSt = (): void => {
@@ -242,9 +242,9 @@ function buildTrace(): TraceStep[] {
         `t[${i}] = ${q(TEXT[i])} ≠ p[${j}] = ${q(PAT[j])}. ` +
           (nj > 0
             ? `Đoạn ${PAT.slice(0, j)} đã khớp có pi[${j - 1}] = ${nj}, nên ${nj} ký tự cuối của nó ` +
-              `trùng với p[0..${nj - 1}]: nhảy j = pi[${j - 1}] = ${nj}, không cần lùi i.`
-            : `Đoạn ${PAT.slice(0, j)} đã khớp có pi[${j - 1}] = 0 (không có biên): ` +
-              `j = 0, bắt đầu lại từ đầu mẫu nhưng vẫn không lùi i.`),
+              `trùng với p[0..${nj - 1}]. Vì vậy nhảy j = pi[${j - 1}] = ${nj}, không cần lùi i.`
+            : `Đoạn ${PAT.slice(0, j)} đã khớp có pi[${j - 1}] = 0 (không có biên), ` +
+              `nên j = 0 và bắt đầu lại từ đầu mẫu, vẫn không lùi i.`),
       );
       j = nj;
       offset = i - j;
@@ -282,8 +282,8 @@ function buildTrace(): TraceStep[] {
       L('if (t[i] == p[j]) j++;'),
       match
         ? `t[${i}] = p[${before}] = ${q(TEXT[i])}: khớp thêm một ký tự, j = ${j}.`
-        : `t[${i}] = ${q(TEXT[i])} ≠ p[0] = ${q(PAT[0])} và j = 0: không lần xuất hiện nào ` +
-            `bắt đầu được ở đây, sang i = ${i + 1}.`,
+        : `t[${i}] = ${q(TEXT[i])} ≠ p[0] = ${q(PAT[0])} và j = 0, nên không có lần xuất hiện nào ` +
+            `bắt đầu ở đây. Sang i = ${i + 1}.`,
     );
     if (j === m) {
       const pos = i - m + 1;
@@ -302,8 +302,8 @@ function buildTrace(): TraceStep[] {
       vars = { i: String(i), j: String(nj) };
       snap(
         L('// tìm tiếp'),
-        `Để tìm cả các lần xuất hiện chồng nhau, không đặt j = 0 mà nhảy j = pi[${j - 1}] = ${nj}: ` +
-          `${PAT.slice(0, nj)} ở cuối đoạn vừa khớp đã là tiền tố của mẫu.`,
+        `Để tìm cả các lần xuất hiện chồng nhau, không đặt j = 0 mà nhảy j = pi[${j - 1}] = ${nj}, ` +
+          `vì ${PAT.slice(0, nj)} ở cuối đoạn vừa khớp đã là tiền tố của mẫu.`,
       );
       j = nj;
       cj = j;

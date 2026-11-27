@@ -94,8 +94,8 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int d;'),
-    'Chương trình xếp loại điểm d. Máy kiểm các điều kiện TỪ TRÊN XUỐNG và ' +
-      'chạy nhánh của điều kiện ĐÚNG ĐẦU TIÊN, các nhánh còn lại bị bỏ qua. ' +
+    'Chương trình xếp loại theo điểm d. Máy kiểm các điều kiện lần lượt từ trên xuống ' +
+      'và chỉ chạy nhánh của điều kiện đúng đầu tiên; các nhánh còn lại bị bỏ qua. ' +
       'Ta chạy thử 3 lần với d = 9, d = 6 và d = 3.',
   );
 
@@ -106,7 +106,7 @@ function buildTrace(): TraceStep[] {
     d = SCORES[run];
     snap(
       L('cin >> d;'),
-      `Lần chạy ${run + 1}: người dùng gõ ${d}, lệnh cin >> d cất ${d} vào biến d.`,
+      `Lần chạy ${run + 1}: người dùng gõ ${d}, lệnh cin >> d lưu ${d} vào biến d.`,
     );
     let hit = -1;
     for (let k = 0; k < 3; k++) {
@@ -115,13 +115,13 @@ function buildTrace(): TraceStep[] {
       resState[k] = ok ? 'selected' : 'muted';
       snap(
         condLine[k],
-        `${k === 0 ? 'Kiểm' : 'Điều kiện trước sai nên chuyển xuống else if, kiểm'} ` +
+        `${k === 0 ? 'Kiểm' : 'Điều kiện trước sai nên xuống else if và kiểm'} ` +
           `${CONDS[k]}: ${d} >= ${LIMITS[k]} là ${ok ? 'ĐÚNG' : 'SAI'}. ` +
           (ok
             ? 'Vào nhánh này.'
             : k < 2
               ? 'Không vào nhánh này, xét điều kiện kế tiếp.'
-              : 'Không còn else if nào nữa, nên sẽ rơi vào else.'),
+              : 'Không còn else if nào nữa nên chuyển xuống else.'),
         k,
       );
       if (ok) {
@@ -135,8 +135,8 @@ function buildTrace(): TraceStep[] {
       resState[3] = 'selected';
       snap(
         condLine[3],
-        `Cả ba điều kiện đều sai (${d} nhỏ hơn 5), nên nhánh else chạy. ` +
-          'else không có điều kiện: nó là "trường hợp còn lại".',
+        `Cả ba điều kiện đều sai vì ${d} < 5, nên nhánh else chạy. ` +
+          'Nhánh else không có điều kiện, nó nhận mọi trường hợp còn lại.',
         3,
       );
     }
@@ -150,17 +150,17 @@ function buildTrace(): TraceStep[] {
       `In ra "${OUTS[hit]}". ` +
         (hit < 3
           ? hit === 0
-            ? `Các điều kiện bên dưới KHÔNG được kiểm nữa, dù ${d} >= 7 và ` +
-              `${d} >= 5 cũng đúng: chỉ một nhánh được chạy.`
-            : 'Nhánh else bên dưới bị bỏ qua: chỉ một nhánh được chạy.'
-          : 'Đây là nhánh duy nhất được chạy trong lần này.'),
+            ? `Các điều kiện bên dưới không được kiểm nữa, dù ${d} >= 7 và ` +
+              `${d} >= 5 cũng đúng. Mỗi lần chạy chỉ một nhánh được thực hiện.`
+            : 'Nhánh else bên dưới bị bỏ qua, vì mỗi lần chạy chỉ một nhánh được thực hiện.'
+          : 'Lần này chỉ nhánh else được thực hiện.'),
     );
     snap(
       L('return 0;'),
       `Ra khỏi khối if, chạy return 0 và kết thúc lần chạy ${run + 1}. ` +
         `Lần này đã kiểm ${Math.min(hit + 1, 3)} điều kiện.` +
         (run === SCORES.length - 1
-          ? ' Nhận xét: thứ tự điều kiện quan trọng; vì d >= 8 đứng trước nên ' +
+          ? ' Thứ tự các điều kiện ảnh hưởng tới kết quả: d >= 8 đứng trước nên ' +
             'điểm 9 không bị xếp thành "Kha".'
           : ''),
     );

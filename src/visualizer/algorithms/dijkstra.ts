@@ -83,7 +83,7 @@ function buildTrace() {
   ): StructureView[] => [
     {
       kind: 'heap',
-      title: 'priority_queue (dist, đỉnh) — nhỏ nhất ở đầu',
+      title: 'priority_queue (dist, đỉnh), nhỏ nhất ở đầu',
       items: pq.map((e) => ({
         label: e.u,
         value: String(e.d),
@@ -96,11 +96,11 @@ function buildTrace() {
     rec.badges[id] = `d=${fmt(dist[id])}`;
   };
 
-  rec.snap(L('fill(dist'), `Gán dist[] = ${INF_TEXT} cho mọi đỉnh. Nguồn là đỉnh ${s}.`, view(), { s });
+  rec.snap(L('fill(dist'), `Gán dist[v] = ${INF_TEXT} cho mọi đỉnh v. Đỉnh nguồn là ${s}.`, view(), { s });
   dist[s] = 0;
   setBadge(s);
   rec.nodes[s] = 'frontier';
-  rec.snap(L('dist[s] = 0'), `dist[${s}] = 0.`, view(s), { s });
+  rec.snap(L('dist[s] = 0'), `Đặt dist[${s}] = 0.`, view(s), { s });
   const first = { d: 0, u: s };
   pq.push(first);
   rec.snap(L('pq.push({0, s})'), `Đẩy cặp (0, ${s}) vào priority_queue.`, view(undefined, { entry: first, state: 'new' }), { s });
@@ -109,23 +109,23 @@ function buildTrace() {
     rec.snap(L('while (!pq.empty())'), `priority_queue còn ${pq.length} phần tử.`, view(), {});
     const top = pq[0];
     const { d, u } = top;
-    rec.snap(L('auto [d, u] = pq.top()'), `Lấy phần tử nhỏ nhất: d = ${d}, u = ${u}.`, view(undefined, { entry: top, state: 'active' }), { d: String(d), u });
-    rec.snap(L('pq.pop()'), `Xoá (${d}, ${u}) khỏi priority_queue.`, view(undefined, { entry: top, state: 'removed' }), { d: String(d), u });
+    rec.snap(L('auto [d, u] = pq.top()'), `Đọc phần tử nhỏ nhất ở đầu: d = ${d}, u = ${u}.`, view(undefined, { entry: top, state: 'active' }), { d: String(d), u });
+    rec.snap(L('pq.pop()'), `Xóa (${d}, ${u}) khỏi priority_queue.`, view(undefined, { entry: top, state: 'removed' }), { d: String(d), u });
     pq.shift();
     if (d > dist[u]) {
-      rec.snap(L('if (d > dist[u]) continue'), `d = ${d} > dist[${u}] = ${dist[u]}: đây là phần tử lỗi thời (đỉnh ${u} đã có đường ngắn hơn), bỏ qua.`, view(u), { d: String(d), u });
+      rec.snap(L('if (d > dist[u]) continue'), `d = ${d} > dist[${u}] = ${dist[u]} nên phần tử này đã lỗi thời: đỉnh ${u} đã có đường ngắn hơn. Bỏ qua.`, view(u), { d: String(d), u });
       continue;
     }
     rec.nodes[u] = 'active';
-    rec.snap(L('if (d > dist[u]) continue'), `d = dist[${u}] = ${d}: khoảng cách tới ${u} đã chốt. Xét các cạnh ra khỏi ${u}.`, view(u), { d: String(d), u });
+    rec.snap(L('if (d > dist[u]) continue'), `d = dist[${u}] = ${d} nên khoảng cách tới ${u} đã chốt. Xét các cạnh ra khỏi ${u}.`, view(u), { d: String(d), u });
     for (const { to: v, edgeId, weight: w } of adj.get(u) ?? []) {
       const prev = rec.edges[edgeId];
       if (prev !== 'tree') rec.edges[edgeId] = 'active';
       const vars = { d: String(d), u, v, w: String(w) };
-      rec.snap(L('for (auto [v, w] : adj[u])'), `Xét cạnh ${u} – ${v} trọng số ${w}.`, view(), vars);
+      rec.snap(L('for (auto [v, w] : adj[u])'), `Xét cạnh (${u}, ${v}) trọng số ${w}.`, view(), vars);
       const cand = dist[u] + w;
       if (cand < dist[v]) {
-        rec.snap(L('if (dist[u] + w < dist[v])'), `Relax thành công: ${dist[u]} + ${w} = ${cand} < dist[${v}] = ${fmt(dist[v])}.`, view(v), vars);
+        rec.snap(L('if (dist[u] + w < dist[v])'), `Nới (relax) được cạnh: ${dist[u]} + ${w} = ${cand} < dist[${v}] = ${fmt(dist[v])}.`, view(v), vars);
         const old = parentEdge[v];
         if (old && old !== edgeId) rec.edges[old] = 'rejected';
         parentEdge[v] = edgeId;
@@ -133,34 +133,34 @@ function buildTrace() {
         dist[v] = cand;
         setBadge(v);
         if (rec.nodes[v] !== 'done') rec.nodes[v] = 'frontier';
-        rec.snap(L('dist[v] = dist[u] + w'), `Cập nhật dist[${v}] = ${cand}; đường tốt nhất tới ${v} hiện đi qua ${u}.`, view(v), vars);
+        rec.snap(L('dist[v] = dist[u] + w'), `Cập nhật dist[${v}] = ${cand}. Đường tốt nhất tới ${v} hiện đi qua ${u}.`, view(v), vars);
         const entry = { d: cand, u: v };
         pq.push(entry);
         sortPq();
         rec.snap(L('pq.push({dist[v], v})'), `Đẩy (${cand}, ${v}) vào priority_queue.`, view(undefined, { entry, state: 'new' }), vars);
       } else {
-        rec.snap(L('if (dist[u] + w < dist[v])'), `Relax thất bại: ${dist[u]} + ${w} = ${cand} ≥ dist[${v}] = ${fmt(dist[v])}, giữ nguyên.`, view(v), vars);
+        rec.snap(L('if (dist[u] + w < dist[v])'), `Không nới được: ${dist[u]} + ${w} = ${cand} ≥ dist[${v}] = ${fmt(dist[v])}, dist[${v}] giữ nguyên.`, view(v), vars);
         if (prev !== 'tree') rec.edges[edgeId] = prev === 'rejected' ? 'rejected' : 'muted';
       }
     }
     rec.nodes[u] = 'done';
-    rec.snap(L('while (!pq.empty())'), `Đã xét hết cạnh ra khỏi ${u}; đỉnh ${u} xong.`, view(), { u });
+    rec.snap(L('while (!pq.empty())'), `Đã xét hết cạnh ra khỏi ${u}, đỉnh ${u} xử lý xong.`, view(), { u });
   }
-  const summary = ids.map((id) => `${id}: ${fmt(dist[id])}`).join(', ');
-  rec.snap(L('while (!pq.empty())'), `priority_queue rỗng, thuật toán kết thúc. Khoảng cách ngắn nhất từ ${s}: ${summary}. Các cạnh xanh tạo thành cây đường đi ngắn nhất.`, view(), {});
+  const summary = ids.map((id) => `dist[${id}] = ${fmt(dist[id])}`).join(', ');
+  rec.snap(L('while (!pq.empty())'), `priority_queue rỗng, thuật toán kết thúc. Khoảng cách ngắn nhất từ đỉnh ${s}: ${summary}. Các cạnh trên đường tốt nhất tạo thành cây đường đi ngắn nhất gốc ${s}.`, view(), {});
   return rec.steps;
 }
 
 const dijkstra: AlgorithmVisualization = {
   id: 'dijkstra',
-  title: 'Dijkstra — đường đi ngắn nhất trọng số dương',
+  title: 'Dijkstra: đường đi ngắn nhất, trọng số dương',
   code,
   graph,
   legend: [
     { kind: 'node', state: 'active', label: 'Đỉnh u đang mở rộng' },
     { kind: 'node', state: 'frontier', label: 'Đã có dist tạm' },
     { kind: 'node', state: 'done', label: 'dist đã chốt' },
-    { kind: 'edge', state: 'active', label: 'Cạnh đang relax' },
+    { kind: 'edge', state: 'active', label: 'Cạnh đang nới (relax)' },
     { kind: 'edge', state: 'tree', label: 'Cạnh trên đường tốt nhất' },
     { kind: 'edge', state: 'rejected', label: 'Cạnh bị thay thế' },
   ],

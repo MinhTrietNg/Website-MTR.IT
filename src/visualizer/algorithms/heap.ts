@@ -172,8 +172,8 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int h[N], sz = 0'),
-    `Heap rỗng (sz = 0). Ta sẽ lần lượt push ${INPUT.join(', ')} rồi pop ${POPS} lần. ` +
-      'Quy tắc max-heap: mỗi nút cha luôn ≥ hai nút con, nên phần tử lớn nhất nằm ở gốc h[1].',
+    `Heap rỗng (sz = 0). Ta lần lượt push ${INPUT.join(', ')} rồi pop ${POPS} lần. ` +
+      'Trong max-heap, mỗi nút cha luôn ≥ các nút con, nên phần tử lớn nhất nằm ở gốc h[1].',
     {},
     {},
   );
@@ -188,7 +188,7 @@ function buildTrace(): TraceStep[] {
       L('h[++sz] = x'),
       i === 1
         ? `Heap đang rỗng nên ${x} thành gốc h[1]; sz = 1.`
-        : `Tăng sz lên ${sz} và đặt ${x} vào lá cuối h[${sz}] — vị trí duy nhất giữ cây "đầy đủ từ trái sang". ` +
+        : `Tăng sz lên ${sz} và đặt ${x} vào lá cuối h[${sz}]. Chỉ ở vị trí này cây mới còn đầy đủ từ trái sang phải. ` +
             `Cha của nó là h[${Math.floor(i / 2)}] = ${h[Math.floor(i / 2)]}.`,
       { active: i },
       { x: String(x), i: String(i) },
@@ -199,7 +199,7 @@ function buildTrace(): TraceStep[] {
           L('while (i > 1'),
           sz === 1
             ? `i = 1 là gốc, không còn cha để so sánh: push(${x}) xong.`
-            : `${x} đã lên tới gốc (i = 1) — nó lớn nhất heap. push(${x}) xong.`,
+            : `${x} đã lên tới gốc (i = 1) nên là phần tử lớn nhất heap. push(${x}) xong.`,
           { active: i },
           { x: String(x), i: String(i) },
         );
@@ -217,7 +217,7 @@ function buildTrace(): TraceStep[] {
       }
       snap(
         L('while (i > 1'),
-        `So sánh với cha: h[${p}] = ${h[p]} < h[${i}] = ${h[i]} — cha nhỏ hơn con là sai quy tắc max-heap, phải đổi chỗ.`,
+        `So sánh với cha: h[${p}] = ${h[p]} < h[${i}] = ${h[i]}. Cha nhỏ hơn con là sai quy tắc max-heap nên phải đổi chỗ.`,
         { active: i, cmp: [p], edge: { child: i, state: 'active' } },
         { x: String(x), i: String(i) },
       );
@@ -238,7 +238,7 @@ function buildTrace(): TraceStep[] {
     const top = h[1];
     snap(
       L('int top = h[1]'),
-      `Gốc h[1] = ${top} là phần tử lớn nhất heap — đây là giá trị pop() trả về (giống pq.top()).`,
+      `Gốc h[1] = ${top} là phần tử lớn nhất heap, cũng là giá trị pop() trả về (giống pq.top()).`,
       { top: true },
       { top: String(top) },
     );
@@ -250,8 +250,8 @@ function buildTrace(): TraceStep[] {
       L('h[1] = h[sz--]'),
       last === 1
         ? `Heap chỉ còn một phần tử nên chỉ cần giảm sz về 0.`
-        : `Không thể "khoét" gốc, nên lấy lá cuối h[${last}] = ${h[1]} đè lên gốc và giảm sz còn ${sz}. ` +
-            `Cây vẫn đầy đủ nhưng gốc ${h[1]} có thể nhỏ hơn con — cần sift-down.`,
+        : `Bỏ gốc đi sẽ để lại một ô trống ở đỉnh cây, nên lấy lá cuối h[${last}] = ${h[1]} đè lên gốc và giảm sz còn ${sz}. ` +
+            `Cây vẫn đầy đủ nhưng gốc ${h[1]} có thể nhỏ hơn con, nên cần sift-down.`,
       { active: 1, swapped: [1, 1], justPopped: true },
       { top: String(top), i: '1' },
     );
@@ -260,7 +260,7 @@ function buildTrace(): TraceStep[] {
       if (2 * i > sz) {
         snap(
           L('while (2 * i <= sz)'),
-          `2·i = ${2 * i} > sz = ${sz}: h[${i}] = ${h[i]} không có con, sift-down dừng. Trả về ${top}.`,
+          `2i = ${2 * i} > sz = ${sz} nên h[${i}] = ${h[i]} không có con, sift-down dừng. Trả về ${top}.`,
           { active: i },
           { top: String(top), i: String(i) },
         );
@@ -272,8 +272,8 @@ function buildTrace(): TraceStep[] {
       snap(
         [L('int c = 2 * i'), L('if (c + 1 <= sz')],
         hasRight
-          ? `Hai con của h[${i}] là h[${c}] = ${h[c]} và h[${c + 1}] = ${h[c + 1]}; chọn con lớn hơn c = ${pick} ` +
-              `vì chỉ con lớn nhất mới được phép lên làm cha của con còn lại.`
+          ? `Hai con của h[${i}] là h[${c}] = ${h[c]} và h[${c + 1}] = ${h[c + 1]}. Chọn con lớn hơn, c = ${pick}, ` +
+              `vì chỉ con lớn hơn mới được lên làm cha của con còn lại.`
           : `h[${i}] chỉ có một con h[${c}] = ${h[c]}, nên c = ${c}.`,
         { active: i, cmp: hasRight ? [c, c + 1] : [c] },
         { top: String(top), i: String(i), c: String(pick) },
@@ -282,7 +282,7 @@ function buildTrace(): TraceStep[] {
       if (h[i] >= h[c]) {
         snap(
           L('if (h[i] >= h[c]) break'),
-          `h[${i}] = ${h[i]} ≥ con lớn nhất h[${c}] = ${h[c]}: tính chất heap đã đúng, dừng. Trả về ${top}.`,
+          `h[${i}] = ${h[i]} ≥ con lớn hơn h[${c}] = ${h[c]} nên tính chất heap đã đúng, dừng. Trả về ${top}.`,
           { active: i, cmp: [c], edge: { child: c, state: 'active' } },
           { top: String(top), i: String(i), c: String(c) },
         );
@@ -308,7 +308,7 @@ function buildTrace(): TraceStep[] {
   const rest = h.slice(1, sz + 1);
   snap(
     L('return top'),
-    `Kết thúc: ba lần pop() in ra ${popped.join(' ')} — giảm dần, đúng thứ tự của priority_queue<int>. ` +
+    `Kết thúc: ba lần pop() in ra ${popped.join(' ')} theo thứ tự giảm dần, đúng như priority_queue<int>. ` +
       `Heap còn ${sz} phần tử h[1..${sz}] = [${rest.join(', ')}], gốc ${h[1]} là lớn nhất. ` +
       'Mỗi push/pop chỉ đi một đường từ lá tới gốc nên tốn O(log n).',
     {},
@@ -325,9 +325,9 @@ const heap: AlgorithmVisualization = {
   legend: [
     { kind: 'node', state: 'active', label: 'Phần tử đang di chuyển (i)' },
     { kind: 'node', state: 'frontier', label: 'Đang so sánh' },
-    { kind: 'node', state: 'highlight', label: 'Gốc — phần tử lớn nhất' },
+    { kind: 'node', state: 'highlight', label: 'Gốc (phần tử lớn nhất)' },
     { kind: 'node', state: 'muted', label: 'Ô trống (ngoài sz)' },
-    { kind: 'edge', state: 'active', label: 'Cặp cha–con đang so sánh' },
+    { kind: 'edge', state: 'active', label: 'Cặp cha và con đang so sánh' },
     { kind: 'edge', state: 'highlight', label: 'Vừa đổi chỗ' },
   ],
   buildTrace,

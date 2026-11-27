@@ -152,7 +152,7 @@ function buildTrace(): TraceStep[] {
       `bất kỳ trong O(1): tổng a[l..r] = pre[r] - pre[l-1]. ` +
       `Hàng dp[l] cột r sẽ chứa chi phí nhỏ nhất để gộp đoạn [l..r] thành một đống.`,
     {},
-    'Bảng dp[l][r] — ô dưới đường chéo (r < l) không dùng',
+    'Bảng dp[l][r]; ô dưới đường chéo (r < l) không dùng',
   );
 
   for (let i = 1; i <= n; i++) dp[i][i] = 0;
@@ -174,7 +174,7 @@ function buildTrace(): TraceStep[] {
         [L('int r = l + len - 1'), L('long long s ='), L('LLONG_MAX')],
         `Xét đoạn [${l}..${r}] (độ dài ${len}), tổng s = pre[${r}] - pre[${l - 1}] ` +
           `= ${pre[r]} - ${pre[l - 1]} = ${s}. Dù chia thế nào, lần gộp cuối ` +
-          `cùng luôn hợp hai đống có tổng ${s} nên luôn tốn ${s}. ` +
+          `cùng luôn ghép hai đống có tổng số đá là ${s}, nên luôn tốn ${s}. ` +
           `Khởi tạo dp[${l}][${r}] = ∞ rồi thử mọi điểm chia k.`,
         { window: [l, r], active: [l, r], ptr: { l, r } },
         `Đoạn [${l}..${r}], len = ${len}`,
@@ -200,11 +200,11 @@ function buildTrace(): TraceStep[] {
         };
         const head =
           `Chia tại k = ${k}: gộp [${l}..${k}] tốn dp[${l}][${k}] = ${left}, ` +
-          `gộp [${k + 1}..${r}] tốn dp[${k + 1}][${r}] = ${right}, cộng lần ` +
-          `gộp cuối ${s}: cand = ${left} + ${right} + ${s} = ${cand}. `;
+          `gộp [${k + 1}..${r}] tốn dp[${k + 1}][${r}] = ${right}, cộng thêm lần ` +
+          `gộp cuối ${s} được cand = ${left} + ${right} + ${s} = ${cand}. `;
         const tail = better
           ? old === INF
-            ? `Đây là cách chia đầu tiên nên dp[${l}][${r}] = ${cand}.`
+            ? `k = ${k} là cách chia đầu tiên nên dp[${l}][${r}] = ${cand}.`
             : `${cand} < ${fmt(old)} nên cập nhật dp[${l}][${r}] = ${cand}.`
           : `${cand} ≥ ${fmt(old)} nên giữ nguyên dp[${l}][${r}] = ${fmt(old)}.`;
         snap(
@@ -239,8 +239,8 @@ function buildTrace(): TraceStep[] {
       L('for (int len = 2'),
       `Xong mọi đoạn độ dài ${len}: ${parts.join(', ')}. ` +
         (len < n
-          ? `Các giá trị này là nguyên liệu cho đoạn độ dài ${len + 1}.`
-          : 'Đây là đường chéo cuối cùng.'),
+          ? `Các đoạn độ dài ${len + 1} sẽ dùng những giá trị này.`
+          : 'Bảng đã điền xong đường chéo cuối cùng.'),
       { selected: diag },
       `Độ dài ${len} đã xong`,
       { len: String(len) },
@@ -267,7 +267,7 @@ function buildTrace(): TraceStep[] {
 
 const intervalDp: AlgorithmVisualization = {
   id: 'interval-dp',
-  title: 'Quy hoạch động trên đoạn — gộp đá',
+  title: 'Quy hoạch động trên đoạn: gộp đá',
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,

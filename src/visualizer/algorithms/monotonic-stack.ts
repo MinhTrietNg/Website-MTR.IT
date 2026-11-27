@@ -137,8 +137,8 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('stack<int> st'),
-    `Bắt đầu với stack rỗng. Stack lưu các chỉ số CHƯA tìm được phần tử lớn hơn; ` +
-      `giá trị của chúng giảm dần từ đáy lên đỉnh, nên đỉnh luôn là phần tử ` +
+    `Bắt đầu với stack rỗng. Stack lưu các chỉ số chưa tìm được phần tử lớn hơn. ` +
+      `Giá trị của chúng giảm dần từ đáy lên đỉnh, nên đỉnh luôn là phần tử ` +
       `nhỏ nhất đang chờ.`,
     {},
     'Duyệt a[] từ trái sang phải',
@@ -157,8 +157,8 @@ function buildTrace(): TraceStep[] {
       snap(
         [L('while (!st.empty() && a[st.top()]'), L('nxt[st.top()] = i'), L('st.pop()')],
         `a[top] = a[${t}] = ${A[t]} < a[${i}] = ${A[i]}: phần tử lớn hơn gần ` +
-          `nhất bên phải của vị trí ${t} chính là ${i}, vì mọi phần tử ` +
-          `nằm giữa hai vị trí này đều không lớn hơn a[${t}] (nếu có, ${t} đã bị bật từ trước). Ghi nxt[${t}] = ${i} ` +
+          `nhất bên phải của vị trí ${t} là ${i}, vì mọi phần tử nằm giữa hai vị trí ` +
+          `này đều không lớn hơn a[${t}] (nếu có phần tử lớn hơn thì ${t} đã bị bật từ trước). Ghi nxt[${t}] = ${i} ` +
           `rồi bật ${t} khỏi stack. Stack còn ${stackText()}.`,
         { i, swapA: t, swapNxt: t },
         `i = ${i}: bật ${t}`,
@@ -182,7 +182,7 @@ function buildTrace(): TraceStep[] {
         `a[top] = a[${t}] = ${A[t]} ${A[t] === A[i] ? '=' : '>'} a[${i}] = ${A[i]}` +
           `, không nhỏ hơn hẳn nên dừng bật` +
           (A[t] === A[i]
-            ? ` (bằng nhau không tính là "lớn hơn").`
+            ? ` (hai số bằng nhau thì a[${i}] không lớn hơn).`
             : `. Các phần tử dưới ${t} đều ≥ a[${t}] (stack không tăng) nên cũng không cần xét.`),
         { i, compare: t },
         `i = ${i}: dừng bật`,
@@ -193,7 +193,7 @@ function buildTrace(): TraceStep[] {
     snap(
       L('st.push(i)'),
       `Đẩy ${i} (a = ${A[i]}) lên đỉnh stack để chờ phần tử lớn hơn nó ở phía ` +
-        `sau. Stack: ${stackText()} — vẫn giảm dần từ đáy lên đỉnh.`,
+        `sau. Stack là ${stackText()}, vẫn giảm dần từ đáy lên đỉnh.`,
       { i, stackState: { [st.length - 1]: 'new' } },
       `i = ${i}: đẩy ${i}`,
       vars(),
@@ -206,8 +206,8 @@ function buildTrace(): TraceStep[] {
     st.pop();
     snap(
       [L('nxt[st.top()] = -1'), L('st.pop(); //')],
-      `Duyệt hết dãy mà ${t} (a = ${A[t]}) vẫn còn trong stack: không có ` +
-        `phần tử nào bên phải lớn hơn nó, ghi nxt[${t}] = -1.`,
+      `Duyệt hết dãy mà ${t} (a = ${A[t]}) vẫn còn trong stack, tức không có ` +
+        `phần tử nào bên phải lớn hơn nó. Ghi nxt[${t}] = -1.`,
       { swapA: t, swapNxt: t },
       `Dọn stack: bật ${t}`,
       { top: String(t) },
@@ -229,7 +229,7 @@ function buildTrace(): TraceStep[] {
 
 const monotonicStack: AlgorithmVisualization = {
   id: 'monotonic-stack',
-  title: 'Ngăn xếp đơn điệu — phần tử lớn hơn gần nhất',
+  title: 'Ngăn xếp đơn điệu: phần tử lớn hơn gần nhất',
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,

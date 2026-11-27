@@ -138,13 +138,13 @@ function buildTrace(): TraceStep[] {
     vars = { ...vars, x: String(x) };
     if (par[x] === x) {
       hlNodes[x] = 'highlight';
-      snap(L('if (par[x] == x)'), `par[${x}] = ${x} nên ${x} là gốc của tập; find trả về ${x}.`);
+      snap(L('if (par[x] == x)'), `par[${x}] = ${x} nên ${x} là gốc của tập, find trả về ${x}.`);
       return x;
     }
     hlEdges[`${x}-${par[x]}`] = 'active';
     snap(
       L('if (par[x] == x)'),
-      `par[${x}] = ${par[x]} ≠ ${x}: ${x} chưa phải gốc, đi tiếp lên cha ${par[x]}.`,
+      `par[${x}] = ${par[x]} ≠ ${x} nên ${x} chưa phải gốc. Đi tiếp lên cha ${par[x]}.`,
     );
     const r = find(par[x]);
     const old = par[x];
@@ -155,8 +155,8 @@ function buildTrace(): TraceStep[] {
       hlEdges[`${x}-${r}`] = 'highlight';
       snap(
         L('return par[x] = find'),
-        `Nén đường: gán par[${x}] = ${r} (trước đó là ${old}). Cạnh ${x}→${old} bị thay ` +
-          `bằng ${x}→${r}, lần sau find(${x}) chỉ cần một bước.`,
+        `Nén đường: gán par[${x}] = ${r}, trước đó là ${old}. Cạnh ${x} → ${old} được thay ` +
+          `bằng ${x} → ${r}, nên lần sau find(${x}) chỉ cần một bước.`,
         [x],
       );
       delete hlEdges[`${x}-${old}`];
@@ -188,7 +188,7 @@ function buildTrace(): TraceStep[] {
     if (op.kind === 'find') {
       const opLine = L(`    find(${op.x});`);
       vars = { 'thao tác': `find(${op.x})` };
-      snap(opLine, `Gọi find(${op.x}) để xem nén đường hoạt động trên đường đi dài.`);
+      snap(opLine, `Gọi find(${op.x}) để xem nén đường làm gì trên một đường đi dài.`);
       const r = find(op.x);
       hlNodes = { [String(r)]: 'highlight' };
       hlEdges = {};
@@ -212,7 +212,7 @@ function buildTrace(): TraceStep[] {
     if (ra === rb) {
       snap(
         L('if (a == b) return false;'),
-        `Hai gốc trùng nhau (${ra}): ${a} và ${b} đã cùng một tập nên unite trả về false.`,
+        `Hai gốc trùng nhau (đều là ${ra}), tức ${a} và ${b} đã cùng một tập, nên unite trả về false.`,
       );
       continue;
     }
@@ -223,13 +223,13 @@ function buildTrace(): TraceStep[] {
       vars = { ...vars, a: String(x), b: String(y) };
       snap(
         L('if (sz[a] < sz[b])'),
-        `sz[${y}] = ${sz[y]} < sz[${x}] = ${sz[x]} nên đổi chỗ: gốc ${x} (tập lớn) sẽ làm cha.`,
+        `sz[${y}] = ${sz[y]} < sz[${x}] = ${sz[x]} nên đổi chỗ a và b: gốc ${x} của tập lớn hơn sẽ làm cha.`,
       );
     } else {
       snap(
         L('if (sz[a] < sz[b])'),
-        `sz[${x}] = ${sz[x]} ≥ sz[${y}] = ${sz[y]}: giữ nguyên, gắn cây nhỏ hơn vào gốc ${x} ` +
-          'để chiều cao cây tăng chậm.',
+        `sz[${x}] = ${sz[x]} ≥ sz[${y}] = ${sz[y]} nên giữ nguyên. Cây gốc ${y} không lớn hơn nên ` +
+          `được gắn vào gốc ${x}, nhờ đó chiều cao cây tăng chậm.`,
       );
     }
     par[y] = x;
@@ -244,15 +244,15 @@ function buildTrace(): TraceStep[] {
   vars = {};
   snap(
     L('unite(2, 7);'),
-    'Kết thúc: cả 8 đỉnh thuộc cùng một tập gốc 1. Nhờ nén đường và hợp theo size, ' +
-      'cây rất thấp: mỗi đỉnh cách gốc tối đa 2 bước.',
+    'Kết thúc: cả 8 đỉnh thuộc cùng một tập gốc 1. Nhờ nén đường và gộp theo kích thước, ' +
+      'cây thấp: mỗi đỉnh cách gốc tối đa 2 bước.',
   );
   return steps;
 }
 
 const viz: AlgorithmVisualization = {
   id: 'dsu',
-  title: 'Disjoint Set Union (nén đường + hợp theo size)',
+  title: 'Disjoint Set Union (nén đường, gộp theo kích thước)',
   code,
   graph: {
     directed: true,
@@ -273,7 +273,7 @@ const viz: AlgorithmVisualization = {
     { kind: 'node', state: 'highlight', label: 'Gốc vừa tìm được' },
     { kind: 'edge', state: 'default', label: 'Cạnh con → cha' },
     { kind: 'edge', state: 'active', label: 'Đường đi lên gốc' },
-    { kind: 'edge', state: 'highlight', label: 'Cạnh mới (hợp nhất / nén đường)' },
+    { kind: 'edge', state: 'highlight', label: 'Cạnh mới (khi gộp hoặc nén đường)' },
     { kind: 'edge', state: 'rejected', label: 'Cạnh cũ bị nén bỏ' },
   ],
   buildTrace,

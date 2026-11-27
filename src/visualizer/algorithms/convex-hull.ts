@@ -63,7 +63,7 @@ const cross = (o: Pt, a: Pt, b: Pt): number =>
   (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
 const eid = (a: number, b: number): string =>
   a < b ? `${NAME[a]}-${NAME[b]}` : `${NAME[b]}-${NAME[a]}`;
-const fmt = (i: number): string => `${NAME[i]}(${PTS[i].x},${PTS[i].y})`;
+const fmt = (i: number): string => `${NAME[i]}(${PTS[i].x}, ${PTS[i].y})`;
 
 // Mọi cạnh ứng viên mà monotone chain từng xét (khai báo sẵn, ban đầu muted).
 function collectEdges(): VizEdge[] {
@@ -147,14 +147,14 @@ function buildTrace(): TraceStep[] {
   vars = { n: String(N) };
   snap(
     L('sort(pts.begin(), pts.end()'),
-    `Sắp 12 điểm theo x tăng dần, cùng x thì theo y: ${NAME.join(', ')}. ` +
-      `Ví dụ A(0,5) đứng trước B(0,8). A là điểm trái nhất, L là điểm phải nhất: cả hai chắc chắn thuộc bao.`,
+    `Sắp 12 điểm theo x tăng dần, cùng x thì theo y tăng dần: ${NAME.join(', ')}. ` +
+      `Ví dụ A(0, 5) đứng trước B(0, 8). A là điểm trái nhất và L là điểm phải nhất, nên cả hai luôn thuộc bao lồi.`,
   );
   vars = { n: String(N), k: '0' };
   snap(
     L('vector<P> h(2 * n);'),
-    'h là ngăn xếp chứa chuỗi đang dựng, k là số phần tử. Dựng nửa dưới (A → L) rồi nửa trên (L → A); ' +
-      'mỗi lần đi qua ba điểm liên tiếp, chuỗi phải luôn quay trái.',
+    'h là ngăn xếp chứa chuỗi đang dựng, k là số phần tử của h. Dựng nửa dưới từ A sang L, ' +
+      'rồi nửa trên từ L về A. Đi dọc chuỗi, ba điểm liên tiếp bất kỳ phải luôn quay trái.',
   );
 
   // Một lượt duyệt: lim = 2 cho nửa dưới, t = k + 1 cho nửa trên.
@@ -177,8 +177,9 @@ function buildTrace(): TraceStep[] {
         vars = { i: NAME[i], k: String(h.length), cross: String(c) };
         snap(
           whileLine,
-          `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c} ${c === 0 ? '= 0 (thẳng hàng)' : '< 0 (quay phải)'}: ` +
-            `${NAME[b]} nằm ${c === 0 ? 'ngay trên' : upper ? 'phía dưới' : 'phía trên'} đường ` +
+          `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c}` +
+            `${c === 0 ? ', ba điểm thẳng hàng' : ' < 0, quay phải'}: ` +
+            `${NAME[b]} nằm ${c === 0 ? 'ngay trên' : upper ? 'phía dưới' : 'phía trên'} đường thẳng ` +
             `${NAME[a]}${NAME[i]} nên không thể là đỉnh của ${upper ? 'nửa trên' : 'nửa dưới'}. ` +
             `Bật ${NAME[b]} khỏi h (k--).`,
         );
@@ -198,16 +199,16 @@ function buildTrace(): TraceStep[] {
       else if (okCross !== null) {
         const a = h[h.length - 3];
         why =
-          `cross(${NAME[a]}, ${NAME[prev]}, ${NAME[i]}) = ${okCross} > 0: ${NAME[a]} → ${NAME[prev]} → ` +
-          `${NAME[i]} quay trái nên giữ ${NAME[prev]}, thêm ${fmt(i)} (k = ${h.length}).`;
+          `cross(${NAME[a]}, ${NAME[prev]}, ${NAME[i]}) = ${okCross} > 0: đi ${NAME[a]} → ${NAME[prev]} → ` +
+          `${NAME[i]} là quay trái, nên giữ ${NAME[prev]} và thêm ${fmt(i)} (k = ${h.length}).`;
       } else if (upper) {
         why =
-          `k < t nên không được bật thêm (chỉ còn các điểm của nửa dưới). Thêm ${fmt(i)}, ` +
+          `k < t nên không được bật thêm, vì h chỉ còn các điểm của nửa dưới. Thêm ${fmt(i)}, ` +
           `nối ${NAME[prev]}${NAME[i]} (k = ${h.length}).`;
       } else {
         why =
-          `h chỉ có 1 điểm (${NAME[prev]}), chưa đủ ba điểm để kiểm tra hướng quay: ` +
-          `thêm ${fmt(i)} (k = ${h.length}).`;
+          `h mới có 1 điểm (${NAME[prev]}), chưa đủ ba điểm để xét hướng quay. ` +
+          `Thêm ${fmt(i)} (k = ${h.length}).`;
       }
       snap(pushLine, why);
     }
@@ -222,8 +223,8 @@ function buildTrace(): TraceStep[] {
   vars = { k: String(lowerCount), t: String(t) };
   snap(
     L('for (int i = n - 2, t = k + 1;'),
-    `Nửa dưới xong: ${h.map((v) => NAME[v]).join(' → ')} (k = ${lowerCount}). Bắt đầu nửa trên từ ` +
-      `${NAME[N - 2]} về A với t = k + 1 = ${t}: chỉ bật khi k ≥ t để không phá nửa dưới đã chốt.`,
+    `Nửa dưới xong: ${h.map((v) => NAME[v]).join(' → ')} (k = ${lowerCount}). Nửa trên đi từ ` +
+      `${NAME[N - 2]} về A, với t = k + 1 = ${t}. Chỉ bật điểm khi k ≥ t, để không phá nửa dưới đã chốt.`,
   );
   pass(Array.from({ length: N - 1 }, (_, i) => N - 2 - i), t, true);
 
@@ -234,7 +235,7 @@ function buildTrace(): TraceStep[] {
   vars = { k: String(h.length) };
   snap(
     L('h.resize(k - 1);'),
-    `Điểm cuối cùng được thêm là A, trùng điểm đầu h[0], nên cắt bớt: bao lồi có k - 1 = ${h.length - 1} đỉnh.`,
+    `Điểm thêm sau cùng là A, trùng với điểm đầu h[0], nên bỏ nó đi: bao lồi có k - 1 = ${h.length - 1} đỉnh.`,
   );
   h.pop();
   stackState = {};
@@ -250,8 +251,9 @@ function buildTrace(): TraceStep[] {
   snap(
     L('return h;'),
     `Bao lồi theo chiều ngược kim đồng hồ: ${h.map((v) => NAME[v]).join(' → ')} (${h.length} đỉnh). ` +
-      `Các điểm ${inner.map((v) => NAME[v]).join(', ')} nằm bên trong. Diện tích (công thức shoelace) = ` +
-      `${area2}/2 = ${area2 / 2}. Độ phức tạp O(n log n) do sort; mỗi điểm vào/ra h tối đa hai lần.`,
+      `Các điểm ${inner.map((v) => NAME[v]).join(', ')} nằm bên trong. Diện tích tính bằng công thức ` +
+      `shoelace là ${area2}/2 = ${String(area2 / 2).replace('.', ',')}. Độ phức tạp O(n log n) do bước ` +
+      'sắp xếp; mỗi điểm vào và ra khỏi h tối đa hai lần.',
   );
   return steps;
 }

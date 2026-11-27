@@ -42,6 +42,12 @@ const L = (needle: string): number => {
 
 const FIB_N = 5;
 const BITS = 3;
+/** Viết số mũ bằng chữ số mũ Unicode (3 → ³) cho lời mô tả. */
+const sup = (k: number): string =>
+  String(k)
+    .split('')
+    .map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)])
+    .join('');
 
 // Cây lời gọi fib(5): đỉnh đánh số theo thứ tự được gọi (n1 = fib(5)).
 interface CallNode {
@@ -191,7 +197,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int fib(int n)'),
-    'Bắt đầu với fib(5). Mỗi đỉnh của cây là một lời gọi hàm; đỉnh mờ là lời gọi chưa xảy ra. ' +
+    'Bắt đầu với fib(5). Mỗi đỉnh của cây là một lời gọi hàm, đỉnh mờ là lời gọi chưa xảy ra. ' +
       'Lời gọi đang chạy nằm trên đỉnh call stack.',
   );
 
@@ -208,7 +214,7 @@ function buildTrace(): TraceStep[] {
     vars = { n: String(n), 'số lời gọi': String(totalCalls), 'độ sâu stack': String(stack.length) };
     const parentN = c.parent ? byId.get(c.parent)?.n ?? 0 : 0;
     const from = c.parent ? `fib(${parentN}) gọi fib(${n}). ` : '';
-    const again = cnt[n] > 1 && n >= 2 ?` Đây là lần thứ ${cnt[n]} fib(${n}) được gọi: tính lại từ đầu!` : '';
+    const again = cnt[n] > 1 && n >= 2 ? ` fib(${n}) được gọi lần thứ ${cnt[n]} và phải tính lại từ đầu.` : '';
     let res: number;
     if (n <= 1) {
       res = n;
@@ -216,13 +222,13 @@ function buildTrace(): TraceStep[] {
       known[n] = res;
       snap(
         L('if (n <= 1)'),
-        `${from}n = ${n} ≤ 1 là điểm dừng: trả về ngay ${res}, không gọi đệ quy nữa.${again}`,
+        `${from}Với n = ${n} ≤ 1, hàm dừng: trả về ngay ${res}, không gọi đệ quy nữa.${again}`,
       );
     } else {
       snap(
         L('int fib(int n)'),
-        `${from}n = ${n} > 1 nên chưa biết ngay: phải gọi fib(${n - 1}) rồi fib(${n - 2}). ` +
-          `fib(${n}) tạm dừng chờ trên stack.${again}`,
+        `${from}Với n = ${n} > 1, chưa có kết quả ngay mà phải gọi fib(${n - 1}) rồi fib(${n - 2}). ` +
+          `Trong lúc đó fib(${n}) tạm dừng, chờ trên stack.${again}`,
       );
       const a = fib(c.kids[0]);
       nodeSt[id] = 'active';
@@ -259,8 +265,8 @@ function buildTrace(): TraceStep[] {
   snap(
     L('return fib(n - 1)'),
     `fib(5) = ${ans} nhưng phải gọi hàm ${totalCalls} lần. Các đỉnh tô đậm là bài toán con bị tính lại: ` +
-      `fib(3) gọi ${cnt[3]} lần, fib(2) gọi ${cnt[2]} lần. n càng lớn càng lặp nhiều (tăng theo hàm mũ); ` +
-      'lưu lại kết quả đã tính chính là ý tưởng của quy hoạch động.',
+      `fib(3) được gọi ${cnt[3]} lần, fib(2) được gọi ${cnt[2]} lần. Số lời gọi tăng theo hàm mũ khi n tăng. ` +
+      'Lưu lại kết quả đã tính để khỏi tính lại là ý tưởng của quy hoạch động.',
   );
 
   // Phần 2: sinh dãy nhị phân. Cây fib giữ lại ở trạng thái mờ.
@@ -278,7 +284,7 @@ function buildTrace(): TraceStep[] {
       vars = { i: String(i), 'dãy': s, 'đã in': String(printed.length) };
       snap(
         [L('if (i > n)'), L('cout << x[j]')],
-        `gen(${i}): i = ${i} > n = ${BITS} nghĩa là cả ${BITS} bit đã được chọn, đây là điểm dừng. ` +
+        `gen(${i}): i = ${i} > n = ${BITS}, cả ${BITS} bit đã được chọn nên dừng. ` +
           `In dãy ${s} (dãy thứ ${printed.length}) rồi quay lui về gen(${i - 1}).`,
       );
       genStack.pop();
@@ -287,8 +293,8 @@ function buildTrace(): TraceStep[] {
     if (i === 1) {
       snap(
         L('void gen(int i)'),
-        'Phần 2, cây fib để mờ phía sau. Gọi gen(1): cần điền bit thứ 1. Mỗi lời gọi gen(i) thử lần lượt hai lựa chọn 0 và 1 cho x[i], ' +
-          'rồi giao phần còn lại cho gen(i + 1).',
+        'Sang phần 2, cây fib để mờ phía sau. Gọi gen(1) để điền bit thứ 1. Mỗi lời gọi gen(i) thử lần lượt 0 rồi 1 cho x[i], ' +
+          'sau đó giao phần còn lại cho gen(i + 1).',
       );
     }
     for (let c = 0; c <= 1; c++) {
@@ -299,8 +305,8 @@ function buildTrace(): TraceStep[] {
       const prefix = x.slice(1, i + 1).join('');
       const why =
         c === 0
-          ? `Thử bit 0 trước cho x[${i}].`
-          : `Nhánh x[${i}] = 0 đã sinh xong mọi dãy của nó, giờ quay lui và thử bit 1.`;
+          ? `thử bit 0 trước cho x[${i}].`
+          : `nhánh x[${i}] = 0 đã sinh xong mọi dãy của nó, giờ quay lui và thử bit 1.`;
       snap(
         [L('x[i] = c;'), L('gen(i + 1);')],
         `gen(${i}): ${why} Tiền tố hiện tại là ${prefix}, gọi gen(${i + 1}) để điền tiếp.`,
@@ -315,8 +321,8 @@ function buildTrace(): TraceStep[] {
   vars = { 'số dãy': String(printed.length) };
   snap(
     L('void gen(int i)'),
-    `Hoàn tất: in đủ ${printed.length} = 2^${BITS} dãy theo thứ tự ${printed.join(', ')}. ` +
-      'Mỗi tầng đệ quy chọn một bit; chọn xong thì quay lui để đổi lựa chọn, đó chính là khung của quay lui.',
+    `Hoàn tất: đã in đủ ${printed.length} = 2${sup(BITS)} dãy theo thứ tự ${printed.join(', ')}. ` +
+      'Mỗi tầng đệ quy chọn một bit, chọn xong thì quay lui để đổi lựa chọn. Thuật toán quay lui luôn theo khung này.',
   );
   return steps;
 }

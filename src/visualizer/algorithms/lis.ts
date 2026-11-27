@@ -130,8 +130,8 @@ function buildTrace(): TraceStep[] {
 
   snap(
     [L('last = 0;'), L('vector<int> tails;')],
-    `Dãy a có ${n} số. Ta chạy song song hai cách: dp[i] là độ dài dãy con tăng ` +
-      'dài nhất kết thúc đúng tại a[i]; tails[k] là số cuối nhỏ nhất có thể của ' +
+    `Dãy a có ${n} số, ta chạy song song hai cách. Cách 1: dp[i] là độ dài dãy con tăng ` +
+      'dài nhất kết thúc đúng tại a[i]. Cách 2: tails[k] là số cuối nhỏ nhất có thể của ' +
       'một dãy tăng dài k + 1. Ban đầu tails rỗng.',
     { n: String(n), last: '0', 'tails.size()': '0' },
   );
@@ -170,12 +170,12 @@ function buildTrace(): TraceStep[] {
     } else {
       const list =
         cands.length <= 4
-          ? cands.map((j) => `a[${j}]=${A[j]} (dp ${dp[j]})`).join(', ')
+          ? cands.map((j) => `a[${j}] = ${A[j]} (dp[${j}] = ${dp[j]})`).join(', ')
           : `${cands.length} số (các ô được tô)`;
       desc =
         `i = ${i}: các số đứng trước và nhỏ hơn a[${i}] = ${A[i]} là ${list}. ` +
         `Nối ${A[i]} vào sau dãy dài nhất trong số đó: chọn j = ${bestJ} vì dp[${bestJ}] = ` +
-        `${dp[bestJ]} lớn nhất (gặp đầu tiên).`;
+        `${dp[bestJ]} lớn nhất (nếu bằng nhau thì lấy j nhỏ nhất).`;
     }
     snap(L('if (a[j] < a[i]'), desc, {
       i: String(i),
@@ -208,7 +208,7 @@ function buildTrace(): TraceStep[] {
         ? ` dp[${i}] = ${dp[i]} lớn hơn dp[${oldLast}] nên last = ${i}.`
         : i === 0
           ? ' Tạm thời last = 0.'
-          : ` Kỷ lục vẫn là dp[${last}] = ${dp[last]}, last giữ nguyên.`;
+          : ` Lớn nhất vẫn là dp[${last}] = ${dp[last]}, last giữ nguyên.`;
     snap(lineB, desc, {
       i: String(i),
       'dp[i]': String(dp[i]),
@@ -229,15 +229,15 @@ function buildTrace(): TraceStep[] {
     const before = listTails();
     desc =
       pos === 0 && tails.length > 0
-        ? `lower_bound tìm số đầu tiên ≥ ${A[i]} trong tails = ${before}: ngay tails[0] = ` +
+        ? `lower_bound tìm số đầu tiên ≥ ${A[i]} trong tails = ${before}: đó là ngay tails[0] = ` +
           `${tails[0]}. Không có số nào < ${A[i]} nên ${A[i]} chỉ mở đầu một dãy dài 1.`
         : pos < tails.length
         ? `lower_bound tìm số đầu tiên ≥ ${A[i]} trong tails = ${before}: đó là tails[${pos}] = ` +
           `${tails[pos]}. Các số trước nó đều < ${A[i]} nên ${A[i]} nối được vào dãy dài ${pos}.`
         : tails.length === 0
           ? `tails đang rỗng nên lower_bound trả về end (vị trí 0).`
-          : `Mọi số trong tails = ${before} đều < ${A[i]}, lower_bound trả về end (vị trí ${pos}): ` +
-            `${A[i]} nối được vào sau dãy dài nhất hiện có.`;
+          : `Mọi số trong tails = ${before} đều < ${A[i]} nên lower_bound trả về end (vị trí ${pos}), ` +
+            `và ${A[i]} nối được vào sau dãy dài nhất hiện có.`;
     snap(L('lower_bound('), desc, {
       i: String(i),
       'a[i]': String(A[i]),
@@ -253,12 +253,12 @@ function buildTrace(): TraceStep[] {
     for (let k = 0; k < tails.length; k++) tailMark[k] = 'default';
     tailMark[pos] = 'swap';
     desc = pushed
-      ? `push_back(${A[i]}): tails = ${listTails()}, ta có dãy tăng dài ${tails.length}.`
-      : `Ghi đè tails[${pos}]: ${oldVal} → ${A[i]}. Dãy tăng dài ${pos + 1} giờ có thể kết ` +
+      ? `push_back(${A[i]}): tails = ${listTails()}, giờ đã có dãy tăng dài ${tails.length}.`
+      : `Ghi đè tails[${pos}] từ ${oldVal} thành ${A[i]}. Dãy tăng dài ${pos + 1} giờ có thể kết ` +
         `thúc bằng số nhỏ hơn, dễ nối thêm về sau. tails = ${listTails()}.`;
     desc += ` Để ý: vị trí ${pos} + 1 = ${pos + 1} đúng bằng dp[${i}] = ${dp[i]}.`;
     if (i === 8) {
-      desc += ' Lưu ý tails = ' + listTails() + ' không phải một dãy con thật của a.';
+      desc += ' Nhưng tails = ' + listTails() + ' không phải một dãy con của a.';
     }
     snap(pushed ? L('tails.push_back') : L('*it = a[i]'), desc, {
       i: String(i),

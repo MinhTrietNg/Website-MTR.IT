@@ -157,7 +157,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int nxt[MAXN]'),
-    'Trie lưu mỗi nút bằng một hàng nxt[u][0..25]: nxt[u][c] là nút con theo chữ c (0 = chưa có). ' +
+    'Mỗi nút của trie là một hàng nxt[u][0..25], với nxt[u][c] là nút con theo chữ c, bằng 0 nếu chưa có. ' +
       'Bên trái sẽ dựng trie chữ, bên phải là trie nhị phân 3 bit.',
   );
 
@@ -192,10 +192,10 @@ function buildTrace(): TraceStep[] {
       snap(
         created ? L('if (!nxt[u][c])') : L('u = nxt[u][c]; cnt[u]++;'),
         created
-          ? `Nút ${prev} chưa có con theo '${ch}' nên tạo nút mới ${u} (tiền tố "${p}"), rồi đi xuống; ` +
+          ? `Nút ${prev} chưa có con theo '${ch}' nên tạo nút mới ${u} (tiền tố "${p}") rồi đi xuống. ` +
               `cnt[${u}] = ${cnt[u]} vì có ${cnt[u]} từ đi qua tiền tố này.`
-          : `Đã có sẵn nút ${u} cho tiền tố "${p}" (dùng chung với từ trước), chỉ đi xuống và tăng ` +
-              `cnt[${u}] = ${cnt[u]}.`,
+          : `Nút ${u} của tiền tố "${p}" đã có sẵn (dùng chung với từ trước), nên chỉ đi xuống và tăng ` +
+              `cnt[${u}] lên ${cnt[u]}.`,
       );
     }
     ed[u]++;
@@ -222,7 +222,7 @@ function buildTrace(): TraceStep[] {
         vars = { p, ch, u: '0' };
         snap(
           L('return 0;  // hết nhánh'),
-          `Nút ${u} (tiền tố "${wPre[u]}") không có con theo '${ch}': không từ nào bắt đầu bằng "${pre}", trả về 0.`,
+          `Nút ${u} (tiền tố "${wPre[u]}") không có con theo '${ch}', nên không từ nào bắt đầu bằng "${pre}". Trả về 0.`,
         );
         result = 0;
         break;
@@ -304,8 +304,8 @@ function buildTrace(): TraceStep[] {
     bitCells = [];
     snap(
       L('int u = 0, res = 0;', QX),
-      `Tìm y đã chèn để ${x} xor y lớn nhất. Tham lam từ bit cao: bit k của kết quả bằng 1 đáng giá hơn ` +
-        'mọi bit thấp hơn cộng lại, nên ưu tiên đi nhánh có bit NGƯỢC với x.',
+      `Tìm y đã chèn để ${x} XOR y lớn nhất. Tham lam từ bit cao: bit k của kết quả bằng 1 thì đáng giá hơn ` +
+        'mọi bit thấp hơn cộng lại, nên ưu tiên đi nhánh có bit ngược với x.',
     );
     for (let k = B - 1; k >= 0; k--) {
       const b = (x >> k) & 1;
@@ -322,7 +322,7 @@ function buildTrace(): TraceStep[] {
         vars = { x: `${x} = ${bits(x)}`, k: String(k), b: String(b), res: `${res} = ${bits(res)}` };
         snap(
           L('if (bt[u][!b])', QX),
-          `Bit ${k} của x là ${b}; có nhánh ${want} nên đi sang đó: bit ${k} của x xor y bằng 1, ` +
+          `Bit ${k} của x là ${b} và có nhánh ${want}, nên đi sang đó. Bit ${k} của x XOR y bằng 1, ` +
             `res = ${bits(res)} = ${res}.`,
         );
       } else {
@@ -332,7 +332,7 @@ function buildTrace(): TraceStep[] {
         vars = { x: `${x} = ${bits(x)}`, k: String(k), b: String(b), res: `${res} = ${bits(res)}` };
         snap(
           L('else u = bt[u][b];', QX),
-          `Bit ${k} của x là ${b}; KHÔNG có nhánh ${want} nên buộc đi nhánh ${b}: bit ${k} của kết quả là 0, ` +
+          `Bit ${k} của x là ${b} nhưng không có nhánh ${want}, nên buộc đi nhánh ${b}. Bit ${k} của kết quả là 0, ` +
             `res giữ nguyên ${res}.`,
         );
       }
@@ -340,7 +340,7 @@ function buildTrace(): TraceStep[] {
     const y = parseInt(bPre[u], 2);
     hot[bid(bPre[u])] = 'highlight';
     vars = { x: String(x), y: String(y), res: String(res) };
-    snap(L('return res;', QX), `maxXor(${x}) = ${res}: ghép với y = ${y} (${bits(x)} xor ${bits(y)} = ${bits(res)}).`);
+    snap(L('return res;', QX), `maxXor(${x}) = ${res}: ghép với y = ${y} (${bits(x)} XOR ${bits(y)} = ${bits(res)}).`);
     if ((x ^ y) !== res) throw new Error('maxXor sai');
     return res;
   };
@@ -359,7 +359,7 @@ function buildTrace(): TraceStep[] {
         best = r;
         let y = -1;
         for (const z of insertedNums) if ((z ^ x) === r) y = z;
-        bestPair = `${y} xor ${x}`;
+        bestPair = `${y} XOR ${x}`;
       }
     }
     insertBit(x);
@@ -376,10 +376,11 @@ function buildTrace(): TraceStep[] {
   vars = { ans: String(best) };
   snap(
     L('return res;', QX),
-    `Tổng kết: ${prefixRes.map(([p, r]) => `${r} từ có tiền tố "${p}"`).join(', ')}. ` +
+    `Kết quả: ${prefixRes.map(([p, r]) => `${r} từ có tiền tố "${p}"`).join(', ')}. ` +
       `Với {${NUMS.join(', ')}}, ` +
-      `mỗi số hỏi maxXor trước rồi mới chèn, nên mọi cặp đều được xét: lớn nhất là ${bestPair} = ${best}. ` +
-      'Mỗi thao tác chỉ tốn O(độ dài xâu) hoặc O(B) bước, không phụ thuộc số phần tử đã chèn.',
+      `mỗi số hỏi maxXor trước rồi mới chèn, nên mọi cặp đều được xét. Cặp lớn nhất là ${bestPair} = ${best}. ` +
+      'Mỗi thao tác trên trie chữ tốn O(L) bước với L là độ dài xâu, trên trie nhị phân tốn O(B) bước, ' +
+      'không phụ thuộc số phần tử đã chèn.',
   );
   return steps;
 }
@@ -392,7 +393,7 @@ const viz: AlgorithmVisualization = {
   legend: [
     { kind: 'node', state: 'active', label: 'Nút u hiện tại' },
     { kind: 'node', state: 'visited', label: 'Nút đã đi qua' },
-    { kind: 'node', state: 'highlight', label: 'Kết thúc từ / số, kết quả' },
+    { kind: 'node', state: 'highlight', label: 'Nút kết thúc từ hoặc số, nút kết quả' },
     { kind: 'node', state: 'muted', label: 'Nút chưa được tạo' },
     { kind: 'edge', state: 'tree', label: 'Đường chèn' },
     { kind: 'edge', state: 'active', label: 'Đường tìm kiếm, nhánh ngược bit' },

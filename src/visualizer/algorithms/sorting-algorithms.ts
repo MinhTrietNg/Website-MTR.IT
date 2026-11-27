@@ -123,7 +123,7 @@ function buildTrace(): TraceStep[] {
 
   const fmt = (arr: number[], l: number, r: number) => arr.slice(l, r + 1).join(', ');
 
-  caption = 'Merge sort trên hàng a; hàng b giữ cùng dãy để chạy insertion sort sau.';
+  caption = 'Merge sort chạy trên hàng a. Hàng b giữ cùng dãy để chạy insertion sort sau.';
   snap(
     L('void mergeSort'),
     `Dãy ban đầu {${DATA.join(', ')}} được chép vào cả a và b. Trước tiên merge sort sắp a ` +
@@ -196,7 +196,7 @@ function buildTrace(): TraceStep[] {
           show(
             [L('if (a[i] <= a[j])')],
             `So sánh a[${i - 1}] = ${ai} với a[${j}] = ${aj}: ${ai} ≤ ${aj} nên ${ai} là số nhỏ nhất còn lại, ` +
-              `chép vào tmp[${k - 1}] và tăng i. (Dùng ≤ để số bằng nhau giữ thứ tự cũ: sắp xếp ổn định.)`,
+              `chép vào tmp[${k - 1}] và tăng i. So sánh bằng ≤ giúp hai số bằng nhau giữ thứ tự cũ, tức sắp xếp ổn định.`,
             k - 1,
             i - 1,
           );
@@ -207,7 +207,7 @@ function buildTrace(): TraceStep[] {
         if (detail)
           show(
             [L('if (a[i] <= a[j])'), L('else tmp[k++]')],
-            `So sánh a[${i}] = ${ai} với a[${j - 1}] = ${aj}: ${ai} > ${aj} nên lấy ${aj} từ nửa phải ` +
+            `So sánh a[${i}] = ${ai} với a[${j - 1}] = ${aj}: ${ai} > ${aj} nên lấy ${aj} từ nửa phải, ` +
               `chép vào tmp[${k - 1}] và tăng j.`,
             k - 1,
             j - 1,
@@ -257,10 +257,10 @@ function buildTrace(): TraceStep[] {
     vars = { l: String(l), r: String(r) };
     const how = detail
       ? `Trộn xong ${len} phần tử`
-      : `Trộn hai phần tử: ${before.replace(', ', ' và ')} (${leftOver ? 'đổi chỗ' : 'giữ nguyên'})`;
+      : `Trộn hai phần tử ${before.replace(', ', ' và ')} (${leftOver ? 'đổi chỗ' : 'giữ nguyên'})`;
     snap(
       [L('for (int t = l; t <= r; t++) a[t]')],
-      `${how}, chép tmp về a: đoạn [${l}, ${r}] thành {${fmt(a, l, r)}} đã tăng dần.` +
+      `${how}, chép tmp về a. Đoạn [${l}, ${r}] giờ là {${fmt(a, l, r)}}, đã tăng dần.` +
         (len === N ? ` Merge sort xong với ${cmpMerge} phép so sánh.` : ''),
     );
   };
@@ -314,7 +314,7 @@ function buildTrace(): TraceStep[] {
       : `b[${i - 1}] = ${b[i - 1]} ≤ ${key} nên không phải đẩy số nào`;
     snap(
       [L('while (j >= 0 && b[j] > key)'), L('b[j + 1] = key;')],
-      `${moved}. Đặt ${key} vào b[${j + 1}]; lượt này tốn ${used} phép so sánh.`,
+      `${moved}. Đặt ${key} vào b[${j + 1}]. Lượt này tốn ${used} phép so sánh.`,
     );
   }
 
@@ -324,7 +324,7 @@ function buildTrace(): TraceStep[] {
   caption = 'Cả hai hàng đều đã tăng dần.';
   snap(
     L('// main'),
-    `Kết quả cả hai cách: {${a.join(', ')}}. Merge sort dùng ${cmpMerge} phép so sánh, insertion sort ` +
+    `Cả hai cách đều cho {${a.join(', ')}}. Merge sort dùng ${cmpMerge} phép so sánh, insertion sort ` +
       `dùng ${cmpIns}. Insertion sort phải đẩy từng số qua mọi số lớn hơn đứng trước (O(n²) khi dãy lộn xộn), ` +
       'còn merge sort luôn O(n log n) nhưng cần thêm mảng tmp.',
   );

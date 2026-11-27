@@ -127,22 +127,22 @@ function buildTrace(): TraceStep[] {
           snap(
             L('low[u] = min(low[u], num[v])'),
             `(${u}, ${v}) là cạnh ngược vì ${v} đã thăm và là tổ tiên của ${u} ` +
-              `(num[${v}] = ${num[v]} < num[${u}] = ${num[u]}). low[${u}] = min(${old}, ${num[v]}) = ${low[u]}.`,
+              `(num[${v}] = ${num[v]} < num[${u}] = ${num[u]}). Cập nhật low[${u}] = min(${old}, ${num[v]}) = ${low[u]}.`,
             [u],
           );
           edgeSt[id] = prev;
         } else {
           snap(
             L('low[u] = min(low[u], num[v])'),
-            `${v} đã thăm và là hậu duệ của ${u} (num[${v}] = ${num[v]} > num[${u}] = ${num[u]}), ` +
-              `nên low[${u}] = min(${low[u]}, ${num[v]}) không đổi.`,
+            `Đỉnh ${v} đã thăm và là hậu duệ của ${u} (num[${v}] = ${num[v]} > num[${u}] = ${num[u]}), ` +
+              `nên low[${u}] = min(${low[u]}, ${num[v]}) giữ nguyên.`,
           );
         }
         continue;
       }
       edgeSt[eid(u, v)] = 'tree';
       nodeSt[String(u)] = 'frontier';
-      snap(L('dfs(v, u);'), `${v} chưa thăm: (${u}, ${v}) là cạnh cây, đi xuống dfs(${v}, ${u}).`);
+      snap(L('dfs(v, u);'), `Đỉnh ${v} chưa thăm nên (${u}, ${v}) là cạnh cây. Đi xuống dfs(${v}, ${u}).`);
       dfs(v, u);
       child++;
       nodeSt[String(u)] = 'active';
@@ -157,18 +157,18 @@ function buildTrace(): TraceStep[] {
       let msg =
         `Quay về ${u} từ ${v}: low[${u}] = min(${old}, low[${v}] = ${low[v]}) = ${low[u]}. `;
       msg += isBridge
-        ? `low[${v}] = ${low[v]} > num[${u}] = ${num[u]}: cây con gốc ${v} không có cạnh ngược ` +
-          `vượt lên ${u}, nên (${u}, ${v}) là CẦU. `
+        ? `low[${v}] = ${low[v]} > num[${u}] = ${num[u]} nên cây con gốc ${v} không có cạnh ngược ` +
+          `nào lên tới ${u} hay tổ tiên của ${u}: (${u}, ${v}) là cầu. `
         : `low[${v}] = ${low[v]} ≤ num[${u}] = ${num[u]} nên (${u}, ${v}) không phải cầu. `;
       if (p !== 0) {
         if (low[v] >= num[u]) {
           isCut[u] = true;
-          msg += `low[${v}] ≥ num[${u}]: bỏ ${u} thì cây con gốc ${v} bị tách rời, ${u} là KHỚP.`;
+          msg += `low[${v}] ≥ num[${u}] nên bỏ ${u} thì cây con gốc ${v} bị tách rời: ${u} là khớp.`;
         } else {
-          msg += `low[${v}] < num[${u}]: cây con gốc ${v} vẫn nối được lên trên ${u}.`;
+          msg += `low[${v}] < num[${u}] nên cây con gốc ${v} vẫn nối được lên trên ${u}.`;
         }
       } else {
-        msg += `${u} là gốc nên điều kiện khớp xét riêng theo số con (child = ${child}).`;
+        msg += `Đỉnh ${u} là gốc nên điều kiện khớp được xét riêng, theo số con (hiện child = ${child}).`;
       }
       snap(isBridge ? L('bridges.push_back') : L('if (p != 0 && low[v]'), msg, [u, v]);
     }
@@ -177,15 +177,21 @@ function buildTrace(): TraceStep[] {
       vars = { u: String(u), p: String(p), child: String(child) };
       snap(
         L('if (p == 0 && child > 1)'),
-        `Gốc ${u} có child = ${child} con trong cây DFS` +
-          (child > 1 ? ' > 1 nên là khớp.' : ': bỏ gốc không làm tách cây nên gốc không phải khớp.'),
+        `Gốc ${u} có ${child} con trong cây DFS (child = ${child})` +
+          (child > 1
+            ? ', nhiều hơn 1 nên gốc là khớp.'
+            : '. Bỏ gốc không làm tách cây, nên gốc không phải khớp.'),
       );
     }
     nodeSt[String(u)] = restNode(u);
     stack.pop();
   };
 
-  snap(L('void dfs(int u, int p)'), 'Đồ thị vô hướng 8 đỉnh. Chạy DFS từ đỉnh 1, ghi num (thứ tự thăm) và low.');
+  snap(
+    L('void dfs(int u, int p)'),
+    'Đồ thị vô hướng 8 đỉnh. Chạy DFS từ đỉnh 1, ghi num (thứ tự thăm) và low của mỗi đỉnh. ' +
+      'Nhãn trên đỉnh có dạng num/low.',
+  );
   dfs(1, 0);
   vars = {};
   for (let v = 1; v <= N; v++) nodeSt[String(v)] = isCut[v] ? 'highlight' : 'done';
@@ -193,8 +199,8 @@ function buildTrace(): TraceStep[] {
   for (let v = 1; v <= N; v++) if (isCut[v]) cuts.push(v);
   snap(
     L('// main: dfs(1, 0);'),
-    `Kết quả: khớp = {${cuts.join(', ')}}; cầu = ${bridges.map(([a, b]) => `(${a}, ${b})`).join(', ')}. ` +
-      'Xoá một khớp hoặc một cầu đều làm đồ thị mất liên thông.',
+    `Kết quả: khớp là ${cuts.join(', ')}; cầu là ${bridges.map(([a, b]) => `(${a}, ${b})`).join(', ')}. ` +
+      'Xóa một khớp hoặc một cầu bất kỳ đều làm đồ thị mất liên thông.',
   );
   return steps;
 }

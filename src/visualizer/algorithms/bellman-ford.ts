@@ -109,7 +109,7 @@ function buildTrace(): TraceStep[] {
   dist[S] = 0;
   snap(
     L('dist[s] = 0;'),
-    'dist[i] = ∞ với mọi đỉnh, riêng dist[1] = 0. Dijkstra không dùng được vì có cạnh âm.',
+    'Gán dist[i] = ∞ cho mọi đỉnh i, riêng dist[1] = 0. Dijkstra không dùng được vì có cạnh âm.',
     S,
   );
 
@@ -123,7 +123,7 @@ function buildTrace(): TraceStep[] {
     vars = { it: String(it), changed: 'false' };
     snap(
       L('bool changed = false;'),
-      `Vòng ${it}: duyệt lần lượt toàn bộ ${RAW.length} cạnh và thử relax từng cạnh.`,
+      `Vòng ${it}: duyệt lần lượt cả ${RAW.length} cạnh và thử nới (relax) từng cạnh.`,
     );
     for (let i = 0; i < RAW.length; i++) {
       const [u, v, w] = RAW[i];
@@ -131,7 +131,7 @@ function buildTrace(): TraceStep[] {
       nodeHl = { [String(u)]: 'active', [String(v)]: 'frontier' };
       vars = { it: String(it), changed: String(changed), u: String(u), v: String(v), w: String(w) };
       if (dist[u] === INF) {
-        snap(L('if (dist[u] == INF) continue;'), `Cạnh ${u}→${v}: dist[${u}] = ∞ (chưa tới được ${u}) nên bỏ qua.`);
+        snap(L('if (dist[u] == INF) continue;'), `Cạnh ${u} → ${v}: dist[${u}] = ∞, chưa tới được đỉnh ${u} nên bỏ qua.`);
       } else if (dist[u] + w < dist[v]) {
         const old = dist[v];
         dist[v] = dist[u] + w;
@@ -140,7 +140,7 @@ function buildTrace(): TraceStep[] {
         vars = { ...vars, changed: 'true' };
         snap(
           L('dist[v] = dist[u] + w;'),
-          `Cạnh ${u}→${v}: dist[${u}] + w = ${dist[u]} + (${w}) = ${dist[v]} < dist[${v}] = ${fmt(old)}, ` +
+          `Cạnh ${u} → ${v}: dist[${u}] + w = ${dist[u]} + (${w}) = ${dist[v]} < dist[${v}] = ${fmt(old)}, ` +
             `cập nhật dist[${v}] = ${dist[v]}.` +
             (w < 0 && old !== INF ? ' Cạnh âm làm đường đi qua nhiều cạnh hơn lại ngắn hơn.' : ''),
           v,
@@ -148,7 +148,7 @@ function buildTrace(): TraceStep[] {
       } else {
         snap(
           L('if (dist[u] + w < dist[v])'),
-          `Cạnh ${u}→${v}: dist[${u}] + w = ${dist[u]} + (${w}) = ${dist[u] + w} ≥ dist[${v}] = ${fmt(dist[v])}, ` +
+          `Cạnh ${u} → ${v}: dist[${u}] + w = ${dist[u]} + (${w}) = ${dist[u] + w} ≥ dist[${v}] = ${fmt(dist[v])}, ` +
             'không cải thiện.',
         );
       }
@@ -160,8 +160,8 @@ function buildTrace(): TraceStep[] {
     if (!changed) {
       snap(
         L('if (!changed) break;'),
-        `Vòng ${it} không cập nhật dist nào: các vòng sau cũng sẽ không đổi gì, dừng sớm ` +
-          `(chỉ cần ${it} thay vì ${N - 1} vòng).`,
+        `Vòng ${it} không cập nhật dist nào, nên các vòng sau cũng không đổi gì. ` +
+          `Dừng sớm sau ${it} vòng, không cần chạy đủ ${N - 1} vòng.`,
       );
       break;
     }
@@ -175,13 +175,13 @@ function buildTrace(): TraceStep[] {
   snap(
     L('if (dist[u] != INF && dist[u] + w < dist[v]) return false;'),
     neg
-      ? 'Vẫn còn cạnh relax được: đồ thị có chu trình âm.'
-      : 'Kiểm tra chu trình âm: không cạnh nào còn relax được, nên không có chu trình âm.',
+      ? 'Vẫn còn cạnh nới được, nên đồ thị có chu trình âm.'
+      : 'Kiểm tra chu trình âm: không cạnh nào còn nới được, nên đồ thị không có chu trình âm.',
   );
   const res = Array.from({ length: N }, (_, i) => `dist[${i + 1}] = ${fmt(dist[i + 1])}`);
   snap(
     L('return true;'),
-    `Kết quả: ${res.join(', ')}. Các cạnh được chọn (tree) tạo thành cây đường đi ngắn nhất từ đỉnh 1.`,
+    `Kết quả: ${res.join(', ')}. Các cạnh được tô tạo thành cây đường đi ngắn nhất gốc 1.`,
   );
   return steps;
 }
@@ -207,7 +207,7 @@ const viz: AlgorithmVisualization = {
     { kind: 'node', state: 'active', label: 'Đầu cạnh u đang xét' },
     { kind: 'node', state: 'frontier', label: 'Cuối cạnh v đang xét' },
     { kind: 'node', state: 'visited', label: 'Đã có dist hữu hạn' },
-    { kind: 'edge', state: 'active', label: 'Cạnh đang relax' },
+    { kind: 'edge', state: 'active', label: 'Cạnh đang nới (relax)' },
     { kind: 'edge', state: 'tree', label: 'Cạnh trên đường đi ngắn nhất hiện tại' },
   ],
   buildTrace,

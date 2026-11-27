@@ -117,7 +117,7 @@ function buildTrace(): TraceStep[] {
       board: {
         rows,
         colLabels: Array.from({ length: CAP + 1 }, (_, k) => String(k)),
-        caption: 'Cột là sức chứa w. dp[i][w]: giá trị lớn nhất khi chỉ dùng ' +
+        caption: 'Cột là sức chứa w. dp[i][w] là giá trị lớn nhất khi chỉ dùng ' +
           'i đồ đầu và tổng trọng lượng không quá w.',
       },
     });
@@ -132,8 +132,8 @@ function buildTrace(): TraceStep[] {
   for (let w = 0; w <= CAP; w++) row0.set(key(0, w), 'swap');
   snap(
     L('dp[0][w] = 0'),
-    'Chưa có đồ vật nào (i = 0) thì túi rỗng, giá trị bằng 0 với mọi sức ' +
-      'chứa w: đây là hàng cơ sở.',
+    'Hàng cơ sở: chưa có đồ vật nào (i = 0) thì túi rỗng, giá trị bằng 0 ' +
+      'với mọi sức chứa w.',
     row0,
     noPtrs,
     {},
@@ -168,7 +168,7 @@ function buildTrace(): TraceStep[] {
         marks.set(key(i, w), 'swap');
         snap(
           [L('dp[i][w] = dp[i - 1][w];'), L('if (w >= wt[i])')],
-          `w = ${w} < ${wi}: đồ ${i} không vừa túi, chỉ có cách không chọn: ` +
+          `w = ${w} < ${wi} nên đồ ${i} không vừa túi, chỉ có cách không chọn: ` +
             `dp[${i}][${w}] = dp[${i - 1}][${w}] = ${skip}.`,
           marks,
           ptrs,
@@ -194,10 +194,10 @@ function buildTrace(): TraceStep[] {
       else verdict = `không chọn đồ ${i} có lợi hơn.`;
       snap(
         [L('dp[i][w] = dp[i - 1][w];'), L('dp[i][w] = max(')],
-        `w = ${w}: không chọn đồ ${i} được dp[${i - 1}][${w}] = ${skip}; ` +
-          `chọn đồ ${i} thì còn ${w - wi} sức chứa cho các đồ trước: ` +
-          `dp[${i - 1}][${w - wi}] + ${vi} = ${take}. ` +
-          `dp[${i}][${w}] = ${best}, ${verdict}`,
+        `w = ${w}. Không chọn đồ ${i} thì được dp[${i - 1}][${w}] = ${skip}. ` +
+          `Chọn đồ ${i} thì còn ${w - wi} sức chứa cho các đồ trước, ` +
+          `được dp[${i - 1}][${w - wi}] + ${vi} = ${take}. ` +
+          `Vậy dp[${i}][${w}] = ${best}, ${verdict}`,
         marks,
         ptrs,
         { ...vars, 'không chọn': String(skip), 'chọn': String(take) },
@@ -250,8 +250,8 @@ function buildTrace(): TraceStep[] {
           L('chosen.push_back(i)'),
           L('w -= wt[i]'),
         ],
-        `dp[${i}][${prevW}] = ${cur} khác dp[${i - 1}][${prevW}] = ${up}: ` +
-          `giá trị chỉ đạt được khi có đồ ${i}, nên đồ ${i} được chọn. ` +
+        `dp[${i}][${prevW}] = ${cur} khác dp[${i - 1}][${prevW}] = ${up}, ` +
+          `tức giá trị này chỉ đạt được khi có đồ ${i}. Vậy đồ ${i} được chọn. ` +
           `Sức chứa còn lại w = ${prevW} - ${WT[i]} = ${w}.`,
         marks,
         ptrs,
@@ -264,7 +264,7 @@ function buildTrace(): TraceStep[] {
       snap(
         L('if (dp[i][w] != dp[i - 1][w])'),
         `dp[${i}][${w}] = dp[${i - 1}][${w}] = ${cur}: bỏ đồ ${i} vẫn đạt ` +
-          `cùng giá trị, nên không chọn đồ ${i}; w giữ nguyên = ${w}.`,
+          `cùng giá trị nên không chọn đồ ${i}, w giữ nguyên bằng ${w}.`,
         marks,
         ptrs,
         { i: String(i), w: String(w) },

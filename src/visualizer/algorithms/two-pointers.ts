@@ -104,10 +104,10 @@ function buildTrace(): TraceStep[] {
     sum += A[r];
     snap(
       L('sum += a[r]'),
-      `r tiến tới ${r}: đưa a[${r}] = ${A[r]} vào cửa sổ, sum = ${sum}. ` +
+      `r tiến tới ${r}, đưa a[${r}] = ${A[r]} vào cửa sổ: sum = ${sum}. ` +
         (sum > S
-          ? `sum = ${sum} > ${S} nên cửa sổ [${l}, ${r}] không hợp lệ, phải co lại.`
-          : `sum = ${sum} <= ${S} nên cửa sổ [${l}, ${r}] vẫn hợp lệ.`),
+          ? `Vì ${sum} > ${S} nên cửa sổ [${l}, ${r}] không hợp lệ, phải co lại.`
+          : `Vì ${sum} ≤ ${S} nên cửa sổ [${l}, ${r}] vẫn hợp lệ.`),
       { [r]: 'active' },
     );
     while (sum > S) {
@@ -120,9 +120,9 @@ function buildTrace(): TraceStep[] {
         `Bỏ a[${oldL}] = ${removed} khỏi cửa sổ: sum = ${sum}, l = ${l}. ` +
           (sum > S
             ? `Vẫn ${sum} > ${S} nên tiếp tục co. `
-            : `Giờ ${sum} <= ${S}, dừng co. `) +
-          `Vì mọi số đều dương, mọi đoạn bắt đầu từ ${oldL} và kết thúc ở r' >= ${r} ` +
-          `đều có tổng > ${S}, nên l không bao giờ cần lùi lại.`,
+            : `Giờ ${sum} ≤ ${S} nên dừng co. `) +
+          `Mọi số đều dương nên mọi đoạn bắt đầu từ ${oldL} và kết thúc ở r' ≥ ${r} ` +
+          `đều có tổng > ${S}. Vì vậy l không bao giờ cần lùi lại.`,
         { [oldL]: 'highlight' },
       );
     }
@@ -133,7 +133,7 @@ function buildTrace(): TraceStep[] {
       bestL = l;
       snap(
         [L('if (r - l + 1 > best)'), L('bestL = l;')],
-        `Cửa sổ [${l}, ${r}] dài ${len} > best cũ = ${old}: cập nhật best = ${best}, ` +
+        `Cửa sổ [${l}, ${r}] dài ${len}, lớn hơn best cũ là ${old}, nên cập nhật best = ${best}, ` +
           `bestL = ${bestL}.`,
         {},
         'swap',
@@ -151,7 +151,7 @@ function buildTrace(): TraceStep[] {
   const seg = A.slice(bestL, bestL + best);
   snap(
     L('return best;'),
-    `Hết dãy. Đoạn dài nhất có tổng <= ${S} là [${bestL}, ${bestL + best - 1}] ` +
+    `Hết dãy. Đoạn dài nhất có tổng ≤ ${S} là [${bestL}, ${bestL + best - 1}] ` +
       `gồm ${seg.join(' + ')} = ${seg.reduce((x, y) => x + y, 0)}, độ dài ${best}. ` +
       `Mỗi con trỏ chỉ tiến tối đa ${n} lần nên tổng thời gian là O(n).`,
     Object.fromEntries(seg.map((_, k) => [bestL + k, 'selected' as CellState])),

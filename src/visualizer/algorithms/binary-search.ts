@@ -135,9 +135,9 @@ function buildTrace(): TraceStep[] {
     snap(
       L('int lo = 0, hi = n - 1, ans = n;'),
       firstCall
-        ? `Gọi lowerBound(${v}). Đáp án chắc chắn nằm trong đoạn [0, ${n - 1}] hoặc ` +
-            `bằng n = ${n} (khi mọi phần tử < ${v}), nên khởi tạo lo = 0, hi = ${n - 1}, ans = ${n}.`
-        : `Gọi lowerBound(${v}) để tìm vị trí đầu tiên có a[i] > ${v - 1}. Lại bắt đầu ` +
+        ? `Gọi lowerBound(${v}). Đáp án nằm trong đoạn [0, ${n - 1}], hoặc bằng ` +
+            `n = ${n} khi mọi phần tử đều < ${v}. Vì vậy khởi tạo lo = 0, hi = ${n - 1}, ans = ${n}.`
+        : `Gọi lowerBound(${v}) để tìm vị trí đầu tiên có a[i] > ${v - 1}. Bắt đầu lại ` +
             `với cả mảng: lo = 0, hi = ${n - 1}, ans = ${n}.`,
     );
     let iter = 0;
@@ -147,7 +147,7 @@ function buildTrace(): TraceStep[] {
       snap(
         [L('while (lo <= hi)'), L('int mid = lo +')],
         `Đoạn còn xét [${lo}, ${hi}] có ${hi - lo + 1} phần tử. Lấy phần tử giữa: ` +
-          `mid = ${lo} + (${hi} − ${lo}) / 2 = ${mid}, a[${mid}] = ${A[mid]}.`,
+          `mid = ${lo} + (${hi} - ${lo}) / 2 = ${mid}, a[${mid}] = ${A[mid]}.`,
       );
       if (A[mid] >= v) {
         pred[mid] = true;
@@ -156,13 +156,13 @@ function buildTrace(): TraceStep[] {
         hi = mid - 1;
         const dup =
           A[mid] === v
-            ? ` Dù a[${mid}] đúng bằng ${v}, chưa dừng được: bên trái có thể còn ${v} khác.`
+            ? ` Dù a[${mid}] bằng đúng ${v}, chưa dừng được vì bên trái có thể còn số ${v} khác.`
             : '';
         snap(
           [L('if (a[mid] >= x)'), L('ans = mid;'), L('hi = mid - 1;')],
-          `a[${mid}] = ${A[mid]} ≥ ${v} nên vị trí ${mid} thỏa; mọi ô từ ${mid} đến ` +
-            `${oldHi} đều ≥ ${v} (mảng tăng dần). Ghi nhận ans = ${mid} rồi tìm vị trí ` +
-            `nhỏ hơn bên trái: hi = ${mid} − 1 = ${hi}.${dup}`,
+          `a[${mid}] = ${A[mid]} ≥ ${v} nên vị trí ${mid} thỏa. Mảng tăng dần nên mọi ô từ ${mid} ` +
+            `đến ${oldHi} đều ≥ ${v}. Ghi ans = ${mid} rồi tìm vị trí nhỏ hơn ở bên trái: ` +
+            `hi = ${mid} - 1 = ${hi}.${dup}`,
         );
       } else {
         pred[mid] = false;
@@ -170,8 +170,8 @@ function buildTrace(): TraceStep[] {
         lo = mid + 1;
         snap(
           [L('if (a[mid] >= x)'), L('lo = mid + 1;')],
-          `a[${mid}] = ${A[mid]} < ${v} nên mọi ô từ ${oldLo} đến ${mid} đều < ${v} ` +
-            `(mảng tăng dần), đáp án phải nằm bên phải: lo = ${mid} + 1 = ${lo}.`,
+          `a[${mid}] = ${A[mid]} < ${v}. Mảng tăng dần nên mọi ô từ ${oldLo} đến ${mid} ` +
+            `đều < ${v}, đáp án nằm bên phải: lo = ${mid} + 1 = ${lo}.`,
         );
       }
     }
@@ -179,9 +179,9 @@ function buildTrace(): TraceStep[] {
     inLoop = false;
     snap(
       L('return ans;'),
-      `lo = ${lo} > hi = ${hi}: đoạn tìm kiếm rỗng sau ${iter} lần chia đôi ` +
-        `(log₂${n} ≈ ${Math.log2(n).toFixed(1)}). Mỗi lần lặp đoạn [lo, hi] giảm ít nhất ` +
-        `một nửa nên vòng lặp chắc chắn dừng. Trả về ans = ${ans}` +
+      `lo = ${lo} > hi = ${hi} nên đoạn tìm kiếm rỗng, sau ${iter} lần chia đôi ` +
+        `(log₂ ${n} ≈ ${Math.log2(n).toFixed(1).replace('.', ',')}). Mỗi lần lặp, đoạn [lo, hi] ` +
+        `giảm ít nhất một nửa nên vòng lặp luôn dừng. Trả về ans = ${ans}` +
         (ans < n ? ` (a[${ans}] = ${A[ans]}).` : ' (không có phần tử nào thỏa).'),
     );
     if (ans !== linearLB(v)) throw new Error(`lowerBound(${v}) sai`);
@@ -190,16 +190,16 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int countEqual(int x)'),
-    `Mảng a có ${n} phần tử đã sắp tăng dần. Cần đếm số lần ${X} xuất hiện mà không ` +
-      `duyệt cả mảng: tìm vị trí đầu tiên ≥ ${X} và vị trí đầu tiên > ${X} bằng tìm ` +
-      `kiếm nhị phân, mỗi lần O(log n).`,
+    `Mảng a có ${n} phần tử, đã sắp tăng dần. Cần đếm số lần ${X} xuất hiện mà không ` +
+      `duyệt cả mảng. Ta tìm vị trí đầu tiên ≥ ${X} và vị trí đầu tiên > ${X} bằng tìm ` +
+      `kiếm nhị phân, mỗi lần mất O(log n).`,
   );
   first = lowerBound(X, true);
   snap(
     L('int first = lowerBound(x);'),
     `first = ${first}: các ô bên trái vị trí ${first} đều < ${X}. Tiếp theo tìm vị ` +
-      `trí đầu tiên > ${X}. Với số nguyên, "> ${X}" chính là "≥ ${X + 1}" nên gọi ` +
-      `lại cùng hàm với x + 1 = ${X + 1}.`,
+      `trí đầu tiên > ${X}. Với số nguyên, a[i] > ${X} tương đương a[i] ≥ ${X + 1}, nên ` +
+      `gọi lại cùng hàm với x + 1 = ${X + 1}.`,
   );
   last = lowerBound(X + 1, false);
   x = X;
@@ -213,10 +213,10 @@ function buildTrace(): TraceStep[] {
   if (cnt !== direct) throw new Error('countEqual sai');
   snap(
     L('return last - first;'),
-    `Các ô từ first = ${first} đến last − 1 = ${last - 1} đều bằng ${X}, nên ${X} xuất ` +
-      `hiện last − first = ${last} − ${first} = ${cnt} lần. Tổng cộng chỉ cần ` +
-      `khoảng 2·log₂n phép so sánh thay vì ${n}. Cách này cũng đếm được số phần tử ` +
-      `trong đoạn giá trị [u, v]: lowerBound(v + 1) − lowerBound(u).`,
+    `Các ô từ first = ${first} đến last - 1 = ${last - 1} đều bằng ${X}, nên ${X} xuất ` +
+      `hiện last - first = ${last} - ${first} = ${cnt} lần. Hai lần tìm kiếm tốn khoảng ` +
+      `2 × log₂ n phép so sánh, còn duyệt cả mảng cần ${n}. Cách này cũng đếm được số ` +
+      `phần tử có giá trị trong đoạn [u, v], bằng lowerBound(v + 1) - lowerBound(u).`,
   );
   return steps;
 }

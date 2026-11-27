@@ -183,8 +183,8 @@ function buildTrace(): TraceStep[] {
         ],
         colLabels: Array.from({ length: N }, (_, i) => String(i)),
         caption:
-          'Hàng a: giá trị thật hiện tại; vùng tô là đoạn [l, r] của nút đang xét. ' +
-          'Hàng đoạn: phạm vi của thao tác.',
+          'Hàng a là giá trị thật hiện tại, vùng tô là đoạn [l, r] của nút đang xét. ' +
+          'Hàng "đoạn" là phạm vi của thao tác.',
       },
     });
   };
@@ -220,10 +220,10 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int a[8]'),
-    `Mảng a = [${A0.join(', ')}]. Segment tree 8 lá: mỗi nút giữ tổng một đoạn; ` +
-      'nút id có hai con 2·id và 2·id+1. lz[id] là phần "cộng thêm" chưa kịp đẩy xuống con. ' +
-      'Lưu ý: đây là bản rút gọn chỉ có nhãn cộng đoạn; phần kết hợp cả gán đoạn và cộng ' +
-      'đoạn xem ở tab Code mẫu.',
+    `Mảng a = [${A0.join(', ')}]. Segment tree có 8 lá, mỗi nút giữ tổng của một đoạn. ` +
+      'Nút id có hai con 2 × id và 2 × id + 1. Mảng lz[id] giữ lượng cộng thêm chưa kịp đẩy xuống con. ' +
+      'Bản rút gọn này chỉ có nhãn cộng đoạn, bản kết hợp cả gán đoạn và cộng ' +
+      'đoạn nằm ở tab Code mẫu.',
   );
   build(1, 0, N - 1);
   opEdge = {};
@@ -243,7 +243,7 @@ function buildTrace(): TraceStep[] {
     if (v < l || r < u) {
       opNode[String(id)] = 'muted';
       if (id > 1) opEdge[eid(id)] = 'rejected';
-      snap(L('if (v < l', UPD), `Đoạn ${seg(id)} không giao [${u}, ${v}] nên không có phần tử nào cần cộng: quay lui ngay.`);
+      snap(L('if (v < l', UPD), `Đoạn ${seg(id)} không giao [${u}, ${v}], không có phần tử nào cần cộng nên quay lui ngay.`);
       calls.pop();
       return;
     }
@@ -254,11 +254,11 @@ function buildTrace(): TraceStep[] {
       opNode[String(id)] = 'done';
       snap(
         L('if (u <= l', UPD),
-        `Đoạn ${seg(id)} nằm trọn trong [${u}, ${v}]: cả ${r - l + 1} phần tử đều +${x}, ` +
-          `nên st[${id}] = ${before} + ${x}·${r - l + 1} = ${st[id]} và ghi nhãn lz[${id}] = ${lz[id]}. ` +
+        `Đoạn ${seg(id)} nằm trọn trong [${u}, ${v}]: cả ${r - l + 1} phần tử đều được cộng ${x}, ` +
+          `nên st[${id}] = ${before} + ${x} × ${r - l + 1} = ${st[id]} và ghi nhãn lz[${id}] = ${lz[id]}. ` +
           (l === r
-            ? 'Đây là lá nên nhãn không bao giờ cần đẩy tiếp.'
-            : 'Dừng ở đây, KHÔNG đi xuống các con: đó là chỗ tiết kiệm thời gian.'),
+            ? 'Nút này là lá nên nhãn không bao giờ phải đẩy tiếp.'
+            : 'Dừng ở đây, không đi xuống các con, nhờ vậy tiết kiệm thời gian.'),
       );
       calls.pop();
       return;
@@ -268,7 +268,7 @@ function buildTrace(): TraceStep[] {
       L('push(id, l, r);', UPD),
       `Đoạn ${seg(id)} chỉ giao một phần với [${u}, ${v}], phải đi xuống hai con. ` +
         (lz[id] === 0
-          ? `Trước đó gọi push: lz[${id}] = 0 nên không có gì để đẩy.`
+          ? `Trước đó gọi push, nhưng lz[${id}] = 0 nên không có gì để đẩy.`
           : `Trước đó gọi push để đẩy lz[${id}] = ${lz[id]} xuống con.`),
     );
     const m = Math.floor((l + r) / 2);
@@ -292,8 +292,8 @@ function buildTrace(): TraceStep[] {
   const tagged = Array.from({ length: 15 }, (_, i) => i + 1).filter((id) => lz[id] !== 0);
   snap(
     L('st[id] = st[2 * id]', UPD),
-    `Xong update(+${UPD_X} trên [${UPD_U}, ${UPD_V}]): a thật = [${real.join(', ')}]. ` +
-      `Chỉ các nút ${tagged.join(', ')} mang nhãn; các con của chúng vẫn giữ giá trị cũ.`,
+    `Xong thao tác cộng ${UPD_X} trên đoạn [${UPD_U}, ${UPD_V}], mảng a thật giờ là [${real.join(', ')}]. ` +
+      `Chỉ các nút ${tagged.join(', ')} mang nhãn, còn các con của chúng vẫn giữ giá trị cũ.`,
   );
 
   // ---------- Giai đoạn 3: truy vấn tổng [u, v] ----------
@@ -308,7 +308,7 @@ function buildTrace(): TraceStep[] {
     if (v < l || r < u) {
       opNode[String(id)] = 'muted';
       if (id > 1) opEdge[eid(id)] = 'rejected';
-      snap(L('if (v < l', GET), `Đoạn ${seg(id)} không giao [${u}, ${v}]: đóng góp 0.`);
+      snap(L('if (v < l', GET), `Đoạn ${seg(id)} không giao [${u}, ${v}] nên đóng góp 0.`);
       calls.pop();
       return 0;
     }
@@ -317,7 +317,7 @@ function buildTrace(): TraceStep[] {
       snap(
         L('if (u <= l', GET),
         `Đoạn ${seg(id)} nằm trọn trong [${u}, ${v}]: lấy luôn st[${id}] = ${st[id]}` +
-          (lz[id] !== 0 ? ` (đã gồm phần +${lz[id]} của nhãn, nên không cần đẩy).` : '.'),
+          (lz[id] !== 0 ? `. Giá trị này đã gồm phần cộng ${lz[id]} của nhãn nên không cần đẩy.` : '.'),
       );
       calls.pop();
       return st[id];
@@ -326,15 +326,15 @@ function buildTrace(): TraceStep[] {
     if (lz[id] === 0) {
       snap(
         L('push(id, l, r);', GET),
-        `Đoạn ${seg(id)} giao một phần với [${u}, ${v}], cần xuống hai con; lz[${id}] = 0 nên push không làm gì.`,
+        `Đoạn ${seg(id)} giao một phần với [${u}, ${v}] nên cần xuống hai con. lz[${id}] = 0 nên push không làm gì.`,
       );
     } else {
       const t = lz[id];
       const m0 = Math.floor((l + r) / 2);
       snap(
         L('if (lz[id] == 0)'),
-        `Sắp đi xuống con của nút ${id}, nhưng nút này còn nhãn lz = ${t}: các con ` +
-          `${2 * id}, ${2 * id + 1} đang giữ tổng CŨ. Phải đẩy nhãn xuống trước khi dùng chúng.`,
+        `Sắp đi xuống con của nút ${id}, nhưng nút này còn nhãn lz = ${t} nên hai con ` +
+          `${2 * id}, ${2 * id + 1} đang giữ tổng cũ. Phải đẩy nhãn xuống trước khi dùng chúng.`,
       );
       for (const [c, cl, cr] of [
         [2 * id, l, m0],
@@ -345,12 +345,12 @@ function buildTrace(): TraceStep[] {
         lz[c] += t;
         snap(
           L(c === 2 * id ? 'apply(2 * id, l, m' : 'apply(2 * id + 1'),
-          `apply cho con ${c} (đoạn ${seg(c)}): st[${c}] = ${before} + ${t}·${cr - cl + 1} = ${st[c]}, ` +
+          `Gọi apply cho con ${c} (đoạn ${seg(c)}): st[${c}] = ${before} + ${t} × ${cr - cl + 1} = ${st[c]}, ` +
             `lz[${c}] = ${lz[c]}.`,
         );
       }
       lz[id] = 0;
-      snap(L('lz[id] = 0;'), `Nhãn đã chuyển xuống hai con nên xoá lz[${id}] = 0; st[${id}] = ${st[id]} vẫn đúng.`);
+      snap(L('lz[id] = 0;'), `Nhãn đã chuyển xuống hai con nên gán lz[${id}] = 0. Giá trị st[${id}] = ${st[id]} vẫn đúng.`);
     }
     const m = Math.floor((l + r) / 2);
     const a = get(2 * id, l, m, u, v);
@@ -381,7 +381,7 @@ function buildTrace(): TraceStep[] {
 
 const viz: AlgorithmVisualization = {
   id: 'segment-tree-lazy',
-  title: 'Segment tree với lan truyền lười (lazy propagation) — bản rút gọn chỉ có cộng đoạn',
+  title: 'Segment tree lan truyền lười (lazy propagation): bản chỉ có cộng đoạn',
   code,
   graph: { directed: false, nodes, edges },
   legend: [
@@ -389,7 +389,7 @@ const viz: AlgorithmVisualization = {
     { kind: 'node', state: 'highlight', label: 'Nút đang giữ nhãn lazy (lz khác 0)' },
     { kind: 'node', state: 'done', label: 'Phủ trọn đoạn: dừng tại đây' },
     { kind: 'node', state: 'visited', label: 'Giao một phần: đi xuống hai con' },
-    { kind: 'node', state: 'muted', label: 'Chưa dựng / nằm ngoài đoạn' },
+    { kind: 'node', state: 'muted', label: 'Chưa dựng hoặc nằm ngoài đoạn' },
     { kind: 'edge', state: 'tree', label: 'Lời gọi đệ quy đã đi qua' },
     { kind: 'edge', state: 'rejected', label: 'Gọi tới nhưng quay lui ngay' },
   ],
