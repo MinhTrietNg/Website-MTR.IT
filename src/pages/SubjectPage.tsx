@@ -1,20 +1,16 @@
-import { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getOrderedTopics, getRoadmap } from '@/content';
 import { getSubject } from '@/content/subjects';
 import { useProgress } from '@/lib/progress';
-import RoadmapLegend from '@/components/roadmap/RoadmapLegend';
-import RoadmapList from '@/components/roadmap/RoadmapList';
-import RoadmapTree from '@/components/roadmap/RoadmapTree';
-import { indexTopics, statusOf } from '@/components/roadmap/model';
+import { inferLevel, LEVEL_LABEL, LEVEL_TITLE, type LevelId } from '@/lib/taxonomy';
+import RoadmapStages from '@/components/roadmap/RoadmapStages';
 import './SubjectPage.css';
 
-interface EmptyProps {
-  title: string;
-  text: string;
-}
+const LEVELS: LevelId[] = ['thcs', 'thpt', 'voi'];
+const LEVEL_PARAM = 'muc';
 
-function RoadmapEmpty({ title, text }: EmptyProps) {
+function RoadmapEmpty({ title, text }: { title: string; text: string }) {
   return (
     <div className="container roadmap-page">
       <div className="roadmap-empty">
@@ -33,36 +29,38 @@ export default function SubjectPage() {
   const subject = getSubject(subjectId);
   const roadmap = useMemo(() => getRoadmap(subjectId), [subjectId]);
   const { done } = useProgress(subjectId);
+  const [params, setParams] = useSearchParams();
+  const [descOpen, setDescOpen] = useState(false);
+  const rawLevel = params.get(LEVEL_PARAM);
+  const level: LevelId | null = LEVELS.find((l) => l === rawLevel) ?? null;
 
-  // Chủ đề nên học tiếp: chủ đề đang mở đầu tiên theo thứ tự học.
-  const next = useMemo(() => {
-    const byId = indexTopics(roadmap);
-    return getOrderedTopics(subjectId).find(
-      (t) => statusOf(t, byId, done) === 'open',
-    );
-  }, [roadmap, subjectId, done]);
+  // Đúng một chủ đề "Học tiếp": chủ đề chưa học đầu tiên theo thứ tự học.
+  const next = useMemo(
+    () => getOrderedTopics(subjectId).find((t) => !done.has(t.id)),
+    [subjectId, done],
+  );
+
+  const counts = useMemo(() => {
+    const c: Record<LevelId, number> = { thcs: 0, thpt: 0, voi: 0 };
+    roadmap.topics.forEach((t) => {
+      c[inferLevel(t)] += 1;
+    });
+    return c;
+  }, [roadmap]);
 
   if (!subject) {
     return (
       <RoadmapEmpty
         title="Không tìm thấy chuyên đề"
-        text="Đường dẫn có thể đã thay đổi. Hãy chọn một chuyên đề từ trang chủ."
+        text="Đường dẫn có thể đã thay đổi. Hãy chọn một chuyên đề từ menu Chuyên đề."
       />
     );
   }
-  if (subject.status === 'coming-soon') {
+  if (subject.status === 'coming-soon' || roadmap.topics.length === 0) {
     return (
       <RoadmapEmpty
         title={subject.title}
-        text="Chuyên đề này đang được biên soạn và sẽ sớm ra mắt."
-      />
-    );
-  }
-  if (roadmap.topics.length === 0) {
-    return (
-      <RoadmapEmpty
-        title={subject.title}
-        text="Lộ trình của chuyên đề này chưa có chủ đề nào."
+        text="Chuyên đề này đang được biên soạn và sẽ sớm có chủ đề đầu tiên."
       />
     );
   }
@@ -70,15 +68,47 @@ export default function SubjectPage() {
   const total = roadmap.topics.length;
   const doneCount = roadmap.topics.filter((t) => done.has(t.id)).length;
   const pct = Math.round((doneCount / total) * 100);
+  const shown = level ? counts[level] : total;
+
+  const setLevel = (l: LevelId | null) => {
+    setParams(
+      (p) => {
+        if (l) p.set(LEVEL_PARAM, l);
+        else p.delete(LEVEL_PARAM);
+        return p;
+      },
+      { replace: true },
+    );
+  };
 
   return (
     <div className="container roadmap-page">
       <header className="roadmap-page__header">
-        <p className="roadmap-page__eyebrow">Lộ trình chuyên đề</p>
+        <nav className="roadmap-page__crumb" aria-label="Đường dẫn">
+          <Link to="/">Trang chủ</Link>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">{subject.title}</span>
+        </nav>
         <h1 className="roadmap-page__title">{subject.title}</h1>
         {subject.tagline && <p className="roadmap-page__tagline">{subject.tagline}</p>}
         {subject.description && (
-          <p className="roadmap-page__desc">{subject.description}</p>
+          <div className="roadmap-page__desc-wrap">
+            <p
+              id="mo-ta-chuyen-de"
+              className={descOpen ? 'roadmap-page__desc is-open' : 'roadmap-page__desc'}
+            >
+              {subject.description}
+            </p>
+            <button
+              type="button"
+              className="roadmap-page__more"
+              aria-expanded={descOpen}
+              aria-controls="mo-ta-chuyen-de"
+              onClick={() => setDescOpen((o) => !o)}
+            >
+              {descOpen ? 'Thu gọn' : 'Xem thêm'}
+            </button>
+          </div>
         )}
 
         <div className="roadmap-page__progress-row">
@@ -104,22 +134,73 @@ export default function SubjectPage() {
           {next && (
             <Link to={`/hoc/${subjectId}/${next.id}`} className="roadmap-page__cta">
               <span className="roadmap-page__cta-label">
-                {doneCount === 0 ? 'Bắt đầu' : 'Học tiếp'}
+                ★ {doneCount === 0 ? 'Bắt đầu' : 'Học tiếp'}
               </span>
               <span className="roadmap-page__cta-topic">{next.title}</span>
             </Link>
           )}
         </div>
-
-        <RoadmapLegend />
       </header>
 
-      <div className="roadmap-page__tree">
-        <RoadmapTree subjectId={subjectId} roadmap={roadmap} done={done} />
+      <div className="roadmap-toolbar">
+        <div className="roadmap-filter" role="group" aria-label="Lọc theo mức">
+          <span className="roadmap-filter__label">Mức</span>
+          <button
+            type="button"
+            className="roadmap-filter__btn"
+            aria-pressed={level === null}
+            onClick={() => setLevel(null)}
+          >
+            Tất cả <span className="roadmap-filter__count">{total}</span>
+          </button>
+          {LEVELS.map((l) => (
+            <button
+              key={l}
+              type="button"
+              className="roadmap-filter__btn"
+              aria-pressed={level === l}
+              title={LEVEL_TITLE[l]}
+              disabled={counts[l] === 0}
+              onClick={() => setLevel(level === l ? null : l)}
+            >
+              {LEVEL_LABEL[l]} <span className="roadmap-filter__count">{counts[l]}</span>
+            </button>
+          ))}
+        </div>
+        <p className="roadmap-toolbar__shown" aria-live="polite">
+          {level
+            ? `Nổi bật ${shown}/${total} chủ đề mức ${LEVEL_LABEL[level]}; chủ đề khác vẫn giữ chỗ để thấy mạch tiên quyết.`
+            : `${total} chủ đề`}
+        </p>
       </div>
-      <div className="roadmap-page__list">
-        <RoadmapList subjectId={subjectId} roadmap={roadmap} done={done} />
-      </div>
+      <ul className="roadmap-legend" aria-label="Chú giải">
+        <li>
+          <span className="roadmap-legend__done" aria-hidden="true">✓</span> Đã học
+        </li>
+        <li>
+          <span className="roadmap-legend__mark" aria-hidden="true">★</span> Học tiếp
+        </li>
+        <li>
+          <span className="roadmap-legend__todo" aria-hidden="true" /> Chưa học
+        </li>
+        <li>
+          <span className="roadmap-legend__sim">Mô phỏng</span> có chạy code từng bước
+        </li>
+        <li>
+          <span className="roadmap-legend__level">THCS</span> mức thi
+        </li>
+        <li className="roadmap-legend__hover">
+          Rê chuột hoặc Tab vào thẻ: nét liền là bài học trước, nét đứt là bài học sau
+        </li>
+      </ul>
+
+      <RoadmapStages
+        subjectId={subjectId}
+        roadmap={roadmap}
+        done={done}
+        level={level}
+        nextId={next?.id}
+      />
     </div>
   );
 }

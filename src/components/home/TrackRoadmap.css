@@ -1,0 +1,206 @@
+.track-roadmap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Dấu "›" giữa hai cột, nằm trọn trong khe */
+.track-col + .track-col::before {
+  content: '›';
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--space-5));
+  width: var(--space-5);
+  color: var(--text-faint);
+  font-size: var(--fs-base);
+  line-height: 24px;
+  text-align: center;
+}
+
+.track-col__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.track-col__pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.track-col__desc {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-col__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--track-card-h);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+a.track-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.track-card.is-soon {
+  border-style: dashed;
+  background: transparent;
+}
+
+.track-card__no {
+  flex: none;
+  width: 20px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.track-card__glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.track-card.is-soon .track-card__glyph {
+  color: var(--text-muted);
+}
+
+.track-card__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.track-card__name {
+  overflow: hidden;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-card.is-soon .track-card__name {
+  color: var(--text-muted);
+}
+
+.track-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+}
+
+.track-card__bar {
+  position: relative;
+  width: 48px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.track-card__bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+}
+
+.track-card__go {
+  display: grid;
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--dur) var(--ease-out), color var(--dur) var(--ease);
+}
+
+a.track-card:hover .track-card__go {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.track-empty {
+  color: var(--text-muted);
+}
+
+@media (max-width: 1199px) {
+  .track-roadmap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .track-col + .track-col::before {
+    display: none;
+  }
+
+  .track-col__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .track-col__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .track-col__desc {
+    white-space: normal;
+  }
+}

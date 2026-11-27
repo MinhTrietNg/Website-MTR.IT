@@ -28,9 +28,9 @@ export default function StatusIcon({ status, size = 14 }: StatusIconProps) {
   }
   if (status === 'locked') {
     return (
+      // "Nên học sau": vòng nét đứt, không dùng ổ khoá vì chủ đề vẫn mở được.
       <svg {...common}>
-        <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
-        <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" />
+        <circle cx="8" cy="8" r="6" strokeDasharray="2.6 2.4" />
       </svg>
     );
   }

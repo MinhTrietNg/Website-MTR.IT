@@ -1,0 +1,169 @@
+/* Thanh tab dính ngay dưới header; chiều cao do --topic-bar-h quyết định */
+.topic-tabs {
+  position: sticky;
+  top: var(--header-h);
+  z-index: var(--z-sticky);
+  height: var(--topic-bar-h);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.topic-tabs__inner {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+  height: 100%;
+}
+
+.topic-tabs__lead {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 280px;
+}
+
+.topic-tabs__list {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.topic-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mép mờ báo còn tab bị khuất */
+.topic-tabs__list.fade-right {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--space-6)), transparent);
+}
+
+.topic-tabs__list.fade-left {
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--space-6)), transparent);
+}
+
+.topic-tabs__list.fade-left.fade-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--space-6),
+    #000 calc(100% - var(--space-6)),
+    transparent
+  );
+}
+
+.topic-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: var(--topic-bar-h);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.topic-tabs__tab:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.topic-tabs__tab:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.topic-tabs__tab[aria-selected='true'] {
+  color: var(--text);
+}
+
+/* Gạch dưới trượt: rộng 1px, kéo giãn bằng scaleX để chỉ animate transform */
+.topic-tabs__indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform var(--dur-step) var(--ease-out);
+  pointer-events: none;
+}
+
+.topic-tabs__tab:active {
+  background: var(--surface-2);
+}
+
+.topic-tabs__short {
+  display: none;
+}
+
+.topic-tabs__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+
+.topic-tabs__trail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: none;
+}
+
+/* Dưới 1200px không đủ chỗ cho tên bài: ưu tiên các tab */
+@media (max-width: 1199px) {
+  .topic-tabs__lead {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .topic-tabs__inner {
+    gap: var(--space-2);
+  }
+
+  /* Padding nhỏ để 4 tab vừa 343px; vẫn cao 44px nên dễ chạm */
+  .topic-tabs__tab {
+    padding: 0 var(--space-2);
+  }
+
+  /* Nhãn đầy đủ vẫn còn cho trình đọc màn hình */
+  .topic-tabs__full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .topic-tabs__short {
+    display: inline;
+  }
+
+  .topic-tabs__lead {
+    display: none;
+  }
+}

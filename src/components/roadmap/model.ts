@@ -4,16 +4,13 @@ import type { Roadmap, Stage, TopicMeta } from '@/content/types';
 
 export type TopicStatus = 'done' | 'open' | 'locked';
 
-export const RELEVANCE_LABEL: Record<TopicMeta['hsgRelevance'], string> = {
-  core: 'Cốt lõi',
-  important: 'Quan trọng',
-  advanced: 'Nâng cao',
-};
+// "Cốt lõi"/"Nâng cao" là tên track, nên mức HSG dùng bộ nhãn riêng.
+export { RELEVANCE_LABEL } from '@/lib/taxonomy';
 
 export const STATUS_LABEL: Record<TopicStatus, string> = {
   done: 'Đã học xong',
-  open: 'Đang mở',
-  locked: 'Chưa mở khoá',
+  open: 'Sẵn sàng học',
+  locked: 'Nên học sau',
 };
 
 export interface StageGroup {

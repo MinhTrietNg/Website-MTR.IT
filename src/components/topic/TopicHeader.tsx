@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import type { TopicMeta } from '@/content/types';
 import DifficultyDots from '@/components/roadmap/DifficultyDots';
-import RelevanceBadge from '@/components/roadmap/RelevanceBadge';
 import StatusIcon from '@/components/roadmap/StatusIcon';
+import LevelBadge from '@/components/topic/LevelBadge';
+import { RELEVANCE_LABEL } from '@/lib/taxonomy';
 import './TopicHeader.css';
 
 interface TopicHeaderProps {
@@ -12,9 +13,11 @@ interface TopicHeaderProps {
   meta: TopicMeta;
   done: boolean;
   onToggleDone: () => void;
+  /** Link tới tab Mô phỏng; chỉ có ở bài có mô phỏng. */
+  simHref?: string;
 }
 
-/** Breadcrumb, tiêu đề và thông số nhanh của chủ đề. */
+/** Đầu trang chủ đề gọn: đường dẫn + thông số một hàng, tiêu đề, tóm tắt 2 dòng. */
 export default function TopicHeader({
   subjectId,
   subjectTitle,
@@ -22,70 +25,73 @@ export default function TopicHeader({
   meta,
   done,
   onToggleDone,
+  simHref,
 }: TopicHeaderProps) {
-  const time = meta.complexity?.time?.trim();
-  const space = meta.complexity?.space?.trim();
+  const relevance = RELEVANCE_LABEL[meta.hsgRelevance];
   return (
-    <header className="topic-header">
-      <nav className="topic-breadcrumb" aria-label="Đường dẫn">
-        <ol>
-          <li>
-            <Link to="/">Trang chủ</Link>
+    <header className="topic-head">
+      <div className="topic-head__top">
+        <nav className="topic-head__crumb" aria-label="Đường dẫn">
+          <ol>
+            <li>
+              <Link to={`/hoc/${subjectId}`}>{subjectTitle}</Link>
+            </li>
+            <li aria-current="page">{meta.title}</li>
+          </ol>
+        </nav>
+        <ul className="topic-head__meta" aria-label="Thông tin chủ đề">
+          <li title="Kỳ thi thấp nhất cần chủ đề này">
+            <span className="topic-head__k">Mức thi</span>
+            <LevelBadge topic={meta} />
           </li>
-          <li>
-            <Link to={`/hoc/${subjectId}`}>{subjectTitle}</Link>
-          </li>
-          <li aria-current="page">{meta.title}</li>
-        </ol>
-      </nav>
+          {meta.difficulty > 0 && (
+            <li title={`Độ khó ${meta.difficulty} trên 5`}>
+              <span className="topic-head__k">Độ khó</span>
+              <DifficultyDots level={meta.difficulty} />
+              <span className="topic-head__v">{meta.difficulty}/5</span>
+            </li>
+          )}
+          {relevance && (
+            <li title="Mức quan trọng của chủ đề với kỳ thi HSG">
+              <span className="topic-head__k">Mức quan trọng</span>
+              {relevance}
+            </li>
+          )}
+          {meta.estimatedHours > 0 && (
+            <li title="Thời gian học ước tính">
+              <span className="topic-head__k">Thời lượng</span>~{meta.estimatedHours} giờ
+            </li>
+          )}
+        </ul>
+      </div>
 
-      {stageLabel && <p className="topic-header__stage">{stageLabel}</p>}
-      <div className="topic-header__title-row">
-        <h1 className="topic-header__title">{meta.title}</h1>
+      <div className="topic-head__title-row">
+        <h1 className="topic-head__title">{meta.title}</h1>
+        {simHref && (
+          <Link to={simHref} className="topic-head__sim">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M5 3.5v9l7-4.5z" fill="currentColor" />
+            </svg>
+            Xem mô phỏng từng bước
+          </Link>
+        )}
         <button
           type="button"
-          className={done ? 'topic-header__done is-done' : 'topic-header__done'}
+          className={done ? 'topic-head__done is-done' : 'topic-head__done'}
           aria-pressed={done}
+          title={done ? 'Bỏ đánh dấu đã học' : 'Đánh dấu đã học'}
           onClick={onToggleDone}
         >
           <StatusIcon status={done ? 'done' : 'open'} size={16} />
-          {done ? 'Đã học' : 'Đánh dấu đã học'}
+          <span className="topic-head__done-text">{done ? 'Đã học' : 'Đánh dấu đã học'}</span>
         </button>
       </div>
-      {meta.summary && <p className="topic-header__summary">{meta.summary}</p>}
 
-      <dl className="topic-header__facts">
-        <div className="topic-header__fact">
-          <dt>Độ khó</dt>
-          <dd>
-            <DifficultyDots level={meta.difficulty} />
-          </dd>
-        </div>
-        <div className="topic-header__fact">
-          <dt>Mức HSG</dt>
-          <dd>
-            <RelevanceBadge value={meta.hsgRelevance} />
-          </dd>
-        </div>
-        {meta.estimatedHours > 0 && (
-          <div className="topic-header__fact">
-            <dt>Thời lượng</dt>
-            <dd className="topic-header__mono">~{meta.estimatedHours} giờ</dd>
-          </div>
-        )}
-        {time && (
-          <div className="topic-header__fact">
-            <dt>Thời gian</dt>
-            <dd className="topic-header__mono">{time}</dd>
-          </div>
-        )}
-        {space && (
-          <div className="topic-header__fact">
-            <dt>Bộ nhớ</dt>
-            <dd className="topic-header__mono">{space}</dd>
-          </div>
-        )}
-      </dl>
+      {meta.summary && (
+        <p className="topic-head__summary" title={meta.summary}>
+          {meta.summary}
+        </p>
+      )}
     </header>
   );
 }

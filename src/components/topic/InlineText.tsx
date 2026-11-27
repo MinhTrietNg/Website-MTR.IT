@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import './InlineText.css';
 
+/** Ngưỡng ký tự: code nội dòng ngắn hơn giữ trên một dòng. */
+const SHORT_CODE = 28;
+
 /** Tách định dạng nội dòng `code` và **đậm** thành node React an toàn. */
 export function parseInline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -12,7 +15,13 @@ export function parseInline(text: string): ReactNode[] {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1] !== undefined) {
       out.push(
-        <code key={key++} className="topic-inline-code">
+        // Đoạn ngắn không được gãy giữa biểu thức; đoạn dài cho gãy để không tràn khung.
+        <code
+          key={key++}
+          className={
+            m[1].length <= SHORT_CODE ? 'topic-inline-code is-short' : 'topic-inline-code'
+          }
+        >
           {m[1]}
         </code>,
       );

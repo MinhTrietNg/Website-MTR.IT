@@ -1,16 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { subjects } from '@/content/subjects';
-import { getOrderedTopics, getProblems, getRoadmap, getTopicMeta } from '@/content';
-import { listVisualizationIds } from '@/visualizer/registry';
+import { getRoadmap, getTopicMeta } from '@/content';
+import { hasVisualization } from '@/visualizer/registry';
 import Button from '@/components/ui/Button';
-import Badge from '@/components/ui/Badge';
-import Card from '@/components/ui/Card';
+import TrackRoadmap from '@/components/home/TrackRoadmap';
 import HeroScene from '@/three/HeroScene';
 import { useInView, usePrefersReducedMotion } from '@/three/sceneEnv';
+import { ROADMAP_ANCHOR, scrollToId, useGoToRoadmap, type ScrollState } from '@/lib/navigation';
+import { useResumeTarget } from '@/lib/resume';
+import { firstStart, orderedSubjects } from '@/lib/taxonomy';
 import './HomePage.css';
 
-const MAIN_SUBJECT = 'graph';
+/** Chuyên đề chứa chủ đề BFS (khối xem trước dẫn tới đó), tìm theo dữ liệu. */
+function findTopicHref(topicId: string): string | undefined {
+  const s = subjects.find((x) => getTopicMeta(x.id, topicId));
+  return s ? `/hoc/${s.id}/${topicId}?tab=mo-phong` : undefined;
+}
 
 /* ---------- Dữ liệu minh hoạ cho khối xem trước mô phỏng ---------- */
 
@@ -238,8 +244,7 @@ function CodePreview() {
     setIndex((i) => Math.min(Math.max(i + delta, 0), last));
   };
 
-  const bfsMeta = getTopicMeta(MAIN_SUBJECT, 'bfs');
-  const target = bfsMeta ? `/hoc/${MAIN_SUBJECT}/bfs` : `/hoc/${MAIN_SUBJECT}`;
+  const target = findTopicHref('bfs');
 
   return (
     <div ref={rootRef} className="home-sim">
@@ -336,10 +341,12 @@ function CodePreview() {
             disabled={index === last} aria-label="Bước sau">
             Sau
           </Button>
-          <Button to={target} variant="ghost" size="sm">
-            Mở mô phỏng đầy đủ
-            <ArrowIcon />
-          </Button>
+          {target && (
+            <Button to={target} variant="ghost" size="sm">
+              Mở mô phỏng đầy đủ
+              <ArrowIcon />
+            </Button>
+          )}
         </div>
       </div>
     </div>
@@ -349,26 +356,49 @@ function CodePreview() {
 /* ---------- Trang chủ ---------- */
 
 export default function HomePage() {
-  const roadmap = getRoadmap(MAIN_SUBJECT);
-  const firstTopic = getOrderedTopics(MAIN_SUBJECT)[0];
-  const stats = [
-    { value: roadmap.topics.length, label: 'chủ đề đồ thị', hint: 'theo lộ trình' },
-    { value: roadmap.stages.length, label: 'chặng học', hint: 'từ nền tảng tới nâng cao' },
-    {
-      value: listVisualizationIds().length,
-      label: 'mô phỏng code',
-      hint: 'chạy từng bước',
-    },
-    {
-      value: getProblems(MAIN_SUBJECT).length,
-      label: 'bài tập chọn lọc',
-      hint: 'kèm gợi ý',
-    },
-  ];
+  const location = useLocation();
+  const navigate = useNavigate();
+  const goToRoadmap = useGoToRoadmap();
+  const start = useMemo(() => firstStart(), []);
 
-  const scrollToHow = () => {
-    document.getElementById('cach-hoc')?.scrollIntoView({ block: 'start' });
-  };
+  // Số liệu thật trên mọi chuyên đề đang mở.
+  const stats = useMemo(() => {
+    const open = orderedSubjects().filter((o) => o.open);
+    let topics = 0;
+    let sims = 0;
+    for (const o of open) {
+      const list = getRoadmap(o.subject.id).topics;
+      topics += list.length;
+      sims += list.filter((t) => hasVisualization(t.id)).length;
+    }
+    return [
+      { value: open.length, label: 'chuyên đề đang mở' },
+      { value: topics, label: 'chủ đề' },
+      { value: sims, label: 'chủ đề có mô phỏng code' },
+    ].filter((s) => s.value > 0);
+  }, []);
+
+  // Đến từ trang khác qua nút "Lộ trình": cuộn tới khối lộ trình rồi xoá state.
+  useEffect(() => {
+    const target = (location.state as ScrollState | null)?.scrollTo;
+    if (!target) return;
+    const id = window.requestAnimationFrame(() => {
+      scrollToId(target);
+      navigate('.', { replace: true, state: null });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [location.state, navigate]);
+
+  const primary = start
+    ? {
+        to: `/hoc/${start.subject.id}/${start.topic.id}`,
+        label: start.isVeryFirst ? 'Bắt đầu từ số 0' : `Bắt đầu: ${start.subject.title}`,
+      }
+    : null;
+  const target = useResumeTarget();
+  const resume =
+    target?.kind === 'resume' ? { to: target.href, label: `Học tiếp: ${target.title}` } : null;
+  const showResume = resume && resume.to !== primary?.to;
 
   return (
     <div className="home">
@@ -377,61 +407,113 @@ export default function HomePage() {
         <div className="home-hero-grid-bg" aria-hidden="true" />
         <div className="container home-hero-inner">
           <div className="home-hero-copy">
-            <p className="home-eyebrow">Luyện thi HSG Tin học · THPT</p>
+            <p className="home-eyebrow">Từ con số 0 tới kỳ thi Quốc gia</p>
             <h1 id="home-title" className="home-title">
-              MTR<span className="home-title-dot">.</span>IT
+              Học lập trình thi đấu bằng cách <em>nhìn</em> code chạy
             </h1>
-            <p className="home-tagline">
-              Học thuật toán bằng cách <em>nhìn</em> code chạy.
-            </p>
             <p className="home-lead">
-              Lộ trình rõ ràng, lý thuyết ngắn gọn và mô phỏng C++ từng bước: thấy
-              hàng đợi đổi ra sao, đỉnh nào được thăm, vì sao thuật toán đúng.
+              Một lộ trình liền mạch từ C++ cơ bản tới các chủ đề của kỳ thi{' '}
+              <abbr title="Kỳ thi chọn học sinh giỏi Quốc gia môn Tin học">VOI</abbr>: lý thuyết
+              ngắn gọn, mô phỏng C++ từng bước và bài tập chọn lọc.
             </p>
             <div className="home-cta">
-              <Button to={`/hoc/${MAIN_SUBJECT}`} size="lg">
-                Bắt đầu với Lý thuyết đồ thị
-                <ArrowIcon />
-              </Button>
-              <Button variant="secondary" size="lg" onClick={scrollToHow}>
-                Xem cách học
-              </Button>
+              {primary ? (
+                <Button to={primary.to} size="lg">
+                  {primary.label}
+                  <ArrowIcon />
+                </Button>
+              ) : (
+                <Button size="lg" onClick={goToRoadmap}>
+                  Xem lộ trình
+                  <ArrowIcon />
+                </Button>
+              )}
+              {showResume && resume ? (
+                <Button to={resume.to} variant="secondary" size="lg">
+                  <span className="home-cta-text">{resume.label}</span>
+                </Button>
+              ) : (
+                primary && (
+                  <Button variant="secondary" size="lg" onClick={goToRoadmap}>
+                    Xem lộ trình
+                  </Button>
+                )
+              )}
             </div>
+            {stats.length > 0 && (
+              <ul className="home-facts" aria-label="Số liệu">
+                {stats.map((s) => (
+                  <li key={s.label}>
+                    <strong>{s.value}</strong> {s.label}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          <div className="home-hero-visual">
-            <HeroScene />
-            <span className="home-hero-chip home-hero-chip--tl">bfs(s)</span>
-            <span className="home-hero-chip home-hero-chip--br">
-              <i className="home-chip-dot is-active" />
+          <figure className="home-hero-figure">
+            <div className="home-hero-visual">
+              <HeroScene />
+            </div>
+            <figcaption className="home-hero-caption">
+              <span className="home-chip-dot is-active" aria-hidden="true" />
               lớp 0
-              <i className="home-chip-sep" />
-              <i className="home-chip-dot is-visited" />
-              lớp 1, 2, 3 …
-            </span>
-          </div>
+              <span className="home-chip-dot is-visited" aria-hidden="true" />
+              lớp 1, 2, 3: BFS lan dần từ đỉnh nguồn
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* Số liệu */}
-      <section className="container home-section home-stats-wrap" aria-label="Số liệu">
-        <ul className="home-stats">
-          {stats.map((s) => (
-            <li key={s.label} className="home-stat">
-              <span className="home-stat-value">{s.value}</span>
-              <span className="home-stat-label">{s.label}</span>
-              <span className="home-stat-hint">{s.hint}</span>
-            </li>
-          ))}
-        </ul>
+      {/* Lộ trình tổng */}
+      <section
+        id={ROADMAP_ANCHOR}
+        className="container home-section home-roadmap"
+        aria-labelledby="home-roadmap-title"
+        tabIndex={-1}
+      >
+        <header className="home-section-head">
+          <p className="home-eyebrow">Lộ trình</p>
+          <h2 id="home-roadmap-title" className="home-h2">
+            Lộ trình từ con số 0
+          </h2>
+          <p className="home-section-lead">
+            Học theo thứ tự Nền tảng, Cốt lõi rồi Nâng cao. Mỗi chuyên đề là một lộ trình
+            nhỏ với các chủ đề xếp theo phụ thuộc.
+          </p>
+        </header>
+        <TrackRoadmap />
+      </section>
+
+      {/* Xem trước mô phỏng */}
+      <section className="container home-section" aria-labelledby="home-sim-title">
+        <div className="home-sim-layout">
+          <header className="home-section-head home-sim-intro">
+            <p className="home-eyebrow">Mô phỏng code</p>
+            <h2 id="home-sim-title" className="home-h2">
+              Từng dòng code, từng thay đổi trạng thái
+            </h2>
+            <p className="home-section-lead">
+              Dòng đang chạy được tô sáng; đồ thị, hàng đợi và biến cập nhật ngay bên cạnh.
+              Tua tới, tua lui để hiểu vì sao thuật toán đúng.
+            </p>
+            <ul className="home-sim-points">
+              <li>Mã C++ đầy đủ, biên dịch được</li>
+              <li>Giải thích tiếng Việt cho từng bước</li>
+              <li>Hàng đợi, ngăn xếp, mảng hiển thị trực tiếp</li>
+            </ul>
+          </header>
+          <CodePreview />
+        </div>
       </section>
 
       {/* Học thế nào */}
-      <section id="cach-hoc" className="container home-section"
-        aria-labelledby="home-how-title">
+      <section id="cach-hoc" className="container home-section" aria-labelledby="home-how-title">
         <header className="home-section-head">
           <p className="home-eyebrow">Quy trình</p>
-          <h2 id="home-how-title" className="home-h2">Học thế nào</h2>
+          <h2 id="home-how-title" className="home-h2">
+            Học thế nào
+          </h2>
           <p className="home-section-lead">
             Mỗi chủ đề đi qua bốn bước, từ biết mình ở đâu tới tự tay giải bài.
           </p>
@@ -445,100 +527,6 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* Chuyên đề */}
-      <section className="container home-section" aria-labelledby="home-subjects-title">
-        <header className="home-section-head">
-          <p className="home-eyebrow">Chuyên đề</p>
-          <h2 id="home-subjects-title" className="home-h2">Chọn chuyên đề</h2>
-          <p className="home-section-lead">
-            Bắt đầu với đồ thị; các chuyên đề khác đang được biên soạn.
-          </p>
-        </header>
-        <ul className="home-subjects">
-          {subjects.map((s) => {
-            const available = s.status === 'available';
-            const topicCount = getRoadmap(s.id).topics.length;
-            return (
-              <li key={s.id} className="home-subject-item">
-                <Card
-                  to={available ? `/hoc/${s.id}` : undefined}
-                  disabled={!available}
-                  className="home-subject"
-                >
-                  <div className="home-subject-top">
-                    <span className="home-subject-glyph" aria-hidden="true">
-                      {s.glyph}
-                    </span>
-                    {available ? (
-                      <Badge tone="accent">Đang mở</Badge>
-                    ) : (
-                      <Badge tone="neutral">Sắp ra mắt</Badge>
-                    )}
-                  </div>
-                  <h3 className="home-h3">{s.title}</h3>
-                  <p className="home-subject-tagline">{s.tagline}</p>
-                  <p className="home-subject-desc">{s.description}</p>
-                  <div className="home-subject-foot">
-                    {available ? (
-                      <>
-                        <span className="home-subject-meta">{topicCount} chủ đề</span>
-                        <span className="home-subject-go">
-                          Vào học
-                          <ArrowIcon />
-                        </span>
-                      </>
-                    ) : (
-                      <span className="home-subject-meta">Đang biên soạn</span>
-                    )}
-                  </div>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* Xem trước mô phỏng */}
-      <section className="container home-section" aria-labelledby="home-sim-title">
-        <div className="home-sim-layout">
-          <header className="home-section-head home-sim-intro">
-            <p className="home-eyebrow">Mô phỏng code</p>
-            <h2 id="home-sim-title" className="home-h2">
-              Từng dòng code, từng thay đổi trạng thái
-            </h2>
-            <p className="home-section-lead">
-              Dòng đang chạy được tô sáng; đồ thị, hàng đợi và biến cập nhật ngay
-              bên cạnh. Tua tới, tua lui để hiểu vì sao thuật toán đúng.
-            </p>
-            <ul className="home-sim-points">
-              <li>Mã C++ đầy đủ, biên dịch được</li>
-              <li>Giải thích tiếng Việt cho từng bước</li>
-              <li>Hàng đợi, ngăn xếp, mảng hiển thị trực tiếp</li>
-            </ul>
-          </header>
-          <CodePreview />
-        </div>
-      </section>
-
-      {/* Lời kêu gọi cuối */}
-      <section className="container home-section">
-        <div className="home-final">
-          <div>
-            <h2 className="home-h2">Sẵn sàng bắt đầu?</h2>
-            {firstTopic && (
-              <p className="home-section-lead">
-                Chủ đề đầu tiên: {firstTopic.title}, khoảng{' '}
-                {firstTopic.estimatedHours} giờ.
-              </p>
-            )}
-          </div>
-          <Link to={`/hoc/${MAIN_SUBJECT}`} className="home-final-link">
-            Mở lộ trình Lý thuyết đồ thị
-            <ArrowIcon />
-          </Link>
-        </div>
       </section>
     </div>
   );

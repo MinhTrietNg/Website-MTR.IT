@@ -26,13 +26,27 @@
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 
-.topic-problems__chip:hover {
+.topic-problems__chip:hover:not(:disabled) {
   color: var(--text);
   border-color: var(--border-strong);
 }
 
+.topic-problems__chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Chú thích trung thực cho link chưa được kiểm tra */
+.topic-problem__unverified {
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--warning);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+}
+
 .topic-problems__chip:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-outline);
   outline-offset: 2px;
 }
 
@@ -127,7 +141,7 @@
 }
 
 .topic-problem__title a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-outline);
   outline-offset: 2px;
 }
 
@@ -174,7 +188,7 @@
 }
 
 .topic-problem__hint-btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: var(--focus-outline);
   outline-offset: 2px;
 }
 

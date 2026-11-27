@@ -1,44 +1,48 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getOrderedTopics, getProblems, getRoadmap, loadTopicContent } from '@/content';
 import { getSubject } from '@/content/subjects';
-import type { TopicContent } from '@/content/types';
-import { useProgress } from '@/lib/progress';
-import { hasVisualization, loadVisualization } from '@/visualizer/registry';
-import type { VizGraph } from '@/visualizer/types';
+import type { TopicContent, TopicMeta } from '@/content/types';
+import { recordVisit, useProgress } from '@/lib/progress';
+import { useMediaQuery } from '@/lib/media';
+import { hasVisualization } from '@/visualizer/registry';
 import { groupByStage } from '@/components/roadmap/model';
 import CodeBlock from '@/components/topic/CodeBlock';
 import InlineText from '@/components/topic/InlineText';
 import ProblemList from '@/components/topic/ProblemList';
 import TheoryRenderer from '@/components/topic/TheoryRenderer';
 import TopicHeader from '@/components/topic/TopicHeader';
+import TopicModel3D from '@/components/topic/TopicModel3D';
 import TopicPager from '@/components/topic/TopicPager';
+import TopicTabs, { panelId, tabId, type TabDef } from '@/components/topic/TopicTabs';
 import TopicToc, { type TocItem } from '@/components/topic/TopicToc';
 import './TopicPage.css';
 
-const Graph3D = lazy(() => import('@/three/Graph3D'));
 const CodeTracePlayer = lazy(() => import('@/visualizer/CodeTracePlayer'));
+
+/* Tab của trang chủ đề; tab mặc định không ghi lên URL. */
+type TabKey = 'tong-quan' | 'mo-phong' | 'code' | 'bai-tap';
+const DEFAULT_TAB: TabKey = 'tong-quan';
+const TAB_PARAM = 'tab';
+const ID_PREFIX = 'chu-de';
 
 type LoadState =
   | { key: string; status: 'loading' }
   | { key: string; status: 'ready'; content: TopicContent | null }
   | { key: string; status: 'error' };
 
-interface SectionProps {
-  id: string;
-  title: string;
-  children: ReactNode;
-  wide?: boolean;
-}
-
-function Section({ id, title, children, wide }: SectionProps) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section
-      id={id}
-      tabIndex={-1}
-      className={wide ? 'topic-section topic-section--wide' : 'topic-section'}
-      aria-labelledby={`${id}-h`}
-    >
+    <section id={id} tabIndex={-1} className="topic-section" aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`} className="topic-section__title">
         {title}
       </h2>
@@ -57,59 +61,33 @@ function Loading({ label }: { label: string }) {
   );
 }
 
+function ArrowIcon({ dir = 'right' }: { dir?: 'left' | 'right' }) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        d={dir === 'right' ? 'M3 8h9.5M8.5 4l4 4-4 4' : 'M13 8H3.5M7.5 4l-4 4 4 4'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function TopicPage() {
   const { subjectId = '', topicId = '' } = useParams();
   const subject = getSubject(subjectId);
-  const roadmap = getRoadmap(subjectId);
-  const meta = roadmap.topics.find((t) => t.id === topicId);
-  const { isDone, toggle } = useProgress(subjectId);
-  const key = `${subjectId}/${topicId}`;
-  const [load, setLoad] = useState<LoadState>({ key, status: 'loading' });
-
-  useEffect(() => {
-    let alive = true;
-    setLoad({ key, status: 'loading' });
-    loadTopicContent(subjectId, topicId)
-      .then((content) => alive && setLoad({ key, status: 'ready', content }))
-      .catch(() => alive && setLoad({ key, status: 'error' }));
-    window.scrollTo(0, 0);
-    return () => {
-      alive = false;
-    };
-  }, [key, subjectId, topicId]);
-
-  // Mô hình 3D dựng lại đúng đồ thị mà phần mô phỏng code của chủ đề sử dụng.
-  const [graph3d, setGraph3d] = useState<{ key: string; graph: VizGraph }>();
-  useEffect(() => {
-    let alive = true;
-    loadVisualization(topicId)
-      .then((v) => alive && v && setGraph3d({ key, graph: v.graph }))
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [key, topicId]);
-
-  const ordered = useMemo(() => getOrderedTopics(subjectId), [subjectId]);
-  const idx = ordered.findIndex((t) => t.id === topicId);
-  const problems = useMemo(() => getProblems(subjectId, topicId), [subjectId, topicId]);
-  const stageLabel = useMemo(() => {
-    const g = groupByStage(roadmap).find((s) => s.topics.some((t) => t.id === topicId));
-    return g ? `Giai đoạn ${g.index} · ${g.stage.title}` : undefined;
-  }, [roadmap, topicId]);
+  const meta = getRoadmap(subjectId).topics.find((t) => t.id === topicId);
 
   if (!meta) {
     return (
       <div className="container topic-page">
         <div className="topic-empty">
           <h1 className="topic-empty__title">Không tìm thấy chủ đề</h1>
-          <p className="topic-empty__text">
-            Chủ đề này không tồn tại hoặc đã được đổi tên.
-          </p>
-          <Link
-            to={subject ? `/hoc/${subjectId}` : '/'}
-            className="topic-empty__link"
-          >
+          <p className="topic-empty__text">Chủ đề này không tồn tại hoặc đã được đổi tên.</p>
+          <Link to={subject ? `/hoc/${subjectId}` : '/'} className="topic-empty__link">
             {subject ? `Về lộ trình ${subject.title}` : 'Về trang chủ'}
           </Link>
         </div>
@@ -117,115 +95,317 @@ export default function TopicPage() {
     );
   }
 
-  const current = load.key === key ? load : { key, status: 'loading' as const };
-  const content = current.status === 'ready' ? current.content : null;
+  // Khoá theo chủ đề: đổi bài thì trạng thái tab và player làm mới hoàn toàn.
+  return (
+    <TopicWorkspace
+      key={`${subjectId}/${topicId}`}
+      subjectId={subjectId}
+      subjectTitle={subject?.title ?? subjectId}
+      meta={meta}
+    />
+  );
+}
+
+interface WorkspaceProps {
+  subjectId: string;
+  subjectTitle: string;
+  meta: TopicMeta;
+}
+
+function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
+  const topicId = meta.id;
+  const roadmap = getRoadmap(subjectId);
+  const { isDone, toggle, done } = useProgress(subjectId);
+  const [params, setParams] = useSearchParams();
+  const wide = useMediaQuery('(min-width: 1200px)');
+  const narrow = useMediaQuery('(max-width: 767px)');
+
+  /* ---------- Dữ liệu ---------- */
+  const [load, setLoad] = useState<LoadState>({ key: topicId, status: 'loading' });
+  useEffect(() => {
+    let alive = true;
+    loadTopicContent(subjectId, topicId)
+      .then((content) => alive && setLoad({ key: topicId, status: 'ready', content }))
+      .catch(() => alive && setLoad({ key: topicId, status: 'error' }));
+    return () => {
+      alive = false;
+    };
+  }, [subjectId, topicId]);
+
+  const ordered = useMemo(() => getOrderedTopics(subjectId), [subjectId]);
+  const idx = ordered.findIndex((t) => t.id === topicId);
+  const prev = idx > 0 ? ordered[idx - 1] : undefined;
+  const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : undefined;
+  const problems = useMemo(() => getProblems(subjectId, topicId), [subjectId, topicId]);
+  const stage = useMemo(
+    () => groupByStage(roadmap).find((s) => s.topics.some((t) => t.id === topicId)),
+    [roadmap, topicId],
+  );
+  const viz = hasVisualization(topicId);
+
+  const content = load.status === 'ready' ? load.content : null;
   const sections = content?.sections?.filter((s) => s.blocks?.length) ?? [];
   const code = content?.code?.filter((c) => c.source?.trim()) ?? [];
   const keyIdeas = (meta.keyIdeas ?? []).filter(Boolean);
   const pitfalls = (meta.pitfalls ?? []).filter(Boolean);
   const references = (meta.references ?? []).filter((r) => r.url);
-  const viz = hasVisualization(topicId);
-  const loading = current.status === 'loading';
+  const time = meta.complexity?.time?.trim();
+  const space = meta.complexity?.space?.trim();
 
-  // Thứ tự mục cố định; mục không có dữ liệu thì không render.
+  /* ---------- Tab và URL ---------- */
+  const tabs: TabDef<TabKey>[] = [
+    { id: 'tong-quan', label: 'Tổng quan' },
+    ...(viz ? [{ id: 'mo-phong' as const, label: 'Mô phỏng' }] : []),
+    { id: 'code', label: 'Code mẫu', short: 'Code' },
+    { id: 'bai-tap', label: 'Bài tập', count: problems.length },
+  ];
+  const raw = params.get(TAB_PARAM);
+  const active: TabKey = tabs.find((t) => t.id === raw)?.id ?? DEFAULT_TAB;
+
+  // Link tới tab Mô phỏng của bài chưa có mô phỏng: báo nhẹ thay vì im lặng chuyển tab.
+  const [noSimNotice, setNoSimNotice] = useState(raw === 'mo-phong' && !viz);
+
+  // Tab sai hoặc không có ở bài này: thay URL về tab mặc định, không thêm lịch sử.
+  useEffect(() => {
+    if (raw !== null && raw !== active) {
+      if (raw === 'mo-phong') setNoSimNotice(true);
+      setParams(
+        (p) => {
+          p.delete(TAB_PARAM);
+          return p;
+        },
+        { replace: true },
+      );
+    }
+  }, [raw, active, setParams]);
+
+  const select = (id: TabKey, mode: 'push' | 'replace') => {
+    if (id === active) return;
+    setNoSimNotice(false);
+    setParams(
+      (p) => {
+        if (id === DEFAULT_TAB) p.delete(TAB_PARAM);
+        else p.set(TAB_PARAM, id);
+        return p;
+      },
+      { replace: mode === 'replace' },
+    );
+  };
+
+  // Giữ panel đã mở (đặc biệt là player) để đổi tab không mất trạng thái.
+  const [visited, setVisited] = useState<Set<TabKey>>(() => new Set([active]));
+  if (!visited.has(active)) setVisited(new Set(visited).add(active));
+
+  useEffect(() => {
+    recordVisit(subjectId, topicId, active === DEFAULT_TAB ? undefined : active);
+  }, [subjectId, topicId, active]);
+
+  // Tab Mô phỏng: một màn hình, ẩn footer.
+  const simMode = active === 'mo-phong';
+  useEffect(() => {
+    if (!simMode) return;
+    const root = document.documentElement;
+    root.classList.add('is-app-mode');
+    return () => root.classList.remove('is-app-mode');
+  }, [simMode]);
+
+  // Vào bài mới: lên đầu trang. Đổi tab khi đã cuộn qua header: đưa thanh tab về sát header.
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const firstRun = useRef(true);
+  useLayoutEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (simMode) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const el = sentinelRef.current;
+    if (!el) return;
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - headerH;
+    if (window.scrollY > top) window.scrollTo(0, top);
+  }, [active, simMode]);
+
+  /* ---------- Thanh tab ---------- */
+  const doneCount = ordered.reduce((n, t) => n + (done.has(t.id) ? 1 : 0), 0);
+  const pct = ordered.length ? Math.round((doneCount / ordered.length) * 100) : 0;
+  const tabQuery = active === DEFAULT_TAB ? '' : `?${TAB_PARAM}=${active}`;
+  const hrefOf = (t: TopicMeta) => `/hoc/${subjectId}/${t.id}${tabQuery}`;
+
+  const lead = simMode ? (
+    <p className="topic-bar-crumb">
+      <Link to={`/hoc/${subjectId}`} className="topic-bar-crumb__subject">
+        {subjectTitle}
+      </Link>
+      <span className="topic-bar-crumb__sep" aria-hidden="true">
+        ›
+      </span>
+      <span className="topic-bar-crumb__title" title={meta.title}>
+        {meta.title}
+      </span>
+    </p>
+  ) : undefined;
+
+  const trail = (
+    <>
+      {ordered.length > 0 && (
+        <div
+          className="topic-bar-progress"
+          aria-label={`Đã học ${doneCount} trên ${ordered.length} chủ đề của chuyên đề ${subjectTitle}`}
+          role="img"
+        >
+          <span className="topic-bar-progress__text">
+            {doneCount}/{ordered.length} đã học
+          </span>
+          <span className="topic-bar-progress__track" aria-hidden="true">
+            <span className="topic-bar-progress__fill" style={{ width: `${pct}%` }} />
+          </span>
+        </div>
+      )}
+      <nav className="topic-bar-nav" aria-label="Chuyển bài">
+        {prev ? (
+          <Link
+            to={hrefOf(prev)}
+            className="topic-bar-nav__btn"
+            aria-label={`Bài trước: ${prev.title}`}
+            title={`Bài trước: ${prev.title}`}
+          >
+            <ArrowIcon dir="left" />
+          </Link>
+        ) : (
+          <span className="topic-bar-nav__btn is-disabled" aria-hidden="true">
+            <ArrowIcon dir="left" />
+          </span>
+        )}
+        {next ? (
+          <Link
+            to={hrefOf(next)}
+            className="topic-bar-nav__btn"
+            aria-label={`Bài tiếp: ${next.title}`}
+            title={`Bài tiếp: ${next.title}`}
+          >
+            <ArrowIcon />
+          </Link>
+        ) : (
+          <span className="topic-bar-nav__btn is-disabled" aria-hidden="true">
+            <ArrowIcon />
+          </span>
+        )}
+      </nav>
+    </>
+  );
+
+  /* ---------- Nút cuối tab ---------- */
+  const nextTabOf = (id: TabKey): TabDef<TabKey> | undefined => {
+    const i = tabs.findIndex((t) => t.id === id);
+    return i >= 0 ? tabs[i + 1] : undefined;
+  };
+  const nextTabButton = (from: TabKey) => {
+    const t = nextTabOf(from);
+    if (!t) return null;
+    return (
+      <div className="topic-next">
+        <button type="button" className="topic-next__btn" onClick={() => select(t.id, 'push')}>
+          Tiếp theo: {t.label}
+          <ArrowIcon />
+        </button>
+      </div>
+    );
+  };
+
+  /* ---------- Tổng quan ---------- */
   const toc: TocItem[] = [];
-  if (meta.intuition || keyIdeas.length) toc.push({ id: 'truc-giac', label: 'Trực giác' });
-  if (viz) toc.push({ id: 'mo-hinh-3d', label: 'Mô hình 3D' });
+  if (meta.intuition) toc.push({ id: 'truc-giac', label: 'Trực giác' });
+  if (keyIdeas.length) toc.push({ id: 'y-chinh', label: 'Ý chính' });
   if (sections.length) toc.push({ id: 'ly-thuyet', label: 'Lý thuyết' });
-  if (viz) toc.push({ id: 'mo-phong', label: 'Mô phỏng code' });
-  if (code.length) toc.push({ id: 'code-mau', label: 'Code mẫu C++' });
-  if (pitfalls.length) toc.push({ id: 'loi-thuong-gap', label: 'Lỗi thường gặp' });
-  if (problems.length) toc.push({ id: 'bai-tap', label: 'Bài tập' });
+  if (time || space) toc.push({ id: 'do-phuc-tap', label: 'Độ phức tạp' });
+  if (pitfalls.length) toc.push({ id: 'tu-kiem-tra', label: 'Tự kiểm tra' });
   if (references.length) toc.push({ id: 'tham-khao', label: 'Tham khảo' });
   const tocKey = toc.map((t) => t.id).join('|');
+  // ≥1200: 3D ở cột phải (rộng --topic-aside-w, 4:3). Nhỏ hơn: nằm trong luồng, sau phần mở đầu.
+  const modelH = wide ? 300 : narrow ? 260 : 320;
+  const hasAside = wide && (viz || toc.length > 1);
 
-  return (
-    <div className="container topic-page">
-      <TopicHeader
-        subjectId={subjectId}
-        subjectTitle={subject?.title ?? subjectId}
-        stageLabel={stageLabel}
-        meta={meta}
-        done={isDone(meta.id)}
-        onToggleDone={() => toggle(meta.id)}
-      />
+  const model = viz && (
+    <TopicModel3D
+      topicId={topicId}
+      height={modelH}
+      caption={`Đồ thị dùng trong mô phỏng ${meta.title}`}
+    />
+  );
+  const inlineModel = !wide && viz && <div className="topic-model-inline">{model}</div>;
 
-      <div className="topic-page__layout">
-        <div className="topic-page__main">
-          {(meta.intuition || keyIdeas.length > 0) && (
-            <Section id="truc-giac" title="Trực giác">
-              {meta.intuition && (
-                <p className="topic-intuition">
-                  <InlineText text={meta.intuition} />
-                </p>
-              )}
-              {keyIdeas.length > 0 && (
-                <ul className="topic-keyideas">
-                  {keyIdeas.map((k, i) => (
-                    <li key={i}>
-                      <span className="topic-keyideas__no">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span>
-                        <InlineText text={k} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
-          )}
+  const complexity = (time || space) && (
+    <ul className="topic-complexity">
+      {time && (
+        <li>
+          <span className="topic-complexity__k">Thời gian</span>
+          <code>{time}</code>
+        </li>
+      )}
+      {space && (
+        <li>
+          <span className="topic-complexity__k">Bộ nhớ</span>
+          <code>{space}</code>
+        </li>
+      )}
+    </ul>
+  );
 
-          {viz && (
-            <Section id="mo-hinh-3d" title="Mô hình 3D">
-              <div className="topic-frame">
-                <Suspense fallback={<Loading label="Đang tải mô hình 3D…" />}>
-                  <Graph3D
-                    key={topicId}
-                    height={360}
-                    graph={graph3d?.key === key ? graph3d.graph : undefined}
-                  />
-                </Suspense>
-              </div>
-            </Section>
-          )}
+  const intro = meta.intuition && (
+    <Section id="truc-giac" title="Trực giác">
+      <p className="topic-intuition">
+        <InlineText text={meta.intuition} />
+      </p>
+    </Section>
+  );
+  const ideas = keyIdeas.length > 0 && (
+    <Section id="y-chinh" title="Ý chính">
+      <ol className="topic-keyideas">
+        {keyIdeas.map((k, i) => (
+          <li key={i}>
+            <InlineText text={k} />
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
 
-          {loading && <Loading label="Đang tải nội dung lý thuyết…" />}
-          {current.status === 'error' && (
-            <p className="topic-note">
-              Không tải được nội dung chi tiết. Hãy thử tải lại trang.
-            </p>
-          )}
-          {current.status === 'ready' && !content && (
-            <p className="topic-note">Nội dung chi tiết của chủ đề đang được biên soạn.</p>
-          )}
-
-          {sections.length > 0 && (
-            <Section id="ly-thuyet" title="Lý thuyết">
-              <TheoryRenderer sections={sections} />
-            </Section>
-          )}
-
-          {viz && (
-            <Section id="mo-phong" title="Mô phỏng code" wide>
-              <Suspense fallback={<Loading label="Đang tải mô phỏng…" />}>
-                <CodeTracePlayer key={topicId} topicId={topicId} />
-              </Suspense>
-            </Section>
-          )}
-
-          {code.length > 0 && (
-            <Section id="code-mau" title="Code mẫu C++">
-              <div className="topic-stack">
-                {code.map((c, i) => (
-                  <CodeBlock key={i} source={c.source} title={c.title} explain={c.explain} />
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {pitfalls.length > 0 && (
-            <Section id="loi-thuong-gap" title="Lỗi thường gặp">
+  const overview = (
+    <div className={hasAside ? 'container topic-overview has-aside' : 'container topic-overview'}>
+      <div className="topic-overview__main">
+        {intro}
+        {ideas}
+        {inlineModel}
+        {load.status === 'loading' && <Loading label="Đang tải nội dung lý thuyết…" />}
+        {load.status === 'error' && (
+          <p className="topic-note">Không tải được nội dung chi tiết. Hãy thử tải lại trang.</p>
+        )}
+        {load.status === 'ready' && sections.length === 0 && (
+          <p className="topic-note">Phần lý thuyết chi tiết của chủ đề đang được biên soạn.</p>
+        )}
+        {sections.length > 0 && (
+          <Section id="ly-thuyet" title="Lý thuyết">
+            <TheoryRenderer sections={sections} />
+          </Section>
+        )}
+        {complexity && (
+          <Section id="do-phuc-tap" title="Độ phức tạp">
+            {complexity}
+          </Section>
+        )}
+        {pitfalls.length > 0 && (
+          // Lỗi thường gặp của meta gộp thành danh sách tự kiểm tra thu gọn, tránh lặp với
+          // callout cảnh báo trong phần lý thuyết.
+          <section id="tu-kiem-tra" tabIndex={-1} className="topic-section">
+            <details className="topic-check">
+              <summary className="topic-check__summary">
+                <span className="topic-section__title">Tự kiểm tra trước khi nộp</span>
+                <span className="topic-check__count">{pitfalls.length} điểm</span>
+              </summary>
               <ul className="topic-pitfalls">
                 {pitfalls.map((p, i) => (
                   <li key={i}>
@@ -233,40 +413,129 @@ export default function TopicPage() {
                   </li>
                 ))}
               </ul>
-            </Section>
-          )}
+            </details>
+          </section>
+        )}
+        {references.length > 0 && (
+          <Section id="tham-khao" title="Tham khảo">
+            <ul className="topic-refs">
+              {references.map((r, i) => (
+                <li key={i}>
+                  <a href={r.url} target="_blank" rel="noopener noreferrer">
+                    {r.label || r.url}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+        {nextTabButton('tong-quan')}
+      </div>
 
-          {problems.length > 0 && (
-            <Section id="bai-tap" title="Bài tập">
-              <ProblemList problems={problems} />
-            </Section>
-          )}
-
-          {references.length > 0 && (
-            <Section id="tham-khao" title="Tham khảo">
-              <ul className="topic-refs">
-                {references.map((r, i) => (
-                  <li key={i}>
-                    <a href={r.url} target="_blank" rel="noopener noreferrer">
-                      {r.label || r.url}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          <TopicPager
-            subjectId={subjectId}
-            prev={idx > 0 ? ordered[idx - 1] : undefined}
-            next={idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : undefined}
-          />
-        </div>
-
-        <aside className="topic-page__aside">
+      {hasAside && (
+        <aside className="topic-overview__aside" aria-label="Mô hình và mục lục">
+          {model}
           <TopicToc key={tocKey} items={toc} />
         </aside>
+      )}
+    </div>
+  );
+
+  /* ---------- Code mẫu ---------- */
+  const codePanel = (
+    <div className="container topic-prose-panel">
+      {complexity && <div className="topic-code-meta">{complexity}</div>}
+      {load.status === 'loading' && <Loading label="Đang tải code mẫu…" />}
+      {load.status !== 'loading' && code.length === 0 && (
+        <p className="topic-note">Code mẫu của chủ đề đang được biên soạn.</p>
+      )}
+      {code.length > 0 && (
+        <div className="topic-stack">
+          {code.map((c, i) => (
+            <CodeBlock key={i} source={c.source} title={c.title} explain={c.explain} />
+          ))}
+        </div>
+      )}
+      {nextTabButton('code')}
+    </div>
+  );
+
+  /* ---------- Bài tập ---------- */
+  const problemPanel = (
+    <div className="container topic-prose-panel">
+      {problems.length > 0 ? (
+        <ProblemList problems={problems} />
+      ) : (
+        <p className="topic-note">Bài tập của chủ đề đang được tuyển chọn.</p>
+      )}
+      <TopicPager subjectId={subjectId} prev={prev} next={next} />
+    </div>
+  );
+
+  /* ---------- Mô phỏng ---------- */
+  const simPanel = (
+    <div className="container container--wide topic-sim">
+      <Suspense fallback={<Loading label="Đang tải mô phỏng…" />}>
+        <CodeTracePlayer topicId={topicId} />
+      </Suspense>
+    </div>
+  );
+
+  const panels: Record<TabKey, ReactNode> = {
+    'tong-quan': overview,
+    'mo-phong': simPanel,
+    code: codePanel,
+    'bai-tap': problemPanel,
+  };
+
+  return (
+    <div className={simMode ? 'topic-page is-sim' : 'topic-page'}>
+      {!simMode && (
+        <div className="container">
+          <TopicHeader
+            subjectId={subjectId}
+            subjectTitle={subjectTitle}
+            stageLabel={stage ? `Chặng ${stage.index}` : undefined}
+            simHref={viz ? `/hoc/${subjectId}/${topicId}?${TAB_PARAM}=mo-phong` : undefined}
+            meta={meta}
+            done={isDone(topicId)}
+            onToggleDone={() => toggle(topicId)}
+          />
+        </div>
+      )}
+      <div ref={sentinelRef} aria-hidden="true" />
+      <TopicTabs
+        tabs={tabs}
+        active={active}
+        onSelect={select}
+        idPrefix={ID_PREFIX}
+        label="Phần của bài"
+        isMounted={(id) => visited.has(id)}
+        lead={lead}
+        trail={trail}
+      />
+      <div className="container" role="status">
+        {noSimNotice && (
+          <p className="topic-notice">
+            Bài này chưa có mô phỏng từng bước. Bạn đang xem phần Tổng quan.
+          </p>
+        )}
       </div>
+      {tabs.map((t) =>
+        visited.has(t.id) ? (
+          <div
+            key={t.id}
+            id={panelId(ID_PREFIX, t.id)}
+            role="tabpanel"
+            aria-labelledby={tabId(ID_PREFIX, t.id)}
+            tabIndex={0}
+            hidden={t.id !== active}
+            className={`topic-panel topic-panel--${t.id}`}
+          >
+            {panels[t.id]}
+          </div>
+        ) : null,
+      )}
     </div>
   );
 }

@@ -13,7 +13,8 @@
   /* Chữ */
   --text: #e6ebf5;
   --text-muted: #9aa6c0;
-  --text-faint: #6f7b98;
+  /* Nâng từ #6f7b98 để đạt >= 4.5:1 trên --surface-2 */
+  --text-faint: #8590ab;
 
   /* Nhấn */
   --accent: #4fd1c5;
@@ -49,7 +50,9 @@
   --fs-xl: 28px;
   --fs-2xl: 36px;
   --fs-3xl: 48px;
-  --fs-display: clamp(40px, 6vw, 72px);
+  --fs-display: clamp(36px, 4.2vw, 56px);
+  --fs-2xs: 11px;
+  --fs-code: 13px;
   --lh-tight: 1.2;
   --lh-body: 1.6;
 
@@ -76,23 +79,72 @@
   --container: 1200px;
   --container-pad: 32px;
   --section-gap: 96px;
+  --container-wide: 1680px;
   --header-h: 60px;
+  /* Focus: một kiểu duy nhất, màu tách khỏi mọi --viz-* (16,3:1 trên --bg) */
+  --focus-color: #e6ebf5;
+  --focus-outline: 2px solid var(--focus-color);
+  --delay-intent: 120ms;
+  --hit-min: 44px;
+
+  /* Khung "một màn hình" bên dưới header */
+  --app-h: calc(100vh - var(--header-h));
+
+  /* Trang chủ đề */
+  --topic-bar-h: 48px;
+  --topic-aside-w: 400px;
+  --topic-prose-w: 72ch;
+  --ws-pad: var(--space-4);
+
+  /* Khung trang: menu chuyên đề */
+  --menu-w: 880px;
+  --menu-item-h: 56px;
+  --glyph-size: 32px;
+
+  /* Lộ trình chuyên đề */
+  --roadmap-head-w: 232px;
+  --toolbar-h: 52px;
+  --stage-dot: 24px;
+  --node-w: 216px;
+  --node-h: 116px;
+
+  /* Trang chủ */
+  --hero-scene-h: 432px;
+  --hero-scene-w: 576px;
+  --track-card-h: 72px;
+
 
   /* Chuyển động */
   --dur-fast: 120ms;
   --dur: 160ms;
+  --dur-step: 220ms;
   --dur-slow: 320ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
   /* Nền khung 3D */
   --scene-bg: #070a10;
+
+  /* Thang lớp */
+  --z-sticky: 40;
   --z-header: 50;
+  --z-menu: 60;
+  --z-sheet: 70;
+  --z-overlay: 80;
+}
+
+@supports (height: 100svh) {
+  :root {
+    --app-h: calc(100svh - var(--header-h));
+  }
 }
 
 @media (max-width: 1199px) {
   :root {
     --container-pad: 24px;
     --section-gap: 72px;
+    --hero-scene-h: 320px;
   }
 }
 
@@ -101,5 +153,13 @@
     --container-pad: 16px;
     --section-gap: 48px;
     --header-h: 56px;
+    --topic-bar-h: 44px;
+    --hero-scene-h: 200px;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 700px) {
+  :root {
+    --ws-pad: var(--space-2);
   }
 }

@@ -44,6 +44,12 @@ function ProblemCard({ p }: { p: Problem }) {
           p.title
         )}
       </h3>
+      {p.verified === false && (
+        <p className="topic-problem__unverified">
+          Chưa xác minh đường dẫn: nếu link không mở được, hãy tìm theo tên bài trên trang
+          nguồn.
+        </p>
+      )}
       {p.summaryVi && (
         <p className="topic-problem__summary">
           <InlineText text={p.summaryVi} />
@@ -84,18 +90,15 @@ export default function ProblemList({ problems }: ProblemListProps) {
     return c;
   }, [problems]);
   const shown = filter === 'all' ? problems : problems.filter((p) => p.difficulty === filter);
+  // Luôn đủ 4 lựa chọn để vị trí nút không đổi giữa các bài; mức 0 bài thì tắt.
   const options: { value: Filter; label: string; n: number }[] = [
     { value: 'all', label: 'Tất cả', n: problems.length },
-    ...LEVELS.filter((l) => counts[l] > 0).map((l) => ({
-      value: l,
-      label: LEVEL_LABEL[l],
-      n: counts[l],
-    })),
+    ...LEVELS.map((l) => ({ value: l, label: LEVEL_LABEL[l], n: counts[l] })),
   ];
 
   return (
     <div className="topic-problems">
-      {options.length > 2 && (
+      {problems.length > 1 && (
         <div className="topic-problems__filter" role="group" aria-label="Lọc theo độ khó">
           {options.map((o) => (
             <button
@@ -103,6 +106,7 @@ export default function ProblemList({ problems }: ProblemListProps) {
               type="button"
               className="topic-problems__chip"
               aria-pressed={filter === o.value}
+              disabled={o.n === 0}
               onClick={() => setFilter(o.value)}
             >
               {o.label}
