@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: cộng `v` vào **mọi phần tử** của đoạn `[l, r]` và hỏi tổng đoạn. Nếu cập nhật từng lá, một thao tác tốn `O(n)`. Lan truyền lười (lazy propagation) giữ được `O(log n)` cho cả hai loại.',
+          text: 'Bài toán: cộng $x$ vào mọi phần tử của đoạn $[l, r]$ và hỏi tổng đoạn. Nếu cập nhật từng lá, một thao tác tốn $O(n)$. **Lan truyền lười** (lazy propagation) giữ được $O(\\log n)$ cho cả hai loại thao tác. Ở đây $\\log n$ (cơ số 2) là số lần chia đôi $n$ cho tới khi còn 1; với $n = 10^5$ là khoảng 17.',
         },
         {
           type: 'p',
-          text: 'Ý tưởng: khi một nút nằm **trọn** trong đoạn cập nhật, ta sửa ngay giá trị của nút (`t[id] += v · độ dài`) rồi **ghi một nhãn** `lazy[id] += v` thay vì đi xuống các con. Chỉ khi sau này cần đi xuống nút đó, ta mới **đẩy nhãn** xuống hai con (hàm `push`). Giống việc ghi giấy hẹn: "cả nhánh này nợ +v", lúc nào cần mới chia ra.',
+          text: 'Khi một nút nằm trọn trong đoạn cập nhật, ta cộng ngay $x \\cdot \\mathit{len}$ vào giá trị $t[\\mathit{id}]$ của nút, với $\\mathit{len}$ là độ dài đoạn của nút. Sau đó ta ghi nhãn `lazy[id] += x` và dừng, không đi xuống các con. Chỉ khi sau này cần đi xuống nút đó, ta mới **đẩy nhãn** xuống hai con bằng hàm `push`. Nhãn giống một tờ giấy ghi nợ cho cả nhánh: mọi phần tử trong nhánh còn được cộng $x$, khi nào cần mới chia xuống.',
         },
         {
           type: 'p',
-          text: 'Ví dụ `a = [1, 2, 3, 4]`, cộng 10 vào `[1, 4]`: chỉ gốc bị sửa, tổng thành 50, `lazy[gốc] = 10`. Hỏi tổng `[1, 2]`: đi qua gốc nên `push` xuống, nút `[1,2]` nhận `3 + 10·2 = 23`. Đáp án 23.',
+          text: 'Ví dụ với $a = [1, 2, 3, 4]$, cộng 10 vào đoạn $[1, 4]$. Chỉ gốc bị sửa: tổng thành 50 và nhãn của gốc bằng 10. Khi hỏi tổng đoạn $[1, 2]$, ta đi qua gốc nên gọi `push`, và nút $[1, 2]$ nhận $3 + 10 \\cdot 2 = 23$. Đáp án là 23.',
         },
       ],
     },
@@ -26,25 +26,29 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            '`apply(id, len, v)`: cộng `v·len` vào `t[id]` và cộng `v` vào `lazy[id]`.',
-            '`push(id, l, r)`: nếu `lazy[id] ≠ 0`, gọi `apply` cho hai con với độ dài của từng con, rồi đặt `lazy[id] = 0`.',
-            '`update(id, l, r, u, v, x)`: ngoài đoạn thì thoát; trọn trong thì `apply` và thoát; còn lại `push`, gọi hai con, rồi `t[id] = t[2id] + t[2id+1]`.',
-            '`get(id, l, r, u, v)`: giống segment tree thường nhưng phải `push` **trước khi** đi xuống con.',
-            'Mỗi thao tác chỉ chạm `O(log n)` nút, nên vẫn là `O(log n)`.',
+            'Hàm `apply(id, len, x)` cộng $x \\cdot \\mathit{len}$ vào $t[\\mathit{id}]$ và cộng $x$ vào $\\mathit{lazy}[\\mathit{id}]$.',
+            'Hàm `push(id, l, r)`: nếu $\\mathit{lazy}[\\mathit{id}] \\ne 0$ thì gọi `apply` cho hai con với độ dài của từng con, rồi gán `lazy[id] = 0`.',
+            'Hàm `update(id, l, r, u, v, x)`: nút nằm ngoài đoạn thì thoát, nằm trọn trong đoạn thì gọi `apply` rồi thoát. Còn lại gọi `push`, gọi đệ quy hai con, rồi gán `t[id] = t[2 * id] + t[2 * id + 1]`.',
+            'Hàm `get(id, l, r, u, v)` giống segment tree thường, nhưng phải gọi `push` trước khi đi xuống con.',
+            'Mỗi thao tác chỉ chạm $O(\\log n)$ nút, nên vẫn tốn $O(\\log n)$.',
           ],
         },
         {
           type: 'p',
-          text: 'Khi có **hai loại cập nhật** — gán `[l, r] = x` và cộng `[l, r] += x` — mỗi nút giữ hai nhãn: `asg` (có gán hay không, gán giá trị nào) và `add`. Quy ước: nhãn của nút luôn hiểu là "**gán trước, cộng sau**".',
+          text: 'Khi có hai loại cập nhật là gán mọi phần tử của $[l, r]$ bằng $x$ và cộng $x$ vào mọi phần tử của $[l, r]$, mỗi nút giữ hai nhãn. Trong code mẫu, cờ `hasAsg[id]` cho biết nút có nhãn gán hay không, `asgv[id]` giữ giá trị gán, `addv[id]` giữ lượng cộng thêm. Hàm `apply` nhận thêm cờ `isAsg` để biết nhãn mới là gán hay cộng. Quy ước: hai nhãn của một nút luôn được hiểu là **gán trước, cộng sau**.',
         },
         {
           type: 'table',
-          headers: ['Nhãn mới đến nút', 'Sửa t[id]', 'Sửa nhãn'],
+          headers: ['Nhãn mới đến nút', 'Sửa $t[\\mathit{id}]$', 'Sửa nhãn'],
           rows: [
-            ['Gán `x`', '`t = x · len`', '`asg = x`, **xóa** `add = 0` (phép gán đè mọi phép cộng cũ)'],
-            ['Cộng `x`', '`t += x · len`', 'Nếu đang có `asg` thì `asg += x`; ngược lại `add += x`'],
-            ['Khi `push`', '—', 'Đẩy `asg` xuống con trước, rồi đẩy `add`, sau đó xóa cả hai'],
+            ['Gán $x$', '`t[id] = x * len`', '`asgv[id] = x`, `addv[id] = 0` vì phép gán đè mọi phép cộng cũ'],
+            ['Cộng $x$', '`t[id] += x * len`', 'Nếu `hasAsg[id]` thì `asgv[id] += x`, ngược lại `addv[id] += x`'],
+            ['Khi gọi `push`', '—', 'Đẩy nhãn gán xuống con trước, rồi đẩy nhãn cộng, sau đó xóa cả hai'],
           ],
+        },
+        {
+          type: 'p',
+          text: 'Biến thể cộng đoạn, hỏi max đoạn: nhãn cộng không nhân với độ dài, vì cộng $x$ vào mọi phần tử thì max cũng tăng đúng $x$. Khi đó `apply(id, x)` chỉ làm `t[id] += x; lazy[id] += x`, còn khi gộp thì gán `t[id] = max(t[2 * id], t[2 * id + 1])`.',
         },
       ],
     },
@@ -55,13 +59,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Gom mọi thao tác sửa nhãn vào **một hàm `apply`** duy nhất; `update` và `push` đều chỉ gọi `apply`. Khi đó thứ tự nhãn chỉ cần đúng ở một chỗ. Dùng cờ riêng `hasAsg` thay vì giá trị đặc biệt, vì có thể gán bằng 0. Biến thể **cộng đoạn, max đoạn**: nhãn cộng **không nhân độ dài**, `apply(id, x)` chỉ làm `t[id] += x; lz[id] += x`, còn khi gộp thì `t[id] = max(t[2*id], t[2*id+1])`.',
+          text: 'Gom mọi thao tác sửa nhãn vào một hàm `apply` duy nhất, để `update` và `push` đều chỉ gọi `apply`. Khi đó thứ tự nhãn chỉ cần đúng ở một chỗ. Dùng cờ riêng `hasAsg` thay vì một giá trị đặc biệt, vì đề có thể gán bằng 0.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên `push` trước khi đi xuống con trong `get` hoặc `update` là lỗi số một. Nhân nhãn với **độ dài đoạn** của từng con, không phải của cha. Áp sai thứ tự gán/cộng (cộng rồi mới gán) sẽ làm mất phép gán. Tổng dễ tràn: dùng `long long`.',
+          text: 'Lỗi hay gặp nhất là quên gọi `push` trước khi đi xuống con trong `get` hoặc `update`. Nhãn phải nhân với độ dài đoạn của từng con, không phải của cha. Áp sai thứ tự, tức cộng rồi mới gán, sẽ làm mất phép gán. Tổng dễ tràn nên dùng `long long`.',
         },
       ],
     },
@@ -147,7 +151,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi thao tác `O(log n)`, bộ nhớ `O(4n)`. Điểm mấu chốt là hàm `apply`: phép gán xóa nhãn cộng, phép cộng gộp vào nhãn gán nếu nút đang có nhãn gán.',
+        'Mỗi thao tác tốn $O(\\log n)$, bộ nhớ $O(n)$ với các mảng $4n$ phần tử. Mọi thay đổi nhãn nằm trong hàm `apply`: phép gán xóa nhãn cộng, phép cộng gộp vào nhãn gán nếu nút đang có nhãn gán.',
     },
   ],
 };

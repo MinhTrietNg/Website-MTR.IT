@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Đường kính (diameter)** của cây là đường đi dài nhất giữa hai đỉnh bất kỳ. Ví dụ: hai thành phố xa nhau nhất trong mạng đường không có vòng.',
+          text: '**Đường kính (diameter)** của cây là đường đi dài nhất giữa hai đỉnh bất kỳ. Chẳng hạn, trong một mạng đường không có vòng, đường kính nối hai thành phố xa nhau nhất.',
         },
         {
           type: 'p',
-          text: 'Mẹo hai lần duyệt: từ đỉnh bất kỳ, tìm đỉnh xa nhất `a`; `a` chắc chắn là một đầu của đường kính. Từ `a`, tìm đỉnh xa nhất `b`; khoảng cách `a`–`b` chính là đường kính. Cách này đúng với trọng số **không âm**. Cách khác là quy hoạch động trên cây: tại mỗi đỉnh ghép hai nhánh sâu nhất.',
+          text: 'Mẹo hai lần duyệt: từ một đỉnh bất kỳ, tìm đỉnh xa nhất $a$. Đỉnh $a$ luôn là một đầu của đường kính. Từ $a$, tìm đỉnh xa nhất $b$; khoảng cách từ $a$ tới $b$ là đường kính. Cách này đúng khi mọi trọng số không âm.',
+        },
+        {
+          type: 'p',
+          text: 'Cách khác là quy hoạch động trên cây: tại mỗi đỉnh, ghép hai nhánh sâu nhất đi xuống từ đỉnh đó.',
         },
       ],
     },
@@ -22,18 +26,18 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Duyệt (BFS/DFS) từ đỉnh 1, tính khoảng cách tới mọi đỉnh; chọn `a` là đỉnh xa nhất.',
-            'Duyệt lại từ `a`, tính khoảng cách; chọn `b` là đỉnh xa nhất.',
-            'Đường kính bằng `dist[b]`. Muốn in đường đi thì lưu `par` ở lần duyệt thứ hai.',
-            'Độ phức tạp `O(n)`.',
+            'Duyệt (BFS hoặc DFS) từ đỉnh 1 và tính khoảng cách tới mọi đỉnh. Chọn $a$ là đỉnh xa nhất.',
+            'Duyệt lại từ $a$ và tính khoảng cách. Chọn $b$ là đỉnh xa nhất.',
+            'Đường kính bằng $\\mathit{dist}[b]$. Muốn in đường đi thì lưu cha $\\mathit{par}[v]$ của từng đỉnh ở lần duyệt thứ hai.',
+            'Độ phức tạp $O(n)$.',
           ],
         },
         {
           type: 'table',
           headers: ['Lần duyệt', 'Xuất phát', 'Đỉnh xa nhất', 'Khoảng cách'],
           rows: [
-            ['1', '1', '`a`', 'Không quan trọng'],
-            ['2', '`a`', '`b`', 'Đường kính'],
+            ['1', '1', '$a$', 'Không dùng tới'],
+            ['2', '$a$', '$b$', 'Đường kính'],
           ],
         },
       ],
@@ -45,13 +49,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Viết một hàm `far(s)` trả về đỉnh xa nhất và điền mảng `dist`; gọi hai lần là xong. Duyệt bằng stack/queue tự quản lý để không lo đệ quy sâu.',
+          text: 'Viết một hàm `far(s)` trả về đỉnh xa nhất và điền mảng `dist`, rồi gọi hàm đó hai lần. Duyệt bằng ngăn xếp hoặc hàng đợi tự quản lý để không lo tràn stack khi đệ quy sâu.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Mẹo hai lần duyệt **sai** khi có cạnh âm; khi đó dùng DP trên cây. Trọng số lớn thì `dist` phải là `long long`.',
+          text: 'Mẹo hai lần duyệt cho kết quả sai khi có cạnh âm; khi đó dùng quy hoạch động trên cây. Trọng số lớn thì `dist` phải là `long long`.',
         },
       ],
     },
@@ -101,7 +105,7 @@ int main() {
 }
 `,
       explain:
-        'Hai lần duyệt, mỗi lần `O(n)`. Trên cây đường đi là duy nhất nên duyệt bằng stack vẫn cho khoảng cách đúng.',
+        'Hai lần duyệt, mỗi lần mất $O(n)$. Trên cây, giữa hai đỉnh chỉ có một đường đi, nên duyệt bằng stack vẫn cho khoảng cách đúng.',
     },
   ],
 };

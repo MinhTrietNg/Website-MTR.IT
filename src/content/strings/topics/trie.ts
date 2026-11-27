@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Trie (cây tiền tố) lưu một tập xâu bằng cách **gộp chung các tiền tố giống nhau**, giống mục lục từ điển: mọi từ bắt đầu bằng `"an"` đều đi chung đoạn đường `a → n`. Mỗi cạnh mang một ký tự, đường đi từ gốc tới một nút đọc ra đúng một tiền tố.',
+          text: 'Trie (cây tiền tố) lưu một tập xâu bằng cách gộp chung các tiền tố giống nhau. Mỗi cạnh mang một ký tự, nên đường đi từ gốc tới một nút đọc ra đúng một tiền tố. Mục lục từ điển cũng xếp như vậy: mọi từ bắt đầu bằng `"an"` đều đi chung cạnh `\'a\'` rồi cạnh `\'n\'`.',
         },
         {
           type: 'p',
-          text: 'Ví dụ chèn `an`, `ant`, `and`, `bat`: gốc có hai nhánh `a` và `b`. Nhánh `a → n` dùng chung cho cả ba từ đầu, sau đó tách ra `t` và `d`. Nếu mỗi nút lưu `cnt` = số từ đi qua nó, thì "có bao nhiêu từ bắt đầu bằng `an`?" chỉ cần đi 2 bước và đọc `cnt = 3`.',
+          text: 'Ví dụ chèn các từ `"an"`, `"ant"`, `"and"`, `"bat"`. Gốc có hai nhánh `\'a\'` và `\'b\'`. Đoạn đường qua `\'a\'` rồi `\'n\'` dùng chung cho ba từ đầu, sau đó tách ra `\'t\'` và `\'d\'`.',
         },
         {
           type: 'p',
-          text: '**Trie nhị phân** là trie trên các bit của số nguyên (từ bit cao xuống bit thấp), mỗi nút chỉ có hai con `0` và `1`. Nó giải nhanh bài XOR lớn nhất.',
+          text: 'Gọi $\\mathit{cnt}[u]$ là số từ đi qua nút $u$. Muốn biết có bao nhiêu từ bắt đầu bằng `"an"`, chỉ cần đi hai bước từ gốc rồi đọc $\\mathit{cnt}[u] = 3$ ở nút vừa tới.',
+        },
+        {
+          type: 'p',
+          text: '**Trie nhị phân** là trie trên các bit của số nguyên, đi từ bit cao xuống bit thấp. Mỗi nút chỉ có hai con, ứng với bit 0 và bit 1. Cấu trúc này giải nhanh bài XOR lớn nhất. XOR của hai số $a$ và $b$ ký hiệu là $a \\oplus b$, trong C++ viết `a ^ b`.',
         },
       ],
     },
@@ -26,20 +30,20 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Cài bằng mảng: `nxt[u][c]` là nút con của `u` theo ký tự `c` (`0` nghĩa là chưa có), nút gốc là `0`, biến `numNodes` đếm số nút đã cấp.',
-            '**Chèn** xâu: đi từ gốc theo từng ký tự, thiếu nút thì tạo mới, tăng `cnt` ở mỗi nút đi qua và tăng `endHere` ở nút cuối. Độ phức tạp `O(độ dài)`.',
-            '**Tìm / đếm tiền tố**: đi theo từng ký tự, gặp nút chưa có thì trả về `0`; đi hết thì `endHere` cho biết xâu có trong tập không, `cnt` cho biết bao nhiêu xâu có tiền tố đó.',
-            '**Sắp xếp từ điển**: duyệt DFS, ở mỗi nút đi các con theo thứ tự `a` tới `z`, gặp `endHere > 0` thì in từ.',
-            '**XOR lớn nhất của một cặp**: với mỗi số `x`, đi từ bit cao xuống, ở mỗi bit ưu tiên nhánh **ngược bit** của `x` (cho bit `1` trong kết quả), không có mới đi nhánh cùng bit. So `x` với các số đã chèn trước rồi mới chèn `x`.',
+            '**Cài đặt**: gọi $\\mathit{nxt}[u][c]$ là nút con của $u$ theo ký tự $c$, giá trị 0 nghĩa là chưa có. Nút gốc là 0, biến `numNodes` đếm số nút đã cấp.',
+            '**Chèn**: đi từ gốc theo từng ký tự, thiếu nút thì tạo mới. Tăng $\\mathit{cnt}$ ở mỗi nút đi qua và tăng $\\mathit{endHere}$ ở nút cuối. Độ phức tạp $O(L)$, với $L$ là độ dài xâu.',
+            '**Tìm và đếm tiền tố**: đi theo từng ký tự, gặp nút chưa có thì trả về 0. Đi hết xâu thì $\\mathit{endHere}$ cho biết xâu có trong tập hay không, còn $\\mathit{cnt}$ cho biết bao nhiêu xâu có tiền tố đó.',
+            '**Sắp xếp từ điển**: duyệt DFS, ở mỗi nút đi các con theo thứ tự từ `\'a\'` tới `\'z\'`. Gặp nút có $\\mathit{endHere} > 0$ thì in từ.',
+            '**XOR lớn nhất của một cặp**: với mỗi số $x$, đi từ bit cao xuống bit thấp. Ở mỗi bit, ưu tiên nhánh ngược bit của $x$ để bit đó của kết quả bằng 1; không có nhánh ngược thì mới đi nhánh cùng bit. So $x$ với các số đã chèn trước rồi mới chèn $x$.',
           ],
         },
         {
           type: 'table',
           headers: ['Bài', 'Chèn gì vào trie', 'Truy vấn'],
           rows: [
-            ['Đếm từ có tiền tố `p`', 'Các từ', 'Đi theo `p`, đọc `cnt`'],
-            ['XOR lớn nhất của cặp `a[i] ^ a[j]`', 'Các số `a[j]`, `j < i`', 'Tham lam bit ngược với `a[i]`'],
-            ['XOR lớn nhất của đoạn con', 'Các tiền tố XOR `pre[0..i-1]` (có `pre[0] = 0`)', 'Tham lam với `pre[i]`, vì XOR đoạn `(j, i]` bằng `pre[i] ^ pre[j]`'],
+            ['Đếm từ có tiền tố $p$', 'Các từ', 'Đi theo $p$, đọc $\\mathit{cnt}$'],
+            ['XOR lớn nhất của cặp $a[i] \\oplus a[j]$', 'Các số $a[j]$ với $j < i$', 'Tham lam theo bit ngược với $a[i]$'],
+            ['XOR lớn nhất của đoạn con', 'Các tiền tố XOR $\\mathit{pre}[0..i-1]$, với $\\mathit{pre}[0] = 0$', 'Tham lam với $\\mathit{pre}[i]$, vì XOR của đoạn $(j, i]$ bằng $\\mathit{pre}[i] \\oplus \\mathit{pre}[j]$'],
           ],
         },
       ],
@@ -51,13 +55,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Số nút tối đa bằng **tổng độ dài các xâu + 1**; với trie nhị phân là `n · số bit + 1`. Khai báo mảng toàn cục đúng cỡ đó. Tham lam từ bit cao đúng vì một bit cao bằng `1` lớn hơn tổng mọi bit thấp hơn.',
+          text: 'Số nút tối đa bằng tổng độ dài các xâu cộng 1. Với trie nhị phân, số nút tối đa là $n k + 1$, với $k$ là số bit của mỗi số. Khai báo mảng toàn cục đúng cỡ đó. Tham lam từ bit cao là đúng, vì một bit cao bằng 1 lớn hơn tổng mọi bit thấp hơn.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Mảng `nxt[N][26]` kiểu `int` tốn `104·N` byte, với `N = 10^6` đã quá 100MB: hãy tính bộ nhớ trước. Với bài XOR, phải duyệt **đủ số bit** (ví dụ 30 bit cho số `< 2^30`) cho mọi số, kể cả số nhỏ.',
+          text: 'Mảng `nxt` kích thước $N \\times 26$ kiểu `int` tốn $104N$ byte, nên với $N = 10^6$ đã quá 100 MB. Tính bộ nhớ trước khi khai báo. Với bài XOR, phải duyệt đủ số bit cho mọi số, kể cả số nhỏ, ví dụ 30 bit cho số nhỏ hơn $2^{30}$.',
         },
       ],
     },
@@ -114,7 +118,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi lần chèn hoặc truy vấn tốn `O(độ dài xâu)`, bộ nhớ `O(26 · tổng độ dài)`. Mảng `cnt` tăng ở mọi nút đi qua nên đọc ra ngay số từ có tiền tố.',
+        'Mỗi lần chèn hoặc truy vấn tốn $O(L)$, với $L$ là độ dài xâu. Bộ nhớ là $O(26S)$, với $S$ là tổng độ dài các từ. Mảng `cnt` được tăng ở mọi nút đi qua, nên đọc ra ngay số từ có tiền tố.',
     },
     {
       title: 'Trie nhị phân: XOR lớn nhất của một cặp số',
@@ -168,7 +172,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi số đi qua đúng 30 nút nên tổng `O(n · 30)`. Muốn XOR lớn nhất của đoạn con, chỉ cần thay `a[i]` bằng tiền tố XOR và chèn sẵn số `0` trước.',
+        'Mỗi số đi qua đúng 30 nút, nên tổng thời gian là $O(30n)$. Muốn XOR lớn nhất của đoạn con, chỉ cần thay $a[i]$ bằng tiền tố XOR và chèn sẵn số 0 trước.',
     },
   ],
 };

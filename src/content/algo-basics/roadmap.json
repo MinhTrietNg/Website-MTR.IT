@@ -3,31 +3,31 @@
     {
       "id": "stage-1",
       "title": "Độ phức tạp, vét cạn và đệ quy",
-      "goal": "Ước lượng thời gian chạy từ giới hạn đề, viết lời giải vét cạn/mô phỏng đúng làm mốc và hiểu cơ chế đệ quy.",
+      "goal": "Ước lượng thời gian chạy từ giới hạn của đề, viết lời giải vét cạn hoặc mô phỏng đúng để làm mốc, và hiểu cách đệ quy hoạt động.",
       "order": 1
     },
     {
       "id": "stage-2",
       "title": "Sắp xếp và mảng cộng dồn",
-      "goal": "Hiểu các thuật toán sắp xếp, dùng sort tùy biến và trả lời truy vấn tổng đoạn, cập nhật đoạn bằng mảng cộng dồn và mảng hiệu.",
+      "goal": "Hiểu các thuật toán sắp xếp và dùng sort với hàm so sánh. Trả lời truy vấn tổng đoạn bằng mảng cộng dồn, cập nhật đoạn bằng mảng hiệu.",
       "order": 2
     },
     {
       "id": "stage-3",
       "title": "Tìm kiếm nhị phân và hai con trỏ",
-      "goal": "Tìm kiếm nhị phân trên dãy đã sắp, xử lý đoạn con bằng hai con trỏ, nén giá trị lớn, chặt nhị phân trên đáp án và quét sự kiện một chiều khi tọa độ lớn (bài quét sự kiện ở mức THPT).",
+      "goal": "Tìm kiếm nhị phân trên dãy đã sắp, xử lý đoạn con bằng hai con trỏ, nén giá trị lớn và chặt nhị phân theo đáp án. Bài quét sự kiện khi tọa độ lớn thuộc mức THPT.",
       "order": 3
     },
     {
       "id": "stage-4",
       "title": "Duyệt cấu hình: quay lui và bitmask",
-      "goal": "Sinh và liệt kê cấu hình (dãy nhị phân, tổ hợp, hoán vị) bằng quay lui có nhánh cận, và duyệt tập con bằng bitmask thay cho quay lui khi n ≤ 20.",
+      "goal": "Sinh và liệt kê cấu hình (dãy nhị phân, tổ hợp, hoán vị) bằng quay lui có nhánh cận. Khi n ≤ 20, duyệt tập con bằng bitmask thay cho quay lui.",
       "order": 4
     },
     {
       "id": "stage-5",
       "title": "Tham lam, tư duy ad-hoc và chiến thuật làm bài",
-      "goal": "Giải bài tối ưu bằng tham lam có chứng minh, tìm quy luật/bất biến cho bài không theo khuôn mẫu và lên chiến thuật lấy điểm khi làm đề HSG.",
+      "goal": "Giải bài tối ưu bằng tham lam có chứng minh và tìm quy luật, bất biến cho bài không theo khuôn mẫu. Lên chiến thuật lấy điểm khi làm đề HSG.",
       "order": 5
     }
   ],
@@ -42,24 +42,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Độ phức tạp cho biết số phép tính của chương trình tăng nhanh thế nào khi n tăng. Dùng ký hiệu O lớn và mốc khoảng 10^8 phép tính mỗi giây để biết cách làm có kịp thời gian, kịp bộ nhớ hay không.",
-      "intuition": "Như đi chợ: mua n món mà mỗi món đi một chuyến là O(n); nếu mỗi món lại phải so giá với mọi món khác thì thành O(n^2), chợ đóng cửa trước khi bạn mua xong.",
+      "summary": "Độ phức tạp cho biết số phép tính của chương trình tăng nhanh thế nào khi $n$ tăng. Bài này dùng ký hiệu $O$ lớn và mốc khoảng $10^8$ phép tính mỗi giây để biết cách làm có kịp thời gian và bộ nhớ hay không.",
+      "intuition": "Một vòng lặp qua $n$ phần tử làm khoảng $n$ phép tính, hai vòng lồng nhau làm khoảng $n^2$. Đi chợ cũng vậy: mỗi món đi một chuyến thì tốn $n$ chuyến, mỗi món lại so giá với mọi món khác thì tốn khoảng $n^2$ lần so.",
       "keyIdeas": [
-        "Đếm số vòng lặp lồng nhau để ra O(...), bỏ hằng số và các số hạng nhỏ.",
-        "Máy chấm làm được khoảng 10^8 phép tính đơn giản trong 1 giây.",
-        "Nhìn giới hạn n trong đề để đoán độ phức tạp cần đạt (bảng quy đổi).",
-        "Độ phức tạp bộ nhớ: đếm số ô nhớ; 256 MB chứa khoảng 6·10^7 số int."
+        "Đếm số vòng lặp lồng nhau để ra $O(\\dots)$, bỏ hằng số và các phần tăng chậm hơn.",
+        "Máy chấm làm được khoảng $10^8$ phép tính đơn giản trong 1 giây.",
+        "Nhìn giới hạn của $n$ trong đề để đoán độ phức tạp cần đạt, theo bảng quy đổi.",
+        "Độ phức tạp bộ nhớ đếm số ô nhớ; 256 MB chứa khoảng $6 \\cdot 10^7$ số `int`."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Quên chi phí ẩn của hàm thư viện gọi trong vòng lặp (find, erase, xóa đầu vector).",
+        "Quên chi phí ẩn của hàm thư viện gọi trong vòng lặp, như `find`, `erase` hay xóa phần tử đầu `vector`.",
         "Quên nhân với số test khi một file có nhiều test.",
-        "Khai báo mảng 2 chiều quá lớn làm vượt giới hạn bộ nhớ."
+        "Khai báo mảng hai chiều quá lớn làm vượt giới hạn bộ nhớ."
       ],
-      "visualizationIdea": "Biểu đồ số phép tính theo n của O(log n), O(n), O(n log n), O(n^2), O(2^n) cùng một đường ngang 10^8 để thấy n tối đa của từng loại.",
+      "visualizationIdea": "Biểu đồ số phép tính theo n của O(log n), O(n), O(n log n), O(n²), O(2ⁿ) cùng một đường ngang 10⁸ để thấy n tối đa của từng loại.",
       "references": [
         {
           "label": "USACO Guide",
@@ -83,26 +83,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Vét cạn thử mọi khả năng, mô phỏng làm đúng từng bước theo đề. Đây là cách lấy điểm subtask chắc chắn và là lời giải trâu để stress test lời giải chính.",
-      "intuition": "Như tìm chìa khóa trong chùm chìa: thử lần lượt từng chiếc, chậm nhưng chắc chắn mở được cửa.",
+      "summary": "Vét cạn thử mọi khả năng, mô phỏng làm đúng từng bước theo đề. Cách này giúp lấy chắc điểm subtask và cho lời giải trâu để stress test lời giải chính.",
+      "intuition": "Vét cạn sinh lần lượt mọi khả năng và kiểm tra từng cái, nên chậm nhưng không bỏ sót đáp án. Giống thử lần lượt từng chiếc trong chùm chìa cho tới khi mở được cửa.",
       "keyIdeas": [
-        "Duyệt mọi cặp, bộ ba, mọi đoạn con bằng các vòng lặp lồng nhau với chỉ số sau bắt đầu từ chỉ số trước cộng 1.",
-        "Mô phỏng: làm đúng từng bước đề mô tả, cẩn thận ở biên (năm nhuận, đầu/cuối mảng).",
-        "Nhận xét toán học giúp bỏ bớt vòng lặp, ví dụ đếm cặp bằng nhau bằng c·(c−1)/2.",
+        "Duyệt mọi cặp, bộ ba hay mọi đoạn con bằng các vòng lặp lồng nhau, chỉ số vòng trong bắt đầu từ chỉ số vòng ngoài cộng 1.",
+        "Mô phỏng làm đúng từng bước đề mô tả, cẩn thận ở biên như năm nhuận, đầu và cuối mảng.",
+        "Nhận xét toán học giúp bỏ bớt vòng lặp, ví dụ $c$ số bằng nhau tạo ra $c(c-1)/2$ cặp.",
         "Nộp vét cạn để lấy điểm subtask khi chưa có lời giải tốt.",
         "Stress test: sinh test nhỏ ngẫu nhiên, so lời giải trâu với lời giải chính."
       ],
       "complexity": {
-        "time": "O(n^3) với bộ ba, O(n^2) với cặp/đoạn con",
-        "space": "O(n)"
+        "time": "$O(n^3)$ với bộ ba, $O(n^2)$ với cặp hoặc đoạn con",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Đếm trùng do vòng lặp trong bắt đầu từ 0 thay vì từ chỉ số ngoài cộng 1.",
+        "Đếm trùng do vòng lặp trong bắt đầu từ 0 thay vì từ chỉ số vòng ngoài cộng 1.",
         "Sai biên khi mô phỏng ngày tháng, năm nhuận.",
-        "Stress test với test quá lớn nên khó tìm ra lỗi.",
-        "Tràn số int khi cộng tổng hoặc đếm số cặp."
+        "Stress test bằng test quá lớn nên khó tìm ra chỗ sai.",
+        "Tràn `int` khi cộng tổng hoặc đếm số cặp."
       ],
-      "visualizationIdea": "Lưới n×n tô lần lượt từng ô (i, j) với i < j để thấy số cặp phải thử, cạnh đó là vòng stress test sinh test, chạy hai lời giải và báo khớp/không khớp.",
+      "visualizationIdea": "Lưới n×n tô lần lượt từng ô (i, j) với i < j để thấy số cặp phải thử. Cạnh đó là vòng stress test: sinh test, chạy hai lời giải và báo khớp hay không khớp.",
       "references": [
         {
           "label": "USACO Guide",
@@ -127,24 +127,24 @@
       "level": "thcs",
       "estimatedHours": 4,
       "summary": "Đệ quy là hàm tự gọi chính nó với bài toán nhỏ hơn, gồm điểm dừng và công thức đệ quy. Bài học đi qua giai thừa, tổng chữ số, Fibonacci, lũy thừa chia đôi, tháp Hà Nội và chỉ ra chi phí của việc tính trùng lặp.",
-      "intuition": "Như búp bê Nga: mở một con ra lại thấy con nhỏ hơn giống hệt, cho tới con nhỏ nhất không mở được nữa, đó là điểm dừng.",
+      "intuition": "Hàm đệ quy đưa bài lớn về bài nhỏ hơn cùng dạng, cho tới bài nhỏ nhất biết ngay đáp án, gọi là điểm dừng. Búp bê Nga cũng vậy: mở một con lại thấy con nhỏ hơn giống hệt, cho tới con nhỏ nhất không mở được nữa.",
       "keyIdeas": [
         "Mỗi hàm đệ quy cần điểm dừng và công thức đưa bài lớn về bài nhỏ hơn.",
-        "Call stack giữ các lời gọi đang chờ: gọi sau thì xong trước; đệ quy quá sâu gây tràn stack.",
-        "Lũy thừa chia đôi chỉ gọi một lần a^(b/2) nên chạy O(log b).",
-        "Tháp Hà Nội cần 2^n − 1 lần chuyển.",
-        "Fibonacci viết thẳng tính trùng lặp rất nhiều, là động lực của quy hoạch động.",
+        "Call stack giữ các lời gọi đang chờ, gọi sau thì xong trước. Đệ quy quá sâu gây tràn stack.",
+        "Lũy thừa chia đôi chỉ gọi đệ quy một lần để tính $a^{\\lfloor b/2 \\rfloor}$, nên chạy $O(\\log b)$.",
+        "Tháp Hà Nội cần $2^n - 1$ lần chuyển.",
+        "Fibonacci viết đệ quy thẳng tính lại cùng một giá trị nhiều lần, và quy hoạch động ra đời để tránh việc đó.",
         "Sinh dãy nhị phân bằng đệ quy là cầu nối sang quay lui."
       ],
       "complexity": {
-        "time": "O(2^n) với tháp Hà Nội, O(log b) với lũy thừa chia đôi",
-        "space": "O(độ sâu đệ quy)"
+        "time": "$O(2^n)$ với tháp Hà Nội, $O(\\log b)$ với lũy thừa chia đôi",
+        "space": "$O(h)$, với $h$ là độ sâu đệ quy"
       },
       "pitfalls": [
         "Thiếu điểm dừng hoặc tham số không giảm dần, gây gọi vô hạn và tràn stack.",
-        "Gọi power(a, b/2) hai lần thay vì lưu vào biến, làm mất lợi ích chia đôi.",
-        "Dùng Fibonacci đệ quy thẳng với n lớn nên quá thời gian.",
-        "Tràn số khi giai thừa vượt 20!."
+        "Gọi `power(a, b / 2)` hai lần thay vì lưu vào biến, làm mất lợi ích của chia đôi.",
+        "Dùng Fibonacci đệ quy thẳng với $n$ lớn nên quá thời gian.",
+        "Tràn số khi tính $n!$ với $n > 20$."
       ],
       "visualizationIdea": "Cây lời gọi của F(5) với các nút trùng được tô cùng màu, kèm call stack lớn lên và co lại theo từng lời gọi.",
       "references": [
@@ -171,24 +171,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Giới thiệu các thuật toán sắp xếp chọn, chèn, nổi bọt (O(n^2)), merge sort và quicksort (O(n log n)), counting sort khi giá trị nhỏ. Bài học cũng giải thích tính ổn định và cài đặt merge sort bằng đệ quy.",
-      "intuition": "Sắp xếp chèn giống xếp bài trên tay: rút từng lá rồi nhét vào đúng chỗ giữa các lá đã xếp; merge sort giống hai hàng học sinh đã xếp theo chiều cao nhập lại thành một hàng.",
+      "summary": "Bài này giới thiệu sắp xếp chọn, chèn, nổi bọt chạy $O(n^2)$, merge sort và quicksort chạy $O(n \\log n)$, và counting sort khi giá trị nhỏ. Bài cũng giải thích tính ổn định và cách cài merge sort bằng đệ quy.",
+      "intuition": "Sắp xếp chèn rút từng phần tử rồi chèn vào đúng chỗ trong phần đã xếp, giống xếp bài trên tay. Merge sort trộn hai nửa đã sắp thành một, giống hai hàng học sinh đã xếp theo chiều cao nhập lại thành một hàng.",
       "keyIdeas": [
-        "Chọn, chèn, nổi bọt đều O(n^2), dễ cài nhưng chỉ dùng khi n nhỏ.",
-        "Merge sort chia đôi, sắp đệ quy rồi trộn, luôn O(n log n) và ổn định.",
-        "Quicksort trung bình O(n log n) nhưng xấu nhất O(n^2), không ổn định.",
-        "Counting sort O(n + V) khi giá trị không vượt quá V nhỏ.",
-        "Ổn định: các phần tử bằng nhau giữ nguyên thứ tự ban đầu."
+        "Chọn, chèn, nổi bọt đều $O(n^2)$, dễ cài nhưng chỉ dùng khi $n$ nhỏ.",
+        "Merge sort chia đôi, sắp đệ quy rồi trộn, luôn $O(n \\log n)$ và ổn định.",
+        "Quicksort trung bình $O(n \\log n)$ nhưng xấu nhất $O(n^2)$, không ổn định.",
+        "Counting sort chạy $O(n + K)$, với $K$ là giá trị lớn nhất, nên chỉ dùng khi $K$ nhỏ.",
+        "Sắp xếp ổn định giữ nguyên thứ tự ban đầu của các phần tử bằng nhau."
       ],
       "complexity": {
-        "time": "O(n log n) với merge sort",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$ với merge sort",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Dùng < thay vì <= khi trộn làm mất tính ổn định.",
+        "Dùng `<` thay vì `<=` khi trộn làm mất tính ổn định.",
         "Quên chép phần còn lại của một nửa sau vòng trộn.",
         "Tạo mảng phụ mới trong mỗi lời gọi đệ quy làm chương trình chậm.",
-        "Dùng thuật toán O(n^2) khi n cỡ 10^5."
+        "Dùng thuật toán $O(n^2)$ khi $n$ cỡ $10^5$."
       ],
       "visualizationIdea": "Các cột chiều cao khác nhau được đổi chỗ theo từng bước của sắp xếp chèn và merge sort, tô màu hai con trỏ khi trộn.",
       "references": [
@@ -214,24 +214,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Dùng std::sort với hàm so sánh (lambda) để sắp theo thứ tự tùy ý, theo nhiều khóa, giảm dần hay sắp chỉ số. Bài học giải thích stable_sort và quy tắc strict weak ordering để tránh lỗi khi viết hàm so sánh.",
-      "intuition": "Như xếp hạng thi đua: trước hết so điểm, bằng điểm thì xét tên theo bảng chữ cái; hàm so sánh chính là bộ luật xếp hạng đó.",
+      "summary": "Dùng `std::sort` với hàm so sánh (lambda) để sắp theo thứ tự tùy ý: theo nhiều khóa, giảm dần hay sắp mảng chỉ số. Bài học giải thích `stable_sort` và quy tắc strict weak ordering để tránh lỗi khi viết hàm so sánh.",
+      "intuition": "Hàm so sánh là luật quyết định phần tử nào đứng trước, còn `sort` chỉ việc làm theo luật đó. Giống luật xếp hạng thi đua: so điểm trước, bằng điểm thì xét tên theo bảng chữ cái.",
       "keyIdeas": [
-        "cmp(x, y) trả true nghĩa là x phải đứng trước y.",
-        "Nhiều khóa: so khóa 1, khác nhau thì trả luôn, bằng nhau mới so khóa 2.",
-        "stable_sort giữ thứ tự ban đầu của các phần tử bằng nhau, sort thì không hứa.",
+        "`cmp(x, y)` trả `true` khi phần tử thứ nhất phải đứng trước phần tử thứ hai.",
+        "Sắp theo nhiều khóa: so khóa thứ nhất, khác nhau thì trả kết quả ngay, bằng nhau mới so khóa thứ hai.",
+        "`stable_sort` giữ thứ tự ban đầu của các phần tử bằng nhau, còn `sort` thì không đảm bảo.",
         "Sắp mảng chỉ số để giữ nguyên mảng gốc và biết vị trí ban đầu.",
-        "Hàm so sánh phải thỏa strict weak ordering: cmp(x, x) luôn false."
+        "Hàm so sánh phải thỏa strict weak ordering, chẳng hạn `cmp(x, x)` luôn là `false`."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Dùng <= hoặc >= trong hàm so sánh, gây sai hoặc lỗi khi chạy.",
-        "Truyền struct theo giá trị thay vì const T&, làm chậm vì sao chép.",
-        "Nghĩ sort giữ thứ tự nhập cho phần tử bằng nhau trong khi cần stable_sort.",
-        "Nhầm chiều tăng/giảm của từng khóa."
+        "Dùng `<=` hoặc `>=` trong hàm so sánh, gây sai kết quả hoặc lỗi khi chạy.",
+        "Truyền struct theo giá trị thay vì `const T&`, làm chậm vì phải sao chép.",
+        "Nghĩ `sort` giữ thứ tự nhập của các phần tử bằng nhau, trong khi việc đó cần `stable_sort`.",
+        "Nhầm chiều tăng, giảm của từng khóa."
       ],
       "visualizationIdea": "Bảng học sinh được sắp lại theo khóa điểm rồi khóa tên, so sánh song song kết quả sort và stable_sort với các dòng bằng điểm được tô màu.",
       "references": [
@@ -257,26 +257,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Tính trước tổng các tiền tố của mảng để trả lời tổng một đoạn bất kỳ bằng một phép trừ. Ý tưởng mở rộng cho bảng 2D, cho đếm và cho XOR.",
-      "intuition": "Như số km trên cột mốc dọc quốc lộ: muốn biết quãng đường giữa hai cột, chỉ cần lấy số km cột sau trừ cột trước, không cần đo lại từng đoạn.",
+      "summary": "Tính trước tổng các tiền tố của mảng để trả lời tổng một đoạn bất kỳ bằng một phép trừ. Ý tưởng mở rộng được cho bảng hai chiều, cho bài đếm và cho XOR.",
+      "intuition": "Tổng của một đoạn bằng tổng tiền tố tới cuối đoạn trừ tổng tiền tố tới ngay trước đoạn. Cột mốc dọc quốc lộ cũng vậy: lấy số km ở cột sau trừ cột trước là ra quãng đường, không cần đo lại từng đoạn.",
       "keyIdeas": [
-        "pre[i] = pre[i-1] + a[i], pre[0] = 0",
-        "Tổng đoạn [l, r] = pre[r] - pre[l-1] trong O(1)",
-        "Cộng dồn 2D dùng bao hàm - loại trừ với 4 ô",
-        "Đoạn (i, j] có tổng k khi pre[j] - pre[i] = k, đếm bằng map",
-        "Cùng khuôn dùng được cho đếm số phần tử thoả điều kiện và cho XOR"
+        "Tổng tiền tố tính bằng $\\mathit{pre}[i] = \\mathit{pre}[i-1] + a[i]$, với $\\mathit{pre}[0] = 0$.",
+        "Tổng đoạn $[l, r]$ bằng $\\mathit{pre}[r] - \\mathit{pre}[l-1]$, tính trong $O(1)$.",
+        "Cộng dồn hai chiều dùng bao hàm và loại trừ trên 4 ô.",
+        "Đoạn $a[i+1..j]$ có tổng $k$ khi $\\mathit{pre}[j] - \\mathit{pre}[i] = k$, nên đếm được bằng `map`.",
+        "Cùng khuôn này dùng được để đếm số phần tử thỏa điều kiện và để tính XOR đoạn."
       ],
       "complexity": {
-        "time": "O(n) tiền xử lý, O(1) mỗi truy vấn",
-        "space": "O(n)"
+        "time": "$O(n)$ tiền xử lý, $O(1)$ mỗi truy vấn",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Dùng int cho mảng cộng dồn gây tràn số",
-        "Lệch chỉ số khi l = 1 nếu đánh chỉ số từ 0",
-        "Quên cnt[0] = 1 khi đếm đoạn có tổng bằng k",
-        "Sai dấu ở ô P[x1-1][y1-1] trong công thức 2D"
+        "Dùng `int` cho mảng cộng dồn gây tràn số.",
+        "Lệch chỉ số khi $l = 1$ nếu mảng đánh số từ 0.",
+        "Quên gán `cnt[0] = 1` khi đếm đoạn có tổng bằng $k$.",
+        "Sai dấu ở ô $P[x_1-1][y_1-1]$ trong công thức hai chiều."
       ],
-      "visualizationIdea": "Thanh mảng với các cột cao dần biểu diễn pre[i], tô sáng hai cột pre[r] và pre[l-1] để thấy phần chênh lệch chính là tổng đoạn.",
+      "visualizationIdea": "Thanh mảng với các cột cao dần biểu diễn pre[i], tô sáng hai cột pre[r] và pre[l-1] để thấy phần chênh lệch đúng bằng tổng đoạn.",
       "references": [
         {
           "label": "USACO Guide",
@@ -304,24 +304,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Mảng hiệu cho phép cộng một giá trị vào cả đoạn chỉ bằng hai phép gán, rồi khôi phục mảng bằng cộng dồn. Mở rộng được cho bảng 2D và cho bài đếm số đoạn phủ mỗi điểm.",
-      "intuition": "Như bật và tắt đèn dọc hành lang: chỉ cần ghi 'bật ở cửa l' và 'tắt ở cửa r+1', đi dọc hành lang là biết đoạn nào sáng, không cần đi bật từng bóng.",
+      "summary": "Mảng hiệu cho phép cộng một giá trị vào cả đoạn chỉ bằng hai phép gán, rồi khôi phục mảng bằng cộng dồn. Kỹ thuật này mở rộng được cho bảng hai chiều và cho bài đếm số đoạn phủ mỗi điểm.",
+      "intuition": "Mỗi lệnh cộng đoạn chỉ ghi hai dấu: bắt đầu cộng ở $l$, thôi cộng từ $r + 1$. Cộng dồn từ trái sang là biết mỗi vị trí đã được cộng bao nhiêu. Giống bật đèn ở cửa $l$, tắt ở cửa $r + 1$ rồi đi dọc hành lang là thấy đoạn nào sáng.",
       "keyIdeas": [
-        "Lệnh cộng x vào [l, r]: d[l] += x, d[r+1] -= x",
-        "Cộng dồn mảng d cho ra lượng đã cộng vào từng vị trí",
-        "Mảng hiệu là phép ngược của mảng cộng dồn",
-        "Đếm số đoạn phủ mỗi điểm: mỗi đoạn là lệnh cộng 1, chỉ dùng khi tọa độ nhỏ",
-        "Mảng hiệu 2D cập nhật 4 góc rồi cộng dồn 2D"
+        "Lệnh cộng $x$ vào đoạn $[l, r]$ gồm hai câu lệnh `d[l] += x` và `d[r + 1] -= x`.",
+        "Cộng dồn mảng $d$ cho ra lượng đã cộng vào từng vị trí.",
+        "Mảng hiệu là phép ngược của mảng cộng dồn.",
+        "Đếm số đoạn phủ mỗi điểm bằng cách coi mỗi đoạn là một lệnh cộng 1; cách này chỉ dùng khi tọa độ nhỏ.",
+        "Mảng hiệu hai chiều cập nhật 4 góc rồi cộng dồn hai chiều."
       ],
       "complexity": {
-        "time": "O(n + q)",
-        "space": "O(n)"
+        "time": "$O(n + q)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Không cấp phát ô n+1 nên d[r+1] ghi ra ngoài mảng",
-        "Dùng int khi tổng các lệnh cộng có thể tràn",
-        "Dùng mảng hiệu khi đề có câu hỏi xen giữa các lệnh cập nhật",
-        "Dựng mảng đếm cỡ 10^9 khi tọa độ lớn thay vì quét sự kiện"
+        "Không cấp phát ô thứ $n + 1$ nên `d[r + 1]` ghi ra ngoài mảng.",
+        "Dùng `int` khi tổng các lệnh cộng có thể tràn.",
+        "Dùng mảng hiệu khi đề có câu hỏi xen giữa các lệnh cập nhật.",
+        "Dựng mảng đếm cỡ $10^9$ khi tọa độ lớn, trong khi nên quét sự kiện."
       ],
       "visualizationIdea": "Các mũi tên +x tại l và -x tại r+1 trên trục số, sau đó một con trỏ chạy từ trái sang cộng dồn và tô màu chiều cao từng ô.",
       "references": [
@@ -347,24 +347,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Trên mảng đã sắp xếp, tìm kiếm nhị phân xét phần tử giữa rồi bỏ một nửa, nên chỉ mất O(log n) bước. Nắm vững bất biến vòng lặp giúp viết đúng lower_bound, upper_bound và đếm số phần tử trong khoảng.",
-      "intuition": "Như tra từ điển giấy: mở ở giữa, thấy chữ cái đứng sau từ cần tìm thì gập bỏ nửa sau, cứ thế vài lần là tới đúng trang.",
+      "summary": "Trên mảng đã sắp xếp, tìm kiếm nhị phân xét phần tử giữa rồi bỏ một nửa, nên chỉ mất $O(\\log n)$ bước. Nắm vững bất biến vòng lặp giúp em viết đúng `lower_bound`, `upper_bound` và đếm số phần tử trong một khoảng.",
+      "intuition": "Mỗi lần so với phần tử giữa, ta bỏ được một nửa phần còn lại, nên mảng $10^6$ phần tử chỉ cần khoảng 20 lần so. Tra từ điển giấy cũng vậy: mở ở giữa, thấy các từ ở trang đó đứng sau từ cần tìm thì gập bỏ nửa sau.",
       "keyIdeas": [
-        "Chỉ dùng được khi điều kiện đơn điệu: trái toàn sai, phải toàn đúng",
-        "Khoảng nửa mở [lo, hi) với bất biến rõ ràng",
-        "a[mid] >= x thì hi = mid, ngược lại lo = mid + 1",
-        "lower_bound: đầu tiên >= x; upper_bound: đầu tiên > x",
-        "Số phần tử trong [L, R] = upper_bound(R) - lower_bound(L)"
+        "Chỉ dùng được khi điều kiện đơn điệu: bên trái toàn sai, bên phải toàn đúng.",
+        "Dùng khoảng nửa mở $[\\mathit{lo}, \\mathit{hi})$ với bất biến rõ ràng.",
+        "Nếu `a[mid] >= x` thì gán `hi = mid`, ngược lại gán `lo = mid + 1`.",
+        "`lower_bound` trả phần tử đầu tiên $\\ge x$, `upper_bound` trả phần tử đầu tiên $> x$.",
+        "Số phần tử có giá trị trong đoạn $[L, R]$ bằng vị trí `upper_bound` của $R$ trừ vị trí `lower_bound` của $L$."
       ],
       "complexity": {
-        "time": "O(log n) mỗi lần tìm",
-        "space": "O(1)"
+        "time": "$O(\\log n)$ mỗi lần tìm",
+        "space": "$O(1)$"
       },
       "pitfalls": [
-        "Quên sắp xếp mảng trước khi tìm",
-        "Vòng lặp vô hạn do lo = mid với mid làm tròn xuống",
-        "Nhầm lower_bound với upper_bound khi có phần tử trùng",
-        "Không xử lý trường hợp không tìm thấy (kết quả bằng n)"
+        "Quên sắp xếp mảng trước khi tìm.",
+        "Lặp vô hạn khi gán `lo = mid` mà `mid` làm tròn xuống.",
+        "Nhầm `lower_bound` với `upper_bound` khi có phần tử trùng.",
+        "Không xử lý trường hợp không tìm thấy, tức kết quả bằng $n$."
       ],
       "visualizationIdea": "Mảng các ô có hai con trỏ lo và hi thu hẹp dần, ô mid nhấp nháy và nửa bị loại chuyển sang màu xám.",
       "references": [
@@ -395,24 +395,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Hai chỉ số l và r cùng tiến trên mảng và không bao giờ lùi, nên tổng số bước chỉ O(n). Kỹ thuật có hai dạng: cửa sổ trượt cùng chiều và hai con trỏ ngược chiều trên mảng đã sắp.",
-      "intuition": "Như con sâu đo bò trên thước kẻ: đầu vươn lên trước, đuôi kéo theo sau khi thân quá dài, cả hai chỉ tiến chứ không lùi.",
+      "summary": "Hai chỉ số $l$ và $r$ cùng tiến trên mảng và không bao giờ lùi, nên tổng số bước chỉ là $O(n)$. Kỹ thuật có hai dạng: cửa sổ trượt cùng chiều và hai con trỏ ngược chiều trên mảng đã sắp.",
+      "intuition": "Đầu phải của cửa sổ tiến thêm một ô mỗi bước, đầu trái chỉ tiến khi đoạn không còn thỏa điều kiện. Không đầu nào lùi, nên tổng số bước tối đa là $2n$. Giống con sâu đo bò trên thước kẻ: đầu vươn lên trước, đuôi kéo theo khi thân quá dài.",
       "keyIdeas": [
-        "Mỗi con trỏ chỉ tiến, tổng số bước tối đa 2n",
-        "Cửa sổ trượt cần điều kiện đơn điệu trên đoạn con",
-        "Mở rộng bằng r, thu hẹp bằng l khi vi phạm",
-        "Ngược chiều trên mảng sắp xếp: tổng nhỏ thì tăng l, lớn thì giảm r",
-        "Vòng while bên trong không làm độ phức tạp thành O(n^2)"
+        "Mỗi con trỏ chỉ tiến, nên tổng số bước tối đa là $2n$.",
+        "Cửa sổ trượt cần điều kiện đơn điệu trên đoạn con.",
+        "Mở rộng cửa sổ bằng $r$, thu hẹp bằng $l$ khi đoạn vi phạm điều kiện.",
+        "Hai con trỏ ngược chiều trên mảng đã sắp: tổng nhỏ thì tăng $l$, tổng lớn thì giảm $r$.",
+        "Vòng `while` bên trong không làm độ phức tạp thành $O(n^2)$."
       ],
       "complexity": {
-        "time": "O(n) (thêm O(n log n) nếu phải sắp xếp)",
-        "space": "O(1) ngoài mảng đầu vào"
+        "time": "$O(n)$, thêm $O(n \\log n)$ nếu phải sắp xếp",
+        "space": "$O(1)$ ngoài mảng đầu vào"
       },
       "pitfalls": [
-        "Dùng cửa sổ trượt theo tổng khi mảng có số âm",
-        "Quên sắp xếp trước khi dùng hai con trỏ ngược chiều",
-        "Cập nhật đáp án trước khi thu hẹp xong cửa sổ",
-        "Lấy cùng một phần tử hai lần do dùng l <= r"
+        "Dùng cửa sổ trượt theo tổng khi mảng có số âm.",
+        "Quên sắp xếp trước khi dùng hai con trỏ ngược chiều.",
+        "Cập nhật đáp án trước khi thu hẹp xong cửa sổ.",
+        "Lấy cùng một phần tử hai lần do dùng điều kiện `l <= r`."
       ],
       "visualizationIdea": "Khung cửa sổ màu trên dãy ô, mép phải nhích từng bước, mép trái đuổi theo khi tổng hiển thị vượt S.",
       "references": [
@@ -442,26 +442,26 @@
       "hsgRelevance": "important",
       "level": "thcs",
       "estimatedHours": 1.5,
-      "summary": "Thay mỗi giá trị lớn bằng thứ hạng của nó trong các giá trị khác nhau, đưa về đoạn 0..k-1 mà vẫn giữ thứ tự. Đây là bước chuẩn bị cho mảng đếm, cây Fenwick và quét đoạn.",
-      "intuition": "Như xếp hạng thi chạy: không cần nhớ thời gian chính xác của từng người, chỉ cần biết ai về nhất, nhì, ba là đủ để so sánh.",
+      "summary": "Thay mỗi giá trị lớn bằng thứ hạng của nó trong các giá trị khác nhau, đưa về các số từ 0 đến $k - 1$ mà vẫn giữ thứ tự. Nén tọa độ là bước chuẩn bị để dùng mảng đếm, cây Fenwick và quét đoạn.",
+      "intuition": "Nén chỉ giữ thứ tự giữa các giá trị và bỏ đi độ lớn thật của chúng. Kết quả thi chạy cũng vậy: muốn so ai nhanh hơn chỉ cần biết ai về nhất, nhì, ba, không cần thời gian chính xác.",
       "keyIdeas": [
-        "Sao chép, sort, unique rồi erase để lấy các giá trị khác nhau",
-        "Hạng của x là lower_bound(vals, x) - vals.begin()",
-        "Thứ tự và quan hệ bằng nhau được giữ nguyên",
-        "Gom cả giá trị trong truy vấn vào trước khi nén",
-        "Tra ngược giá trị gốc bằng vals[c]"
+        "Sao chép mảng, gọi `sort`, `unique` rồi `erase` để lấy các giá trị khác nhau.",
+        "Hạng của giá trị $x$ là chỉ số của nó trong mảng `vals`, tìm bằng `lower_bound`.",
+        "Thứ tự và quan hệ bằng nhau được giữ nguyên.",
+        "Gom cả các giá trị trong truy vấn vào trước khi nén.",
+        "Tra ngược giá trị gốc của hạng $c$ bằng `vals[c]`."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Gọi unique khi chưa sắp xếp hoặc quên erase",
-        "Quên thêm giá trị trong truy vấn vào mảng nén",
-        "Dùng hạng như khoảng cách thật khi bài cần độ dài",
-        "Lệch 1 khi cấu trúc dữ liệu cần chỉ số bắt đầu từ 1"
+        "Gọi `unique` khi chưa sắp xếp, hoặc quên `erase`.",
+        "Quên thêm các giá trị trong truy vấn vào mảng nén.",
+        "Dùng hạng như khoảng cách thật khi bài cần độ dài.",
+        "Lệch 1 khi cấu trúc dữ liệu cần chỉ số bắt đầu từ 1."
       ],
-      "visualizationIdea": "Trục số dài với vài điểm cách nhau rất xa, rồi các điểm trượt về sát nhau thành các ô 0, 1, 2, ... giữ nguyên thứ tự.",
+      "visualizationIdea": "Trục số dài với vài điểm cách nhau xa, rồi các điểm trượt về sát nhau thành các ô đánh số từ 0, giữ nguyên thứ tự.",
       "references": [
         {
           "label": "USACO Guide",
@@ -485,26 +485,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Khi đề hỏi giá trị lớn nhất hoặc nhỏ nhất thỏa một điều kiện, ta đoán đáp án rồi kiểm tra. Nếu hàm kiểm tra đơn điệu, chặt nhị phân trên đáp án để tìm điểm đổi từ Đúng sang Sai.",
-      "intuition": "Như chỉnh độ cao lưỡi cưa: hạ thấp thì được nhiều gỗ hơn, nâng cao thì được ít hơn; ta chỉ cần tìm độ cao cao nhất mà vẫn đủ gỗ.",
+      "summary": "Khi đề hỏi giá trị lớn nhất hoặc nhỏ nhất thỏa một điều kiện, ta đoán đáp án rồi kiểm tra. Nếu kết quả kiểm tra đơn điệu theo đáp án, ta chặt nhị phân theo đáp án để tìm chỗ đổi từ Đúng sang Sai.",
+      "intuition": "Khi đáp án tăng dần, kết quả kiểm tra chỉ đổi một lần, nên ta chỉ cần tìm chỗ đổi đó. Giống chỉnh độ cao lưỡi cưa: hạ thấp thì được nhiều gỗ, nâng cao thì được ít gỗ, và ta tìm độ cao lớn nhất vẫn đủ gỗ.",
       "keyIdeas": [
-        "Hàm check(x) phải đơn điệu: các giá trị làm được nằm liền một phía",
-        "Tìm lớn nhất: mid làm tròn lên, đúng thì lo = mid; tìm nhỏ nhất: mid làm tròn xuống, đúng thì hi = mid",
-        "Đáp án số thực: lặp cố định khoảng 100 lần thay vì so sánh lo < hi",
-        "Bài min-max/max-min: chặt giá trị biên, check thường là một vòng tham lam",
-        "Hàm lồi thì dùng tìm kiếm tam phân để tìm cực trị"
+        "Hàm `check(x)` phải đơn điệu: các giá trị làm được nằm liền một phía.",
+        "Tìm lớn nhất thì `mid` làm tròn lên, đúng thì `lo = mid`. Tìm nhỏ nhất thì `mid` làm tròn xuống, đúng thì `hi = mid`.",
+        "Đáp án số thực: lặp cố định khoảng 100 lần thay cho điều kiện `lo < hi`.",
+        "Bài min-max hay max-min: chặt nhị phân theo giá trị biên, hàm `check` thường là một vòng tham lam.",
+        "Hàm lồi thì dùng tìm kiếm tam phân để tìm cực trị."
       ],
       "complexity": {
-        "time": "O(log(khoảng đáp án) × chi phí check)",
-        "space": "O(1) ngoài dữ liệu vào"
+        "time": "$O(T \\log R)$, với $R$ là độ rộng khoảng đáp án, $T$ là chi phí một lần kiểm tra",
+        "space": "$O(1)$ ngoài dữ liệu vào"
       },
       "pitfalls": [
-        "Dùng mid làm tròn xuống kèm lo = mid gây lặp vô hạn",
-        "Tổng trong check tràn int, cần long long",
-        "Chọn khoảng [lo, hi] không chứa đáp án",
-        "Hàm check không thật sự đơn điệu nên chặt nhị phân cho kết quả sai"
+        "Dùng `mid` làm tròn xuống kèm `lo = mid` gây lặp vô hạn.",
+        "Tổng trong `check` tràn `int`, cần `long long`.",
+        "Chọn khoảng $[\\mathit{lo}, \\mathit{hi}]$ không chứa đáp án.",
+        "Hàm `check` không đơn điệu nên chặt nhị phân cho kết quả sai."
       ],
-      "visualizationIdea": "Một dải ô Đ Đ Đ S S trên trục đáp án, hai con trỏ lo/hi co lại sau mỗi lần gọi check, kèm hình các cây bị cưa ở độ cao mid.",
+      "visualizationIdea": "Một dải ô Đ Đ Đ S S trên trục đáp án, hai con trỏ lo và hi co lại sau mỗi lần gọi check, kèm hình các cây bị cưa ở độ cao mid.",
       "references": [
         {
           "label": "USACO Guide",
@@ -529,24 +529,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 3,
-      "summary": "Biến mỗi đoạn [l, r] thành hai sự kiện vào và ra, sắp xếp rồi quét từ trái sang phải với một biến đếm. Cách này tìm điểm bị phủ nhiều nhất, độ dài hợp các đoạn hay số người có mặt cùng lúc khi tọa độ tới 1e9.",
-      "intuition": "Như người bảo vệ đứng ở cửa phòng họp: chỉ cần ghi lại lúc ai vào, lúc ai ra theo thứ tự thời gian là biết lúc nào trong phòng đông nhất.",
+      "summary": "Biến mỗi đoạn $[l, r]$ thành hai sự kiện vào và ra, sắp xếp rồi quét từ trái sang phải với một biến đếm. Cách này tìm điểm bị phủ nhiều nhất, độ dài hợp các đoạn hay số người có mặt cùng lúc khi tọa độ tới $10^9$.",
+      "intuition": "Số đoạn đang phủ chỉ thay đổi tại các đầu mút, nên chỉ cần xử lý các sự kiện vào, ra theo thứ tự tọa độ. Người bảo vệ ở cửa phòng họp cũng vậy: ghi lúc ai vào, lúc ai ra theo thời gian là biết lúc nào phòng đông nhất.",
       "keyIdeas": [
-        "Số đoạn đang phủ chỉ thay đổi tại đầu mút, nên chỉ cần xét 2n sự kiện",
-        "Sự kiện vào cộng 1, sự kiện ra trừ 1, quét theo tọa độ tăng dần",
-        "Quy tắc phá hòa: đoạn đóng thì vào trước ra sau, đoạn nửa mở thì ra trước vào sau",
-        "Độ dài hợp: cộng x - prev mỗi khi cnt > 0 trước khi xử lý sự kiện tại x",
-        "Thay mảng hiệu khi tọa độ lớn, độ phức tạp không phụ thuộc giá trị tọa độ"
+        "Số đoạn đang phủ chỉ thay đổi tại đầu mút, nên chỉ cần xét $2n$ sự kiện.",
+        "Sự kiện vào cộng 1, sự kiện ra trừ 1, quét theo tọa độ tăng dần.",
+        "Quy tắc phá hòa: đoạn đóng thì vào trước ra sau, đoạn nửa mở thì ra trước vào sau.",
+        "Độ dài hợp: trước khi xử lý sự kiện tại $x$, cộng thêm $x - \\mathit{prev}$ nếu $\\mathit{cnt} > 0$.",
+        "Quét sự kiện thay cho mảng hiệu khi tọa độ lớn, vì độ phức tạp không phụ thuộc giá trị tọa độ."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Phá hòa sai thứ tự tại tọa độ trùng nhau làm đáp án lệch 1",
-        "Dùng int cho tổng độ dài hợp có thể vượt 2·10^9",
-        "Cập nhật best sau khi trừ thay vì ngay sau khi cộng",
-        "Nhầm đoạn đóng với đoạn nửa mở theo cách đề mô tả"
+        "Phá hòa sai thứ tự tại tọa độ trùng nhau làm đáp án lệch 1.",
+        "Dùng `int` cho tổng độ dài hợp, trong khi tổng có thể vượt $2 \\cdot 10^9$.",
+        "Cập nhật `best` sau khi trừ, trong khi phải cập nhật ngay sau khi cộng.",
+        "Nhầm đoạn đóng với đoạn nửa mở so với cách đề mô tả."
       ],
       "visualizationIdea": "Trục số với các đoạn xếp chồng, một đường quét dọc chạy từ trái sang phải và bộ đếm cnt nhảy lên xuống tại từng đầu mút.",
       "references": [
@@ -573,24 +573,24 @@
       "level": "thcs",
       "estimatedHours": 5,
       "summary": "Quay lui liệt kê mọi cấu hình bằng cách điền từng vị trí, thử mọi lựa chọn rồi quay lại thử lựa chọn khác. Nhánh cận cắt bỏ những nhánh chắc chắn không cho kết quả tốt hơn.",
-      "intuition": "Như đi trong mê cung: tới ngã rẽ thì chọn một lối, đi cụt thì quay lại ngã rẽ gần nhất và thử lối khác.",
+      "intuition": "Quay lui điền từng vị trí; tới chỗ không điền tiếp được thì lùi về vị trí gần nhất còn lựa chọn khác. Giống đi trong mê cung: gặp ngõ cụt thì quay lại ngã rẽ gần nhất và thử lối khác.",
       "keyIdeas": [
-        "Hàm Try(i) điền vị trí i, điền xong n vị trí thì xử lý cấu hình",
-        "Nhịp thử - đánh dấu - gọi đệ quy - gỡ đánh dấu",
-        "Dãy nhị phân có 2^n, hoán vị có n!, tổ hợp có C(n, k) cấu hình",
-        "Ước lượng số trạng thái trước khi code để biết có kịp thời gian",
-        "next_permutation sinh hoán vị kế tiếp theo thứ tự từ điển",
-        "Nhánh cận: cắt nhánh khi cấu hình dở đã không thể tốt hơn đáp án hiện có"
+        "Hàm `Try(i)` điền vị trí thứ $i$; điền xong $n$ vị trí thì xử lý cấu hình.",
+        "Mỗi lựa chọn đi theo nhịp: thử, đánh dấu, gọi đệ quy, gỡ đánh dấu.",
+        "Dãy nhị phân có $2^n$ cấu hình, hoán vị có $n!$, tổ hợp chập $k$ có $\\binom{n}{k}$.",
+        "Ước lượng số trạng thái trước khi code để biết có kịp thời gian không.",
+        "Hàm `next_permutation` sinh hoán vị kế tiếp theo thứ tự từ điển.",
+        "Nhánh cận cắt nhánh khi cấu hình đang dở đã không thể tốt hơn đáp án hiện có."
       ],
       "complexity": {
-        "time": "O(n · n!) với hoán vị, O(n · 2^n) với dãy nhị phân",
-        "space": "O(n)"
+        "time": "$O(n \\cdot n!)$ với hoán vị, $O(n \\cdot 2^n)$ với dãy nhị phân",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Quên gỡ đánh dấu sau lời gọi đệ quy",
-        "Dùng next_permutation trên mảng chưa sắp xếp tăng dần",
-        "In bằng endl khi số dòng lớn gây chậm",
-        "Không ước lượng số trạng thái, n quá lớn nên quá thời gian"
+        "Quên gỡ đánh dấu sau lời gọi đệ quy.",
+        "Dùng `next_permutation` trên mảng chưa sắp xếp tăng dần.",
+        "In bằng `endl` khi số dòng lớn nên chạy chậm.",
+        "Không ước lượng số trạng thái, để $n$ quá lớn nên quá thời gian."
       ],
       "visualizationIdea": "Cây tìm kiếm của hoán vị 1 2 3: mỗi tầng là một vị trí, tô sáng đường đang đi và các nhánh bị cắt.",
       "references": [
@@ -616,25 +616,25 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Mỗi số nguyên là một dãy bit 0/1, nên có thể dùng nó để biểu diễn một tập con. Duyệt mask từ 0 tới 2^n - 1 là cách đơn giản để thử mọi tập con khi n ≤ 20.",
-      "intuition": "Một hàng n công tắc đèn: mỗi cách bật/tắt là một tập con, và số nhị phân đọc từ hàng công tắc chính là mask.",
+      "summary": "Mỗi số nguyên là một dãy bit 0 và 1, nên có thể dùng nó để biểu diễn một tập con. Duyệt mask từ 0 tới $2^n - 1$ là cách đơn giản để thử mọi tập con khi $n \\le 20$.",
+      "intuition": "Bit thứ $i$ của mask bằng 1 khi phần tử $i$ được chọn, nên mỗi tập con ứng với đúng một số từ 0 tới $2^n - 1$. Hàng $n$ công tắc đèn cũng vậy: mỗi cách bật, tắt là một tập con, và đọc hàng công tắc như số nhị phân thì ra mask.",
       "keyIdeas": [
-        "Bit i của x là (x >> i) & 1",
-        "Bật, tắt, đảo bit i bằng |, & ~, ^ với (1 << i)",
-        "__builtin_popcount đếm số bit 1",
-        "XOR: x ^ x = 0, x ^ 0 = x, giao hoán và kết hợp",
-        "Duyệt mask 0..2^n - 1 thay cho quay lui khi n ≤ 20",
-        "Duyệt tập con của mask: s = (s - 1) & m"
+        "Lấy bit thứ $i$ của $x$ bằng `(x >> i) & 1`.",
+        "Bật, tắt, đảo bit thứ $i$ bằng `|`, `& ~`, `^` với `(1 << i)`.",
+        "Hàm `__builtin_popcount` đếm số bit 1.",
+        "XOR thỏa $x \\oplus x = 0$, $x \\oplus 0 = x$, có tính giao hoán và kết hợp; trong C++ viết `^`.",
+        "Duyệt mask từ 0 tới $2^n - 1$ thay cho quay lui khi $n \\le 20$.",
+        "Duyệt các tập con của mask $m$ bằng câu lệnh `s = (s - 1) & m`."
       ],
       "complexity": {
-        "time": "O(n · 2^n)",
-        "space": "O(n)"
+        "time": "$O(n \\cdot 2^n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Thiếu ngoặc vì &, |, ^ có độ ưu tiên thấp hơn ==",
-        "Dịch 1 << i với i ≥ 31 bị tràn, cần 1LL << i",
-        "Dùng __builtin_popcount cho long long thay vì __builtin_popcountll",
-        "Quên xét tập rỗng khi duyệt tập con của mask"
+        "Thiếu ngoặc, vì `&`, `|`, `^` có độ ưu tiên thấp hơn `==`.",
+        "Dịch `1 << i` với $i \\ge 31$ bị tràn, cần `1LL << i`.",
+        "Dùng `__builtin_popcount` cho `long long` thay vì `__builtin_popcountll`.",
+        "Quên xét tập rỗng khi duyệt tập con của mask."
       ],
       "visualizationIdea": "Bảng 8 dòng mask 000 tới 111, mỗi bit là một ô sáng/tối và cột bên phải hiện tập con cùng tổng tương ứng.",
       "references": [
@@ -661,24 +661,24 @@
       "level": "thcs",
       "estimatedHours": 5,
       "summary": "Tham lam chọn phương án có lợi nhất ở từng bước và không quay lại sửa. Cách này nhanh nhưng chỉ đúng với một số bài, nên phải chứng minh hoặc thử tìm phản ví dụ trước khi dùng.",
-      "intuition": "Như xếp lịch họp trong một ngày: luôn nhận cuộc họp kết thúc sớm nhất để còn nhiều thời gian cho các cuộc sau.",
+      "intuition": "Ở mỗi bước, tham lam chọn phương án tốt nhất lúc đó và không xét lại. Giống xếp lịch họp trong một ngày: luôn nhận cuộc họp kết thúc sớm nhất để còn nhiều thời gian cho các cuộc sau.",
       "keyIdeas": [
-        "Tham lam thường đi kèm sắp xếp theo một tiêu chí",
-        "Chọn đoạn không giao nhau: sắp theo đầu mút phải",
-        "Chứng minh bằng lập luận đổi chỗ, bác bỏ bằng một phản ví dụ",
-        "Đổi tiền tham lam chỉ đúng với một số hệ mệnh giá",
-        "Xếp lịch theo hạn chót: heap min, vượt hạn thì bỏ việc lãi ít nhất",
-        "Tham lam có hoàn tác: nhận trước, rút lại lựa chọn tệ nhất khi vi phạm"
+        "Tham lam thường đi kèm sắp xếp theo một tiêu chí.",
+        "Chọn nhiều đoạn không giao nhau nhất: sắp theo đầu mút phải.",
+        "Chứng minh bằng lập luận đổi chỗ, bác bỏ bằng một phản ví dụ.",
+        "Đổi tiền tham lam chỉ đúng với một số hệ mệnh giá.",
+        "Xếp lịch theo hạn chót: dùng heap min, vượt hạn thì bỏ việc lãi ít nhất.",
+        "Tham lam có hoàn tác: nhận trước, khi vi phạm thì rút lại lựa chọn tệ nhất."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Dùng tham lam nghe hợp lý nhưng sai, không thử phản ví dụ",
-        "Nhầm điều kiện chạm đầu mút giữa > và >=",
-        "Sắp xếp sai tiêu chí (theo độ dài thay vì theo đầu mút phải)",
-        "Tổng lợi nhuận tràn int"
+        "Dùng một cách tham lam nghe hợp lý nhưng sai vì không thử phản ví dụ.",
+        "Nhầm điều kiện chạm đầu mút giữa `>` và `>=`.",
+        "Sắp xếp sai tiêu chí, chẳng hạn theo độ dài thay vì theo đầu mút phải.",
+        "Tổng lợi nhuận tràn `int`."
       ],
       "visualizationIdea": "Các đoạn vẽ trên trục thời gian, sắp theo đầu mút phải; tô xanh đoạn được nhận, gạch đỏ đoạn bị bỏ vì chạm đoạn vừa nhận.",
       "references": [
@@ -705,27 +705,27 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 6,
-      "summary": "Bài ad-hoc và bài xây dựng không có khuôn thuật toán sẵn, phải tự tìm tính chất riêng của bài. Công cụ chính là thử tay hoặc vét cạn n nhỏ, tìm bất biến, đại lượng đơn điệu và chứng minh khi nào không tồn tại.",
-      "intuition": "Như giải câu đố xếp hình: thử vài lần với miếng nhỏ để nhận ra quy luật, rồi mới xếp cả bức tranh lớn.",
+      "summary": "Bài ad-hoc và bài xây dựng không có khuôn thuật toán sẵn, phải tự tìm tính chất riêng của bài. Công cụ chính là thử tay hoặc vét cạn với $n$ nhỏ, tìm bất biến, đại lượng đơn điệu và chứng minh khi nào không tồn tại.",
+      "intuition": "Lời giải đến từ quy luật nhìn thấy ở các trường hợp nhỏ, sau đó mới tổng quát hóa và chứng minh. Câu đố xếp hình cũng vậy: thử vài miếng nhỏ để nhận ra quy luật, rồi mới xếp cả bức tranh lớn.",
       "keyIdeas": [
-        "Thử tay hoặc viết vét cạn cho n nhỏ để tìm quy luật",
-        "Bất biến giúp chứng minh không tồn tại cấu hình",
-        "Đại lượng đơn điệu giúp chứng minh quá trình phải dừng",
-        "Xét chẵn lẻ và đồng dư thường mở ra cách xây dựng",
-        "Xử lý riêng trường hợp nhỏ ngoại lệ",
-        "Dùng chương trình vét cạn để kiểm tra lời giải cuối"
+        "Thử tay hoặc viết vét cạn cho $n$ nhỏ để tìm quy luật.",
+        "Bất biến giúp chứng minh không tồn tại cấu hình.",
+        "Đại lượng đơn điệu giúp chứng minh quá trình phải dừng.",
+        "Xét chẵn lẻ và đồng dư thường mở ra cách xây dựng.",
+        "Xử lý riêng các trường hợp nhỏ ngoại lệ.",
+        "Dùng chương trình vét cạn để kiểm tra lời giải cuối."
       ],
       "complexity": {
-        "time": "O(n) với bài ví dụ",
-        "space": "O(n)"
+        "time": "$O(n)$ với bài ví dụ",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Quên các trường hợp nhỏ ngoại lệ như n = 1, 2, 3",
-        "Đoán quy luật từ quá ít ví dụ mà không kiểm tra",
-        "Cố in đúng như đáp án mẫu trong khi đề chấp nhận mọi cấu hình hợp lệ",
-        "Không chứng minh được trường hợp vô nghiệm nên in sai NO"
+        "Quên các trường hợp nhỏ ngoại lệ như $n$ bằng 1, 2, 3.",
+        "Đoán quy luật từ quá ít ví dụ mà không kiểm tra.",
+        "Cố in đúng như đáp án mẫu trong khi đề chấp nhận mọi cấu hình hợp lệ.",
+        "Không chứng minh được trường hợp vô nghiệm nên in sai `NO`."
       ],
-      "visualizationIdea": "Dãy 1..n tô màu chẵn/lẻ, kéo các số chẵn lên trước, đánh dấu chỗ nối và hiển thị hiệu giữa hai số kề nhau.",
+      "visualizationIdea": "Dãy số từ 1 đến n tô màu chẵn, lẻ, kéo các số chẵn lên trước, đánh dấu chỗ nối và hiện hiệu giữa hai số kề nhau.",
       "references": [
         {
           "label": "CSES Problem Set",
@@ -752,24 +752,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Cách lấy nhiều điểm nhất khi làm một đề HSG: đọc subtask, đoán kỹ thuật từ giới hạn, viết lời giải trâu trước, chia thời gian và kiểm tra trước khi nộp. Luyện trên các câu dễ của đề HSG THCS.",
-      "intuition": "Làm đề giống đi chợ với số tiền có hạn: mua trước những món rẻ mà chắc chắn cần, món đắt và khó chọn để sau cùng.",
+      "summary": "Cách lấy nhiều điểm nhất khi làm một đề HSG gồm đọc subtask, đoán kỹ thuật từ giới hạn và viết lời giải trâu trước. Sau đó chia thời gian và kiểm tra trước khi nộp. Bài luyện trên các câu dễ của đề HSG THCS.",
+      "intuition": "Thời gian làm bài có hạn, nên lấy trước những điểm chắc và tốn ít thời gian, để phần khó về sau. Giống đi chợ với số tiền có hạn: mua trước món rẻ mà chắc chắn cần, món đắt và khó chọn để sau cùng.",
       "keyIdeas": [
-        "Đọc hết đề trong 10 phút đầu, ghi giới hạn và tỉ lệ điểm từng subtask",
-        "Từ giới hạn n đoán độ phức tạp cần: n ≤ 20 thì O(2^n), n ≤ 5000 thì O(n^2), n ≤ 2·10^5 thì O(n log n)",
-        "Viết lời giải trâu trước để giữ chắc điểm subtask nhỏ, rồi mới tối ưu",
-        "Giữ hàm trâu và dùng nó để so kết quả với lời giải nhanh trên test nhỏ",
-        "Đặt mốc dừng cho từng câu, 15 phút cuối chỉ kiểm tra checklist"
+        "Đọc hết đề trong 10 phút đầu, ghi giới hạn và tỉ lệ điểm từng subtask.",
+        "Từ giới hạn của $n$ đoán độ phức tạp cần đạt: $n \\le 20$ thì $O(2^n)$, $n \\le 5000$ thì $O(n^2)$, $n \\le 2 \\cdot 10^5$ thì $O(n \\log n)$.",
+        "Viết lời giải trâu trước để giữ chắc điểm subtask nhỏ, rồi mới tối ưu.",
+        "Giữ hàm trâu và dùng nó để so kết quả với lời giải nhanh trên test nhỏ.",
+        "Đặt mốc dừng cho từng câu; 15 phút cuối chỉ kiểm tra theo checklist."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Sai tên file .INP/.OUT hoặc quên đọc/ghi file làm mất trắng cả câu",
-        "Dùng int cho tổng, tích hoặc số cặp vượt 2·10^9",
-        "Sa đà vào một câu khó, bỏ lỡ điểm dễ ở câu khác",
-        "Không thử test biên như n = 1, số âm, mọi số bằng nhau"
+        "Sai tên file .INP, .OUT hoặc quên đọc ghi file, làm mất trắng cả câu.",
+        "Dùng `int` cho tổng, tích hoặc số cặp có thể vượt $2 \\cdot 10^9$.",
+        "Sa đà vào một câu khó, bỏ lỡ điểm dễ ở câu khác.",
+        "Không thử test biên như $n = 1$, số âm, mọi số bằng nhau."
       ],
       "visualizationIdea": "Thanh thời gian 180 phút chia khối cho từng câu, kèm bảng tra giới hạn n sang độ phức tạp cần dùng.",
       "references": [

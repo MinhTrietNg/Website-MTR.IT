@@ -8,25 +8,25 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài này không dạy thuật toán mới. Nó dạy cách **lấy nhiều điểm nhất** trong một đề HSG. Điểm của mỗi câu thường chia thành nhiều **subtask** (nhóm test). Ví dụ: 40% test có `n ≤ 1000`, 60% còn lại có `n ≤ 2·10^5`.',
+          text: 'Bài này không dạy thuật toán mới mà dạy cách lấy nhiều điểm nhất trong một đề HSG. Điểm của mỗi câu thường chia thành nhiều **subtask** (nhóm test). Ví dụ 40% số test có $n \\le 1000$, 60% còn lại có $n \\le 2 \\cdot 10^5$.',
         },
         {
           type: 'p',
-          text: 'Hãy coi đề thi như một buổi đi chợ có giới hạn tiền: mua món rẻ mà chắc trước, món đắt để sau. Một lời giải **trâu** (vét cạn) đúng cho subtask nhỏ đã mang về điểm thật. Lời giải nhanh mà sai thì được 0 điểm.',
+          text: 'Làm các subtask dễ và chắc điểm trước, phần khó để sau. Một **lời giải trâu** (vét cạn) đúng cho subtask nhỏ đã mang về điểm thật. Còn lời giải nhanh mà sai thì được 0 điểm.',
         },
         {
           type: 'p',
-          text: 'Nhìn giới hạn `n` là đoán được độ phức tạp cần dùng. Máy chấm chạy khoảng `10^8` phép tính mỗi giây.',
+          text: 'Nhìn giới hạn của $n$ là đoán được độ phức tạp cần dùng, vì máy chấm chạy khoảng $10^8$ phép tính mỗi giây. Trong bảng dưới, $\\log n$ là số mũ $k$ thỏa $2^k = n$; với $n = 10^6$, $\\log n$ chỉ khoảng 20.',
         },
         {
           type: 'table',
-          headers: ['Giới hạn n', 'Độ phức tạp cần', 'Kỹ thuật hay dùng'],
+          headers: ['Giới hạn của $n$', 'Độ phức tạp cần', 'Kỹ thuật hay dùng'],
           rows: [
-            ['n ≤ 20', 'O(2^n)', 'Quay lui, duyệt tập con'],
-            ['n ≤ 5000', 'O(n^2)', 'Vét cạn hai vòng lặp'],
-            ['n ≤ 2·10^5', 'O(n log n)', 'Sắp xếp, chặt nhị phân, tham lam'],
-            ['n ≤ 10^6', 'O(n)', 'Cộng dồn, hai con trỏ'],
-            ['n ≤ 10^18', 'O(log n) hoặc O(1)', 'Công thức toán, chặt nhị phân đáp án'],
+            ['$n \\le 20$', '$O(2^n)$', 'Quay lui, duyệt tập con'],
+            ['$n \\le 5000$', '$O(n^2)$', 'Vét cạn hai vòng lặp'],
+            ['$n \\le 2 \\cdot 10^5$', '$O(n \\log n)$', 'Sắp xếp, tìm kiếm nhị phân, tham lam'],
+            ['$n \\le 10^6$', '$O(n)$', 'Mảng cộng dồn, hai con trỏ'],
+            ['$n \\le 10^{18}$', '$O(\\log n)$ hoặc $O(1)$', 'Công thức toán, chặt nhị phân theo đáp án'],
           ],
         },
       ],
@@ -37,13 +37,13 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            '**10 phút đầu:** đọc hết mọi câu, ghi giới hạn và tỉ lệ điểm từng subtask ra giấy.',
-            'Xếp thứ tự: câu dễ, chắc điểm làm trước. Chia giờ cho từng câu và đặt mốc dừng.',
-            'Với mỗi câu: viết **lời giải trâu** trước, chạy đúng ví dụ trong đề.',
-            'Còn thời gian thì nghĩ lời giải nhanh. Giữ lại hàm trâu, chỉ gọi lời giải nhanh khi `n` lớn.',
-            'Tự soạn test nhỏ, so kết quả trâu với lời giải nhanh. Lệch nhau thì lời giải nhanh sai.',
+            'Trong 10 phút đầu, đọc hết mọi câu, ghi giới hạn và tỉ lệ điểm từng subtask ra giấy.',
+            'Xếp thứ tự làm bài: câu dễ và chắc điểm làm trước. Chia giờ cho từng câu và đặt mốc dừng.',
+            'Với mỗi câu, viết lời giải trâu trước và kiểm tra nó chạy đúng các ví dụ trong đề.',
+            'Còn thời gian thì nghĩ lời giải nhanh. Giữ lại hàm trâu, chỉ gọi lời giải nhanh khi $n$ lớn.',
+            'Tự soạn test nhỏ, so kết quả của lời giải trâu với lời giải nhanh. Lệch nhau thì lời giải nhanh sai.',
             'Hết giờ của câu mà chưa ra ý thì chuyển câu, quay lại sau.',
-            '**15 phút cuối:** không viết ý mới, chỉ kiểm tra checklist và nộp bài.',
+            'Trong 15 phút cuối, không viết ý mới, chỉ kiểm tra theo checklist rồi nộp bài.',
           ],
         },
       ],
@@ -55,13 +55,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Mất điểm oan',
-          text: 'Sai tên file `.INP`/`.OUT` là mất trắng cả câu. Tổng, tích, số cặp có thể vượt `2·10^9` thì phải dùng `long long`. Luôn thử test biên: `n = 1`, mọi số bằng nhau, số âm, giá trị lớn nhất.',
+          text: 'Sai tên file `.INP` hoặc `.OUT` là mất trắng cả câu. Tổng, tích hay số cặp có thể vượt $2 \\cdot 10^9$ thì phải dùng `long long`. Luôn thử các test biên: $n = 1$, mọi số bằng nhau, có số âm, giá trị lớn nhất.',
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Thói quen tốt',
-          text: 'Trước khi nộp, chạy lại mọi ví dụ trong đề. Xóa các dòng in gỡ lỗi. Đọc lại đề xem có in xuống dòng, có thứ tự output đặc biệt không.',
+          text: 'Trước khi nộp, chạy lại mọi ví dụ trong đề. Xóa các dòng in gỡ lỗi. Đọc lại đề xem có yêu cầu xuống dòng hay thứ tự in đặc biệt nào không.',
         },
       ],
     },
@@ -119,7 +119,7 @@ int main() {
 }
 `,
       explain:
-        'Lời giải trâu `O(n^2)` giữ chắc điểm subtask nhỏ, lời giải chính `O(n log n)` lo phần còn lại. Khi luyện, gọi cả hai trên test nhỏ ngẫu nhiên để so kết quả trước khi tin lời giải chính.',
+        'Lời giải trâu chạy trong $O(n^2)$ và giữ chắc điểm subtask nhỏ. Lời giải chính chạy trong $O(n \\log n)$ và lo phần còn lại. Khi luyện, gọi cả hai trên các test nhỏ ngẫu nhiên để so kết quả trước khi tin lời giải chính.',
     },
   ],
 };

@@ -8,15 +8,24 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều bài hỏi một đại lượng **cho mọi đỉnh làm gốc**: tổng khoảng cách từ `v` tới mọi đỉnh, hay khoảng cách tới đỉnh xa nhất. Chạy DFS từ từng gốc mất `O(n²)`. Quy hoạch động đổi gốc (rerooting) làm trong `O(n)` bằng **hai lượt DFS**.',
+          text: 'Nhiều bài hỏi một đại lượng với từng đỉnh làm gốc, chẳng hạn tổng khoảng cách từ $v$ tới mọi đỉnh, hay khoảng cách từ $v$ tới đỉnh xa nhất. Chạy DFS từ từng gốc mất $O(n^2)$. **Quy hoạch động đổi gốc (rerooting)** làm việc này trong $O(n)$ bằng hai lượt duyệt.',
         },
         {
           type: 'p',
-          text: 'Lượt xuôi (con lên cha): cố định gốc 1, tính `down[u]` chỉ nhìn vào cây con của `u`. Lượt ngược (cha xuống con): khi đã có đáp án đầy đủ của `u`, suy ra đáp án của con `v` bằng cách "dời gốc" từ `u` sang `v` và chỉ sửa phần thay đổi.',
+          text: 'Lượt xuôi đi từ con lên cha: cố định gốc 1 và tính $\\mathit{down}[u]$ chỉ dựa vào cây con của $u$. Lượt ngược đi từ cha xuống con. Khi đã có đáp án đầy đủ của $u$, ta dời gốc từ $u$ sang con $v$ và chỉ sửa phần thay đổi để được đáp án của $v$.',
         },
         {
           type: 'p',
-          text: 'Ví dụ tổng khoảng cách trên đường `1-2-3`: `ans[1] = 1 + 2 = 3`. Dời gốc sang 2: một đỉnh (đỉnh 2, 3 thuộc cây con của 2 có `sz = 2`) lại gần thêm 1, còn `n - sz = 1` đỉnh (đỉnh 1) xa thêm 1. Vậy `ans[2] = 3 - 2 + 1 = 2`. Công thức chung: `ans[v] = ans[u] - sz[v] + (n - sz[v])`.',
+          text: 'Ví dụ tổng khoảng cách trên đường thẳng gồm hai cạnh $(1, 2)$ và $(2, 3)$, gốc 1: $\\mathit{ans}[1] = 1 + 2 = 3$. Khi dời gốc sang 2, hai đỉnh 2 và 3 của cây con gốc 2 (có $\\mathit{sz}[2] = 2$) cùng lại gần thêm 1. Còn $n - \\mathit{sz}[2] = 1$ đỉnh, là đỉnh 1, xa thêm 1. Vậy $\\mathit{ans}[2] = 3 - 2 + 1 = 2$.',
+        },
+        {
+          type: 'p',
+          text: 'Công thức chung khi dời gốc từ $u$ sang con $v$, với $\\mathit{sz}[v]$ là số đỉnh của cây con gốc $v$:',
+        },
+        {
+          type: 'math',
+          tex: '\\mathit{ans}[v] = \\mathit{ans}[u] - \\mathit{sz}[v] + (n - \\mathit{sz}[v])',
+          caption: 'Dời gốc từ u sang v',
         },
       ],
     },
@@ -26,27 +35,31 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Lượt xuôi từ gốc 1: tính `sz[u]`, `down[u]` = tổng khoảng cách từ `u` tới các đỉnh trong cây con (`down[u] = Σ (down[c] + sz[c])`), và `h[u]` = độ cao cây con (`h[u] = max(h[c] + 1)`, lá có `h = 0`).',
-            'Đặt `ans[1] = down[1]`, `up[1] = 0`. Ở đây `up[v]` là đường dài nhất từ `v` đi **ra ngoài** cây con của `v` (bước đầu tiên lên cha).',
-            'Lượt ngược: với đỉnh `u` và các con `c[0..k-1]`, dựng `pre[i]` = max của `h[c[j]] + 1` với `j < i`, và `suf[i]` = max với `j ≥ i` (mảng rỗng tính là 0, ứng với chính `u`).',
-            'Với con `v = c[i]`: `ans[v] = ans[u] - sz[v] + (n - sz[v])` và `up[v] = 1 + max(up[u], pre[i], suf[i+1])`. Nhờ prefix/suffix ta **loại trừ đúng con `v`** mà không phải duyệt lại các con khác.',
-            'Đỉnh xa nhất của `v` cách nó `max(h[v], up[v])`.',
-          ],
-        },
-        {
-          type: 'table',
-          headers: ['Đỉnh', 'sz', 'h', 'up', 'Tổng khoảng cách', 'Xa nhất'],
-          rows: [
-            ['1 (gốc)', '5', '2', '0', '5', '2'],
-            ['2', '1', '0', '1 + max(0, h[3]+1, h[4]+1) = 3', '5 - 1 + 4 = 8', '3'],
-            ['3', '1', '0', '1 + max(0, h[2]+1, h[4]+1) = 3', '5 - 1 + 4 = 8', '3'],
-            ['4', '2', '1', '1 + max(0, h[2]+1, h[3]+1) = 2', '5 - 2 + 3 = 6', '2'],
-            ['5', '1', '0', '1 + max(up[4], 0) = 3', '6 - 1 + 4 = 9', '3'],
+            'Lượt xuôi từ gốc 1: với mỗi đỉnh $u$, tính số đỉnh $\\mathit{sz}[u]$ và độ cao $h[u]$ của cây con gốc $u$. Tính thêm $\\mathit{down}[u]$ là tổng khoảng cách từ $u$ tới các đỉnh trong cây con. Với $c$ chạy qua các con của $u$, $\\mathit{down}[u]$ là tổng các $\\mathit{down}[c] + \\mathit{sz}[c]$, còn $h[u]$ là giá trị lớn nhất của $h[c] + 1$; lá có $h = 0$.',
+            'Đặt $\\mathit{ans}[1] = \\mathit{down}[1]$ và $\\mathit{up}[1] = 0$. Ở đây $\\mathit{up}[v]$ là độ dài đường dài nhất từ $v$ đi ra ngoài cây con của $v$, tức bước đầu tiên đi lên cha.',
+            'Lượt ngược: với đỉnh $u$ có các con $c[0..k-1]$, dựng $\\mathit{pre}[i]$ là giá trị lớn nhất của $h[c[j]] + 1$ với $j < i$, và $\\mathit{suf}[i]$ là giá trị lớn nhất với $j \\ge i$. Khi không có $j$ nào thì lấy 0, ứng với đường dừng ngay tại $u$.',
+            'Với con $v = c[i]$, tính $\\mathit{ans}[v]$ theo công thức dời gốc và $\\mathit{up}[v] = 1 + \\max(\\mathit{up}[u], \\mathit{pre}[i], \\mathit{suf}[i+1])$. Nhờ hai mảng tiền tố và hậu tố, ta loại đúng con $v$ ra mà không phải duyệt lại các con khác.',
+            'Đỉnh xa nhất tính từ $v$ cách $v$ một khoảng $\\max(h[v], \\mathit{up}[v])$.',
           ],
         },
         {
           type: 'p',
-          text: 'Bảng chạy tay cây có cạnh `1-2, 1-3, 1-4, 4-5`, gốc 1. Kiểm tra lại: từ đỉnh 5 các khoảng cách là 1, 2, 3, 3, tổng 9, xa nhất 3.',
+          text: 'Bảng dưới chạy tay trên cây có các cạnh $(1, 2)$, $(1, 3)$, $(1, 4)$, $(4, 5)$ và gốc 1.',
+        },
+        {
+          type: 'table',
+          headers: ['Đỉnh', '$\\mathit{sz}$', '$h$', '$\\mathit{up}$', 'Tổng khoảng cách', 'Xa nhất'],
+          rows: [
+            ['1 (gốc)', '5', '2', '0', '5', '2'],
+            ['2', '1', '0', '$1 + \\max(0,\\ h[3] + 1,\\ h[4] + 1) = 3$', '$5 - 1 + 4 = 8$', '3'],
+            ['3', '1', '0', '$1 + \\max(0,\\ h[2] + 1,\\ h[4] + 1) = 3$', '$5 - 1 + 4 = 8$', '3'],
+            ['4', '2', '1', '$1 + \\max(0,\\ h[2] + 1,\\ h[3] + 1) = 2$', '$5 - 2 + 3 = 6$', '2'],
+            ['5', '1', '0', '$1 + \\max(\\mathit{up}[4], 0) = 3$', '$6 - 1 + 4 = 9$', '3'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Kiểm tra lại đỉnh 5: khoảng cách tới các đỉnh còn lại là 1, 2, 3, 3, tổng bằng 9 và xa nhất là 3.',
         },
       ],
     },
@@ -57,13 +70,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Lấy thứ tự duyệt bằng BFS/stack một lần, rồi chạy **ngược** thứ tự đó cho lượt xuôi và **xuôi** thứ tự đó cho lượt ngược. Cách này không dùng đệ quy nên không lo tràn stack khi cây là một đường dài. Với max, có thể thay prefix/suffix bằng lưu hai giá trị lớn nhất, nhưng prefix/suffix dùng được cho mọi phép gộp (kể cả phép không có nghịch đảo).',
+          text: 'Lấy thứ tự duyệt bằng BFS hoặc stack một lần; lượt xuôi chạy theo thứ tự ngược lại, lượt ngược chạy theo đúng thứ tự đó. Cách này không dùng đệ quy nên không lo tràn stack khi cây là một đường dài. Với phép max, có thể thay hai mảng tiền tố, hậu tố bằng việc lưu hai giá trị lớn nhất. Tuy vậy, tiền tố và hậu tố dùng được cho mọi phép gộp, kể cả phép không có nghịch đảo.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tổng khoảng cách có thể tới cỡ `n²/2`, phải dùng `long long`. Khi tính `up[v]` nhớ dùng giá trị **đã có của cha** (`up[u]`), nên lượt ngược phải đi từ gốc xuống. Đừng quên phần tử 0 trong max: đường có thể dừng ngay tại `u`.',
+          text: 'Tổng khoảng cách có thể lên tới cỡ $n^2/2$, nên phải dùng `long long`. Khi tính $\\mathit{up}[v]$ cần giá trị đã có của cha là $\\mathit{up}[u]$, nên lượt ngược phải đi từ gốc xuống. Đừng quên số 0 trong $\\max$, vì đường có thể dừng ngay tại $u$.',
         },
       ],
     },
@@ -122,7 +135,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi cạnh được xét hằng số lần nên độ phức tạp `O(n)` thời gian và bộ nhớ. Dùng thứ tự BFS thay cho đệ quy, và `long long` cho tổng khoảng cách.',
+        'Mỗi cạnh được xét một số lần không đổi, nên thời gian và bộ nhớ đều là $O(n)$. Code dùng thứ tự BFS thay cho đệ quy, và dùng `long long` cho tổng khoảng cách.',
     },
   ],
 };

@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Một **thành phần liên thông (connected component)** của đồ thị vô hướng là nhóm đỉnh lớn nhất mà giữa hai đỉnh bất kỳ luôn có đường đi. Bài hay hỏi: có bao nhiêu nhóm, nhóm lớn nhất có mấy đỉnh, hai đỉnh có cùng nhóm không.',
+          text: 'Một **thành phần liên thông (connected component)** của đồ thị vô hướng là nhóm đỉnh lớn nhất mà giữa hai đỉnh bất kỳ luôn có đường đi. Đề thường hỏi có bao nhiêu nhóm, nhóm lớn nhất có mấy đỉnh, hai đỉnh cho trước có cùng nhóm không.',
         },
         {
           type: 'p',
-          text: 'Cách làm: lần lượt xét từng đỉnh; gặp đỉnh chưa thăm thì đó là một nhóm mới, chạy DFS hoặc BFS từ đỉnh đó để "tô màu" cả nhóm bằng cùng một mã. Nếu cạnh được thêm dần theo thời gian, dùng DSU sẽ tiện hơn.',
+          text: 'Ta xét lần lượt từng đỉnh. Gặp đỉnh chưa thăm thì đó là một nhóm mới. Chạy DFS hoặc BFS từ đỉnh đó và gán cùng một mã nhóm cho mọi đỉnh gặp được. Nếu cạnh được thêm dần theo thời gian thì dùng DSU tiện hơn.',
         },
       ],
     },
@@ -22,18 +22,18 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Khởi tạo `comp[v] = 0` cho mọi đỉnh, `cnt = 0`.',
-            'Duyệt `v` từ 1 đến `n`: nếu `comp[v] == 0` thì tăng `cnt`, chạy BFS/DFS từ `v`.',
-            'Trong lần duyệt đó, mọi đỉnh gặp được đều gán `comp = cnt` và tăng `sz[cnt]`.',
-            'Kết thúc: `cnt` là số thành phần; `u`, `v` cùng nhóm khi `comp[u] == comp[v]`. Độ phức tạp `O(V + E)`.',
+            'Khởi tạo `comp[v] = 0` cho mọi đỉnh $v$ và `cnt = 0`.',
+            'Xét $v$ từ 1 đến $n$. Nếu `comp[v] == 0` thì tăng `cnt` và chạy BFS hoặc DFS từ $v$.',
+            'Trong lần duyệt đó, mỗi đỉnh $u$ gặp được nhận `comp[u] = cnt`, đồng thời `sz[cnt]` tăng thêm 1.',
+            'Cuối cùng, `cnt` là số thành phần. Hai đỉnh $u$, $v$ cùng nhóm khi và chỉ khi `comp[u] == comp[v]`. Độ phức tạp là $O(n + m)$, với $n$ là số đỉnh, $m$ là số cạnh.',
           ],
         },
         {
           type: 'table',
           headers: ['Cách làm', 'Khi nào dùng'],
           rows: [
-            ['BFS/DFS', 'Đồ thị cho sẵn, cần mã nhóm và kích thước'],
-            ['DSU', 'Cạnh thêm dần, xen kẽ truy vấn "cùng nhóm?"'],
+            ['BFS hoặc DFS', 'Đồ thị cho sẵn, cần mã nhóm và kích thước'],
+            ['DSU', 'Cạnh thêm dần, xen kẽ với truy vấn hỏi hai đỉnh có cùng nhóm không'],
           ],
         },
       ],
@@ -45,13 +45,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Số cạnh tối thiểu cần thêm để đồ thị liên thông là `cnt - 1`. Dùng BFS thay DFS đệ quy để không lo tràn stack.',
+          text: 'Số cạnh ít nhất cần thêm để đồ thị liên thông là $\\mathit{cnt} - 1$. Dùng BFS thay cho DFS đệ quy để không lo tràn stack.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Đỉnh cô lập (không có cạnh nào) vẫn là một thành phần, đừng bỏ sót. Với đồ thị có hướng, khái niệm tương ứng là liên thông mạnh, không dùng cách này được.',
+          text: 'Đỉnh cô lập (không có cạnh nào) vẫn là một thành phần, đừng bỏ sót. Với đồ thị có hướng, khái niệm tương ứng là thành phần liên thông mạnh, và cách làm này không dùng được.',
         },
       ],
     },
@@ -100,7 +100,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi đỉnh được thăm đúng một lần: `O(V + E)`. Mảng `comp` vừa lưu mã nhóm vừa làm dấu đã thăm.',
+        'Mỗi đỉnh được thăm đúng một lần, mỗi cạnh được xét hai lần, nên độ phức tạp là $O(n + m)$. Mảng `comp` vừa lưu mã nhóm, vừa làm dấu đã thăm.',
     },
   ],
 };

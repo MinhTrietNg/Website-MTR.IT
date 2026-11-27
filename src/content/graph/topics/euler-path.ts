@@ -8,11 +8,22 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Đường đi Euler (Eulerian path)** đi qua **mỗi cạnh đúng một lần**. Nếu điểm đầu trùng điểm cuối, đó là **chu trình Euler (Eulerian circuit)**. Đây là bài "vẽ hình một nét" quen thuộc.',
+          text: '**Đường đi Euler (Eulerian path)** đi qua mỗi cạnh của đồ thị đúng một lần. Nếu điểm đầu trùng điểm cuối thì đó là chu trình Euler (Eulerian circuit). Trò vẽ một hình bằng một nét bút, không nhấc bút và không tô lại nét nào, là bài tìm đường đi Euler.',
         },
         {
           type: 'p',
-          text: 'Điều kiện trên đồ thị vô hướng (các cạnh nằm trong một thành phần liên thông): chu trình Euler tồn tại khi **mọi đỉnh có bậc chẵn**; đường đi Euler tồn tại khi có **đúng 0 hoặc 2 đỉnh bậc lẻ**, và phải xuất phát từ một đỉnh bậc lẻ. Thuật toán Hierholzer: đi tùy ý theo cạnh chưa dùng; khi kẹt ở một đỉnh thì ghi đỉnh đó vào kết quả và lùi lại.',
+          text: 'Trên đồ thị vô hướng có mọi cạnh nằm trong cùng một thành phần liên thông, điều kiện tồn tại như sau:',
+        },
+        {
+          type: 'list',
+          items: [
+            'Chu trình Euler tồn tại khi mọi đỉnh có bậc chẵn.',
+            'Đường đi Euler tồn tại khi có đúng 0 hoặc 2 đỉnh bậc lẻ. Khi có 2 đỉnh bậc lẻ, đường đi phải xuất phát từ một trong hai đỉnh đó.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Thuật toán Hierholzer đi tùy ý theo các cạnh chưa dùng. Khi kẹt ở một đỉnh, thuật toán ghi đỉnh đó vào kết quả rồi lùi lại.',
         },
       ],
     },
@@ -22,19 +33,23 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Đếm bậc; kiểm tra số đỉnh bậc lẻ là 0 hoặc 2. Chọn `start` là đỉnh bậc lẻ (nếu có), ngược lại là đỉnh có cạnh.',
-            'Dùng stack, đẩy `start`. Xét đỉnh `u` ở đỉnh stack.',
-            'Nếu `u` còn cạnh chưa dùng thì đánh dấu cạnh đó, đẩy đầu kia vào stack.',
-            'Nếu không còn cạnh thì lấy `u` khỏi stack và thêm vào kết quả.',
-            'Kết quả (đảo ngược) là đường Euler nếu đủ `m + 1` đỉnh. Độ phức tạp `O(V + E)`.',
+            'Đếm bậc của mọi đỉnh và kiểm tra số đỉnh bậc lẻ là 0 hoặc 2. Chọn đỉnh xuất phát `start` là một đỉnh bậc lẻ nếu có, ngược lại là một đỉnh bất kỳ có cạnh.',
+            'Đẩy `start` vào stack. Ở mỗi bước, xét đỉnh $u$ đang nằm ở đỉnh stack.',
+            'Nếu $u$ còn cạnh chưa dùng thì đánh dấu cạnh đó và đẩy đầu kia của cạnh vào stack.',
+            'Nếu $u$ đã hết cạnh thì lấy $u$ ra khỏi stack và thêm vào kết quả.',
+            'Đảo ngược kết quả. Nếu dãy có đủ $m + 1$ đỉnh thì đó là đường đi Euler. Độ phức tạp $O(n + m)$, với $n$ là số đỉnh và $m$ là số cạnh.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Với đồ thị có hướng, gọi $\\mathit{in}[v]$ và $\\mathit{out}[v]$ là số cạnh đi vào và số cạnh đi ra khỏi đỉnh $v$. Bảng dưới so sánh điều kiện tồn tại trên hai loại đồ thị.',
         },
         {
           type: 'table',
           headers: ['Loại đồ thị', 'Chu trình Euler', 'Đường đi Euler'],
           rows: [
             ['Vô hướng', 'Mọi đỉnh bậc chẵn', '0 hoặc 2 đỉnh bậc lẻ'],
-            ['Có hướng', 'Mọi đỉnh `in = out`', 'Một đỉnh `out - in = 1`, một đỉnh `in - out = 1`, còn lại bằng nhau'],
+            ['Có hướng', 'Mọi đỉnh có $\\mathit{in}[v] = \\mathit{out}[v]$', 'Một đỉnh có $\\mathit{out}[v] - \\mathit{in}[v] = 1$, một đỉnh có $\\mathit{in}[v] - \\mathit{out}[v] = 1$, các đỉnh khác có hai số bằng nhau'],
           ],
         },
       ],
@@ -46,13 +61,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Giữ con trỏ `ptr[u]` tới cạnh tiếp theo trong `adj[u]` để không duyệt lại các cạnh đã dùng; nhờ vậy thuật toán đúng `O(V + E)`.',
+          text: 'Giữ con trỏ `ptr[u]` tới cạnh tiếp theo trong `adj[u]` để không duyệt lại các cạnh đã dùng. Nhờ vậy mỗi cạnh chỉ được xét một lần và thuật toán chạy đúng $O(n + m)$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Điều kiện bậc chưa đủ: các cạnh phải cùng một thành phần liên thông. Cách kiểm tra gọn là so độ dài kết quả với `m + 1`. Trên đồ thị vô hướng, mỗi cạnh xuất hiện hai lần trong `adj`, phải đánh dấu theo **chỉ số cạnh**.',
+          text: 'Điều kiện về bậc chưa đủ, vì mọi cạnh còn phải nằm trong cùng một thành phần liên thông. Cách kiểm tra gọn là so độ dài kết quả với $m + 1$. Trên đồ thị vô hướng, mỗi cạnh xuất hiện hai lần trong `adj`, nên phải **đánh dấu theo chỉ số cạnh**.',
         },
       ],
     },
@@ -108,7 +123,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi cạnh được dùng đúng một lần nhờ con trỏ `ptr`: `O(V + E)`. Kiểm tra `path.size() == m + 1` để loại trường hợp cạnh không liên thông.',
+        'Con trỏ `ptr` giúp mỗi cạnh được dùng đúng một lần, nên thuật toán chạy trong $O(n + m)$. Điều kiện `path.size() == m + 1` loại trường hợp các cạnh không cùng một thành phần liên thông.',
     },
   ],
 };

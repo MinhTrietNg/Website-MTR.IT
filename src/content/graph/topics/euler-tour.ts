@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Euler tour trên cây** (còn gọi là trải phẳng cây) ghi lại thứ tự DFS vào một mảng. Đánh số `tin[u]` khi vào `u`, `tout[u]` là số lớn nhất được gán trong cây con của `u`.',
+          text: '**Euler tour trên cây** (còn gọi là trải phẳng cây) ghi thứ tự DFS vào một mảng. Khi vào đỉnh $u$, ta gán cho nó số thứ tự $\\mathit{tin}[u]$. Gọi $\\mathit{tout}[u]$ là số lớn nhất được gán trong cây con của $u$.',
         },
         {
           type: 'p',
-          text: 'Điều kỳ diệu: cây con của `u` trở thành **một đoạn liên tiếp** `[tin[u], tout[u]]` trên mảng. Nhờ vậy, các truy vấn "tổng giá trị trong cây con của `u`" hay "cộng `x` vào mọi đỉnh trong cây con" biến thành truy vấn đoạn, giải bằng Fenwick tree (BIT) hoặc segment tree.',
+          text: 'Với cách đánh số này, cây con của $u$ trở thành một đoạn liên tiếp $[\\mathit{tin}[u], \\mathit{tout}[u]]$ trên mảng. Truy vấn tổng giá trị trong cây con của $u$, hay cộng $x$ vào mọi đỉnh trong cây con, trở thành truy vấn trên đoạn. Ta giải chúng bằng cây Fenwick (BIT) hoặc cây phân đoạn (segment tree). Mỗi lần cập nhật hay truy vấn trên hai cấu trúc này mất $O(\\log n)$, với $\\log n$ (logarit cơ số 2) chỉ khoảng 17 khi $n = 10^5$.',
         },
       ],
     },
@@ -22,20 +22,20 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'DFS từ gốc: khi vào `u`, gán `tin[u] = ++timer` và đặt giá trị `a[u]` vào vị trí `tin[u]`.',
-            'Sau khi duyệt hết con, gán `tout[u] = timer`.',
-            'Truy vấn cây con của `u` = truy vấn đoạn `[tin[u], tout[u]]`.',
-            'Đổi giá trị đỉnh `u` = cập nhật điểm tại `tin[u]`. Mỗi thao tác `O(log n)` với BIT.',
+            'DFS từ gốc. Khi vào $u$, gán `tin[u] = ++timer_` và đặt giá trị $a[u]$ vào vị trí $\\mathit{tin}[u]$ của mảng phẳng.',
+            'Sau khi duyệt hết các con của $u$, gán `tout[u] = timer_`.',
+            'Truy vấn trên cây con của $u$ là truy vấn trên đoạn $[\\mathit{tin}[u], \\mathit{tout}[u]]$.',
+            'Đổi giá trị của đỉnh $u$ là cập nhật điểm tại vị trí $\\mathit{tin}[u]$.',
           ],
         },
         {
           type: 'table',
-          headers: ['Đỉnh', '`tin`', '`tout`', 'Đoạn cây con'],
+          headers: ['Đỉnh', '$\\mathit{tin}$', '$\\mathit{tout}$', 'Đoạn cây con'],
           rows: [
-            ['1 (gốc, con 2 và 3)', '1', '4', '[1, 4]'],
-            ['2 (con 4)', '2', '3', '[2, 3]'],
-            ['4 (lá)', '3', '3', '[3, 3]'],
-            ['3 (lá)', '4', '4', '[4, 4]'],
+            ['1 (gốc, con 2 và 3)', '1', '4', '$[1, 4]$'],
+            ['2 (con 4)', '2', '3', '$[2, 3]$'],
+            ['4 (lá)', '3', '3', '$[3, 3]$'],
+            ['3 (lá)', '4', '4', '$[4, 4]$'],
           ],
         },
       ],
@@ -47,20 +47,20 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: '`u` là tổ tiên của `v` khi và chỉ khi `tin[u] <= tin[v] <= tout[u]`. Kiểm tra này `O(1)` và rất hay dùng.',
+          text: 'Đỉnh $u$ là tổ tiên của $v$ khi và chỉ khi $\\mathit{tin}[u] \\le \\mathit{tin}[v] \\le \\mathit{tout}[u]$. Phép kiểm tra này mất $O(1)$ và hay dùng trong các bài về cây.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Nhầm giữa chỉ số đỉnh và vị trí trên mảng: cập nhật đỉnh `u` phải cập nhật tại `tin[u]`, không phải tại `u`. Tổng cây con dùng `long long`.',
+          text: 'Dễ nhầm chỉ số đỉnh với vị trí trên mảng phẳng. Cập nhật đỉnh $u$ phải cập nhật tại vị trí $\\mathit{tin}[u]$, không phải tại $u$. Tổng trên cây con cần `long long`.',
         },
       ],
     },
   ],
   code: [
     {
-      title: 'Euler tour + Fenwick tree cho truy vấn cây con',
+      title: 'Euler tour và cây Fenwick cho truy vấn cây con',
       source: `// Input: n q, dòng a[1..n], n-1 dòng "u v" (cây, gốc 1), rồi q truy vấn:
 // "1 u x": gán a[u] = x;  "2 u": in tổng giá trị trong cây con của u
 #include <bits/stdc++.h>
@@ -110,7 +110,7 @@ int main() {
 }
 `,
       explain:
-        'DFS `O(n)`, mỗi truy vấn `O(log n)`. Luôn đổi đỉnh `u` sang vị trí `tin[u]` trước khi đụng tới BIT.',
+        'DFS mất $O(n)$, mỗi truy vấn mất $O(\\log n)$. Luôn đổi đỉnh $u$ sang vị trí $\\mathit{tin}[u]$ trước khi gọi `update` hay `query` của BIT.',
     },
   ],
 };

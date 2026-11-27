@@ -7,8 +7,8 @@
       "url": "https://cses.fi/problemset/task/1643",
       "topic": "divide-and-conquer",
       "difficulty": "easy",
-      "summaryVi": "Tìm đoạn con liên tiếp có tổng lớn nhất của một dãy số nguyên (có thể âm).",
-      "hintVi": "Ngoài Kadane, thử chia đôi dãy: đáp án là max của nửa trái, nửa phải, và đoạn đi qua điểm giữa (hậu tố tốt nhất bên trái + tiền tố tốt nhất bên phải).",
+      "summaryVi": "Cho dãy $n$ số nguyên $x_1, x_2, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $\\lvert x_i \\rvert \\le 10^9$), có thể có số âm. Tìm tổng lớn nhất của một đoạn con liên tiếp khác rỗng.",
+      "hintVi": "Ngoài cách Kadane, có thể chia đôi dãy. Đáp án là giá trị lớn nhất trong ba giá trị: của nửa trái, của nửa phải và của đoạn đi qua điểm giữa. Đoạn qua giữa bằng hậu tố tốt nhất bên trái cộng tiền tố tốt nhất bên phải.",
       "verified": true
     },
     {
@@ -18,8 +18,8 @@
       "url": "https://oj.vnoi.info/problem/icpc21_mn_i",
       "topic": "divide-and-conquer",
       "difficulty": "easy",
-      "summaryVi": "Bài đếm số nghịch thế của dãy (theo tên đề, trang đề gắn thẻ BIT/prefix sum), áp dụng được merge sort.",
-      "hintVi": "Khi trộn hai nửa đã sắp xếp, mỗi lần lấy phần tử từ nửa phải thì cộng số phần tử còn lại của nửa trái.",
+      "summaryVi": "Theo tên đề, bài đếm số nghịch thế của dãy; trang đề gắn thẻ BIT và tổng tiền tố. Bài giải được bằng merge sort.",
+      "hintVi": "Khi trộn hai nửa đã sắp xếp, mỗi lần lấy phần tử từ nửa phải thì cộng thêm số phần tử còn lại của nửa trái.",
       "verified": true
     },
     {
@@ -29,8 +29,8 @@
       "url": "https://oj.vnoi.info/problem/gss",
       "topic": "divide-and-conquer",
       "difficulty": "medium",
-      "summaryVi": "Cho dãy số và nhiều truy vấn [x, y], mỗi truy vấn hỏi tổng lớn nhất của một đoạn con nằm trong [x, y].",
-      "hintVi": "Mỗi nút lưu bốn giá trị: tổng, tiền tố tốt nhất, hậu tố tốt nhất, đáp án; ghép hai nửa giống bước xử lý đoạn đi qua điểm giữa.",
+      "summaryVi": "Cho dãy $a_1, a_2, \\dots, a_n$ và $m$ truy vấn ($n, m \\le 5 \\cdot 10^4$, $\\lvert a_i \\rvert \\le 15\\,000$). Mỗi truy vấn $[x, y]$ hỏi tổng lớn nhất của một đoạn con nằm trong $[x, y]$.",
+      "hintVi": "Mỗi nút của segment tree lưu bốn giá trị: tổng, tiền tố tốt nhất, hậu tố tốt nhất và đáp án. Ghép hai nút con giống bước xử lý đoạn đi qua điểm giữa.",
       "verified": true
     },
     {
@@ -40,8 +40,8 @@
       "url": "https://oj.vnoi.info/problem/fc062_seqag",
       "topic": "divide-and-conquer",
       "difficulty": "medium",
-      "summaryVi": "Bài trên VNOJ gắn thẻ chia để trị, hai con trỏ và tổng tiền tố (trang đề không hiển thị đề bài khi kiểm tra, xem đề gốc).",
-      "hintVi": "Thử cố định điểm giữa và xử lý các đoạn cắt qua điểm giữa bằng tổng tiền tố kết hợp hai con trỏ.",
+      "summaryVi": "Bài trên VNOJ gắn thẻ chia để trị, hai con trỏ và tổng tiền tố. Trang đề không hiển thị đề bài khi kiểm tra, cần xem đề gốc.",
+      "hintVi": "Thử cố định điểm giữa, rồi xử lý các đoạn cắt qua điểm giữa bằng tổng tiền tố kết hợp hai con trỏ.",
       "verified": true
     },
     {
@@ -51,8 +51,8 @@
       "url": "https://codeforces.com/contest/888/problem/E",
       "topic": "meet-in-the-middle",
       "difficulty": "easy",
-      "summaryVi": "Chọn tập con của dãy sao cho tổng modulo m lớn nhất, với n khoảng 35 nên không thể duyệt 2^n.",
-      "hintVi": "Tách thành hai nửa, liệt kê tổng mod m mỗi nửa, sắp xếp và dùng hai con trỏ tìm cặp có tổng gần m nhất từ dưới.",
+      "summaryVi": "Cho $n$ số $a_1, a_2, \\dots, a_n$ và số $m$ ($1 \\le n \\le 35$, $1 \\le m \\le 10^9$). Chọn một tập con sao cho tổng các số được chọn, lấy modulo $m$, là lớn nhất. Vì $n$ tới 35 nên không duyệt hết $2^n$ tập con được.",
+      "hintVi": "Tách dãy thành hai nửa, liệt kê các tổng modulo $m$ của mỗi nửa rồi sắp xếp. Dùng hai con trỏ tìm cặp có tổng nhỏ hơn $m$ và gần $m$ nhất.",
       "verified": true
     },
     {
@@ -62,8 +62,8 @@
       "url": "https://cses.fi/problemset/task/1628",
       "topic": "meet-in-the-middle",
       "difficulty": "medium",
-      "summaryVi": "Đếm số tập con của dãy tối đa 40 số nguyên dương có tổng đúng bằng x.",
-      "hintVi": "Liệt kê tổng 2^20 tập con của mỗi nửa, sắp xếp một nửa rồi đếm cặp tổng bằng x bằng hai con trỏ hoặc chặt nhị phân.",
+      "summaryVi": "Cho $n$ số nguyên dương $t_1, t_2, \\dots, t_n$ và số $x$ ($1 \\le n \\le 40$, $t_i, x \\le 10^9$). Đếm số tập con có tổng đúng bằng $x$.",
+      "hintVi": "Liệt kê tổng của $2^{20}$ tập con ở mỗi nửa rồi sắp xếp một nửa. Đếm các cặp có tổng bằng $x$ bằng hai con trỏ hoặc tìm kiếm nhị phân.",
       "verified": true
     },
     {
@@ -73,8 +73,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=1207",
       "topic": "meet-in-the-middle",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi k, đếm số cách chọn đúng k lệnh trong tối đa 40 lệnh di chuyển để robot đi từ gốc tới đích cho trước.",
-      "hintVi": "Chia lệnh làm hai nửa, lưu số lượng lệnh đã chọn cùng điểm đến của từng tập con, rồi ghép hai nửa bằng bảng băm theo cặp (tọa độ, k).",
+      "summaryVi": "Có $N$ lệnh di chuyển ($1 \\le N \\le 40$), mỗi lệnh là một vectơ $(x_i, y_i)$. Với mỗi $k$ từ 1 đến $N$, đếm số cách chọn đúng $k$ lệnh để robot đi từ gốc tọa độ tới đích $(x_g, y_g)$ cho trước.",
+      "hintVi": "Chia các lệnh làm hai nửa. Với từng tập con, lưu số lệnh đã chọn cùng điểm đến, rồi ghép hai nửa bằng bảng băm theo cặp (tọa độ, $k$).",
       "verified": true
     },
     {
@@ -84,8 +84,8 @@
       "url": "https://codeforces.com/contest/1006/problem/F",
       "topic": "meet-in-the-middle",
       "difficulty": "medium",
-      "summaryVi": "Đếm số đường đi trên lưới từ góc trên-trái tới góc dưới-phải sao cho XOR các ô trên đường bằng k.",
-      "hintVi": "Đi từ hai đầu tới đường chéo giữa, lưu XOR theo từng ô trên đường chéo, rồi ghép hai nửa.",
+      "summaryVi": "Cho lưới $n \\times m$ ($n, m \\le 20$) và số $k$ ($0 \\le k \\le 10^{18}$). Đếm số đường đi chỉ sang phải hoặc xuống dưới, từ ô trên trái tới ô dưới phải, có XOR các số trên đường bằng $k$.",
+      "hintVi": "Đi từ hai đầu tới đường chéo giữa, lưu XOR theo từng ô trên đường chéo rồi ghép hai nửa.",
       "verified": true
     },
     {
@@ -95,8 +95,8 @@
       "url": "https://cses.fi/problemset/task/1745",
       "topic": "bitset-optimization",
       "difficulty": "easy",
-      "summaryVi": "Cho tối đa 100 đồng xu, liệt kê mọi tổng phân biệt có thể tạo ra.",
-      "hintVi": "Viết quy hoạch động tập tổng bằng phép dịch bit: dp |= dp << x với std::bitset.",
+      "summaryVi": "Cho $n$ đồng xu có giá trị $x_1, x_2, \\dots, x_n$ ($1 \\le n \\le 100$, $x_i \\le 1000$). Liệt kê mọi tổng khác nhau tạo được từ một số đồng xu.",
+      "hintVi": "Viết quy hoạch động tập tổng bằng phép dịch bit của `std::bitset`, với câu lệnh `dp |= dp << x` cho mỗi đồng xu.",
       "verified": true
     },
     {
@@ -106,8 +106,8 @@
       "url": "https://cses.fi/problemset/task/2137",
       "topic": "bitset-optimization",
       "difficulty": "medium",
-      "summaryVi": "Đếm số hình chữ nhật con (ít nhất 2 hàng, 2 cột) trên lưới 0/1 cỡ n x n mà bốn ô góc đều bằng 1.",
-      "hintVi": "Với mỗi cặp hàng, số cột chung có bit 1 chính là popcount của phép AND hai bitset; đáp án cộng C(c, 2).",
+      "summaryVi": "Cho lưới 0/1 cỡ $n \\times n$ ($n \\le 3000$). Đếm số hình chữ nhật con (ít nhất 2 hàng, 2 cột) có bốn ô góc đều bằng 1.",
+      "hintVi": "Với mỗi cặp hàng, số cột chung có bit 1 là popcount của phép AND hai bitset. Nếu có $c$ cột như vậy thì cộng $\\binom{c}{2}$ vào đáp án.",
       "verified": true
     },
     {
@@ -117,8 +117,8 @@
       "url": "https://cses.fi/problemset/task/2136",
       "topic": "bitset-optimization",
       "difficulty": "medium",
-      "summaryVi": "Cho n xâu nhị phân độ dài k, tìm khoảng cách Hamming nhỏ nhất giữa hai xâu bất kỳ.",
-      "hintVi": "Biểu diễn mỗi xâu bằng một số nguyên k bit, khoảng cách của hai xâu là popcount của XOR; chú ý k tối đa 30 nên so sánh từng cặp rất nhanh.",
+      "summaryVi": "Cho $n$ xâu nhị phân độ dài $k$ ($2 \\le n \\le 2 \\cdot 10^4$, $k \\le 30$). Tìm khoảng cách Hamming nhỏ nhất giữa hai xâu bất kỳ.",
+      "hintVi": "Biểu diễn mỗi xâu bằng một số nguyên $k$ bit. Khoảng cách của hai xâu là popcount của XOR hai số. Vì $k \\le 30$ nên so từng cặp chỉ tốn khoảng $2 \\cdot 10^8$ phép popcount, vẫn kịp thời gian.",
       "verified": true
     },
     {
@@ -128,8 +128,8 @@
       "url": "https://cses.fi/problemset/task/2138",
       "topic": "bitset-optimization",
       "difficulty": "hard",
-      "summaryVi": "Với đồ thị có hướng không chu trình, đếm số đỉnh mà mỗi đỉnh có thể tới được (kể cả chính nó).",
-      "hintVi": "Duyệt theo thứ tự topo ngược, mỗi đỉnh giữ một bitset tập đỉnh tới được và OR bitset của các đỉnh kề; xử lý theo khối để tiết kiệm bộ nhớ.",
+      "summaryVi": "Cho đồ thị có hướng không chu trình với $n$ đỉnh, $m$ cạnh ($n \\le 5 \\cdot 10^4$, $m \\le 10^5$). Với mỗi đỉnh, đếm số đỉnh tới được từ nó, kể cả chính nó.",
+      "hintVi": "Duyệt theo thứ tự topo ngược. Mỗi đỉnh giữ một bitset các đỉnh tới được và OR với bitset của các đỉnh kề. Xử lý theo khối đỉnh để tiết kiệm bộ nhớ.",
       "verified": true
     },
     {
@@ -139,8 +139,8 @@
       "url": "https://cses.fi/problemset/task/2169",
       "topic": "offline-queries",
       "difficulty": "easy",
-      "summaryVi": "Với mỗi đoạn trong tối đa 200000 đoạn, đếm số đoạn khác nằm trong nó và số đoạn chứa nó.",
-      "hintVi": "Sắp xếp các đoạn theo đầu mút trái, rồi duyệt và dùng BIT trên đầu mút phải sau khi nén tọa độ.",
+      "summaryVi": "Cho $n$ đoạn ($n \\le 2 \\cdot 10^5$, đầu mút tới $10^9$). Với mỗi đoạn, đếm số đoạn khác nằm trong nó và số đoạn khác chứa nó.",
+      "hintVi": "Sắp xếp các đoạn theo đầu mút trái, nén tọa độ đầu mút phải, rồi duyệt và dùng BIT trên đầu mút phải.",
       "verified": true
     },
     {
@@ -150,8 +150,8 @@
       "url": "https://cses.fi/problemset/task/1734",
       "topic": "offline-queries",
       "difficulty": "medium",
-      "summaryVi": "Trả lời nhiều truy vấn [a, b], mỗi truy vấn hỏi số giá trị khác nhau trong đoạn.",
-      "hintVi": "Sắp xếp truy vấn theo đầu mút phải; khi duyệt, chỉ giữ vị trí xuất hiện gần nhất của mỗi giá trị bằng một BIT.",
+      "summaryVi": "Cho dãy $x_1, x_2, \\dots, x_n$ và $q$ truy vấn ($n, q \\le 2 \\cdot 10^5$, $x_i \\le 10^9$). Mỗi truy vấn $[a, b]$ hỏi số giá trị khác nhau trong đoạn đó.",
+      "hintVi": "Sắp xếp truy vấn theo đầu mút phải. Khi duyệt dãy, dùng BIT chỉ đánh dấu vị trí xuất hiện gần nhất của mỗi giá trị.",
       "verified": true
     },
     {
@@ -161,8 +161,8 @@
       "url": "https://cses.fi/problemset/task/1144",
       "topic": "offline-queries",
       "difficulty": "medium",
-      "summaryVi": "Cho dãy lương có cập nhật điểm và truy vấn đếm số người có lương trong khoảng [a, b].",
-      "hintVi": "Đọc toàn bộ thao tác trước, nén tất cả giá trị lương có thể xuất hiện rồi dùng BIT trên giá trị.",
+      "summaryVi": "Cho lương $p_1, p_2, \\dots, p_n$ của $n$ nhân viên và $q$ thao tác ($n, q \\le 2 \\cdot 10^5$, lương tới $10^9$). Mỗi thao tác đổi lương một người, hoặc đếm số người có lương trong khoảng $[a, b]$.",
+      "hintVi": "Đọc toàn bộ thao tác trước, nén mọi giá trị lương có thể xuất hiện, rồi dùng BIT trên giá trị.",
       "verified": true
     },
     {
@@ -172,8 +172,8 @@
       "url": "https://cses.fi/problemset/task/2133",
       "topic": "offline-queries",
       "difficulty": "hard",
-      "summaryVi": "Đồ thị có thêm hoặc xóa cạnh theo thời gian, sau mỗi sự kiện cần số thành phần liên thông.",
-      "hintVi": "Mỗi cạnh tồn tại trong một khoảng thời gian; chia đôi trục thời gian và dùng DSU có rollback, hoặc xử lý theo cây đoạn thời gian.",
+      "summaryVi": "Đồ thị có $n$ đỉnh, $m$ cạnh ban đầu và $k$ sự kiện thêm hoặc xóa cạnh ($n, m, k \\le 10^5$). Sau mỗi sự kiện cần biết số thành phần liên thông.",
+      "hintVi": "Mỗi cạnh tồn tại trong một khoảng thời gian. Chia đôi trục thời gian và dùng DSU có rollback, hoặc xử lý theo cây đoạn thời gian.",
       "verified": true
     },
     {
@@ -183,8 +183,8 @@
       "url": "https://cses.fi/problemset/task/2101",
       "topic": "parallel-binary-search",
       "difficulty": "medium",
-      "summaryVi": "Các con đường được thêm dần theo từng ngày; với mỗi truy vấn cặp thành phố, tìm ngày đầu tiên hai thành phố liên thông hoặc báo -1.",
-      "hintVi": "Chặt nhị phân song song: mỗi vòng reset DSU, thêm cạnh theo ngày và kiểm tra các truy vấn tại mốc giữa của chúng (cũng có cách khác dùng DSU gộp theo cây).",
+      "summaryVi": "Có $n$ thành phố và $m$ con đường, mỗi ngày xây thêm một đường ($n, m, q \\le 2 \\cdot 10^5$). Với mỗi truy vấn cặp thành phố $(a, b)$, tìm ngày đầu tiên hai thành phố liên thông, hoặc in `-1`.",
+      "hintVi": "Dùng tìm kiếm nhị phân song song. Mỗi vòng đặt lại DSU, thêm cạnh theo thứ tự ngày và kiểm tra mỗi truy vấn tại mốc giữa của nó. Bài còn có cách khác là DSU gộp theo cây.",
       "verified": true
     },
     {
@@ -194,8 +194,8 @@
       "url": "https://atcoder.jp/contests/agc002/tasks/agc002_d",
       "topic": "parallel-binary-search",
       "difficulty": "hard",
-      "summaryVi": "Với mỗi truy vấn (x, y, z), tìm chỉ số cạnh lớn nhất nhỏ nhất để hai người xuất phát từ x và y cùng thăm đủ z đỉnh phân biệt.",
-      "hintVi": "Đáp án mỗi truy vấn đơn điệu theo số cạnh đã thêm; chặt nhị phân song song với DSU lưu kích thước thành phần.",
+      "summaryVi": "Đồ thị có $N$ đỉnh, $M$ cạnh đánh số từ 1 đến $M$, và $Q$ truy vấn ($N, M, Q \\le 10^5$). Với mỗi truy vấn $(x, y, z)$, hai người xuất phát từ $x$ và $y$ phải thăm tổng cộng đủ $z$ đỉnh phân biệt. Tìm giá trị nhỏ nhất của chỉ số cạnh lớn nhất được dùng.",
+      "hintVi": "Đáp án mỗi truy vấn đơn điệu theo số cạnh đã thêm. Dùng tìm kiếm nhị phân song song với DSU lưu kích thước thành phần.",
       "verified": true
     },
     {
@@ -205,8 +205,8 @@
       "url": "https://oj.uz/problem/view/JOI23_currencies",
       "topic": "parallel-binary-search",
       "difficulty": "hard",
-      "summaryVi": "Bài JOI Spring Camp 2023 trên oj.uz (trang không hiển thị đề khi kiểm tra); lời giải điển hình kết hợp đường đi trên cây với chặt nhị phân song song.",
-      "hintVi": "Chặt nhị phân song song số trạm kiểm soát có thể trả, mỗi vòng cập nhật BIT trên Euler tour theo thứ tự giá trị đồng xu.",
+      "summaryVi": "Bài JOI Spring Camp 2023 trên oj.uz, trang không hiển thị đề khi kiểm tra. Lời giải thường gặp kết hợp đường đi trên cây với tìm kiếm nhị phân song song.",
+      "hintVi": "Dùng tìm kiếm nhị phân song song cho số trạm kiểm soát có thể trả. Mỗi vòng cập nhật BIT trên Euler tour theo thứ tự giá trị đồng xu.",
       "verified": true
     },
     {
@@ -216,8 +216,8 @@
       "url": "https://www.spoj.com/problems/METEORS/",
       "topic": "parallel-binary-search",
       "difficulty": "hard",
-      "summaryVi": "Bài POI kinh điển cho chặt nhị phân song song: mỗi quốc gia cần biết thời điểm sớm nhất thu đủ lượng mưa sao băng mục tiêu.",
-      "hintVi": "Chặt nhị phân thời điểm cho từng quốc gia cùng lúc; mỗi vòng áp dụng các đợt mưa bằng BIT cập nhật đoạn.",
+      "summaryVi": "Bài POI cho tìm kiếm nhị phân song song. Có $n$ quốc gia sở hữu $m$ trạm và $k$ đợt mưa sao băng ($n, m, k \\le 3 \\cdot 10^5$); mỗi quốc gia cần biết thời điểm sớm nhất thu đủ lượng mưa mục tiêu.",
+      "hintVi": "Tìm kiếm nhị phân thời điểm cho mọi quốc gia cùng lúc. Mỗi vòng áp dụng các đợt mưa bằng BIT cập nhật đoạn.",
       "verified": false
     },
     {
@@ -227,8 +227,8 @@
       "url": "https://cses.fi/problemset/task/1145",
       "topic": "dp-monotonic-queue-opt",
       "difficulty": "easy",
-      "summaryVi": "Tìm độ dài dãy con tăng dài nhất của một dãy tối đa 200000 phần tử.",
-      "hintVi": "Chuyển dp[i] = 1 + max dp[j] (j < i, a[j] < a[i]) thành truy vấn max tiền tố trên BIT hoặc segment tree theo giá trị.",
+      "summaryVi": "Cho dãy $x_1, x_2, \\dots, x_n$ ($n \\le 2 \\cdot 10^5$, $x_i \\le 10^9$). Tìm độ dài dãy con tăng dài nhất.",
+      "hintVi": "Gọi $\\mathit{dp}[i]$ là độ dài dãy con tăng dài nhất kết thúc tại $i$, thì $\\mathit{dp}[i] = 1 + \\max \\mathit{dp}[j]$ trên các $j < i$ có $x[j] < x[i]$. Lấy max này bằng truy vấn max tiền tố trên BIT hoặc segment tree theo giá trị.",
       "verified": true
     },
     {
@@ -238,8 +238,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_q",
       "topic": "dp-monotonic-queue-opt",
       "difficulty": "medium",
-      "summaryVi": "Giữ lại một số bông hoa theo thứ tự để chiều cao tăng ngặt từ trái sang phải sao cho tổng độ đẹp lớn nhất.",
-      "hintVi": "dp theo chiều cao của bông cuối, cần max trên tiền tố chiều cao nên dùng segment tree hoặc BIT max.",
+      "summaryVi": "Có $N$ bông hoa xếp thành hàng ($N \\le 2 \\cdot 10^5$), bông thứ $i$ có chiều cao $h_i$ (đôi một khác nhau) và độ đẹp $a_i$. Giữ lại một số bông sao cho chiều cao tăng ngặt từ trái sang phải và tổng độ đẹp lớn nhất.",
+      "hintVi": "Gọi $\\mathit{dp}[h]$ là tổng độ đẹp lớn nhất khi bông cuối có chiều cao $h$. Cần max trên tiền tố chiều cao, nên dùng segment tree hoặc BIT lấy max.",
       "verified": true
     },
     {
@@ -249,8 +249,8 @@
       "url": "https://cses.fi/problemset/task/1644",
       "topic": "dp-monotonic-queue-opt",
       "difficulty": "medium",
-      "summaryVi": "Tìm tổng lớn nhất của đoạn con liên tiếp có độ dài nằm trong khoảng [a, b].",
-      "hintVi": "Với tổng tiền tố P, cần min P[j] trong cửa sổ trượt cho mỗi vị trí i; dùng deque đơn điệu.",
+      "summaryVi": "Cho dãy $x_1, x_2, \\dots, x_n$ và hai số $a \\le b$ ($n \\le 2 \\cdot 10^5$, $\\lvert x_i \\rvert \\le 10^9$). Tìm tổng lớn nhất của một đoạn con liên tiếp có độ dài từ $a$ đến $b$.",
+      "hintVi": "Gọi $P$ là mảng tổng tiền tố. Với mỗi vị trí $i$, cần giá trị nhỏ nhất của $P[j]$ trong một cửa sổ trượt, nên dùng deque đơn điệu.",
       "verified": true
     },
     {
@@ -260,8 +260,8 @@
       "url": "https://cses.fi/poi/task/527",
       "topic": "dp-monotonic-queue-opt",
       "difficulty": "hard",
-      "summaryVi": "Với mỗi độ dài bước nhảy k, tìm số lần nhảy 'đi xuống' ít nhất để chim đi từ cây đầu tới cây cuối.",
-      "hintVi": "dp[i] = min trong cửa sổ độ dài k của dp[j] (cộng 1 nếu cây j không cao hơn), giữ deque theo (dp, chiều cao) và tie-break theo độ cao.",
+      "summaryVi": "Có $n$ cây với độ cao $d_1, d_2, \\dots, d_n$ ($n \\le 10^6$) và $q \\le 25$ con chim. Chim có sức bay $k$ đi từ cây 1 tới cây $n$, mỗi lần bay xa tối đa $k$ cây. Lần bay đáp xuống cây không thấp hơn cây xuất phát làm chim mệt. Với mỗi chim, tìm số lần bay mệt ít nhất.",
+      "hintVi": "Ta có $\\mathit{dp}[i]$ là min của $\\mathit{dp}[j]$ trong cửa sổ độ dài $k$, cộng 1 nếu cây $j$ không cao hơn cây $i$. Giữ deque theo cặp ($\\mathit{dp}$, chiều cao); khi hòa $\\mathit{dp}$ thì ưu tiên cây cao hơn.",
       "verified": true
     },
     {
@@ -271,8 +271,8 @@
       "url": "https://cses.fi/problemset/task/2086",
       "topic": "dp-divide-conquer-opt",
       "difficulty": "medium",
-      "summaryVi": "Chia dãy thành k đoạn liên tiếp sao cho tổng bình phương tổng từng đoạn nhỏ nhất.",
-      "hintVi": "dp[k][i] = min dp[k-1][j] + (S[i]-S[j])^2 có điểm chia tối ưu đơn điệu theo i; dùng chia để trị tối ưu từng tầng k.",
+      "summaryVi": "Chia dãy $x_1, x_2, \\dots, x_n$ thành $k$ đoạn liên tiếp ($1 \\le k \\le n \\le 3000$, $x_i \\le 10^5$) sao cho tổng bình phương của tổng từng đoạn là nhỏ nhất.",
+      "hintVi": "Với $S$ là tổng tiền tố, $\\mathit{dp}[k][i]$ là min của $\\mathit{dp}[k - 1][j] + (S[i] - S[j])^2$ trên các $j$. Điểm chia tối ưu đơn điệu theo $i$, nên dùng chia để trị để tối ưu từng tầng $k$.",
       "verified": true
     },
     {
@@ -282,8 +282,8 @@
       "url": "https://cses.fi/problemset/task/2088",
       "topic": "dp-divide-conquer-opt",
       "difficulty": "hard",
-      "summaryVi": "Liên tục tách mảng thành các phần tử đơn, mỗi lần tách tốn bằng tổng đoạn bị tách, tìm tổng chi phí nhỏ nhất.",
-      "hintVi": "QHĐ trên đoạn dp[l][r] với opt[l][r-1] <= opt[l][r] <= opt[l+1][r] (tối ưu Knuth) giảm O(n^3) xuống O(n^2).",
+      "summaryVi": "Cho dãy $x_1, x_2, \\dots, x_n$ ($n \\le 5000$, $x_i \\le 10^9$). Liên tục tách mảng cho tới khi mỗi phần chỉ còn một phần tử, mỗi lần tách tốn chi phí bằng tổng của đoạn bị tách. Tìm tổng chi phí nhỏ nhất.",
+      "hintVi": "Quy hoạch động trên đoạn với $\\mathit{dp}[l][r]$. Tối ưu Knuth dùng điều kiện $\\mathit{opt}[l][r - 1] \\le \\mathit{opt}[l][r] \\le \\mathit{opt}[l + 1][r]$, giảm $O(n^3)$ xuống $O(n^2)$.",
       "verified": true
     },
     {
@@ -293,8 +293,8 @@
       "url": "https://cses.fi/problemset/task/2087",
       "topic": "dp-divide-conquer-opt",
       "difficulty": "hard",
-      "summaryVi": "Chọn k trong n căn nhà để đặt trường sao cho tổng quãng đường đi học tới trường gần nhất nhỏ nhất.",
-      "hintVi": "Tính trước chi phí cost(l, r) cho một trường phục vụ đoạn nhà liên tiếp, rồi tối ưu chia nhóm bằng chia để trị hoặc Aliens trick.",
+      "summaryVi": "Có $n$ căn nhà cách đều trên một con phố, căn thứ $i$ có $c_i$ học sinh ($1 \\le k \\le n \\le 3000$, $c_i \\le 10^9$). Chọn $k$ căn để đặt trường sao cho tổng quãng đường đi học tới trường gần nhất là nhỏ nhất.",
+      "hintVi": "Tính trước $\\operatorname{cost}(l, r)$ là chi phí khi một trường phục vụ các nhà từ $l$ đến $r$, rồi tối ưu việc chia nhóm bằng chia để trị hoặc Aliens trick.",
       "verified": true
     },
     {
@@ -304,8 +304,8 @@
       "url": "https://oj.uz/problem/view/APIO14_sequence",
       "topic": "dp-divide-conquer-opt",
       "difficulty": "hard",
-      "summaryVi": "Bài APIO 2014 về cắt dãy thành nhiều đoạn để tối đa điểm tính theo tích tổng hai phần (trang oj.uz chỉ có đề dạng PDF).",
-      "hintVi": "dp theo số lần cắt với chuyển trạng thái dạng đường thẳng; giải bằng CHT hoặc chia để trị tối ưu từng tầng.",
+      "summaryVi": "Bài APIO 2014: cắt dãy $n$ số không âm thành $k + 1$ phần ($n \\le 10^5$, $k \\le 200$). Mỗi lần cắt được số điểm bằng tích tổng của hai phần vừa tách; tìm tổng điểm lớn nhất. Trang oj.uz chỉ có đề dạng PDF.",
+      "hintVi": "Quy hoạch động theo số lần cắt, chuyển trạng thái có dạng đường thẳng. Giải bằng Convex Hull Trick hoặc chia để trị cho từng tầng.",
       "verified": true
     },
     {
@@ -315,8 +315,8 @@
       "url": "https://oj.uz/problem/view/IOI16_aliens",
       "topic": "dp-divide-conquer-opt",
       "difficulty": "hard",
-      "summaryVi": "Bài IOI 2016 kinh điển cho Aliens trick (WQS binary search) để bỏ chiều số nhóm của QHĐ (trang oj.uz chỉ có thông tin cơ bản).",
-      "hintVi": "Thêm hệ số phạt lambda cho mỗi nhóm, chặt nhị phân lambda, và giải dp đơn nhóm bằng CHT.",
+      "summaryVi": "Bài IOI 2016 tiêu biểu cho Aliens trick (WQS binary search), kỹ thuật bỏ chiều số nhóm của quy hoạch động. Trang oj.uz chỉ có thông tin cơ bản.",
+      "hintVi": "Cộng một mức phạt $\\lambda$ cho mỗi nhóm và tìm kiếm nhị phân $\\lambda$. Với mỗi $\\lambda$, giải quy hoạch động không giới hạn số nhóm bằng Convex Hull Trick.",
       "verified": true
     },
     {
@@ -326,8 +326,8 @@
       "url": "https://cses.fi/problemset/task/2084",
       "topic": "convex-hull-trick",
       "difficulty": "easy",
-      "summaryVi": "Đi qua n màn, mỗi lần giết quái tốn sức mạnh nhân hệ số hiện tại và hệ số được đổi theo quái; tìm tổng chi phí nhỏ nhất.",
-      "hintVi": "dp[i] = min dp[j] + s[i]*f[j]: mỗi j là một đường thẳng, truy vấn min tại x = s[i] (dãy s có thể sắp xếp thêm).",
+      "summaryVi": "Trò chơi có $n$ màn ($n \\le 2 \\cdot 10^5$), mỗi màn một quái. Ở màn 1 đến $n - 1$ được giết hoặc bỏ qua quái, quái màn $n$ bắt buộc giết. Giết quái sức mạnh $s_i$ tốn $s_i \\cdot f$ thời gian với $f$ là hệ số hiện tại, sau đó hệ số đổi thành $f_i$. Dãy $s_i$ không giảm, dãy $f_i$ không tăng; tìm tổng thời gian nhỏ nhất.",
+      "hintVi": "Gọi $\\mathit{dp}[i]$ là thời gian nhỏ nhất khi giết quái màn $i$, thì $\\mathit{dp}[i]$ là min của $\\mathit{dp}[j] + s[i] \\cdot f[j]$. Mỗi $j$ là một đường thẳng, truy vấn min tại $x = s[i]$. Dãy $s$ không giảm nên điểm truy vấn chỉ đi một chiều.",
       "verified": true
     },
     {
@@ -337,8 +337,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_z",
       "topic": "convex-hull-trick",
       "difficulty": "medium",
-      "summaryVi": "Ếch nhảy qua các cột đá cao dần, chi phí mỗi bước là bình phương chênh lệch độ cao cộng hằng số C; tìm tổng nhỏ nhất.",
-      "hintVi": "Khai triển (h[i]-h[j])^2 để đưa về dạng đường thẳng theo h[i]; dãy hệ số góc và hoành độ đều đơn điệu nên dùng deque.",
+      "summaryVi": "Có $N$ cột đá với độ cao $h_1 < h_2 < \\cdots < h_N$ ($N \\le 2 \\cdot 10^5$, $h_i \\le 10^6$, $C \\le 10^{12}$). Ếch đi từ cột 1 tới cột $N$; nhảy từ cột $i$ tới cột $j > i$ tốn $(h_j - h_i)^2 + C$. Tìm tổng chi phí nhỏ nhất.",
+      "hintVi": "Khai triển $(h[i] - h[j])^2$ để đưa về dạng đường thẳng theo $h[i]$. Hệ số góc và hoành độ truy vấn đều đơn điệu nên dùng deque.",
       "verified": true
     },
     {
@@ -348,8 +348,8 @@
       "url": "https://cses.fi/problemset/task/2085",
       "topic": "convex-hull-trick",
       "difficulty": "hard",
-      "summaryVi": "Như Monster Game I nhưng được tự do giết hay bỏ qua từng quái ở các màn trước; tìm tổng thời gian nhỏ nhất.",
-      "hintVi": "Hệ số góc và điểm truy vấn không đơn điệu nên cần Li Chao tree hoặc CHT với tìm kiếm nhị phân.",
+      "summaryVi": "Giống Monster Game I, nhưng sức mạnh $s_i$ và hệ số $f_i$ không còn đơn điệu ($n \\le 2 \\cdot 10^5$, $s_i, f_i \\le 10^6$). Tìm tổng thời gian nhỏ nhất.",
+      "hintVi": "Hệ số góc và điểm truy vấn không đơn điệu nên cần Li Chao tree, hoặc bao lồi động cho phép thêm đường theo thứ tự bất kỳ.",
       "verified": true
     },
     {
@@ -359,8 +359,8 @@
       "url": "https://dmoj.ca/problem/apio10p1",
       "topic": "convex-hull-trick",
       "difficulty": "hard",
-      "summaryVi": "Bài APIO 2010 chia dãy thành các nhóm liên tiếp với hàm điểm bậc hai theo tổng nhóm, tìm tổng điểm lớn nhất.",
-      "hintVi": "Biến đổi dp[i] = max dp[j] + a(S_i-S_j)^2 + b(S_i-S_j) + c về dạng đường thẳng và dùng bao lồi trên hệ số góc đơn điệu.",
+      "summaryVi": "Bài APIO 2010: chia dãy $n$ số ($n \\le 10^6$) thành các nhóm liên tiếp. Nhóm có tổng $x$ được $a x^2 + b x + c$ điểm, với $a < 0$; tìm tổng điểm lớn nhất.",
+      "hintVi": "Với tổng tiền tố $S$ và $t = S[i] - S[j]$, ta có $\\mathit{dp}[i]$ là max của $\\mathit{dp}[j] + a t^2 + b t + c$ trên mọi $j < i$. Khai triển về dạng đường thẳng theo $S[i]$ rồi dùng bao lồi với hệ số góc đơn điệu.",
       "verified": true
     }
   ]

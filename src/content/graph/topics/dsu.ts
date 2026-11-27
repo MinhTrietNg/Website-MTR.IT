@@ -8,11 +8,29 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Cấu trúc các tập rời nhau (Disjoint Set Union, DSU) quản lý các nhóm phần tử, hỗ trợ hai thao tác: **gộp** hai nhóm (`unite`) và **hỏi** hai phần tử có cùng nhóm không (`find`).',
+          text: '**Cấu trúc các tập rời nhau** (Disjoint Set Union, DSU) quản lý các nhóm phần tử. Nó hỗ trợ hai thao tác:',
+        },
+        {
+          type: 'list',
+          items: [
+            'Gộp hai nhóm làm một, trong code là hàm `unite`.',
+            'Hỏi hai phần tử có cùng nhóm không, bằng cách so sánh kết quả của hàm `find`.',
+          ],
         },
         {
           type: 'p',
-          text: 'Mỗi nhóm là một cây, gốc cây là "đại diện". `par[x]` trỏ tới cha của `x`. Hai phần tử cùng nhóm khi có cùng gốc. Hai kỹ thuật làm DSU gần như `O(1)`: **nén đường đi (path compression)** cho mọi đỉnh trên đường trỏ thẳng về gốc, và **gộp theo kích thước (union by size)** gắn cây nhỏ vào cây lớn.',
+          text: 'Mỗi nhóm được lưu thành một cây, gốc cây là đại diện của nhóm. Mảng $\\mathit{par}$ lưu cha của từng phần tử: $\\mathit{par}[x]$ là cha của $x$, còn gốc có $\\mathit{par}[x] = x$. Hai phần tử cùng nhóm khi và chỉ khi chúng có cùng gốc.',
+        },
+        {
+          type: 'p',
+          text: 'Hai kỹ thuật giúp mỗi thao tác chạy gần như $O(1)$:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Nén đường đi (path compression)**: sau khi tìm gốc, cho mọi đỉnh trên đường đi trỏ thẳng về gốc.',
+            '**Gộp theo kích thước (union by size)**: khi gộp, gắn gốc của cây nhỏ vào gốc của cây lớn.',
+          ],
         },
       ],
     },
@@ -22,21 +40,21 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Khởi tạo: `par[x] = x`, `sz[x] = 1` với mọi `x`.',
-            '`find(x)`: nếu `par[x] == x` trả về `x`; ngược lại gán `par[x] = find(par[x])` rồi trả về.',
-            '`unite(a, b)`: tìm gốc `a = find(a)`, `b = find(b)`. Nếu trùng thì đã cùng nhóm.',
-            'Nếu khác: đảm bảo `sz[a] >= sz[b]`, gán `par[b] = a`, `sz[a] += sz[b]`.',
+            'Khởi tạo $\\mathit{par}[x] = x$ và $\\mathit{sz}[x] = 1$ với mọi $x$.',
+            'Hàm `find(x)`: nếu $\\mathit{par}[x] = x$ thì $x$ là gốc, trả về $x$. Ngược lại gán `par[x] = find(par[x])` rồi trả về $\\mathit{par}[x]$.',
+            'Hàm `unite(a, b)`: gán `a = find(a)` và `b = find(b)` để thay hai phần tử bằng gốc của chúng. Nếu hai gốc trùng nhau thì hai phần tử đã cùng nhóm, trả về `false`.',
+            'Nếu hai gốc khác nhau, đổi chỗ để $\\mathit{sz}[a] \\ge \\mathit{sz}[b]$, rồi gán `par[b] = a` và `sz[a] += sz[b]`.',
           ],
         },
         {
           type: 'table',
-          headers: ['Thao tác', '`par[1..5]` sau thao tác', 'Ghi chú'],
+          headers: ['Thao tác', '$\\mathit{par}[1..5]$ sau thao tác', 'Ghi chú'],
           rows: [
             ['Ban đầu', '1 2 3 4 5', 'Mỗi phần tử một nhóm'],
-            ['unite(1, 2)', '1 1 3 4 5', 'Gắn 2 vào 1'],
-            ['unite(3, 4)', '1 1 3 3 5', 'Gắn 4 vào 3'],
-            ['unite(2, 4)', '1 1 1 3 5', 'Gốc 3 gắn vào gốc 1'],
-            ['find(4)', '1 1 1 1 5', 'Nén đường: 4 trỏ thẳng về 1'],
+            ['`unite(1, 2)`', '1 1 3 4 5', 'Gắn 2 vào 1'],
+            ['`unite(3, 4)`', '1 1 3 3 5', 'Gắn 4 vào 3'],
+            ['`unite(2, 4)`', '1 1 1 3 5', 'Gốc 3 gắn vào gốc 1'],
+            ['`find(4)`', '1 1 1 1 5', 'Nén đường đi: 4 trỏ thẳng về 1'],
           ],
         },
       ],
@@ -48,13 +66,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Cho `unite` trả về `bool` (true nếu thật sự gộp). Rất tiện cho Kruskal và đếm số thành phần: mỗi lần gộp thành công thì số nhóm giảm 1.',
+          text: 'Cho `unite` trả về `bool`, bằng `true` khi thật sự gộp hai nhóm khác nhau. Giá trị này dùng ngay được trong Kruskal và khi đếm số thành phần, vì mỗi lần gộp thành công thì số nhóm giảm 1.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên khởi tạo `par[x] = x` hoặc gán `par[a] = b` mà không gọi `find` trước sẽ làm hỏng cây. DSU **không hỗ trợ tách nhóm**; bài cần xóa cạnh thường phải xử lý ngược thời gian.',
+          text: 'Quên khởi tạo `par[x] = x`, hoặc gán `par[a] = b` khi chưa gọi `find`, sẽ làm hỏng cây. DSU không tách được nhóm đã gộp. Bài có thao tác xóa cạnh thường phải xử lý các thao tác theo thứ tự ngược thời gian, để việc xóa cạnh trở thành thêm cạnh.',
         },
       ],
     },
@@ -100,7 +118,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi thao tác chạy trong `O(α(n))`, gần như hằng số. Đừng quên khởi tạo `par[i] = i`.',
+        'Mỗi thao tác chạy trong $O(\\alpha(n))$. Hàm $\\alpha$ tăng chậm đến mức coi như hằng số. Đừng quên khởi tạo `par[i] = i`.',
     },
   ],
 };

@@ -7,8 +7,8 @@
       "url": "https://cses.fi/problemset/task/1633",
       "topic": "dp-intro",
       "difficulty": "easy",
-      "summaryVi": "Đếm số cách tung xúc xắc nhiều lần sao cho tổng đúng bằng n, kết quả lấy theo modulo.",
-      "hintVi": "Gọi f(s) là số cách đạt tổng s; xét mặt xúc xắc của lần tung cuối cùng.",
+      "summaryVi": "Đếm số cách tung xúc xắc một hoặc nhiều lần để tổng các mặt đúng bằng $n$ ($1 \\le n \\le 10^6$), in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Gọi $f[s]$ là số cách đạt tổng $s$ và xét mặt xúc xắc của lần tung cuối cùng.",
       "verified": true
     },
     {
@@ -18,8 +18,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_a",
       "topic": "dp-intro",
       "difficulty": "easy",
-      "summaryVi": "Chú ếch nhảy qua các hòn đá, mỗi bước nhảy 1 hoặc 2 đá có chi phí theo độ chênh chiều cao; tìm tổng chi phí nhỏ nhất tới đá cuối.",
-      "hintVi": "Chi phí tới đá i chỉ phụ thuộc hai đá liền trước nó.",
+      "summaryVi": "Có $N$ hòn đá, hòn thứ $i$ cao $h_i$ ($2 \\le N \\le 10^5$). Ếch đứng ở hòn 1, mỗi bước nhảy từ hòn $i$ tới hòn $i + 1$ hoặc $i + 2$, tốn chi phí $\\lvert h_i - h_j \\rvert$ với $j$ là hòn đáp xuống. Tìm tổng chi phí nhỏ nhất để tới hòn $N$.",
+      "hintVi": "Chi phí nhỏ nhất tới hòn $i$ chỉ phụ thuộc chi phí tới hai hòn liền trước nó.",
       "verified": true
     },
     {
@@ -29,8 +29,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_b",
       "topic": "dp-intro",
       "difficulty": "easy",
-      "summaryVi": "Giống bài Frog 1 nhưng mỗi bước ếch được nhảy tối đa K đá; tìm chi phí nhỏ nhất.",
-      "hintVi": "Tổng quát hóa công thức: lấy min trên K vị trí đứng trước i.",
+      "summaryVi": "Giống Frog 1 nhưng mỗi bước ếch được nhảy xa tối đa $K$ hòn ($2 \\le N \\le 10^5$, $1 \\le K \\le 100$); tìm tổng chi phí nhỏ nhất.",
+      "hintVi": "Tổng quát hóa công thức: lấy min trên $K$ hòn đứng trước $i$.",
       "verified": true
     },
     {
@@ -40,8 +40,8 @@
       "url": "https://cses.fi/problemset/task/1637",
       "topic": "dp-intro",
       "difficulty": "medium",
-      "summaryVi": "Mỗi bước trừ khỏi n một chữ số của chính n; tìm số bước ít nhất để về 0.",
-      "hintVi": "Đặt f(x) là số bước ít nhất từ x về 0 và tính theo x tăng dần, duyệt các chữ số của x.",
+      "summaryVi": "Cho số nguyên $n$ ($1 \\le n \\le 10^6$). Mỗi bước trừ số hiện tại đi một chữ số của chính nó; tìm số bước ít nhất để về 0.",
+      "hintVi": "Đặt $f[x]$ là số bước ít nhất để đưa $x$ về 0, tính theo $x$ tăng dần và duyệt các chữ số của $x$.",
       "verified": true
     },
     {
@@ -51,8 +51,8 @@
       "url": "https://cses.fi/problemset/task/1634",
       "topic": "dp-1d",
       "difficulty": "easy",
-      "summaryVi": "Cho các mệnh giá tiền xu, tìm số đồng xu ít nhất để tạo đúng tổng x (hoặc báo không thể).",
-      "hintVi": "f(s) = 1 + min f(s - c) trên các mệnh giá c; chú ý giá trị vô cực cho tổng không đạt được.",
+      "summaryVi": "Có $n$ mệnh giá đồng xu $c_1, \\dots, c_n$ ($1 \\le n \\le 100$). Tìm số đồng xu ít nhất có tổng đúng bằng $x$ ($1 \\le x \\le 10^6$), hoặc in `-1` nếu không thể.",
+      "hintVi": "Công thức $f[s] = 1 + \\min_c f[s - c]$, lấy trên các mệnh giá $c \\le s$; tổng không đạt được mang giá trị $+\\infty$.",
       "verified": true
     },
     {
@@ -62,8 +62,8 @@
       "url": "https://cses.fi/problemset/task/1635",
       "topic": "dp-1d",
       "difficulty": "medium",
-      "summaryVi": "Đếm số cách tạo tổng x từ các mệnh giá tiền xu, hai cách khác thứ tự được tính là khác nhau.",
-      "hintVi": "Vòng lặp ngoài chạy theo tổng, vòng trong chạy theo mệnh giá thì thứ tự được tính.",
+      "summaryVi": "Đếm số cách tạo tổng $x$ từ $n$ mệnh giá đồng xu ($1 \\le n \\le 100$, $1 \\le x \\le 10^6$); hai cách khác thứ tự được tính là khác nhau. In kết quả modulo $10^9 + 7$.",
+      "hintVi": "Cho vòng ngoài chạy theo tổng, vòng trong chạy theo mệnh giá thì các thứ tự khác nhau được đếm riêng.",
       "verified": true
     },
     {
@@ -73,7 +73,7 @@
       "url": "https://cses.fi/problemset/task/1636",
       "topic": "dp-1d",
       "difficulty": "medium",
-      "summaryVi": "Đếm số cách tạo tổng x từ các mệnh giá, nhưng chỉ tính các tổ hợp không phân biệt thứ tự.",
+      "summaryVi": "Đếm số cách tạo tổng $x$ từ $n$ mệnh giá đồng xu ($1 \\le n \\le 100$, $1 \\le x \\le 10^6$); các cách chỉ khác thứ tự được tính là một. In kết quả modulo $10^9 + 7$.",
       "hintVi": "Đổi thứ tự hai vòng lặp so với bài Coin Combinations I: duyệt từng mệnh giá ở vòng ngoài.",
       "verified": true
     },
@@ -84,8 +84,8 @@
       "url": "https://cses.fi/problemset/task/1643",
       "topic": "dp-1d",
       "difficulty": "medium",
-      "summaryVi": "Tìm tổng lớn nhất của một đoạn liên tiếp không rỗng trong dãy số nguyên có thể âm.",
-      "hintVi": "Xét đoạn tốt nhất kết thúc tại vị trí i: hoặc bắt đầu mới, hoặc nối thêm vào đoạn trước.",
+      "summaryVi": "Cho dãy $n$ số nguyên $x_1, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $\\lvert x_i \\rvert \\le 10^9$). Tìm tổng lớn nhất của một đoạn liên tiếp không rỗng.",
+      "hintVi": "Xét đoạn tốt nhất kết thúc tại vị trí $i$: hoặc bắt đầu đoạn mới tại $i$, hoặc nối thêm vào đoạn tốt nhất kết thúc tại $i - 1$.",
       "verified": true
     },
     {
@@ -95,8 +95,8 @@
       "url": "https://cses.fi/problemset/task/1638",
       "topic": "dp-grid",
       "difficulty": "easy",
-      "summaryVi": "Đếm số đường đi từ góc trên trái tới góc dưới phải của lưới, chỉ đi phải hoặc xuống, tránh các ô bẫy.",
-      "hintVi": "Số đường tới ô (i,j) là tổng số đường tới ô phía trên và ô bên trái, ô bẫy cho giá trị 0.",
+      "summaryVi": "Lưới $n \\times n$ ($1 \\le n \\le 1000$) có một số ô bẫy. Đếm số đường đi từ góc trên trái tới góc dưới phải, chỉ đi sang phải hoặc xuống dưới và tránh ô bẫy; in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Số đường tới ô $(i, j)$ bằng tổng số đường tới ô phía trên và ô bên trái; ô bẫy có giá trị 0.",
       "verified": true
     },
     {
@@ -106,8 +106,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_h",
       "topic": "dp-grid",
       "difficulty": "easy",
-      "summaryVi": "Đếm đường đi phải/xuống từ góc trên trái tới góc dưới phải trên lưới có vật cản, lấy modulo.",
-      "hintVi": "Cùng ý tưởng cộng hai ô liền trước, nhớ gán 0 cho ô vật cản và có thể giữ mỗi lần một hàng.",
+      "summaryVi": "Lưới $H \\times W$ ($2 \\le H, W \\le 1000$) có vật cản. Đếm số đường đi sang phải hoặc xuống dưới từ góc trên trái tới góc dưới phải, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Cùng ý tưởng cộng hai ô liền trước; gán 0 cho ô vật cản, và có thể chỉ giữ một hàng.",
       "verified": true
     },
     {
@@ -117,8 +117,8 @@
       "url": "https://cses.fi/problemset/task/3359",
       "topic": "dp-grid",
       "difficulty": "hard",
-      "summaryVi": "Trên lưới chữ cái đi từ góc trên trái xuống góc dưới phải sao cho xâu tạo thành có thứ tự từ điển nhỏ nhất.",
-      "hintVi": "Xử lý theo từng đường chéo: giữ tập ô còn khả thi và chỉ mở rộng sang các ô có chữ nhỏ nhất.",
+      "summaryVi": "Lưới $n \\times n$ ($1 \\le n \\le 3000$), mỗi ô ghi một chữ cái in hoa. Đi từ góc trên trái tới góc dưới phải, chỉ sang phải hoặc xuống dưới, sao cho xâu tạo thành nhỏ nhất theo thứ tự từ điển.",
+      "hintVi": "Xử lý theo từng đường chéo: giữ tập ô còn khả thi và chỉ mở rộng sang các ô mang chữ nhỏ nhất.",
       "verified": true
     },
     {
@@ -128,8 +128,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_d",
       "topic": "knapsack",
       "difficulty": "easy",
-      "summaryVi": "Cái túi 0/1 chuẩn: chọn các món để tổng giá trị lớn nhất mà tổng khối lượng không vượt sức chứa W.",
-      "hintVi": "Dùng mảng một chiều theo sức chứa; duyệt sức chứa từ lớn xuống nhỏ để mỗi món chỉ dùng một lần.",
+      "summaryVi": "Cái túi 0/1 chuẩn: có $N$ món, món thứ $i$ nặng $w_i$ và có giá trị $v_i$. Chọn các món để tổng giá trị lớn nhất mà tổng khối lượng không vượt quá sức chứa $W$ ($1 \\le N \\le 100$, $1 \\le W \\le 10^5$).",
+      "hintVi": "Dùng mảng một chiều theo sức chứa và cho sức chứa chạy từ lớn xuống nhỏ để mỗi món chỉ dùng một lần. Đáp án có thể vượt $2^{31}$ nên dùng `long long`.",
       "verified": true
     },
     {
@@ -139,8 +139,8 @@
       "url": "https://cses.fi/problemset/task/1158",
       "topic": "knapsack",
       "difficulty": "easy",
-      "summaryVi": "Mua nhiều sách nhất có thể: mỗi sách có giá và số trang, ngân sách hạn chế, tối đa hóa tổng số trang.",
-      "hintVi": "Đây là cái túi 0/1 với giá làm trọng lượng và số trang làm giá trị.",
+      "summaryVi": "Có $n$ cuốn sách, mỗi cuốn có giá và số trang (đều từ 1 đến 1000); tổng tiền không quá $x$ ($1 \\le n \\le 1000$, $1 \\le x \\le 10^5$). Chọn sách để tổng số trang lớn nhất, mỗi cuốn mua tối đa một lần.",
+      "hintVi": "Bài là cái túi 0/1 với giá sách làm khối lượng và số trang làm giá trị.",
       "verified": true
     },
     {
@@ -150,8 +150,8 @@
       "url": "https://cses.fi/problemset/task/1745",
       "topic": "knapsack",
       "difficulty": "medium",
-      "summaryVi": "Cho các đồng xu, liệt kê mọi tổng có thể tạo được từ một tập con của chúng.",
-      "hintVi": "Tổng con (subset sum) với mảng boolean; cập nhật theo chiều ngược khi thêm mỗi đồng xu.",
+      "summaryVi": "Có $n$ đồng xu ($1 \\le n \\le 100$), mỗi đồng có mệnh giá từ 1 đến 1000. Liệt kê theo thứ tự tăng dần mọi tổng khác 0 tạo được từ một số đồng xu.",
+      "hintVi": "Bài là tổng con với mảng đúng/sai. Khi thêm mỗi đồng xu, cập nhật các tổng theo chiều từ lớn xuống nhỏ.",
       "verified": true
     },
     {
@@ -161,8 +161,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_e",
       "topic": "knapsack",
       "difficulty": "hard",
-      "summaryVi": "Cái túi 0/1 nhưng sức chứa W rất lớn trong khi tổng giá trị các món nhỏ.",
-      "hintVi": "Đổi vai trò: gọi dp[v] là khối lượng nhỏ nhất để đạt đúng giá trị v.",
+      "summaryVi": "Cái túi 0/1 như Knapsack 1 nhưng sức chứa $W$ tới $10^9$, còn giá trị mỗi món chỉ tới $10^3$ và $N \\le 100$.",
+      "hintVi": "Đổi vai: gọi $\\mathit{dp}[t]$ là tổng khối lượng nhỏ nhất để đạt đúng tổng giá trị $t$. Đáp án là $t$ lớn nhất có $\\mathit{dp}[t] \\le W$.",
       "verified": true
     },
     {
@@ -172,8 +172,8 @@
       "url": "https://oj.vnoi.info/problem/liq",
       "topic": "lis",
       "difficulty": "easy",
-      "summaryVi": "Cho dãy tối đa 1000 số, tìm độ dài dãy con tăng ngặt dài nhất.",
-      "hintVi": "Với n nhỏ, dp[i] là độ dài lớn nhất kết thúc tại i và xét mọi j < i.",
+      "summaryVi": "Cho dãy $a_1, \\dots, a_N$ ($1 \\le N \\le 1000$, $1 \\le a_i \\le 10^4$). Tìm độ dài dãy con tăng ngặt dài nhất.",
+      "hintVi": "Với $N \\le 1000$, lấy $\\mathit{dp}[i]$ là độ dài dãy con tăng dài nhất kết thúc tại $i$ và xét mọi $j < i$; cách $O(N^2)$ đủ nhanh.",
       "verified": true
     },
     {
@@ -183,8 +183,8 @@
       "url": "https://cses.fi/problemset/task/1145",
       "topic": "lis",
       "difficulty": "medium",
-      "summaryVi": "Tìm độ dài dãy con tăng ngặt dài nhất của dãy có tới 2*10^5 phần tử.",
-      "hintVi": "Duy trì mảng tails và dùng lower_bound để cập nhật trong O(n log n).",
+      "summaryVi": "Cho dãy $n$ số nguyên $x_1, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Tìm độ dài dãy con tăng ngặt dài nhất.",
+      "hintVi": "Duy trì mảng `tails` và dùng `lower_bound` để cập nhật, tổng thời gian $O(n \\log n)$.",
       "verified": true
     },
     {
@@ -194,8 +194,8 @@
       "url": "https://cses.fi/problemset/task/1073",
       "topic": "lis",
       "difficulty": "medium",
-      "summaryVi": "Xếp các khối theo thứ tự cho trước vào ít tháp nhất, khối đặt lên tháp phải nhỏ hơn khối trên cùng.",
-      "hintVi": "Với mỗi khối chọn tháp có đỉnh nhỏ nhất vẫn lớn hơn nó, liên hệ với tails của LIS.",
+      "summaryVi": "Có $n$ khối lập phương ($1 \\le n \\le 2 \\cdot 10^5$) đến theo thứ tự cho trước. Xếp chúng thành ít tháp nhất, mỗi khối chỉ được đặt lên một khối lớn hơn nó.",
+      "hintVi": "Với mỗi khối, chọn tháp có đỉnh nhỏ nhất mà vẫn lớn hơn khối đó; cách làm này giống mảng `tails` của LIS.",
       "verified": true
     },
     {
@@ -205,8 +205,8 @@
       "url": "https://oj.vnoi.info/problem/qbdivseq",
       "topic": "lis",
       "difficulty": "hard",
-      "summaryVi": "Chia dãy N phần tử (N tới 10^5) thành ít dãy con không giảm nhất sao cho mỗi phần tử thuộc đúng một dãy.",
-      "hintVi": "Số dãy tối thiểu bằng độ dài dãy con giảm ngặt dài nhất; hãy tìm lý do.",
+      "summaryVi": "Chia dãy $a_1, \\dots, a_N$ ($N \\le 10^5$, $a_i \\le 10^9$) thành ít dãy con không giảm nhất sao cho mỗi phần tử thuộc đúng một dãy.",
+      "hintVi": "Số dãy ít nhất bằng độ dài dãy con giảm ngặt dài nhất. Thử tự giải thích vì sao.",
       "verified": true
     },
     {
@@ -216,8 +216,8 @@
       "url": "https://oj.vnoi.info/problem/lis",
       "topic": "lis",
       "difficulty": "hard",
-      "summaryVi": "Bài LIS với dữ liệu lớn hơn bản dễ, đòi hỏi thuật toán nhanh hơn O(n^2).",
-      "hintVi": "Áp dụng kỹ thuật tails kết hợp tìm kiếm nhị phân.",
+      "summaryVi": "Bản khó của bài LIS: dãy có $N$ phần tử ($1 \\le N \\le 3 \\cdot 10^4$), mỗi phần tử nằm trong phạm vi số nguyên 32 bit. Tìm độ dài dãy con tăng ngặt dài nhất bằng thuật toán nhanh hơn $O(N^2)$.",
+      "hintVi": "Dùng mảng `tails` kết hợp tìm kiếm nhị phân.",
       "verified": true
     },
     {
@@ -227,8 +227,8 @@
       "url": "https://oj.vnoi.info/problem/qbstr",
       "topic": "lcs-edit-distance",
       "difficulty": "easy",
-      "summaryVi": "Cho hai xâu độ dài tối đa 2000, tìm độ dài xâu con chung dài nhất (được xóa ký tự).",
-      "hintVi": "dp[i][j] xét i ký tự đầu của xâu A và j ký tự đầu của xâu B; xét hai trường hợp ký tự cuối bằng hoặc khác nhau.",
+      "summaryVi": "Cho hai xâu $A$ và $B$, mỗi xâu dài không quá 2000 ký tự. Tìm độ dài xâu con chung dài nhất, tức xâu nhận được từ cả hai bằng cách xóa bớt ký tự.",
+      "hintVi": "Gọi $\\mathit{dp}[i][j]$ là đáp án khi xét $i$ ký tự đầu của $A$ và $j$ ký tự đầu của $B$. Tách hai trường hợp: ký tự cuối bằng nhau hoặc khác nhau.",
       "verified": true
     },
     {
@@ -238,7 +238,7 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_f",
       "topic": "lcs-edit-distance",
       "difficulty": "easy",
-      "summaryVi": "Tìm một xâu con chung dài nhất của hai xâu và in ra chính xâu đó.",
+      "summaryVi": "Cho hai xâu $s$ và $t$ ($1 \\le \\lvert s \\rvert, \\lvert t \\rvert \\le 3000$). Tìm và in ra một xâu con chung dài nhất.",
       "hintVi": "Sau khi lập bảng, truy vết ngược từ ô cuối để dựng xâu.",
       "verified": true
     },
@@ -249,8 +249,8 @@
       "url": "https://cses.fi/problemset/task/1639",
       "topic": "lcs-edit-distance",
       "difficulty": "medium",
-      "summaryVi": "Tìm số thao tác thêm, xóa, thay ký tự ít nhất để biến xâu này thành xâu kia.",
-      "hintVi": "dp[i][j] lấy min của ba thao tác từ ba ô lân cận; cơ sở là xâu rỗng.",
+      "summaryVi": "Cho hai xâu độ dài $n$ và $m$ ($1 \\le n, m \\le 5000$). Tìm số phép thêm, xóa, thay một ký tự ít nhất để biến xâu thứ nhất thành xâu thứ hai.",
+      "hintVi": "Ô $\\mathit{dp}[i][j]$ lấy min của ba ô lân cận ứng với ba phép biến đổi; trường hợp cơ sở là xâu rỗng.",
       "verified": true
     },
     {
@@ -260,7 +260,7 @@
       "url": "https://cses.fi/problemset/task/3403",
       "topic": "lcs-edit-distance",
       "difficulty": "medium",
-      "summaryVi": "Cho hai dãy số, tìm và in ra một dãy con chung dài nhất.",
+      "summaryVi": "Cho hai dãy số độ dài $n$ và $m$ ($1 \\le n, m \\le 1000$). Tìm và in ra một dãy con chung dài nhất.",
       "hintVi": "Lập bảng hai chiều rồi truy vết để in kết quả.",
       "verified": true
     },
@@ -271,8 +271,8 @@
       "url": "https://oj.vnoi.info/problem/divseqq",
       "topic": "dp-partition",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi truy vấn, tìm đầu mút trái nhỏ nhất sao cho đoạn đến u chia được thành không quá v đoạn liên tiếp có tổng không vượt M; subtask N tới 2000.",
-      "hintVi": "Dùng mảng cộng dồn để kiểm tra tổng đoạn và dp[i] là số đoạn ít nhất cho tiền tố i trong O(n^2).",
+      "summaryVi": "Cho dãy $a_1, \\dots, a_N$ với $0 \\le a_i \\le M$ và $Q$ truy vấn $(u, v)$. Với mỗi truy vấn, tìm chỉ số $e$ nhỏ nhất để đoạn $a_e, \\dots, a_u$ chia được thành không quá $v$ đoạn liên tiếp, mỗi đoạn có tổng không vượt $M$. Subtask đầu có $N, Q \\le 2000$.",
+      "hintVi": "Dùng mảng cộng dồn để kiểm tra tổng đoạn; gọi $\\mathit{dp}[i]$ là số đoạn ít nhất cho tiền tố $i$, tính trong $O(N^2)$.",
       "verified": true
     },
     {
@@ -282,8 +282,8 @@
       "url": "https://cses.fi/problemset/task/1085",
       "topic": "dp-partition",
       "difficulty": "medium",
-      "summaryVi": "Chia mảng thành đúng k đoạn liên tiếp sao cho tổng đoạn lớn nhất là nhỏ nhất.",
-      "hintVi": "Có thể giải bằng dp[i][k] cho n nhỏ; với n lớn thì chặt nhị phân đáp án và kiểm tra tham lam.",
+      "summaryVi": "Chia dãy số nguyên dương $x_1, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $x_i \\le 10^9$) thành đúng $k$ đoạn liên tiếp sao cho tổng lớn nhất của một đoạn là nhỏ nhất.",
+      "hintVi": "Với $n$ nhỏ có thể dùng $\\mathit{dp}[i][k]$; với $n$ lớn thì chặt nhị phân theo đáp án và kiểm tra bằng tham lam.",
       "verified": true
     },
     {
@@ -293,8 +293,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_z",
       "topic": "dp-partition",
       "difficulty": "hard",
-      "summaryVi": "Bài chuyển trạng thái dạng dp[i] = min qua j < i của dp[j] cộng chi phí phụ thuộc cả i và j, với N lớn.",
-      "hintVi": "Viết O(n^2) trước rồi khai triển chi phí để nhận ra dạng tối ưu hóa đường thẳng (Convex Hull Trick).",
+      "summaryVi": "Có $N$ hòn đá ($2 \\le N \\le 2 \\cdot 10^5$) với độ cao tăng ngặt $h_1 < h_2 < \\dots < h_N$. Ếch nhảy từ hòn $i$ tới hòn $j > i$ bất kỳ, tốn chi phí $(h_j - h_i)^2 + C$ ($C \\le 10^{12}$). Tìm tổng chi phí nhỏ nhất để tới hòn $N$.",
+      "hintVi": "Viết lời giải $O(N^2)$ trước, rồi khai triển chi phí để thấy dạng tối ưu trên tập đường thẳng (Convex Hull Trick).",
       "verified": true
     },
     {
@@ -304,8 +304,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_l",
       "topic": "interval-dp",
       "difficulty": "easy",
-      "summaryVi": "Hai người lần lượt lấy phần tử ở đầu hoặc cuối dãy; tính hiệu số điểm lớn nhất của người đi trước trừ người sau.",
-      "hintVi": "Tính dp[l][r] theo độ dài đoạn tăng dần.",
+      "summaryVi": "Cho dãy $a_1, \\dots, a_N$ ($1 \\le N \\le 3000$). Hai người lần lượt lấy phần tử ở đầu hoặc cuối dãy. Người đi trước muốn hiệu điểm của mình trừ điểm người sau lớn nhất, người sau muốn hiệu đó nhỏ nhất; tìm hiệu điểm khi cả hai chơi tối ưu.",
+      "hintVi": "Gọi $\\mathit{dp}[l][r]$ là hiệu điểm tốt nhất của người đang đi trên đoạn $a[l..r]$, tính theo độ dài đoạn tăng dần.",
       "verified": true
     },
     {
@@ -315,8 +315,8 @@
       "url": "https://cses.fi/problemset/task/1097",
       "topic": "interval-dp",
       "difficulty": "medium",
-      "summaryVi": "Hai người luân phiên lấy số ở một trong hai đầu dãy, mỗi người chơi tối ưu; tính điểm lớn nhất người đi trước có thể đạt.",
-      "hintVi": "dp[l][r] là hiệu số điểm tốt nhất của người đi trước trên đoạn l..r.",
+      "summaryVi": "Cho dãy $x_1, \\dots, x_n$ ($1 \\le n \\le 5000$, $\\lvert x_i \\rvert \\le 10^9$). Hai người luân phiên lấy số ở một trong hai đầu dãy và đều chơi tối ưu; tính tổng điểm lớn nhất người đi trước đạt được.",
+      "hintVi": "Ô $\\mathit{dp}[l][r]$ lưu hiệu số điểm tốt nhất của người đang đi trên đoạn $x[l..r]$.",
       "verified": true
     },
     {
@@ -326,8 +326,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_n",
       "topic": "interval-dp",
       "difficulty": "medium",
-      "summaryVi": "Gộp dần các slime kề nhau thành một, mỗi lần gộp tốn chi phí bằng tổng kích thước; tìm tổng chi phí nhỏ nhất.",
-      "hintVi": "Thử mọi điểm chia k của đoạn l..r và dùng mảng cộng dồn tính chi phí gộp.",
+      "summaryVi": "Dãy $N$ con slime ($2 \\le N \\le 400$), con thứ $i$ có kích thước $a_i$. Mỗi lần gộp hai con kề nhau thành một, tốn chi phí bằng tổng kích thước của chúng; tìm tổng chi phí nhỏ nhất để gộp hết thành một con.",
+      "hintVi": "Thử mọi điểm chia $k$ của đoạn $a[l..r]$ và dùng mảng cộng dồn để tính chi phí gộp.",
       "verified": true
     },
     {
@@ -337,8 +337,8 @@
       "url": "https://codeforces.com/problemset/problem/607/B",
       "topic": "interval-dp",
       "difficulty": "medium",
-      "summaryVi": "Mỗi lượt xóa một đoạn liên tiếp là xâu đối xứng của dãy viên bi; tìm số lượt ít nhất để xóa hết.",
-      "hintVi": "dp[l][r] xét viên bi l đứng riêng hoặc ghép cặp với viên r khi hai viên cùng màu.",
+      "summaryVi": "Dãy $n$ viên bi ($1 \\le n \\le 500$), mỗi viên có một màu. Mỗi lượt xóa một đoạn liên tiếp đọc xuôi và ngược như nhau; tìm số lượt ít nhất để xóa hết dãy.",
+      "hintVi": "Với $\\mathit{dp}[l][r]$, viên thứ $l$ hoặc bị xóa riêng (tốn $1 + \\mathit{dp}[l+1][r]$), hoặc bị xóa cùng lượt với một viên $k$ cùng màu trong đoạn, khi đó chi phí là $\\mathit{dp}[l+1][k-1] + \\mathit{dp}[k+1][r]$. Riêng $k = l + 1$ thì hai viên liền nhau bị xóa trong một lượt, tốn $1 + \\mathit{dp}[l+2][r]$.",
       "verified": true
     },
     {
@@ -348,8 +348,8 @@
       "url": "https://cses.fi/problemset/task/1080",
       "topic": "interval-dp",
       "difficulty": "hard",
-      "summaryVi": "Đếm số cách xóa hết một xâu bằng cách lặp lại việc xóa hai ký tự kề nhau giống nhau.",
-      "hintVi": "Cố định ký tự đầu của đoạn và xét nó bị xóa cùng ký tự nào, kết hợp tổ hợp để đếm thứ tự thao tác.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 500$). Mỗi bước xóa hai ký tự kề nhau giống nhau; đếm số cách xóa hết xâu, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Cố định ký tự đầu của đoạn và xét nó bị xóa cùng ký tự nào; dùng tổ hợp để đếm thứ tự các lần xóa.",
       "verified": true
     },
     {
@@ -359,8 +359,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_o",
       "topic": "bitmask-dp",
       "difficulty": "easy",
-      "summaryVi": "Đếm số cách ghép đủ N người nam với N người nữ biết trước các cặp tương thích, kết quả theo modulo.",
-      "hintVi": "Xử lý người nam theo thứ tự, mask lưu tập người nữ đã được ghép.",
+      "summaryVi": "Cho $N$ nam và $N$ nữ ($1 \\le N \\le 21$), biết trước từng cặp nam nữ có hợp nhau không. Đếm số cách ghép thành $N$ cặp hợp nhau, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Xử lý người nam theo thứ tự; $\\mathit{mask}$ lưu tập người nữ đã được ghép.",
       "verified": true
     },
     {
@@ -370,8 +370,8 @@
       "url": "https://cses.fi/problemset/task/1653",
       "topic": "bitmask-dp",
       "difficulty": "medium",
-      "summaryVi": "Chia n người vào các chuyến thang máy có tải trọng giới hạn sao cho số chuyến ít nhất.",
-      "hintVi": "Với mỗi tập con lưu cặp (số chuyến, tải của chuyến cuối) nhỏ nhất theo thứ tự từ điển.",
+      "summaryVi": "Nhóm $n$ người ($1 \\le n \\le 20$), người thứ $i$ nặng $w_i$; thang máy chở tối đa $x$ ($x \\le 10^9$) mỗi chuyến. Tìm số chuyến ít nhất để chở hết mọi người.",
+      "hintVi": "Với mỗi tập con, lưu cặp (số chuyến, tải của chuyến cuối) nhỏ nhất theo thứ tự từ điển.",
       "verified": true
     },
     {
@@ -381,8 +381,8 @@
       "url": "https://cses.fi/problemset/task/1690",
       "topic": "bitmask-dp",
       "difficulty": "medium",
-      "summaryVi": "Đếm số đường đi đi qua mọi thành phố đúng một lần từ thành phố 1 tới thành phố n trên đồ thị có hướng.",
-      "hintVi": "dp[mask][v] là số đường đi đã thăm tập mask và đang ở v; độ phức tạp O(2^n * n^2).",
+      "summaryVi": "Đồ thị có hướng gồm $n$ thành phố và $m$ chuyến bay ($2 \\le n \\le 20$, $m \\le n^2$). Đếm số đường đi từ thành phố 1 tới thành phố $n$ đi qua mọi thành phố đúng một lần, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Trạng thái $\\mathit{dp}[\\mathit{mask}][v]$ đếm số đường đi đã thăm tập $\\mathit{mask}$ và đang ở $v$; độ phức tạp $O(2^n \\cdot n^2)$.",
       "verified": true
     },
     {
@@ -392,8 +392,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_u",
       "topic": "bitmask-dp",
       "difficulty": "medium",
-      "summaryVi": "Chia N thỏ thành các nhóm sao cho tổng điểm hợp tác trong các nhóm là lớn nhất.",
-      "hintVi": "Tính trước điểm của từng tập con rồi dp theo mask, duyệt các tập con của mask với độ phức tạp 3^n.",
+      "summaryVi": "Cho $N$ con thỏ ($1 \\le N \\le 16$), mỗi cặp $i, j$ có điểm hợp tác $a_{i,j}$ ($\\lvert a_{i,j} \\rvert \\le 10^9$). Chia thỏ thành các nhóm để tổng điểm của các cặp cùng nhóm lớn nhất.",
+      "hintVi": "Tính trước điểm của từng tập con, rồi quy hoạch động theo $\\mathit{mask}$ và duyệt các tập con của $\\mathit{mask}$; tổng thời gian $O(3^N)$.",
       "verified": true
     },
     {
@@ -403,8 +403,8 @@
       "url": "https://cses.fi/problemset/task/1654",
       "topic": "bitmask-dp",
       "difficulty": "hard",
-      "summaryVi": "Với mỗi phần tử của dãy, đếm số phần tử khác thỏa các quan hệ tập con, tập cha và giao khác rỗng theo bit.",
-      "hintVi": "Dùng tổng trên tập con (SOS DP) và tổng trên tập cha, giao khác rỗng dùng phần bù.",
+      "summaryVi": "Cho dãy $x_1, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^6$). Với mỗi $x_i$, in ba số đếm phần tử $y$ trong dãy. Ba số ứng với: tập bit của $y$ nằm trong tập bit của $x_i$; tập bit của $y$ chứa tập bit của $x_i$; $y$ và $x_i$ có bit chung.",
+      "hintVi": "Dùng tổng trên tập con (SOS DP) và tổng trên tập cha; số phần tử có bit chung tính qua phần bù.",
       "verified": true
     },
     {
@@ -414,8 +414,8 @@
       "url": "https://cses.fi/problemset/task/2220",
       "topic": "digit-dp",
       "difficulty": "medium",
-      "summaryVi": "Đếm số nguyên trong đoạn [a, b] với b tới 10^18 mà không có hai chữ số liền kề giống nhau.",
-      "hintVi": "Trạng thái gồm vị trí, chữ số trước, cờ chặn trên và cờ đã bắt đầu; tính f(b) trừ f(a-1).",
+      "summaryVi": "Đếm số nguyên trong đoạn $[a, b]$ ($0 \\le a \\le b \\le 10^{18}$) không có hai chữ số liền kề nào giống nhau.",
+      "hintVi": "Trạng thái gồm vị trí, chữ số trước, cờ chặn trên và cờ đã bắt đầu; đáp án là $f(b) - f(a - 1)$.",
       "verified": true
     },
     {
@@ -425,8 +425,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_s",
       "topic": "digit-dp",
       "difficulty": "medium",
-      "summaryVi": "Đếm số trong [1, K] với K có tới 10000 chữ số mà tổng chữ số chia hết cho D, lấy modulo.",
-      "hintVi": "Trạng thái nhớ tổng chữ số theo modulo D, cùng cờ chặn trên.",
+      "summaryVi": "Đếm số nguyên trong đoạn $[1, K]$ có tổng chữ số chia hết cho $D$ ($1 \\le K < 10^{10000}$, $1 \\le D \\le 100$), in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Trạng thái nhớ tổng chữ số theo modulo $D$, cùng cờ chặn trên.",
       "verified": true
     },
     {
@@ -436,8 +436,8 @@
       "url": "https://codeforces.com/problemset/problem/55/D",
       "topic": "digit-dp",
       "difficulty": "hard",
-      "summaryVi": "Đếm số trong [l, r] chia hết cho mọi chữ số khác 0 của chính nó.",
-      "hintVi": "Chỉ cần nhớ số dư theo bội chung nhỏ nhất của các chữ số 1 đến 9 và tập chữ số đã dùng.",
+      "summaryVi": "Đếm số nguyên trong đoạn $[l, r]$ ($1 \\le l \\le r \\le 9 \\cdot 10^{18}$, tối đa 10 truy vấn) chia hết cho mọi chữ số khác 0 của chính nó.",
+      "hintVi": "Chỉ cần nhớ số dư khi chia cho bội chung nhỏ nhất của các chữ số từ 1 đến 9, cùng tập chữ số đã dùng.",
       "verified": false
     },
     {
@@ -447,8 +447,8 @@
       "url": "https://oj.vnoi.info/problem/qbhv",
       "topic": "kth-configuration",
       "difficulty": "easy",
-      "summaryVi": "Cho xâu chữ hoa dài tối đa 9, đếm các hoán vị phân biệt và liệt kê theo thứ tự từ điển.",
-      "hintVi": "Với độ dài nhỏ có thể dùng next_permutation sau khi sắp xếp xâu.",
+      "summaryVi": "Cho xâu $S$ gồm chữ cái in hoa ($1 \\le \\lvert S \\rvert \\le 9$). Đếm số hoán vị khác nhau của các ký tự trong $S$ và liệt kê chúng theo thứ tự từ điển.",
+      "hintVi": "Với độ dài nhỏ, sắp xếp xâu rồi lặp `next_permutation`.",
       "verified": true
     },
     {
@@ -458,8 +458,8 @@
       "url": "https://cses.fi/problemset/task/1622",
       "topic": "kth-configuration",
       "difficulty": "easy",
-      "summaryVi": "Liệt kê mọi xâu khác nhau tạo được bằng cách sắp xếp lại các ký tự của xâu đã cho, theo thứ tự từ điển.",
-      "hintVi": "Sắp xếp xâu rồi lặp next_permutation, hoặc đệ quy theo số lần dùng từng chữ cái.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 8$) gồm chữ cái thường. Liệt kê theo thứ tự từ điển mọi xâu khác nhau tạo được bằng cách sắp xếp lại các ký tự của nó.",
+      "hintVi": "Sắp xếp xâu rồi lặp `next_permutation`, hoặc đệ quy theo số lần dùng từng chữ cái.",
       "verified": true
     },
     {
@@ -469,8 +469,8 @@
       "url": "https://oj.vnoi.info/problem/shhv",
       "topic": "kth-configuration",
       "difficulty": "medium",
-      "summaryVi": "Với n tới 12, cho hoán vị thì tìm thứ tự từ điển của nó, hoặc cho thứ tự thì dựng hoán vị tương ứng.",
-      "hintVi": "Tại mỗi vị trí đếm số phần tử nhỏ hơn còn chưa dùng rồi nhân với giai thừa của số vị trí còn lại.",
+      "summaryVi": "Xét mọi hoán vị của $1, 2, \\dots, n$ ($1 \\le n \\le 12$) theo thứ tự từ điển. Cho một hoán vị, tìm số thứ tự của nó; cho một số thứ tự $p$, dựng hoán vị tương ứng.",
+      "hintVi": "Tại mỗi vị trí, đếm số phần tử nhỏ hơn còn chưa dùng rồi nhân với giai thừa của số vị trí còn lại.",
       "verified": true
     },
     {
@@ -480,8 +480,8 @@
       "url": "https://oj.vnoi.info/problem/adbrack",
       "topic": "kth-configuration",
       "difficulty": "hard",
-      "summaryVi": "Xếp mọi dãy ngoặc đúng ba loại độ dài n và độ sâu lồng không quá k theo một thứ tự ký tự cho trước, tìm thứ hạng của dãy S.",
-      "hintVi": "Dùng bảng đếm số cách hoàn thiện theo (độ dài còn lại, độ sâu hiện tại) rồi cộng dồn số cấu hình nhỏ hơn ở từng vị trí.",
+      "summaryVi": "Xét mọi dãy ngoặc đúng gồm ba loại ngoặc, có độ dài $n$ và độ sâu lồng không quá $k$ ($2k \\le n \\le 100$). Xếp chúng theo thứ tự từ điển với thứ tự ký tự cho trước; tìm thứ hạng của dãy $S$.",
+      "hintVi": "Lập bảng đếm số cách hoàn thiện theo cặp (độ dài còn lại, độ sâu hiện tại), rồi cộng dồn số cấu hình nhỏ hơn ở từng vị trí.",
       "verified": true
     },
     {
@@ -491,8 +491,8 @@
       "url": "https://cses.fi/problemset/task/1729",
       "topic": "game-theory",
       "difficulty": "easy",
-      "summaryVi": "Hai người luân phiên lấy số que thuộc tập cho trước từ một đống que, ai không đi được thì thua; xác định người thắng với mọi số que.",
-      "hintVi": "Trạng thái thắng nếu tồn tại nước đi tới trạng thái thua.",
+      "summaryVi": "Có một đống que và tập $k$ số được phép lấy ($1 \\le k \\le 100$). Hai người luân phiên lấy một số que thuộc tập đó, ai không đi được thì thua. Xác định người thắng với mọi số que từ 1 đến $n$ ($1 \\le n \\le 10^6$).",
+      "hintVi": "Trạng thái là thắng nếu tồn tại nước đi tới trạng thái thua.",
       "verified": true
     },
     {
@@ -502,7 +502,7 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_k",
       "topic": "game-theory",
       "difficulty": "easy",
-      "summaryVi": "Trò chơi hai người bốc sỏi từ một đống theo các số lượng cho phép; xác định ai thắng khi chơi tối ưu.",
+      "summaryVi": "Có $K$ viên sỏi ($1 \\le K \\le 10^5$) và tập $A = \\{a_1, \\dots, a_N\\}$ ($1 \\le N \\le 100$). Hai người luân phiên bốc đúng $a_i$ viên với một $a_i$ nào đó thuộc $A$; ai không bốc được thì thua. Xác định người thắng khi cả hai chơi tối ưu.",
       "hintVi": "Tính mảng thắng/thua theo số sỏi tăng dần.",
       "verified": true
     },
@@ -513,7 +513,7 @@
       "url": "https://cses.fi/problemset/task/1730",
       "topic": "game-theory",
       "difficulty": "medium",
-      "summaryVi": "Nim chuẩn nhiều đống: mỗi lượt lấy một số sỏi bất kỳ từ một đống, ai lấy cuối cùng thì thắng; xác định người thắng.",
+      "summaryVi": "Nim nhiều đống: mỗi lượt lấy một số sỏi bất kỳ từ một đống, ai lấy viên cuối cùng thì thắng. Có tới $2 \\cdot 10^5$ bộ test, tổng số đống không quá $2 \\cdot 10^5$, mỗi đống có tới $10^9$ viên; xác định người thắng.",
       "hintVi": "Xét XOR số sỏi của mọi đống.",
       "verified": true
     },
@@ -524,8 +524,8 @@
       "url": "https://cses.fi/problemset/task/1098",
       "topic": "game-theory",
       "difficulty": "medium",
-      "summaryVi": "Nim biến thể với giới hạn số sỏi được lấy mỗi lượt; xác định người thắng khi chơi tối ưu.",
-      "hintVi": "Tìm số Grundy của từng đống rồi XOR lại, quan sát quy luật của số Grundy.",
+      "summaryVi": "Giống Nim Game I nhưng mỗi lượt chỉ được lấy 1, 2 hoặc 3 viên từ một đống, ràng buộc như Nim Game I. Xác định người thắng khi cả hai chơi tối ưu.",
+      "hintVi": "Tìm số Grundy của từng đống, quan sát quy luật của chúng rồi XOR lại.",
       "verified": true
     },
     {
@@ -535,7 +535,7 @@
       "url": "https://cses.fi/problemset/task/2207",
       "topic": "game-theory",
       "difficulty": "hard",
-      "summaryVi": "Mỗi lượt chia một đống thành hai đống không bằng nhau; xác định người thắng.",
+      "summaryVi": "Có một đống $n$ que ($1 \\le n \\le 10^6$, tới $10^5$ bộ test). Mỗi lượt chia một đống thành hai đống khác số lượng; ai không đi được thì thua. Xác định người thắng.",
       "hintVi": "Tính số Grundy bằng mex trên các cách chia, rồi XOR các đống lại.",
       "verified": true
     },
@@ -546,8 +546,8 @@
       "url": "https://cses.fi/problemset/task/1725",
       "topic": "dp-expected-value",
       "difficulty": "easy",
-      "summaryVi": "Tung n xúc xắc, tính xác suất tổng nằm trong đoạn [a, b].",
-      "hintVi": "dp[i][s] là xác suất sau i lần tung có tổng s, mỗi mặt có xác suất 1/6.",
+      "summaryVi": "Tung $n$ xúc xắc ($1 \\le n \\le 100$). Tính xác suất tổng các mặt nằm trong đoạn $[a, b]$ ($a \\le b \\le 6n$), in 6 chữ số thập phân.",
+      "hintVi": "Mảng $\\mathit{dp}[i][s]$ lưu xác suất có tổng $s$ sau $i$ lần tung; mỗi mặt có xác suất $1/6$.",
       "verified": true
     },
     {
@@ -557,8 +557,8 @@
       "url": "https://cses.fi/problemset/task/1727",
       "topic": "dp-expected-value",
       "difficulty": "medium",
-      "summaryVi": "Mỗi trong n người nhận ngẫu nhiên số kẹo từ 1 đến k; tính kỳ vọng của số kẹo lớn nhất.",
-      "hintVi": "Tính xác suất giá trị lớn nhất không vượt quá x rồi dùng công thức kỳ vọng qua hàm phân phối.",
+      "summaryVi": "Mỗi người trong $n$ người nhận ngẫu nhiên đều một số kẹo từ 1 đến $k$ ($1 \\le n, k \\le 100$). Tính kỳ vọng của số kẹo lớn nhất.",
+      "hintVi": "Tính xác suất giá trị lớn nhất không vượt quá $x$, rồi dùng công thức kỳ vọng qua hàm phân phối.",
       "verified": true
     },
     {
@@ -568,8 +568,8 @@
       "url": "https://cses.fi/problemset/task/1728",
       "topic": "dp-expected-value",
       "difficulty": "medium",
-      "summaryVi": "Mỗi phần tử của dãy lấy ngẫu nhiên đều trong một khoảng cho trước; tính kỳ vọng số cặp nghịch thế.",
-      "hintVi": "Dùng tuyến tính của kỳ vọng: cộng xác suất nghịch thế của từng cặp.",
+      "summaryVi": "Dãy có $n$ phần tử ($1 \\le n \\le 100$), phần tử thứ $i$ nhận ngẫu nhiên đều một số nguyên từ 1 đến $r_i$ ($r_i \\le 100$). Tính kỳ vọng số cặp nghịch thế.",
+      "hintVi": "Dùng tính tuyến tính của kỳ vọng: cộng xác suất nghịch thế của từng cặp.",
       "verified": true
     },
     {
@@ -579,8 +579,8 @@
       "url": "https://cses.fi/problemset/task/1726",
       "topic": "dp-expected-value",
       "difficulty": "medium",
-      "summaryVi": "Mỗi ô của bàn cờ 8x8 có một robot di chuyển ngẫu nhiên k bước; tính kỳ vọng số ô trống cuối cùng.",
-      "hintVi": "Tính xác suất mỗi ô trống theo từng robot độc lập rồi cộng theo tuyến tính của kỳ vọng.",
+      "summaryVi": "Bàn cờ $8 \\times 8$, mỗi ô có một robot. Mỗi robot đi ngẫu nhiên $k$ bước ($1 \\le k \\le 100$), mỗi bước sang một ô kề trong bàn cờ. Tính kỳ vọng số ô trống cuối cùng.",
+      "hintVi": "Tính xác suất mỗi ô trống theo từng robot độc lập rồi cộng theo tính tuyến tính của kỳ vọng.",
       "verified": true
     },
     {
@@ -590,7 +590,7 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_j",
       "topic": "dp-expected-value",
       "difficulty": "hard",
-      "summaryVi": "Các đĩa sushi có 1 đến 3 miếng, mỗi lượt chọn ngẫu nhiên một đĩa và ăn một miếng nếu còn; tính kỳ vọng số lượt đến khi hết sạch.",
+      "summaryVi": "Bàn có $N$ đĩa sushi ($1 \\le N \\le 300$), mỗi đĩa có từ 1 đến 3 miếng. Mỗi lượt chọn ngẫu nhiên đều một đĩa và ăn một miếng nếu đĩa còn; tính kỳ vọng số lượt đến khi ăn hết.",
       "hintVi": "Trạng thái là số đĩa còn 1, 2 và 3 miếng; viết phương trình kỳ vọng và giải theo thứ tự lùi.",
       "verified": true
     },
@@ -601,8 +601,8 @@
       "url": "https://oj.vnoi.info/problem/latgach",
       "topic": "profile-dp",
       "difficulty": "easy",
-      "summaryVi": "Đếm số cách lát kín hình chữ nhật 2xN bằng các viên gạch 1x2 và 2x1.",
-      "hintVi": "Xét cột cuối: một gạch dựng đứng hoặc hai gạch nằm ngang; nhận ra mối liên hệ với dãy Fibonacci.",
+      "summaryVi": "Đếm số cách lát kín hình chữ nhật $2 \\times N$ bằng gạch $1 \\times 2$ và $2 \\times 1$ ($1 \\le N \\le 100$, tối đa 100 bộ test).",
+      "hintVi": "Xét cột cuối: một gạch dựng đứng hoặc hai gạch nằm ngang; từ đó nhận ra mối liên hệ với dãy Fibonacci.",
       "verified": true
     },
     {
@@ -612,8 +612,8 @@
       "url": "https://cses.fi/problemset/task/2181",
       "topic": "profile-dp",
       "difficulty": "medium",
-      "summaryVi": "Đếm số cách lát kín lưới n x m (m tới 1000, n nhỏ) bằng gạch 1x2 và 2x1.",
-      "hintVi": "Duyệt từng ô và mặt nạ n bit cho biết cột nào đã bị gạch từ ô trước chiếm.",
+      "summaryVi": "Đếm số cách lát kín lưới $n \\times m$ ($1 \\le n \\le 10$, $1 \\le m \\le 1000$) bằng gạch $1 \\times 2$ và $2 \\times 1$, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Duyệt từng ô với mặt nạ $n$ bit cho biết vị trí nào đã bị gạch từ ô trước chiếm.",
       "verified": true
     },
     {
@@ -623,8 +623,8 @@
       "url": "https://codeforces.com/problemset/problem/845/F",
       "topic": "profile-dp",
       "difficulty": "hard",
-      "summaryVi": "Đếm số cách đặt các bảo vệ vào lưới có cột trụ sao cho không có hai bảo vệ nào nhìn thấy nhau.",
-      "hintVi": "Dùng broken profile, trạng thái ghi cột nào đang bị một bảo vệ phía trên nhìn thấy và hàng hiện tại có bị nhìn thấy chưa.",
+      "summaryVi": "Kho là lưới $n \\times m$ ($n m \\le 250$) gồm ô trống và ô tường. Mỗi bảo vệ canh ô của mình cùng các ô bên phải và bên dưới cho tới bức tường gần nhất. Đếm số cách đặt bảo vệ để có nhiều nhất một ô trống không được canh, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Dùng broken profile. Trạng thái ghi cột nào đang được một bảo vệ phía trên canh, hàng hiện tại đã được canh chưa, và đã có ô trống nào bị bỏ sót chưa.",
       "verified": true
     },
     {
@@ -634,8 +634,8 @@
       "url": "https://dmoj.ca/problem/coci20c3p4",
       "topic": "profile-dp",
       "difficulty": "hard",
-      "summaryVi": "Dùng ít miếng băng dính nhất để phủ kín các ô cần phủ trên lưới có một cạnh nhỏ, mỗi miếng nằm thẳng theo hàng hoặc theo cột.",
-      "hintVi": "Mặt nạ biên giới lưu ô nào ở hàng trên đang tiếp tục một miếng dọc.",
+      "summaryVi": "Lưới $n \\times m$ ($1 \\le n \\le 1000$, $1 \\le m \\le 10$) có một số ô cần phủ. Dùng ít miếng băng dính nhất để phủ kín các ô đó, mỗi miếng nằm thẳng theo một hàng hoặc một cột.",
+      "hintVi": "Mặt nạ trên đường biên lưu ô nào ở hàng trên đang nối tiếp một miếng dọc.",
       "verified": true
     }
   ]

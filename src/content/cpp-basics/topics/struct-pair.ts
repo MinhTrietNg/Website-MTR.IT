@@ -8,15 +8,22 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Mỗi học sinh có **tên** và **điểm**. Nếu cất tên vào một mảng, điểm vào một mảng khác thì dễ lệch nhau. **struct** giống một tấm thẻ học sinh: gom mọi thông tin của một người vào một chỗ, mang đi đâu cũng đủ.',
+          text: 'Mỗi học sinh có tên và điểm. Cất tên vào một mảng và điểm vào một mảng khác thì hai mảng dễ bị lệch nhau. Kiểu **struct** gom mọi thông tin của một người vào một biến. Khi đó mỗi phần tử của mảng chứa đủ tên và điểm của một học sinh, nên không thể lệch nhau.',
         },
         {
           type: 'p',
-          text: '**pair** là tấm thẻ có sẵn chỉ gồm 2 ô, gọi là `first` và `second`. **tuple** là tấm thẻ có nhiều ô hơn, lấy ô thứ k bằng `get<k>(t)`.',
+          text: 'Thư viện chuẩn có sẵn hai kiểu gom dữ liệu dùng ngay, không cần tự định nghĩa:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**pair**: gom đúng hai giá trị, tên là `first` và `second`.',
+            '**tuple**: gom nhiều giá trị hơn. Lấy giá trị thứ `k`, đếm từ 0, bằng `get<k>(t)`.',
+          ],
         },
         {
           type: 'p',
-          text: 'Hai `pair` được so sánh **theo thứ tự từ điển**: so `first` trước, nếu bằng nhau mới so `second`. Ví dụ `(2, 7) < (3, 1)` vì 2 < 3, còn `(2, 5) < (2, 7)` vì first bằng nhau và 5 < 7.',
+          text: 'Hai `pair` được so sánh **theo thứ tự từ điển**: so `first` trước, nếu bằng nhau mới so `second`. Ví dụ $(2, 7) < (3, 1)$ vì $2 < 3$. Còn $(2, 5) < (2, 7)$ vì hai số đầu bằng nhau và $5 < 7$.',
         },
       ],
     },
@@ -32,16 +39,16 @@ const content: TopicContent = {
             ['`pair<int, int> p = {2, 5};`', 'Cặp hai giá trị', '`p.first` là 2, `p.second` là 5'],
             ['`make_pair(a, b)`', 'Tạo pair nhanh', '`make_pair(1, \'x\')`'],
             ['`tuple<string, int, double> t = {"An", 15, 8.5};`', 'Bộ nhiều giá trị', '`get<1>(t)` là 15'],
-            ['`auto [ten, tuoi, dtb] = t;`', 'Tách tuple/pair/struct ra từng biến (C++17)', '`ten` là "An"'],
+            ['`auto [ten, tuoi, dtb] = t;`', 'Tách tuple, pair hay struct ra từng biến (C++17)', '`ten` bằng `"An"`'],
           ],
         },
         {
           type: 'steps',
           items: [
             'Muốn so sánh hai struct, em phải tự định nghĩa **toán tử `<`** trong struct: `bool operator<(const HocSinh &o) const`.',
-            'Hàm trả về `true` khi tấm thẻ hiện tại **đứng trước** tấm thẻ `o`.',
-            'Ví dụ: điểm cao đứng trước; cùng điểm thì tên nhỏ hơn theo từ điển đứng trước.',
-            'Bài sau, hàm `sort` sẽ dùng chính toán tử này để sắp xếp cả mảng struct.',
+            'Toán tử trả về `true` khi học sinh hiện tại phải đứng trước học sinh `o`.',
+            'Ví dụ, điểm cao hơn đứng trước. Cùng điểm thì tên nhỏ hơn theo thứ tự từ điển đứng trước.',
+            'Ở bài sau, hàm `sort` dùng toán tử này để sắp xếp cả mảng struct.',
           ],
         },
       ],
@@ -53,13 +60,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy khi thi',
-          text: 'Quên dấu `;` sau dấu `}` của struct gây lỗi biên dịch khó hiểu. Toán tử `<` phải nhận `const HocSinh &o` và có chữ `const` ở cuối, thiếu thì nhiều hàm có sẵn báo lỗi. Đừng viết `<=` trong `operator<`: với hai phần tử bằng nhau nó phải trả về `false`.',
+          text: 'Quên dấu `;` sau dấu `}` của struct sẽ gây lỗi biên dịch khó hiểu. Toán tử `<` phải nhận `const HocSinh &o` và có chữ `const` ở cuối; thiếu một trong hai thì nhiều hàm có sẵn báo lỗi. Đừng dùng `<=` trong `operator<`, vì với hai phần tử bằng nhau toán tử này phải trả về `false`.',
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Muốn sắp giảm theo điểm rồi tăng theo tên mà lười viết struct, có thể lưu `pair<int, string>` với `first = -diem`: so sánh từ điển của pair làm luôn việc đó. Dữ liệu từ 3 trường trở lên thì nên dùng struct cho dễ đọc.',
+          text: 'Muốn sắp giảm theo điểm rồi tăng theo tên mà không viết struct, em lưu `pair<int, string>` với `first = -diem`. Phép so sánh từ điển của pair sẽ cho đúng thứ tự đó. Dữ liệu từ ba trường trở lên thì nên dùng struct cho dễ đọc.',
         },
       ],
     },
@@ -103,7 +110,7 @@ int main() {
 }
 `,
       explain:
-        'Duyệt một lần để tìm phần tử đứng đầu, `O(n)` phép so sánh. Toán tử `<` viết đúng một lần, sau này `sort`, `min_element` đều dùng lại được.',
+        'Chương trình duyệt mảng một lần để tìm học sinh đứng đầu, tốn $O(n)$ phép so sánh. Toán tử `<` chỉ viết một lần, sau này `sort` và `min_element` đều dùng lại được.',
     },
   ],
 };

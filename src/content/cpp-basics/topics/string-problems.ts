@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài xâu trong đề thi THCS thường lặp lại vài dạng quen thuộc. Mỗi dạng chỉ cần **một vòng lặp đi qua từng ký tự** và vài biến phụ. Hãy hình dung em cầm bút chỉ vào từng chữ, từ trái sang phải, vừa đi vừa ghi chép.',
+          text: 'Bài xâu trong đề thi THCS thường lặp lại vài dạng quen thuộc. Mỗi dạng chỉ cần một vòng lặp đi qua từng ký tự, cộng thêm vài biến phụ để ghi lại những gì đã gặp.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: chuẩn hóa họ tên `"  nGuYEn   van   aN "` thành `"Nguyen Van An"`; nén xâu `"aaabb"` thành `"a3b2"`; kiểm tra `"abba"` là xâu đối xứng vì đọc xuôi hay ngược đều như nhau.',
+          text: 'Ví dụ chuẩn hóa họ tên biến `"  nGuYEn   van   aN "` thành `"Nguyen Van An"`. Nén xâu biến `"aaabb"` thành `"a3b2"`. Xâu `"abba"` là xâu đối xứng vì đọc xuôi hay đọc ngược đều như nhau.',
         },
       ],
     },
@@ -20,25 +20,33 @@ const content: TopicContent = {
       heading: 'Cú pháp và ví dụ',
       blocks: [
         {
+          type: 'p',
+          text: 'Trong bảng dưới, `s` là xâu đề cho và `n` là độ dài của nó; mẫu `p` có độ dài `m`.',
+        },
+        {
           type: 'table',
           headers: ['Dạng bài', 'Cách làm', 'Ví dụ'],
           rows: [
-            ['Tách từ', 'Dùng `stringstream ss(s);` rồi `while (ss >> w)`: dấu cách thừa tự bị bỏ', '`"  ab   cd "` cho 2 từ `ab`, `cd`'],
-            ['Chuẩn hóa họ tên', 'Tách từ; mỗi từ: chữ đầu `toupper`, các chữ sau `tolower`; nối lại bằng một dấu cách', '`"nGuYEn  van"` thành `"Nguyen Van"`'],
-            ['Tách số trong xâu', 'Gom các chữ số liền nhau: `x = x * 10 + (c - \'0\')`; gặp ký tự khác chữ số thì chốt số', '`"a12b3"` cho 12 và 3'],
-            ['Đếm tần suất', 'Mảng `cnt[256]`, mỗi ký tự `c` làm `cnt[(unsigned char)c]++`', '`"abaa"`: a 3 lần, b 1 lần'],
-            ['Xâu đối xứng', 'So `s[i]` với `s[n - 1 - i]` cho `i` từ 0 đến `n/2 - 1`', '`"abba"` đúng, `"abca"` sai'],
-            ['Nén xâu', 'Đi qua xâu, đếm độ dài đoạn ký tự giống nhau liên tiếp', '`"aaabb"` thành `"a3b2"`'],
-            ['Đếm số lần xuất hiện mẫu p', 'Thử mọi vị trí `i`, so `s.substr(i, m) == p`; độ phức tạp `O(n*m)`', 'p = `"aba"` trong `"ababa"`: 2 lần'],
+            ['Tách từ', 'Dùng `stringstream ss(s);` rồi `while (ss >> w)`, dấu cách thừa tự bị bỏ qua', '`"  ab   cd "` cho hai từ `"ab"`, `"cd"`'],
+            ['Chuẩn hóa họ tên', 'Tách từ, đổi chữ đầu của mỗi từ bằng `toupper` và các chữ sau bằng `tolower`, rồi nối lại bằng một dấu cách', '`"nGuYEn  van"` thành `"Nguyen Van"`'],
+            ['Tách số trong xâu', 'Gom các chữ số liền nhau bằng `x = x * 10 + (c - \'0\')`; gặp ký tự không phải chữ số thì chốt số', '`"a12b3"` cho 12 và 3'],
+            ['Đếm tần suất', 'Dùng mảng `cnt[256]`; với mỗi ký tự `c`, làm `cnt[(unsigned char)c]++`', '`"abaa"` có `\'a\'` 3 lần, `\'b\'` 1 lần'],
+            ['Xâu đối xứng', 'So `s[i]` với `s[n - 1 - i]` cho `i` từ 0 đến `n / 2 - 1`', '`"abba"` đối xứng, `"abca"` không'],
+            ['Nén xâu', 'Đi qua xâu, đếm độ dài từng đoạn ký tự giống nhau liên tiếp', '`"aaabb"` thành `"a3b2"`'],
+            ['Đếm số lần mẫu `p` xuất hiện', 'Thử mọi vị trí `i`, so `s.substr(i, m) == p`; độ phức tạp $O(n m)$', 'Mẫu `"aba"` trong `"ababa"`: 2 lần'],
           ],
+        },
+        {
+          type: 'p',
+          text: 'Nén xâu làm theo các bước sau:',
         },
         {
           type: 'steps',
           items: [
-            'Nén xâu: đặt `i = 0`.',
-            'Cho `j` chạy từ `i` sang phải khi `s[j] == s[i]`.',
+            'Đặt `i = 0`.',
+            'Cho `j` chạy từ `i` sang phải chừng nào còn `s[j] == s[i]`.',
             'Ghi ký tự `s[i]` và số lượng `j - i` vào kết quả.',
-            'Gán `i = j` và lặp lại đến hết xâu.',
+            'Gán `i = j`, rồi lặp lại từ bước 2 cho đến hết xâu.',
           ],
         },
       ],
@@ -50,13 +58,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy khi thi',
-          text: 'Đọc họ tên phải dùng `getline`, không dùng `cin >>`. Khi tách số, nhớ **chốt số cuối cùng** sau vòng lặp nếu xâu kết thúc bằng chữ số. Số tách ra có thể rất dài: dùng `long long` hoặc giữ nguyên dạng xâu. Đếm mẫu thì các lần xuất hiện có thể **chồng lên nhau** (`"aba"` trong `"ababa"` là 2 lần).',
+          text: 'Đọc họ tên phải dùng `getline`, không dùng `cin >>`. Khi tách số, nhớ chốt số cuối cùng sau vòng lặp nếu xâu kết thúc bằng chữ số. Số tách ra có thể dài, khi đó dùng `long long` hoặc giữ nguyên dạng xâu. Khi đếm mẫu, các lần xuất hiện có thể chồng lên nhau: `"aba"` xuất hiện 2 lần trong `"ababa"`.',
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Đọc kỹ đề nén xâu: có đề yêu cầu bỏ số 1 (`"ab"` giữ nguyên), có đề ghi cả 1 (`"a1b1"`). Kiểm tra đối xứng nhanh: `string r(s.rbegin(), s.rend()); if (r == s) ...`.',
+          text: 'Đọc kỹ đề nén xâu: có đề yêu cầu bỏ số 1 (`"ab"` giữ nguyên), có đề ghi cả số 1 (`"a1b1"`). Muốn viết gọn phần kiểm tra đối xứng thì tạo xâu đảo ngược rồi so với xâu gốc, bằng câu lệnh `string r(s.rbegin(), s.rend()); if (r == s) ...`.',
         },
       ],
     },
@@ -119,7 +127,7 @@ int main() {
 }
 `,
       explain:
-        'Chuẩn hóa, đếm tần suất, nén và kiểm tra đối xứng đều đi qua xâu một lần, `O(n)`; đếm mẫu trực tiếp là `O(n*m)`. Biến `w` khác rỗng nên `w[0]` luôn an toàn vì `ss >> w` chỉ trả về từ có ít nhất một ký tự.',
+        'Chuẩn hóa, đếm tần suất, nén và kiểm tra đối xứng đều đi qua xâu một lần, nên chạy trong $O(n)$. Đếm mẫu bằng cách thử mọi vị trí mất $O(n m)$, với $n$, $m$ lần lượt là độ dài của `t` và `p`. Truy cập `w[0]` luôn an toàn, vì `ss >> w` chỉ lấy ra những từ có ít nhất một ký tự.',
     },
   ],
 };

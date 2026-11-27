@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài mẫu: đếm số cách lát kín lưới `n × m` bằng các quân domino `1 × 2` (đặt ngang hoặc dọc). Lưới hẹp: `m ≤ 10`, còn `n` có thể tới `1000`. Ví dụ lưới `2 × 3` có **3** cách: ba quân dọc, hoặc một quân dọc ở trái cùng hai quân ngang chồng nhau, hoặc ngược lại.',
+          text: 'Bài mẫu: đếm số cách lát kín lưới $n \\times m$ bằng các quân domino $1 \\times 2$, đặt ngang hoặc dọc. Lưới hẹp, $m \\le 10$, còn $n$ có thể tới 1000. Ví dụ lưới $2 \\times 3$ có 3 cách: ba quân dọc, hoặc một quân dọc ở bên trái cùng hai quân ngang chồng nhau, hoặc ngược lại.',
         },
         {
           type: 'p',
-          text: 'Hình dung ta lát dần từng ô theo thứ tự đọc sách (trái sang phải, trên xuống dưới). Phần đã lát và phần chưa lát ngăn cách bởi một **đường biên gãy khúc** (profile). Muốn đi tiếp, ta chỉ cần biết trên đường biên này ô nào **đã bị một quân dọc từ trên lấn xuống**. Đường biên có đúng `m` ô, nên ghi nhớ bằng một mặt nạ `m` bit.',
+          text: 'Ta lát dần từng ô theo thứ tự đọc sách, từ trái sang phải và từ trên xuống dưới. Phần đã lát và phần chưa lát ngăn cách nhau bởi một **đường biên gãy khúc** (profile). Muốn đi tiếp, ta chỉ cần biết ô nào trên đường biên đã bị một quân dọc từ hàng trên lấn xuống. Đường biên có đúng $m$ ô nên được ghi bằng một mặt nạ $m$ bit.',
         },
         {
           type: 'p',
-          text: 'Khi đang xét ô `(i, j)`: bit của các cột `< j` nói về hàng `i + 1`, bit của các cột `≥ j` nói về hàng `i`. Mỗi ô chỉ làm mặt nạ thay đổi ở bit `j` và `j + 1`, nên chuyển trạng thái rất rẻ.',
+          text: 'Khi đang xét ô $(i, j)$, bit của các cột nhỏ hơn $j$ nói về hàng $i + 1$, còn bit của các cột từ $j$ trở đi nói về hàng $i$. Mỗi ô chỉ làm thay đổi bit $j$ và bit $j + 1$ của mặt nạ, nên mỗi bước chuyển chỉ tốn $O(1)$.',
         },
       ],
     },
@@ -26,24 +26,24 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            '`dp[mask]` = số cách cho đường biên hiện tại. Ban đầu `dp[0] = 1`.',
-            'Xét lần lượt từng ô `(i, j)` theo hàng. Với mỗi `mask` có `dp[mask] > 0`, tạo bảng mới `ndp` theo ba trường hợp trong bảng dưới.',
-            'Sau ô cuối cùng, đáp án là `dp[0]`: không có quân dọc nào thò ra ngoài lưới.',
-            'Độ phức tạp `O(n × m × 2^m)`, bộ nhớ `O(2^m)` vì chỉ giữ hai bảng.',
+            'Gọi $\\mathit{dp}[\\mathit{mask}]$ là số cách ứng với đường biên hiện tại. Ban đầu $\\mathit{dp}[0] = 1$.',
+            'Xét lần lượt từng ô $(i, j)$ theo hàng. Với mỗi $\\mathit{mask}$ có $\\mathit{dp}[\\mathit{mask}] > 0$, tạo bảng mới $\\mathit{ndp}$ theo ba trường hợp ở bảng dưới.',
+            'Sau ô cuối cùng, đáp án là $\\mathit{dp}[0]$, vì không có quân dọc nào được thò ra ngoài lưới.',
+            'Độ phức tạp là $O(n m \\cdot 2^m)$, bộ nhớ $O(2^m)$ vì chỉ giữ hai bảng.',
           ],
         },
         {
           type: 'table',
-          headers: ['Tình huống ở ô (i, j)', 'Điều kiện', 'Mặt nạ mới'],
+          headers: ['Tình huống ở ô $(i, j)$', 'Điều kiện', 'Mặt nạ mới'],
           rows: [
-            ['Ô đã bị quân dọc phía trên phủ', 'bit `j` = 1', 'tắt bit `j` (ô `(i+1, j)` còn trống)'],
-            ['Đặt quân dọc phủ `(i, j)` và `(i+1, j)`', 'bit `j` = 0 và `i + 1 < n`', 'bật bit `j`'],
-            ['Đặt quân ngang phủ `(i, j)` và `(i, j+1)`', 'bit `j` = 0, `j + 1 < m`, bit `j+1` = 0', 'bật bit `j + 1`, bit `j` giữ 0'],
+            ['Ô đã bị quân dọc phía trên phủ', 'bit $j$ bằng 1', 'tắt bit $j$ (ô $(i+1, j)$ còn trống)'],
+            ['Đặt quân dọc phủ $(i, j)$ và $(i+1, j)$', 'bit $j$ bằng 0 và $i + 1 < n$', 'bật bit $j$'],
+            ['Đặt quân ngang phủ $(i, j)$ và $(i, j+1)$', 'bit $j$ và bit $j + 1$ bằng 0, $j + 1 < m$', 'bật bit $j + 1$, bit $j$ giữ 0'],
           ],
         },
         {
           type: 'p',
-          text: 'Cùng khuôn này giải được bài đặt quân không tấn công nhau trên lưới hẹp: mặt nạ lưu những ô vừa đặt quân trên đường biên (có khi cần thêm 1 bit cho ô chéo trái), mỗi ô chọn "đặt" hoặc "không đặt" và kiểm tra các bit hàng xóm.',
+          text: 'Cùng khuôn này giải được bài đặt quân không tấn công nhau trên lưới hẹp. Mặt nạ lưu những ô vừa đặt quân trên đường biên, có khi cần thêm 1 bit cho ô chéo trái. Ở mỗi ô, chọn đặt quân hoặc không đặt rồi kiểm tra các bit hàng xóm.',
         },
       ],
     },
@@ -54,13 +54,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Luôn xoay lưới để `m = min(n, m)` trở thành chiều được mã hóa bằng bit. So với QHĐ bitmask theo cả hàng (`O(n × 4^m)`), duyệt theo từng ô chỉ còn `O(n × m × 2^m)`. Kiểm tra nhanh: `2 × 3` có 3 cách, `4 × 4` có 36 cách, lưới có số ô lẻ có 0 cách.',
+          text: 'Luôn xoay lưới để chiều hẹp hơn, tức $\\min(n, m)$, là chiều được mã hóa bằng bit. Quy hoạch động bitmask theo cả hàng tốn $O(n \\cdot 4^m)$, còn duyệt theo từng ô chỉ tốn $O(n m \\cdot 2^m)$. Kiểm tra nhanh: lưới $2 \\times 3$ có 3 cách, lưới $4 \\times 4$ có 36 cách, lưới có số ô lẻ có 0 cách.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Nhầm ý nghĩa bit trước và sau vị trí `j` nên đặt quân ngang chồng lên ô đã bị phủ. Quên điều kiện `i + 1 < n` khiến quân dọc thò ra ngoài hàng cuối. Quên xóa `ndp` trước mỗi ô hoặc quên lấy modulo khi cộng.',
+          text: 'Nhầm ý nghĩa của bit trước và sau vị trí $j$ thì sẽ đặt quân ngang chồng lên ô đã bị phủ. Quên điều kiện $i + 1 < n$ thì quân dọc thò ra ngoài hàng cuối. Ngoài ra hay quên xóa $\\mathit{ndp}$ trước mỗi ô hoặc quên lấy modulo khi cộng.',
         },
       ],
     },
@@ -112,7 +112,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp `O(n × m × 2^m)` với `m` là chiều hẹp, bộ nhớ `O(2^m)`. Điểm mấu chốt là ý nghĩa của bit `j` đổi từ hàng `i` sang hàng `i + 1` ngay sau khi xử lý ô `(i, j)`.',
+        'Độ phức tạp $O(n m \\cdot 2^m)$ thời gian với $m$ là chiều hẹp, bộ nhớ $O(2^m)$. Ngay sau khi xử lý ô $(i, j)$, bit $j$ đổi nghĩa từ hàng $i$ sang hàng $i + 1$.',
     },
   ],
 };

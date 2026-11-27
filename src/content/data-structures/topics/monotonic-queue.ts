@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: cho dãy `n` số và số `k`. Với mỗi cửa sổ gồm `k` số liên tiếp, tìm số nhỏ nhất. Duyệt lại từng cửa sổ tốn `O(n·k)`. Hàng đợi hai đầu đơn điệu làm trong `O(n)`.',
+          text: 'Bài toán: cho dãy $n$ số và số $k$. Với mỗi cửa sổ gồm $k$ số liên tiếp, tìm số nhỏ nhất. Duyệt lại từng cửa sổ tốn $O(n k)$. Hàng đợi hai đầu đơn điệu làm được trong $O(n)$.',
         },
         {
           type: 'p',
-          text: 'Hình dung đội tuyển chọn người giỏi nhất trong `k` năm gần đây. Một bạn mới vào, giỏi hơn bạn A cũ hơn, thì A **không bao giờ** còn là người giỏi nhất nữa: A vừa kém hơn vừa rời đội sớm hơn. Vậy loại A ngay.',
+          text: 'Deque chỉ giữ những chỉ số còn có thể là số nhỏ nhất của một cửa sổ sau này. Nếu $j < i$ và $a[j] \\ge a[i]$ thì $a[j]$ không bao giờ còn là số nhỏ nhất, vì nó không nhỏ hơn $a[i]$ mà lại rời cửa sổ sớm hơn. Vì vậy loại $j$ ngay khi $i$ vào. Đội tuyển chọn người giỏi nhất trong $k$ năm gần đây cũng vậy: ai kém hơn một người mới vào thì không bao giờ còn được chọn.',
         },
         {
           type: 'p',
-          text: 'Ví dụ `a = 1 3 -1 -3 5 3 6 7`, `k = 3`. Min các cửa sổ là `-1 -3 -3 -3 3 3`.',
+          text: 'Ví dụ $a = (1, 3, -1, -3, 5, 3, 6, 7)$ và $k = 3$. Số nhỏ nhất của các cửa sổ lần lượt là $-1, -3, -3, -3, 3, 3$.',
         },
       ],
     },
@@ -26,15 +26,15 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Dùng `deque` lưu **chỉ số**, giá trị tương ứng tăng dần từ đầu tới cuối. Đầu deque luôn là min của cửa sổ.',
-            'Thêm `i`: trong khi cuối deque có `a[cuối] >= a[i]` thì bỏ cuối (nó bị `a[i]` "đè"). Rồi đẩy `i` vào cuối.',
-            'Nếu chỉ số ở đầu `<= i - k` thì nó đã ra khỏi cửa sổ, bỏ đầu.',
-            'Khi `i >= k - 1`, đáp án cửa sổ kết thúc tại `i` là `a[đầu]`. Mỗi chỉ số vào ra một lần nên tổng `O(n)`.',
+            'Dùng `deque` lưu chỉ số, sao cho giá trị tương ứng tăng dần từ đầu tới cuối. Khi đó đầu deque luôn là số nhỏ nhất của cửa sổ.',
+            'Thêm $i$: trong khi cuối deque là chỉ số $j$ có $a[j] \\ge a[i]$ thì bỏ $j$, vì $j$ không còn được chọn sau khi $i$ vào. Sau đó đẩy $i$ vào cuối.',
+            'Nếu chỉ số $j$ ở đầu deque có $j \\le i - k$ thì nó đã ra khỏi cửa sổ, nên bỏ đầu.',
+            'Khi $i \\ge k - 1$, đáp án của cửa sổ kết thúc tại $i$ là $a[j]$ với $j$ ở đầu deque. Mỗi chỉ số vào và ra deque nhiều nhất một lần, nên tổng thời gian là $O(n)$.',
           ],
         },
         {
           type: 'table',
-          headers: ['i', 'a[i]', 'Deque (giá trị)', 'Min cửa sổ'],
+          headers: ['$i$', '$a[i]$', 'Deque (giá trị)', 'Min cửa sổ'],
           rows: [
             ['0', '1', '1', '—'],
             ['1', '3', '1 3', '—'],
@@ -48,7 +48,7 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Muốn max thì đảo dấu so sánh: giữ deque có giá trị giảm dần. Cùng ý tưởng này sau này dùng để tối ưu quy hoạch động dạng `dp[i] = min(dp[j]) + c` với `j` nằm trong một đoạn trượt.',
+          text: 'Muốn tìm max thì đảo chiều so sánh, giữ deque có giá trị giảm dần. Ý tưởng này sau này dùng để tối ưu quy hoạch động dạng $\\mathit{dp}[i] = \\min(\\mathit{dp}[j]) + c$, với $j$ chạy trong một đoạn trượt.',
         },
       ],
     },
@@ -59,13 +59,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Luôn lưu **chỉ số** trong deque để biết phần tử nào đã ra khỏi cửa sổ. Có thể tự cài deque bằng mảng với hai biến `l`, `r` cho nhanh.',
+          text: 'Luôn lưu chỉ số trong deque để biết phần tử nào đã ra khỏi cửa sổ. Có thể tự cài deque bằng mảng với hai chỉ số $l$, $r$ để chạy nhanh hơn.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Kiểm tra deque khác rỗng trước khi xem `front()` hay `back()`. Điều kiện hết hạn là `front() <= i - k`, viết lệch một đơn vị sẽ sai cửa sổ. Chỉ in đáp án khi `i >= k - 1`.',
+          text: 'Kiểm tra deque khác rỗng trước khi gọi `front()` hay `back()`. Điều kiện hết hạn là `front() <= i - k`; viết lệch một đơn vị sẽ sai cửa sổ. Chỉ in đáp án khi `i >= k - 1`.',
         },
       ],
     },
@@ -110,7 +110,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi chỉ số vào và ra mỗi deque nhiều nhất một lần nên tổng `O(n)` thời gian, `O(n)` bộ nhớ. Mỗi bước chỉ có thể hết hạn đúng một chỉ số nên một lệnh `if` là đủ.',
+        'Mỗi chỉ số vào và ra mỗi deque nhiều nhất một lần, nên tổng thời gian là $O(n)$ và bộ nhớ là $O(n)$. Mỗi bước có nhiều nhất một chỉ số hết hạn, nên một lệnh `if` là đủ.',
     },
   ],
 };

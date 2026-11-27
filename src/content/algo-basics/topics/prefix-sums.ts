@@ -8,15 +8,20 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: cho mảng `a` có `n` số và rất nhiều câu hỏi "tổng các số từ vị trí `l` đến `r` là bao nhiêu?". Cộng lại từng lần mất `O(n)` mỗi câu, quá chậm khi có `10^5` câu hỏi.',
+          text: 'Cho mảng $a$ gồm $n$ số, đánh số từ 1, và nhiều câu hỏi dạng "tổng các số từ vị trí $l$ đến $r$ là bao nhiêu?". Nếu mỗi câu hỏi cộng lại từ đầu thì mất $O(n)$, quá chậm khi có $10^5$ câu hỏi.',
         },
         {
           type: 'p',
-          text: 'Cách làm: tính trước `pre[i] = a[1] + a[2] + ... + a[i]`, với `pre[0] = 0`. Khi đó **tổng đoạn `[l, r]` = `pre[r] - pre[l-1]`**, chỉ một phép trừ.',
+          text: 'Ta tính trước **tổng tiền tố** $\\mathit{pre}[i] = a[1] + a[2] + \\cdots + a[i]$, với $\\mathit{pre}[0] = 0$. Khi đó tổng của đoạn $a[l..r]$ chỉ cần một phép trừ:',
+        },
+        {
+          type: 'math',
+          tex: 'a[l] + \\cdots + a[r] = \\mathit{pre}[r] - \\mathit{pre}[l-1]',
+          caption: 'Tổng một đoạn bằng hiệu hai tổng tiền tố',
         },
         {
           type: 'p',
-          text: 'Ví dụ: `a = [3, 1, 4, 1, 5]` thì `pre = [0, 3, 4, 8, 9, 14]`. Tổng đoạn `[2, 4]` là `pre[4] - pre[1] = 9 - 3 = 6`, đúng bằng `1 + 4 + 1`.',
+          text: 'Ví dụ, với mảng $a$ gồm 3, 1, 4, 1, 5 thì mảng $\\mathit{pre}$ gồm 0, 3, 4, 8, 9, 14. Tổng đoạn $a[2..4]$ là $\\mathit{pre}[4] - \\mathit{pre}[1] = 9 - 3 = 6$, đúng bằng $1 + 4 + 1$.',
         },
       ],
     },
@@ -26,24 +31,48 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Gán `pre[0] = 0`, rồi với `i` từ 1 đến `n`: `pre[i] = pre[i-1] + a[i]`. Mất `O(n)`.',
-            'Mỗi câu hỏi `[l, r]`: trả lời `pre[r] - pre[l-1]` trong `O(1)`.',
-            'Đếm số đoạn có tổng bằng `k`: đoạn `(i, j]` có tổng `k` khi `pre[j] - pre[i] = k`. Duyệt `j` từ trái sang, cộng vào đáp án số lần giá trị `pre[j] - k` đã xuất hiện (lưu trong `map`), rồi ghi nhận `pre[j]`.',
-            'Cộng dồn 2D: `P[i][j] = a[i][j] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]`. Tổng hình chữ nhật `(x1, y1)`–`(x2, y2)` = `P[x2][y2] - P[x1-1][y2] - P[x2][y1-1] + P[x1-1][y1-1]`.',
-          ],
-        },
-        {
-          type: 'table',
-          headers: ['Loại cộng dồn', 'Công thức dựng', 'Trả lời đoạn [l, r]'],
-          rows: [
-            ['Tổng', '`pre[i] = pre[i-1] + a[i]`', '`pre[r] - pre[l-1]`'],
-            ['Đếm (số phần tử thoả điều kiện)', '`cnt[i] = cnt[i-1] + (a[i] thoả ? 1 : 0)`', '`cnt[r] - cnt[l-1]`'],
-            ['XOR', '`px[i] = px[i-1] ^ a[i]`', '`px[r] ^ px[l-1]`'],
+            'Gán $\\mathit{pre}[0] = 0$, rồi với $i$ từ 1 đến $n$ tính $\\mathit{pre}[i] = \\mathit{pre}[i-1] + a[i]$. Bước này mất $O(n)$.',
+            'Với mỗi câu hỏi $[l, r]$, trả lời $\\mathit{pre}[r] - \\mathit{pre}[l-1]$ trong $O(1)$.',
           ],
         },
         {
           type: 'p',
-          text: 'Chạy tay đếm đoạn tổng `k = 3` với `a = [1, 2, 1, 2, 1]`: `pre = 0, 1, 3, 4, 6, 7`. Các cặp **giá trị** `pre` chênh nhau đúng 3 là (0 và 3), (1 và 4), (3 và 6), (4 và 7), ứng với các đoạn `[1, 2]`, `[2, 3]`, `[3, 4]`, `[4, 5]`, nên có **4 đoạn**.',
+          text: 'Bản hai chiều dùng $P[i][j]$ là tổng các ô của hình chữ nhật từ ô $(1, 1)$ đến ô $(i, j)$. Khi dựng, ô chung $P[i-1][j-1]$ bị cộng hai lần nên phải trừ đi một lần:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} P[i][j] &= a[i][j] + P[i-1][j] \\\\ &\\quad + P[i][j-1] - P[i-1][j-1] \\end{aligned}',
+          caption: 'Dựng mảng cộng dồn hai chiều',
+        },
+        {
+          type: 'p',
+          text: 'Gọi $S$ là tổng hình chữ nhật có góc trên trái $(x_1, y_1)$ và góc dưới phải $(x_2, y_2)$. Truy vấn dùng bốn góc:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} S &= P[x_2][y_2] - P[x_1-1][y_2] \\\\ &\\quad - P[x_2][y_1-1] + P[x_1-1][y_1-1] \\end{aligned}',
+          caption: 'Tổng một hình chữ nhật',
+        },
+        {
+          type: 'p',
+          text: 'Mảng cộng dồn một chiều còn dùng để đếm phần tử thỏa điều kiện và để tính XOR của một đoạn, như bảng dưới. Phép XOR viết `^` trong C++, còn trong toán ký hiệu là $\\oplus$.',
+        },
+        {
+          type: 'table',
+          headers: ['Loại cộng dồn', 'Công thức dựng', 'Trả lời đoạn $[l, r]$'],
+          rows: [
+            ['Tổng', '$\\mathit{pre}[i] = \\mathit{pre}[i-1] + a[i]$', '$\\mathit{pre}[r] - \\mathit{pre}[l-1]$'],
+            ['Đếm phần tử thỏa điều kiện', '$\\mathit{num}[i] = \\mathit{num}[i-1]$, cộng thêm 1 nếu $a[i]$ thỏa', '$\\mathit{num}[r] - \\mathit{num}[l-1]$'],
+            ['XOR','$\\mathit{px}[i] = \\mathit{px}[i-1] \\oplus a[i]$', '$\\mathit{px}[r] \\oplus \\mathit{px}[l-1]$'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Ứng dụng: đếm số đoạn có tổng bằng $k$. Đoạn $a[i+1..j]$ có tổng $k$ khi $\\mathit{pre}[j] - \\mathit{pre}[i] = k$. Duyệt $j$ từ trái sang phải, cộng vào đáp án số lần giá trị $\\mathit{pre}[j] - k$ đã xuất hiện (đếm bằng `map`). Sau đó ghi nhận thêm $\\mathit{pre}[j]$.',
+        },
+        {
+          type: 'p',
+          text: 'Chạy tay đếm đoạn có tổng $k = 3$ với mảng $a$ gồm 1, 2, 1, 2, 1. Khi đó mảng $\\mathit{pre}$ gồm 0, 1, 3, 4, 6, 7. Các cặp giá trị của $\\mathit{pre}$ chênh nhau đúng 3 là 0 với 3, 1 với 4, 3 với 6 và 4 với 7. Chúng ứng với các đoạn $a[1..2]$, $a[2..3]$, $a[3..4]$, $a[4..5]$, nên có 4 đoạn.',
         },
       ],
     },
@@ -52,19 +81,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Tab Mô phỏng minh hoạ bản **hai chiều**: `P[i][j]` là tổng hình chữ nhật từ ô `(1, 1)` tới ô `(i, j)`, đúng như bản một chiều `pre[i]` là tổng từ ô 1 tới ô `i`. Muốn hiểu bản hai chiều, hãy chắc bản một chiều trước bằng ví dụ nhỏ dưới đây.',
+          text: 'Tab Mô phỏng minh họa bản hai chiều, với $P[i][j]$ là tổng hình chữ nhật từ ô $(1, 1)$ tới ô $(i, j)$. Bản một chiều cũng vậy: $\\mathit{pre}[i]$ là tổng từ ô 1 tới ô $i$. Trước khi xem bản hai chiều, em nên nắm chắc bản một chiều qua ví dụ nhỏ dưới đây.',
         },
         {
           type: 'table',
-          headers: ['i', '0', '1', '2', '3', '4', '5'],
+          headers: ['$i$', '0', '1', '2', '3', '4', '5'],
           rows: [
-            ['a[i]', '', '3', '1', '4', '1', '5'],
-            ['pre[i]', '0', '3', '4', '8', '9', '14'],
+            ['$a[i]$', '—', '3', '1', '4', '1', '5'],
+            ['$\\mathit{pre}[i]$', '0', '3', '4', '8', '9', '14'],
           ],
         },
         {
           type: 'p',
-          text: 'Tổng đoạn `[2, 4]` = `pre[4] - pre[1]` = 9 - 3 = 6 = 1 + 4 + 1. Bản hai chiều làm y hệt theo cả hàng và cột: `P[i][j] = a[i][j] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]` (ô chung bị cộng hai lần nên trừ đi một lần), và truy vấn dùng bốn góc thay vì hai đầu mút.',
+          text: 'Tổng đoạn $a[2..4]$ là $\\mathit{pre}[4] - \\mathit{pre}[1] = 9 - 3 = 6$, bằng $1 + 4 + 1$. Bản hai chiều làm giống hệt nhưng theo cả hàng và cột. Mô phỏng dựng $P[i][j]$ đúng bằng công thức ở phần Thuật toán, còn truy vấn dùng bốn góc thay cho hai đầu mút.',
         },
       ],
     },
@@ -75,13 +104,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Đánh chỉ số mảng từ 1 và để `pre[0] = 0`: công thức `pre[r] - pre[l-1]` đúng cả khi `l = 1`, không cần xét riêng. Khi đếm đoạn tổng `k`, nhớ đặt sẵn `cnt[0] = 1` (với `cnt` là `map` đếm số lần mỗi giá trị `pre` xuất hiện) cho tiền tố rỗng.',
+          text: 'Đánh chỉ số mảng từ 1 và để $\\mathit{pre}[0] = 0$. Khi đó $\\mathit{pre}[r] - \\mathit{pre}[l-1]$ đúng cả khi $l = 1$, không cần xét riêng. Khi đếm đoạn có tổng $k$, nhớ đặt sẵn `cnt[0] = 1` cho tiền tố rỗng, với `cnt` là `map` đếm số lần mỗi giá trị tổng tiền tố xuất hiện.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tổng tiền tố dễ vượt `2 * 10^9`: luôn dùng `long long` cho `pre`. Cách dùng `map` đếm đoạn tổng `k` chạy đúng cả khi mảng có số âm, còn hai con trỏ thì không.',
+          text: 'Tổng tiền tố dễ vượt $2 \\cdot 10^9$, nên luôn dùng `long long` cho mảng $\\mathit{pre}$. Cách dùng `map` để đếm đoạn có tổng $k$ đúng cả khi mảng có số âm, còn cách hai con trỏ thì không.',
         },
       ],
     },
@@ -113,7 +142,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Tiền xử lý `O(n)`, mỗi câu hỏi `O(1)`, tổng `O(n + q)`. Dùng `long long` vì tổng có thể vượt giới hạn `int`.',
+      explain: 'Tiền xử lý mất $O(n)$, mỗi câu hỏi mất $O(1)$, tổng cộng $O(n + q)$. Dùng `long long` vì tổng có thể vượt giới hạn của `int`.',
     },
     {
       title: 'Đếm số đoạn con có tổng bằng k',
@@ -143,7 +172,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Độ phức tạp `O(n log n)` do dùng `map`. Phải tra `pre - k` **trước** khi thêm `pre` hiện tại để không đếm đoạn rỗng.',
+      explain: 'Độ phức tạp là $O(n \\log n)$ do dùng `map`. Phải tra `pre - k` trước khi thêm `pre` hiện tại, để không đếm đoạn rỗng.',
     },
   ],
 };

@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Sàng Eratosthenes chỉ cho biết một số có nguyên tố hay không. Nếu lưu thêm `spf[x]` là **ước nguyên tố nhỏ nhất** của `x`, ta phân tích được mọi số `x ≤ 10^7` thành thừa số nguyên tố: chia `x` cho `spf[x]` liên tục tới khi còn 1. Mỗi lần chia `x` giảm ít nhất một nửa nên chỉ mất `O(log x)` bước.',
+          text: 'Sàng Eratosthenes chỉ cho biết một số có nguyên tố hay không. Ta lưu thêm $\\mathit{spf}[x]$ là **ước nguyên tố nhỏ nhất** của $x$. Khi đó mọi số $x \\le 10^7$ phân tích được thành thừa số nguyên tố bằng cách chia $x$ cho $\\mathit{spf}[x]$ liên tục tới khi còn 1.',
         },
         {
           type: 'p',
-          text: 'Ví dụ `x = 360`: `spf = 2` → 180 → 90 → 45; `spf[45] = 3` → 15 → 5; `spf[5] = 5` → 1. Vậy `360 = 2^3 · 3^2 · 5`.',
+          text: 'Mỗi lần chia, $x$ giảm ít nhất một nửa nên chỉ mất $O(\\log x)$ bước. Số bước không vượt quá $\\log x$ (cơ số 2), tức tối đa 23 bước với $x \\le 10^7$.',
         },
         {
           type: 'p',
-          text: 'Khi cần số nguyên tố trong đoạn `[L, R]` với `R` tới `10^12` nhưng `R − L ≤ 10^6`, ta không sàng nổi từ 1 tới `R`. Nhận xét: hợp số `x ≤ R` luôn có ước nguyên tố `≤ √R ≤ 10^6`. Vì vậy chỉ cần sàng các số nguyên tố tới `√R`, rồi dùng chúng gạch bội trên riêng đoạn `[L, R]`.',
+          text: 'Lấy $x = 360$: vì $\\mathit{spf}[360] = 2$ nên chia liên tiếp cho 2 được 180, 90, 45. Tiếp theo $\\mathit{spf}[45] = 3$, chia cho 3 được 15 rồi 5. Cuối cùng $\\mathit{spf}[5] = 5$, chia còn 1. Vậy $360 = 2^3 \\cdot 3^2 \\cdot 5$.',
+        },
+        {
+          type: 'p',
+          text: 'Khi cần các số nguyên tố trong đoạn $[L, R]$ với $R$ tới $10^{12}$ nhưng $R - L \\le 10^6$, ta không sàng nổi từ 1 tới $R$. Mọi hợp số $x \\le R$ đều có một ước nguyên tố không vượt quá $\\sqrt{R} \\le 10^6$. Vì vậy chỉ cần sàng các số nguyên tố tới $\\sqrt{R}$, rồi dùng chúng gạch bội trên riêng đoạn $[L, R]$.',
         },
       ],
     },
@@ -24,26 +28,52 @@ const content: TopicContent = {
       heading: 'Thuật toán',
       blocks: [
         {
+          type: 'p',
+          text: '**Sàng tuyến tính** tính $\\mathit{spf}$ của mọi số từ 2 đến $n$ trong $O(n)$:',
+        },
+        {
           type: 'steps',
           items: [
-            '**Sàng tuyến tính:** duyệt `i` từ 2 tới `n`. Nếu `spf[i] = 0` thì `i` nguyên tố: gán `spf[i] = i`, thêm vào danh sách `primes`.',
-            'Với mỗi `p` trong `primes` (tăng dần) mà `p ≤ spf[i]` và `i · p ≤ n`: gán `spf[i · p] = p`. Mỗi hợp số được gán **đúng một lần**, nên tổng thời gian là `O(n)`.',
-            '**Sàng trên đoạn:** sàng các số nguyên tố tới `√R`. Tạo mảng `isPrime` dài `R − L + 1`, ban đầu đều đúng.',
-            'Với mỗi nguyên tố `p`, gạch các bội `j` từ `max(p · p, ⌈L / p⌉ · p)` tới `R`, bước `p`: gán `isPrime[j − L] = false`. Nhớ loại số 1 nếu `L = 1`.',
+            'Duyệt $i$ từ 2 đến $n$. Nếu $\\mathit{spf}[i] = 0$ thì $i$ là số nguyên tố, nên $\\mathit{spf}[i] = i$; thêm $i$ vào danh sách $\\mathit{primes}$.',
+            'Với mỗi $p$ trong $\\mathit{primes}$ theo thứ tự tăng dần, chừng nào $p \\le \\mathit{spf}[i]$ và $i p \\le n$, ta có $\\mathit{spf}[i p] = p$. Mỗi hợp số được gán đúng một lần, nên tổng thời gian là $O(n)$.',
           ],
         },
         {
           type: 'table',
-          headers: ['x', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-          rows: [['spf[x]', '2', '3', '2', '5', '2', '7', '2', '3', '2', '11', '2']],
+          headers: ['$x$', '$\\mathit{spf}[x]$'],
+          rows: [
+            ['2', '2'],
+            ['3', '3'],
+            ['4', '2'],
+            ['5', '5'],
+            ['6', '2'],
+            ['7', '7'],
+            ['8', '2'],
+            ['9', '3'],
+            ['10', '2'],
+            ['11', '11'],
+            ['12', '2'],
+          ],
+        },
+        {
+          type: 'p',
+          text: '**Sàng trên đoạn** tìm các số nguyên tố trong $[L, R]$:',
+        },
+        {
+          type: 'steps',
+          items: [
+            'Sàng thường các số nguyên tố tới $\\sqrt{R}$. Tạo mảng `isPrime` dài $R - L + 1$, mọi phần tử ban đầu là `true`.',
+            'Với mỗi số nguyên tố $p$, gạch các bội $j$ của $p$ từ $\\max(p^2,\\ \\lceil L/p \\rceil \\cdot p)$ tới $R$: gán `isPrime[j - L] = false`. Ở đây $\\lceil x \\rceil$ là số nguyên nhỏ nhất không nhỏ hơn $x$, tức làm tròn lên.',
+            'Nếu $L = 1$ thì loại số 1, vì 1 không phải số nguyên tố.',
+          ],
         },
         {
           type: 'table',
           headers: ['Cách', 'Thời gian', 'Bộ nhớ', 'Dùng khi'],
           rows: [
-            ['Sàng Eratosthenes thường', '`O(n log log n)`', '`O(n)`', 'Chỉ cần kiểm tra nguyên tố'],
-            ['Sàng tuyến tính + spf', '`O(n)`', '`O(n)` số int', 'Phân tích nhiều số `≤ 10^7`'],
-            ['Sàng trên đoạn', '`O(√R + (R − L) log log R)`', '`O(√R + R − L)`', '`R` tới `10^12`, đoạn ngắn'],
+            ['Sàng Eratosthenes thường', '$O(n \\log \\log n)$', '$O(n)$', 'Chỉ cần kiểm tra nguyên tố'],
+            ['Sàng tuyến tính và $\\mathit{spf}$', '$O(n)$', '$O(n)$ số `int`', 'Phân tích nhiều số $x \\le 10^7$'],
+            ['Sàng trên đoạn', '$O(\\sqrt{R} + (R - L) \\log \\log R)$', '$O(\\sqrt{R} + R - L)$', '$R$ tới $10^{12}$, đoạn ngắn'],
           ],
         },
       ],
@@ -55,13 +85,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Mảng `spf` tới `10^7` dùng kiểu `int` (khoảng 40 MB); nếu giới hạn bộ nhớ chặt, khai báo toàn cục và tránh `vector<long long>`. Trong sàng đoạn, chỉ số mảng là `j − L` để mảng chỉ dài `R − L + 1`.',
+          text: 'Mảng `spf` tới $10^7$ dùng kiểu `int`, tốn khoảng 40 MB. Nếu giới hạn bộ nhớ chặt, khai báo mảng toàn cục và tránh `vector<long long>`. Trong sàng đoạn, số $j$ được lưu ở ô `isPrime[j - L]`, nên mảng chỉ dài $R - L + 1$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Trong sàng đoạn, phép `p · p` và `⌈L / p⌉ · p` phải tính bằng `long long`. Bắt đầu gạch từ `max(p · p, ...)` để không gạch nhầm chính `p` khi `p` nằm trong đoạn. Quên xử lý `L = 1` sẽ đếm số 1 là nguyên tố.',
+          text: 'Trong sàng đoạn, $p^2$ và $\\lceil L/p \\rceil \\cdot p$ phải tính bằng `long long`. Bắt đầu gạch từ $\\max(p^2, \\dots)$ để không gạch nhầm chính $p$ khi $p$ nằm trong đoạn. Quên xử lý $L = 1$ thì số 1 bị đếm là số nguyên tố.',
         },
       ],
     },
@@ -110,7 +140,8 @@ int main() {
     }
     return 0;
 }`,
-      explain: 'Sàng `O(n)`, mỗi truy vấn phân tích trong `O(log x)`. Chỉ sàng tới giá trị lớn nhất cần dùng để tiết kiệm thời gian.',
+      explain:
+        'Sàng mất $O(n)$, mỗi truy vấn phân tích trong $O(\\log x)$. Code chỉ sàng tới giá trị lớn nhất trong các truy vấn để tiết kiệm thời gian.',
     },
     {
       title: 'Đếm và liệt kê số nguyên tố trong đoạn [L, R]',
@@ -150,7 +181,8 @@ int main() {
         cout << res[i] << (i + 1 < res.size() ? " " : "\\n");
     return 0;
 }`,
-      explain: 'Thời gian khoảng `O(√R + (R − L) log log R)`, bộ nhớ `O(√R + R − L)`. Chú ý tính căn bậc hai bằng số nguyên và dùng `long long` cho mọi phép nhân.',
+      explain:
+        'Thời gian khoảng $O(\\sqrt{R} + (R - L) \\log \\log R)$, bộ nhớ $O(\\sqrt{R} + R - L)$. Căn bậc hai phải tính bằng số nguyên (code chỉnh lại kết quả của `sqrtl`), và mọi phép nhân dùng `long long`.',
     },
   ],
 };

@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Cho một bảng `n` hàng, `m` cột. Một robot đứng ở ô góc trên trái `(1, 1)` và chỉ được đi **sang phải** hoặc **xuống dưới** để tới ô góc dưới phải `(n, m)`.',
+          text: 'Cho một bảng $n$ hàng, $m$ cột. Một robot đứng ở ô góc trên trái $(1, 1)$ và chỉ được đi sang phải hoặc xuống dưới để tới ô góc dưới phải $(n, m)$.',
         },
         {
           type: 'p',
-          text: 'Mấu chốt: robot chỉ có thể tới ô `(i, j)` từ ô **bên trên** `(i-1, j)` hoặc ô **bên trái** `(i, j-1)`. Vậy kết quả ở một ô được tính từ đúng hai ô đó. Đi từng hàng, mỗi hàng từ trái sang phải, thì hai ô này luôn đã được tính xong.',
+          text: 'Robot chỉ có thể tới ô $(i, j)$ từ ô bên trên $(i - 1,\\ j)$ hoặc ô bên trái $(i,\\ j - 1)$. Vì vậy kết quả ở một ô được tính từ đúng hai ô đó. Nếu đi từng hàng, mỗi hàng từ trái sang phải, thì hai ô này luôn đã được tính xong.',
         },
         {
           type: 'p',
-          text: 'Ví dụ bảng 3×3 có các số `1 3 1 / 1 5 1 / 4 2 1`. Đường đi có tổng lớn nhất là 1 → 3 → 5 → 2 → 1 = **12**, tức đi Phải, Xuống, Xuống, Phải.',
+          text: 'Ví dụ bảng $3 \\times 3$ có ba hàng số `1 3 1`, `1 5 1` và `4 2 1`. Đường đi có tổng lớn nhất là $1 + 3 + 5 + 2 + 1 = 12$, ứng với các bước phải, xuống, xuống, phải.',
         },
       ],
     },
@@ -26,24 +26,46 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            '**Đếm đường đi**: `cnt[i][j] = cnt[i-1][j] + cnt[i][j-1]`, cơ sở `cnt[1][1] = 1`. Ô có vật cản thì `cnt[i][j] = 0`.',
-            '**Tổng lớn nhất**: `best[i][j] = a[i][j] + max(best[i-1][j], best[i][j-1])`. Ô ngoài bảng (hàng 0, cột 0) coi như âm vô cùng để không bị chọn.',
-            '**Truy vết**: đứng ở `(n, m)`, xem ô trên hay ô trái có `best` lớn hơn thì đường đi đến từ đó. Lùi dần về `(1, 1)` rồi đảo ngược chuỗi bước.',
-            '**Giảm bộ nhớ**: hàng `i` chỉ cần hàng `i-1`. Dùng một mảng `row[j]`: trước khi cập nhật, `row[j]` đang là ô bên trên; `row[j-1]` vừa cập nhật là ô bên trái. Bộ nhớ còn `O(m)`. (Muốn truy vết thì vẫn cần cả bảng.)',
-          ],
-        },
-        {
-          type: 'table',
-          headers: ['best', 'Cột 1', 'Cột 2', 'Cột 3'],
-          rows: [
-            ['Hàng 1', '1', '1+3 = 4', '4+1 = 5'],
-            ['Hàng 2', '1+1 = 2', '5+max(4,2) = 9', '1+max(5,9) = 10'],
-            ['Hàng 3', '2+4 = 6', '2+max(9,6) = 11', '1+max(10,11) = **12**'],
+            '**Đếm đường đi**: $\\mathit{cnt}[i][j]$ là số đường đi tới ô $(i, j)$. Ta có $\\mathit{cnt}[i][j] = \\mathit{cnt}[i-1][j] + \\mathit{cnt}[i][j-1]$ với cơ sở $\\mathit{cnt}[1][1] = 1$. Ô có vật cản thì $\\mathit{cnt}[i][j] = 0$.',
+            '**Tổng lớn nhất**: $\\mathit{best}[i][j]$ là tổng lớn nhất của một đường đi tới ô $(i, j)$. Giá trị này bằng $a[i][j]$ cộng số lớn hơn trong hai ô bên trên và bên trái. Ô ngoài bảng (hàng 0, cột 0) coi như âm vô cùng để không bị chọn.',
+            '**Truy vết**: đứng ở ô $(n, m)$, xem ô trên hay ô trái có $\\mathit{best}$ lớn hơn thì đường đi đến từ ô đó. Lùi dần về $(1, 1)$ rồi đảo ngược chuỗi bước.',
+            '**Giảm bộ nhớ**: hàng $i$ chỉ cần hàng $i - 1$, nên chỉ cần một mảng $\\mathit{row}$. Trước khi cập nhật, $\\mathit{row}[j]$ đang là ô bên trên, còn $\\mathit{row}[j-1]$ vừa cập nhật là ô bên trái. Bộ nhớ còn $O(m)$, nhưng muốn truy vết thì vẫn cần cả bảng.',
           ],
         },
         {
           type: 'p',
-          text: 'Truy vết từ ô (3,3): 11 > 10 nên đến từ trái (bước R); ô (3,2): 9 > 6 nên đến từ trên (D); ô (2,2): 4 > 2 nên đến từ trên (D); ô (1,2) đến từ trái (R). Đảo lại: `RDDR`.',
+          text: 'Viết thành công thức, bước tính tổng lớn nhất là:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} \\mathit{best}[i][j] = a[i][j] + \\max\\bigl(&\\mathit{best}[i-1][j],\\\\ &\\mathit{best}[i][j-1]\\bigr) \\end{aligned}',
+          caption: 'Truy hồi đường đi tổng lớn nhất',
+        },
+        {
+          type: 'table',
+          headers: ['$\\mathit{best}$', 'Cột 1', 'Cột 2', 'Cột 3'],
+          rows: [
+            ['Hàng 1', '1', '$1 + 3 = 4$', '$4 + 1 = 5$'],
+            ['Hàng 2', '$1 + 1 = 2$', '$5 + \\max(4, 2) = 9$', '$1 + \\max(5, 9) = 10$'],
+            ['Hàng 3', '$2 + 4 = 6$', '$2 + \\max(9, 6) = 11$', '$1 + \\max(10, 11) = 12$'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Đáp án là 12 ở ô $(3, 3)$. Truy vết từ ô này như sau:',
+        },
+        {
+          type: 'steps',
+          items: [
+            'Ô $(3, 3)$: $11 > 10$ nên đường đi đến từ bên trái, ghi bước `\'R\'`.',
+            'Ô $(3, 2)$: $9 > 6$ nên đường đi đến từ bên trên, ghi bước `\'D\'`.',
+            'Ô $(2, 2)$: $4 > 2$ nên đường đi đến từ bên trên, ghi bước `\'D\'`.',
+            'Ô $(1, 2)$: nằm ở hàng đầu nên đến từ bên trái, ghi bước `\'R\'`.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Đảo ngược thứ tự các bước được `"RDDR"`.',
         },
       ],
     },
@@ -54,13 +76,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Đánh chỉ số bảng từ 1 và để hàng 0, cột 0 làm "viền". Khi đó công thức chạy đều cho mọi ô, không phải viết `if` riêng cho hàng đầu, cột đầu.',
+          text: 'Đánh chỉ số bảng từ 1 và dùng hàng 0, cột 0 làm viền. Khi đó công thức chạy đều cho mọi ô, không phải viết `if` riêng cho hàng đầu và cột đầu.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Nếu ô xuất phát có vật cản thì đáp án là 0. Bài tìm tổng lớn nhất mà bảng có số âm: viền phải là âm vô cùng, không được là 0. Số đường đi rất lớn (bảng 1000×1000), nhớ lấy dư.',
+          text: 'Nếu ô xuất phát có vật cản thì đáp án là 0. Ở bài tổng lớn nhất mà bảng có số âm, viền phải là âm vô cùng chứ không được là 0. Số đường đi trên bảng $1000 \\times 1000$ vượt xa `long long`, nên nhớ lấy dư.',
         },
       ],
     },
@@ -96,7 +118,7 @@ int main() {
     return 0;
 }`,
       explain:
-        'Chạy O(n·m) thời gian nhưng chỉ O(m) bộ nhớ. Ô (1,1) nếu là vật cản thì vẫn được gán 0 trước, nên đáp án đúng bằng 0.',
+        'Chạy trong $O(n m)$ thời gian nhưng chỉ cần $O(m)$ bộ nhớ. Nếu ô $(1, 1)$ là vật cản thì nó vẫn được gán 0 trước, nên đáp án đúng bằng 0.',
     },
     {
       title: 'Đường đi tổng lớn nhất và truy vết',
@@ -139,7 +161,7 @@ int main() {
     return 0;
 }`,
       explain:
-        'O(n·m) thời gian và bộ nhớ (cần giữ cả bảng để truy vết). Viền là âm vô cùng chia 4 để cộng thêm không bị tràn.',
+        'Cần $O(n m)$ thời gian và $O(n m)$ bộ nhớ, vì phải giữ cả bảng để truy vết. Viền lấy giá trị `NEG = LLONG_MIN / 4` thay cho âm vô cùng, để cộng thêm vẫn không bị tràn.',
     },
   ],
 };

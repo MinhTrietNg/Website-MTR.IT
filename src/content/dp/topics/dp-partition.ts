@@ -8,15 +8,20 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều bài yêu cầu **cắt một dãy thành các đoạn liên tiếp**, mỗi đoạn có một chi phí, sao cho tổng chi phí nhỏ nhất (hoặc lớn nhất). Ví dụ: có `n` bài hát dài `a[1..n]` phút, chia theo thứ tự thành các buổi; buổi nào dài `s` phút thì bị phạt `(s - T)^2`, với `T` là độ dài mong muốn.',
+          text: 'Nhiều bài yêu cầu **cắt một dãy thành các đoạn liên tiếp**, mỗi đoạn có một chi phí, sao cho tổng chi phí nhỏ nhất hoặc lớn nhất. Ví dụ có $n$ bài hát, bài thứ $i$ dài $a[i]$ phút, cần chia theo thứ tự thành các buổi. Buổi nào dài $s$ phút thì bị phạt $(s - T)^2$, với $T$ là độ dài mong muốn.',
         },
         {
           type: 'p',
-          text: 'Gọi `dp[i]` là chi phí nhỏ nhất để chia xong `i` phần tử đầu. Đoạn **cuối cùng** phải là `j+1..i` với một `j < i` nào đó. Vậy `dp[i] = min(dp[j] + cost(j+1, i))` với mọi `j` từ 0 đến `i-1`, và `dp[0] = 0`.',
+          text: 'Gọi $\\mathit{dp}[i]$ là chi phí nhỏ nhất để chia xong $i$ phần tử đầu, với $\\mathit{dp}[0] = 0$. Đoạn cuối cùng phải là $a[j+1..i]$ với một $j$ nào đó từ 0 đến $i - 1$. Với $\\operatorname{cost}(l, r)$ là chi phí của đoạn $a[l..r]$, ta có:',
+        },
+        {
+          type: 'math',
+          tex: '\\mathit{dp}[i] = \\min_{0 \\le j < i} \\bigl(\\mathit{dp}[j] + \\operatorname{cost}(j + 1,\\ i)\\bigr)',
+          caption: 'Truy hồi chia dãy',
         },
         {
           type: 'p',
-          text: 'Tổng một đoạn tính trong `O(1)` bằng mảng cộng dồn: `sum(j+1, i) = P[i] - P[j]`. Ví dụ `a = [3, 1, 4, 2]`, `T = 5`: chia thành `[3, 1] [4, 2]` có chi phí `1 + 1 = 2`, nhỏ nhất.',
+          text: 'Tổng một đoạn tính trong $O(1)$ bằng mảng cộng dồn $P$, với $P[i]$ là tổng $i$ phần tử đầu. Tổng của đoạn $a[j+1..i]$ bằng $P[i] - P[j]$. Ví dụ $a = [3, 1, 4, 2]$ và $T = 5$. Chia thành $[3, 1]$ và $[4, 2]$ có chi phí $1 + 1 = 2$, nhỏ nhất.',
         },
       ],
     },
@@ -26,25 +31,25 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Tính mảng cộng dồn `P[0] = 0`, `P[i] = P[i-1] + a[i]`.',
-            'Gán `dp[0] = 0`. Với `i` từ 1 đến `n`: thử mọi `j` từ 0 đến `i-1`, lấy nhỏ nhất của `dp[j] + cost(j+1, i)`.',
-            'Đáp án là `dp[n]`. Hai vòng lặp lồng nhau nên độ phức tạp `O(n^2)`.',
-            'Mở rộng (THPT), chia thành **đúng k nhóm**: thêm chiều số nhóm, `f[t][i] = min(f[t-1][j] + cost(j+1, i))`, `f[0][0] = 0`, các ô khác ban đầu là vô cùng. Đáp án `f[k][n]`, độ phức tạp `O(k * n^2)`.',
+            'Tính mảng cộng dồn: $P[0] = 0$ và $P[i] = P[i-1] + a[i]$.',
+            'Gán $\\mathit{dp}[0] = 0$. Với $i$ từ 1 đến $n$, thử mọi $j$ từ 0 đến $i - 1$ và lấy giá trị nhỏ nhất của $\\mathit{dp}[j] + \\operatorname{cost}(j + 1,\\ i)$.',
+            'Đáp án là $\\mathit{dp}[n]$. Hai vòng lặp lồng nhau nên độ phức tạp là $O(n^2)$.',
+            'Mở rộng (THPT), chia thành đúng $k$ nhóm: thêm chiều số nhóm. Đặt $f[t][i]$ là chi phí nhỏ nhất khi chia $i$ phần tử đầu thành $t$ nhóm. Khi đó $f[t][i]$ là giá trị nhỏ nhất của $f[t-1][j] + \\operatorname{cost}(j + 1,\\ i)$, với $f[0][0] = 0$ và các ô khác ban đầu là vô cùng. Đáp án là $f[k][n]$, độ phức tạp $O(k n^2)$.',
           ],
         },
         {
           type: 'table',
-          headers: ['i', 'Các lựa chọn đoạn cuối (j+1..i)', 'dp[i]'],
+          headers: ['$i$', 'Lựa chọn đoạn cuối', '$\\mathit{dp}[i]$'],
           rows: [
-            ['1', '[3]: 0 + 4', '4'],
-            ['2', '[3,1]: 0 + 1; [1]: 4 + 16', '1'],
-            ['3', '[3,1,4]: 0 + 9; [1,4]: 4 + 0; [4]: 1 + 1', '2'],
-            ['4', '[3,1,4,2]: 0 + 25; [1,4,2]: 4 + 4; [4,2]: 1 + 1; [2]: 2 + 9', '2'],
+            ['1', '$[3]$: $0 + 4$', '4'],
+            ['2', '$[3, 1]$: $0 + 1$; $[1]$: $4 + 16$', '1'],
+            ['3', '$[3, 1, 4]$: $0 + 9$; $[1, 4]$: $4 + 0$; $[4]$: $1 + 1$', '2'],
+            ['4', '$[3, 1, 4, 2]$: $0 + 25$; $[1, 4, 2]$: $4 + 4$; $[4, 2]$: $1 + 1$; $[2]$: $2 + 9$', '2'],
           ],
         },
         {
           type: 'p',
-          text: 'Bảng trên chạy tay với `a = [3, 1, 4, 2]`, `T = 5`. Nếu bắt buộc chia đúng 3 nhóm thì đáp án là 11, ứng với `[3, 1] [4] [2]`.',
+          text: 'Bảng trên chạy tay với $a = [3, 1, 4, 2]$ và $T = 5$. Mỗi lựa chọn ghi đoạn cuối, sau đó là $\\mathit{dp}[j]$ cộng chi phí của đoạn đó. Nếu bắt buộc chia đúng 3 nhóm thì đáp án là 11, ứng với $[3, 1]$, $[4]$, $[2]$.',
         },
       ],
     },
@@ -55,13 +60,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo nhận dạng',
-          text: 'Thấy đề nói "chia dãy thành các đoạn liên tiếp" là nghĩ ngay tới câu hỏi: **đoạn cuối bắt đầu từ đâu?** Nếu cần in cách chia, lưu `trace[i] = j` tốt nhất rồi đi ngược từ `n`.',
+          text: 'Thấy đề yêu cầu chia dãy thành các đoạn liên tiếp thì đặt ngay câu hỏi: đoạn cuối bắt đầu từ đâu? Nếu cần in cách chia, lưu `trace[i] = j` tốt nhất rồi đi ngược từ $n$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Chi phí bình phương rất dễ tràn `int`, hãy dùng `long long`. Khi chia đúng `k` nhóm, phải khởi tạo vô cùng và bỏ qua ô `f[t-1][j]` chưa đạt được, nếu không sẽ cộng vô cùng gây tràn.',
+          text: 'Chi phí bình phương dễ tràn `int`, nên dùng `long long`. Khi chia đúng $k$ nhóm, phải khởi tạo vô cùng và bỏ qua ô $f[t-1][j]$ chưa đạt được. Nếu không, phép cộng với vô cùng sẽ gây tràn.',
         },
       ],
     },
@@ -115,7 +120,7 @@ int main() {
     return 0;
 }`,
       explain:
-        'Phần chia tùy ý chạy `O(n^2)`, phần chia đúng `k` đoạn chạy `O(k * n^2)`. Mọi tổng và bình phương đều để `long long`, và ô vô cùng được bỏ qua trước khi cộng.',
+        'Phần chia tùy ý chạy trong $O(n^2)$, phần chia đúng $k$ đoạn chạy trong $O(k n^2)$. Mọi tổng và bình phương đều để kiểu `long long`, và ô vô cùng được bỏ qua trước khi cộng.',
     },
   ],
 };

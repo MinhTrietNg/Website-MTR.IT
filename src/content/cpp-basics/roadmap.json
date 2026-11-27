@@ -36,23 +36,23 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Làm quen với cấu trúc một chương trình C++: #include, hàm main, cout và return 0. Biết cài IDE, biên dịch, chạy chương trình và đọc lỗi biên dịch đầu tiên.",
-      "intuition": "Viết code giống viết công thức nấu ăn bằng tiếng Việt cho một đầu bếp chỉ biết tiếng Anh: trình biên dịch là người phiên dịch, câu nào sai ngữ pháp thì người phiên dịch trả lại và chỉ rõ dòng sai.",
+      "summary": "Một chương trình C++ gồm phần `#include`, hàm `main`, các lệnh như `cout` và dòng `return 0`. Sau bài này, em cài được IDE, biên dịch, chạy chương trình và đọc được lỗi biên dịch đầu tiên.",
+      "intuition": "Máy tính không chạy thẳng code C++, nên trình biên dịch dịch code sang một chương trình chạy được. Gặp câu sai ngữ pháp, trình biên dịch dừng lại và chỉ ra dòng sai. Giống người phiên dịch trả lại bản công thức nấu ăn có câu viết sai, kèm vị trí câu đó.",
       "keyIdeas": [
-        "Chương trình bắt đầu chạy từ hàm main.",
-        "#include mượn thư viện; iostream cho phép dùng cout.",
+        "Chương trình bắt đầu chạy từ hàm `main`.",
+        "`#include` nạp thư viện; thư viện `iostream` cho phép dùng `cout`.",
         "Mỗi lệnh kết thúc bằng dấu chấm phẩy.",
-        "Chữ trong nháy kép được in nguyên văn, biểu thức không có nháy thì được tính.",
-        "Quy trình: viết code, biên dịch, sửa lỗi, chạy."
+        "Chữ trong nháy kép được in nguyên văn, biểu thức không có nháy thì được tính rồi in kết quả.",
+        "Quy trình làm bài: viết code, biên dịch, sửa lỗi, chạy."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Quên dấu ; làm g++ báo lỗi ở dòng phía dưới.",
-        "Viết sai chữ hoa/thường như Cout, Main.",
-        "Đọc hết hàng chục dòng lỗi thay vì sửa lỗi đầu tiên."
+        "Quên dấu `;` làm `g++` báo lỗi ở dòng phía dưới.",
+        "Viết sai chữ hoa, chữ thường, như `Cout` hay `Main`.",
+        "Cố đọc hết hàng chục dòng báo lỗi, trong khi chỉ cần sửa lỗi đầu tiên rồi biên dịch lại."
       ],
       "visualizationIdea": "Sơ đồ dòng chảy: file .cpp đi qua trình biên dịch thành file chạy được, rồi in chữ ra cửa sổ console.",
       "references": [
@@ -78,24 +78,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Biến là chiếc hộp có tên để cất giá trị, mỗi hộp có một kiểu dữ liệu và sức chứa riêng. Bài học cách khai báo biến, nhập bằng cin, xuất bằng cout và in số thực với số chữ số mong muốn.",
-      "intuition": "Biến giống các hộp đựng đồ có dán nhãn: hộp nhỏ (int) đựng tối đa khoảng 2 tỉ, hộp lớn (long long) đựng tới khoảng 9.2 tỉ tỉ; nhét quá sức chứa thì đồ bị méo, đó là tràn số.",
+      "summary": "Biến là một ô nhớ có tên để cất giá trị; mỗi biến có kiểu dữ liệu và giới hạn giá trị riêng. Bài này dạy khai báo biến, nhập bằng `cin`, xuất bằng `cout` và in số thực với số chữ số mong muốn.",
+      "intuition": "Mỗi kiểu dữ liệu chỉ chứa được giá trị trong một giới hạn: `int` tới khoảng $2{,}1 \\cdot 10^9$, `long long` tới khoảng $9{,}2 \\cdot 10^{18}$. Giá trị vượt giới hạn thì bị tràn số và ra kết quả sai. Hộp đựng đồ có dán nhãn cũng vậy: nhét quá sức chứa thì đồ bị méo.",
       "keyIdeas": [
-        "Khai báo: kiểu + tên biến, có thể gán giá trị ngay.",
-        "int khoảng ±2.1e9, long long khoảng ±9.2e18, double cho số thực, char một ký tự, bool đúng/sai.",
-        "cin >> đọc lần lượt và bỏ qua dấu cách, xuống dòng.",
-        "fixed << setprecision(k) in đúng k chữ số sau dấu chấm, có làm tròn.",
-        "Vượt giới hạn kiểu thì bị tràn số, kết quả sai."
+        "Khai báo biến gồm kiểu và tên, có thể gán giá trị ngay.",
+        "`int` chứa khoảng $\\pm 2{,}1 \\cdot 10^9$, `long long` khoảng $\\pm 9{,}2 \\cdot 10^{18}$; `double` cho số thực, `char` cho một ký tự, `bool` cho đúng/sai.",
+        "`cin >>` đọc lần lượt từng giá trị, bỏ qua dấu cách và dấu xuống dòng.",
+        "`fixed << setprecision(k)` in đúng `k` chữ số sau dấu chấm, có làm tròn.",
+        "Giá trị vượt giới hạn của kiểu thì bị tràn số, kết quả sai."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Dùng int cho giá trị có thể vượt 2.1e9.",
-        "In biến chưa gán giá trị ra số rác.",
-        "Quên fixed nên setprecision tính theo chữ số có nghĩa.",
-        "Viết dấu phẩy thay dấu chấm cho số thực."
+        "Dùng `int` cho giá trị có thể vượt $2{,}1 \\cdot 10^9$.",
+        "In biến chưa gán giá trị nên ra số rác.",
+        "Quên `fixed` nên `setprecision` tính theo số chữ số có nghĩa.",
+        "Viết dấu phẩy thay cho dấu chấm trong số thực."
       ],
       "visualizationIdea": "Các hộp có kích thước khác nhau (int, long long, double, char, bool) và hoạt hình một số quá lớn bị tràn ra khỏi hộp int.",
       "references": [
@@ -111,7 +111,7 @@
     },
     {
       "id": "online-judge",
-      "title": "Nộp bài lên trang chấm, đọc/ghi file và đọc kết quả (AC, WA, TLE...)",
+      "title": "Nộp bài lên trang chấm, đọc/ghi file và đọc kết quả chấm",
       "stage": "stage-1",
       "order": 3,
       "prerequisites": [
@@ -121,23 +121,23 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Trang chấm bài tự động chạy code với nhiều bộ test và so output với đáp án. Bài học cách nộp bài, in đúng định dạng, đọc/ghi file .INP/.OUT bằng freopen và hiểu các kết quả AC, WA, TLE, RE, CE, MLE.",
-      "intuition": "Trang chấm như máy chấm trắc nghiệm: nó không đọc lời giải thích, chỉ so từng ô em tô với đáp án; tô thừa một ô (in thừa lời nhắc) cũng là sai.",
+      "summary": "Trang chấm tự động chạy code trên nhiều bộ test và so output với đáp án. Nội dung gồm cách nộp bài, in đúng định dạng, đọc ghi file .INP/.OUT bằng `freopen` và ý nghĩa các kết quả AC, WA, TLE, RE, CE, MLE.",
+      "intuition": "Trang chấm không đọc lời giải thích, nó chỉ so output của em với đáp án. In thừa một dòng lời nhắc cũng bị tính là sai. Giống máy chấm trắc nghiệm: tô thừa một ô là mất điểm câu đó.",
       "keyIdeas": [
         "Đọc kỹ Input, Output, giới hạn và chạy thử ví dụ trước khi nộp.",
         "In đúng định dạng, không in lời nhắc thừa.",
-        "freopen(\"X.INP\", \"r\", stdin) và freopen(\"X.OUT\", \"w\", stdout) để đọc/ghi file khi thi HSG.",
-        "Mỗi kết quả (WA, TLE, RE, CE, MLE) gợi ý một hướng sửa khác nhau."
+        "Khi thi HSG, đọc và ghi file bằng `freopen(\"X.INP\", \"r\", stdin)` và `freopen(\"X.OUT\", \"w\", stdout)`.",
+        "Mỗi kết quả WA, TLE, RE, CE, MLE gợi ý một hướng sửa khác nhau."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "In thêm lời nhắc như \"Nhap n:\" bị WA.",
-        "Quên hoặc viết sai tên file trong freopen khi thi.",
-        "Để freopen khi nộp lên trang chấm đọc bàn phím.",
-        "Chọn sai ngôn ngữ khi nộp gây CE."
+        "In thêm lời nhắc như `\"Nhap n:\"` nên bị WA.",
+        "Quên hoặc viết sai tên file trong `freopen` khi thi.",
+        "Quên bỏ `freopen` khi nộp lên trang chấm đọc dữ liệu từ bàn phím.",
+        "Chọn sai ngôn ngữ khi nộp nên bị CE."
       ],
       "visualizationIdea": "Dòng chảy một lần nộp bài: code đi qua biên dịch, chạy từng test, mỗi test hiện nhãn AC/WA/TLE với màu khác nhau.",
       "references": [
@@ -163,26 +163,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Biểu thức là công thức để máy tính ra một giá trị bằng các phép toán số học, so sánh và logic. Bài nhấn mạnh chia nguyên, chia lấy dư với số âm, thứ tự ưu tiên, ép kiểu, hàm cmath và cách tránh tràn số khi nhân.",
-      "intuition": "Chia kẹo: 7 cái kẹo chia cho 2 bạn thì mỗi bạn 3 cái (7 / 2) và còn dư 1 cái (7 % 2); không ai được nửa cái kẹo trừ khi ta cắt kẹo, tức là dùng số thực.",
+      "summary": "Biểu thức kết hợp các phép toán số học, so sánh và logic để tính ra một giá trị. Trọng tâm của bài là chia nguyên, chia lấy dư với số âm, thứ tự ưu tiên, ép kiểu, các hàm trong `cmath` và cách tránh tràn số khi nhân.",
+      "intuition": "Chia hai số nguyên trong C++ chỉ lấy phần nguyên: `7 / 2` ra `3`, còn phần dư `7 % 2` ra `1`. Muốn có phần lẻ thì phải dùng số thực. Chia kẹo cũng vậy: 7 cái kẹo chia cho 2 người thì mỗi người 3 cái, dư 1 cái, không ai được nửa cái trừ khi cắt kẹo.",
       "keyIdeas": [
-        "Số nguyên chia số nguyên ra số nguyên, làm tròn về 0.",
-        "a % b mang dấu của a; số dư không âm: ((a % m) + m) % m.",
-        "Thứ tự ưu tiên: ! , * / %, + -, so sánh, ==, &&, ||, =.",
-        "(double)a / b để chia ra số thực.",
-        "Tích hai số tới 1e9 phải viết 1LL * a * b."
+        "Số nguyên chia số nguyên ra số nguyên, làm tròn về phía 0.",
+        "`a % b` mang dấu của `a`; muốn số dư không âm thì dùng `((a % m) + m) % m`.",
+        "Thứ tự ưu tiên từ cao xuống thấp: `!`, rồi `* / %`, `+ -`, các phép so sánh, `==`, `&&`, `||`, cuối cùng là `=`.",
+        "`(double)a / b` cho phép chia ra số thực.",
+        "Tích hai số tới $10^9$ phải viết `1LL * a * b`."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "long long c = a * b; với a, b kiểu int vẫn tràn.",
-        "Viết 1.0 * (a / b) thì phép chia nguyên đã xảy ra trước.",
-        "Dùng pow cho số nguyên lớn gây sai số.",
-        "Quên rằng -7 % 2 bằng -1 chứ không phải 1."
+        "`long long c = a * b;` với `a`, `b` kiểu `int` vẫn tràn, vì phép nhân đã làm trên `int`.",
+        "Viết `1.0 * (a / b)` thì phép chia nguyên đã xảy ra trước.",
+        "Dùng `pow` cho số nguyên lớn gây sai số.",
+        "Quên rằng `-7 % 2` bằng `-1` chứ không phải `1`."
       ],
-      "visualizationIdea": "Trục số minh hoạ a / b và a % b với a dương và âm, kèm thanh đo cho thấy a * b vượt qua vạch giới hạn int.",
+      "visualizationIdea": "Trục số minh họa a / b và a % b với a dương và âm, kèm thanh đo cho thấy a × b vượt vạch giới hạn của int.",
       "references": [
         {
           "label": "VNOI Wiki",
@@ -206,24 +206,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Câu lệnh điều kiện giúp chương trình chọn việc để làm tùy theo dữ liệu. Bài học if, else if, else, điều kiện lồng nhau, toán tử ba ngôi và switch qua các bài phân loại, xét trường hợp.",
-      "intuition": "Người đứng ở ngã ba đường: nếu trời mưa thì rẽ vào đường có mái che, ngược lại thì đi đường thẳng; máy xét các biển chỉ dẫn từ trên xuống và đi theo biển đúng đầu tiên.",
+      "summary": "Câu lệnh điều kiện cho chương trình chọn việc cần làm theo dữ liệu. Các bài phân loại, xét trường hợp sẽ luyện `if`, `else if`, `else`, điều kiện lồng nhau, toán tử ba ngôi và `switch`.",
+      "intuition": "Máy xét các điều kiện từ trên xuống và chỉ làm nhánh đúng đầu tiên. Giống người đứng ở ngã ba: trời mưa thì rẽ vào đường có mái che, ngược lại thì đi thẳng.",
       "keyIdeas": [
-        "Chuỗi if / else if / else: chỉ nhánh đúng đầu tiên được thực hiện.",
+        "Chuỗi `if` / `else if` / `else` chỉ thực hiện nhánh đúng đầu tiên.",
         "Xét trường hợp đặc biệt trước, trường hợp chung sau.",
-        "Toán tử ba ngôi dk ? x : y cho lựa chọn ngắn gọn.",
-        "switch chọn theo giá trị nguyên hoặc ký tự, cần break ở cuối mỗi case.",
-        "So sánh nhiều giá trị bằng max, min hoặc sắp xếp vài biến."
+        "Toán tử ba ngôi `dk ? x : y` cho lựa chọn ngắn gọn.",
+        "`switch` chọn theo giá trị nguyên hoặc ký tự, cần `break` ở cuối mỗi `case`.",
+        "So sánh nhiều giá trị bằng `max`, `min` hoặc bằng cách sắp xếp vài biến."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Viết = thay vì == trong điều kiện.",
-        "Thừa dấu ; ngay sau if (...).",
-        "Quên break trong switch.",
-        "Viết 0 <= x <= 10 thay vì 0 <= x && x <= 10."
+        "Viết `=` thay cho `==` trong điều kiện.",
+        "Thừa dấu `;` ngay sau `if (...)`.",
+        "Quên `break` trong `switch`.",
+        "Viết `0 <= x <= 10` thay cho `0 <= x && x <= 10`."
       ],
       "visualizationIdea": "Sơ đồ khối phân loại tam giác: dữ liệu chảy qua từng hình thoi điều kiện và sáng lên nhánh được chọn.",
       "references": [
@@ -249,14 +249,14 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Vòng lặp giúp chương trình làm một việc nhiều lần. C++ có ba loại: for, while và do-while, cùng hai lệnh điều khiển break và continue. Bài này cũng dạy cách đọc nhiều test và đọc dữ liệu đến hết file.",
-      "intuition": "Giống như chạy vòng quanh sân trường: for là chạy đúng 5 vòng, while là chạy đến khi mệt thì dừng, do-while là chạy ít nhất 1 vòng rồi mới hỏi có chạy tiếp không.",
+      "summary": "Vòng lặp cho chương trình làm một việc nhiều lần. C++ có ba loại vòng lặp `for`, `while`, `do-while` và hai lệnh điều khiển `break`, `continue`. Bài này cũng hướng dẫn đọc nhiều test và đọc dữ liệu đến hết file.",
+      "intuition": "`for` lặp đúng số lần định trước, `while` lặp đến khi điều kiện sai, còn `do-while` chạy thân ít nhất một lần rồi mới kiểm tra. Chạy quanh sân trường cũng vậy: chạy đúng 5 vòng, chạy đến khi mệt thì dừng, hoặc chạy 1 vòng rồi mới hỏi có chạy tiếp không.",
       "keyIdeas": [
-        "for dùng khi biết trước số lần lặp; while dùng khi lặp đến lúc điều kiện sai; do-while luôn chạy ít nhất một lần.",
-        "break thoát hẳn vòng lặp trong cùng; continue bỏ qua phần còn lại và sang lần lặp sau.",
-        "Vòng lặp lồng nhau: vòng trong chạy hết mỗi lần vòng ngoài chạy một lần, tổng số bước là tích số lần lặp.",
-        "Bài nhiều test: cin >> T; while (T--) { ... }.",
-        "Đọc đến hết file: while (cin >> x) { ... }."
+        "`for` dùng khi biết trước số lần lặp; `while` lặp đến lúc điều kiện sai; `do-while` luôn chạy ít nhất một lần.",
+        "`break` thoát hẳn vòng lặp trong cùng; `continue` bỏ phần còn lại của lần lặp này và sang lần lặp sau.",
+        "Với vòng lặp lồng nhau, vòng trong chạy hết mỗi lần vòng ngoài chạy một lần, nên tổng số bước là tích các số lần lặp.",
+        "Bài nhiều test: `cin >> T; while (T--) { ... }`.",
+        "Đọc đến hết file: `while (cin >> x) { ... }`."
       ],
       "complexity": {
         "time": "—",
@@ -264,11 +264,11 @@
       },
       "pitfalls": [
         "Quên cập nhật biến điều kiện khiến vòng lặp chạy vô hạn.",
-        "Đặt dấu ; ngay sau for (...) hoặc while (...) làm thân vòng lặp rỗng.",
-        "Sai cận: nhầm i < n với i <= n nên lặp thiếu hoặc thừa một lần.",
+        "Đặt dấu `;` ngay sau `for (...)` hoặc `while (...)` làm thân vòng lặp rỗng.",
+        "Sai cận: nhầm `i < n` với `i <= n` nên lặp thiếu hoặc thừa một lần.",
         "Quên khởi tạo lại biến tổng cho mỗi test trong bài nhiều test."
       ],
-      "visualizationIdea": "Minh hoạ từng lần lặp của for: biến i tăng dần, điều kiện được kiểm tra, biến tổng thay đổi, đến khi điều kiện sai thì thoát.",
+      "visualizationIdea": "Minh họa từng lần lặp của for: biến i tăng dần, điều kiện được kiểm tra, biến tổng thay đổi, đến khi điều kiện sai thì thoát.",
       "references": [
         {
           "label": "VNOI Wiki",
@@ -292,26 +292,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 5,
-      "summary": "Các khuôn mẫu vòng lặp hay gặp trong đề THCS: tính tổng, đếm, tìm max/min, tách chữ số, đổi sang hệ 2 và hệ 16, kiểm tra tính chất của số và in hình bằng ký tự. Bài cũng chỉ ra lỗi tràn int khi cộng nhiều số lớn.",
-      "intuition": "Giống các món cơ bản trong nấu ăn: biết luộc, rán, xào thì món mới nào cũng ghép được. Mỗi khuôn vòng lặp là một món cơ bản để ghép thành lời giải.",
+      "summary": "Đề THCS hay dùng vài khuôn vòng lặp: tính tổng, đếm, tìm max/min, tách chữ số, đổi sang hệ 2 và hệ 16. Bài này cũng luyện kiểm tra tính chất của số, in hình bằng ký tự và chỉ ra lỗi tràn `int` khi cộng nhiều số lớn.",
+      "intuition": "Phần lớn bài vòng lặp ở THCS ghép từ vài khuôn nhỏ: cộng dồn, đếm, giữ max/min, tách chữ số. Thuộc các khuôn này thì gặp đề mới chỉ cần chọn và ghép chúng lại. Giống nấu ăn: biết luộc, rán, xào thì món mới nào cũng làm được.",
       "keyIdeas": [
-        "Tổng bắt đầu từ 0, tích bắt đầu từ 1, đếm bắt đầu từ 0.",
-        "Max/min lấy phần tử đầu tiên làm mốc rồi cập nhật dần.",
-        "Tách chữ số: n % 10 lấy chữ số cuối, n /= 10 bỏ chữ số cuối.",
-        "Đổi hệ cơ số b: lấy số dư khi chia cho b, đọc các số dư theo thứ tự ngược lại.",
-        "Tổng của 1e5 số đến 1e9 lên tới 1e14, phải dùng long long."
+        "Tổng bắt đầu từ 0, tích bắt đầu từ 1, biến đếm bắt đầu từ 0.",
+        "Tìm max/min: lấy phần tử đầu tiên làm mốc rồi cập nhật dần.",
+        "Tách chữ số: `n % 10` lấy chữ số cuối, `n /= 10` bỏ chữ số cuối.",
+        "Đổi sang hệ cơ số $b$: lấy các số dư khi chia liên tiếp cho $b$, rồi đọc chúng theo thứ tự ngược lại.",
+        "Tổng của $10^5$ số, mỗi số tới $10^9$, có thể lên tới $10^{14}$, nên phải dùng `long long`."
       ],
       "complexity": {
-        "time": "O(n)",
-        "space": "O(1)"
+        "time": "$O(n)$",
+        "space": "$O(1)$"
       },
       "pitfalls": [
-        "Dùng int cho tổng nên bị tràn số, ra kết quả âm vô lý.",
-        "Khởi tạo max bằng 0 trong khi mọi số đều âm.",
-        "Tách chữ số bằng while (n > 0) bỏ sót trường hợp n = 0.",
-        "Quên đảo ngược xâu số dư khi đổi cơ số."
+        "Dùng `int` cho tổng nên bị tràn số, ra kết quả âm vô lý.",
+        "Lấy 0 làm giá trị max ban đầu trong khi mọi số đều âm.",
+        "Tách chữ số bằng `while (n > 0)` bỏ sót trường hợp `n` bằng 0.",
+        "Quên đảo ngược dãy số dư khi đổi cơ số."
       ],
-      "visualizationIdea": "Minh hoạ phép đổi 13 sang hệ 2: mỗi bước chia 2 hiện số dư xếp chồng, cuối cùng đọc từ dưới lên thành 1101.",
+      "visualizationIdea": "Minh họa phép đổi 13 sang hệ 2: mỗi bước chia 2 hiện số dư xếp chồng, cuối cùng đọc từ dưới lên thành 1101.",
       "references": [
         {
           "label": "VNOI Wiki",
@@ -335,26 +335,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Chạy đúng ví dụ trong đề chưa đủ để được điểm tối đa. Bài này dạy cách đọc kỹ giới hạn và dạng vào/ra, tự soạn test biên, in giá trị trung gian để tìm lỗi và nhận ra những lỗi thường gặp nhất.",
-      "intuition": "Giống tự làm đề thử trước khi đi thi: em tự ra câu hỏi khó cho chính mình, tự chấm, để tìm lỗi trước khi giám khảo tìm ra.",
+      "summary": "Chạy đúng ví dụ trong đề chưa đủ để được điểm tối đa. Cần đọc kỹ giới hạn và dạng vào ra, tự soạn test biên, in giá trị trung gian để tìm lỗi và nhận ra các lỗi hay gặp.",
+      "intuition": "Tự soạn test khó, chạy thử và so với kết quả tính tay để tìm lỗi trước khi máy chấm tìm ra. Làm đề thử trước khi đi thi cũng vậy: tự ra câu khó cho mình rồi tự chấm.",
       "keyIdeas": [
         "Đọc kỹ giới hạn để chọn kiểu dữ liệu và biết có số âm, số 0 hay không.",
         "Luôn thử test biên: nhỏ nhất, lớn nhất, các số bằng nhau, số âm.",
-        "In giá trị trung gian ra cerr để khoanh vùng bước bị sai.",
-        "Sửa xong một lỗi phải chạy lại toàn bộ test cũ.",
-        "So sánh số thực bằng fabs(a - b) < eps thay vì ==."
+        "In giá trị trung gian ra `cerr` để khoanh vùng bước bị sai.",
+        "Sửa xong một lỗi thì chạy lại toàn bộ test cũ.",
+        "So sánh số thực bằng `fabs(a - b) < eps`, không dùng `==`."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Chia cho 0 khi n = 0 hoặc mẫu số bằng 0.",
-        "Quên khởi tạo biến tổng, hoặc nhầm = với == trong điều kiện.",
-        "Sai cận vòng lặp và tràn int khi cộng nhiều số lớn.",
-        "Quên xóa dòng in debug ra cout trước khi nộp."
+        "Chia cho 0 khi `n` bằng 0 hoặc khi mẫu số bằng 0.",
+        "Quên khởi tạo biến tổng, hoặc nhầm `=` với `==` trong điều kiện.",
+        "Sai cận vòng lặp, hoặc tràn `int` khi cộng nhiều số lớn.",
+        "Quên xóa dòng in debug ra `cout` trước khi nộp."
       ],
-      "visualizationIdea": "Minh hoạ một bảng theo dõi biến: mỗi lần lặp hiện i, a và sum, đánh dấu đỏ ngay dòng giá trị bắt đầu sai.",
+      "visualizationIdea": "Minh họa một bảng theo dõi biến: mỗi lần lặp hiện i, a và sum, đánh dấu đỏ ngay dòng giá trị bắt đầu sai.",
       "references": [
         {
           "label": "VNOI Wiki",
@@ -378,26 +378,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 5,
-      "summary": "Mảng là dãy ô nhớ liền nhau cùng kiểu, truy cập bằng chỉ số. Bài này dạy khai báo, duyệt, chèn/xóa, đảo mảng, dịch vòng, kiểm tra đối xứng và đếm tần suất bằng mảng đánh dấu.",
-      "intuition": "Giống dãy tủ đựng đồ ở siêu thị có số hiệu: muốn lấy đồ ở tủ số 3 thì đi thẳng tới tủ 3, không cần mở các tủ khác.",
+      "summary": "Mảng là dãy ô nhớ liền nhau cùng kiểu, truy cập bằng chỉ số. Các thao tác chính gồm khai báo, duyệt, chèn, xóa, đảo mảng, dịch vòng, kiểm tra đối xứng và đếm tần suất bằng mảng đánh dấu.",
+      "intuition": "Biết chỉ số thì lấy được ngay phần tử, không phải duyệt qua các phần tử đứng trước. Giống dãy tủ gửi đồ có số hiệu ở siêu thị: muốn lấy đồ ở tủ số 3 thì đi thẳng tới tủ 3.",
       "keyIdeas": [
-        "Chỉ số mảng C++ bắt đầu từ 0; dùng chỉ số từ 1 thì khai báo dư vài ô.",
-        "Mảng toàn cục tự bằng 0 và khai báo được rất lớn; mảng cục bộ chứa giá trị rác.",
-        "Phần tử đối diện a[i] trong mảng 1..n là a[n + 1 - i].",
+        "Chỉ số mảng trong C++ bắt đầu từ 0; muốn dùng chỉ số từ 1 thì khai báo dư vài ô.",
+        "Mảng toàn cục tự bằng 0 và khai báo được kích thước lớn; mảng cục bộ chứa giá trị rác.",
+        "Với mảng đánh số từ 1 đến `n`, phần tử đối diện của `a[i]` là `a[n + 1 - i]`.",
         "Chèn thì dời phần tử từ cuối về đầu; xóa thì dời từ đầu về cuối.",
-        "Mảng đánh dấu cnt[v] đếm số lần giá trị v xuất hiện khi v đủ nhỏ."
+        "Mảng đánh dấu `cnt[v]` đếm số lần giá trị `v` xuất hiện, dùng được khi `v` đủ nhỏ."
       ],
       "complexity": {
-        "time": "O(n)",
-        "space": "O(n)"
+        "time": "$O(n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Truy cập ngoài mảng (a[n] với mảng a[n], a[-1]) không báo lỗi mà cho kết quả sai hoặc Runtime Error.",
-        "Khai báo mảng lớn trong main gây tràn bộ nhớ ngăn xếp.",
+        "Truy cập ngoài mảng, như `a[n]` với mảng khai báo `a[n]` hay `a[-1]`, không báo lỗi mà cho kết quả sai hoặc Runtime Error.",
+        "Khai báo mảng lớn trong `main` gây tràn bộ nhớ ngăn xếp.",
         "Dời phần tử sai chiều khi chèn nên ghi đè mất dữ liệu.",
-        "Quên lấy k % n khi dịch vòng với k rất lớn."
+        "Quên lấy `k % n` khi dịch vòng với `k` có thể lớn hơn `n`."
       ],
-      "visualizationIdea": "Minh hoạ dãy ô có số hiệu, hai con trỏ i và n + 1 - i tiến lại gần nhau để đảo mảng hoặc kiểm tra đối xứng.",
+      "visualizationIdea": "Minh họa dãy ô có số hiệu, hai con trỏ i và n + 1 - i tiến lại gần nhau để đảo mảng hoặc kiểm tra đối xứng.",
       "references": [
         {
           "label": "VNOI Wiki",
@@ -421,26 +421,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Mảng hai chiều là bảng có hàng và cột, truy cập bằng a[i][j]. Bài này dạy duyệt theo hàng, cột, đường chéo, làm việc với lưới ký tự, xét ô kề bằng mảng hướng dx/dy, chuyển vị và xoay bảng.",
-      "intuition": "Giống sơ đồ chỗ ngồi trong rạp phim: muốn tìm ghế, em cần biết hàng mấy và cột mấy; các ghế bên cạnh là ô kề.",
+      "summary": "Mảng hai chiều là bảng có hàng và cột, truy cập bằng `a[i][j]`. Phần thực hành gồm duyệt theo hàng, cột, đường chéo, làm việc với lưới ký tự, xét ô kề bằng mảng hướng `dx`, `dy`, chuyển vị và xoay bảng.",
+      "intuition": "Mỗi ô của bảng được xác định bằng hai số: chỉ số hàng và chỉ số cột. Sơ đồ ghế trong rạp phim cũng vậy: tìm ghế cần biết hàng mấy, cột mấy, còn các ghế sát bên là ô kề.",
       "keyIdeas": [
-        "Ô ở hàng i, cột j là a[i][j]; lưới ký tự đọc mỗi dòng thành một string.",
-        "Đường chéo chính i == j, đường chéo phụ i + j == n - 1 (bảng vuông).",
-        "Mảng hướng dx/dy gom việc xét 4 (hoặc 8) ô kề vào một vòng lặp.",
+        "Ô ở hàng `i`, cột `j` là `a[i][j]`; lưới ký tự thì đọc mỗi dòng thành một `string`.",
+        "Trên bảng vuông `n` hàng, đường chéo chính gồm các ô có `i == j`, đường chéo phụ gồm các ô có `i + j == n - 1`.",
+        "Mảng hướng `dx`, `dy` gom việc xét 4 (hoặc 8) ô kề vào một vòng lặp.",
         "Luôn kiểm tra ô kề còn nằm trong bảng trước khi truy cập.",
-        "Chuyển vị b[j][i] = a[i][j]; xoay phải 90 độ b[j][n - 1 - i] = a[i][j]."
+        "Chuyển vị gán `b[j][i] = a[i][j]`, xoay phải 90 độ gán `b[j][n - 1 - i] = a[i][j]`."
       ],
       "complexity": {
-        "time": "O(n·m)",
-        "space": "O(n·m)"
+        "time": "$O(n m)$",
+        "space": "$O(n m)$"
       },
       "pitfalls": [
-        "Truy cập ra ngoài bảng khi xét ô kề của ô ở mép.",
-        "Nhầm giới hạn n (số hàng) và m (số cột) với bảng không vuông.",
-        "Quên rằng bảng sau khi xoay hoặc chuyển vị có kích thước m x n.",
-        "Khai báo mảng hai chiều lớn trong main gây tràn bộ nhớ ngăn xếp."
+        "Truy cập ra ngoài bảng khi xét ô kề của ô nằm ở mép.",
+        "Nhầm giới hạn `n` (số hàng) với `m` (số cột) khi bảng không vuông.",
+        "Quên rằng bảng $n \\times m$ sau khi xoay hoặc chuyển vị có kích thước $m \\times n$.",
+        "Khai báo mảng hai chiều lớn trong `main` gây tràn bộ nhớ ngăn xếp."
       ],
-      "visualizationIdea": "Minh hoạ một lưới ô vuông: chọn một ô, tô sáng 4 ô kề theo dx/dy, ô nằm ngoài bảng hiện mờ và bị bỏ qua.",
+      "visualizationIdea": "Minh họa một lưới ô vuông: chọn một ô, tô sáng 4 ô kề theo dx, dy; ô nằm ngoài bảng hiện mờ và bị bỏ qua.",
       "references": [
         {
           "label": "VNOI Wiki",
@@ -464,24 +464,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Ký tự char thực chất là một con số (mã ASCII), còn string là dãy ký tự đánh số từ 0. Bài học cách đọc xâu bằng cin và getline, dùng các hàm size, substr, find, erase, insert và đổi qua lại giữa số và xâu.",
-      "intuition": "Xâu như một đoàn tàu, mỗi toa chở một ký tự và có số toa bắt đầu từ 0.",
+      "summary": "Ký tự `char` thực chất là một con số (mã ASCII), còn `string` là dãy ký tự đánh số từ 0. Em sẽ học đọc xâu bằng `cin` và `getline`, dùng các hàm `size`, `substr`, `find`, `erase`, `insert` và đổi qua lại giữa số và xâu.",
+      "intuition": "Xâu lưu các ký tự liền nhau, ký tự đầu tiên có chỉ số 0. Giống một đoàn tàu: mỗi toa chở một ký tự, và toa đầu mang số 0.",
       "keyIdeas": [
-        "Mỗi char ứng với một mã ASCII: 'A' = 65, 'a' = 97, '0' = 48",
-        "cin >> s đọc một từ, getline(cin, s) đọc cả dòng",
-        "Sau cin >> n phải cin.ignore() hoặc dùng getline(cin >> ws, s) để tránh lỗi trôi dòng",
-        "find trả về string::npos khi không tìm thấy",
-        "stoi/stoll đổi xâu thành số, to_string đổi số thành xâu"
+        "Mỗi `char` ứng với một mã ASCII: `'A'` là 65, `'a'` là 97, `'0'` là 48.",
+        "`cin >> s` đọc một từ, `getline(cin, s)` đọc cả dòng.",
+        "Sau `cin >> n` phải gọi `cin.ignore()` hoặc dùng `getline(cin >> ws, s)` để tránh lỗi trôi dòng.",
+        "`find` trả về `string::npos` khi không tìm thấy.",
+        "`stoi`, `stoll` đổi xâu thành số; `to_string` đổi số thành xâu."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Gọi getline ngay sau cin >> n nên đọc ra xâu rỗng",
-        "So sánh kết quả find với -1 thay vì string::npos",
-        "Truy cập s[i] vượt quá s.size() - 1",
-        "Dùng stoi cho số vượt phạm vi int"
+        "Gọi `getline` ngay sau `cin >> n` nên đọc ra xâu rỗng.",
+        "So sánh kết quả `find` với `-1` thay cho `string::npos`.",
+        "Truy cập `s[i]` với `i` vượt quá `s.size() - 1`.",
+        "Dùng `stoi` cho số vượt phạm vi `int`."
       ],
       "visualizationIdea": "Vẽ xâu thành dãy ô có chỉ số và mã ASCII bên dưới, tô màu đoạn mà substr/find/erase tác động tới.",
       "references": []
@@ -498,25 +498,25 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Tổng hợp các dạng bài xâu hay gặp ở đề THCS: chuẩn hóa họ tên, tách từ và tách số, đếm tần suất ký tự, kiểm tra xâu đối xứng, nén xâu và đếm số lần xuất hiện của mẫu. Mỗi dạng chỉ cần một vòng lặp đi qua từng ký tự.",
-      "intuition": "Như cầm bút chỉ vào từng chữ từ trái sang phải, vừa đi vừa ghi chép lại điều cần đếm.",
+      "summary": "Đề THCS hay có các dạng bài xâu: chuẩn hóa họ tên, tách từ, tách số và đếm tần suất ký tự. Ngoài ra còn kiểm tra xâu đối xứng, nén xâu và đếm số lần xuất hiện của mẫu. Hầu hết các dạng chỉ cần một vòng lặp đi qua từng ký tự.",
+      "intuition": "Một biến chạy qua từng ký tự từ trái sang phải, vừa đi vừa cập nhật các biến đếm. Cầm bút chỉ vào từng chữ cũng vậy: vừa dò vừa ghi lại điều cần đếm.",
       "keyIdeas": [
-        "stringstream kèm while (ss >> w) tách từ và tự bỏ dấu cách thừa",
-        "Tách số: x = x * 10 + (c - '0'), nhớ chốt số cuối",
-        "Đếm tần suất bằng mảng cnt[256]",
-        "Đối xứng: so s[i] với s[n-1-i]",
-        "Nén xâu: đếm độ dài từng đoạn ký tự giống nhau liên tiếp",
-        "Đếm mẫu trực tiếp: thử mọi vị trí, O(n*m)"
+        "`stringstream` kèm `while (ss >> w)` tách từ và tự bỏ dấu cách thừa.",
+        "Tách số bằng `x = x * 10 + (c - '0')`, nhớ chốt số cuối.",
+        "Đếm tần suất bằng mảng `cnt[256]`.",
+        "Kiểm tra đối xứng: so `s[i]` với `s[n - 1 - i]`.",
+        "Nén xâu: đếm độ dài từng đoạn ký tự giống nhau liên tiếp.",
+        "Đếm mẫu trực tiếp bằng cách thử mọi vị trí bắt đầu mất $O(n m)$, với $n$, $m$ là độ dài xâu và độ dài mẫu."
       ],
       "complexity": {
-        "time": "O(n) cho các dạng duyệt một lần; O(n*m) cho so khớp mẫu trực tiếp",
-        "space": "O(n)"
+        "time": "$O(n)$ cho các dạng duyệt một lần; $O(n m)$ cho so khớp mẫu trực tiếp",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Dùng cin >> thay vì getline khi đọc họ tên",
-        "Quên chốt số cuối cùng khi xâu kết thúc bằng chữ số",
-        "Bỏ sót các lần xuất hiện chồng nhau của mẫu",
-        "Không đọc kỹ đề nén xâu có ghi số 1 hay không"
+        "Dùng `cin >>` thay cho `getline` khi đọc họ tên.",
+        "Quên chốt số cuối cùng khi xâu kết thúc bằng chữ số.",
+        "Bỏ sót các lần xuất hiện chồng nhau của mẫu.",
+        "Không đọc kỹ đề nén xâu có yêu cầu ghi số 1 cho đoạn dài 1 hay không."
       ],
       "visualizationIdea": "Một con trỏ chạy dọc xâu, gom các đoạn ký tự giống nhau thành khối màu để ra xâu nén.",
       "references": []
@@ -533,24 +533,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Hàm giúp viết một đoạn xử lý một lần và gọi lại nhiều lần. Bài học cách định nghĩa hàm, giá trị trả về, phân biệt truyền tham trị với tham chiếu, truyền mảng/vector vào hàm, và phạm vi của biến toàn cục, cục bộ.",
-      "intuition": "Hàm như chiếc máy xay sinh tố: bỏ nguyên liệu vào, nhận cốc sinh tố ra; tham trị là đưa bản photo, tham chiếu là đưa bản gốc.",
+      "summary": "Hàm cho phép viết một đoạn xử lý một lần rồi gọi lại nhiều lần. Bài này dạy định nghĩa hàm, giá trị trả về, truyền tham trị và tham chiếu, truyền mảng hay `vector` vào hàm. Cuối bài là phạm vi của biến toàn cục và biến cục bộ.",
+      "intuition": "Hàm nhận dữ liệu qua tham số và trả kết quả ra. Truyền tham trị thì hàm làm trên bản sao, truyền tham chiếu thì hàm sửa thẳng biến gốc. Giống đưa cho người khác bản photo hay bản gốc của một tờ giấy.",
       "keyIdeas": [
-        "Kiểu trả về void nghĩa là hàm không trả về gì",
-        "Tham trị làm việc trên bản sao, tham chiếu (&) sửa thẳng biến gốc",
-        "Truyền vector lớn bằng const & để không phải chép",
-        "Mảng thường luôn được truyền như tham chiếu",
-        "Biến toàn cục tự bằng 0 và dùng được ở mọi hàm"
+        "Kiểu trả về `void` nghĩa là hàm không trả về giá trị.",
+        "Tham trị làm việc trên bản sao, tham chiếu (`&`) sửa thẳng biến gốc.",
+        "Truyền `vector` lớn bằng `const &` để khỏi phải chép.",
+        "Mảng thường luôn được truyền như tham chiếu.",
+        "Biến toàn cục tự bằng 0 và dùng được ở mọi hàm."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Quên & khi truyền vector/string lớn nên bị chép nhiều lần, quá thời gian",
-        "Hàm có kiểu trả về nhưng quên return ở một nhánh",
-        "Biến cục bộ trùng tên che mất biến toàn cục",
-        "Khai báo mảng rất lớn trong hàm gây tràn ngăn xếp"
+        "Quên `&` khi truyền `vector` hay `string` lớn nên bị chép nhiều lần, quá thời gian.",
+        "Hàm có kiểu trả về nhưng quên `return` ở một nhánh.",
+        "Biến cục bộ trùng tên che mất biến toàn cục.",
+        "Khai báo mảng lớn trong hàm gây tràn ngăn xếp."
       ],
       "visualizationIdea": "Hai hộp biến cạnh nhau: gọi tham trị thì tạo hộp sao chép, gọi tham chiếu thì mũi tên trỏ thẳng vào hộp gốc.",
       "references": []
@@ -567,30 +567,30 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "struct gom nhiều thông tin của một đối tượng vào một kiểu dữ liệu mới; pair và tuple là các bộ giá trị có sẵn. Bài học cách so sánh pair theo thứ tự từ điển và tự định nghĩa toán tử < cho struct để chuẩn bị cho sắp xếp.",
-      "intuition": "struct như tấm thẻ học sinh ghi đủ tên, điểm; pair là tấm thẻ chỉ có hai ô.",
+      "summary": "`struct` gom nhiều thông tin của một đối tượng vào một kiểu dữ liệu mới; `pair` và `tuple` là các bộ giá trị có sẵn. Học xong, em so sánh được `pair` theo thứ tự từ điển và tự định nghĩa được toán tử `<` cho `struct` để chuẩn bị cho sắp xếp.",
+      "intuition": "`struct` gom các thông tin của một đối tượng thành một biến, mỗi thông tin là một trường có tên. Giống tấm thẻ học sinh ghi đủ tên và điểm, còn `pair` là tấm thẻ chỉ có hai ô.",
       "keyIdeas": [
-        "struct định nghĩa kiểu mới, truy cập trường bằng dấu chấm",
-        "pair có first, second; tuple lấy phần tử bằng get<k>",
-        "pair và tuple so sánh theo thứ tự từ điển",
-        "operator< trả về true khi phần tử hiện tại đứng trước",
-        "C++17 cho phép auto [a, b] = p để tách ra từng biến"
+        "`struct` định nghĩa kiểu mới, truy cập trường bằng dấu chấm.",
+        "`pair` có `first`, `second`; `tuple` lấy phần tử bằng `get<k>`.",
+        "`pair` và `tuple` so sánh theo thứ tự từ điển.",
+        "`operator<` trả về `true` khi phần tử hiện tại phải đứng trước phần tử kia.",
+        "C++17 cho phép viết `auto [a, b] = p` để tách ra từng biến."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Quên dấu ; sau } của struct",
-        "Viết operator< thiếu const hoặc thiếu tham chiếu const",
-        "Dùng <= trong operator< khiến hai phần tử bằng nhau vẫn trả về true"
+        "Quên dấu `;` sau dấu `}` của `struct`.",
+        "Viết `operator<` thiếu `const` hoặc thiếu tham chiếu `const`.",
+        "Dùng `<=` trong `operator<` khiến hai phần tử bằng nhau vẫn trả về `true`."
       ],
       "visualizationIdea": "Hai cặp số đặt chồng nhau, tô sáng first được so trước, chỉ khi bằng nhau mới tô sáng second.",
       "references": []
     },
     {
       "id": "stl-vector-algorithms",
-      "title": "Mảng động vector và các hàm có sẵn (sort, reverse...)",
+      "title": "Mảng động vector và các hàm có sẵn",
       "stage": "stage-4",
       "order": 2,
       "prerequisites": [
@@ -601,25 +601,25 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "vector là mảng có thể co giãn, biết luôn số phần tử của mình. Bài học dùng vector (kể cả vector 2 chiều), iterator, range-for và các hàm có sẵn sort, reverse, min/max_element, accumulate, unique, lower_bound.",
-      "intuition": "Mảng thường như hộp bút cố định số ngăn, còn vector như chiếc túi co giãn thêm bút bao nhiêu cũng được.",
+      "summary": "`vector` là mảng co giãn được và luôn biết số phần tử của mình. Bài này dạy dùng `vector` (kể cả `vector` hai chiều), iterator, range-for và các hàm có sẵn `sort`, `reverse`, `min_element`, `max_element`, `accumulate`, `unique`, `lower_bound`.",
+      "intuition": "Mảng thường có kích thước cố định từ lúc khai báo, còn `vector` tự nới rộng mỗi khi thêm phần tử. Giống hộp bút có số ngăn cố định so với chiếc túi đựng thêm bút bao nhiêu cũng được.",
       "keyIdeas": [
-        "push_back thêm vào cuối, resize đổi kích thước",
-        "v.begin() chỉ phần tử đầu, v.end() chỉ vị trí ngay sau phần tử cuối",
-        "sort sắp tăng dần trong O(n log n), thêm greater<int>() để sắp giảm",
-        "accumulate cần giá trị đầu 0LL để không tràn",
-        "unique chỉ xóa phần tử trùng liền nhau, phải sort trước rồi erase",
-        "lower_bound trên dãy đã sắp trả về vị trí đầu tiên >= x"
+        "`push_back` thêm vào cuối, `resize` đổi kích thước.",
+        "`v.begin()` chỉ phần tử đầu, `v.end()` chỉ vị trí ngay sau phần tử cuối.",
+        "`sort` sắp tăng dần trong $O(n \\log n)$; thêm `greater<int>()` để sắp giảm dần.",
+        "`accumulate` cần giá trị đầu `0LL` để tổng không tràn.",
+        "`unique` chỉ gom các phần tử trùng đứng liền nhau, nên phải `sort` trước rồi `erase` phần thừa.",
+        "`lower_bound` trên dãy đã sắp trả về vị trí đầu tiên có giá trị không nhỏ hơn `x`."
       ],
       "complexity": {
-        "time": "O(n log n) cho sort, O(n) cho reverse/accumulate/unique, O(log n) cho lower_bound",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$ cho `sort`; $O(n)$ cho `reverse`, `accumulate`, `unique`; $O(\\log n)$ cho `lower_bound`",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "accumulate với giá trị đầu 0 làm tổng bị tràn int",
-        "Gọi unique mà không sort trước hoặc quên erase",
-        "Dùng lower_bound trên dãy chưa sắp",
-        "Gọi *max_element trên vector rỗng"
+        "Dùng `accumulate` với giá trị đầu `0` làm tổng bị tràn `int`.",
+        "Gọi `unique` mà không `sort` trước, hoặc quên `erase`.",
+        "Dùng `lower_bound` trên dãy chưa sắp.",
+        "Gọi `*max_element` trên `vector` rỗng."
       ],
       "visualizationIdea": "Dãy ô số biến đổi qua từng lệnh sort, unique, lower_bound với hai mũi tên begin và end.",
       "references": [
@@ -641,24 +641,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "STL có sẵn các cấu trúc stack, queue, deque, priority_queue, set và map. Bài này dạy cách khai báo, các thao tác cơ bản và cảm nhận thao tác nào nhanh để chọn cấu trúc phù hợp.",
-      "intuition": "Mỗi cấu trúc là một loại hộp đựng: stack như chồng đĩa, queue như hàng người mua vé, priority_queue như phòng cấp cứu gọi người nặng nhất trước, set như danh sách không trùng tự xếp thứ tự, map như cuốn từ điển tra theo khóa.",
+      "summary": "STL có sẵn các cấu trúc `stack`, `queue`, `deque`, `priority_queue`, `set` và `map`. Bài này dạy cách khai báo, các thao tác cơ bản và chi phí của từng thao tác để chọn cấu trúc phù hợp.",
+      "intuition": "Mỗi cấu trúc trả lời nhanh một loại câu hỏi: `stack` lấy phần tử vào sau cùng, `queue` lấy phần tử vào sớm nhất, `priority_queue` lấy phần tử lớn nhất. Còn `set` giữ các giá trị không trùng theo thứ tự tăng, `map` tra giá trị theo khóa. Giống chồng đĩa, hàng người mua vé, phòng cấp cứu gọi người nặng nhất trước, danh sách tên không trùng và cuốn từ điển.",
       "keyIdeas": [
-        "stack: vào sau ra trước; queue: vào trước ra trước; deque: thêm bớt được ở cả hai đầu, mọi thao tác O(1).",
-        "priority_queue mặc định lấy ra phần tử lớn nhất; dùng greater<int> để lấy nhỏ nhất; push/pop O(log n).",
-        "set tự sắp tăng dần và bỏ phần tử trùng; insert, erase, count đều O(log n).",
-        "map gắn mỗi khóa với một giá trị, duyệt theo khóa tăng dần; thích hợp để đếm tần suất.",
-        "Chọn cấu trúc theo câu hỏi cần trả lời nhiều lần: tìm kiếm lặp lại trên vector là O(n) mỗi lần, trên set chỉ O(log n)."
+        "`stack` vào sau ra trước; `queue` vào trước ra trước; `deque` thêm bớt được ở cả hai đầu; mọi thao tác đều $O(1)$.",
+        "`priority_queue` mặc định lấy ra phần tử lớn nhất, dùng `greater<int>` để lấy nhỏ nhất; `push`, `pop` mất $O(\\log n)$.",
+        "`set` tự sắp tăng dần và bỏ phần tử trùng; `insert`, `erase`, `count` đều $O(\\log n)$.",
+        "`map` gắn mỗi khóa với một giá trị và duyệt theo khóa tăng dần, hợp để đếm tần suất.",
+        "Chọn cấu trúc theo câu hỏi phải trả lời nhiều lần: tìm kiếm trên `vector` mất $O(n)$ mỗi lần, trên `set` chỉ $O(\\log n)$."
       ],
       "complexity": {
-        "time": "O(1) với stack/queue/deque; O(log n) mỗi thao tác với priority_queue/set/map",
-        "space": "O(n)"
+        "time": "$O(1)$ với `stack`, `queue`, `deque`; $O(\\log n)$ mỗi thao tác với `priority_queue`, `set`, `map`",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Gọi top(), front() hoặc pop() khi cấu trúc đang rỗng gây lỗi chạy (RE).",
-        "Viết m[k] để đọc cũng tự thêm khóa k với giá trị 0; muốn kiểm tra tồn tại dùng m.count(k).",
-        "Quên rằng set bỏ phần tử trùng nên size() nhỏ hơn số lần chèn.",
-        "Nhầm priority_queue mặc định là lấy nhỏ nhất (thực ra là lớn nhất)."
+        "Gọi `top()`, `front()` hoặc `pop()` khi cấu trúc đang rỗng gây lỗi chạy (RE).",
+        "Đọc `m[k]` cũng tự thêm khóa `k` với giá trị 0; muốn kiểm tra khóa có tồn tại thì dùng `m.count(k)`.",
+        "Quên rằng `set` bỏ phần tử trùng nên `size()` có thể nhỏ hơn số lần chèn.",
+        "Tưởng `priority_queue` mặc định lấy phần tử nhỏ nhất, trong khi nó lấy phần tử lớn nhất."
       ],
       "visualizationIdea": "Đẩy cùng một dãy 3, 1, 2 vào stack, queue, priority_queue và set đặt cạnh nhau, rồi hoạt hình thứ tự lấy ra của từng cấu trúc.",
       "references": [
@@ -684,23 +684,23 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 1,
-      "summary": "Khi dữ liệu lớn, cin/cout mặc định có thể làm bài bị TLE dù thuật toán đúng. Hai dòng ios::sync_with_stdio(false) và cin.tie(nullptr), cùng thói quen dùng '\\n' thay endl, giúp đọc ghi nhanh hơn nhiều lần.",
-      "intuition": "Người thu ngân mặc định cứ tính xong một món lại chạy ra báo sổ; nhập xuất nhanh là bảo họ tính hết cả giỏ hàng rồi báo một lần.",
+      "summary": "Khi dữ liệu lớn, `cin` và `cout` mặc định có thể làm bài bị TLE dù thuật toán đúng. Hai dòng `ios::sync_with_stdio(false)` và `cin.tie(nullptr)`, cùng thói quen dùng `'\\n'` thay cho `endl`, giúp đọc ghi nhanh hơn nhiều lần.",
+      "intuition": "Mặc định, `cin` và `cout` phải đồng bộ với `scanf`, `printf`, và `cout` bị xả bộ đệm trước mỗi lần đọc, nên đọc ghi chậm. Nhập xuất nhanh tắt hai việc đó. Giống thu ngân tính hết cả giỏ hàng rồi mới báo sổ một lần, thay cho báo sau từng món.",
       "keyIdeas": [
-        "ios::sync_with_stdio(false) tắt việc cin/cout phải đồng bộ với scanf/printf của C.",
-        "cin.tie(nullptr) để cin không bắt cout xả bộ đệm trước mỗi lần đọc.",
-        "endl vừa xuống dòng vừa xả bộ đệm nên chậm; dùng '\\n' khi in nhiều dòng.",
-        "Thi theo file .INP/.OUT: gọi freopen trước, sau đó mới tới hai dòng nhập xuất nhanh.",
-        "Đo thực tế đọc 1e6 số: chênh lệch thời gian giữa hai cách thường lên tới nhiều lần."
+        "`ios::sync_with_stdio(false)` tắt việc `cin`, `cout` phải đồng bộ với `scanf`, `printf` của thư viện `cstdio`.",
+        "`cin.tie(nullptr)` để `cin` không bắt `cout` xả bộ đệm trước mỗi lần đọc.",
+        "`endl` vừa xuống dòng vừa xả bộ đệm nên chậm; in nhiều dòng thì dùng `'\\n'`.",
+        "Thi theo file .INP/.OUT: gọi `freopen` trước, sau đó mới tới hai dòng nhập xuất nhanh.",
+        "Đo thực tế khi đọc $10^6$ số, thời gian của hai cách thường chênh nhau nhiều lần."
       ],
       "complexity": {
         "time": "—",
         "space": "—"
       },
       "pitfalls": [
-        "Dùng lẫn cin với scanf hoặc cout với printf sau khi đã tắt đồng bộ, dẫn tới đọc sai hoặc in sai thứ tự.",
-        "In hàng trăm nghìn dòng bằng endl gây TLE.",
-        "Quên hai dòng nhập xuất nhanh ở bài có dữ liệu cỡ 1e6 số."
+        "Dùng lẫn `cin` với `scanf` hoặc `cout` với `printf` sau khi đã tắt đồng bộ, dẫn tới đọc sai hoặc in sai thứ tự.",
+        "In hàng trăm nghìn dòng bằng `endl` gây TLE.",
+        "Quên hai dòng nhập xuất nhanh ở bài có cỡ $10^6$ số."
       ],
       "visualizationIdea": "Hai thanh tiến độ chạy song song cùng đọc 1 triệu số: một thanh dùng cin mặc định, một thanh đã tắt đồng bộ, hiển thị thời gian mỗi bên.",
       "references": [

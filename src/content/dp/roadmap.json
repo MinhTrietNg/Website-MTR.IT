@@ -8,20 +8,20 @@
     },
     {
       "id": "stage-2",
-      "title": "Bài toán kinh điển",
+      "title": "Các bài toán nền tảng",
       "goal": "Thành thạo cái túi, dãy con tăng dài nhất, xâu con chung kèm truy vết (mốc THCS dừng ở chặng này).",
       "order": 2
     },
     {
       "id": "stage-3",
       "title": "Mở rộng trạng thái, cấu hình thứ k và trò chơi",
-      "goal": "Thiết kế trạng thái chia đoạn, trên đoạn, trên tập con, theo chữ số; dựng cấu hình thứ k bằng đếm và xác định thắng/thua của trò chơi.",
+      "goal": "Thiết kế trạng thái chia đoạn, trên đoạn, trên tập con, theo chữ số; dựng cấu hình thứ k bằng phép đếm và xác định thế thắng, thế thua của trò chơi.",
       "order": 3
     },
     {
       "id": "stage-4",
       "title": "Quy hoạch động nâng cao",
-      "goal": "Giải các dạng VOI: kỳ vọng/xác suất và trạng thái hồ sơ trên lưới.",
+      "goal": "Giải các dạng thi VOI: quy hoạch động xác suất, kỳ vọng và trạng thái hồ sơ trên lưới.",
       "order": 4
     }
   ],
@@ -36,24 +36,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Quy hoạch động là cách giải bài toán bằng các bài toán con nhỏ hơn, mỗi bài con chỉ tính một lần rồi ghi lại. Bài học đi từ đệ quy Fibonacci chậm tới đệ quy có nhớ và tính từ dưới lên, qua bài leo cầu thang.",
-      "intuition": "Như làm bài tập toán có ghi nháp: phép tính nào đã làm rồi thì chép lại kết quả trong vở nháp, không ngồi tính lại từ đầu.",
+      "summary": "Quy hoạch động giải một bài toán qua các bài toán con nhỏ hơn; mỗi bài con chỉ tính một lần rồi ghi lại kết quả. Bài học đi từ đệ quy Fibonacci chậm tới đệ quy có nhớ và cách tính từ dưới lên, qua ví dụ leo cầu thang.",
+      "intuition": "Kết quả của mỗi bài toán con được ghi vào một mảng, lần sau cần thì đọc lại chứ không tính lại từ đầu. Làm toán có giấy nháp cũng vậy: phép tính nào đã làm thì chép lại kết quả từ nháp.",
       "keyIdeas": [
-        "Đệ quy thường tính lại cùng một bài con rất nhiều lần nên chậm theo cấp số nhân.",
-        "Đệ quy có nhớ: lưu kết quả vào mảng, gặp lại thì trả ngay.",
-        "Tính từ dưới lên: dùng vòng for điền bảng từ trạng thái nhỏ tới lớn.",
-        "Bốn bước của mọi bài DP: trạng thái, công thức, cơ sở, thứ tự tính.",
-        "Bài leo cầu thang: f[i] = f[i-1] + f[i-2] bằng cách nhìn bước cuối cùng."
+        "Đệ quy thường tính lại một bài con nhiều lần, nên thời gian tăng theo cấp số nhân.",
+        "Đệ quy có nhớ lưu kết quả vào mảng; gặp lại bài con đó thì trả ngay kết quả đã lưu.",
+        "Tính từ dưới lên dùng vòng `for` điền bảng từ trạng thái nhỏ tới trạng thái lớn.",
+        "Mọi bài quy hoạch động đi qua bốn bước: chọn trạng thái, lập công thức, đặt giá trị cơ sở, chọn thứ tự tính.",
+        "Bài leo cầu thang: xét bước cuối cùng là 1 bậc hay 2 bậc, ta có $f[i] = f[i-1] + f[i-2]$."
       ],
       "complexity": {
-        "time": "O(n)",
-        "space": "O(n)"
+        "time": "$O(n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Tràn int vì số cách tăng rất nhanh; cần long long hoặc lấy dư.",
-        "Đánh dấu ô chưa tính bằng 0 trong khi đáp án có thể bằng 0.",
-        "Quên hoặc đặt sai giá trị cơ sở như f[0].",
-        "Tính sai thứ tự: dùng f[i] trước khi nó được tính."
+        "Số cách tăng nhanh làm tràn `int`; cần dùng `long long` hoặc lấy dư.",
+        "Đánh dấu ô chưa tính bằng 0, trong khi đáp án của ô đó cũng có thể bằng 0.",
+        "Quên hoặc đặt sai giá trị cơ sở, ví dụ $f[0]$.",
+        "Tính sai thứ tự, dùng $f[i]$ khi ô này chưa được tính."
       ],
       "visualizationIdea": "Vẽ cây đệ quy của f(5) với các nút trùng lặp được tô cùng màu, rồi cho thấy mảng f được điền dần từ trái sang phải.",
       "references": [
@@ -79,24 +79,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Các bài quy hoạch động một chiều dùng một mảng f[i], mỗi ô tính từ vài ô đứng trước. Học ba dạng: đổi tiền (ít đồng nhất, đếm số cách), đoạn con tổng lớn nhất (Kadane) và chọn phần tử không kề nhau.",
-      "intuition": "Như đi chợ trả tiền: muốn biết cách trả 6 nghìn ít tờ nhất, chỉ cần đã biết cách trả 5, 3 và 2 nghìn ít tờ nhất rồi thêm một tờ.",
+      "summary": "Các bài quy hoạch động một chiều dùng một mảng $f$, mỗi ô $f[i]$ tính từ vài ô đứng trước. Ba dạng cần học: đổi tiền (ít đồng nhất, đếm số cách), đoạn con tổng lớn nhất (Kadane) và chọn phần tử không kề nhau.",
+      "intuition": "Đáp án cho tổng $s$ tính từ đáp án đã có của các tổng nhỏ hơn. Ví dụ có các tờ 1, 3 và 4 nghìn. Muốn trả 6 nghìn bằng ít tờ nhất, ta lấy cách tốt nhất để trả 5, 3 hoặc 2 nghìn rồi thêm một tờ.",
       "keyIdeas": [
-        "Đổi tiền ít đồng nhất: g[s] = min(g[s - c] + 1); tham lam có thể sai.",
+        "Đổi tiền ít đồng nhất: $g[s] = \\min_c (g[s - c] + 1)$ với $c$ chạy qua các mệnh giá; tham lam có thể sai.",
         "Đếm cách không tính thứ tự: đồng xu ở vòng ngoài, tổng ở vòng trong.",
         "Đếm cách có tính thứ tự: tổng ở vòng ngoài, đồng xu ở vòng trong.",
-        "Kadane: cur = max(a[i], cur + a[i]) là tổng lớn nhất của đoạn kết thúc tại i.",
-        "Không kề nhau: h[i] = max(h[i-1], h[i-2] + a[i])."
+        "Kadane: sau câu lệnh `cur = max(a[i], cur + a[i])`, biến `cur` là tổng lớn nhất của đoạn kết thúc tại $i$.",
+        "Chọn phần tử không kề nhau: $h[i] = \\max(h[i-1],\\ h[i-2] + a[i])$."
       ],
       "complexity": {
-        "time": "O(n·S) cho đổi tiền, O(n) cho Kadane",
-        "space": "O(S) và O(1)"
+        "time": "$O(n S)$ cho đổi tiền, $O(n)$ cho Kadane",
+        "space": "$O(S)$ cho đổi tiền, $O(1)$ cho Kadane"
       },
       "pitfalls": [
         "Đặt sai thứ tự hai vòng lặp nên đếm nhầm giữa có thứ tự và không thứ tự.",
-        "Quên in -1 khi không đổi được tiền.",
+        "Quên in `-1` khi không đổi được tiền.",
         "Khởi tạo đáp án Kadane bằng 0 khi dãy toàn số âm và đề bắt chọn ít nhất một phần tử.",
-        "Không lấy dư hoặc dùng int cho số cách."
+        "Dùng `int` cho số cách hoặc quên lấy dư."
       ],
       "visualizationIdea": "Điền ba hàng g, cnt, ord cho đồng xu {1, 3, 4} và S = 6, mỗi ô sáng lên cùng các ô s - c mà nó lấy giá trị.",
       "references": [
@@ -122,26 +122,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Trên lưới chỉ đi phải hoặc xuống, mỗi ô chỉ đến được từ ô trên hoặc ô trái, nên kết quả ở một ô tính từ đúng hai ô đó. Bài học gồm đếm đường đi có vật cản, tìm đường đi tổng lớn nhất, truy vết và giảm bộ nhớ về một hàng.",
-      "intuition": "Như đi bộ trong khu phố bàn cờ chỉ được rẽ về phía đông hoặc phía nam: muốn biết có bao nhiêu cách tới một ngã tư, cộng số cách tới ngã tư phía bắc và phía tây của nó.",
+      "summary": "Khi chỉ được đi sang phải hoặc xuống dưới, mỗi ô chỉ đến được từ ô bên trên hoặc ô bên trái. Vì vậy kết quả ở một ô tính từ đúng hai ô đó. Bài học gồm đếm đường đi có vật cản, tìm đường đi tổng lớn nhất, truy vết và giảm bộ nhớ về một hàng.",
+      "intuition": "Số cách tới một ô bằng số cách tới ô bên trên cộng số cách tới ô bên trái. Giống đi trong khu phố bàn cờ chỉ rẽ đông hoặc nam: số cách tới một ngã tư là tổng số cách tới ngã tư phía bắc và phía tây.",
       "keyIdeas": [
-        "Ô (i, j) chỉ đến từ (i-1, j) hoặc (i, j-1).",
-        "Đếm đường: cộng hai ô; ô vật cản bằng 0.",
-        "Tổng lớn nhất: a[i][j] cộng giá trị lớn hơn của hai ô.",
-        "Truy vết: từ ô đích lùi về ô nào cho giá trị lớn hơn, rồi đảo chuỗi.",
-        "Giảm bộ nhớ: chỉ giữ một hàng vì hàng i chỉ cần hàng i-1."
+        "Ô $(i, j)$ chỉ đến được từ ô $(i-1, j)$ hoặc ô $(i, j-1)$.",
+        "Đếm đường đi: cộng giá trị của hai ô đó; ô vật cản có giá trị 0.",
+        "Tổng lớn nhất: lấy $a[i][j]$ cộng giá trị lớn hơn trong hai ô đó.",
+        "Truy vết: từ ô đích lùi về ô cho giá trị lớn hơn, cuối cùng đảo ngược dãy bước đi.",
+        "Giảm bộ nhớ: hàng $i$ chỉ cần hàng $i-1$ nên chỉ giữ một hàng."
       ],
       "complexity": {
-        "time": "O(n·m)",
-        "space": "O(n·m), hoặc O(m) khi không cần truy vết"
+        "time": "$O(n m)$",
+        "space": "$O(n m)$, hoặc $O(m)$ khi không cần truy vết"
       },
       "pitfalls": [
         "Ô xuất phát là vật cản mà vẫn gán số đường bằng 1.",
-        "Viền bằng 0 trong bài có số âm làm chọn nhầm ô ngoài bảng.",
-        "Quên đảo ngược chuỗi bước sau khi truy vết.",
-        "Không lấy dư số đường đi."
+        "Gán viền bằng 0 trong bài có số âm, làm chọn nhầm ô ngoài bảng.",
+        "Quên đảo ngược dãy bước đi sau khi truy vết.",
+        "Quên lấy dư số đường đi."
       ],
-      "visualizationIdea": "Tô màu lưới 3x3 theo giá trị best, vẽ mũi tên từ mỗi ô về ô trên hoặc trái được chọn và làm nổi đường đi tối ưu.",
+      "visualizationIdea": "Tô màu lưới 3 × 3 theo giá trị best, vẽ mũi tên từ mỗi ô về ô trên hoặc ô trái được chọn và làm nổi đường đi tối ưu.",
       "references": [
         {
           "label": "CSES Problem Set",
@@ -165,25 +165,25 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 5,
-      "summary": "Bài toán cái túi chọn đồ vật để tổng giá trị lớn nhất mà tổng khối lượng không vượt sức chứa. Học cái túi 0/1, cái túi không giới hạn, tổng con, cách dùng mảng một chiều với vòng lặp ngược hoặc xuôi và cách truy vết tập đồ vật.",
-      "intuition": "Như xếp ba lô đi cắm trại: với mỗi món đồ, tự hỏi nếu bỏ nó vào thì phần chỗ trống còn lại nên chứa gì là tốt nhất.",
+      "summary": "Bài toán cái túi chọn đồ vật để tổng giá trị lớn nhất mà tổng khối lượng không vượt sức chứa. Bài này gồm cái túi 0/1, cái túi không giới hạn và tổng con. Phần cài đặt dùng mảng một chiều với vòng lặp ngược hoặc xuôi, rồi truy vết tập đồ vật đã chọn.",
+      "intuition": "Mỗi vật chỉ có hai lựa chọn: để lại, hoặc cho vào túi rồi dùng chỗ trống còn lại cho các vật trước đó. Xếp ba lô đi cắm trại cũng vậy: cầm một món lên, ta tự hỏi nếu cho nó vào thì chỗ còn lại nên chứa gì là tốt nhất.",
       "keyIdeas": [
-        "dp[c] = giá trị lớn nhất với tổng khối lượng không quá c.",
-        "0/1: c chạy ngược để mỗi vật dùng một lần.",
-        "Không giới hạn: c chạy xuôi để vật được dùng lại.",
-        "Tổng con là cái túi 0/1 kiểu đúng/sai, có thể dùng bitset.",
-        "Truy vết bằng bảng take[i][c] đi ngược từ vật n.",
-        "Mở rộng: đổi vai khối lượng và giá trị khi W lớn; tách nhị phân cho vật có số lượng giới hạn."
+        "Gọi $\\mathit{dp}[c]$ là giá trị lớn nhất khi tổng khối lượng không quá $c$.",
+        "Bản 0/1 cho $c$ chạy ngược để mỗi vật chỉ dùng một lần.",
+        "Bản không giới hạn cho $c$ chạy xuôi để vật được dùng lại.",
+        "Tổng con là cái túi 0/1 với mảng đúng/sai, có thể dùng `bitset`.",
+        "Truy vết bằng bảng $\\mathit{take}[i][c]$, đi ngược từ vật $n$ về vật 1.",
+        "Khi $W$ lớn thì đổi vai khối lượng và giá trị; vật có số lượng giới hạn thì tách gói theo lũy thừa của 2."
       ],
       "complexity": {
-        "time": "O(n·W)",
-        "space": "O(W), thêm O(n·W) nếu truy vết"
+        "time": "$O(n W)$",
+        "space": "$O(W)$, thêm $O(n W)$ nếu truy vết"
       },
       "pitfalls": [
         "Chạy xuôi trong bài 0/1 làm một vật bị lấy nhiều lần.",
-        "Dùng mảng dp hai chiều long long quá lớn gây tràn bộ nhớ.",
-        "Không để ý W tới 10^9 mà vẫn lập mảng theo khối lượng.",
-        "Truy vết bằng mảng dp một chiều cuối cùng thay vì bảng take."
+        "Mảng `dp` hai chiều kiểu `long long` quá lớn làm vượt giới hạn bộ nhớ.",
+        "Không để ý $W$ tới $10^9$ mà vẫn lập mảng theo khối lượng.",
+        "Truy vết bằng mảng $\\mathit{dp}$ một chiều cuối cùng thay vì bảng $\\mathit{take}$."
       ],
       "visualizationIdea": "Điền bảng dp từng hàng cho 4 đồ vật và sức chứa 7, tô ô được lấy từ dp[c - w] + v và mũi tên chiều chạy ngược của c.",
       "references": [
@@ -199,7 +199,7 @@
     },
     {
       "id": "lis",
-      "title": "Dãy con tăng dài nhất (LIS): O(n^2) và O(n log n)",
+      "title": "Dãy con tăng dài nhất (LIS): O(n²) và O(n log n)",
       "stage": "stage-2",
       "order": 2,
       "prerequisites": [
@@ -209,24 +209,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Dãy con tăng dài nhất là dãy chọn ra từ dãy gốc, giữ thứ tự và tăng dần, dài nhất có thể. Học cách O(n^2) bằng dp kết thúc tại i, cách O(n log n) bằng mảng tails và lower_bound, biến thể không giảm, truy vết và ứng dụng xếp cặp.",
-      "intuition": "Như xếp các chồng bài: mỗi lá đặt lên chồng đầu tiên có lá trên cùng lớn hơn hoặc bằng nó, không có thì mở chồng mới; số chồng chính là độ dài dãy tăng dài nhất.",
+      "summary": "Dãy con tăng dài nhất (LIS) gồm các phần tử chọn ra từ dãy gốc, giữ nguyên thứ tự, tăng dần và có độ dài lớn nhất. Cách $O(n^2)$ dùng $\\mathit{dp}[i]$ là độ dài dãy tăng dài nhất kết thúc tại $i$. Cách $O(n \\log n)$ dùng mảng `tails` và `lower_bound`. Phần cuối gồm biến thể không giảm, truy vết và bài xếp cặp.",
+      "intuition": "Lần lượt đặt từng số lên chồng bài đầu tiên có lá trên cùng lớn hơn hoặc bằng nó; không có chồng như vậy thì mở chồng mới. Số chồng cuối cùng bằng độ dài dãy con tăng dài nhất.",
       "keyIdeas": [
-        "dp[i] = 1 + max(dp[j]) với j < i và a[j] < a[i], chạy O(n^2).",
-        "tails[k] là phần tử cuối nhỏ nhất của dãy con tăng dài k + 1, luôn tăng dần.",
-        "Dùng lower_bound cho tăng chặt, upper_bound cho không giảm.",
-        "Truy vết bằng idx và par, không in thẳng tails.",
-        "Xếp cặp (a, b): sắp a tăng, a bằng nhau thì b giảm, rồi LIS trên b."
+        "Ta có $\\mathit{dp}[i] = 1 + \\max(\\mathit{dp}[j])$ với $j < i$ và $a[j] < a[i]$; cách này chạy $O(n^2)$.",
+        "Giá trị $\\mathit{tails}[k]$ là phần tử cuối nhỏ nhất của một dãy con tăng dài $k + 1$; mảng $\\mathit{tails}$ luôn tăng dần.",
+        "Dùng `lower_bound` cho dãy tăng chặt, `upper_bound` cho dãy không giảm.",
+        "Truy vết bằng hai mảng `idx` và `par`, không in thẳng mảng `tails`.",
+        "Xếp cặp $(a, b)$: sắp $a$ tăng dần, các cặp cùng $a$ thì $b$ giảm dần, rồi tìm LIS trên $b$."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "In mảng tails như thể đó là dãy con đáp án.",
-        "Nhầm lower_bound và upper_bound khi có phần tử bằng nhau.",
-        "Bài xếp cặp quên xếp b giảm khi a bằng nhau.",
-        "Dùng bản O(n^2) khi n tới 10^5."
+        "In mảng `tails` như thể đó là dãy con đáp án.",
+        "Nhầm `lower_bound` và `upper_bound` khi có phần tử bằng nhau.",
+        "Bài xếp cặp quên sắp $b$ giảm dần khi $a$ bằng nhau.",
+        "Dùng bản $O(n^2)$ khi $n$ tới $10^5$."
       ],
       "visualizationIdea": "Chạy dãy 3 1 4 1 5 9 2 6, mỗi bước làm nổi vị trí lower_bound trong tails và mũi tên par để thấy tails khác dãy con thật.",
       "references": [
@@ -252,24 +252,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Hai bài toán kinh điển trên hai xâu: tìm xâu con chung dài nhất và tìm số phép thêm, xóa, thay ít nhất để biến xâu này thành xâu kia. Cả hai dùng bảng dp[i][j] cho i ký tự đầu của xâu thứ nhất và j ký tự đầu của xâu thứ hai.",
-      "intuition": "Như so hai bản chép bài của hai bạn: đọc từ cuối lên, chữ nào giống nhau thì gạch nối, chữ nào khác thì bỏ qua chữ ở một bên rồi so tiếp.",
+      "summary": "Hai bài toán ở đây đều làm trên hai xâu: xâu con chung dài nhất, và số phép thêm, xóa, thay ít nhất để biến xâu này thành xâu kia. Cả hai dùng bảng $\\mathit{dp}[i][j]$ cho $i$ ký tự đầu của xâu thứ nhất và $j$ ký tự đầu của xâu thứ hai.",
+      "intuition": "So hai ký tự cuối của hai xâu. Giống nhau thì ghép chúng thành một cặp rồi bỏ cả hai; khác nhau thì thử bỏ ký tự cuối của từng xâu và giữ cách tốt hơn.",
       "keyIdeas": [
-        "Trạng thái dp[i][j] chỉ xét i ký tự đầu của a và j ký tự đầu của b.",
-        "Chỉ cần so sánh hai ký tự cuối a[i] và b[j] để chọn công thức.",
-        "Hàng 0 và cột 0 là trường hợp xâu rỗng: LCS bằng 0, sửa xâu bằng số ký tự còn lại.",
-        "Truy vết đi ngược từ ô (n, m) về ô (0, 0) rồi đảo xâu.",
-        "Hàng i chỉ phụ thuộc hàng i-1 nên giữ hai hàng là đủ khi chỉ cần độ dài."
+        "Trạng thái $\\mathit{dp}[i][j]$ chỉ xét $i$ ký tự đầu của $a$ và $j$ ký tự đầu của $b$.",
+        "Chỉ cần so sánh hai ký tự cuối $a[i]$ và $b[j]$ để chọn công thức.",
+        "Hàng 0 và cột 0 là trường hợp xâu rỗng: LCS bằng 0, khoảng cách sửa xâu bằng số ký tự của xâu còn lại.",
+        "Truy vết đi ngược từ ô $(n, m)$ về ô $(0, 0)$ rồi đảo ngược xâu.",
+        "Hàng $i$ chỉ phụ thuộc hàng $i-1$, nên khi chỉ cần độ dài thì giữ hai hàng là đủ."
       ],
       "complexity": {
-        "time": "O(n * m)",
-        "space": "O(n * m), hoặc O(m) với hai hàng"
+        "time": "$O(n m)$",
+        "space": "$O(n m)$, hoặc $O(m)$ với hai hàng"
       },
       "pitfalls": [
         "Lệch chỉ số khi xâu lưu từ 0 nhưng bảng đánh số từ 1.",
         "Nhầm xâu con (rời rạc) với đoạn con (liên tiếp).",
-        "Quên khởi tạo dp[i][0] = i và dp[0][j] = j cho bài sửa xâu.",
-        "Dùng hai hàng rồi lại muốn truy vết: hai hàng không đủ thông tin để truy vết."
+        "Quên khởi tạo $\\mathit{dp}[i][0] = i$ và $\\mathit{dp}[0][j] = j$ cho bài sửa xâu.",
+        "Chỉ giữ hai hàng mà vẫn muốn truy vết, trong khi hai hàng không đủ thông tin cho việc này."
       ],
       "visualizationIdea": "Tô màu bảng dp[i][j] khi điền từng ô, mũi tên chéo ở ô hai ký tự bằng nhau, rồi vẽ đường truy vết từ góc dưới phải về góc trên trái.",
       "references": [
@@ -299,25 +299,25 @@
       "hsgRelevance": "important",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Dạng quy hoạch động cắt một dãy thành các đoạn liên tiếp với tổng chi phí tối ưu: dp[i] lấy tối ưu qua mọi vị trí bắt đầu của đoạn cuối. Mảng cộng dồn giúp tính chi phí mỗi đoạn trong O(1), mở rộng thêm chiều số nhóm khi phải chia đúng k đoạn.",
-      "intuition": "Như cắt một thanh xúc xích thành nhiều khúc: chỉ cần quyết định nhát cắt cuối cùng nằm ở đâu, phần phía trước đã được cắt tốt nhất từ trước.",
+      "summary": "Dạng quy hoạch động này cắt một dãy thành các đoạn liên tiếp sao cho tổng chi phí tối ưu. Giá trị $\\mathit{dp}[i]$ lấy tối ưu qua mọi vị trí bắt đầu của đoạn cuối. Mảng cộng dồn giúp tính chi phí mỗi đoạn trong $O(1)$; khi phải chia đúng $k$ đoạn thì thêm một chiều cho số đoạn.",
+      "intuition": "Ta chỉ quyết định đoạn cuối bắt đầu ở đâu, vì phần phía trước đã được chia tốt nhất từ trước. Cắt một thanh xúc xích thành nhiều khúc cũng vậy: chỉ cần chọn chỗ đặt nhát cắt cuối cùng.",
       "keyIdeas": [
-        "dp[i] là đáp án tối ưu cho i phần tử đầu, dp[0] = 0.",
-        "Đoạn cuối là j+1..i, nên dp[i] = tối ưu của dp[j] + cost(j+1, i) với j < i.",
-        "Mảng cộng dồn P giúp tính tổng đoạn bằng P[i] - P[j].",
-        "Chia đúng k nhóm: thêm chiều số nhóm f[t][i], độ phức tạp O(k * n^2).",
-        "Lưu trace[i] = j tốt nhất để in lại cách chia."
+        "Gọi $\\mathit{dp}[i]$ là đáp án tối ưu cho $i$ phần tử đầu, với $\\mathit{dp}[0] = 0$.",
+        "Đoạn cuối là $a[j+1..i]$, nên $\\mathit{dp}[i]$ là giá trị tối ưu của $\\mathit{dp}[j] + \\operatorname{cost}(j + 1,\\ i)$ với $j < i$.",
+        "Mảng cộng dồn $P$ cho tổng đoạn $a[j+1..i]$ bằng $P[i] - P[j]$.",
+        "Chia đúng $k$ nhóm: thêm chiều số nhóm thành $f[t][i]$, độ phức tạp $O(k n^2)$.",
+        "Lưu `trace[i] = j` với $j$ tốt nhất để in lại cách chia."
       ],
       "complexity": {
-        "time": "O(n^2), hoặc O(k * n^2) khi chia đúng k nhóm",
-        "space": "O(n)"
+        "time": "$O(n^2)$, hoặc $O(k n^2)$ khi chia đúng $k$ nhóm",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Tràn int khi chi phí là bình phương của tổng.",
+        "Tràn `int` khi chi phí là bình phương của tổng.",
         "Cộng thêm vào giá trị vô cùng của trạng thái không đạt được.",
-        "Lệch chỉ số giữa đoạn j+1..i và hiệu P[i] - P[j]."
+        "Lệch chỉ số giữa đoạn $a[j+1..i]$ và hiệu $P[i] - P[j]$."
       ],
-      "visualizationIdea": "Vẽ dãy số thành các ô, với mỗi i tô lần lượt các đoạn cuối j+1..i đang thử cùng giá trị dp[j] + cost, làm nổi bật lựa chọn nhỏ nhất.",
+      "visualizationIdea": "Vẽ dãy số thành các ô; với mỗi i, tô lần lượt các đoạn cuối từ j + 1 đến i đang thử cùng giá trị dp[j] + cost, làm nổi lựa chọn nhỏ nhất.",
       "references": [
         {
           "label": "VNOI Wiki",
@@ -341,24 +341,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Quy hoạch động với trạng thái dp[l][r] là đáp án cho riêng đoạn a[l..r], tính theo độ dài đoạn tăng dần và thử mọi điểm chia. Dạng này giải các bài gộp đá, nhân chuỗi ma trận, xâu đối xứng và xóa dãy.",
-      "intuition": "Như gấp một chuỗi hạt thành từng cụm: muốn biết cách tốt nhất cho cả chuỗi, chỉ cần chọn chỗ tách thành hai nửa ở bước cuối, còn mỗi nửa đã có cách tốt nhất từ trước.",
+      "summary": "Quy hoạch động với trạng thái $\\mathit{dp}[l][r]$ là đáp án cho riêng đoạn $a[l..r]$, tính theo độ dài đoạn tăng dần và thử mọi điểm chia. Dạng này giải các bài gộp đá, nhân chuỗi ma trận, dãy con đối xứng dài nhất và xóa dãy.",
+      "intuition": "Đáp án của cả đoạn được ghép từ đáp án của hai nửa, nên ta chỉ thử mọi chỗ tách ở bước cuối. Mỗi nửa ngắn hơn đoạn ban đầu nên đã có cách tốt nhất từ trước.",
       "keyIdeas": [
-        "Trạng thái dp[l][r] chỉ quan tâm đến đoạn a[l..r].",
+        "Trạng thái $\\mathit{dp}[l][r]$ chỉ quan tâm đến đoạn $a[l..r]$.",
         "Tính theo độ dài tăng dần để mọi đoạn con đã có kết quả.",
-        "Mỗi ô thử mọi điểm chia k, nên tổng thường là O(n^3).",
-        "Gộp đá: chi phí lần gộp cuối của đoạn luôn bằng tổng đoạn.",
-        "Xâu đối xứng: so sánh hai đầu s[l] và s[r] rồi thu hẹp đoạn.",
-        "Dãy vòng tròn: nhân đôi dãy và xét các đoạn dài n."
+        "Mỗi ô thử mọi điểm chia $k$, nên tổng thời gian thường là $O(n^3)$.",
+        "Gộp đá: chi phí lần gộp cuối của một đoạn luôn bằng tổng của đoạn đó.",
+        "Dãy con đối xứng dài nhất: so sánh hai đầu $s[l]$ và $s[r]$ rồi thu hẹp đoạn.",
+        "Dãy vòng tròn: nhân đôi dãy và xét các đoạn dài $n$."
       ],
       "complexity": {
-        "time": "O(n^3)",
-        "space": "O(n^2)"
+        "time": "$O(n^3)$",
+        "space": "$O(n^2)$"
       },
       "pitfalls": [
-        "Duyệt sai thứ tự (l tăng, r tăng) nên dùng ô chưa tính.",
-        "Tràn int khi cộng dồn chi phí.",
-        "Quên trường hợp cơ sở dp[i][i] hoặc đoạn rỗng khi l > r.",
+        "Duyệt sai thứ tự ($l$ tăng, $r$ tăng) nên dùng ô chưa tính.",
+        "Tràn `int` khi cộng dồn chi phí.",
+        "Quên trường hợp cơ sở $\\mathit{dp}[i][i]$ hoặc đoạn rỗng khi $l > r$.",
         "Áp dụng gộp đá cho dãy vòng tròn mà không nhân đôi dãy."
       ],
       "visualizationIdea": "Vẽ bảng tam giác dp[l][r], tô theo từng đường chéo (cùng độ dài), và khi xét một ô thì nối hai ô con dp[l][k], dp[k+1][r] ứng với điểm chia đang thử.",
@@ -385,23 +385,23 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Khi cần nhớ một tập con của n phần tử nhỏ, ta mã hóa tập con thành số nguyên mask và dùng nó làm trạng thái quy hoạch động. Các bài tiêu biểu là phân công việc, người du lịch và đếm cách sắp xếp, cùng mở rộng tổng trên tập con (SOS DP).",
-      "intuition": "Như một dãy công tắc đèn: mỗi công tắc bật hay tắt cho biết một phần tử đã được chọn hay chưa, và cả dãy công tắc đọc thành một số nhị phân.",
+      "summary": "Khi cần nhớ một tập con của $n$ phần tử với $n$ nhỏ, ta mã hóa tập con thành số nguyên $\\mathit{mask}$ làm trạng thái quy hoạch động. Các bài tiêu biểu là phân công việc, người du lịch và đếm cách sắp xếp, cùng phần mở rộng tổng trên tập con (SOS DP).",
+      "intuition": "Bit thứ $i$ bằng 1 khi phần tử $i$ đã được chọn, nên cả tập con đọc thành một số nhị phân. Giống một dãy công tắc đèn: mỗi công tắc bật hay tắt ứng với một phần tử.",
       "keyIdeas": [
-        "Bit thứ i của mask bằng 1 nghĩa là phần tử i thuộc tập.",
-        "Kiểm tra (mask >> i) & 1, thêm mask | (1 << i), bỏ mask ^ (1 << i).",
-        "Duyệt mask tăng dần vì tập con luôn có giá trị nhỏ hơn tập chứa nó.",
-        "TSP: dp[mask][v] với 2^n * n trạng thái, tổng O(2^n * n^2).",
-        "SOS DP: xử lý từng bit để tính tổng trên mọi tập con trong O(2^n * n)."
+        "Bit thứ $i$ của $\\mathit{mask}$ bằng 1 nghĩa là phần tử $i$ thuộc tập.",
+        "Kiểm tra bằng `(mask >> i) & 1`, thêm bằng `mask | (1 << i)`, bỏ bằng `mask ^ (1 << i)`.",
+        "Duyệt $\\mathit{mask}$ tăng dần, vì tập con luôn có giá trị nhỏ hơn tập chứa nó.",
+        "TSP: $\\mathit{dp}[\\mathit{mask}][v]$ có $2^n \\cdot n$ trạng thái, tổng thời gian $O(2^n \\cdot n^2)$.",
+        "SOS DP: xử lý từng bit để tính tổng trên mọi tập con trong $O(2^n \\cdot n)$."
       ],
       "complexity": {
-        "time": "O(2^n * n^2) cho TSP, O(2^n * n) cho phân công việc",
-        "space": "O(2^n * n)"
+        "time": "$O(2^n \\cdot n^2)$ cho TSP, $O(2^n \\cdot n)$ cho phân công việc",
+        "space": "$O(2^n \\cdot n)$"
       },
       "pitfalls": [
-        "Sai độ ưu tiên toán tử: & thấp hơn ==, cần thêm ngoặc.",
-        "Bảng 2^n * n vượt giới hạn bộ nhớ khi n lớn hoặc dùng long long.",
-        "Không bỏ qua trạng thái INF nên vừa chậm vừa có thể tràn khi cộng.",
+        "Sai độ ưu tiên toán tử: `&` thấp hơn `==`, cần thêm ngoặc.",
+        "Bảng $2^n \\cdot n$ ô vượt giới hạn bộ nhớ khi $n$ lớn hoặc khi dùng `long long`.",
+        "Không bỏ qua trạng thái `INF` nên vừa chậm vừa có thể tràn khi cộng.",
         "Quên điều kiện quay về thành phố xuất phát ở bước cuối."
       ],
       "visualizationIdea": "Hiển thị mask dưới dạng hàng bóng đèn bật/tắt cạnh đồ thị thành phố, mỗi bước chuyển trạng thái bật thêm một bóng và tô cạnh vừa đi.",
@@ -432,24 +432,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Kỹ thuật đếm các số trong [L, R] thỏa một tính chất về chữ số bằng cách điền từng chữ số từ trái sang phải. Trạng thái gồm vị trí, cờ chặn trên, cờ đã bắt đầu và thông tin riêng của bài, cài bằng đệ quy có nhớ.",
-      "intuition": "Như vặn khóa số từng bánh xe từ trái sang phải: chừng nào các bánh đã vặn còn trùng với số giới hạn thì bánh tiếp theo không được vượt quá chữ số tương ứng, còn khi đã nhỏ hơn thì bánh sau quay tự do từ 0 đến 9.",
+      "summary": "Quy hoạch động chữ số đếm các số trong đoạn $[L, R]$ thỏa một tính chất về chữ số, bằng cách điền từng chữ số từ trái sang phải. Trạng thái gồm vị trí, cờ chặn trên, cờ đã bắt đầu và thông tin riêng của bài; phần cài đặt dùng đệ quy có nhớ.",
+      "intuition": "Ta điền chữ số từ trái sang phải. Khi các chữ số đã điền còn trùng với số giới hạn thì chữ số tiếp theo không được vượt chữ số tương ứng của nó. Khi đã nhỏ hơn thì các chữ số sau chọn tự do từ 0 đến 9.",
       "keyIdeas": [
-        "Đưa về f(R) - f(L - 1) với f(X) đếm trong [0, X].",
-        "Cờ tight cho biết chữ số tiếp theo có bị chặn bởi chữ số của X hay không.",
-        "Cờ started phân biệt số 0 ở đầu với chữ số 0 thật.",
+        "Đưa về $f(R) - f(L - 1)$, với $f(X)$ là số lượng số thỏa mãn trong đoạn $[0, X]$.",
+        "Cờ `tight` cho biết chữ số tiếp theo có bị chặn bởi chữ số của $X$ hay không.",
+        "Cờ `started` phân biệt số 0 ở đầu với chữ số 0 thật.",
         "Thông tin riêng chỉ giữ đúng những gì cần để kiểm tra tính chất.",
-        "Số trạng thái nhỏ (vài nghìn) nên đệ quy có nhớ chạy rất nhanh."
+        "Với bài mẫu chỉ có khoảng $19 \\cdot 11 \\cdot 4$ trạng thái, mỗi trạng thái thử 10 chữ số, tức dưới $10^4$ phép tính."
       ],
       "complexity": {
-        "time": "O(số chữ số * số trạng thái riêng * 4 * 10)",
-        "space": "O(số chữ số * số trạng thái riêng * 4)"
+        "time": "$O(D S)$, mỗi trạng thái thử 10 chữ số; $D$ là số chữ số, $S$ là số trạng thái riêng của bài",
+        "space": "$O(D S)$"
       },
       "pitfalls": [
-        "Quên cờ started nên số 0 ở đầu bị tính như chữ số thật.",
-        "Không xóa bảng nhớ giữa hai lần gọi f(R) và f(L - 1).",
-        "Quên xử lý L = 0 khiến phải tính f(-1).",
-        "Dùng int cho R tới 10^18."
+        "Quên cờ `started` nên số 0 ở đầu bị tính như chữ số thật.",
+        "Không xóa bảng nhớ giữa hai lần gọi `f(R)` và `f(L - 1)`.",
+        "Quên xử lý $L = 0$ khiến phải tính $f(-1)$.",
+        "Dùng `int` cho $R$ tới $10^{18}$."
       ],
       "visualizationIdea": "Vẽ cây điền chữ số cho X = 30: nhánh bám sát chữ số của X tô màu cờ chặn, các nhánh đã nhỏ hơn X tô màu tự do, nhánh vi phạm bị gạch bỏ.",
       "references": [
@@ -476,23 +476,23 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Tìm cấu hình đứng thứ k theo thứ tự từ điển, hoặc tính thứ tự của một cấu hình cho trước, mà không phải sinh lần lượt. Ở mỗi vị trí, đếm số cách hoàn thiện cho từng lựa chọn để bỏ qua cả nhóm.",
-      "intuition": "Giống tra từ điển: muốn tới từ thứ k, ta lật qua cả cụm trang của chữ cái đầu khi biết cụm đó có bao nhiêu từ, chứ không đọc từng từ.",
+      "summary": "Tìm cấu hình đứng thứ $k$ theo thứ tự từ điển, hoặc tính thứ tự của một cấu hình cho trước, mà không phải sinh lần lượt mọi cấu hình. Ở mỗi vị trí, đếm số cách hoàn thiện ứng với từng lựa chọn để bỏ qua cả nhóm cấu hình.",
+      "intuition": "Biết một nhóm có bao nhiêu cấu hình thì bỏ qua cả nhóm trong một bước. Giống tra từ điển: muốn tới từ thứ $k$, ta lật qua cả cụm trang của một chữ cái đầu khi biết cụm đó có bao nhiêu từ.",
       "keyIdeas": [
-        "Thứ tự = 1 + số cấu hình đứng trước, cộng dần theo từng vị trí",
-        "Dựng cấu hình thứ k: thử lựa chọn nhỏ nhất, nếu k lớn hơn số cách hoàn thiện thì trừ k và thử lựa chọn tiếp",
-        "Số cách hoàn thiện lấy từ tổ hợp (hoán vị: (n-i)!) hoặc từ một bảng QHĐ đếm",
-        "Dãy ngoặc đúng: cnt[len][b] là số cách viết thêm len ký tự khi đang mở b ngoặc",
-        "Chặn trên số đếm để không tràn long long; k nhỏ thì có thể dùng next_permutation"
+        "Thứ tự của một cấu hình bằng 1 cộng số cấu hình đứng trước nó; số này cộng dần theo từng vị trí.",
+        "Dựng cấu hình thứ $k$: thử lựa chọn nhỏ nhất trước. Nếu $k$ lớn hơn số cách hoàn thiện thì trừ số đó khỏi $k$ và thử lựa chọn tiếp theo.",
+        "Số cách hoàn thiện lấy từ tổ hợp (với hoán vị là $(n-i)!$) hoặc từ một bảng quy hoạch động đếm.",
+        "Dãy ngoặc đúng: $\\mathit{cnt}[\\mathit{len}][b]$ là số cách viết thêm $\\mathit{len}$ ký tự khi đang mở $b$ ngoặc.",
+        "Chặn trên số đếm để không tràn `long long`; khi $k$ nhỏ có thể dùng `next_permutation`."
       ],
       "complexity": {
-        "time": "O(n^2) chuẩn bị bảng, O(n) mỗi truy vấn",
-        "space": "O(n^2)"
+        "time": "$O(n^2)$ chuẩn bị bảng, $O(n)$ mỗi truy vấn",
+        "space": "$O(n^2)$"
       },
       "pitfalls": [
-        "Lệch 1 do nhầm đánh số từ 0 và từ 1",
-        "Tràn long long khi số cấu hình vượt 10^18, quên chặn trên",
-        "Duyệt lựa chọn sai thứ tự từ điển mà đề quy ước"
+        "Lệch một đơn vị do nhầm giữa đánh số từ 0 và từ 1.",
+        "Tràn `long long` khi số cấu hình vượt $10^{18}$ mà quên chặn trên.",
+        "Duyệt các lựa chọn sai thứ tự từ điển mà đề quy ước."
       ],
       "visualizationIdea": "Cây các tiền tố, mỗi nhánh ghi số cấu hình bên dưới, tô sáng đường đi xuống khi k bị trừ dần.",
       "references": [
@@ -518,26 +518,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Xác định người đi trước thắng hay thua khi hai bên chơi tối ưu. Dùng QHĐ thắng/thua, trò Nim với tổng XOR và số Grundy để ghép nhiều trò độc lập.",
-      "intuition": "Một thế cờ là thắng nếu bạn tìm được ít nhất một nước đẩy đối thủ vào thế thua; là thua nếu nước nào cũng trao thế thắng cho đối thủ.",
+      "summary": "Lý thuyết trò chơi ở đây xác định người đi trước thắng hay thua khi hai bên đều chơi tối ưu. Công cụ gồm quy hoạch động thắng/thua, trò Nim với tổng XOR và số Grundy để ghép nhiều trò độc lập.",
+      "intuition": "Một thế là thắng nếu có ít nhất một nước đi đẩy đối thủ vào thế thua. Một thế là thua nếu nước đi nào cũng trao thế thắng cho đối thủ.",
       "keyIdeas": [
-        "Trạng thái thua: mọi nước đi đều tới trạng thái thắng (kể cả không có nước đi)",
-        "Trạng thái thắng: có một nước đi tới trạng thái thua",
-        "Nim: người đi trước thua khi XOR các đống bằng 0",
-        "Số Grundy g(x) = mex các Grundy của trạng thái kế tiếp; g(x) = 0 nghĩa là thua",
-        "Sprague-Grundy: tổng các trò độc lập có Grundy bằng XOR các thành phần"
+        "Trạng thái thua: mọi nước đi đều tới trạng thái thắng (kể cả khi không còn nước đi nào).",
+        "Trạng thái thắng: có ít nhất một nước đi tới trạng thái thua.",
+        "Nim: người đi trước thua khi XOR số sỏi của các đống bằng 0.",
+        "Số Grundy $g(x)$ là mex của tập số Grundy các trạng thái kế tiếp; $g(x) = 0$ nghĩa là thua.",
+        "Sprague-Grundy: số Grundy của tổng các trò độc lập bằng XOR số Grundy của từng trò."
       ],
       "complexity": {
-        "time": "O(số trạng thái × số nước đi)",
-        "space": "O(số trạng thái)"
+        "time": "$O(S K)$, với $S$ là số trạng thái, $K$ là số nước đi từ mỗi trạng thái",
+        "space": "$O(S)$, với $S$ là số trạng thái"
       },
       "pitfalls": [
-        "Cộng hoặc OR các số Grundy thay vì XOR",
-        "Áp dụng định lý cho luật misère (không đi được thì thắng)",
-        "Mảng đánh dấu mex quá nhỏ",
-        "Không in thử g(x) nhỏ để tìm quy luật tuần hoàn khi x rất lớn"
+        "Cộng hoặc OR các số Grundy, trong khi phải XOR.",
+        "Áp dụng định lý Sprague-Grundy cho luật misère (không đi được thì thắng).",
+        "Mảng đánh dấu dùng khi tính mex quá nhỏ.",
+        "Không in thử $g(x)$ với $x$ nhỏ để tìm quy luật tuần hoàn khi $x$ quá lớn để lập bảng."
       ],
-      "visualizationIdea": "Dãy ô 0..n tô màu thắng/thua, mỗi ô có mũi tên tới các ô đi được và số Grundy hiện dần.",
+      "visualizationIdea": "Dãy ô từ 0 đến n tô màu thắng/thua, mỗi ô có mũi tên tới các ô đi được và số Grundy hiện dần.",
       "references": [
         {
           "label": "CP-Algorithms",
@@ -561,25 +561,25 @@
       "hsgRelevance": "advanced",
       "level": "voi",
       "estimatedHours": 5,
-      "summary": "Tính xác suất và kỳ vọng trên một quá trình ngẫu nhiên nhiều bước bằng QHĐ. Xác suất thường làm tiến từ trạng thái đầu, kỳ vọng thường làm lùi từ trạng thái cuối, kết quả phân số in theo modulo bằng nghịch đảo.",
-      "intuition": "Kỳ vọng giống điểm trung bình của cả lớp: mỗi khả năng góp một phần bằng giá trị nhân với tỉ lệ xảy ra của nó.",
+      "summary": "Tính xác suất và kỳ vọng trên một quá trình ngẫu nhiên nhiều bước bằng quy hoạch động. Xác suất thường tính tiến từ trạng thái đầu, kỳ vọng thường tính lùi từ trạng thái cuối. Kết quả là phân số thì in theo modulo bằng nghịch đảo.",
+      "intuition": "Kỳ vọng là tổng của mọi giá trị có thể, mỗi giá trị nhân với xác suất xảy ra của nó. Giống điểm trung bình của cả lớp: mỗi mức điểm góp một phần bằng điểm đó nhân với tỉ lệ học sinh đạt được.",
       "keyIdeas": [
-        "E[X] = tổng giá trị × xác suất",
-        "Tuyến tính: E[X + Y] = E[X] + E[Y] kể cả khi phụ thuộc",
-        "QHĐ xác suất tiến: P[v] += P[u] × p",
-        "QHĐ kỳ vọng lùi: E[u] = chi phí một bước + tổng p × E[v], E cuối = 0",
-        "Có vòng về chính trạng thái thì chuyển vế, chia cho 1 − q",
-        "Phân số theo modulo nguyên tố: nhân nghịch đảo Q^(M−2)"
+        "Kỳ vọng $E(X)$ bằng tổng của từng giá trị nhân với xác suất của nó.",
+        "Tính tuyến tính: $E(X + Y) = E(X) + E(Y)$, đúng cả khi $X$ và $Y$ phụ thuộc nhau.",
+        "Quy hoạch động xác suất tính tiến: cộng $P[u] \\cdot p$ vào $P[v]$, với $p$ là xác suất đi từ $u$ sang $v$.",
+        "Quy hoạch động kỳ vọng tính lùi: $E[u]$ bằng chi phí một bước cộng tổng các $p \\cdot E[v]$; trạng thái cuối có $E$ bằng 0.",
+        "Nếu có xác suất $q$ quay về chính trạng thái đó thì chuyển vế rồi chia cho $1 - q$.",
+        "Phân số theo modulo nguyên tố $M$: chia cho $Q$ bằng cách nhân với nghịch đảo $Q^{M-2} \\bmod M$."
       ],
       "complexity": {
-        "time": "O(số trạng thái × số bước chuyển)",
-        "space": "O(số trạng thái)"
+        "time": "$O(S K)$, với $S$ là số trạng thái, $K$ là số bước chuyển từ mỗi trạng thái",
+        "space": "$O(S)$, với $S$ là số trạng thái"
       },
       "pitfalls": [
-        "Tính bằng số thực rồi mới đổi sang modulo",
-        "Quên trường hợp tự quay về trạng thái hiện tại",
-        "Tràn số khi nhân hai số modulo bằng int",
-        "Chọn QHĐ tiến cho kỳ vọng rồi quên chia cho xác suất tới được trạng thái"
+        "Tính bằng số thực rồi mới đổi sang modulo.",
+        "Quên trường hợp tự quay về trạng thái hiện tại.",
+        "Tràn số khi nhân hai số theo modulo bằng `int`.",
+        "Chọn quy hoạch động tiến cho kỳ vọng nhưng quên chia cho xác suất tới được trạng thái."
       ],
       "visualizationIdea": "Dãy ô với mũi tên xác suất 1/6, giá trị E[i] được điền dần từ ô đích ngược về ô 0.",
       "references": [
@@ -605,24 +605,24 @@
       "hsgRelevance": "advanced",
       "level": "voi",
       "estimatedHours": 6,
-      "summary": "Duyệt lưới hẹp theo từng ô và lưu một mặt nạ m bit mô tả đường biên giữa phần đã xử lý và chưa xử lý. Bài mẫu là đếm số cách lát domino trong O(n × m × 2^m).",
-      "intuition": "Như người lát gạch đi từng viên theo hàng: chỉ cần nhìn mép gạch đang dở để biết chỗ nào đã bị viên dọc phía trên lấn xuống.",
+      "summary": "Duyệt lưới hẹp theo từng ô và lưu một mặt nạ $m$ bit mô tả đường biên giữa phần đã xử lý và phần chưa xử lý. Bài mẫu đếm số cách lát domino trong $O(n m \\cdot 2^m)$.",
+      "intuition": "Ta lát từng ô theo hàng và chỉ nhìn mép gạch đang dở để biết ô nào đã bị một viên dọc ở hàng trên lấn xuống.",
       "keyIdeas": [
-        "Đường biên gãy khúc có đúng m ô, mã hóa bằng m bit",
-        "Bit của cột nhỏ hơn j nói về hàng i + 1, cột từ j trở đi nói về hàng i",
-        "Ba chuyển trạng thái: ô đã phủ, đặt dọc, đặt ngang",
-        "Đáp án là dp[0] sau ô cuối cùng",
-        "Xoay lưới để chiều hẹp được mã hóa bằng bit"
+        "Đường biên gãy khúc có đúng $m$ ô, mã hóa bằng $m$ bit.",
+        "Bit của cột nhỏ hơn $j$ nói về hàng $i + 1$, bit của cột từ $j$ trở đi nói về hàng $i$.",
+        "Có ba cách chuyển trạng thái: ô đã được phủ, đặt quân dọc, đặt quân ngang.",
+        "Đáp án là $\\mathit{dp}[0]$ sau ô cuối cùng.",
+        "Xoay lưới để chiều hẹp được mã hóa bằng bit."
       ],
       "complexity": {
-        "time": "O(n × m × 2^m)",
-        "space": "O(2^m)"
+        "time": "$O(n m \\cdot 2^m)$",
+        "space": "$O(2^m)$"
       },
       "pitfalls": [
-        "Nhầm ý nghĩa bit trước và sau vị trí j",
-        "Quên điều kiện i + 1 < n cho quân dọc",
-        "Không xóa bảng ndp trước mỗi ô",
-        "Quên lấy modulo"
+        "Nhầm ý nghĩa của bit trước và sau vị trí $j$.",
+        "Quên điều kiện $i + 1 < n$ cho quân dọc.",
+        "Không xóa bảng `ndp` trước mỗi ô.",
+        "Quên lấy modulo."
       ],
       "visualizationIdea": "Lưới tô dần từng ô, đường biên gãy khúc được tô đậm với các bit 0/1 hiện ngay trên đường biên.",
       "references": [

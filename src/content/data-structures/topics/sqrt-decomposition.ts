@@ -8,19 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Chia căn giải các bài **truy vấn đoạn** (tính tổng, đếm, tìm min trên đoạn `[l, r]`) có xen kẽ cập nhật. Ý tưởng: cắt mảng `n` phần tử thành các **khối** liên tiếp, mỗi khối dài khoảng `B = √n`, và lưu sẵn đáp án của từng khối.',
+          text: 'Chia căn giải các bài truy vấn đoạn, như tính tổng, đếm hay tìm min trên đoạn $[l, r]$, có xen kẽ cập nhật. Ta cắt mảng $n$ phần tử thành các **khối** liên tiếp, mỗi khối dài khoảng $B = \\sqrt{n}$, và lưu sẵn đáp án của từng khối.',
         },
         {
           type: 'p',
-          text: 'Một đoạn `[l, r]` bất kỳ gồm: một phần lẻ ở khối đầu, một số khối **nằm trọn**, một phần lẻ ở khối cuối. Phần lẻ duyệt từng phần tử (không quá `2B`), khối trọn lấy đáp án có sẵn (không quá `n / B`). Chọn `B ≈ √n` thì mỗi truy vấn chỉ tốn `O(√n)`.',
+          text: 'Một đoạn $[l, r]$ bất kỳ gồm một phần lẻ ở khối đầu, một số khối nằm trọn trong đoạn và một phần lẻ ở khối cuối. Phần lẻ được duyệt từng phần tử, không quá $2B$ phần tử. Khối trọn lấy đáp án có sẵn, không quá $n/B$ khối. Chọn $B \\approx \\sqrt{n}$ thì mỗi truy vấn chỉ tốn $O(\\sqrt{n})$.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: `a = [2, 4, 1 | 5, 3, 6 | 2, 1, 4]`, `B = 3`, tổng các khối là `7, 14, 7`. Tổng đoạn `[2, 8]` (đánh số từ 1) = phần lẻ `4 + 1` + khối giữa `14` + phần lẻ `2 + 1` = **22**.',
+          text: 'Ví dụ mảng $a = [2, 4, 1, 5, 3, 6, 2, 1, 4]$ với $B = 3$ chia thành ba khối $[2, 4, 1]$, $[5, 3, 6]$ và $[2, 1, 4]$, tổng các khối là 7, 14, 7. Đánh số từ 1, đoạn $[2, 8]$ gồm phần lẻ $4 + 1$, khối giữa có tổng 14 và phần lẻ $2 + 1$. Tổng đoạn là $5 + 14 + 3 = 22$.',
         },
         {
           type: 'p',
-          text: '**Thuật toán Mo** dùng khi các truy vấn được cho trước hết (offline) và không có cập nhật. Ta sắp xếp truy vấn theo **khối chứa `l`**, cùng khối thì theo `r` tăng dần, rồi trượt hai đầu `L`, `R` từ đáp án truy vấn trước sang truy vấn sau, mỗi bước thêm hoặc bớt đúng một phần tử.',
+          text: '**Thuật toán Mo** dùng khi mọi truy vấn được cho trước (offline) và không có cập nhật. Ta sắp xếp truy vấn theo khối chứa $l$, cùng khối thì theo $r$ tăng dần. Sau đó trượt hai đầu $L$, $R$ của đoạn hiện tại từ truy vấn trước sang truy vấn sau, mỗi bước thêm hoặc bớt đúng một phần tử.',
         },
       ],
     },
@@ -28,25 +28,43 @@ const content: TopicContent = {
       heading: 'Thuật toán',
       blocks: [
         {
+          type: 'p',
+          text: 'Chia căn cho bài gán một phần tử, tính tổng đoạn:',
+        },
+        {
           type: 'steps',
           items: [
-            '**Chia căn.** Chọn `B = √n`; phần tử `i` (đánh số từ 0) thuộc khối `i / B`. Tính `sum[k]` = tổng khối `k`.',
-            '**Cập nhật điểm** `a[i] = x`: sửa `sum[i / B] += x - a[i]` rồi gán `a[i] = x`, tốn `O(1)`.',
-            '**Truy vấn** `[l, r]`: nếu `l` và `r` cùng khối thì cộng tay; ngược lại cộng phần lẻ đầu, các `sum[k]` ở giữa, phần lẻ cuối. Tốn `O(√n)`.',
-            '**Mo.** Sắp xếp truy vấn theo cặp `(l / B, r)`. Bắt đầu với đoạn rỗng `L = 0, R = -1`.',
-            'Với mỗi truy vấn: mở rộng `R` sang phải và `L` sang trái trước (hàm `add`), sau đó mới thu hẹp (hàm `remove`), rồi ghi đáp án vào đúng vị trí ban đầu của truy vấn.',
-            'Tổng số bước trượt là `O((n + q)√n)`: trong một khối `R` chỉ tăng (tối đa `n` bước), còn `L` mỗi truy vấn chỉ dịch trong phạm vi một khối (tối đa `B` bước).',
+            'Chọn $B = \\sqrt{n}$. Phần tử $i$, đánh số từ 0, thuộc khối $\\lfloor i/B \\rfloor$. Ở đây $\\lfloor x \\rfloor$ là phần nguyên của $x$, tức làm tròn xuống; trong C++ là `i / B` với số nguyên không âm.',
+            'Lưu vào `sum[k]` tổng các phần tử của khối $k$.',
+            'Cập nhật điểm, gán $a[i]$ bằng $x$: chạy `sum[i / B] += x - a[i]` rồi `a[i] = x`, tốn $O(1)$.',
+            'Truy vấn $[l, r]$: nếu $l$ và $r$ cùng khối thì cộng trực tiếp từng phần tử. Ngược lại cộng phần lẻ đầu, các `sum[k]` ở giữa và phần lẻ cuối. Mỗi truy vấn tốn $O(\\sqrt{n})$.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Thuật toán Mo:',
+        },
+        {
+          type: 'steps',
+          items: [
+            'Sắp xếp truy vấn theo cặp $(\\lfloor l/B \\rfloor, r)$. Bắt đầu với đoạn rỗng `L = 0, R = -1`.',
+            'Với mỗi truy vấn, trước hết mở rộng $R$ sang phải và $L$ sang trái bằng hàm `add`. Sau đó mới thu hẹp bằng hàm `removeAt`, rồi ghi đáp án vào đúng vị trí ban đầu của truy vấn.',
+            'Tổng số bước trượt là $O((n + q)\\sqrt{n})$. Trong một khối, $R$ chỉ tăng nên đi tối đa $n$ bước. Còn $L$ mỗi truy vấn chỉ dịch trong phạm vi một khối, tối đa $B$ bước.',
           ],
         },
         {
           type: 'table',
           headers: ['Cách làm', 'Cập nhật', 'Truy vấn', 'Khi nào dùng'],
           rows: [
-            ['Duyệt trâu', '`O(1)`', '`O(n)`', 'n, q nhỏ'],
-            ['Chia căn', '`O(1)` hoặc `O(√n)`', '`O(√n)`', 'Phép gộp khó cài bằng segment tree, cần code nhanh'],
-            ['Mo (offline)', 'Không hỗ trợ', 'Tổng `O((n + q)√n)`', 'Đếm số giá trị phân biệt, tần suất trên đoạn'],
-            ['Segment tree', '`O(log n)`', '`O(log n)`', 'Phép gộp có tính kết hợp, cần chạy nhanh'],
+            ['Duyệt trâu', '$O(1)$', '$O(n)$', '$n$, $q$ nhỏ'],
+            ['Chia căn', '$O(1)$ hoặc $O(\\sqrt{n})$', '$O(\\sqrt{n})$', 'Phép gộp khó cài bằng segment tree, cần code nhanh'],
+            ['Mo (offline)', 'Không hỗ trợ', 'Tổng $O((n + q)\\sqrt{n})$', 'Đếm số giá trị phân biệt, tần suất trên đoạn'],
+            ['Segment tree', '$O(\\log n)$', '$O(\\log n)$', 'Phép gộp có tính kết hợp, cần chạy nhanh'],
           ],
+        },
+        {
+          type: 'p',
+          text: 'Trong bảng, $\\log n$ là logarit cơ số 2 của $n$. Với $n = 10^5$ thì $\\log n$ khoảng 17, còn $\\sqrt{n}$ khoảng 316.',
         },
       ],
     },
@@ -57,13 +75,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Với Mo, chỉ cần viết đúng hai hàm `add(i)` và `remove(i)` cập nhật đáp án hiện tại trong `O(1)`; phần sắp xếp và trượt luôn giống nhau. Muốn nhanh hơn, cho khối lẻ sắp `r` tăng, khối chẵn sắp `r` giảm.',
+          text: 'Với Mo, chỉ cần viết đúng hai hàm `add(i)` và `removeAt(i)` cập nhật đáp án hiện tại trong $O(1)$. Phần sắp xếp và trượt bài nào cũng giống nhau. Muốn nhanh hơn thì cho khối lẻ sắp $r$ tăng dần, khối chẵn sắp $r$ giảm dần.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Trong Mo phải **mở rộng trước, thu hẹp sau**; làm ngược có lúc `L > R + 1` và mảng đếm bị âm. Nhớ lưu chỉ số gốc của truy vấn để in đáp án đúng thứ tự. Giá trị lớn (tới `10^9`) phải nén trước khi dùng làm chỉ số mảng đếm.',
+          text: 'Trong Mo phải **mở rộng trước, thu hẹp sau**. Làm ngược thì có lúc $L > R + 1$ và mảng đếm bị âm. Nhớ lưu chỉ số gốc của truy vấn để in đáp án đúng thứ tự. Giá trị lớn, tới $10^9$, phải nén trước khi dùng làm chỉ số mảng đếm.',
         },
       ],
     },
@@ -116,7 +134,7 @@ int main() {
 }
 `,
       explain:
-        'Cập nhật `O(1)`, truy vấn `O(√n)`, tổng `O(n + q√n)`. Dùng `long long` cho tổng; chú ý khối cuối có thể ngắn hơn `B`.',
+        'Cập nhật tốn $O(1)$, truy vấn tốn $O(\\sqrt{n})$, cả chương trình $O(n + q \\sqrt{n})$. Dùng `long long` cho tổng, và chú ý khối cuối có thể ngắn hơn $B$.',
     },
     {
       title: 'Thuật toán Mo: đếm số giá trị phân biệt trên đoạn',
@@ -169,7 +187,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp `O(n log n + q log q + (n + q)√n)`. Chỉ dùng được khi biết hết truy vấn từ đầu và `add`/`remove` chạy `O(1)`.',
+        'Độ phức tạp là $O(n \\log n + q \\log q + (n + q)\\sqrt{n})$. Chỉ dùng được khi biết hết truy vấn từ đầu và hai hàm `add`, `removeAt` chạy trong $O(1)$.',
     },
   ],
 };

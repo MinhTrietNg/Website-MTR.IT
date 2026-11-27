@@ -3,7 +3,7 @@
     {
       "id": "stage-1",
       "title": "Tọa độ, vector và tích có hướng",
-      "goal": "Tính toán trên tọa độ nguyên (mức THCS), rồi biểu diễn điểm/vector để xác định hướng và giao nhau bằng số nguyên, tránh sai số.",
+      "goal": "Tính toán trên tọa độ nguyên ở mức THCS. Sau đó biểu diễn điểm và vector để xác định hướng quay và kiểm tra giao nhau chỉ bằng số nguyên, tránh sai số.",
       "order": 1
     },
     {
@@ -15,7 +15,7 @@
     {
       "id": "stage-3",
       "title": "Đường quét",
-      "goal": "Giải bài nhiều điểm, đoạn, hình chữ nhật bằng sắp xếp sự kiện và quét kết hợp cấu trúc dữ liệu.",
+      "goal": "Giải các bài có nhiều điểm, đoạn thẳng hay hình chữ nhật bằng cách sắp xếp sự kiện rồi quét, kết hợp với một cấu trúc dữ liệu.",
       "order": 3
     }
   ],
@@ -30,25 +30,25 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 3,
-      "summary": "Biểu diễn điểm và vector bằng tọa độ nguyên, dùng tích vô hướng để biết góc nhọn/vuông/tù và tích có hướng để biết trái/phải/thẳng hàng. Đây là bộ công cụ nền cho mọi bài hình học tính toán.",
-      "intuition": "Đứng ở A nhìn về B: tích có hướng giống như hỏi C nằm bên tay trái hay tay phải của bạn, còn tích vô hướng hỏi C ở phía trước hay phía sau.",
+      "summary": "Điểm và vector được biểu diễn bằng tọa độ nguyên. Dấu của tích vô hướng cho biết góc giữa hai vector nhọn, vuông hay tù. Dấu của tích có hướng cho biết điểm $C$ nằm bên trái đường thẳng $A B$, bên phải, hay thẳng hàng với $A$, $B$. Mọi bài hình học tính toán về sau đều dựng trên hai phép tính này.",
+      "intuition": "Xét hai vector đi từ $A$ tới $B$ và từ $A$ tới $C$. Dấu tích có hướng của chúng cho biết $C$ nằm bên trái hay bên phải, dấu tích vô hướng cho biết $C$ ở phía trước hay phía sau. Giống người đứng ở $A$ nhìn về $B$: $C$ ở tay trái hay tay phải, phía trước hay sau lưng.",
       "keyIdeas": [
-        "Vector AB = B - A",
-        "dot(u,v) = u.x*v.x + u.y*v.y: dấu cho biết góc nhọn, vuông hay tù",
-        "cross(u,v) = u.x*v.y - u.y*v.x: dấu cho biết trái, phải hay thẳng hàng; trị tuyệt đối là diện tích hình bình hành",
-        "Khoảng cách điểm C tới đường AB = |cross(B-A, C-A)| / |B-A|",
-        "Tính bằng long long, chỉ đổi sang số thực ở bước cuối; epsilon chỉ khi dữ liệu là số thực"
+        "Vector $\\overrightarrow{A B} = B - A$, lấy tọa độ điểm cuối trừ tọa độ điểm đầu.",
+        "Tích vô hướng $\\vec{u} \\cdot \\vec{v} = x_u x_v + y_u y_v$; dấu của nó cho biết góc giữa hai vector nhọn, vuông hay tù.",
+        "Tích có hướng $\\vec{u} \\times \\vec{v} = x_u y_v - x_v y_u$; dấu cho biết trái, phải hay thẳng hàng, trị tuyệt đối là diện tích hình bình hành dựng trên hai vector.",
+        "Khoảng cách từ $C$ tới đường thẳng $A B$ bằng $\\lvert \\overrightarrow{A B} \\times \\overrightarrow{A C} \\rvert / \\lvert \\overrightarrow{A B} \\rvert$.",
+        "Tính bằng `long long` và chỉ đổi sang số thực ở bước cuối. Chỉ so sánh với sai số $\\varepsilon$ khi dữ liệu là số thực."
       ],
       "complexity": {
-        "time": "O(1) mỗi phép toán",
-        "space": "O(1)"
+        "time": "$O(1)$ mỗi phép tính",
+        "space": "$O(1)$"
       },
       "pitfalls": [
-        "Dùng int cho cross khi tọa độ tới 1e9 gây tràn",
-        "Dùng double để xét dấu cross với tọa độ nguyên, sai ở trường hợp thẳng hàng",
-        "So sánh khoảng cách bằng sqrt thay vì so bình phương"
+        "Dùng `int` cho tích có hướng khi tọa độ tới $10^9$ làm tràn số.",
+        "Dùng `double` để xét dấu tích có hướng với tọa độ nguyên, sai ở trường hợp thẳng hàng.",
+        "So sánh khoảng cách sau khi lấy căn bậc hai thay vì so sánh bình phương khoảng cách."
       ],
-      "visualizationIdea": "Kéo điểm C quanh đoạn AB và tô màu nửa mặt phẳng trái/phải theo dấu cross, kèm hình bình hành có diện tích bằng |cross|.",
+      "visualizationIdea": "Kéo điểm C quanh đoạn AB, tô màu nửa mặt phẳng bên trái hoặc bên phải theo dấu của tích có hướng, kèm hình bình hành có diện tích bằng trị tuyệt đối của tích có hướng.",
       "references": [
         {
           "label": "CP-Algorithms",
@@ -72,24 +72,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 3,
-      "summary": "Kiểm tra hai đoạn thẳng có điểm chung bằng dấu tích có hướng, xử lý riêng trường hợp chạm đầu mút và thẳng hàng. Tìm giao điểm hai đường thẳng bằng một phép chia duy nhất ở cuối.",
-      "intuition": "Hai chiếc đũa đặt trên bàn bắt chéo nhau khi hai đầu của chiếc này nằm hai bên chiếc kia và ngược lại.",
+      "summary": "Dấu của tích có hướng cho biết hai đoạn thẳng có điểm chung hay không. Trường hợp chạm đầu mút và thẳng hàng được xử lý riêng. Giao điểm của hai đường thẳng được tính với một phép chia duy nhất ở bước cuối.",
+      "intuition": "Hai đoạn thẳng cắt chéo nhau khi hai đầu mút của đoạn này nằm ở hai phía của đoạn kia, và ngược lại. Dấu tích có hướng cho biết mỗi đầu mút nằm ở phía nào. Hai chiếc đũa đặt trên bàn bắt chéo nhau cũng theo đúng điều kiện này.",
       "keyIdeas": [
-        "Cắt chéo khi ccw(A,B,C)*ccw(A,B,D) < 0 và ccw(C,D,A)*ccw(C,D,B) < 0",
-        "P trên đoạn AB khi cross(B-A,P-A) = 0 và dot(A-P,B-P) <= 0",
-        "Các trường hợp chạm và thẳng hàng quy về kiểm tra điểm trên đoạn",
-        "Giao điểm hai đường: A + (B-A)*t, t = cross(C-A,D-C)/cross(B-A,D-C)"
+        "Gọi $\\operatorname{ccw}(A, B, C)$ là dấu của $\\overrightarrow{A B} \\times \\overrightarrow{A C}$. Hai đoạn $A B$ và $C D$ cắt chéo khi $\\operatorname{ccw}(A, B, C) \\cdot \\operatorname{ccw}(A, B, D) < 0$ và $\\operatorname{ccw}(C, D, A) \\cdot \\operatorname{ccw}(C, D, B) < 0$.",
+        "Điểm $P$ nằm trên đoạn $A B$ khi $\\overrightarrow{A B} \\times \\overrightarrow{A P} = 0$ và $\\overrightarrow{P A} \\cdot \\overrightarrow{P B} \\le 0$.",
+        "Các trường hợp chạm nhau và thẳng hàng quy về kiểm tra điểm nằm trên đoạn.",
+        "Giao điểm của đường thẳng $A B$ và đường thẳng $C D$ là $A + t \\overrightarrow{A B}$, với $t = (\\overrightarrow{A C} \\times \\overrightarrow{C D}) / (\\overrightarrow{A B} \\times \\overrightarrow{C D})$."
       ],
       "complexity": {
-        "time": "O(1)",
-        "space": "O(1)"
+        "time": "$O(1)$",
+        "space": "$O(1)$"
       },
       "pitfalls": [
-        "Bỏ sót trường hợp bốn điểm thẳng hàng",
-        "Nhân hai giá trị cross gốc làm tràn long long thay vì nhân dấu",
-        "Chia cho cross(B-A,D-C) khi hai đường song song (bằng 0)"
+        "Bỏ sót trường hợp bốn điểm thẳng hàng.",
+        "Nhân trực tiếp hai tích có hướng làm tràn `long long`; chỉ cần nhân dấu của chúng.",
+        "Chia cho $\\overrightarrow{A B} \\times \\overrightarrow{C D}$ khi hai đường thẳng song song, lúc đó mẫu số bằng 0."
       ],
-      "visualizationIdea": "Hai đoạn kéo thả được, hiển thị bốn dấu ccw và tô màu kết quả cắt/chạm/rời.",
+      "visualizationIdea": "Hai đoạn kéo thả được, hiện bốn dấu ccw và tô màu theo kết quả cắt nhau, chạm nhau hay rời nhau.",
       "references": [
         {
           "label": "CP-Algorithms",
@@ -113,26 +113,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Tính diện tích đa giác bằng công thức shoelace, đếm điểm nguyên bên trong bằng định lý Pick, và xác định điểm nằm trong, trên hay ngoài đa giác bằng tia hoặc số vòng.",
-      "intuition": "Bắn một tia từ điểm sang phải: mỗi lần tia xuyên qua bờ tường là đổi trạng thái trong/ngoài, như đi qua một cánh cửa.",
+      "summary": "Diện tích đa giác tính bằng công thức diện tích Gauss (shoelace), số điểm nguyên bên trong đếm bằng định lý Pick. Một điểm nằm trong, trên biên hay ngoài đa giác được xác định bằng cách bắn tia hoặc đếm số vòng.",
+      "intuition": "Từ điểm cần xét, bắn một tia sang phải và đếm số cạnh mà tia cắt qua. Mỗi lần tia cắt một cạnh là một lần đổi giữa trong và ngoài, giống đi qua một cánh cửa. Số lần cắt lẻ thì điểm nằm trong đa giác.",
       "keyIdeas": [
-        "2S = |tổng cross(P[i], P[i+1])| luôn là số nguyên",
-        "Số điểm nguyên trên cạnh = gcd(|dx|,|dy|)",
-        "Pick: S = I + B/2 - 1",
-        "Kiểm tra điểm trên biên trước, rồi đếm số cạnh tia cắt: lẻ là trong",
-        "Winding number cộng/trừ theo chiều cạnh đi qua tia"
+        "Hai lần diện tích $2S$ bằng trị tuyệt đối của tổng các $\\operatorname{cross}(P[i], P[i+1])$ với $P[n] = P[0]$, nên luôn là số nguyên.",
+        "Cạnh nối $(x_1, y_1)$ với $(x_2, y_2)$ chứa $\\gcd(\\lvert x_2 - x_1 \\rvert, \\lvert y_2 - y_1 \\rvert)$ điểm nguyên, không tính một đầu mút.",
+        "Định lý Pick: $S = I + B/2 - 1$, với $I$ là số điểm nguyên nằm trong và $B$ là số điểm nguyên trên biên.",
+        "Kiểm tra điểm nằm trên biên trước, rồi đếm số cạnh mà tia cắt qua. Số lẻ thì điểm nằm trong.",
+        "Số vòng (winding number) được cộng hoặc trừ theo chiều của cạnh cắt qua tia."
       ],
       "complexity": {
-        "time": "O(n) diện tích; O(n) mỗi truy vấn điểm",
-        "space": "O(n)"
+        "time": "$O(n)$ tính diện tích, $O(n)$ mỗi truy vấn điểm",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Đỉnh không theo thứ tự quanh biên",
-        "Quên kiểm tra điểm nằm trên cạnh",
-        "Tia đi qua đúng đỉnh bị đếm hai lần nếu không dùng điều kiện nửa mở",
-        "Chia 2 bằng số nguyên làm mất phần .5 của diện tích"
+        "Các đỉnh không được sắp theo thứ tự quanh biên.",
+        "Quên kiểm tra điểm nằm trên cạnh.",
+        "Tia đi qua đúng một đỉnh bị đếm hai lần nếu không dùng điều kiện nửa mở.",
+        "Chia $2S$ cho 2 bằng phép chia nguyên làm mất phần $0{,}5$ của diện tích."
       ],
-      "visualizationIdea": "Vẽ tia từ điểm truy vấn sang phải, đánh số từng cạnh bị cắt và đổi màu trong/ngoài theo tính chẵn lẻ.",
+      "visualizationIdea": "Vẽ tia từ điểm truy vấn sang phải, đánh số từng cạnh bị cắt và đổi màu trong hay ngoài theo tính chẵn lẻ.",
       "references": [
         {
           "label": "CP-Algorithms",
@@ -156,24 +156,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Dựng bao lồi bằng monotone chain trong O(n log n): sắp xếp điểm, dựng nửa dưới và nửa trên, bỏ đỉnh khi rẽ sai. Sau đó tính chu vi, diện tích, kiểm tra điểm trong đa giác lồi O(log n) và tìm cặp điểm xa nhất bằng rotating calipers.",
-      "intuition": "Đóng đinh tại mỗi điểm rồi thả dây chun bao quanh: dây co lại ôm sát các đinh ngoài cùng, đó là bao lồi.",
+      "summary": "Bao lồi được dựng bằng monotone chain trong $O(n \\log n)$: sắp xếp điểm, dựng nửa dưới rồi nửa trên, bỏ đỉnh khi đường đi rẽ sai chiều. Trên bao lồi, ta tính chu vi, diện tích và tìm cặp điểm xa nhất bằng rotating calipers. Kiểm tra một điểm có nằm trong đa giác lồi hay không tốn $O(\\log h)$, với $h$ là số đỉnh của bao.",
+      "intuition": "Bao lồi là đa giác lồi nhỏ nhất chứa mọi điểm, các đỉnh của nó là những điểm ngoài cùng. Đóng một cây đinh tại mỗi điểm rồi thả dây chun bao quanh cũng vậy: dây co lại và ôm sát các đinh ngoài cùng.",
       "keyIdeas": [
-        "Sắp xếp theo (x, y) và xóa điểm trùng",
-        "Nửa dưới đi trái sang phải, nửa trên đi phải sang trái, pop khi cross <= 0",
-        "Dấu <= 0 loại điểm thẳng hàng, < 0 giữ lại",
-        "Điểm trong đa giác lồi: chặt nhị phân hình quạt từ đỉnh P0",
-        "Rotating calipers: con trỏ j chỉ đi một vòng, cặp xa nhất trong O(h)"
+        "Sắp xếp điểm theo $x$, cùng $x$ thì theo $y$, rồi xóa điểm trùng.",
+        "Nửa dưới đi từ trái sang phải, nửa trên đi từ phải sang trái. Đỉnh cuối bị bỏ khi ba điểm cuối không rẽ trái, tức khi `cross(h[k - 2], h[k - 1], p[i]) <= 0`.",
+        "Điều kiện `<= 0` loại các điểm thẳng hàng trên cạnh; đổi thành `< 0` thì giữ lại.",
+        "Kiểm tra điểm trong đa giác lồi bằng tìm kiếm nhị phân trên các tam giác hình quạt chung đỉnh $P[0]$.",
+        "Rotating calipers: con trỏ $j$ chỉ đi hết một vòng, nên cặp điểm xa nhất tìm được trong $O(h)$, với $h$ là số đỉnh của bao lồi."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Không xóa điểm trùng",
-        "Quên trường hợp n < 3 hoặc mọi điểm thẳng hàng",
-        "Nhầm dấu <= 0 và < 0 so với yêu cầu đề",
-        "Vòng calipers chạy mãi khi bao suy biến"
+        "Không xóa điểm trùng.",
+        "Quên trường hợp $n < 3$ hoặc mọi điểm thẳng hàng.",
+        "Dùng nhầm `<= 0` và `< 0` so với yêu cầu giữ hay bỏ điểm thẳng hàng của đề.",
+        "Vòng lặp calipers chạy mãi khi bao lồi suy biến."
       ],
       "visualizationIdea": "Hoạt cảnh ngăn xếp dựng nửa dưới rồi nửa trên, tô đỏ đỉnh bị loại khi ba điểm cuối rẽ phải.",
       "references": [
@@ -203,25 +203,25 @@
       "hsgRelevance": "advanced",
       "level": "voi",
       "estimatedHours": 6,
-      "summary": "Đường quét biến bài toán hai chiều thành dãy sự kiện sắp theo x, kết hợp một cấu trúc dữ liệu lưu các đối tượng đang cắt đường quét. Áp dụng cho cặp điểm gần nhất, đếm giao đoạn ngang - dọc bằng BIT và diện tích hợp hình chữ nhật bằng segment tree.",
-      "intuition": "Như máy quét tài liệu: thanh sáng trượt qua tờ giấy, tại mỗi thời điểm chỉ cần biết những gì đang nằm dưới thanh sáng.",
+      "summary": "Đường quét biến bài toán hai chiều thành dãy sự kiện sắp theo $x$, kèm một cấu trúc dữ liệu lưu các đối tượng đang cắt đường quét. Kỹ thuật này giải bài cặp điểm gần nhất và đếm giao điểm của đoạn ngang với đoạn dọc bằng BIT. Diện tích hợp các hình chữ nhật được tính bằng cây phân đoạn (segment tree).",
+      "intuition": "Một đường thẳng đứng trượt từ trái sang phải và chỉ dừng ở các sự kiện. Tại mỗi lúc, ta chỉ cần biết các đối tượng đang cắt đường quét. Máy quét tài liệu cũng vậy: thanh sáng trượt qua tờ giấy và chỉ đọc phần nằm ngay dưới nó.",
       "keyIdeas": [
-        "Mỗi đối tượng sinh ra sự kiện mở/đóng hoặc hỏi",
-        "Thứ tự sự kiện khi trùng tọa độ quyết định tính đúng ở đầu mút",
-        "Giao ngang - dọc: BIT đếm đoạn ngang đang mở theo y nén",
-        "Cặp điểm gần nhất: set theo y các điểm cách đường quét dưới d",
-        "Diện tích hợp: segment tree trên các khoảng y nén, lưu cnt và độ dài bị phủ"
+        "Mỗi đối tượng sinh ra sự kiện mở, sự kiện đóng hoặc sự kiện hỏi.",
+        "Thứ tự của các sự kiện trùng tọa độ quyết định tính đúng ở đầu mút.",
+        "Đếm giao điểm của đoạn ngang với đoạn dọc: BIT đếm số đoạn ngang đang mở theo tọa độ $y$ đã nén.",
+        "Cặp điểm gần nhất: giữ trong một `set` sắp theo $y$ các điểm cách đường quét chưa tới $d$, với $d$ là đáp án hiện tại.",
+        "Diện tích hợp: segment tree trên các khoảng $y$ đã nén, mỗi nút lưu `cnt` và độ dài bị phủ."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Sai thứ tự sự kiện cùng x làm bỏ sót giao ở đầu mút",
-        "Đáp án đếm giao tràn int",
-        "Segment tree diện tích quản lý điểm thay vì khoảng giữa hai tọa độ nén"
+        "Sắp sai thứ tự các sự kiện cùng $x$ làm bỏ sót giao điểm ở đầu mút.",
+        "Đếm số giao điểm bằng `int` làm tràn số.",
+        "Segment tree tính diện tích quản lý từng điểm thay vì từng khoảng giữa hai tọa độ nén liên tiếp."
       ],
-      "visualizationIdea": "Một đường dọc trượt qua các đoạn, làm sáng các đoạn ngang đang mở và hiển thị giá trị BIT theo y.",
+      "visualizationIdea": "Một đường dọc trượt qua các đoạn, làm sáng các đoạn ngang đang mở và hiện giá trị BIT theo y.",
       "references": [
         {
           "label": "CP-Algorithms",

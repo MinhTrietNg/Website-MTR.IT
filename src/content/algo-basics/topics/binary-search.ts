@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: mảng đã **sắp xếp tăng dần**, cần tìm vị trí đầu tiên có giá trị `>= x`. Duyệt từ đầu mất `O(n)`. Tìm kiếm nhị phân mỗi bước nhìn phần tử ở giữa rồi bỏ đi một nửa, nên chỉ mất `O(log n)`: mảng `10^6` phần tử cần khoảng 20 bước.',
+          text: 'Bài toán: cho mảng $a$ đã sắp xếp tăng dần, tìm vị trí đầu tiên có giá trị lớn hơn hoặc bằng $x$. Duyệt từ đầu mảng mất $O(n)$.',
         },
         {
           type: 'p',
-          text: 'Giống trò đoán số từ 1 đến 100: hỏi "có lớn hơn 50 không?" rồi loại hẳn một nửa. Muốn làm được như vậy, mảng phải có tính **đơn điệu**: bên trái toàn "sai" (`a[i] < x`), bên phải toàn "đúng" (`a[i] >= x`). Ta đi tìm ranh giới giữa hai phần.',
+          text: 'Tìm kiếm nhị phân mỗi bước xem phần tử ở giữa rồi bỏ đi một nửa. Số lần chia đôi $n$ cho tới khi còn 1 được ký hiệu là $\\log n$ (logarit cơ số 2), nên cách này chỉ mất $O(\\log n)$. Mảng $10^6$ phần tử chỉ cần khoảng 20 bước.',
+        },
+        {
+          type: 'p',
+          text: 'Cách làm này cần mảng có tính **đơn điệu**: mọi phần tử bên trái có $a[i] < x$, mọi phần tử bên phải có $a[i] \\ge x$. Ta đi tìm ranh giới giữa hai phần đó. Trò đoán số từ 1 đến 100 cũng vậy: hỏi "Có lớn hơn 50 không?" rồi loại hẳn một nửa số.',
         },
       ],
     },
@@ -22,26 +26,29 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Giữ khoảng nửa mở `[lo, hi)`, ban đầu `lo = 0`, `hi = n`. **Bất biến**: đáp án luôn nằm trong `[lo, hi]`; mọi chỉ số `< lo` có `a[i] < x`, mọi chỉ số `>= hi` có `a[i] >= x`.',
-            'Khi `lo < hi`: lấy `mid = lo + (hi - lo) / 2`.',
-            'Nếu `a[mid] >= x` thì `hi = mid` (đáp án ở `mid` hoặc bên trái); ngược lại `lo = mid + 1`.',
-            'Khi `lo == hi`, đó là vị trí đầu tiên có `a[i] >= x` (bằng `n` nếu không có). Đây chính là `lower_bound`; `upper_bound` giống hệt nhưng đổi điều kiện thành `a[mid] > x`.',
-            'Đếm số phần tử trong khoảng giá trị `[L, R]`: `upper_bound(R) - lower_bound(L)`.',
-          ],
-        },
-        {
-          type: 'table',
-          headers: ['Bước', 'lo', 'hi', 'mid', 'a[mid]', 'So với x = 4'],
-          rows: [
-            ['1', '0', '6', '3', '5', '`>= 4` nên `hi = 3`'],
-            ['2', '0', '3', '1', '3', '`< 4` nên `lo = 2`'],
-            ['3', '2', '3', '2', '3', '`< 4` nên `lo = 3`'],
-            ['Dừng', '3', '3', '—', '—', 'Đáp án chỉ số 3 (giá trị 5)'],
+            'Dùng khoảng nửa mở $[\\mathit{lo}, \\mathit{hi})$, ban đầu `lo = 0` và `hi = n`. Ta giữ một **bất biến**, tức điều luôn đúng sau mỗi vòng lặp: mọi chỉ số $i < \\mathit{lo}$ có $a[i] < x$, mọi chỉ số $i \\ge \\mathit{hi}$ có $a[i] \\ge x$. Vì vậy đáp án luôn nằm trong đoạn $[\\mathit{lo}, \\mathit{hi}]$.',
+            'Khi $\\mathit{lo} < \\mathit{hi}$, lấy `mid = lo + (hi - lo) / 2`.',
+            'Nếu $a[\\mathit{mid}] \\ge x$ thì gán `hi = mid`, vì đáp án là $\\mathit{mid}$ hoặc nằm bên trái. Ngược lại gán `lo = mid + 1`.',
+            'Khi $\\mathit{lo} = \\mathit{hi}$, đó là vị trí đầu tiên có $a[i] \\ge x$, hoặc bằng $n$ nếu không có vị trí nào. Hàm `lower_bound` của C++ làm đúng việc này. Hàm `upper_bound` làm giống hệt nhưng đổi điều kiện thành $a[\\mathit{mid}] > x$.',
           ],
         },
         {
           type: 'p',
-          text: 'Bảng trên chạy tay với `a = [1, 3, 3, 5, 8, 9]` (chỉ số từ 0), tìm vị trí đầu tiên có giá trị `>= 4`.',
+          text: 'Bảng dưới chạy tay với $a = [1, 3, 3, 5, 8, 9]$, chỉ số tính từ 0, tìm vị trí đầu tiên có giá trị $\\ge 4$.',
+        },
+        {
+          type: 'table',
+          headers: ['Bước', '$\\mathit{lo}$', '$\\mathit{hi}$', '$\\mathit{mid}$', '$a[\\mathit{mid}]$', 'So với $x = 4$'],
+          rows: [
+            ['1', '0', '6', '3', '5', '$5 \\ge 4$ nên `hi = 3`'],
+            ['2', '0', '3', '1', '3', '$3 < 4$ nên `lo = 2`'],
+            ['3', '2', '3', '2', '3', '$3 < 4$ nên `lo = 3`'],
+            ['Dừng', '3', '3', '—', '—', 'Đáp án là chỉ số 3, giá trị 5'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Muốn đếm số phần tử có giá trị trong đoạn $[L, R]$, lấy `upper_bound(R) - lower_bound(L)`.',
         },
       ],
     },
@@ -50,22 +57,26 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Có hai cách viết `lower_bound` phổ biến, đều đúng nếu giữ đúng bất biến. Phần lý thuyết và code mẫu dùng **cách 1**; tab Mô phỏng minh hoạ **cách 2** để bạn thấy cả hai.',
+          text: 'Có hai cách tự viết `lower_bound` hay gặp, cả hai đều đúng nếu giữ đúng bất biến. Phần lý thuyết và code mẫu dùng cách 1. Tab Mô phỏng dùng cách 2 để em thấy được cả hai cách.',
         },
         {
           type: 'table',
-          headers: ['', 'Cách 1: nửa mở [lo, hi)', 'Cách 2: đoạn đóng [lo, hi] + ans'],
+          headers: ['', 'Cách 1: $[\\mathit{lo}, \\mathit{hi})$', 'Cách 2: $[\\mathit{lo}, \\mathit{hi}]$ và `ans`'],
           rows: [
             ['Khởi tạo', '`lo = 0, hi = n`', '`lo = 0, hi = n - 1, ans = n`'],
             ['Điều kiện lặp', '`while (lo < hi)`', '`while (lo <= hi)`'],
-            ['`a[mid] >= x`', '`hi = mid` (mid còn trong khoảng)', '`ans = mid; hi = mid - 1` (đã ghi nhớ mid vào ans)'],
+            ['`a[mid] >= x`', '`hi = mid`, giữ `mid` trong khoảng', '`ans = mid; hi = mid - 1`, đã lưu `mid` vào `ans`'],
             ['`a[mid] < x`', '`lo = mid + 1`', '`lo = mid + 1`'],
-            ['Đáp án', '`lo` (lúc `lo == hi`)', '`ans`'],
+            ['Đáp án', '`lo`, lúc `lo == hi`', '`ans`'],
           ],
         },
         {
           type: 'p',
-          text: 'Mô phỏng dùng mảng 12 phần tử `a = [1, 3, 3, 4, 7, 7, 7, 9, 12, 15, 15, 20]` và đếm số lần xuất hiện của `x = 7` bằng hai lần tìm: `lowerBound(7)` (ô đầu tiên `>= 7`, bằng 4) và `lowerBound(8)` (ô đầu tiên `> 7`, bằng 7), hiệu là 3. Khi tự viết, chọn **một** cách và dùng nhất quán; đừng trộn `hi = n` của cách 1 với `while (lo <= hi)` của cách 2 (sẽ đọc `a[n]` ngoài mảng).',
+          text: 'Mô phỏng dùng mảng 12 phần tử `a = [1, 3, 3, 4, 7, 7, 7, 9, 12, 15, 15, 20]` và đếm số lần xuất hiện của `x = 7` bằng hai lần tìm. Lần thứ nhất, `lowerBound(7)` cho ô đầu tiên có giá trị lớn hơn hoặc bằng 7, là ô 4. Lần thứ hai, `lowerBound(8)` cho ô đầu tiên có giá trị lớn hơn 7, là ô 7. Hiệu $7 - 4 = 3$ là số lần xuất hiện.',
+        },
+        {
+          type: 'p',
+          text: 'Khi tự viết, chọn một cách và dùng nhất quán. Đừng trộn `hi = n` của cách 1 với `while (lo <= hi)` của cách 2, vì chương trình sẽ đọc `a[n]` nằm ngoài mảng.',
         },
       ],
     },
@@ -76,13 +87,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Dùng thư viện khi có thể',
-          text: '`lower_bound(a.begin(), a.end(), x) - a.begin()` cho chỉ số đầu tiên `>= x`, `upper_bound` cho chỉ số đầu tiên `> x`. Tự viết chỉ khi điều kiện không phải so sánh đơn giản với một giá trị.',
+          text: 'Biểu thức `lower_bound(a.begin(), a.end(), x) - a.begin()` cho chỉ số đầu tiên có giá trị $\\ge x$. Hàm `upper_bound` cho chỉ số đầu tiên có giá trị $> x$. Chỉ tự viết khi điều kiện không phải phép so sánh đơn giản với một giá trị.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy vòng lặp vô hạn',
-          text: 'Nếu viết `lo = mid` (thay vì `mid + 1`) cùng với `mid = (lo + hi) / 2` thì khi `hi = lo + 1` khoảng không bao giờ thu hẹp. Luôn kiểm tra: mỗi nhánh phải làm khoảng nhỏ đi. Và nhớ **sắp xếp mảng trước** khi tìm.',
+          text: 'Nếu viết `lo = mid` thay cho `lo = mid + 1` trong khi tính `mid = (lo + hi) / 2`, thì lúc $\\mathit{hi} = \\mathit{lo} + 1$ khoảng không bao giờ thu hẹp và vòng lặp chạy mãi. Mỗi nhánh phải làm khoảng nhỏ đi. Nhớ **sắp xếp mảng trước** khi tìm.',
         },
       ],
     },
@@ -127,7 +138,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Sắp xếp `O(n log n)`, mỗi câu hỏi `O(log n)`. Khi `L > R` hiệu có thể âm nên lấy `max(cnt, 0)`.',
+      explain: 'Sắp xếp tốn $O(n \\log n)$, mỗi câu hỏi tốn $O(\\log n)$. Khi $L > R$, hiệu có thể âm nên chương trình in `max(cnt, 0)`.',
     },
   ],
 };

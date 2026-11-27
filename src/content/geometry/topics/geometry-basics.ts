@@ -8,15 +8,26 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Hình học tính toán biến mọi câu hỏi "trái hay phải", "song song hay không", "xa bao nhiêu" thành vài phép nhân, cộng trên tọa độ. Ta lưu điểm bằng `struct Point { long long x, y; }` và coi hiệu hai điểm `B - A` là **vector** đi từ A tới B.',
+          text: 'Hình học tính toán trả lời các câu hỏi về vị trí chỉ bằng vài phép nhân và phép cộng trên tọa độ. Đó là những câu hỏi như điểm nằm bên trái hay bên phải một đường, hai đường có song song không, hai điểm cách nhau bao xa.',
         },
         {
           type: 'p',
-          text: 'Hai công cụ cốt lõi: **tích vô hướng** `dot(u, v) = u.x*v.x + u.y*v.y` cho biết góc giữa hai vector nhọn (dương), vuông (bằng 0) hay tù (âm); **tích có hướng** `cross(u, v) = u.x*v.y - u.y*v.x` cho biết v nằm bên trái (dương), bên phải (âm) hay cùng phương (bằng 0) với u. Trị tuyệt đối của `cross` bằng diện tích hình bình hành dựng trên u, v.',
+          text: 'Trong code, mỗi điểm là một `struct Point { long long x, y; }`. Hiệu hai điểm $B - A$ là **vector** đi từ $A$ tới $B$, ký hiệu $\\overrightarrow{A B}$. Với hai vector $\\vec{u} = (x_u, y_u)$ và $\\vec{v} = (x_v, y_v)$, có hai phép tính dùng trong hầu hết bài hình:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Tích vô hướng**: $\\vec{u} \\cdot \\vec{v} = x_u x_v + y_u y_v$, trong code là hàm `dot(u, v)`. Số này dương khi góc giữa hai vector nhọn, bằng 0 khi vuông, âm khi tù.',
+            '**Tích có hướng**: $\\vec{u} \\times \\vec{v} = x_u y_v - x_v y_u$, trong code là hàm `cross(u, v)`. Số này dương khi $\\vec{v}$ nằm bên trái $\\vec{u}$, âm khi nằm bên phải, bằng 0 khi hai vector cùng phương.',
+          ],
         },
         {
           type: 'p',
-          text: 'Ví dụ: A(0,0), B(4,0), C(1,3). Có `AB = (4,0)`, `AC = (1,3)`, `cross(AB, AC) = 4*3 - 0*1 = 12 > 0` nên đi A → B → C là quay ngược chiều kim đồng hồ (CCW), C nằm bên trái AB. Khoảng cách từ C tới đường AB là `|12| / |AB| = 12 / 4 = 3`.',
+          text: 'Trị tuyệt đối của tích có hướng, viết là $\\lvert \\vec{u} \\times \\vec{v} \\rvert$, bằng diện tích hình bình hành dựng trên $\\vec{u}$ và $\\vec{v}$. Tương tự, $\\lvert \\overrightarrow{A B} \\rvert$ là độ dài đoạn $A B$.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ với $A(0, 0)$, $B(4, 0)$, $C(1, 3)$. Ta có $\\overrightarrow{A B} = (4, 0)$ và $\\overrightarrow{A C} = (1, 3)$, nên $\\overrightarrow{A B} \\times \\overrightarrow{A C} = 4 \\cdot 3 - 0 \\cdot 1 = 12$. Số này dương, nên đi $A \\to B \\to C$ là quay ngược chiều kim đồng hồ (CCW) và $C$ nằm bên trái $A B$. Khoảng cách từ $C$ tới đường thẳng $A B$ bằng diện tích hình bình hành chia cho độ dài đáy, tức $12 / \\lvert \\overrightarrow{A B} \\rvert = 12 / 4 = 3$.',
         },
       ],
     },
@@ -25,21 +36,21 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'table',
-          headers: ['Phép toán', 'Công thức', 'Dùng để'],
+          headers: ['Đại lượng', 'Công thức', 'Dùng để'],
           rows: [
-            ['Vector AB', '`B - A = (B.x-A.x, B.y-A.y)`', 'Biểu diễn hướng và độ dài đoạn AB'],
-            ['Tích vô hướng', '`u.x*v.x + u.y*v.y`', 'Góc nhọn/vuông/tù, chiếu điểm lên đường'],
-            ['Tích có hướng', '`u.x*v.y - u.y*v.x`', 'Trái/phải/thẳng hàng, diện tích'],
-            ['Hướng quay `ccw(A,B,C)`', 'dấu của `cross(B-A, C-A)`', '+1 trái, -1 phải, 0 thẳng hàng'],
-            ['Khoảng cách C tới đường AB', '`|cross(B-A, C-A)| / |B-A|`', 'Diện tích chia cạnh đáy'],
+            ['Vector $\\overrightarrow{A B}$', '$B - A = (x_B - x_A,\\ y_B - y_A)$', 'Biểu diễn hướng và độ dài đoạn $A B$'],
+            ['Tích vô hướng', '$\\vec{u} \\cdot \\vec{v} = x_u x_v + y_u y_v$', 'Xét góc nhọn, vuông hay tù; chiếu điểm lên đường thẳng'],
+            ['Tích có hướng', '$\\vec{u} \\times \\vec{v} = x_u y_v - x_v y_u$', 'Xét trái, phải hay thẳng hàng; tính diện tích'],
+            ['Hướng quay của $A$, $B$, $C$ (hàm `ccw`)', 'Dấu của $\\overrightarrow{A B} \\times \\overrightarrow{A C}$', '$+1$ nếu bên trái, $-1$ nếu bên phải, 0 nếu thẳng hàng'],
+            ['Khoảng cách từ $C$ tới đường thẳng $A B$', '$\\lvert \\overrightarrow{A B} \\times \\overrightarrow{A C} \\rvert / \\lvert \\overrightarrow{A B} \\rvert$', 'Diện tích hình bình hành chia độ dài đáy'],
           ],
         },
         {
           type: 'steps',
           items: [
-            'Đọc tọa độ nguyên vào `long long` và tính mọi thứ bằng số nguyên: `cross`, `dot`, so sánh khoảng cách bằng **bình phương** khoảng cách.',
-            'Chỉ khi đề bắt in số thực (khoảng cách, giao điểm) mới chuyển sang `double`/`long double`, và làm điều đó ở **bước cuối cùng**.',
-            'Nếu dữ liệu vào đã là số thực thì so sánh với `0` qua ngưỡng `eps` (ví dụ `1e-9`): coi `|x| < eps` là bằng 0.',
+            'Đọc tọa độ nguyên vào `long long` và tính mọi thứ bằng số nguyên, gồm `cross`, `dot` và cả phép so sánh khoảng cách. Muốn so sánh hai khoảng cách thì so sánh bình phương của chúng.',
+            'Chỉ khi đề bắt in số thực, như khoảng cách hay tọa độ giao điểm, mới chuyển sang `double` hoặc `long double`. Việc chuyển này làm ở bước cuối cùng.',
+            'Nếu dữ liệu vào đã là số thực thì so sánh với 0 qua ngưỡng `eps`, ví dụ `1e-9`. Số có trị tuyệt đối nhỏ hơn `eps` được coi là bằng 0.',
           ],
         },
       ],
@@ -51,13 +62,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Viết sẵn một khuôn `Point` gồm `operator-`, `cross`, `dot`, `ccw` và dùng lại cho mọi bài hình. Hầu hết bài giao đoạn, đa giác, bao lồi đều chỉ cần đúng bộ này.',
+          text: 'Viết sẵn một khuôn `Point` gồm `operator-`, `cross`, `dot`, `ccw` và dùng lại cho mọi bài hình. Phần lớn bài giao đoạn thẳng, đa giác, bao lồi chỉ cần đúng bộ này.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tọa độ tới `1e9` thì `cross` có thể tới `2e18`, vẫn vừa `long long` nhưng dùng `int` là tràn. Đừng dùng `double` cho phép kiểm tra trái/phải khi tọa độ nguyên: sai số có thể làm dấu bị đảo đúng ở trường hợp thẳng hàng.',
+          text: 'Khi tọa độ tới $10^9$, tích có hướng có thể tới $2 \\cdot 10^{18}$. Số này vẫn vừa `long long`, còn dùng `int` thì tràn. Khi tọa độ nguyên, không dùng `double` để xét trái hay phải. Sai số có thể biến kết quả bằng 0 của ba điểm thẳng hàng thành một số dương hoặc âm sát 0.',
         },
       ],
     },
@@ -104,7 +115,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Mỗi phép toán là O(1). Mọi phép so sánh dấu làm trên `long long` nên không có sai số; chỉ dòng in khoảng cách mới dùng `long double` (giả sử A khác B).',
+      explain: 'Mỗi phép tính chạy trong $O(1)$. Mọi phép xét dấu làm trên `long long` nên không có sai số. Chỉ dòng in khoảng cách mới dùng `long double`, với giả thiết $A$ khác $B$.',
     },
   ],
 };

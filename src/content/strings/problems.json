@@ -7,8 +7,8 @@
       "url": "https://dmoj.ca/problem/ccc20s3",
       "topic": "string-hashing",
       "difficulty": "easy",
-      "summaryVi": "Cho xâu mẫu N và xâu H, đếm số hoán vị phân biệt của N xuất hiện như xâu con của H.",
-      "hintVi": "Hash của một cửa sổ độ dài |N| không phụ thuộc thứ tự ký tự nếu chọn hàm hash phù hợp (ví dụ tổng/tích theo tần suất); dùng tập hash để loại trùng.",
+      "summaryVi": "Cho xâu mẫu $N$ và xâu $H$ gồm chữ cái thường ($1 \\le \\lvert N \\rvert \\le \\lvert H \\rvert \\le 2 \\cdot 10^5$). Đếm số hoán vị phân biệt của $N$ xuất hiện như xâu con của $H$.",
+      "hintVi": "Trượt cửa sổ độ dài $\\lvert N \\rvert$ trên $H$ và giữ bảng tần suất các chữ cái để biết cửa sổ có phải hoán vị của $N$ không. Với mỗi cửa sổ thỏa mãn, đưa hash đa thức của nó vào một tập để loại các xâu trùng.",
       "verified": true
     },
     {
@@ -18,8 +18,8 @@
       "url": "https://codeforces.com/problemset/problem/1056/E",
       "topic": "string-hashing",
       "difficulty": "easy",
-      "summaryVi": "Cho xâu nhị phân s và xâu t, đếm số cách thay mỗi 0 bằng xâu r0 và mỗi 1 bằng xâu r1 (khác nhau, không rỗng) để ghép thành đúng t.",
-      "hintVi": "Duyệt độ dài của r0, suy ra độ dài r1, rồi kiểm tra từng ký tự của s bằng so sánh đoạn con O(1) nhờ hash; chú ý đánh giá độ phức tạp theo tổng điều hòa.",
+      "summaryVi": "Cho xâu nhị phân $s$ có cả chữ số 0 và 1, và xâu $t$ ($2 \\le \\lvert s \\rvert \\le 10^5$, $1 \\le \\lvert t \\rvert \\le 10^6$). Đếm số cặp xâu khác rỗng $r_0 \\ne r_1$ sao cho thay mỗi 0 trong $s$ bằng $r_0$, mỗi 1 bằng $r_1$ thì được đúng $t$.",
+      "hintVi": "Duyệt độ dài của $r_0$, từ đó suy ra độ dài $r_1$. Kiểm tra từng ký tự của $s$ bằng phép so đoạn con $O(1)$ nhờ hash. Đánh giá độ phức tạp bằng tổng điều hòa.",
       "verified": true
     },
     {
@@ -29,8 +29,8 @@
       "url": "https://atcoder.jp/contests/abc141/tasks/abc141_e",
       "topic": "string-hashing",
       "difficulty": "medium",
-      "summaryVi": "Tìm độ dài lớn nhất của xâu con xuất hiện ít nhất hai lần trong S mà hai lần xuất hiện không chồng lấn.",
-      "hintVi": "Tính chất đơn điệu cho phép chặt nhị phân theo độ dài; với mỗi độ dài, lưu vị trí xuất hiện sớm nhất của từng hash và kiểm tra khoảng cách.",
+      "summaryVi": "Cho xâu $S$ độ dài $N$ ($2 \\le N \\le 5000$). Tìm độ dài lớn nhất của xâu con xuất hiện ít nhất hai lần trong $S$ mà hai lần xuất hiện không chồng lên nhau.",
+      "hintVi": "Độ dài $L$ thỏa thì mọi độ dài nhỏ hơn cũng thỏa, nên chặt nhị phân theo độ dài. Với mỗi độ dài, lưu vị trí xuất hiện sớm nhất của từng hash rồi kiểm tra khoảng cách giữa hai lần xuất hiện.",
       "verified": true
     },
     {
@@ -40,8 +40,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=741",
       "topic": "string-hashing",
       "difficulty": "medium",
-      "summaryVi": "Cho bộ gen của các bò đốm và bò thường, tìm đoạn vị trí ngắn nhất sao cho các xâu con tại đoạn đó phân biệt được hai nhóm.",
-      "hintVi": "Kết hợp hai con trỏ trên đoạn vị trí với hash của xâu con tại các cột; đếm bằng bảng băm hoặc tập.",
+      "summaryVi": "Có $N$ con bò đốm và $N$ con bò thường, bộ gen mỗi con là xâu độ dài $M$ ($1 \\le N, M \\le 500$). Tìm đoạn vị trí ngắn nhất sao cho các xâu con tại đoạn đó phân biệt được hai nhóm.",
+      "hintVi": "Dùng hai con trỏ trên đoạn vị trí, kết hợp hash của xâu con tại các cột đó. Đếm bằng bảng băm hoặc tập.",
       "verified": true
     },
     {
@@ -51,8 +51,8 @@
       "url": "https://cses.fi/problemset/task/2420",
       "topic": "string-hashing",
       "difficulty": "hard",
-      "summaryVi": "Cho xâu và các thao tác đổi một ký tự hoặc hỏi một đoạn con có đối xứng không.",
-      "hintVi": "Duy trì hash xuôi và hash ngược trên cấu trúc hỗ trợ cập nhật điểm và truy vấn tổng đoạn, rồi so sánh hai hash của đoạn.",
+      "summaryVi": "Cho xâu độ dài $n$ và $m$ thao tác ($1 \\le n, m \\le 2 \\cdot 10^5$). Mỗi thao tác đổi một ký tự hoặc hỏi một đoạn con có đối xứng không.",
+      "hintVi": "Duy trì hash xuôi và hash ngược trên một cấu trúc hỗ trợ cập nhật điểm và truy vấn tổng đoạn. Đoạn đối xứng khi hai hash của nó bằng nhau.",
       "verified": true
     },
     {
@@ -62,8 +62,8 @@
       "url": "https://cses.fi/problemset/task/1731",
       "topic": "trie",
       "difficulty": "easy",
-      "summaryVi": "Cho xâu dài tối đa 5000 và từ điển nhiều từ, đếm số cách tách xâu thành các từ của từ điển, theo modulo 10^9+7.",
-      "hintVi": "Quy hoạch động theo vị trí kết thúc; tại mỗi vị trí đi xuống trie để liệt kê các từ khớp thay vì thử mọi từ.",
+      "summaryVi": "Cho xâu dài tối đa 5000 và một từ điển gồm $k$ từ ($1 \\le k \\le 10^5$, tổng độ dài các từ không quá $10^6$). Đếm số cách tách xâu thành các từ của từ điển, modulo $10^9 + 7$.",
+      "hintVi": "Quy hoạch động theo vị trí kết thúc. Tại mỗi vị trí, đi xuống trie để liệt kê các từ khớp, không thử lần lượt mọi từ.",
       "verified": true
     },
     {
@@ -73,8 +73,8 @@
       "url": "https://oj.vnoi.info/problem/trie_tprinter",
       "topic": "trie",
       "difficulty": "easy",
-      "summaryVi": "Máy in chỉ có thao tác thêm ký tự, xóa ký tự cuối và in; cần in mỗi từ đúng một lần với số thao tác ít nhất.",
-      "hintVi": "Xây trie của các từ rồi duyệt DFS; nhánh chứa từ dài nhất nên được duyệt sau cùng để khỏi phải xóa.",
+      "summaryVi": "Máy in chỉ có ba thao tác: thêm một ký tự, xóa ký tự cuối và in. Cần in mỗi từ trong $N$ từ đúng một lần với số thao tác ít nhất ($1 \\le N \\le 25\\,000$, mỗi từ dài từ 1 đến 20).",
+      "hintVi": "Xây trie của các từ rồi duyệt DFS. Nhánh chứa từ dài nhất được duyệt sau cùng để khỏi phải xóa.",
       "verified": true
     },
     {
@@ -84,8 +84,8 @@
       "url": "https://cses.fi/problemset/task/1655",
       "topic": "trie",
       "difficulty": "medium",
-      "summaryVi": "Cho dãy số nguyên không âm, tìm giá trị XOR lớn nhất của một đoạn liên tiếp.",
-      "hintVi": "Dùng XOR tiền tố để đưa về bài tìm cặp có XOR lớn nhất, giải bằng trie nhị phân theo từng bit từ cao xuống thấp.",
+      "summaryVi": "Cho dãy $n$ số nguyên không âm $x_1, x_2, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $x_i \\le 10^9$). Tìm giá trị XOR lớn nhất của một đoạn liên tiếp.",
+      "hintVi": "Dùng XOR tiền tố để đưa về bài tìm cặp số có XOR lớn nhất, giải bằng trie nhị phân đi từ bit cao xuống bit thấp.",
       "verified": true
     },
     {
@@ -95,8 +95,8 @@
       "url": "https://oj.vnoi.info/problem/trie_shortcode",
       "topic": "trie",
       "difficulty": "medium",
-      "summaryVi": "Cắt bớt các ký tự cuối của mỗi tên đội sao cho không có tên rỗng hay trùng nhau, cực tiểu tổng độ dài còn lại.",
-      "hintVi": "Xây trie của các tên và xử lý tham lan trên cây: mỗi tên muốn đặt ở nút nông nhất còn trống trên đường đi của nó.",
+      "summaryVi": "Thay mỗi tên đội bằng một tiền tố khác rỗng của nó sao cho các tên mới đôi một khác nhau. Tìm tổng độ dài nhỏ nhất của các tên mới.",
+      "hintVi": "Xây trie của các tên rồi tham lam trên cây: mỗi tên được đặt ở nút nông nhất còn trống trên đường đi của nó.",
       "verified": true
     },
     {
@@ -106,7 +106,7 @@
       "url": "https://oj.vnoi.info/problem/trie_xor_mst",
       "topic": "trie",
       "difficulty": "hard",
-      "summaryVi": "Cho n đỉnh có giá trị a_i, trọng số cạnh bằng XOR hai đầu, tính trọng số cây khung nhỏ nhất của đồ thị đầy đủ.",
+      "summaryVi": "Cho đồ thị đầy đủ $n$ đỉnh, đỉnh $i$ có giá trị $a_i$ và cạnh $(i, j)$ có trọng số $a_i \\oplus a_j$ (phép XOR). Tính trọng số cây khung nhỏ nhất.",
       "hintVi": "Chia đệ quy theo bit cao nhất trên trie nhị phân: hai nửa 0 và 1 chỉ cần nối bằng đúng một cạnh nhỏ nhất.",
       "verified": true
     },
@@ -117,8 +117,8 @@
       "url": "https://cses.fi/problemset/task/1753",
       "topic": "kmp",
       "difficulty": "easy",
-      "summaryVi": "Cho văn bản và mẫu (mỗi xâu tới 10^6 ký tự), đếm số vị trí mẫu xuất hiện trong văn bản.",
-      "hintVi": "Tính hàm tiền tố của mẫu rồi duyệt văn bản với con trỏ khớp; mỗi lần con trỏ đạt |mẫu| là một lần xuất hiện.",
+      "summaryVi": "Cho văn bản và mẫu, mỗi xâu dài từ 1 đến $10^6$ ký tự. Đếm số vị trí mẫu xuất hiện trong văn bản.",
+      "hintVi": "Tính hàm tiền tố của mẫu rồi duyệt văn bản với con trỏ khớp. Mỗi lần con trỏ đạt độ dài mẫu là một lần xuất hiện.",
       "verified": true
     },
     {
@@ -128,8 +128,8 @@
       "url": "https://oj.vnoi.info/problem/substr",
       "topic": "kmp",
       "difficulty": "easy",
-      "summaryVi": "Cho hai xâu A và B, in mọi vị trí bắt đầu mà B xuất hiện trong A, theo thứ tự tăng dần.",
-      "hintVi": "Bài so khớp mẫu cơ bản bằng KMP; chú ý ghi kết quả bằng chỉ số 1 hay 0 theo đề.",
+      "summaryVi": "Cho hai xâu $A$ và $B$ dài không quá $10^6$. In mọi vị trí bắt đầu mà $B$ xuất hiện trong $A$, theo thứ tự tăng dần.",
+      "hintVi": "Bài so khớp mẫu cơ bản bằng KMP. Chú ý in vị trí đánh số từ 1 hay từ 0 theo đề.",
       "verified": true
     },
     {
@@ -139,8 +139,8 @@
       "url": "https://cses.fi/problemset/task/1732",
       "topic": "kmp",
       "difficulty": "medium",
-      "summaryVi": "Cho một xâu, liệt kê độ dài mọi tiền tố thực sự đồng thời là hậu tố, theo thứ tự tăng dần.",
-      "hintVi": "Các border của xâu tạo thành chuỗi nhảy ngược theo hàm tiền tố tính từ vị trí cuối cùng.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 10^6$). Liệt kê theo thứ tự tăng dần độ dài mọi tiền tố thật đồng thời là hậu tố.",
+      "hintVi": "Các độ dài cần in là $\\pi[n-1]$, rồi $\\pi[\\pi[n-1]-1]$, … cho tới 0: mỗi lần nhảy theo hàm tiền tố lại được một tiền tố thật trùng hậu tố ngắn hơn. In theo thứ tự ngược lại.",
       "verified": true
     },
     {
@@ -150,8 +150,8 @@
       "url": "https://oj.vnoi.info/problem/kmp_pscnt",
       "topic": "kmp",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi tiền tố của S cũng là hậu tố của S, đếm số lần nó xuất hiện như xâu con của S rồi in cặp (độ dài, số lần).",
-      "hintVi": "Đếm số lần mỗi giá trị pi xuất hiện rồi cộng dồn từ dài về ngắn theo liên kết pi.",
+      "summaryVi": "Với mỗi tiền tố của $S$ cũng là hậu tố của $S$, đếm số lần nó xuất hiện như xâu con của $S$, rồi in cặp (độ dài, số lần).",
+      "hintVi": "Đếm số lần mỗi giá trị $\\pi[i]$ xuất hiện, rồi cộng dồn từ độ dài lớn về nhỏ theo liên kết $\\pi$.",
       "verified": true
     },
     {
@@ -161,8 +161,8 @@
       "url": "https://atcoder.jp/contests/abc135/tasks/abc135_f",
       "topic": "kmp",
       "difficulty": "hard",
-      "summaryVi": "Cho hai xâu s và t, tìm số lần lặp liên tiếp lớn nhất của t xuất hiện trong chuỗi s lặp vô hạn, hoặc -1 nếu không bị chặn.",
-      "hintVi": "Tìm các vị trí trong s (xét vòng) mà t khớp bằng KMP/Z, rồi tính chuỗi dài nhất các vị trí cách nhau đúng |t| trên đồ thị vòng.",
+      "summaryVi": "Cho hai xâu $s$ và $t$ ($1 \\le \\lvert s \\rvert, \\lvert t \\rvert \\le 5 \\cdot 10^5$). Tìm số lần lặp liên tiếp lớn nhất của $t$ xuất hiện trong xâu $s$ lặp vô hạn, hoặc in `-1` nếu số đó không bị chặn.",
+      "hintVi": "Tìm các vị trí trong $s$ (xét theo vòng) mà $t$ khớp, bằng KMP hoặc hàm Z. Sau đó tìm chuỗi dài nhất các vị trí cách nhau đúng $\\lvert t \\rvert$ trên đồ thị vòng.",
       "verified": true
     },
     {
@@ -172,8 +172,8 @@
       "url": "https://judge.yosupo.jp/problem/zalgorithm",
       "topic": "z-function",
       "difficulty": "easy",
-      "summaryVi": "Cho một xâu, tính mảng Z của nó.",
-      "hintVi": "Duy trì cửa sổ [l, r] khớp với tiền tố và tái sử dụng giá trị z đã biết bên trong cửa sổ.",
+      "summaryVi": "Cho xâu $S$ độ dài $N$ ($1 \\le N \\le 5 \\cdot 10^5$). Tính mảng $z$ của nó.",
+      "hintVi": "Duy trì cửa sổ $[l, r)$ khớp với tiền tố và dùng lại giá trị $z$ đã biết bên trong cửa sổ.",
       "verified": true
     },
     {
@@ -183,8 +183,8 @@
       "url": "https://cses.fi/problemset/task/2107",
       "topic": "z-function",
       "difficulty": "easy",
-      "summaryVi": "Cho một xâu tối đa 10^6 ký tự, in mảng Z và hàm tiền tố pi của nó.",
-      "hintVi": "Cài hai hàm độc lập; sau đó thử tự chuyển đổi giữa Z và pi để hiểu quan hệ giữa chúng.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 10^6$). In mảng $z$ và hàm tiền tố $\\pi$ của nó.",
+      "hintVi": "Cài hai hàm riêng. Sau đó thử tự chuyển qua lại giữa $z$ và $\\pi$ để hiểu quan hệ giữa chúng.",
       "verified": true
     },
     {
@@ -194,8 +194,8 @@
       "url": "https://cses.fi/problemset/task/1733",
       "topic": "z-function",
       "difficulty": "medium",
-      "summaryVi": "Cho một xâu, liệt kê mọi độ dài tiền tố mà lặp lại (cho phép cắt cụt lần cuối) sẽ dựng lại cả xâu.",
-      "hintVi": "Độ dài p là chu kỳ khi z[p] chạm tới cuối xâu, tức p + z[p] = n.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 10^6$). Liệt kê mọi độ dài $p$ sao cho lặp lại tiền tố độ dài $p$ (lần cuối được cắt bớt) sẽ dựng lại cả xâu.",
+      "hintVi": "Độ dài $p$ là chu kỳ khi $z[p]$ chạm tới cuối xâu, tức $p + z[p] = n$.",
       "verified": true
     },
     {
@@ -205,8 +205,8 @@
       "url": "https://codeforces.com/problemset/problem/432/D",
       "topic": "z-function",
       "difficulty": "medium",
-      "summaryVi": "Tìm mọi tiền tố của xâu đồng thời là hậu tố, và với mỗi tiền tố đó đếm số lần nó xuất hiện trong xâu.",
-      "hintVi": "Dùng Z (hoặc pi) để biết tiền tố nào là hậu tố, rồi đếm số lần xuất hiện bằng mảng đếm cộng dồn theo độ dài.",
+      "summaryVi": "Cho xâu $s$ ($1 \\le \\lvert s \\rvert \\le 10^5$). Tìm mọi tiền tố của $s$ đồng thời là hậu tố, và với mỗi tiền tố đó đếm số lần nó xuất hiện trong $s$.",
+      "hintVi": "Dùng $z$ (hoặc $\\pi$) để biết tiền tố nào là hậu tố. Đếm số lần xuất hiện bằng mảng đếm, cộng dồn theo độ dài.",
       "verified": true
     },
     {
@@ -216,8 +216,8 @@
       "url": "https://atcoder.jp/contests/abc284/tasks/abc284_f",
       "topic": "z-function",
       "difficulty": "hard",
-      "summaryVi": "Cho xâu T dài 2N, tìm xâu S dài N và vị trí i sao cho chèn S đảo ngược vào S sau i ký tự đầu thì được T.",
-      "hintVi": "Với mỗi i cần so sánh tiền tố, hậu tố và đoạn đảo ngược; Z-function trên T và trên T đảo ngược cho mỗi phép kiểm tra O(1).",
+      "summaryVi": "Cho xâu $T$ dài $2N$ ($1 \\le N \\le 10^6$). Tìm xâu $S$ dài $N$ và vị trí $i$ sao cho chèn $S$ đảo ngược vào sau $i$ ký tự đầu của $S$ thì được $T$.",
+      "hintVi": "Với mỗi $i$ cần so sánh một tiền tố, một hậu tố và một đoạn đảo ngược. Tính hàm Z trên $T$ và trên $T$ đảo ngược thì mỗi phép so chỉ tốn $O(1)$.",
       "verified": true
     },
     {
@@ -227,8 +227,8 @@
       "url": "https://cses.fi/problemset/task/1111",
       "topic": "manacher",
       "difficulty": "easy",
-      "summaryVi": "Cho xâu tối đa 10^6 ký tự, in một xâu con đối xứng dài nhất.",
-      "hintVi": "Tính bán kính đối xứng tại mọi tâm bằng Manacher, xử lý riêng tâm giữa ký tự (lẻ) và giữa hai ký tự (chẵn).",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 10^6$). In một xâu con đối xứng dài nhất.",
+      "hintVi": "Tính bán kính đối xứng tại mọi tâm bằng Manacher, gồm cả tâm là một ký tự (độ dài lẻ) và tâm nằm giữa hai ký tự (độ dài chẵn).",
       "verified": true
     },
     {
@@ -238,8 +238,8 @@
       "url": "https://oj.vnoi.info/problem/paliny",
       "topic": "manacher",
       "difficulty": "easy",
-      "summaryVi": "Cho xâu S dài tới 5*10^4, tìm độ dài xâu con liên tiếp đối xứng dài nhất.",
-      "hintVi": "Giới hạn nhỏ cho phép nhiều cách (mở rộng quanh tâm, hash); nên thử cài cả Manacher O(n) để so sánh.",
+      "summaryVi": "Cho xâu $S$ độ dài $N$ ($1 \\le N \\le 5 \\cdot 10^4$). Tìm độ dài xâu con liên tiếp đối xứng dài nhất.",
+      "hintVi": "Giới hạn nhỏ cho phép nhiều cách, như mở rộng quanh tâm hay hash. Nên cài thêm Manacher $O(n)$ để so sánh.",
       "verified": true
     },
     {
@@ -249,8 +249,8 @@
       "url": "https://cses.fi/problemset/task/3138",
       "topic": "manacher",
       "difficulty": "medium",
-      "summaryVi": "Cho xâu tối đa 200000 ký tự, yêu cầu in đáp án về xâu con đối xứng dài nhất tại mỗi vị trí (xem đề để biết chính xác định nghĩa).",
-      "hintVi": "Từ bán kính Manacher tại mọi tâm, suy ra đáp án theo từng vị trí bằng cập nhật theo đoạn hoặc quét một lượt.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 2 \\cdot 10^5$). Với mỗi vị trí, tìm độ dài xâu con đối xứng dài nhất kết thúc tại vị trí đó.",
+      "hintVi": "Từ bán kính Manacher tại mọi tâm, suy ra đáp án ở từng vị trí bằng cập nhật theo đoạn hoặc một lượt quét.",
       "verified": true
     },
     {
@@ -260,8 +260,8 @@
       "url": "https://codeforces.com/contest/1326/problem/D2",
       "topic": "manacher",
       "difficulty": "medium",
-      "summaryVi": "Tìm xâu đối xứng dài nhất có dạng ghép một tiền tố của s, rồi một đoạn giữa, rồi một hậu tố là đảo ngược của tiền tố đó.",
-      "hintVi": "Bỏ phần đầu và cuối khớp đối xứng, rồi tìm palindrome dài nhất là tiền tố hoặc hậu tố của phần giữa; Manacher hoặc hàm tiền tố đều làm được.",
+      "summaryVi": "Cho xâu $s$, tổng độ dài các xâu trong một test không quá $10^6$. Tìm xâu đối xứng dài nhất, không dài hơn $s$, ghép từ một tiền tố và một hậu tố của $s$.",
+      "hintVi": "Bỏ phần đầu và phần cuối khớp đối xứng với nhau, rồi tìm xâu đối xứng dài nhất là tiền tố hoặc hậu tố của phần giữa. Manacher hoặc hàm tiền tố đều làm được.",
       "verified": true
     },
     {
@@ -271,8 +271,8 @@
       "url": "https://codeforces.com/contest/17/problem/E",
       "topic": "manacher",
       "difficulty": "hard",
-      "summaryVi": "Đếm số cặp xâu con đối xứng giao nhau (có phần chung) trong một xâu, kết quả lấy theo modulo.",
-      "hintVi": "Đếm bù: lấy tổng số cặp trừ số cặp rời nhau, dùng Manacher để biết số palindrome bắt đầu và kết thúc ở mỗi vị trí.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 2 \\cdot 10^6$). Đếm số cặp xâu con đối xứng có phần chung, modulo $51\\,123\\,987$.",
+      "hintVi": "Đếm bù: lấy tổng số cặp trừ số cặp rời nhau. Dùng Manacher để biết số xâu đối xứng bắt đầu và kết thúc tại mỗi vị trí.",
       "verified": true
     },
     {
@@ -282,8 +282,8 @@
       "url": "https://codeforces.com/contest/963/problem/D",
       "topic": "aho-corasick",
       "difficulty": "easy",
-      "summaryVi": "Cho xâu s và nhiều mẫu cùng số k, với mỗi mẫu tìm đoạn con ngắn nhất của s chứa mẫu đó ít nhất k lần.",
-      "hintVi": "Tổng độ dài mẫu bị chặn nên số độ dài mẫu khác nhau nhỏ; dùng automaton Aho-Corasick để liệt kê mọi vị trí xuất hiện rồi quét cửa sổ trượt.",
+      "summaryVi": "Cho xâu $s$ và $n$ truy vấn ($1 \\le \\lvert s \\rvert, n \\le 10^5$, các mẫu đôi một khác nhau, tổng độ dài các mẫu không quá $10^5$). Mỗi truy vấn gồm số $k$ và một mẫu; tìm độ dài đoạn con ngắn nhất của $s$ chứa mẫu đó ít nhất $k$ lần.",
+      "hintVi": "Tổng độ dài mẫu bị chặn nên số độ dài mẫu khác nhau nhỏ. Dùng automaton Aho-Corasick để liệt kê mọi vị trí xuất hiện, rồi quét cửa sổ trượt.",
       "verified": true
     },
     {
@@ -293,8 +293,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=533",
       "topic": "aho-corasick",
       "difficulty": "medium",
-      "summaryVi": "Xóa dần các xâu cấm khỏi một văn bản, mỗi lần xóa xuất hiện kết thúc sớm nhất, rồi nối lại phần còn lại.",
-      "hintVi": "Duyệt ký tự với ngăn xếp các trạng thái automaton; khi gặp nút kết thúc của một mẫu thì lùi ngăn xếp về trạng thái trước đó.",
+      "summaryVi": "Cho văn bản $S$ và các xâu cấm; độ dài $S$ và tổng độ dài các xâu cấm đều không quá $10^5$. Lặp lại việc xóa lần xuất hiện kết thúc sớm nhất của một xâu cấm rồi nối phần còn lại.",
+      "hintVi": "Duyệt từng ký tự và giữ ngăn xếp các trạng thái automaton. Khi tới nút kết thúc của một mẫu, lùi ngăn xếp về trạng thái trước mẫu đó.",
       "verified": true
     },
     {
@@ -304,8 +304,8 @@
       "url": "https://cses.fi/problemset/task/1112",
       "topic": "aho-corasick",
       "difficulty": "medium",
-      "summaryVi": "Đếm số xâu dài n gồm chữ A đến Z chứa một mẫu cho trước như xâu con, theo modulo 10^9+7.",
-      "hintVi": "Quy hoạch động trên automaton của mẫu: trạng thái là độ dài tiền tố đang khớp; đếm bù các xâu không chứa mẫu.",
+      "summaryVi": "Đếm số xâu độ dài $n$ gồm chữ cái in hoa chứa một mẫu cho trước như xâu con, modulo $10^9 + 7$ ($1 \\le n \\le 1000$, mẫu dài từ 1 đến 100).",
+      "hintVi": "Quy hoạch động trên automaton của mẫu, trạng thái là độ dài tiền tố đang khớp. Đếm bù các xâu không chứa mẫu.",
       "verified": true
     },
     {
@@ -315,8 +315,8 @@
       "url": "https://codeforces.com/contest/1202/problem/E",
       "topic": "aho-corasick",
       "difficulty": "medium",
-      "summaryVi": "Cho xâu t và tập các xâu s_i, đếm số cặp (i, j) sao cho s_i ghép s_j là xâu con của t.",
-      "hintVi": "Đếm số mẫu kết thúc tại mỗi vị trí và số mẫu bắt đầu tại mỗi vị trí bằng Aho-Corasick (một lần xuôi, một lần trên xâu đảo), rồi nhân tại điểm nối.",
+      "summaryVi": "Cho xâu $t$ và $n$ xâu $s_1, s_2, \\dots, s_n$ ($1 \\le \\lvert t \\rvert, n \\le 2 \\cdot 10^5$, tổng độ dài các $s_i$ không quá $2 \\cdot 10^5$). Tính tổng số lần xuất hiện trong $t$ của xâu ghép $s_i$ với $s_j$, lấy trên mọi cặp $(i, j)$.",
+      "hintVi": "Đếm số mẫu kết thúc và số mẫu bắt đầu tại mỗi vị trí bằng Aho-Corasick, một lần trên $t$ và một lần trên xâu đảo. Nhân hai số đó tại mỗi điểm nối rồi cộng lại.",
       "verified": true
     },
     {
@@ -326,8 +326,8 @@
       "url": "https://cses.fi/problemset/task/2102",
       "topic": "aho-corasick",
       "difficulty": "hard",
-      "summaryVi": "Cho xâu và rất nhiều mẫu truy vấn, với mỗi mẫu trả lời có xuất hiện trong xâu hay không.",
-      "hintVi": "Dựng automaton từ các mẫu, chạy xâu qua automaton và đánh dấu các mẫu đã gặp qua liên kết hậu tố; mỗi mẫu chỉ cần đánh dấu một lần.",
+      "summaryVi": "Cho xâu $s$ ($1 \\le \\lvert s \\rvert \\le 10^5$) và $k$ mẫu ($1 \\le k \\le 5 \\cdot 10^5$, tổng độ dài các mẫu không quá $5 \\cdot 10^5$). Với mỗi mẫu, cho biết nó có xuất hiện trong $s$ không.",
+      "hintVi": "Dựng automaton từ các mẫu, chạy $s$ qua automaton và đánh dấu các mẫu gặp được theo liên kết hậu tố. Mỗi mẫu chỉ cần đánh dấu một lần.",
       "verified": true
     },
     {
@@ -337,8 +337,8 @@
       "url": "https://cses.fi/problemset/task/2105",
       "topic": "suffix-array",
       "difficulty": "easy",
-      "summaryVi": "Cho xâu tối đa 10^5 ký tự, đếm số xâu con phân biệt.",
-      "hintVi": "Tổng số xâu con trừ tổng các giá trị LCP của các hậu tố liền kề trong mảng hậu tố.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 10^5$). Đếm số xâu con phân biệt.",
+      "hintVi": "Lấy tổng số xâu con trừ tổng các giá trị LCP của các hậu tố liền kề trong mảng hậu tố.",
       "verified": true
     },
     {
@@ -348,7 +348,7 @@
       "url": "https://cses.fi/problemset/task/2106",
       "topic": "suffix-array",
       "difficulty": "medium",
-      "summaryVi": "Tìm xâu con dài nhất xuất hiện ít nhất hai lần trong xâu, hoặc in -1 nếu không có.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 10^5$). Tìm xâu con dài nhất xuất hiện ít nhất hai lần, hoặc in `-1` nếu không có.",
       "hintVi": "Đáp án là giá trị LCP lớn nhất giữa hai hậu tố liền kề trong mảng hậu tố.",
       "verified": true
     },
@@ -359,8 +359,8 @@
       "url": "https://cses.fi/problemset/task/2108",
       "topic": "suffix-array",
       "difficulty": "medium",
-      "summaryVi": "Liệt kê các xâu con phân biệt theo thứ tự từ điển và in xâu con thứ k.",
-      "hintVi": "Duyệt hậu tố theo thứ tự mảng hậu tố; hậu tố thứ i đóng góp (độ dài - LCP với hậu tố trước) xâu con mới; trừ dần k.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 10^5$) và số $k$. Xếp các xâu con phân biệt theo thứ tự từ điển rồi in xâu con thứ $k$.",
+      "hintVi": "Duyệt hậu tố theo thứ tự trong mảng hậu tố. Hậu tố thứ $i$ góp thêm số xâu con mới bằng độ dài của nó trừ LCP với hậu tố đứng trước; trừ dần $k$.",
       "verified": true
     },
     {
@@ -370,7 +370,7 @@
       "url": "https://www.spoj.com/problems/LCS/",
       "topic": "suffix-array",
       "difficulty": "medium",
-      "summaryVi": "Tìm độ dài xâu con chung dài nhất của hai xâu.",
+      "summaryVi": "Cho hai xâu, mỗi xâu dài không quá $250\\,000$. Tìm độ dài xâu con chung dài nhất.",
       "hintVi": "Ghép hai xâu bằng ký tự ngăn cách, dựng mảng hậu tố và LCP, rồi xét các cặp hậu tố liền kề thuộc hai xâu khác nhau.",
       "verified": false
     },
@@ -381,8 +381,8 @@
       "url": "https://codeforces.com/contest/1073/problem/G",
       "topic": "suffix-array",
       "difficulty": "hard",
-      "summaryVi": "Cho xâu và nhiều truy vấn gồm hai tập vị trí, tính tổng LCP của mọi cặp hậu tố lấy từ hai tập.",
-      "hintVi": "Dùng mảng hậu tố và LCP với RMQ, sắp các vị trí theo rank rồi tính tổng min trên đoạn bằng ngăn xếp đơn điệu.",
+      "summaryVi": "Cho xâu độ dài $n$ và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$, tổng kích thước các tập không quá $2 \\cdot 10^5$). Mỗi truy vấn gồm hai tập vị trí; tính tổng LCP của mọi cặp hậu tố, mỗi tập lấy một hậu tố.",
+      "hintVi": "Dùng mảng hậu tố, mảng LCP và RMQ. Sắp các vị trí theo thứ hạng trong mảng hậu tố, rồi tính tổng các giá trị nhỏ nhất trên đoạn bằng ngăn xếp đơn điệu.",
       "verified": true
     }
   ]

@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều bài có giá trị rất lớn (tới `10^9`) nhưng chỉ có `n <= 2 * 10^5` số. Ta không thể tạo mảng đếm dài `10^9`. Tuy nhiên, nhiều bài chỉ quan tâm **thứ tự lớn nhỏ** giữa các số, không quan tâm giá trị thật.',
+          text: 'Nhiều bài có giá trị lớn tới $10^9$ nhưng chỉ có $n \\le 2 \\cdot 10^5$ số. Ta không thể tạo mảng đếm dài $10^9$ ô. Tuy nhiên, nhiều bài chỉ quan tâm thứ tự lớn nhỏ giữa các số, không quan tâm giá trị thật.',
         },
         {
           type: 'p',
-          text: 'Rời rạc hóa: thay mỗi số bằng **thứ hạng** của nó trong các giá trị khác nhau, tức là một số trong `0..k-1` (`k` là số giá trị khác nhau). Thứ tự và việc bằng nhau được giữ nguyên.',
+          text: '**Rời rạc hóa** là thay mỗi số bằng thứ hạng của nó trong các giá trị khác nhau. Nếu có $k$ giá trị khác nhau thì thứ hạng là một số từ 0 đến $k - 1$. Số nhỏ hơn vẫn có hạng nhỏ hơn, hai số bằng nhau vẫn có cùng hạng.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: `a = [100, 5, 1000000000, 5, 42]`. Các giá trị khác nhau đã sắp là `[5, 42, 100, 1000000000]`, nên `a` trở thành `[2, 0, 3, 0, 1]`.',
+          text: 'Ví dụ: $a = [100, 5, 10^9, 5, 42]$. Các giá trị khác nhau, xếp tăng dần, là $5, 42, 100, 10^9$. Vì vậy mảng $a$ trở thành $[2, 0, 3, 0, 1]$.',
         },
       ],
     },
@@ -26,23 +26,31 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Chép mảng `a` sang mảng `vals`.',
-            'Sắp xếp `vals`: `sort(vals.begin(), vals.end())`.',
-            'Xoá phần tử trùng: `vals.erase(unique(vals.begin(), vals.end()), vals.end())`. Lúc này `vals` có `k` giá trị khác nhau, tăng dần.',
-            'Với mỗi `a[i]`: `a[i] = lower_bound(vals.begin(), vals.end(), a[i]) - vals.begin()`, là chỉ số của `a[i]` trong `vals`.',
-            'Cần giá trị gốc thì tra ngược: giá trị thật của hạng `c` là `vals[c]`.',
-          ],
-        },
-        {
-          type: 'table',
-          headers: ['Giá trị gốc', '100', '5', '1000000000', '5', '42'],
-          rows: [
-            ['Vị trí trong vals = [5, 42, 100, 1000000000]', '2', '0', '3', '0', '1'],
+            'Chép mảng $a$ sang mảng $\\mathit{vals}$.',
+            'Sắp xếp mảng $\\mathit{vals}$ bằng `sort(vals.begin(), vals.end())`.',
+            'Xóa các phần tử trùng bằng câu lệnh `vals.erase(unique(vals.begin(), vals.end()), vals.end())`. Lúc này mảng $\\mathit{vals}$ có $k$ giá trị khác nhau, xếp tăng dần.',
+            'Thay mỗi $a[i]$ bằng chỉ số của nó trong $\\mathit{vals}$, tính bằng câu lệnh `a[i] = lower_bound(vals.begin(), vals.end(), a[i]) - vals.begin()`.',
+            'Cần giá trị gốc thì tra ngược: hạng $c$ có giá trị gốc là $\\mathit{vals}[c]$.',
           ],
         },
         {
           type: 'p',
-          text: 'Sau khi nén, có thể dùng mảng đếm kích thước `k`, làm chỉ số cho cây Fenwick, hoặc đánh dấu các mốc tọa độ khi quét đoạn.',
+          text: 'Bảng dưới làm các bước trên cho ví dụ ở phần Ý tưởng, với $\\mathit{vals} = [5, 42, 100, 10^9]$.',
+        },
+        {
+          type: 'table',
+          headers: ['Giá trị gốc', 'Vị trí trong $\\mathit{vals}$'],
+          rows: [
+            ['100', '2'],
+            ['5', '0'],
+            ['$10^9$', '3'],
+            ['5', '0'],
+            ['42', '1'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Nén tọa độ là bước chuẩn bị cho nhiều kỹ thuật khác. Sau khi nén, ta dùng được mảng đếm $k$ ô, lấy hạng làm chỉ số cho cây Fenwick, hoặc đánh dấu các mốc tọa độ khi quét đoạn.',
         },
       ],
     },
@@ -53,13 +61,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Gom đủ giá trị trước khi nén',
-          text: 'Nếu truy vấn cũng chứa giá trị (ví dụ đầu mút đoạn `l`, `r`), hãy **đưa tất cả vào `vals` trước khi sắp xếp**, để mọi giá trị đều có hạng. Muốn hạng bắt đầu từ 1 (cho Fenwick) thì cộng thêm 1.',
+          text: 'Nếu truy vấn cũng chứa giá trị, ví dụ đầu mút $l$, $r$ của một đoạn, hãy đưa tất cả vào $\\mathit{vals}$ trước khi sắp xếp. Như vậy mọi giá trị đều có hạng. Cây Fenwick cần hạng bắt đầu từ 1 thì cộng thêm 1 vào hạng.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: '`unique` chỉ dồn phần tử trùng **liền kề** và không tự xoá, nên phải sắp xếp trước và gọi `erase`. Nén làm mất khoảng cách thật giữa các giá trị: bài cần độ dài (như tổng chiều dài các đoạn) phải dùng `vals[c+1] - vals[c]`.',
+          text: 'Hàm `unique` chỉ dồn các phần tử trùng nằm **liền kề** và không tự xóa chúng, nên phải sắp xếp trước và gọi `erase` sau. Nén làm mất khoảng cách thật giữa các giá trị. Bài cần độ dài, như tổng chiều dài các đoạn, phải dùng hiệu $\\mathit{vals}[c + 1] - \\mathit{vals}[c]$.',
         },
       ],
     },
@@ -95,7 +103,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Sắp xếp `O(n log n)` và `n` lần `lower_bound` mỗi lần `O(log n)`, tổng `O(n log n)`, bộ nhớ `O(n)`. Giá trị gốc của hạng `c[i]` luôn lấy lại được bằng `vals[c[i]]`.',
+      explain: 'Sắp xếp tốn $O(n \\log n)$. Chương trình gọi $n$ lần `lower_bound`, mỗi lần $O(\\log n)$, nên tổng cộng là $O(n \\log n)$ thời gian và $O(n)$ bộ nhớ. Giá trị gốc của hạng `c[i]` luôn lấy lại được bằng `vals[c[i]]`.',
     },
   ],
 };

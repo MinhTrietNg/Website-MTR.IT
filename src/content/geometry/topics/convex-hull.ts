@@ -8,15 +8,26 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Bao lồi** của một tập điểm là đa giác lồi nhỏ nhất chứa hết các điểm. Hình dung đóng đinh tại mỗi điểm rồi thả một sợi dây chun bao quanh: dây co lại, ôm sát các đinh ngoài cùng. Những đinh chạm dây là đỉnh bao lồi.',
+          text: '**Bao lồi** của một tập điểm là đa giác lồi nhỏ nhất chứa hết các điểm. Đóng một chiếc đinh tại mỗi điểm rồi thả một sợi dây chun bao quanh: dây co lại và ôm sát các đinh ngoài cùng. Những đinh chạm dây là đỉnh của bao lồi.',
         },
         {
           type: 'p',
-          text: '**Monotone chain (Andrew):** sắp xếp điểm theo x rồi y. Đi từ trái sang phải dựng **nửa dưới**, rồi đi từ phải sang trái dựng **nửa trên**. Khi đi, bao luôn phải rẽ trái; nếu thêm điểm mới làm ba điểm cuối rẽ phải hoặc thẳng hàng (`cross <= 0`) thì bỏ điểm giữa đi.',
+          text: 'Thuật toán **monotone chain** (Andrew) sắp xếp các điểm theo hoành độ $x$, hoành độ bằng nhau thì theo tung độ $y$. Đi từ trái sang phải để dựng nửa dưới của bao, rồi đi từ phải sang trái để dựng nửa trên. Trên đường đi, bao luôn phải rẽ trái. Nếu điểm mới làm ba điểm cuối rẽ phải hoặc thẳng hàng, tức tích có hướng không dương, thì bỏ điểm ở giữa.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: (0,0), (2,0), (4,0), (4,4), (0,4), (2,2). Sau khi sắp xếp: (0,0), (0,4), (2,0), (2,2), (4,0), (4,4). Nửa dưới: (0,4) bị bỏ khi gặp (2,0) vì rẽ phải; gặp (4,0) thì bỏ (2,2) (rẽ phải) rồi bỏ (2,0) (thẳng hàng); cuối cùng được (0,0), (4,0), (4,4). Nửa trên đi ngược lại thêm (0,4). Bao lồi có 4 đỉnh, diện tích 16, chu vi 16; điểm (2,2) nằm trong nên bị loại.',
+          text: 'Ví dụ với sáu điểm $(0, 0)$, $(2, 0)$, $(4, 0)$, $(4, 4)$, $(0, 4)$, $(2, 2)$. Sau khi sắp xếp, thứ tự là $(0, 0)$, $(0, 4)$, $(2, 0)$, $(2, 2)$, $(4, 0)$, $(4, 4)$.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Nửa dưới: $(0, 4)$ bị bỏ khi gặp $(2, 0)$ vì rẽ phải. Gặp $(4, 0)$ thì bỏ $(2, 2)$ vì rẽ phải, rồi bỏ $(2, 0)$ vì thẳng hàng. Cuối cùng được $(0, 0)$, $(4, 0)$, $(4, 4)$.',
+            'Nửa trên: đi ngược lại và thêm $(0, 4)$.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Bao lồi có 4 đỉnh, diện tích 16, chu vi 16. Điểm $(2, 2)$ nằm bên trong nên bị loại.',
         },
       ],
     },
@@ -26,23 +37,32 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Sắp xếp điểm theo (x, y) và xóa điểm trùng bằng `unique`. Nếu còn ít hơn 3 điểm thì xử lý riêng.',
-            'Nửa dưới: duyệt i tăng dần; trong khi có ít nhất 2 điểm trên ngăn xếp và `cross(h[k-1]-h[k-2], p[i]-h[k-2]) <= 0` thì bỏ đỉnh cuối; rồi đẩy `p[i]`.',
-            'Nửa trên: duyệt i giảm dần với cùng điều kiện, nhưng không được bỏ xuống dưới phần nửa dưới đã dựng.',
-            'Bỏ điểm cuối (trùng điểm đầu). Kết quả là các đỉnh theo chiều ngược kim đồng hồ, có thể dùng ngay shoelace để tính diện tích.',
-            'Muốn **giữ** các điểm thẳng hàng trên cạnh thì đổi `<= 0` thành `< 0` (cẩn thận trường hợp mọi điểm thẳng hàng).',
-            '**Điểm trong đa giác lồi O(log n):** lấy đỉnh P0 làm gốc, các tia P0P1, ..., P0P(n-1) chia đa giác thành hình quạt tam giác. Chặt nhị phân tìm tam giác P0 P(i) P(i+1) chứa hướng của Q, rồi kiểm tra Q nằm bên trái cạnh P(i)P(i+1).',
-            '**Cặp điểm xa nhất (rotating calipers):** với mỗi cạnh (i, i+1), đẩy con trỏ j tiến lên khi diện tích tam giác (i, i+1, j+1) còn lớn hơn (i, i+1, j). j chỉ đi một vòng nên tổng O(n).',
+            'Sắp xếp các điểm theo cặp $(x, y)$ và xóa điểm trùng bằng `unique`. Nếu còn ít hơn 3 điểm thì xử lý riêng.',
+            'Nửa dưới: duyệt $i$ tăng dần. Khi ngăn xếp còn ít nhất 2 điểm và `cross(h[k - 2], h[k - 1], p[i]) <= 0` thì bỏ đỉnh cuối; sau đó đẩy `p[i]` vào.',
+            'Nửa trên: duyệt $i$ giảm dần với cùng điều kiện, nhưng không bỏ các đỉnh của nửa dưới đã dựng (biến `lo` trong code mẫu).',
+            'Bỏ điểm cuối vì nó trùng điểm đầu. Kết quả là các đỉnh xếp ngược chiều kim đồng hồ, dùng ngay được công thức diện tích Gauss (shoelace) để tính diện tích.',
+            'Muốn giữ các điểm thẳng hàng trên cạnh thì đổi `<= 0` thành `< 0`, và cẩn thận với trường hợp mọi điểm thẳng hàng.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Bước sắp xếp tốn $O(n \\log n)$; $\\log n$ tính theo cơ số 2 nên chỉ khoảng 17 khi $n = 10^5$, vì $2^{17} \\approx 1{,}3 \\cdot 10^5$. Sau khi có bao lồi, hai bài toán sau thường đi kèm:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Điểm trong đa giác lồi**: gọi $h$ đỉnh của bao là $P[0], P[1], \\dots, P[h-1]$ và lấy $P[0]$ làm gốc. Các tia từ $P[0]$ tới những đỉnh còn lại chia đa giác thành các tam giác hình quạt. Tìm kiếm nhị phân ra tam giác $P[0] P[i] P[i+1]$ chứa hướng của $Q$, rồi kiểm tra $Q$ có nằm bên trái cạnh $P[i] P[i+1]$ không. Mỗi truy vấn tốn $O(\\log h)$.',
+            '**Cặp điểm xa nhất** (rotating calipers): xét lần lượt từng cạnh $P[i] P[i+1]$ của bao. Con trỏ $j$ tiến lên khi tam giác $P[i] P[i+1] P[j+1]$ còn có diện tích lớn hơn tam giác $P[i] P[i+1] P[j]$. Con trỏ $j$ chỉ đi một vòng, nên tổng là $O(h)$.',
           ],
         },
         {
           type: 'table',
           headers: ['Việc', 'Độ phức tạp', 'Ghi chú'],
           rows: [
-            ['Dựng bao lồi', 'O(n log n)', 'Chi phí chính là sắp xếp'],
-            ['Chu vi, diện tích bao', 'O(h)', 'h là số đỉnh bao'],
-            ['Điểm trong đa giác lồi', 'O(log h) mỗi truy vấn', 'Chặt nhị phân theo góc từ P0'],
-            ['Cặp điểm xa nhất', 'O(h)', 'Hai con trỏ quanh bao'],
+            ['Dựng bao lồi', '$O(n \\log n)$', 'Phần tốn nhất là bước sắp xếp'],
+            ['Chu vi, diện tích bao', '$O(h)$', '$h$ là số đỉnh của bao'],
+            ['Điểm trong đa giác lồi', '$O(\\log h)$ mỗi truy vấn', 'Tìm kiếm nhị phân theo góc quanh $P[0]$'],
+            ['Cặp điểm xa nhất', '$O(h)$', 'Hai con trỏ chạy quanh bao'],
           ],
         },
       ],
@@ -54,20 +74,20 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Cặp điểm xa nhất luôn là hai đỉnh của bao lồi, nên dựng bao trước rồi mới tìm. So sánh khoảng cách bằng bình phương (số nguyên) để không mất chính xác.',
+          text: 'Cặp điểm xa nhất luôn là hai đỉnh của bao lồi, nên dựng bao trước rồi mới tìm. So sánh bình phương khoảng cách, là số nguyên, để không mất độ chính xác.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên xóa điểm trùng hoặc quên trường hợp n = 1, n = 2, mọi điểm thẳng hàng sẽ làm vòng lặp calipers chạy mãi hoặc truy cập ngoài mảng. Dấu `<= 0` hay `< 0` quyết định có giữ điểm thẳng hàng hay không: đọc kỹ đề yêu cầu gì.',
+          text: 'Quên xóa điểm trùng, hoặc quên các trường hợp $n = 1$, $n = 2$ và mọi điểm thẳng hàng, sẽ làm vòng lặp calipers chạy mãi hoặc truy cập ngoài mảng. Dấu `<= 0` hay `< 0` quyết định có giữ điểm thẳng hàng hay không, nên đọc kỹ đề yêu cầu gì.',
         },
       ],
     },
   ],
   code: [
     {
-      title: 'Monotone chain + chu vi, diện tích, cặp điểm xa nhất',
+      title: 'Monotone chain kèm chu vi, diện tích và cặp điểm xa nhất',
       source: `// Input: n, sau đó n điểm nguyên (có thể trùng nhau)
 // Output: số đỉnh bao lồi, chu vi, diện tích, bình phương khoảng cách xa nhất
 #include <bits/stdc++.h>
@@ -132,7 +152,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Dựng bao O(n log n) do sắp xếp, calipers O(h). Điều kiện `<= 0` loại cả điểm thẳng hàng trên cạnh; mọi phép so sánh dùng `long long` nên không có sai số.',
+      explain: 'Dựng bao tốn $O(n \\log n)$ do sắp xếp, calipers tốn $O(h)$ với $h$ là số đỉnh của bao. Điều kiện `<= 0` loại cả điểm thẳng hàng trên cạnh. Mọi phép so sánh dùng `long long` nên không có sai số.',
     },
   ],
 };

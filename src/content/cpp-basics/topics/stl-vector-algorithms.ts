@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Mảng thường giống một hộp bút cố định số ngăn. **vector** giống một chiếc túi co giãn: cần thêm bút thì `push_back`, túi tự nới rộng. vector biết luôn số phần tử của mình qua `v.size()`.',
+          text: 'Kiểu **vector** là mảng tự thay đổi được kích thước. Cần thêm phần tử thì gọi `push_back`, vector tự nới rộng. Một vector luôn biết số phần tử của mình qua `v.size()`.',
         },
         {
           type: 'p',
-          text: 'Thư viện chuẩn C++ (STL) còn có sẵn nhiều "dụng cụ": sắp xếp, đảo ngược, tìm lớn nhất, tính tổng... Thay vì tự viết vòng lặp dễ sai, em gọi hàm có sẵn chỉ bằng một dòng.',
+          text: 'Thư viện chuẩn C++ (STL) còn có sẵn nhiều hàm xử lý dãy như sắp xếp, đảo ngược, tìm số lớn nhất, tính tổng. Em gọi các hàm này bằng một dòng, không phải tự viết vòng lặp dễ sai.',
         },
         {
           type: 'p',
-          text: 'Các hàm này làm việc trên một **đoạn** cho bởi hai **iterator** (con trỏ vị trí): `v.begin()` chỉ phần tử đầu, `v.end()` chỉ vị trí **ngay sau** phần tử cuối. Với mảng thường `a[0..n-1]` thì dùng `a` và `a + n`.',
+          text: 'Các hàm này làm việc trên một đoạn cho bởi hai **iterator**, tức con trỏ chỉ vị trí. Iterator `v.begin()` chỉ tới phần tử đầu, còn `v.end()` chỉ tới vị trí ngay sau phần tử cuối. Với mảng thường `a` có `n` phần tử, đánh số từ 0, thì dùng `a` và `a + n`.',
         },
       ],
     },
@@ -25,24 +25,24 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'table',
-          headers: ['Cú pháp', 'Ý nghĩa', 'Ví dụ với v = {5, 2, 8, 2}'],
+          headers: ['Cú pháp', 'Ý nghĩa', 'Ví dụ với `v = {5, 2, 8, 2}`'],
           rows: [
-            ['`vector<int> v(n, 0);`', 'Tạo n phần tử bằng 0', '`v.resize(m)` đổi kích thước thành m'],
-            ['`v.push_back(x)`, `v.pop_back()`', 'Thêm vào cuối / bỏ phần tử cuối', 'push_back(1): {5, 2, 8, 2, 1}'],
-            ['`vector<vector<int>> g(n, vector<int>(m, 0));`', 'Bảng 2 chiều n hàng m cột', '`g[i][j]`'],
+            ['`vector<int> v(n, 0);`', 'Tạo `n` phần tử bằng 0', '`v.resize(m)` đổi kích thước thành `m`'],
+            ['`v.push_back(x)`, `v.pop_back()`', 'Thêm vào cuối, bỏ phần tử cuối', 'Sau `push_back(1)`: {5, 2, 8, 2, 1}'],
+            ['`vector<vector<int>> g(n, vector<int>(m, 0));`', 'Bảng hai chiều `n` hàng, `m` cột', '`g[i][j]`'],
             ['`for (int x : v)`', 'Range-for: duyệt từng phần tử', 'In ra 5 2 8 2'],
             ['`sort(v.begin(), v.end())`', 'Sắp tăng dần', '{2, 2, 5, 8}'],
             ['`sort(v.begin(), v.end(), greater<int>())`', 'Sắp giảm dần', '{8, 5, 2, 2}'],
             ['`reverse(v.begin(), v.end())`', 'Đảo ngược', '{2, 8, 2, 5}'],
             ['`*max_element(v.begin(), v.end())`', 'Giá trị lớn nhất (`min_element` tương tự)', '8'],
-            ['`accumulate(v.begin(), v.end(), 0LL)`', 'Tính tổng, `0LL` để tổng là long long', '17'],
-            ['`v.erase(unique(v.begin(), v.end()), v.end())`', 'Xóa phần tử trùng **liền nhau**, nên sort trước', 'Sau sort: {2, 5, 8}'],
-            ['`lower_bound(v.begin(), v.end(), x)`', 'Trên dãy đã sắp, vị trí đầu tiên có giá trị `>= x`', 'v = {2, 5, 8}, x = 4: vị trí 1'],
+            ['`accumulate(v.begin(), v.end(), 0LL)`', 'Tính tổng; `0LL` để tổng có kiểu `long long`', '17'],
+            ['`v.erase(unique(v.begin(), v.end()), v.end())`', 'Xóa phần tử trùng đứng liền nhau, nên sắp xếp trước', 'Sau khi sắp xếp: {2, 5, 8}'],
+            ['`lower_bound(v.begin(), v.end(), x)`', 'Trên dãy đã sắp xếp, vị trí đầu tiên có giá trị `>= x`', '`v = {2, 5, 8}`, `x = 4`: vị trí 1'],
           ],
         },
         {
           type: 'p',
-          text: 'Lấy chỉ số từ iterator: `int i = lower_bound(v.begin(), v.end(), x) - v.begin();`. Nếu `i == v.size()` thì không có phần tử nào `>= x`.',
+          text: 'Muốn có chỉ số thay cho iterator thì lấy kết quả trừ đi `v.begin()`: `int i = lower_bound(v.begin(), v.end(), x) - v.begin();`. Nếu `i == v.size()` thì không có phần tử nào `>= x`.',
         },
       ],
     },
@@ -53,13 +53,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy khi thi',
-          text: '`accumulate(..., 0)` trả về `int` nên tổng lớn sẽ tràn: luôn viết `0LL`. `unique` chỉ xóa phần tử trùng đứng cạnh nhau và **không** tự thu nhỏ vector: phải sort trước rồi `erase`. `lower_bound` chỉ đúng trên dãy **đã sắp**. Gọi `*max_element` trên vector rỗng là lỗi.',
+          text: '`accumulate(..., 0)` trả về `int` nên tổng lớn sẽ tràn; luôn viết `0LL`. Hàm `unique` chỉ xóa phần tử trùng đứng cạnh nhau và không tự thu nhỏ vector, nên phải sắp xếp trước rồi gọi `erase`. Kết quả của `lower_bound` chỉ đúng trên dãy đã sắp xếp. Gọi `*max_element` trên vector rỗng là lỗi.',
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Biết trước số phần tử thì tạo `vector<int> v(n)` rồi đọc `cin >> v[i]`, nhanh hơn `push_back` từng phần tử. `sort` có độ phức tạp `O(n log n)`, đủ nhanh cho n cỡ 10^6.',
+          text: 'Biết trước số phần tử thì tạo `vector<int> v(n);` rồi đọc `cin >> v[i];`, nhanh hơn `push_back` từng phần tử. Thời gian chạy của `sort` là $O(n \\log n)$, với $\\log n$ là số lần nhân đôi từ 1 để đạt tới $n$. Với $n = 10^6$ thì $\\log n$ chỉ khoảng 20, nên `sort` tốn khoảng $2 \\cdot 10^7$ phép tính, chạy kịp trong 1 giây.',
         },
       ],
     },
@@ -106,7 +106,7 @@ int main() {
 }
 `,
       explain:
-        'Phần tốn thời gian nhất là `sort`, `O(n log n)`; `accumulate`, `unique`, `reverse` là `O(n)`, `lower_bound` là `O(log n)`. Nhớ sort trước khi `unique` và `lower_bound`.',
+        'Phần tốn thời gian nhất là `sort`, chạy trong $O(n \\log n)$. Các hàm `accumulate`, `unique`, `reverse` chạy trong $O(n)$, còn `lower_bound` chạy trong $O(\\log n)$. Nhớ sắp xếp trước khi gọi `unique` và `lower_bound`.',
     },
   ],
 };

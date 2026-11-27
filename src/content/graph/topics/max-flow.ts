@@ -10,15 +10,15 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'info',
           title: 'Phần nâng cao',
-          text: 'Luồng cực đại ít xuất hiện ở kỳ thi HSG cấp thành phố; nên học sau khi đã vững BFS, DFS và cặp ghép.',
+          text: 'Luồng cực đại ít xuất hiện ở kỳ thi HSG cấp thành phố. Nên học phần này sau khi đã vững BFS, DFS và cặp ghép.',
         },
         {
           type: 'p',
-          text: 'Mạng luồng (flow network) là đồ thị có hướng, mỗi cạnh có **sức chứa (capacity)**. Bài toán **luồng cực đại (maximum flow)** hỏi: đẩy được nhiều nhất bao nhiêu đơn vị từ nguồn `s` tới đích `t`, sao cho luồng trên mỗi cạnh không vượt sức chứa? Ví dụ: lượng nước tối đa qua hệ thống ống.',
+          text: 'Mạng luồng (flow network) là đồ thị có hướng, mỗi cạnh có một sức chứa (capacity). Bài toán **luồng cực đại (maximum flow)** hỏi đẩy được nhiều nhất bao nhiêu đơn vị từ nguồn $s$ tới đích $t$. Luồng trên mỗi cạnh không được vượt quá sức chứa của cạnh đó. Ví dụ: lượng nước lớn nhất chảy được qua một hệ thống ống.',
         },
         {
           type: 'p',
-          text: 'Ý tưởng: lặp tìm đường từ `s` tới `t` trên **đồ thị thặng dư (residual graph)** rồi đẩy luồng theo đường đó. Mỗi cạnh có thêm cạnh ngược để có thể "rút lại" luồng đã đẩy nhầm. Dinic tăng tốc bằng cách chia lớp bằng BFS rồi đẩy nhiều đường cùng lúc bằng DFS.',
+          text: 'Cách làm chung là lặp lại hai việc: tìm một đường từ $s$ tới $t$ trên **đồ thị thặng dư (residual graph)**, rồi đẩy luồng theo đường đó. Mỗi cạnh có thêm một cạnh ngược để rút lại phần luồng đã đẩy nhầm. Dinic tăng tốc bằng cách chia lớp bằng BFS, rồi dùng DFS đẩy nhiều đường trong một lượt.',
         },
       ],
     },
@@ -28,19 +28,19 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Mỗi cạnh `u -> v` sức chứa `c` lưu kèm cạnh ngược `v -> u` sức chứa 0.',
-            'BFS từ `s` trên các cạnh còn sức chứa, gán `level[v]`. Nếu không tới được `t` thì dừng.',
-            'DFS từ `s`, chỉ đi theo cạnh `level[v] == level[u] + 1`; mỗi lần đẩy `f` đơn vị thì cạnh giảm `f`, cạnh ngược tăng `f`.',
-            'Cộng luồng tìm được vào đáp án, quay lại bước 2. Độ phức tạp `O(V^2 * E)`.',
+            'Mỗi cạnh $u \\to v$ có sức chứa $c$ được lưu kèm cạnh ngược $v \\to u$ có sức chứa 0.',
+            'BFS từ $s$ trên các cạnh còn sức chứa để gán $\\mathit{level}[v]$ cho từng đỉnh. Nếu không tới được $t$ thì dừng.',
+            'DFS từ $s$, chỉ đi theo cạnh $u \\to v$ có $\\mathit{level}[v] = \\mathit{level}[u] + 1$. Mỗi lần đẩy $f$ đơn vị thì sức chứa của cạnh giảm $f$, sức chứa của cạnh ngược tăng $f$.',
+            'Cộng luồng vừa tìm được vào đáp án rồi quay lại bước 2. Độ phức tạp $O(n^2 m)$, với $n$ là số đỉnh và $m$ là số cạnh.',
           ],
         },
         {
           type: 'table',
           headers: ['Thuật toán', 'Cách tìm đường', 'Độ phức tạp'],
           rows: [
-            ['Ford-Fulkerson', 'DFS bất kỳ', '`O(E * F)`, `F` là giá trị luồng'],
-            ['Edmonds-Karp', 'BFS đường ngắn nhất', '`O(V * E^2)`'],
-            ['Dinic', 'BFS chia lớp + DFS', '`O(V^2 * E)`'],
+            ['Ford-Fulkerson', 'DFS bất kỳ', '$O(m F)$, với $F$ là giá trị luồng'],
+            ['Edmonds-Karp', 'BFS tìm đường ít cạnh nhất', '$O(n m^2)$'],
+            ['Dinic', 'BFS chia lớp, rồi DFS', '$O(n^2 m)$'],
           ],
         },
       ],
@@ -52,13 +52,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Lưu cạnh trong mảng, cạnh `i` và cạnh ngược `i ^ 1` đứng cạnh nhau. Định lý **lát cắt cực tiểu (min-cut)**: luồng cực đại bằng tổng sức chứa nhỏ nhất của tập cạnh cần cắt để tách `s` khỏi `t`.',
+          text: 'Lưu cạnh trong một mảng sao cho cạnh có chỉ số $i$ và cạnh ngược của nó, chỉ số `i ^ 1`, đứng cạnh nhau. Định lý **lát cắt cực tiểu (min-cut)**: luồng cực đại bằng tổng sức chứa nhỏ nhất của một tập cạnh mà cắt đi thì tách được $s$ khỏi $t$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên cạnh ngược làm thuật toán cho kết quả nhỏ hơn đáp án. Tổng luồng có thể lớn, dùng `long long`. Dinic cần mảng `it[u]` để không duyệt lại cạnh đã bão hòa.',
+          text: 'Quên cạnh ngược thì thuật toán cho kết quả nhỏ hơn đáp án. Tổng luồng có thể lớn, nên dùng `long long`. Dinic cần mảng `it[u]` để không duyệt lại cạnh đã bão hòa.',
         },
       ],
     },
@@ -133,7 +133,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp `O(V^2 * E)`, thực tế chạy nhanh hơn nhiều. Cạnh ngược lưu ở vị trí `id ^ 1` nên phải thêm cạnh theo cặp.',
+        'Độ phức tạp $O(n^2 m)$, nhưng trên thực tế thường chạy nhanh hơn nhiều. Cạnh ngược nằm ở vị trí `id ^ 1`, nên phải thêm cạnh theo từng cặp.',
     },
   ],
 };

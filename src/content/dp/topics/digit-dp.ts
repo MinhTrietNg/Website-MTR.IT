@@ -8,15 +8,24 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: đếm các số nguyên trong `[L, R]` (có thể tới `10^18`) thỏa một tính chất về chữ số. Duyệt từng số là không thể. Ta đổi sang đếm `f(X)` = số lượng số trong `[0, X]` thỏa tính chất, rồi lấy `f(R) - f(L - 1)`.',
+          text: 'Bài toán: đếm các số nguyên trong đoạn $[L, R]$ (có thể tới $10^{18}$) thỏa một tính chất về chữ số. Không thể duyệt từng số. Ta gọi $f(X)$ là số lượng số trong $[0, X]$ thỏa tính chất, khi đó đáp án là $f(R) - f(L - 1)$.',
         },
         {
           type: 'p',
-          text: 'Để tính `f(X)`, ta **điền từng chữ số từ trái sang phải** như viết một số không vượt quá `X`. Ở mỗi vị trí chỉ cần nhớ vài thông tin: đang ở vị trí nào, các chữ số đã điền có còn **bằng đúng** phần đầu của `X` không (cờ chặn trên), đã viết chữ số khác 0 nào chưa (cờ đã bắt đầu), và thông tin riêng của bài.',
+          text: 'Để tính $f(X)$, ta điền từng chữ số từ trái sang phải, như khi viết một số không vượt quá $X$. Ở mỗi vị trí chỉ cần nhớ bốn thông tin:',
+        },
+        {
+          type: 'list',
+          items: [
+            'Đang ở vị trí nào.',
+            'Các chữ số đã điền có còn bằng đúng phần đầu của $X$ hay không (cờ chặn trên).',
+            'Đã viết chữ số khác 0 nào chưa (cờ đã bắt đầu).',
+            'Thông tin riêng của bài.',
+          ],
         },
         {
           type: 'p',
-          text: 'Ví dụ: đếm số trong `[1, 30]` không có **hai chữ số liền kề bằng nhau**. Chỉ có 11 và 22 bị loại, nên đáp án là 28. Thông tin riêng cần nhớ ở đây là chữ số vừa điền.',
+          text: 'Ví dụ: đếm các số trong $[1, 30]$ không có hai chữ số liền kề bằng nhau. Chỉ có 11 và 22 bị loại, nên đáp án là 28. Thông tin riêng cần nhớ ở đây là chữ số vừa điền.',
         },
       ],
     },
@@ -26,11 +35,11 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Tách `X` thành mảng chữ số `d[0..len-1]`, từ hàng cao nhất.',
-            'Viết hàm đệ quy `go(pos, prev, tight, started)`. Chữ số được chọn ở vị trí `pos` là `c` từ 0 đến `tight ? d[pos] : 9`.',
-            'Chuyển trạng thái: `tight` mới là `tight && c == d[pos]`; `started` mới là `started || c != 0`; nếu chưa bắt đầu thì chữ số 0 chỉ là **số 0 vô nghĩa ở đầu**, không xét điều kiện.',
-            'Loại lựa chọn vi phạm tính chất (ở ví dụ: `started` và `c == prev`). Khi `pos == len` thì trả về 1: đã tạo xong một số hợp lệ.',
-            'Ghi nhớ kết quả vào `memo[pos][prev][tight][started]`. Số trạng thái chỉ khoảng `19 * 11 * 2 * 2`, mỗi trạng thái thử 10 chữ số.',
+            'Tách $X$ thành mảng chữ số $d[0..\\mathit{len}-1]$, bắt đầu từ hàng cao nhất.',
+            'Viết hàm đệ quy `go(pos, prev, tight, started)`. Chữ số $c$ chọn ở vị trí `pos` chạy từ 0 đến `tight ? d[pos] : 9`.',
+            'Chuyển trạng thái: `tight` mới là `tight && c == d[pos]`, `started` mới là `started || c != 0`. Khi chưa bắt đầu, chữ số 0 chỉ là số 0 ở đầu, không tính và không xét điều kiện.',
+            'Loại các lựa chọn vi phạm tính chất (ở ví dụ là khi `started` đúng và `c == prev`). Khi `pos == len`, hàm trả về 1 vì đã tạo xong một số hợp lệ.',
+            'Ghi nhớ kết quả vào `memo[pos][prev][tight][started]`. Số $X \\le 10^{18}$ có tối đa 19 chữ số, `prev` có 11 giá trị, hai cờ cho 4 tổ hợp. Vậy chỉ có khoảng $19 \\cdot 11 \\cdot 4$ trạng thái, mỗi trạng thái thử 10 chữ số.',
           ],
         },
         {
@@ -38,9 +47,9 @@ const content: TopicContent = {
           headers: ['Thành phần', 'Vai trò', 'Nếu quên'],
           rows: [
             ['`pos`', 'Vị trí chữ số đang điền', 'Không có trạng thái'],
-            ['`tight`', 'Phần đã điền còn bằng phần đầu của `X`, nên chữ số tiếp theo bị chặn bởi `d[pos]`', 'Đếm cả các số lớn hơn `X`'],
+            ['`tight`', 'Phần đã điền còn bằng phần đầu của $X$, nên chữ số tiếp theo bị chặn bởi `d[pos]`', 'Đếm cả các số lớn hơn $X$'],
             ['`started`', 'Đã có chữ số khác 0 hay chưa', 'Coi số 7 là `007`, sai khi điều kiện liên quan tới số 0 hoặc độ dài'],
-            ['Thông tin riêng (ở đây `prev`)', 'Đủ để kiểm tra tính chất khi điền thêm chữ số', 'Không kiểm tra được điều kiện'],
+            ['Thông tin riêng (ở đây là `prev`)', 'Đủ để kiểm tra tính chất khi điền thêm chữ số', 'Không kiểm tra được điều kiện'],
           ],
         },
       ],
@@ -52,13 +61,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Luôn đưa về `f(R) - f(L - 1)` và xử lý riêng `L = 0` (khi đó `f(-1) = 0`). Xóa bảng nhớ trước mỗi lần gọi `f`, vì mảng chữ số `d` đã đổi. Chỉ thêm vào trạng thái những gì **thật sự cần** để kiểm tra tính chất.',
+          text: 'Luôn đưa về $f(R) - f(L - 1)$ và xử lý riêng $L = 0$, khi đó $f(-1) = 0$. Xóa bảng nhớ trước mỗi lần tính $f(X)$, vì mảng chữ số $d$ đã đổi. Trạng thái chỉ nên chứa những gì cần để kiểm tra tính chất.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên cờ `started` thì số 0 ở đầu bị tính là chữ số thật: ví dụ số 5 thành `05`, còn số 0 thành `00` và bị loại nhầm. Với `R` tới `10^18` phải dùng `long long` cho cả đầu vào và kết quả.',
+          text: 'Quên cờ `started` thì số 0 ở đầu bị tính là chữ số thật. Ví dụ số 5 thành `05`, còn số 0 thành `00` và bị loại nhầm. Với $R$ tới $10^{18}$ phải dùng `long long` cho cả đầu vào và kết quả.',
         },
       ],
     },
@@ -107,7 +116,7 @@ int main() {
     return 0;
 }`,
       explain:
-        'Mỗi lần tính `f` có khoảng `19 * 11 * 4` trạng thái, mỗi trạng thái thử 10 chữ số, nên chạy gần như tức thì. Điểm mấu chốt là cờ `tight` giới hạn chữ số và cờ `started` bỏ qua số 0 ở đầu.',
+        'Mỗi lần tính $f$ có khoảng $19 \\cdot 11 \\cdot 4$ trạng thái, mỗi trạng thái thử 10 chữ số, tức dưới $10^4$ phép tính. Cờ `tight` giới hạn chữ số được chọn, cờ `started` bỏ qua các số 0 ở đầu.',
     },
   ],
 };

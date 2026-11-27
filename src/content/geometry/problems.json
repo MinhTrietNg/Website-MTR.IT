@@ -7,8 +7,8 @@
       "url": "https://oj.vnoi.info/problem/geo_e",
       "topic": "geometry-basics",
       "difficulty": "easy",
-      "summaryVi": "Cho một điểm nguyên và đường thẳng dạng Ax+By+C=0, tính khoảng cách từ điểm tới đường thẳng.",
-      "hintVi": "Dùng công thức |Ax0+By0+C| / sqrt(A^2+B^2); phần tử trên tử số tính hoàn toàn bằng số nguyên.",
+      "summaryVi": "Cho điểm nguyên $(x_0, y_0)$ và đường thẳng $A x + B y + C = 0$ với hệ số nguyên. Tính khoảng cách từ điểm tới đường thẳng, sai số cho phép $10^{-6}$.",
+      "hintVi": "Khoảng cách bằng $\\lvert A x_0 + B y_0 + C \\rvert / \\sqrt{A^2 + B^2}$. Tử số tính bằng số nguyên, chỉ phép chia cuối cùng dùng số thực.",
       "verified": true
     },
     {
@@ -18,8 +18,8 @@
       "url": "https://cses.fi/problemset/task/2189",
       "topic": "geometry-basics",
       "difficulty": "easy",
-      "summaryVi": "Với mỗi truy vấn gồm ba điểm, xác định điểm thứ ba nằm bên trái, bên phải hay thẳng hàng với đường đi từ điểm thứ nhất tới điểm thứ hai.",
-      "hintVi": "Chỉ cần dấu của tích có hướng (p2-p1) x (p3-p1); dùng long long để tránh tràn.",
+      "summaryVi": "Có $t$ truy vấn ($1 \\le t \\le 10^5$), mỗi truy vấn cho ba điểm $p_1$, $p_2$, $p_3$ với tọa độ nguyên trong đoạn $[-10^9, 10^9]$. Xác định $p_3$ nằm bên trái, bên phải hay trên đường thẳng đi từ $p_1$ tới $p_2$.",
+      "hintVi": "Chỉ cần dấu của tích có hướng $(p_2 - p_1) \\times (p_3 - p_1)$. Dùng `long long` để tránh tràn số.",
       "verified": true
     },
     {
@@ -29,8 +29,8 @@
       "url": "https://oj.vnoi.info/problem/geo_b",
       "topic": "geometry-basics",
       "difficulty": "easy",
-      "summaryVi": "Cho hai vector, tính góc giữa chúng.",
-      "hintVi": "Kết hợp tích vô hướng (cosin) và tích có hướng (sin) rồi dùng atan2 thay vì acos để ổn định số.",
+      "summaryVi": "Cho hai điểm nguyên $(x_0, y_0)$ và $(x_1, y_1)$, xem như hai vector đi từ gốc tọa độ. Tính góc giữa hai vector theo radian, nằm trong đoạn $[0, \\pi]$, sai số cho phép $10^{-6}$.",
+      "hintVi": "Kết hợp tích vô hướng (ứng với cosin) và tích có hướng (ứng với sin), rồi dùng `atan2` thay vì `acos` để kết quả ít sai số hơn.",
       "verified": true
     },
     {
@@ -40,8 +40,8 @@
       "url": "https://oj.vnoi.info/problem/geo_h",
       "topic": "geometry-basics",
       "difficulty": "medium",
-      "summaryVi": "Tính khoảng cách ngắn nhất từ một điểm tới một đoạn thẳng cho trước.",
-      "hintVi": "Xét hình chiếu của điểm lên đường thẳng bằng tích vô hướng: nếu rơi ngoài đoạn thì lấy khoảng cách tới đầu mút gần nhất.",
+      "summaryVi": "Cho điểm $p$ và đoạn thẳng $L$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$. Tính khoảng cách ngắn nhất từ $p$ tới $L$, sai số cho phép $10^{-6}$.",
+      "hintVi": "Dùng tích vô hướng để xét hình chiếu của điểm lên đường thẳng chứa đoạn. Nếu hình chiếu rơi ra ngoài đoạn thì đáp án là khoảng cách tới đầu mút gần hơn.",
       "verified": true
     },
     {
@@ -51,8 +51,8 @@
       "url": "https://oj.vnoi.info/problem/geo_q",
       "topic": "segment-intersection",
       "difficulty": "easy",
-      "summaryVi": "Cho điểm P và đoạn AB, in YES nếu P nằm trên đoạn AB, ngược lại NO.",
-      "hintVi": "P thuộc AB khi thẳng hàng với A, B (tích có hướng bằng 0) và nằm trong hộp bao của đoạn.",
+      "summaryVi": "Cho điểm $P$ và đoạn $A B$ với $A \\ne B$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$. In YES nếu $P$ nằm trên đoạn $A B$, kể cả đầu mút, ngược lại in NO.",
+      "hintVi": "Điểm $P$ thuộc đoạn $A B$ khi $P$ thẳng hàng với $A$, $B$ (tích có hướng bằng 0) và nằm trong hình chữ nhật bao của đoạn.",
       "verified": true
     },
     {
@@ -62,7 +62,7 @@
       "url": "https://oj.vnoi.info/problem/geo_j",
       "topic": "segment-intersection",
       "difficulty": "easy",
-      "summaryVi": "Cho hai đường thẳng không song song dạng ax+by+c=0, tìm tọa độ giao điểm.",
+      "summaryVi": "Cho hai đường thẳng không song song $a_1 x + b_1 y + c_1 = 0$ và $a_2 x + b_2 y + c_2 = 0$, hệ số nguyên trong đoạn $[-10^9, 10^9]$. Tìm tọa độ giao điểm, sai số cho phép $10^{-6}$.",
       "hintVi": "Giải hệ hai phương trình bậc nhất hai ẩn bằng định thức (quy tắc Cramer).",
       "verified": true
     },
@@ -73,8 +73,8 @@
       "url": "https://cses.fi/problemset/task/2190",
       "topic": "segment-intersection",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi truy vấn gồm hai đoạn thẳng, kiểm tra hai đoạn có điểm chung hay không.",
-      "hintVi": "Xử lý riêng trường hợp thẳng hàng: khi đó so sánh khoảng chiếu của hai đoạn trên một trục; còn lại dùng dấu của các tích có hướng.",
+      "summaryVi": "Có $t$ truy vấn ($1 \\le t \\le 10^5$), mỗi truy vấn cho hai đoạn thẳng với tọa độ nguyên trong đoạn $[-10^9, 10^9]$. Kiểm tra hai đoạn có điểm chung hay không.",
+      "hintVi": "Xử lý riêng trường hợp thẳng hàng: khi đó so sánh hình chiếu của hai đoạn trên một trục. Các trường hợp còn lại dùng dấu của các tích có hướng.",
       "verified": true
     },
     {
@@ -84,8 +84,8 @@
       "url": "https://oj.vnoi.info/problem/geo_i",
       "topic": "segment-intersection",
       "difficulty": "hard",
-      "summaryVi": "Tính khoảng cách nhỏ nhất giữa hai đoạn thẳng trong mặt phẳng.",
-      "hintVi": "Nếu hai đoạn cắt nhau thì đáp án bằng 0; nếu không, đáp án là nhỏ nhất của bốn khoảng cách từ đầu mút đoạn này tới đoạn kia.",
+      "summaryVi": "Cho hai đoạn thẳng với tọa độ nguyên trong đoạn $[-10^9, 10^9]$. Tính khoảng cách nhỏ nhất giữa hai đoạn, sai số cho phép $10^{-6}$.",
+      "hintVi": "Nếu hai đoạn cắt nhau thì đáp án bằng 0. Nếu không, đáp án là giá trị nhỏ nhất trong bốn khoảng cách từ mỗi đầu mút của đoạn này tới đoạn kia.",
       "verified": true
     },
     {
@@ -95,8 +95,8 @@
       "url": "https://oj.vnoi.info/problem/geo_c",
       "topic": "polygon-area",
       "difficulty": "easy",
-      "summaryVi": "Cho các đỉnh của một đa giác lồi theo chiều ngược kim đồng hồ, tính diện tích.",
-      "hintVi": "Cộng các tích có hướng liên tiếp (công thức shoelace); lưu ý tổng có thể lớn, dùng long long.",
+      "summaryVi": "Cho $n$ đỉnh của một đa giác lồi theo chiều ngược kim đồng hồ ($n \\le 10^5$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$). Tính diện tích, sai số cho phép $10^{-6}$.",
+      "hintVi": "Cộng các tích có hướng của hai đỉnh liên tiếp (công thức diện tích Gauss, hay shoelace). Tổng có thể lớn nên dùng `long long`.",
       "verified": true
     },
     {
@@ -106,8 +106,8 @@
       "url": "https://cses.fi/problemset/task/2191",
       "topic": "polygon-area",
       "difficulty": "easy",
-      "summaryVi": "Cho một đa giác đơn, in ra hai lần diện tích của nó.",
-      "hintVi": "Công thức shoelace cho ra số nguyên khi nhân đôi; lấy trị tuyệt đối ở cuối vì chiều đỉnh không được đảm bảo.",
+      "summaryVi": "Cho đa giác đơn có $n$ đỉnh theo thứ tự quanh biên ($3 \\le n \\le 1000$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$). In ra hai lần diện tích của nó.",
+      "hintVi": "Hai lần diện tích tính theo công thức diện tích Gauss (shoelace) là số nguyên. Lấy trị tuyệt đối ở cuối, vì đề không cho biết các đỉnh đi theo chiều nào.",
       "verified": true
     },
     {
@@ -117,8 +117,8 @@
       "url": "https://cses.fi/problemset/task/2193",
       "topic": "polygon-area",
       "difficulty": "medium",
-      "summaryVi": "Đếm số điểm nguyên nằm bên trong và nằm trên biên của một đa giác đơn.",
-      "hintVi": "Dùng định lý Pick: A = I + B/2 - 1; số điểm nguyên trên mỗi cạnh liên quan tới gcd của hiệu tọa độ.",
+      "summaryVi": "Cho đa giác đơn có $n$ đỉnh ($3 \\le n \\le 10^5$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$). Đếm số điểm nguyên nằm hẳn bên trong và số điểm nguyên nằm trên biên.",
+      "hintVi": "Dùng định lý Pick: $S = I + B/2 - 1$, với $S$ là diện tích, $I$ là số điểm nguyên bên trong, $B$ là số điểm nguyên trên biên. Số điểm nguyên trên mỗi cạnh tính từ ƯCLN của hiệu hoành độ và hiệu tung độ.",
       "verified": true
     },
     {
@@ -128,8 +128,8 @@
       "url": "https://cses.fi/problemset/task/2192",
       "topic": "polygon-area",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi điểm truy vấn, cho biết nó nằm trong, ngoài hay trên biên của một đa giác.",
-      "hintVi": "Kiểm tra điểm thuộc cạnh trước, sau đó bắn tia ngang và đếm số lần cắt cạnh với quy ước nửa mở để tránh đếm trùng đỉnh.",
+      "summaryVi": "Cho đa giác đơn $n$ đỉnh và $m$ điểm truy vấn ($3 \\le n \\le 1000$, $1 \\le m \\le 1000$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$). Với mỗi điểm, cho biết nó nằm trong, nằm ngoài hay nằm trên biên đa giác.",
+      "hintVi": "Kiểm tra điểm có thuộc một cạnh nào trước. Sau đó bắn tia ngang và đếm số lần tia cắt cạnh, dùng quy ước nửa mở để không đếm một đỉnh hai lần.",
       "verified": true
     },
     {
@@ -139,8 +139,8 @@
       "url": "https://oj.vnoi.info/problem/geo_p2_a",
       "topic": "convex-hull",
       "difficulty": "easy",
-      "summaryVi": "Cho đa giác lồi theo chiều ngược kim đồng hồ và nhiều điểm truy vấn, cho biết mỗi điểm có nằm trong đa giác hay không.",
-      "hintVi": "Với đa giác lồi, điểm nằm trong khi nó ở bên trái (hoặc trên) mọi cạnh; với n, m nhỏ có thể duyệt thẳng.",
+      "summaryVi": "Cho đa giác lồi $n$ đỉnh theo chiều ngược kim đồng hồ và $m$ điểm truy vấn ($1 \\le n, m \\le 1000$, tọa độ nguyên trong đoạn $[-10^6, 10^6]$). Với mỗi điểm, cho biết nó có nằm trong đa giác hay không.",
+      "hintVi": "Với đa giác lồi, một điểm nằm trong khi nó ở bên trái (hoặc trên) mọi cạnh. Vì $n$, $m$ nhỏ nên duyệt mọi cạnh cho từng điểm là đủ.",
       "verified": true
     },
     {
@@ -150,8 +150,8 @@
       "url": "https://cses.fi/problemset/task/2195",
       "topic": "convex-hull",
       "difficulty": "medium",
-      "summaryVi": "Cho tập điểm, dựng bao lồi và in ra các đỉnh nằm trên biên của nó.",
-      "hintVi": "Sắp xếp điểm rồi dựng nửa bao trên, nửa bao dưới bằng monotone chain; chú ý các điểm thẳng hàng trên biên cũng phải được in.",
+      "summaryVi": "Cho $n$ điểm phân biệt ($3 \\le n \\le 2 \\cdot 10^5$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$). Dựng bao lồi và in mọi điểm nằm trên biên của nó.",
+      "hintVi": "Sắp xếp điểm rồi dựng nửa bao dưới và nửa bao trên bằng monotone chain. Các điểm thẳng hàng nằm trên biên cũng phải được in.",
       "verified": true
     },
     {
@@ -161,8 +161,8 @@
       "url": "https://atcoder.jp/contests/abc296/tasks/abc296_g",
       "topic": "convex-hull",
       "difficulty": "medium",
-      "summaryVi": "Cho đa giác lồi chặt với N đỉnh và Q điểm truy vấn, phân loại mỗi điểm là trong, ngoài hay trên biên.",
-      "hintVi": "Cố định một đỉnh làm gốc, chia đa giác thành các tam giác quạt và chặt nhị phân theo góc để mỗi truy vấn tốn O(log N).",
+      "summaryVi": "Cho đa giác lồi chặt $N$ đỉnh theo chiều ngược kim đồng hồ và $Q$ điểm truy vấn ($3 \\le N \\le 2 \\cdot 10^5$, $1 \\le Q \\le 2 \\cdot 10^5$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$). Phân loại mỗi điểm là nằm trong, nằm ngoài hay nằm trên biên.",
+      "hintVi": "Cố định một đỉnh làm gốc, chia đa giác thành các tam giác hình quạt và tìm kiếm nhị phân theo góc, mỗi truy vấn tốn $O(\\log N)$.",
       "verified": true
     },
     {
@@ -172,8 +172,8 @@
       "url": "https://oj.vnoi.info/problem/tst18_f",
       "topic": "convex-hull",
       "difficulty": "hard",
-      "summaryVi": "Duy trì tập điểm với thao tác thêm điểm có hoành độ lớn nhất và xóa các điểm có hoành độ lớn nhất, sau mỗi thao tác in hai lần diện tích bao lồi.",
-      "hintVi": "Duy trì bao lồi dưới dạng ngăn xếp và cần cách hoàn tác thao tác thêm điểm, ví dụ lưu lại phần bị loại ở mỗi bước.",
+      "summaryVi": "Có $n$ thao tác ($1 \\le n \\le 10^5$) trên một tập điểm: thêm một điểm có hoành độ lớn hơn mọi điểm đang có, hoặc xóa $k$ điểm có hoành độ lớn nhất. Sau mỗi thao tác, in hai lần diện tích bao lồi. Tọa độ nằm trong đoạn $[-10^9, 10^9]$, và thao tác được mã hóa theo đáp án trước nên phải xử lý trực tuyến.",
+      "hintVi": "Lưu bao lồi dưới dạng ngăn xếp. Cần cách hoàn tác thao tác thêm điểm, ví dụ lưu lại các đỉnh bị loại ở mỗi bước.",
       "verified": true
     },
     {
@@ -183,8 +183,8 @@
       "url": "https://cses.fi/problemset/task/1619",
       "topic": "sweep-line",
       "difficulty": "easy",
-      "summaryVi": "Cho thời điểm đến và rời đi của từng khách, tìm số khách có mặt đồng thời nhiều nhất.",
-      "hintVi": "Biến mỗi khách thành hai sự kiện (+1, -1), sắp xếp theo thời gian rồi quét một lần.",
+      "summaryVi": "Có $n$ khách ($1 \\le n \\le 2 \\cdot 10^5$), khách thứ $i$ đến lúc $a_i$ và rời đi lúc $b_i$ ($1 \\le a_i < b_i \\le 10^9$, mọi thời điểm đều khác nhau). Tìm số khách có mặt cùng lúc nhiều nhất.",
+      "hintVi": "Biến mỗi khách thành hai sự kiện $+1$ và $-1$, sắp xếp theo thời gian rồi quét một lần.",
       "verified": true
     },
     {
@@ -194,8 +194,8 @@
       "url": "https://oj.vnoi.info/problem/area",
       "topic": "sweep-line",
       "difficulty": "medium",
-      "summaryVi": "Cho N hình chữ nhật song song các trục, tính diện tích phần mặt phẳng được phủ bởi ít nhất một hình.",
-      "hintVi": "Với tọa độ nhỏ có thể quét theo x và duy trì độ dài phần phủ trên trục y; mở rộng bằng segment tree khi tọa độ lớn.",
+      "summaryVi": "Cho $N$ hình chữ nhật có cạnh song song với các trục tọa độ ($1 \\le N \\le 10^4$, tọa độ nguyên trong đoạn $[0, 3 \\cdot 10^4]$). Tính diện tích phần mặt phẳng được ít nhất một hình phủ.",
+      "hintVi": "Với tọa độ nhỏ, quét theo $x$ và giữ độ dài phần bị phủ trên trục $y$. Khi tọa độ lớn thì thay bằng segment tree.",
       "verified": true
     },
     {
@@ -205,8 +205,8 @@
       "url": "https://cses.fi/problemset/task/2194",
       "topic": "sweep-line",
       "difficulty": "medium",
-      "summaryVi": "Cho tập điểm, tìm khoảng cách Euclid nhỏ nhất giữa hai điểm bất kỳ.",
-      "hintVi": "Quét theo x và giữ một tập các điểm theo y trong cửa sổ chiều rộng bằng đáp án hiện tại; mỗi điểm chỉ phải so với rất ít điểm.",
+      "summaryVi": "Cho $n$ điểm phân biệt ($2 \\le n \\le 2 \\cdot 10^5$, tọa độ nguyên trong đoạn $[-10^9, 10^9]$). Tìm khoảng cách Euclid nhỏ nhất $d$ giữa hai điểm và in ra $d^2$.",
+      "hintVi": "Quét theo $x$ và giữ một tập các điểm sắp theo $y$ nằm trong dải có bề rộng bằng đáp án hiện tại. Mỗi điểm chỉ phải so với một số ít điểm trong dải.",
       "verified": true
     },
     {
@@ -216,8 +216,8 @@
       "url": "https://cses.fi/problemset/task/1740",
       "topic": "sweep-line",
       "difficulty": "medium",
-      "summaryVi": "Cho các đoạn thẳng ngang hoặc dọc, đếm số giao điểm của chúng.",
-      "hintVi": "Quét theo x, khi gặp đoạn ngang thì thêm hoặc bỏ tọa độ y vào BIT, khi gặp đoạn dọc thì truy vấn tổng trên khoảng y.",
+      "summaryVi": "Cho $n$ đoạn thẳng, mỗi đoạn nằm ngang hoặc thẳng đứng ($1 \\le n \\le 10^5$, tọa độ nguyên trong đoạn $[-10^6, 10^6]$). Hai đoạn song song không bao giờ cắt nhau. Đếm số giao điểm.",
+      "hintVi": "Quét theo $x$. Gặp đoạn ngang thì thêm hoặc bỏ tọa độ $y$ của nó trong BIT; gặp đoạn dọc thì truy vấn tổng trên khoảng $y$ của đoạn đó.",
       "verified": true
     },
     {
@@ -227,8 +227,8 @@
       "url": "https://cses.fi/problemset/task/1741",
       "topic": "sweep-line",
       "difficulty": "hard",
-      "summaryVi": "Cho các hình chữ nhật song song các trục với tọa độ lớn, tính diện tích hợp của chúng.",
-      "hintVi": "Quét theo x, dùng segment tree trên tọa độ y đã nén lưu số lần phủ và tổng độ dài được phủ.",
+      "summaryVi": "Cho $n$ hình chữ nhật có cạnh song song với các trục tọa độ ($1 \\le n \\le 10^5$, tọa độ nguyên trong đoạn $[-10^6, 10^6]$). Tính diện tích phần hợp của chúng.",
+      "hintVi": "Quét theo $x$, dùng segment tree trên tọa độ $y$ đã nén, mỗi nút lưu số lần bị phủ và tổng độ dài được phủ.",
       "verified": true
     }
   ]

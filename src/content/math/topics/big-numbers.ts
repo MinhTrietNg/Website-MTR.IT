@@ -8,11 +8,20 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '`long long` chỉ chứa được số khoảng 19 chữ số. Đề cho số có 100 hay 1000 chữ số thì phải tự làm phép tính. Cách đơn giản nhất: lưu số dưới dạng **xâu** (`string`) và làm **giống hệt cách tính tay** ở tiểu học: đặt thẳng hàng, tính từ phải sang trái, có nhớ.',
+          text: 'Kiểu `long long` chỉ chứa được số có khoảng 19 chữ số. Đề cho số có 100 hay 1000 chữ số thì phải tự cài các phép tính. Cách đơn giản nhất là lưu số dưới dạng **xâu** (`string`) và tính giống cách tính tay ở tiểu học. Ta đặt hai số thẳng hàng, tính từ phải sang trái và có nhớ.',
         },
         {
           type: 'p',
-          text: 'Ví dụ `987 + 45`: hàng đơn vị `7 + 5 = 12`, viết 2 nhớ 1; hàng chục `8 + 4 + 1 = 13`, viết 3 nhớ 1; hàng trăm `9 + 0 + 1 = 10`, viết 0 nhớ 1; cuối cùng viết thêm 1. Kết quả `1032`.',
+          text: 'Ví dụ tính $987 + 45$, đặt hai số thẳng hàng theo hàng đơn vị:',
+        },
+        {
+          type: 'steps',
+          items: [
+            'Hàng đơn vị: $7 + 5 = 12$, viết 2 nhớ 1.',
+            'Hàng chục: $8 + 4 + 1 = 13$, viết 3 nhớ 1.',
+            'Hàng trăm: $9 + 0 + 1 = 10$, viết 0 nhớ 1.',
+            'Còn nhớ 1 nên viết thêm 1 ở đầu, được kết quả 1032.',
+          ],
         },
       ],
     },
@@ -23,21 +32,58 @@ const content: TopicContent = {
           type: 'table',
           headers: ['Phép tính', 'Cách làm', 'Biến phụ'],
           rows: [
-            ['So sánh `a`, `b`', 'Xâu dài hơn thì lớn hơn; cùng độ dài thì so xâu trực tiếp `a < b`', '—'],
-            ['Cộng `a + b`', 'Từ phải sang trái, `s = da + db + nhớ`, viết `s % 10`, nhớ `s / 10`', 'nhớ 0 hoặc 1'],
-            ['Trừ `a - b` (`a >= b`)', 'Từ phải sang trái, `s = da - db - mượn`; nếu `s < 0` thì `s += 10`, mượn 1', 'mượn 0 hoặc 1'],
-            ['Nhân với số nhỏ `k`', 'Từ phải sang trái, `s = d · k + nhớ`', 'nhớ có thể lớn hơn 9'],
-            ['Nhân hai số lớn', '`c[i + j] += a[i] · b[j]` (chữ số đảo ngược), rồi xử lý nhớ', 'mảng `c`'],
-            ['Chia cho số nhỏ `k`', 'Từ **trái sang phải**: `r = r · 10 + d`, viết `r / k`, giữ `r % k`', '`r` cuối cùng là số dư'],
+            [
+              'So sánh $a$ và $b$',
+              'Xâu dài hơn thì số lớn hơn; cùng độ dài thì so sánh hai xâu trực tiếp bằng `a < b`',
+              '—',
+            ],
+            [
+              'Cộng $a + b$',
+              'Từ phải sang trái, $s$ là tổng hai chữ số cùng hàng và số nhớ; viết chữ số hàng đơn vị của $s$, nhớ phần nguyên của $s/10$',
+              'Số nhớ 0 hoặc 1',
+            ],
+            [
+              'Trừ $a - b$ với $a \\ge b$',
+              'Từ phải sang trái, $s$ là chữ số của $a$ trừ chữ số của $b$ và số mượn; nếu $s < 0$ thì cộng thêm 10 và mượn 1',
+              'Số mượn 0 hoặc 1',
+            ],
+            [
+              'Nhân với số nhỏ $k$',
+              'Từ phải sang trái, $s$ là chữ số đang xét nhân $k$ rồi cộng số nhớ; viết chữ số hàng đơn vị của $s$, nhớ phần nguyên của $s/10$',
+              'Số nhớ có thể lớn hơn 9',
+            ],
+            [
+              'Nhân hai số lớn',
+              'Đảo ngược chữ số, cộng dồn `c[i + j] += a[i] * b[j]`, rồi xử lý nhớ',
+              'Mảng `c`',
+            ],
+            [
+              'Chia cho số nhỏ $k$',
+              'Từ trái sang phải, ghép chữ số $d$ vào sau số dư $r$ được $10r + d$; viết thương khi chia số này cho $k$, giữ lại số dư',
+              '$r$ cuối cùng là số dư',
+            ],
           ],
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ chia 1234 cho 7, đi từ chữ số đầu tiên:',
         },
         {
           type: 'steps',
           items: [
-            'Chia `1234` cho `7`: `r = 1` → viết 0, dư 1; `r = 12` → viết 1, dư 5; `r = 53` → viết 7, dư 4; `r = 44` → viết 6, dư 2.',
-            'Kết quả `0176`, bỏ số 0 đầu được `176`, số dư `2`. Thử lại: `176 · 7 + 2 = 1234`.',
-            'Sau trừ, nhân, chia luôn **xóa các số 0 ở đầu**, nhưng giữ lại ít nhất một chữ số (kết quả `0`).',
+            'Hạ 1 được 1: viết 0, dư 1.',
+            'Hạ 2, ghép với dư 1 được 12: viết 1, dư 5.',
+            'Hạ 3, ghép với dư 5 được 53: viết 7, dư 4.',
+            'Hạ 4, ghép với dư 4 được 44: viết 6, dư 2.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Thương ghi được là `0176`, bỏ số 0 ở đầu còn 176, số dư là 2. Thử lại: $176 \\cdot 7 + 2 = 1234$.',
+        },
+        {
+          type: 'p',
+          text: 'Sau phép trừ, nhân, chia luôn xóa các số 0 ở đầu, nhưng giữ lại ít nhất một chữ số để kết quả bằng 0 vẫn in ra `0`.',
         },
       ],
     },
@@ -48,13 +94,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Đảo ngược xâu trước khi cộng, trừ, nhân để chữ số hàng đơn vị nằm ở vị trí 0, code gọn hơn. Muốn tính `a - b` khi chưa biết số nào lớn: so sánh trước, nếu `a < b` thì tính `b - a` rồi thêm dấu trừ.',
+          text: 'Đảo ngược xâu trước khi cộng, trừ, nhân để chữ số hàng đơn vị nằm ở vị trí 0, code sẽ gọn hơn. Muốn tính $a - b$ khi chưa biết số nào lớn hơn thì so sánh trước. Nếu $a < b$, tính $b - a$ rồi thêm dấu trừ.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên chữ số nhớ cuối cùng (`999 + 1`). Quên xóa số 0 đầu sau phép trừ (`1000 - 999` ra `0001`). Nhân với số nhỏ thì `d · k + nhớ` phải nằm trong `long long`. Nhân hai số lớn kiểu này tốn `O(n · m)`.',
+          text: 'Quên chữ số nhớ cuối cùng, ví dụ khi tính $999 + 1$. Quên xóa số 0 ở đầu sau phép trừ, khiến $1000 - 999$ ra `0001`. Khi nhân với số nhỏ $k$, tích của một chữ số với $k$ cộng số nhớ phải nằm trong `long long`. Nhân hai số lớn kiểu này tốn $O(n m)$, với $n$, $m$ là số chữ số của hai số.',
         },
       ],
     },
@@ -134,7 +180,8 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Cộng, trừ, chia cho số nhỏ đều `O(n)`; nhân hai số lớn `O(n · m)`. Chương trình giả sử input không có số 0 thừa ở đầu, để phép so sánh theo độ dài đúng.',
+      explain:
+        'Cộng, trừ và chia cho số nhỏ đều tốn $O(n)$; nhân hai số lớn tốn $O(n m)$, với $n$, $m$ là số chữ số của hai số. Chương trình giả sử đầu vào không có số 0 thừa ở đầu, để phép so sánh theo độ dài cho kết quả đúng.',
     },
   ],
 };

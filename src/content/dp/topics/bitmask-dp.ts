@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Khi trạng thái cần nhớ là **một tập con** của `n` phần tử (`n` nhỏ, thường không quá 20), ta mã hóa tập con thành một số nguyên `mask`: bit thứ `i` bằng 1 nghĩa là phần tử `i` thuộc tập. Ví dụ với `n = 4`, tập `{0, 2, 3}` là `mask = 1101` (hệ 2) `= 13`.',
+          text: 'Khi trạng thái cần nhớ là một tập con của $n$ phần tử ($n$ nhỏ, thường không quá 20), ta mã hóa tập con thành một số nguyên $\\mathit{mask}$. Bit thứ $i$ bằng 1 nghĩa là phần tử $i$ thuộc tập. Ví dụ với $n = 4$, tập $\\{0, 2, 3\\}$ ứng với $\\mathit{mask} = 1101_2 = 13$.',
         },
         {
           type: 'p',
-          text: 'Các thao tác cơ bản: kiểm tra `(mask >> i) & 1`, thêm phần tử `mask | (1 << i)`, bỏ phần tử `mask ^ (1 << i)`. Có `2^n` tập con, nên `mask` chạy từ 0 đến `(1 << n) - 1`.',
+          text: 'Các thao tác cơ bản viết bằng phép bit của C++: kiểm tra phần tử $i$ bằng `(mask >> i) & 1`, thêm phần tử bằng `mask | (1 << i)`, bỏ phần tử bằng `mask ^ (1 << i)`. Có $2^n$ tập con, nên $\\mathit{mask}$ chạy từ 0 đến $2^n - 1$, trong code là `(1 << n) - 1`.',
         },
         {
           type: 'p',
-          text: 'Bài mẫu **người du lịch (TSP)**: `n` thành phố, `w[i][j]` là chi phí đi từ `i` đến `j`; xuất phát ở 0, thăm mỗi thành phố đúng một lần rồi quay về 0, tổng chi phí nhỏ nhất. Chỉ cần nhớ **đã thăm tập nào** và **đang đứng ở đâu**: `dp[mask][v]`.',
+          text: 'Bài mẫu **người du lịch (TSP)**: có $n$ thành phố, $w[i][j]$ là chi phí đi từ $i$ đến $j$. Xuất phát ở thành phố 0, thăm mỗi thành phố đúng một lần rồi quay về 0, sao cho tổng chi phí nhỏ nhất. Ta chỉ cần nhớ đã thăm tập nào và đang đứng ở đâu, tức trạng thái $\\mathit{dp}[\\mathit{mask}][v]$.',
         },
       ],
     },
@@ -26,25 +26,26 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Gán mọi `dp[mask][v] = INF`, riêng `dp[1][0] = 0` (mới thăm thành phố 0, đang đứng ở 0).',
-            'Duyệt `mask` **tăng dần** (tập lớn hơn luôn có số lớn hơn tập con của nó). Với mỗi `v` thuộc `mask` có `dp[mask][v] < INF`, thử đi tới mọi `u` chưa thuộc `mask`: cập nhật `dp[mask | (1 << u)][u]` bằng `dp[mask][v] + w[v][u]`.',
-            'Đáp án là min của `dp[full][v] + w[v][0]` với `full = (1 << n) - 1`.',
-            'Ước lượng: có `2^n * n` trạng thái (với `n = 20` là khoảng `2 * 10^7`), mỗi trạng thái thử `n` bước, tổng `O(2^n * n^2)`. Bộ nhớ `2^20 * 20` số `int` khoảng 80 MB.',
+            'Gán mọi $\\mathit{dp}[\\mathit{mask}][v] = +\\infty$, riêng $\\mathit{dp}[1][0] = 0$ (mới thăm thành phố 0 và đang đứng ở 0).',
+            'Duyệt $\\mathit{mask}$ tăng dần, vì mọi tập con thật sự của $\\mathit{mask}$ đều có số nhỏ hơn $\\mathit{mask}$. Với mỗi $v$ thuộc $\\mathit{mask}$ có $\\mathit{dp}[\\mathit{mask}][v] < +\\infty$, thử đi tới mọi $u$ chưa thuộc $\\mathit{mask}$.',
+            'Cập nhật $\\mathit{dp}[\\mathit{mask} \\cup \\{u\\}][u]$ bằng $\\mathit{dp}[\\mathit{mask}][v] + w[v][u]$ nếu giá trị này nhỏ hơn. Trong code, tập $\\mathit{mask}$ thêm phần tử $u$ là `mask | (1 << u)`.',
+            'Đáp án là giá trị nhỏ nhất của $\\mathit{dp}[\\mathit{full}][v] + w[v][0]$, với $\\mathit{full} = 2^n - 1$ là tập mọi thành phố.',
+            'Có $2^n \\cdot n$ trạng thái (với $n = 20$ là khoảng $2 \\cdot 10^7$), mỗi trạng thái thử $n$ bước, tổng cộng $O(2^n \\cdot n^2)$. Bảng $2^{20} \\cdot 20$ số `int` chiếm khoảng 80 MB.',
           ],
         },
         {
           type: 'table',
           headers: ['Bài', 'Trạng thái', 'Độ phức tạp'],
           rows: [
-            ['Phân công `n` việc cho `n` người, chi phí nhỏ nhất', '`dp[mask]`: đã giao các việc trong `mask` cho `popcount(mask)` người đầu', '`O(2^n * n)`'],
-            ['Người du lịch (TSP)', '`dp[mask][v]`: đã thăm `mask`, đang ở `v`', '`O(2^n * n^2)`'],
-            ['Đếm cách sắp xếp thỏa điều kiện hai phần tử kề nhau', '`dp[mask][last]`: số cách xếp tập `mask`, phần tử cuối là `last`', '`O(2^n * n^2)`'],
-            ['Tổng trên tập con (SOS DP)', '`F[mask]` = tổng `A[s]` với mọi `s` là tập con của `mask`', '`O(2^n * n)` thay vì `O(3^n)`'],
+            ['Phân công $n$ việc cho $n$ người, chi phí nhỏ nhất', '$\\mathit{dp}[\\mathit{mask}]$: đã giao các việc trong $\\mathit{mask}$ cho $k$ người đầu, với $k$ là số bit 1 của $\\mathit{mask}$', '$O(2^n \\cdot n)$'],
+            ['Người du lịch (TSP)', '$\\mathit{dp}[\\mathit{mask}][v]$: đã thăm $\\mathit{mask}$, đang ở $v$', '$O(2^n \\cdot n^2)$'],
+            ['Đếm cách sắp xếp thỏa điều kiện giữa hai phần tử kề nhau', '$\\mathit{dp}[\\mathit{mask}][\\mathit{last}]$: số cách xếp tập $\\mathit{mask}$ với phần tử cuối là $\\mathit{last}$', '$O(2^n \\cdot n^2)$'],
+            ['Tổng trên tập con (SOS DP)', '$F[\\mathit{mask}]$ là tổng các $A[s]$ với mọi tập con $s$ của $\\mathit{mask}$', '$O(2^n \\cdot n)$, so với $O(3^n)$ khi duyệt thẳng'],
           ],
         },
         {
           type: 'p',
-          text: 'Mở rộng **SOS DP**: lần lượt xét từng bit `i`; với mọi `mask` có bit `i` bằng 1, cộng `F[mask] += F[mask ^ (1 << i)]`. Sau `n` lượt, `F[mask]` là tổng trên mọi tập con của `mask`.',
+          text: 'Cách tính SOS DP: lần lượt xét từng bit $i$. Với mọi $\\mathit{mask}$ có bit $i$ bằng 1, chạy `F[mask] += F[mask ^ (1 << i)]`. Sau $n$ lượt, $F[\\mathit{mask}]$ là tổng trên mọi tập con của $\\mathit{mask}$.',
         },
       ],
     },
@@ -55,13 +56,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Dấu hiệu nhận dạng',
-          text: 'Giới hạn `n <= 20` (hoặc 15–22) là tín hiệu rất mạnh của bitmask. Dùng `__builtin_popcount(mask)` để đếm số bit 1, và bỏ qua ngay trạng thái `INF` để chạy nhanh hơn nhiều.',
+          text: 'Giới hạn $n \\le 20$ (đôi khi từ 15 đến 22) là dấu hiệu thường gặp của quy hoạch động bitmask. Dùng `__builtin_popcount(mask)` để đếm số bit 1. Bỏ qua ngay các trạng thái chưa đạt được (bằng `INF`) để bớt phép tính thừa.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Toán tử `&` có độ ưu tiên **thấp hơn** `==`: viết `mask & 1 << i == 0` là sai, phải viết `((mask >> i) & 1) == 0`. Với `n` gần 30 thì `1 << n` dễ tràn và bảng quá lớn, hãy kiểm tra lại giới hạn bộ nhớ.',
+          text: 'Toán tử `&` có độ ưu tiên thấp hơn `==`. Viết `mask & 1 << i == 0` là sai, phải viết `((mask >> i) & 1) == 0`. Khi $n$ gần 30 thì `1 << n` dễ tràn và bảng quá lớn, nên kiểm tra lại giới hạn bộ nhớ.',
         },
       ],
     },
@@ -110,7 +111,7 @@ int main() {
     return 0;
 }`,
       explain:
-        'Độ phức tạp `O(2^n * n^2)` thời gian và `O(2^n * n)` bộ nhớ. Tổng chi phí không quá `20 * 10^6` nên `int` là đủ; nếu trọng số lớn hơn thì phải chuyển sang `long long` và cân nhắc bộ nhớ.',
+        'Độ phức tạp $O(2^n \\cdot n^2)$ thời gian và $O(2^n \\cdot n)$ bộ nhớ. Tổng chi phí không quá $20 \\cdot 10^6$ nên `int` là đủ. Nếu trọng số lớn hơn thì phải chuyển sang `long long` và tính lại bộ nhớ.',
     },
   ],
 };

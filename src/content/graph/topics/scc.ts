@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Trên đồ thị có hướng, một **thành phần liên thông mạnh (Strongly Connected Component, SCC)** là nhóm đỉnh lớn nhất mà hai đỉnh bất kỳ trong nhóm đều đi được tới nhau.',
+          text: 'Trên đồ thị có hướng, **thành phần liên thông mạnh (strongly connected component, SCC)** là nhóm đỉnh lớn nhất mà hai đỉnh bất kỳ trong nhóm đi được tới nhau.',
         },
         {
           type: 'p',
-          text: 'Gom mỗi SCC thành một đỉnh, ta được **đồ thị nén (condensation)** luôn là DAG, rất hợp để làm topo và quy hoạch động. Thuật toán Tarjan dùng một lần DFS với `num` và `low` giống bài cầu khớp, thêm một ngăn xếp (stack) chứa các đỉnh đang "mở". Khi `low[u] == num[u]`, `u` là gốc của một SCC: lấy các đỉnh khỏi stack cho tới `u`.',
+          text: 'Gom mỗi SCC thành một đỉnh, ta được **đồ thị nén (condensation)**. Đồ thị nén luôn là DAG, nên dùng được sắp xếp tô-pô và quy hoạch động trên nó.',
+        },
+        {
+          type: 'p',
+          text: 'Thuật toán Tarjan chạy một lần DFS với hai mảng $\\mathit{num}$, $\\mathit{low}$ như bài cầu và khớp. Thuật toán dùng thêm một ngăn xếp (stack) chứa các đỉnh đã thăm nhưng chưa thuộc SCC nào. Khi $\\mathit{low}[u] = \\mathit{num}[u]$, đỉnh $u$ là gốc của một SCC, và ta lấy các đỉnh khỏi stack cho tới khi lấy ra $u$.',
         },
       ],
     },
@@ -22,19 +26,19 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'DFS từ `u`: gán `num[u] = low[u] = ++timer`, đẩy `u` vào stack.',
-            'Với cạnh `u -> v`: nếu `v` chưa thăm thì `dfs(v)` rồi `low[u] = min(low[u], low[v])`.',
-            'Nếu `v` đã thăm và **còn trong stack** (chưa thuộc SCC nào) thì `low[u] = min(low[u], num[v])`.',
-            'Sau khi duyệt hết, nếu `low[u] == num[u]`: lấy đỉnh khỏi stack đến khi gặp `u`, gán cùng một mã SCC.',
-            'Gọi DFS cho mọi đỉnh chưa thăm. Độ phức tạp `O(V + E)`.',
+            'DFS từ $u$: gán `num[u] = low[u] = ++timer` và đẩy $u$ vào stack.',
+            'Với cạnh $u \\to v$ mà $v$ chưa thăm: gọi `dfs(v)` rồi gán `low[u] = min(low[u], low[v])`.',
+            'Nếu $v$ đã thăm và còn trong stack, tức chưa thuộc SCC nào, thì gán `low[u] = min(low[u], num[v])`.',
+            'Sau khi duyệt hết các cạnh của $u$, nếu $\\mathit{low}[u] = \\mathit{num}[u]$ thì lấy đỉnh khỏi stack cho tới khi gặp $u$ và gán cho các đỉnh này cùng một mã SCC.',
+            'Gọi DFS cho mọi đỉnh chưa thăm. Độ phức tạp là $O(n + m)$, với $n$ là số đỉnh, $m$ là số cạnh.',
           ],
         },
         {
           type: 'table',
           headers: ['Thuật toán', 'Số lần DFS', 'Đặc điểm'],
           rows: [
-            ['Tarjan', '1', 'Dùng `num`, `low` và stack; SCC ra theo thứ tự topo ngược'],
-            ['Kosaraju', '2', 'DFS trên đồ thị gốc lấy thứ tự rời đỉnh, rồi DFS trên đồ thị đảo cạnh'],
+            ['Tarjan', '1', 'Dùng $\\mathit{num}$, $\\mathit{low}$ và stack; SCC ra theo thứ tự tô-pô ngược'],
+            ['Kosaraju', '2', 'DFS trên đồ thị gốc để lấy thứ tự rời đỉnh, rồi DFS trên đồ thị đảo chiều cạnh'],
           ],
         },
       ],
@@ -46,13 +50,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Sau khi có mã `comp[u]`, dựng đồ thị nén: với mỗi cạnh `u -> v` mà `comp[u] != comp[v]` thì thêm cạnh giữa hai SCC. Mã SCC của Tarjan đã là thứ tự topo ngược của đồ thị nén.',
+          text: 'Sau khi có mã $\\mathit{comp}[u]$, dựng đồ thị nén: với mỗi cạnh $u \\to v$ mà $\\mathit{comp}[u] \\ne \\mathit{comp}[v]$, thêm một cạnh từ SCC của $u$ tới SCC của $v$. Mã SCC của Tarjan đã là thứ tự tô-pô ngược của đồ thị nén.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Chỉ cập nhật `low` qua đỉnh **còn trong stack**; quên điều kiện này sẽ gộp nhầm các SCC khác nhau. Đánh dấu `comp[v]` (hoặc `inStack[v] = false`) ngay khi lấy khỏi stack.',
+          text: 'Chỉ cập nhật $\\mathit{low}$ qua đỉnh còn trong stack; quên điều kiện này sẽ gộp nhầm các SCC khác nhau. Gán `comp[v]` (hoặc `inStack[v] = false`) ngay khi lấy đỉnh khỏi stack.',
         },
       ],
     },
@@ -111,7 +115,7 @@ int main() {
 }
 `,
       explain:
-        'Một lần DFS, mỗi đỉnh vào và ra stack đúng một lần: `O(V + E)`. Điều kiện `inStack[v]` là chỗ hay sai nhất.',
+        'Chương trình chạy một lần DFS, mỗi đỉnh vào và ra stack đúng một lần, nên độ phức tạp là $O(n + m)$. Điều kiện `inStack[v]` là chỗ hay sai nhất.',
     },
   ],
 };

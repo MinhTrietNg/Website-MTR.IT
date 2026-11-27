@@ -7,8 +7,8 @@
       "url": "https://cses.fi/problemset/task/1094",
       "topic": "complexity",
       "difficulty": "easy",
-      "summaryVi": "Cho dãy n số, mỗi bước tăng một phần tử thêm 1; tìm số bước ít nhất để dãy không giảm.",
-      "hintVi": "Duyệt một lần, chỉ cần so sánh với phần tử đứng trước; chú ý tổng có thể vượt int.",
+      "summaryVi": "Cho dãy $n$ số nguyên. Mỗi bước được tăng một phần tử thêm 1; tìm số bước ít nhất để dãy không giảm ($1 \\le n \\le 2 \\cdot 10^5$).",
+      "hintVi": "Duyệt một lần, chỉ cần so mỗi phần tử với phần tử đứng trước. Tổng số bước có thể vượt giới hạn của `int`, nên dùng `long long`.",
       "verified": true
     },
     {
@@ -18,8 +18,8 @@
       "url": "https://cses.fi/problemset/task/1617",
       "topic": "complexity",
       "difficulty": "easy",
-      "summaryVi": "Đếm số xâu nhị phân độ dài n, in kết quả theo modulo 10^9+7.",
-      "hintVi": "Số xâu tăng gấp đôi mỗi lần thêm một ký tự; n lớn nên không thể liệt kê.",
+      "summaryVi": "Đếm số xâu nhị phân độ dài $n$, in kết quả modulo $10^9 + 7$ ($1 \\le n \\le 10^6$).",
+      "hintVi": "Mỗi lần thêm một ký tự, số xâu tăng gấp đôi. Vì $n$ lớn nên không thể liệt kê từng xâu.",
       "verified": true
     },
     {
@@ -29,8 +29,8 @@
       "url": "https://cses.fi/problemset/task/1643",
       "topic": "complexity",
       "difficulty": "medium",
-      "summaryVi": "Tìm đoạn con liên tiếp có tổng lớn nhất của dãy n phần tử (có thể âm), n tới 2*10^5.",
-      "hintVi": "Thử O(n^2) với prefix sum trước, rồi nghĩ cách quyết định có bỏ phần đã cộng hay không để còn O(n).",
+      "summaryVi": "Tìm tổng lớn nhất của một đoạn con liên tiếp khác rỗng trong dãy $n$ số nguyên, phần tử có thể âm ($1 \\le n \\le 2 \\cdot 10^5$).",
+      "hintVi": "Thử cách $O(n^2)$ với mảng cộng dồn trước. Sau đó nghĩ cách quyết định có bỏ phần đã cộng hay không để còn $O(n)$.",
       "verified": true
     },
     {
@@ -40,8 +40,8 @@
       "url": "https://cses.fi/problemset/task/1645",
       "topic": "complexity",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi vị trí, tìm vị trí gần nhất bên trái có giá trị nhỏ hơn.",
-      "hintVi": "Duyệt ngây thơ là O(n^2); hãy giữ một danh sách ứng viên và loại bỏ những phần tử không bao giờ còn hữu ích.",
+      "summaryVi": "Cho dãy $n$ số. Với mỗi vị trí, tìm vị trí gần nhất bên trái có giá trị nhỏ hơn ($1 \\le n \\le 2 \\cdot 10^5$).",
+      "hintVi": "Cách duyệt thẳng tốn $O(n^2)$. Giữ một danh sách các vị trí còn có thể là đáp án, và bỏ những vị trí không bao giờ còn được chọn.",
       "verified": true
     },
     {
@@ -51,8 +51,8 @@
       "url": "https://cses.fi/problemset/task/1068",
       "topic": "brute-force",
       "difficulty": "easy",
-      "summaryVi": "Mô phỏng quá trình: số chẵn chia 2, số lẻ nhân 3 cộng 1, in cả dãy cho tới khi về 1.",
-      "hintVi": "Dùng long long vì giá trị trung gian có thể lớn hơn int.",
+      "summaryVi": "Cho số nguyên dương $n$ ($1 \\le n \\le 10^6$). Lặp lại: $n$ chẵn thì chia cho 2, $n$ lẻ thì nhân 3 rồi cộng 1. In cả dãy giá trị cho tới khi $n$ bằng 1.",
+      "hintVi": "Dùng `long long`, vì giá trị trung gian có thể vượt giới hạn của `int`.",
       "verified": true
     },
     {
@@ -62,8 +62,8 @@
       "url": "https://cses.fi/problemset/task/1069",
       "topic": "brute-force",
       "difficulty": "easy",
-      "summaryVi": "Tìm đoạn dài nhất gồm các ký tự giống nhau liên tiếp trong một xâu DNA.",
-      "hintVi": "Duyệt xâu một lần, theo dõi độ dài đoạn hiện tại.",
+      "summaryVi": "Cho một xâu DNA độ dài $n$ ($1 \\le n \\le 10^6$). Tìm độ dài đoạn dài nhất gồm các ký tự giống nhau liên tiếp.",
+      "hintVi": "Duyệt xâu một lần và giữ độ dài của đoạn đang xét.",
       "verified": true
     },
     {
@@ -73,8 +73,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=568",
       "topic": "brute-force",
       "difficulty": "easy",
-      "summaryVi": "Cho các đoạn đường có giới hạn tốc độ và các đoạn bò chạy với vận tốc khác nhau; tìm mức vượt tốc độ lớn nhất.",
-      "hintVi": "Mô phỏng theo từng đơn vị độ dài của đường là đủ vì đường chỉ dài 100 đơn vị.",
+      "summaryVi": "Con đường dài 100 dặm chia thành $N$ đoạn, mỗi đoạn có giới hạn tốc độ riêng. Hành trình của bò chia thành $M$ đoạn, mỗi đoạn có vận tốc riêng ($1 \\le N, M \\le 100$). Tìm mức vượt tốc độ lớn nhất.",
+      "hintVi": "Đường chỉ dài 100 dặm, nên mô phỏng theo từng dặm là đủ.",
       "verified": true
     },
     {
@@ -84,8 +84,8 @@
       "url": "https://cses.fi/problemset/task/1072",
       "topic": "brute-force",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi k từ 1 đến n, đếm số cách đặt hai quân mã lên bàn k x k sao cho không tấn công nhau.",
-      "hintVi": "Tính bằng vét cạn với k nhỏ để tìm quy luật, rồi dẫn ra công thức: tổng cặp ô trừ cặp ô mã tấn công nhau.",
+      "summaryVi": "Với mỗi $k$ từ 1 đến $n$ ($1 \\le n \\le 10^4$), đếm số cách đặt hai quân mã lên bàn cờ $k \\times k$ sao cho chúng không tấn công nhau.",
+      "hintVi": "Vét cạn với $k$ nhỏ để tìm quy luật, rồi dẫn ra công thức: số cặp ô bất kỳ trừ số cặp ô mà hai quân mã tấn công nhau.",
       "verified": true
     },
     {
@@ -95,8 +95,8 @@
       "url": "https://cses.fi/problemset/task/1095",
       "topic": "recursion",
       "difficulty": "easy",
-      "summaryVi": "Tính a^b mod 10^9+7 cho nhiều truy vấn với b rất lớn.",
-      "hintVi": "Chia đôi số mũ: a^b bằng bình phương của a^(b/2), nhân thêm a khi b lẻ.",
+      "summaryVi": "Có $n$ truy vấn ($1 \\le n \\le 2 \\cdot 10^5$), mỗi truy vấn cho $a$ và $b$ ($0 \\le a, b \\le 10^9$). Tính $a^b \\bmod (10^9 + 7)$.",
+      "hintVi": "Chia đôi số mũ: $a^b$ bằng bình phương của $a^{\\lfloor b/2 \\rfloor}$, nhân thêm $a$ khi $b$ lẻ.",
       "verified": true
     },
     {
@@ -106,8 +106,8 @@
       "url": "https://cses.fi/problemset/task/1633",
       "topic": "recursion",
       "difficulty": "medium",
-      "summaryVi": "Đếm số cách tung xúc xắc nhiều lần để tổng bằng n, mod 10^9+7.",
-      "hintVi": "Viết công thức đệ quy theo kết quả của lần tung cuối; nhận ra hàm bị gọi lặp lại và ghi nhớ kết quả.",
+      "summaryVi": "Đếm số cách tung xúc xắc (mặt từ 1 đến 6) một hoặc nhiều lần để tổng bằng $n$ ($1 \\le n \\le 10^6$), in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Viết công thức đệ quy theo kết quả của lần tung cuối. Hàm bị gọi lại nhiều lần với cùng tham số, nên ghi nhớ kết quả.",
       "verified": true
     },
     {
@@ -117,8 +117,8 @@
       "url": "https://cses.fi/problemset/task/2165",
       "topic": "recursion",
       "difficulty": "medium",
-      "summaryVi": "Chuyển n đĩa từ cột 1 sang cột 3 theo luật tháp Hà Nội và in một dãy bước tối ưu.",
-      "hintVi": "Muốn dời n đĩa thì cần dời n-1 đĩa trên cùng sang cột phụ trước.",
+      "summaryVi": "Chuyển $n$ đĩa ($1 \\le n \\le 16$) từ cột 1 sang cột 3 theo luật tháp Hà Nội. In số bước ít nhất và một dãy bước tối ưu.",
+      "hintVi": "Muốn dời $n$ đĩa thì trước hết dời $n - 1$ đĩa trên cùng sang cột phụ.",
       "verified": true
     },
     {
@@ -128,8 +128,8 @@
       "url": "https://cses.fi/problemset/task/2205",
       "topic": "recursion",
       "difficulty": "medium",
-      "summaryVi": "In mọi xâu nhị phân độ dài n sao cho hai xâu liền kề khác nhau đúng một bit.",
-      "hintVi": "Dãy cho n bit có thể xây từ dãy n-1 bit và bản đảo ngược của nó.",
+      "summaryVi": "In mọi xâu nhị phân độ dài $n$ ($1 \\le n \\le 16$) theo một thứ tự sao cho hai xâu liền kề khác nhau đúng một bit.",
+      "hintVi": "Dãy cho $n$ bit dựng được từ dãy cho $n - 1$ bit và bản đảo ngược của nó.",
       "verified": true
     },
     {
@@ -139,8 +139,8 @@
       "url": "https://cses.fi/problemset/task/1621",
       "topic": "sorting-algorithms",
       "difficulty": "easy",
-      "summaryVi": "Đếm số giá trị khác nhau trong dãy n số.",
-      "hintVi": "Sau khi sắp xếp, các giá trị bằng nhau nằm cạnh nhau; đếm chỗ thay đổi.",
+      "summaryVi": "Cho dãy $x_1, x_2, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Đếm số giá trị khác nhau.",
+      "hintVi": "Sau khi sắp xếp, các giá trị bằng nhau nằm cạnh nhau, nên chỉ cần đếm số chỗ giá trị thay đổi.",
       "verified": true
     },
     {
@@ -150,8 +150,8 @@
       "url": "https://cses.fi/problemset/task/1074",
       "topic": "sorting-algorithms",
       "difficulty": "easy",
-      "summaryVi": "Cho độ dài n que, đổi độ dài sao cho tất cả bằng nhau với tổng chi phí chênh lệch nhỏ nhất.",
-      "hintVi": "Sắp xếp rồi thử chọn giá trị đích là phần tử ở giữa.",
+      "summaryVi": "Cho độ dài $p_1, p_2, \\dots, p_n$ của $n$ que ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le p_i \\le 10^9$). Đổi độ dài một que từ $x$ thành $y$ tốn $\\lvert x - y \\rvert$; tìm tổng chi phí nhỏ nhất để mọi que dài bằng nhau.",
+      "hintVi": "Sắp xếp rồi chọn độ dài đích bằng phần tử ở giữa.",
       "verified": true
     },
     {
@@ -161,8 +161,8 @@
       "url": "https://cses.fi/problemset/task/3151",
       "topic": "sorting-algorithms",
       "difficulty": "hard",
-      "summaryVi": "Cho mảng, đếm số vòng lặp ngoài mà bubble sort cần để sắp xếp xong.",
-      "hintVi": "Mỗi vòng, một phần tử chỉ có thể dịch sang trái nhiều nhất một vị trí; xét phần tử nào phải dịch nhiều nhất.",
+      "summaryVi": "Cho mảng $n$ số ($1 \\le n \\le 2 \\cdot 10^5$). Đếm số vòng lặp ngoài mà bubble sort cần chạy để sắp xếp xong.",
+      "hintVi": "Mỗi vòng, một phần tử chỉ dịch sang trái được nhiều nhất một vị trí. Xét phần tử phải dịch sang trái xa nhất.",
       "verified": true
     },
     {
@@ -172,8 +172,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=834",
       "topic": "sorting-algorithms",
       "difficulty": "hard",
-      "summaryVi": "Phân tích một biến thể bubble sort có in ra \"moo\" mỗi vòng và đếm số lần in.",
-      "hintVi": "Quan sát những phần tử nào thực sự còn phải di chuyển qua một ranh giới vị trí sau khi sắp xếp.",
+      "summaryVi": "Cho mảng $N$ số ($1 \\le N \\le 10^5$). Một biến thể bubble sort in ra \"moo\" ở mỗi vòng lặp; đếm số lần chữ này được in.",
+      "hintVi": "Xem những phần tử nào còn phải di chuyển qua một ranh giới vị trí sau khi sắp xếp.",
       "verified": true
     },
     {
@@ -183,8 +183,8 @@
       "url": "https://codeforces.com/problemset/problem/632/C",
       "topic": "custom-sort",
       "difficulty": "medium",
-      "summaryVi": "Cho n xâu, nối chúng theo thứ tự nào đó để xâu kết quả nhỏ nhất theo thứ tự từ điển.",
-      "hintVi": "Dùng hàm so sánh hai xâu a và b bằng cách so a+b với b+a; kiểm tra tính bắc cầu.",
+      "summaryVi": "Cho $n$ xâu ($1 \\le n \\le 5 \\cdot 10^4$), mỗi xâu dài không quá 50. Nối các xâu theo một thứ tự nào đó để xâu kết quả nhỏ nhất theo thứ tự từ điển.",
+      "hintVi": "So sánh hai xâu bằng cách so `a + b` với `b + a`, và kiểm tra hàm so sánh này có tính bắc cầu.",
       "verified": true
     },
     {
@@ -194,8 +194,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=896",
       "topic": "custom-sort",
       "difficulty": "medium",
-      "summaryVi": "Cho các ngọn núi dạng tam giác vuông cân, đếm số ngọn mà đỉnh không bị núi khác che.",
-      "hintVi": "Mỗi ngọn núi là một đoạn trên trục; sắp xếp theo mút trái, mút phải rồi quét.",
+      "summaryVi": "Có $N$ ngọn núi ($1 \\le N \\le 10^5$), mỗi ngọn là tam giác vuông cân có đỉnh tại $(x_i, y_i)$ và đáy nằm trên trục hoành. Đếm số ngọn có đỉnh không bị núi khác che.",
+      "hintVi": "Mỗi ngọn núi phủ một đoạn trên trục hoành. Sắp xếp theo mút trái, rồi theo mút phải, sau đó quét.",
       "verified": true
     },
     {
@@ -205,8 +205,8 @@
       "url": "https://codeforces.com/contest/1472/problem/E",
       "topic": "custom-sort",
       "difficulty": "hard",
-      "summaryVi": "Mỗi người có hai kích thước, tìm người khác mà có thể đứng trước mặt họ khi cả hai kích thước đều nhỏ hơn (cho phép đổi chiều).",
-      "hintVi": "Sắp theo một kích thước nhưng phải xử lý đúng các giá trị bằng nhau; giữ chỉ số gốc và giá trị nhỏ nhất đã gặp.",
+      "summaryVi": "Có $n$ người ($1 \\le n \\le 2 \\cdot 10^5$), người thứ $i$ có chiều cao $h_i$ và chiều rộng $w_i$. Người $j$ đứng được trước người $i$ nếu cả hai kích thước của $j$ đều nhỏ hơn của $i$, được phép xoay ngang người $j$. Với mỗi người, in một người đứng được trước mặt họ, hoặc `-1` nếu không có.",
+      "hintVi": "Sắp theo một kích thước nhưng xử lý đúng các giá trị bằng nhau. Giữ chỉ số gốc và giá trị nhỏ nhất của kích thước còn lại đã gặp.",
       "verified": true
     },
     {
@@ -216,8 +216,8 @@
       "url": "https://cses.fi/problemset/task/1646",
       "topic": "prefix-sums",
       "difficulty": "easy",
-      "summaryVi": "Trả lời nhiều truy vấn tổng đoạn trên mảng không đổi.",
-      "hintVi": "Tính sẵn tổng đến mỗi vị trí để mỗi truy vấn là một phép trừ.",
+      "summaryVi": "Cho mảng $x_1, x_2, \\dots, x_n$ không đổi và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Mỗi truy vấn hỏi tổng các phần tử từ vị trí $a$ đến $b$.",
+      "hintVi": "Tính sẵn tổng tới mỗi vị trí, khi đó mỗi truy vấn chỉ là một phép trừ.",
       "verified": true
     },
     {
@@ -227,8 +227,8 @@
       "url": "https://cses.fi/problemset/task/1650",
       "topic": "prefix-sums",
       "difficulty": "easy",
-      "summaryVi": "Trả lời nhiều truy vấn xor của một đoạn trên mảng không đổi.",
-      "hintVi": "XOR có tính chất a xor a = 0, nên prefix xor hoạt động như prefix sum.",
+      "summaryVi": "Cho mảng $x_1, x_2, \\dots, x_n$ không đổi và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Mỗi truy vấn hỏi XOR của các phần tử từ vị trí $a$ đến $b$.",
+      "hintVi": "XOR thỏa $x \\oplus x = 0$, nên mảng XOR tiền tố dùng được giống mảng cộng dồn.",
       "verified": true
     },
     {
@@ -238,8 +238,8 @@
       "url": "https://cses.fi/problemset/task/1652",
       "topic": "prefix-sums",
       "difficulty": "medium",
-      "summaryVi": "Cho lưới ô có cây, trả lời nhiều truy vấn đếm số cây trong hình chữ nhật con.",
-      "hintVi": "Dùng cộng dồn hai chiều với công thức bù trừ.",
+      "summaryVi": "Khu rừng là lưới $n \\times n$ ($1 \\le n \\le 1000$), mỗi ô trống hoặc có cây. Trả lời $q$ truy vấn ($1 \\le q \\le 2 \\cdot 10^5$), mỗi truy vấn hỏi số cây trong một hình chữ nhật con.",
+      "hintVi": "Dùng mảng cộng dồn hai chiều với công thức bù trừ bốn góc.",
       "verified": true
     },
     {
@@ -249,8 +249,8 @@
       "url": "https://cses.fi/problemset/task/1661",
       "topic": "prefix-sums",
       "difficulty": "medium",
-      "summaryVi": "Đếm số đoạn con liên tiếp có tổng bằng x trong mảng có thể chứa số âm.",
-      "hintVi": "Với mỗi prefix hiện tại, cần biết có bao nhiêu prefix trước đó bằng prefix hiện tại trừ x; dùng map đếm.",
+      "summaryVi": "Cho mảng $n$ số nguyên ($1 \\le n \\le 2 \\cdot 10^5$, $\\lvert a_i \\rvert \\le 10^9$), phần tử có thể âm. Đếm số đoạn con liên tiếp có tổng bằng $x$.",
+      "hintVi": "Với mỗi tổng tiền tố hiện tại, cần biết trước đó có bao nhiêu tổng tiền tố bằng nó trừ $x$. Đếm bằng `map`.",
       "verified": true
     },
     {
@@ -260,8 +260,8 @@
       "url": "https://atcoder.jp/contests/abc125/tasks/abc125_c",
       "topic": "prefix-sums",
       "difficulty": "hard",
-      "summaryVi": "Được thay một số trên bảng bằng số tùy ý; tìm ước chung lớn nhất lớn nhất có thể của cả dãy.",
-      "hintVi": "Tính trước gcd của tiền tố và hậu tố để loại một phần tử trong O(1).",
+      "summaryVi": "Có $N$ số nguyên trên bảng ($2 \\le N \\le 10^5$, $1 \\le A_i \\le 10^9$). Được thay một số bằng số nguyên tùy ý; tìm ƯCLN lớn nhất có thể của cả dãy.",
+      "hintVi": "Tính trước ƯCLN của mọi tiền tố và mọi hậu tố. Bỏ phần tử thứ $i$ thì ƯCLN phần còn lại là ƯCLN của tiền tố trước $i$ và hậu tố sau $i$.",
       "verified": true
     },
     {
@@ -271,8 +271,8 @@
       "url": "https://codeforces.com/contest/816/problem/B",
       "topic": "difference-array",
       "difficulty": "easy",
-      "summaryVi": "Có nhiều công thức pha cà phê, mỗi công thức khuyên dùng nhiệt độ trong một đoạn; trả lời truy vấn đếm nhiệt độ được ít nhất k công thức khuyên dùng trong đoạn.",
-      "hintVi": "Mảng hiệu để đếm số đoạn phủ mỗi nhiệt độ, sau đó cộng dồn tiếp để trả lời truy vấn đoạn.",
+      "summaryVi": "Có $n$ công thức pha cà phê, công thức thứ $i$ khuyên dùng nhiệt độ từ $l_i$ đến $r_i$. Nhiệt độ được chấp nhận nếu ít nhất $k$ công thức khuyên dùng. Trả lời $q$ truy vấn: đoạn $[a, b]$ có bao nhiêu nhiệt độ nguyên được chấp nhận ($1 \\le k \\le n \\le 2 \\cdot 10^5$, $1 \\le q \\le 2 \\cdot 10^5$, nhiệt độ không quá $2 \\cdot 10^5$).",
+      "hintVi": "Dùng mảng hiệu để đếm số công thức khuyên dùng mỗi nhiệt độ, rồi cộng dồn thêm một lần để trả lời truy vấn đoạn.",
       "verified": true
     },
     {
@@ -282,8 +282,8 @@
       "url": "https://www.spoj.com/problems/HAYBALE/",
       "topic": "difference-array",
       "difficulty": "easy",
-      "summaryVi": "Có nhiều thao tác thêm một bó rơm vào mọi đống trong một đoạn; tìm chiều cao trung vị cuối cùng.",
-      "hintVi": "Dùng mảng hiệu cho các thao tác, khôi phục bằng cộng dồn rồi sắp xếp.",
+      "summaryVi": "Có $N$ đống rơm ban đầu rỗng ($1 \\le N \\le 10^6$, $N$ lẻ) và $K$ lệnh ($1 \\le K \\le 25\\,000$). Mỗi lệnh thêm một bó rơm vào mọi đống trong một đoạn; tìm chiều cao trung vị sau mọi lệnh.",
+      "hintVi": "Ghi các lệnh vào mảng hiệu, khôi phục chiều cao bằng cộng dồn rồi sắp xếp.",
       "verified": true
     },
     {
@@ -293,8 +293,8 @@
       "url": "https://codeforces.com/contest/276/problem/C",
       "topic": "difference-array",
       "difficulty": "medium",
-      "summaryVi": "Được sắp xếp lại mảng để tổng các truy vấn đoạn lớn nhất.",
-      "hintVi": "Đếm số truy vấn phủ mỗi vị trí bằng mảng hiệu, rồi ghép số lớn với vị trí được phủ nhiều.",
+      "summaryVi": "Cho mảng $n$ số và $q$ truy vấn tổng đoạn ($1 \\le n, q \\le 2 \\cdot 10^5$, $1 \\le a_i \\le 2 \\cdot 10^5$). Được sắp xếp lại mảng trước khi trả lời; tìm tổng lớn nhất của kết quả mọi truy vấn.",
+      "hintVi": "Đếm số truy vấn phủ mỗi vị trí bằng mảng hiệu, rồi đặt số lớn vào vị trí được phủ nhiều.",
       "verified": true
     },
     {
@@ -304,8 +304,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=919",
       "topic": "difference-array",
       "difficulty": "medium",
-      "summaryVi": "Sơn nhiều hình chữ nhật chồng lên nhau trên lưới, đếm diện tích được phủ đúng K lớp.",
-      "hintVi": "Mở rộng mảng hiệu sang hai chiều với bốn góc của mỗi hình chữ nhật.",
+      "summaryVi": "Có $N$ hình chữ nhật sơn chồng lên nhau trên bức tường ($1 \\le N \\le 10^5$, tọa độ từ 0 đến 1000). Đếm diện tích được phủ đúng $K$ lớp sơn.",
+      "hintVi": "Mở rộng mảng hiệu sang hai chiều: mỗi hình chữ nhật cập nhật bốn góc.",
       "verified": true
     },
     {
@@ -315,8 +315,8 @@
       "url": "https://codeforces.com/contest/702/problem/C",
       "topic": "binary-search",
       "difficulty": "easy",
-      "summaryVi": "Các thành phố và trụ phát sóng nằm trên một trục; tìm bán kính nhỏ nhất để mọi thành phố được phủ sóng.",
-      "hintVi": "Với mỗi thành phố, tìm trụ gần nhất bằng lower_bound rồi lấy max khoảng cách.",
+      "summaryVi": "Có $n$ thành phố và $m$ trạm phát sóng trên một trục ($1 \\le n, m \\le 10^5$, tọa độ có trị tuyệt đối không quá $10^9$). Tìm bán kính $r$ nhỏ nhất để mỗi thành phố cách một trạm nào đó không quá $r$.",
+      "hintVi": "Với mỗi thành phố, tìm trạm gần nhất bằng `lower_bound`, rồi lấy khoảng cách lớn nhất trong các thành phố.",
       "verified": true
     },
     {
@@ -326,8 +326,8 @@
       "url": "https://cses.fi/problemset/task/1091",
       "topic": "binary-search",
       "difficulty": "medium",
-      "summaryVi": "Mỗi khách muốn mua vé có giá không vượt mức tối đa của họ; ghép mỗi khách với vé đắt nhất vẫn mua được.",
-      "hintVi": "Tìm phần tử lớn nhất không vượt quá giá trị cho trước trong tập đang thay đổi.",
+      "summaryVi": "Có $n$ vé và $m$ khách đến lần lượt ($1 \\le n, m \\le 2 \\cdot 10^5$, giá không quá $10^9$). Mỗi khách mua vé đắt nhất không vượt mức giá tối đa của mình; in giá vé từng khách mua, hoặc `-1` nếu không mua được.",
+      "hintVi": "Cần tìm phần tử lớn nhất không vượt quá giá trị cho trước trong một tập đang bị xóa dần.",
       "verified": true
     },
     {
@@ -337,8 +337,8 @@
       "url": "https://cses.fi/problemset/task/1073",
       "topic": "binary-search",
       "difficulty": "medium",
-      "summaryVi": "Xếp các khối theo thứ tự cho trước thành ít tháp nhất, khối đặt lên khối to hơn.",
-      "hintVi": "Với mỗi khối, tìm tháp có đỉnh nhỏ nhất vẫn lớn hơn khối đó (upper_bound).",
+      "summaryVi": "Có $n$ khối lập phương ($1 \\le n \\le 2 \\cdot 10^5$) đến theo thứ tự cho trước. Mỗi khối đặt lên một tháp có khối trên cùng lớn hơn nó, hoặc bắt đầu tháp mới; tìm số tháp ít nhất.",
+      "hintVi": "Với mỗi khối, tìm tháp có khối trên cùng nhỏ nhất mà vẫn lớn hơn khối đó, bằng `upper_bound`.",
       "verified": true
     },
     {
@@ -348,8 +348,8 @@
       "url": "https://cses.fi/problemset/task/1145",
       "topic": "binary-search",
       "difficulty": "hard",
-      "summaryVi": "Tìm độ dài dãy con tăng ngặt dài nhất của mảng n phần tử.",
-      "hintVi": "Giữ mảng chứa phần tử cuối nhỏ nhất của dãy tăng độ dài k, mảng này luôn đơn điệu nên tìm nhị phân được.",
+      "summaryVi": "Cho mảng $n$ số ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Tìm độ dài dãy con tăng ngặt dài nhất.",
+      "hintVi": "Giữ một mảng mà ô thứ $k$ là phần tử cuối nhỏ nhất của dãy con tăng độ dài $k$. Mảng này luôn tăng nên tìm nhị phân được.",
       "verified": true
     },
     {
@@ -359,8 +359,8 @@
       "url": "https://cses.fi/problemset/task/1660",
       "topic": "two-pointers",
       "difficulty": "easy",
-      "summaryVi": "Đếm số đoạn con liên tiếp có tổng bằng x trong mảng toàn số dương.",
-      "hintVi": "Vì mọi phần tử dương nên tổng đơn điệu theo đầu mút; dùng cửa sổ trượt.",
+      "summaryVi": "Cho mảng $n$ số nguyên dương ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x, a_i \\le 10^9$). Đếm số đoạn con liên tiếp có tổng bằng $x$.",
+      "hintVi": "Mọi phần tử dương nên tổng đoạn tăng khi mở rộng đầu mút phải; dùng cửa sổ trượt.",
       "verified": true
     },
     {
@@ -370,8 +370,8 @@
       "url": "https://cses.fi/problemset/task/1640",
       "topic": "two-pointers",
       "difficulty": "medium",
-      "summaryVi": "Tìm hai vị trí khác nhau sao cho tổng hai giá trị bằng x.",
-      "hintVi": "Sắp xếp kèm chỉ số, rồi dùng hai con trỏ từ hai đầu.",
+      "summaryVi": "Cho mảng $n$ số ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x, a_i \\le 10^9$). Tìm hai vị trí khác nhau có tổng giá trị bằng $x$.",
+      "hintVi": "Sắp xếp kèm chỉ số gốc, rồi dùng hai con trỏ từ hai đầu.",
       "verified": true
     },
     {
@@ -381,8 +381,8 @@
       "url": "https://cses.fi/problemset/task/1141",
       "topic": "two-pointers",
       "difficulty": "medium",
-      "summaryVi": "Tìm đoạn liên tiếp dài nhất trong dãy bài hát sao cho các bài đều khác nhau.",
-      "hintVi": "Cửa sổ trượt, đẩy con trỏ trái khi gặp phần tử trùng.",
+      "summaryVi": "Cho dãy $n$ bài hát ($1 \\le n \\le 2 \\cdot 10^5$), mỗi bài có mã từ 1 đến $10^9$. Tìm đoạn liên tiếp dài nhất mà các bài trong đoạn đều khác nhau.",
+      "hintVi": "Dùng cửa sổ trượt, đẩy con trỏ trái tới khi đoạn hết phần tử trùng.",
       "verified": true
     },
     {
@@ -392,8 +392,8 @@
       "url": "https://cses.fi/problemset/task/1641",
       "topic": "two-pointers",
       "difficulty": "medium",
-      "summaryVi": "Tìm ba vị trí khác nhau có tổng giá trị bằng x.",
-      "hintVi": "Cố định một phần tử rồi dùng hai con trỏ cho hai phần tử còn lại.",
+      "summaryVi": "Cho mảng $n$ số ($1 \\le n \\le 5000$, $1 \\le x, a_i \\le 10^9$). Tìm ba vị trí khác nhau có tổng giá trị bằng $x$.",
+      "hintVi": "Cố định một phần tử, rồi dùng hai con trỏ cho hai phần tử còn lại.",
       "verified": true
     },
     {
@@ -403,8 +403,8 @@
       "url": "https://codeforces.com/problemset/problem/701/C",
       "topic": "two-pointers",
       "difficulty": "hard",
-      "summaryVi": "Tìm đoạn liên tiếp ngắn nhất trên dãy ký tự chứa đủ mọi loại ký tự xuất hiện trong cả dãy.",
-      "hintVi": "Cửa sổ trượt với bảng đếm số lần xuất hiện, thu hẹp bên trái khi vẫn đủ loại.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 10^5$). Tìm đoạn liên tiếp ngắn nhất chứa đủ mọi loại ký tự xuất hiện trong cả xâu.",
+      "hintVi": "Cửa sổ trượt với bảng đếm số lần xuất hiện; thu hẹp bên trái khi cửa sổ vẫn đủ loại.",
       "verified": true
     },
     {
@@ -414,8 +414,8 @@
       "url": "https://cses.fi/problemset/task/3420",
       "topic": "coordinate-compression",
       "difficulty": "medium",
-      "summaryVi": "Đếm số đoạn con liên tiếp mà mọi phần tử đều khác nhau, giá trị tới 10^9.",
-      "hintVi": "Nén giá trị về 0..k-1 để dùng mảng đếm, rồi cửa sổ trượt.",
+      "summaryVi": "Cho mảng $n$ số ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Đếm số đoạn con liên tiếp mà mọi phần tử trong đoạn đều khác nhau.",
+      "hintVi": "Nén giá trị về các số từ 0 đến $k - 1$ để dùng mảng đếm, rồi dùng cửa sổ trượt.",
       "verified": true
     },
     {
@@ -425,8 +425,8 @@
       "url": "https://cses.fi/problemset/task/1144",
       "topic": "coordinate-compression",
       "difficulty": "hard",
-      "summaryVi": "Có cập nhật lương từng người và truy vấn đếm số người có lương trong một khoảng; lương lên tới 10^9.",
-      "hintVi": "Đọc hết dữ liệu offline, nén mọi giá trị lương, rồi dùng cấu trúc đếm (sau khi học BIT).",
+      "summaryVi": "Có $n$ nhân viên và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$), lương không quá $10^9$. Mỗi truy vấn đổi lương một người, hoặc đếm số người có lương trong đoạn $[a, b]$.",
+      "hintVi": "Đọc hết dữ liệu trước (xử lý offline), nén mọi giá trị lương, rồi dùng một cấu trúc đếm sẽ học ở bài cây Fenwick.",
       "verified": true
     },
     {
@@ -436,8 +436,8 @@
       "url": "https://cses.fi/problemset/task/1734",
       "topic": "coordinate-compression",
       "difficulty": "hard",
-      "summaryVi": "Với nhiều truy vấn đoạn, đếm số giá trị khác nhau trong đoạn.",
-      "hintVi": "Xử lý offline, sắp truy vấn theo đầu mút phải; nén giá trị để quản lý lần xuất hiện cuối.",
+      "summaryVi": "Cho mảng $n$ số và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Mỗi truy vấn hỏi số giá trị khác nhau trong đoạn $[a, b]$.",
+      "hintVi": "Xử lý offline: sắp truy vấn theo đầu mút phải, nén giá trị để lưu lần xuất hiện cuối của mỗi giá trị.",
       "verified": true
     },
     {
@@ -447,8 +447,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=1063",
       "topic": "coordinate-compression",
       "difficulty": "hard",
-      "summaryVi": "Cho các bò trên mặt phẳng, đếm số tập con phân biệt có thể bao bởi một hình chữ nhật song song trục.",
-      "hintVi": "Nén tọa độ về lưới nhỏ rồi dùng cộng dồn hai chiều để đếm số bò trong từng góc.",
+      "summaryVi": "Có $N$ con bò trên mặt phẳng ($1 \\le N \\le 2500$), các hoành độ đôi một khác nhau và các tung độ đôi một khác nhau. Đếm số tập con khác nhau gồm đúng các bò nằm trong một hình chữ nhật có cạnh song song trục tọa độ.",
+      "hintVi": "Nén tọa độ về lưới $N \\times N$, rồi dùng cộng dồn hai chiều để đếm nhanh số bò trong một hình chữ nhật.",
       "verified": true
     },
     {
@@ -458,8 +458,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=690",
       "topic": "binary-search-answer",
       "difficulty": "easy",
-      "summaryVi": "Chọn K nhỏ nhất sao cho buổi biểu diễn kết thúc trước thời hạn T, bò mới vào khi có bò xong.",
-      "hintVi": "Hàm kiểm tra đơn điệu theo K; mô phỏng bằng hàng đợi ưu tiên.",
+      "summaryVi": "Có $N$ con bò ($1 \\le N \\le 10^4$) lên sân khấu theo thứ tự cho trước, con thứ $i$ nhảy trong $d_i$ đơn vị thời gian. Sân khấu chứa tối đa $K$ con, một con xong thì con kế tiếp lên ngay. Tìm $K$ nhỏ nhất để buổi diễn kết thúc trong thời hạn $T$ ($T \\le 10^6$).",
+      "hintVi": "Hàm kiểm tra đơn điệu theo $K$; mô phỏng buổi diễn bằng hàng đợi ưu tiên.",
       "verified": true
     },
     {
@@ -469,8 +469,8 @@
       "url": "https://cses.fi/problemset/task/1620",
       "topic": "binary-search-answer",
       "difficulty": "medium",
-      "summaryVi": "Cho thời gian làm một sản phẩm của từng máy, tìm thời gian ngắn nhất để làm đủ t sản phẩm.",
-      "hintVi": "Với thời gian T cho trước, tính số sản phẩm tối đa và so sánh với t.",
+      "summaryVi": "Có $n$ máy chạy song song ($1 \\le n \\le 2 \\cdot 10^5$), máy thứ $i$ làm một sản phẩm trong $k_i$ giây ($1 \\le k_i \\le 10^9$). Tìm thời gian ngắn nhất để làm đủ $t$ sản phẩm ($1 \\le t \\le 10^9$).",
+      "hintVi": "Với thời gian $T$ cho trước, tính tổng số sản phẩm các máy làm được rồi so với $t$.",
       "verified": true
     },
     {
@@ -480,8 +480,8 @@
       "url": "https://cses.fi/problemset/task/1085",
       "topic": "binary-search-answer",
       "difficulty": "medium",
-      "summaryVi": "Chia mảng thành k đoạn liên tiếp sao cho tổng đoạn lớn nhất là nhỏ nhất.",
-      "hintVi": "Đoán giá trị tổng lớn nhất, kiểm tra tham lam số đoạn cần dùng.",
+      "summaryVi": "Cho mảng $n$ số nguyên dương ($1 \\le k \\le n \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Chia mảng thành $k$ đoạn liên tiếp sao cho tổng lớn nhất của một đoạn là nhỏ nhất.",
+      "hintVi": "Đoán giá trị tổng lớn nhất, rồi đếm tham lam số đoạn cần dùng.",
       "verified": true
     },
     {
@@ -491,8 +491,8 @@
       "url": "https://codeforces.com/contest/782/problem/B",
       "topic": "binary-search-answer",
       "difficulty": "medium",
-      "summaryVi": "Nhiều người trên một đường thẳng có tốc độ khác nhau; tìm thời gian ngắn nhất để họ cùng đến một điểm.",
-      "hintVi": "Chặt nhị phân trên số thực với số lần lặp cố định; kiểm tra các đoạn đi tới được có giao nhau không.",
+      "summaryVi": "Có $n$ người trên một đường thẳng ($2 \\le n \\le 6 \\cdot 10^4$), người thứ $i$ đứng ở $x_i$ và đi với tốc độ tối đa $v_i$ ($1 \\le x_i, v_i \\le 10^9$). Tìm thời gian ngắn nhất để mọi người gặp nhau tại một điểm.",
+      "hintVi": "Chặt nhị phân trên số thực với số lần lặp cố định. Với thời gian cho trước, kiểm tra các đoạn mà từng người đi tới được có điểm chung không.",
       "verified": true
     },
     {
@@ -502,8 +502,8 @@
       "url": "https://cses.fi/problemset/task/2422",
       "topic": "binary-search-answer",
       "difficulty": "hard",
-      "summaryVi": "Tìm số ở vị trí trung vị trong bảng cửu chương n x n khi sắp xếp.",
-      "hintVi": "Đếm số phần tử nhỏ hơn hoặc bằng x trong từng hàng, rồi chặt nhị phân theo x.",
+      "summaryVi": "Bảng cửu chương $n \\times n$ ($1 \\le n \\le 10^6$, $n$ lẻ) có ô ở hàng $i$, cột $j$ bằng $i \\cdot j$. Tìm số trung vị khi xếp mọi ô theo thứ tự tăng dần.",
+      "hintVi": "Đếm số phần tử nhỏ hơn hoặc bằng $x$ trong từng hàng, rồi chặt nhị phân theo $x$.",
       "verified": true
     },
     {
@@ -513,8 +513,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=856",
       "topic": "event-sweep",
       "difficulty": "easy",
-      "summaryVi": "Mỗi bò cần một số xô trong một khoảng thời gian; tìm số xô tối thiểu cần có cùng lúc.",
-      "hintVi": "Biến mỗi khoảng thành sự kiện cộng và trừ, quét theo thời gian.",
+      "summaryVi": "Có $N$ con bò ($1 \\le N \\le 100$), con thứ $i$ cần $b_i$ cái xô trong khoảng thời gian từ $s_i$ đến $t_i$ (thời gian từ 1 đến 1000). Tìm số xô ít nhất để đủ dùng ở mọi thời điểm.",
+      "hintVi": "Biến mỗi khoảng thành một sự kiện cộng và một sự kiện trừ, rồi quét theo thời gian.",
       "verified": true
     },
     {
@@ -524,8 +524,8 @@
       "url": "https://cses.fi/problemset/task/1619",
       "topic": "event-sweep",
       "difficulty": "medium",
-      "summaryVi": "Cho giờ đến và đi của từng khách, tìm số khách lớn nhất có mặt cùng lúc.",
-      "hintVi": "Hai sự kiện cho mỗi khách, sắp xếp và duy trì bộ đếm.",
+      "summaryVi": "Cho giờ đến $a_i$ và giờ đi $b_i$ của $n$ khách ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le a_i < b_i \\le 10^9$, mọi mốc giờ khác nhau). Tìm số khách lớn nhất có mặt cùng lúc.",
+      "hintVi": "Mỗi khách cho hai sự kiện; sắp xếp các sự kiện rồi duy trì một bộ đếm.",
       "verified": true
     },
     {
@@ -535,8 +535,8 @@
       "url": "https://codeforces.com/problemset/problem/1000/C",
       "topic": "event-sweep",
       "difficulty": "medium",
-      "summaryVi": "Cho n đoạn trên trục số với tọa độ lớn, đếm với mỗi k số điểm nguyên bị phủ đúng k đoạn.",
-      "hintVi": "Quét sự kiện và cộng độ dài khoảng giữa hai sự kiện liên tiếp vào đáp án của số lớp phủ hiện tại.",
+      "summaryVi": "Cho $n$ đoạn trên trục số ($1 \\le n \\le 2 \\cdot 10^5$, $0 \\le l_i \\le r_i \\le 10^{18}$). Với mỗi $k$ từ 1 đến $n$, đếm số điểm nguyên bị phủ bởi đúng $k$ đoạn.",
+      "hintVi": "Quét sự kiện; độ dài khoảng giữa hai sự kiện liên tiếp được cộng vào đáp án của số lớp phủ hiện tại.",
       "verified": true
     },
     {
@@ -546,8 +546,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=786",
       "topic": "event-sweep",
       "difficulty": "medium",
-      "summaryVi": "Mỗi nhân viên cứu hộ trực một đoạn thời gian; sa thải đúng một người sao cho tổng thời gian còn được phủ lớn nhất.",
-      "hintVi": "Quét sự kiện để biết đoạn nào chỉ do một người phủ.",
+      "summaryVi": "Có $N$ nhân viên cứu hộ ($1 \\le N \\le 10^5$), mỗi người trực một khoảng thời gian nằm trong đoạn từ 0 đến $10^9$. Sa thải đúng một người sao cho tổng thời gian còn có người trực là lớn nhất.",
+      "hintVi": "Quét sự kiện để biết khoảng thời gian nào chỉ do một người trực.",
       "verified": true
     },
     {
@@ -557,7 +557,7 @@
       "url": "https://cses.fi/problemset/task/1164",
       "topic": "event-sweep",
       "difficulty": "hard",
-      "summaryVi": "Cho giờ đến và đi của khách, phân phòng sao cho dùng ít phòng nhất và in số phòng của mỗi khách.",
+      "summaryVi": "Cho ngày đến và ngày đi của $n$ khách ($1 \\le n \\le 2 \\cdot 10^5$, ngày từ 1 đến $10^9$). Phân phòng sao cho dùng ít phòng nhất, mỗi phòng chỉ có một khách tại mỗi thời điểm, và in số phòng của từng khách.",
       "hintVi": "Quét theo thời gian và giữ tập các phòng đang trống.",
       "verified": true
     },
@@ -568,8 +568,8 @@
       "url": "https://cses.fi/problemset/task/1622",
       "topic": "backtracking",
       "difficulty": "medium",
-      "summaryVi": "Liệt kê mọi hoán vị phân biệt của một xâu (có thể có ký tự lặp) theo thứ tự từ điển.",
-      "hintVi": "Dùng mảng đánh dấu hoặc next_permutation sau khi sắp xếp xâu.",
+      "summaryVi": "Cho xâu độ dài $n$ ($1 \\le n \\le 8$) gồm chữ cái thường, có thể có ký tự lặp. Liệt kê mọi hoán vị phân biệt của xâu theo thứ tự từ điển.",
+      "hintVi": "Dùng mảng đánh dấu khi quay lui, hoặc gọi `next_permutation` sau khi sắp xếp xâu.",
       "verified": true
     },
     {
@@ -579,7 +579,7 @@
       "url": "https://cses.fi/problemset/task/1624",
       "topic": "backtracking",
       "difficulty": "medium",
-      "summaryVi": "Đếm cách đặt 8 quân hậu trên bàn cờ 8x8 sao cho không ăn nhau, một số ô bị cấm.",
+      "summaryVi": "Đặt 8 quân hậu lên bàn cờ $8 \\times 8$ sao cho không hai quân nào ăn nhau, biết một số ô bị cấm đặt. Đếm số cách đặt.",
       "hintVi": "Đặt từng hàng một, đánh dấu cột và hai đường chéo, gỡ đánh dấu khi quay lui.",
       "verified": true
     },
@@ -590,8 +590,8 @@
       "url": "https://cses.fi/problemset/task/1625",
       "topic": "backtracking",
       "difficulty": "hard",
-      "summaryVi": "Đếm số đường đi qua mọi ô của lưới 7x7 khớp với mô tả hướng đi cho trước (có dấu ?).",
-      "hintVi": "Cần cắt nhánh thông minh, ví dụ khi đường đi chia lưới thành hai phần không thể thăm hết.",
+      "summaryVi": "Cho mô tả đường đi gồm 48 ký tự trên lưới $7 \\times 7$, mỗi ký tự là một hướng hoặc dấu `?` (hướng tùy ý). Đếm số đường đi từ góc trên trái tới góc dưới trái, qua mọi ô đúng một lần và khớp với mô tả.",
+      "hintVi": "Cần cắt nhánh khéo, ví dụ khi đường đi chia phần lưới chưa thăm thành hai vùng thì không thể thăm hết.",
       "verified": true
     },
     {
@@ -601,8 +601,8 @@
       "url": "https://cses.fi/problemset/task/1146",
       "topic": "bit-manipulation",
       "difficulty": "medium",
-      "summaryVi": "Đếm tổng số bit 1 trong biểu diễn nhị phân của mọi số từ 1 đến n, n tới 10^15.",
-      "hintVi": "Xét từng vị trí bit, các bit 0/1 lặp theo chu kỳ lũy thừa của 2.",
+      "summaryVi": "Đếm tổng số bit 1 trong biểu diễn nhị phân của mọi số từ 1 đến $n$ ($1 \\le n \\le 10^{15}$).",
+      "hintVi": "Xét riêng từng vị trí bit; các bit 0 và 1 ở mỗi vị trí lặp theo chu kỳ là một lũy thừa của 2.",
       "verified": true
     },
     {
@@ -612,8 +612,8 @@
       "url": "https://cses.fi/problemset/task/1623",
       "topic": "bit-manipulation",
       "difficulty": "medium",
-      "summaryVi": "Chia n quả táo (n tối đa 20) thành hai nhóm sao cho hiệu tổng khối lượng nhỏ nhất.",
-      "hintVi": "Duyệt 2^n mặt nạ bit, mỗi bit cho biết táo thuộc nhóm nào.",
+      "summaryVi": "Chia $n$ quả táo ($1 \\le n \\le 20$, mỗi quả nặng không quá $10^9$) thành hai nhóm sao cho hiệu tổng khối lượng hai nhóm nhỏ nhất.",
+      "hintVi": "Duyệt $2^n$ mask, mỗi bit cho biết quả táo tương ứng thuộc nhóm nào.",
       "verified": true
     },
     {
@@ -623,8 +623,8 @@
       "url": "https://cses.fi/problemset/task/2136",
       "topic": "bit-manipulation",
       "difficulty": "medium",
-      "summaryVi": "Cho n xâu nhị phân cùng độ dài k, tìm khoảng cách Hamming nhỏ nhất giữa hai xâu.",
-      "hintVi": "Biểu diễn mỗi xâu là một số nguyên, xor hai số rồi đếm bit 1 bằng popcount.",
+      "summaryVi": "Cho $n$ xâu nhị phân cùng độ dài $k$ ($2 \\le n \\le 2 \\cdot 10^4$, $1 \\le k \\le 30$). Tìm khoảng cách Hamming nhỏ nhất giữa hai xâu, tức số vị trí mà hai xâu khác nhau.",
+      "hintVi": "Biểu diễn mỗi xâu bằng một số nguyên, lấy XOR hai số rồi đếm bit 1 bằng `__builtin_popcount`.",
       "verified": true
     },
     {
@@ -634,8 +634,8 @@
       "url": "https://cses.fi/problemset/task/1655",
       "topic": "bit-manipulation",
       "difficulty": "hard",
-      "summaryVi": "Tìm đoạn con liên tiếp có xor lớn nhất.",
-      "hintVi": "Dùng prefix xor, bài toán thành chọn hai prefix có xor lớn nhất, duyệt bit từ cao xuống thấp.",
+      "summaryVi": "Cho mảng $n$ số nguyên ($1 \\le n \\le 2 \\cdot 10^5$). Tìm đoạn con liên tiếp có XOR các phần tử lớn nhất.",
+      "hintVi": "Dùng mảng XOR tiền tố: bài thành chọn hai tiền tố có XOR lớn nhất, rồi xét bit từ cao xuống thấp.",
       "verified": true
     },
     {
@@ -645,8 +645,8 @@
       "url": "https://cses.fi/problemset/task/1630",
       "topic": "greedy",
       "difficulty": "easy",
-      "summaryVi": "Có nhiều công việc với thời gian làm và hạn chót; chọn thứ tự để tổng điểm thưởng (hạn trừ thời gian hoàn thành) lớn nhất.",
-      "hintVi": "Chứng minh bằng đổi chỗ hai công việc liền kề; điểm không phụ thuộc hạn chót nên chỉ cần xét thời gian làm.",
+      "summaryVi": "Có $n$ công việc ($1 \\le n \\le 2 \\cdot 10^5$), việc thứ $i$ cần $a_i$ đơn vị thời gian và có hạn chót $d_i$ ($1 \\le a_i, d_i \\le 10^6$). Xong việc tại thời điểm $f$ thì được $d_i - f$ điểm, có thể âm; chọn thứ tự làm để tổng điểm lớn nhất.",
+      "hintVi": "Chứng minh bằng đổi chỗ hai việc liền kề. Tổng các hạn chót không phụ thuộc thứ tự làm, nên chỉ cần xét thời gian làm.",
       "verified": true
     },
     {
@@ -656,8 +656,8 @@
       "url": "https://cses.fi/problemset/task/1090",
       "topic": "greedy",
       "difficulty": "easy",
-      "summaryVi": "Ghép trẻ em vào các gondola chứa tối đa hai người sao cho tổng cân nặng không vượt giới hạn, dùng ít gondola nhất.",
-      "hintVi": "Sắp xếp rồi ghép người nhẹ nhất với người nặng nhất nếu được.",
+      "summaryVi": "Có $n$ trẻ em ($1 \\le n \\le 2 \\cdot 10^5$) với cân nặng cho trước. Mỗi gondola chở tối đa hai người và tổng cân nặng không vượt $x$ ($1 \\le x \\le 10^9$); tìm số gondola ít nhất.",
+      "hintVi": "Sắp xếp, rồi ghép người nhẹ nhất với người nặng nhất nếu được.",
       "verified": true
     },
     {
@@ -667,7 +667,7 @@
       "url": "https://cses.fi/problemset/task/1084",
       "topic": "greedy",
       "difficulty": "medium",
-      "summaryVi": "Ghép người xin căn hộ với căn hộ có diện tích gần mong muốn trong sai lệch cho phép, tối đa hóa số cặp.",
+      "summaryVi": "Có $n$ người xin căn hộ và $m$ căn hộ ($1 \\le n, m \\le 2 \\cdot 10^5$). Mỗi người nhận căn có diện tích lệch với mong muốn không quá $k$ ($0 \\le k \\le 10^9$); tìm số người nhận được căn hộ nhiều nhất.",
       "hintVi": "Sắp xếp cả hai danh sách rồi dùng hai con trỏ.",
       "verified": true
     },
@@ -678,8 +678,8 @@
       "url": "https://cses.fi/problemset/task/1629",
       "topic": "greedy",
       "difficulty": "medium",
-      "summaryVi": "Chọn nhiều phim nhất có thể xem trọn vẹn, các phim không được chồng thời gian.",
-      "hintVi": "Sắp theo thời điểm kết thúc và chọn phim kế tiếp bắt đầu muộn nhất sau phim vừa chọn.",
+      "summaryVi": "Cho giờ bắt đầu và giờ kết thúc của $n$ phim ($1 \\le n \\le 2 \\cdot 10^5$, giờ từ 1 đến $10^9$). Chọn nhiều phim nhất để xem trọn vẹn, hai phim được chọn không chồng thời gian.",
+      "hintVi": "Sắp theo giờ kết thúc, rồi lần lượt nhận mọi phim bắt đầu không sớm hơn lúc phim vừa nhận kết thúc.",
       "verified": true
     },
     {
@@ -689,8 +689,8 @@
       "url": "https://cses.fi/problemset/task/2183",
       "topic": "greedy",
       "difficulty": "hard",
-      "summaryVi": "Cho các đồng xu, tìm tổng nhỏ nhất không thể tạo ra từ một tập con.",
-      "hintVi": "Sắp xếp rồi theo dõi tổng liên tục có thể tạo từ 1 trở đi; phần tử tiếp theo có làm hở không.",
+      "summaryVi": "Cho $n$ đồng xu ($1 \\le n \\le 2 \\cdot 10^5$, mệnh giá từ 1 đến $10^9$). Tìm tổng nhỏ nhất không tạo được từ một tập con các đồng xu.",
+      "hintVi": "Sắp xếp, rồi giữ giá trị $s$ sao cho mọi tổng từ 1 đến $s$ đều tạo được. Xét đồng xu tiếp theo có làm hở khoảng này không.",
       "verified": true
     },
     {
@@ -700,8 +700,8 @@
       "url": "https://cses.fi/problemset/task/1070",
       "topic": "constructive-adhoc",
       "difficulty": "easy",
-      "summaryVi": "Xây hoán vị của 1..n sao cho hai phần tử liền kề không hơn kém nhau đúng 1, hoặc báo không tồn tại.",
-      "hintVi": "Thử tay với n nhỏ để thấy trường hợp không tồn tại, rồi tách chẵn lẻ.",
+      "summaryVi": "Xây một hoán vị của các số từ 1 đến $n$ ($1 \\le n \\le 10^6$) sao cho hai phần tử liền kề không hơn kém nhau đúng 1, hoặc báo không tồn tại.",
+      "hintVi": "Thử tay với $n$ nhỏ để thấy khi nào không tồn tại, rồi tách số chẵn và số lẻ.",
       "verified": true
     },
     {
@@ -711,8 +711,8 @@
       "url": "https://cses.fi/problemset/task/1754",
       "topic": "constructive-adhoc",
       "difficulty": "medium",
-      "summaryVi": "Hai đống xu, mỗi bước lấy 1 xu từ một đống và 2 xu từ đống kia; hỏi có thể lấy hết cả hai đống không.",
-      "hintVi": "Tìm điều kiện cần và đủ bằng tổng và độ chênh lệch giữa hai đống.",
+      "summaryVi": "Có $t$ bộ test ($1 \\le t \\le 10^5$), mỗi bộ gồm hai đống có $a$ và $b$ đồng xu ($0 \\le a, b \\le 10^9$). Mỗi bước lấy 1 xu từ một đống và 2 xu từ đống kia; hỏi có lấy hết được cả hai đống không.",
+      "hintVi": "Tìm điều kiện cần và đủ dựa vào tổng số xu và độ chênh lệch giữa hai đống.",
       "verified": true
     },
     {
@@ -722,8 +722,8 @@
       "url": "https://cses.fi/problemset/task/1092",
       "topic": "constructive-adhoc",
       "difficulty": "medium",
-      "summaryVi": "Chia tập 1..n thành hai tập có tổng bằng nhau hoặc báo không thể.",
-      "hintVi": "Xét điều kiện chia hết cho tổng, rồi xây dựng theo từng nhóm bốn số liên tiếp.",
+      "summaryVi": "Chia các số từ 1 đến $n$ ($1 \\le n \\le 10^6$) thành hai tập có tổng bằng nhau, hoặc báo không thể.",
+      "hintVi": "Xét tính chia hết của tổng các số, rồi xây dựng theo từng nhóm bốn số liên tiếp.",
       "verified": true
     },
     {
@@ -733,8 +733,8 @@
       "url": "https://cses.fi/problemset/task/1071",
       "topic": "constructive-adhoc",
       "difficulty": "medium",
-      "summaryVi": "Bảng số xếp xoắn ốc vô hạn; cho hàng và cột, tìm số tại ô đó.",
-      "hintVi": "Lập bảng nhỏ, quan sát quy luật theo max(hàng, cột) và tính chẵn lẻ.",
+      "summaryVi": "Bảng số vô hạn được điền theo hình xoắn ốc. Có $t$ truy vấn ($1 \\le t \\le 10^5$), mỗi truy vấn cho hàng $y$ và cột $x$ ($1 \\le x, y \\le 10^9$); tìm số ở ô đó.",
+      "hintVi": "Lập bảng nhỏ, quan sát quy luật theo $\\max(y, x)$ và tính chẵn lẻ.",
       "verified": true
     },
     {
@@ -744,8 +744,8 @@
       "url": "https://cses.fi/problemset/task/2214",
       "topic": "constructive-adhoc",
       "difficulty": "hard",
-      "summaryVi": "Xây hoán vị của 1..n có đúng k nghịch thế.",
-      "hintVi": "Tìm cách tạo hoán vị với số nghịch thế từ 0 đến n(n-1)/2 bằng việc đảo ngược phần cuối.",
+      "summaryVi": "Xây một hoán vị của các số từ 1 đến $n$ ($1 \\le n \\le 10^6$) có đúng $k$ nghịch thế ($0 \\le k \\le n(n-1)/2$).",
+      "hintVi": "Tìm cách tạo hoán vị với mọi số nghịch thế từ 0 đến $n(n-1)/2$ bằng cách đảo ngược một phần cuối.",
       "verified": true
     },
     {
@@ -755,8 +755,8 @@
       "url": "https://cses.fi/problemset/task/1083",
       "topic": "contest-strategy",
       "difficulty": "easy",
-      "summaryVi": "Cho n-1 số khác nhau trong 1..n, tìm số bị thiếu.",
-      "hintVi": "Luyện thói quen: viết lời giải trâu rồi nghĩ cách dùng tổng để vượt giới hạn n lớn.",
+      "summaryVi": "Cho $n - 1$ số khác nhau lấy từ các số 1 đến $n$ ($2 \\le n \\le 2 \\cdot 10^5$). Tìm số bị thiếu.",
+      "hintVi": "Luyện thói quen: viết lời giải trâu trước, rồi nghĩ cách dùng tổng để xử lý $n$ lớn.",
       "verified": true
     },
     {
@@ -766,8 +766,8 @@
       "url": "https://cses.fi/problemset/task/1618",
       "topic": "contest-strategy",
       "difficulty": "medium",
-      "summaryVi": "Đếm số chữ số 0 ở cuối của n giai thừa với n tới 10^9.",
-      "hintVi": "Đoán kỹ thuật từ giới hạn lớn: không thể tính giai thừa, đếm thừa số 5.",
+      "summaryVi": "Đếm số chữ số 0 ở tận cùng của $n!$ ($1 \\le n \\le 10^9$).",
+      "hintVi": "Giới hạn lớn cho thấy không thể tính giai thừa. Đếm số thừa số 5 trong $n!$.",
       "verified": true
     },
     {
@@ -777,8 +777,8 @@
       "url": "https://cses.fi/problemset/task/1631",
       "topic": "contest-strategy",
       "difficulty": "medium",
-      "summaryVi": "Hai người đọc các cuốn sách, mỗi cuốn không thể đọc đồng thời; tìm thời gian ngắn nhất để cả hai đọc hết.",
-      "hintVi": "Thử vài ví dụ nhỏ để đoán công thức theo tổng và sách dài nhất.",
+      "summaryVi": "Có $n$ cuốn sách ($1 \\le n \\le 2 \\cdot 10^5$), cuốn thứ $i$ cần $t_i$ phút để đọc ($1 \\le t_i \\le 10^9$). Hai người phải đọc hết mọi cuốn, một cuốn không được hai người đọc cùng lúc. Tìm thời gian ngắn nhất.",
+      "hintVi": "Thử vài ví dụ nhỏ để đoán công thức theo tổng thời gian và cuốn dài nhất.",
       "verified": true
     },
     {
@@ -788,8 +788,8 @@
       "url": "https://cses.fi/problemset/task/1163",
       "topic": "contest-strategy",
       "difficulty": "hard",
-      "summaryVi": "Đặt dần đèn giao thông trên một con đường, sau mỗi lần in độ dài đoạn không có đèn dài nhất.",
-      "hintVi": "Làm phần trâu lấy điểm subtask trước, sau đó xử lý theo thứ tự ngược để chuyển thành bài xóa.",
+      "summaryVi": "Con đường dài $x$ ban đầu không có đèn ($1 \\le x \\le 10^9$). Đặt lần lượt $n$ đèn giao thông ($1 \\le n \\le 2 \\cdot 10^5$); sau mỗi lần đặt, in độ dài đoạn dài nhất không có đèn.",
+      "hintVi": "Làm phần trâu để lấy điểm subtask trước. Sau đó xử lý theo thứ tự ngược để biến bài thêm đèn thành bài xóa đèn.",
       "verified": true
     }
   ]

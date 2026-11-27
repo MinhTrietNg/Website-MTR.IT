@@ -8,11 +8,20 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Floyd-Warshall tìm đường đi ngắn nhất giữa **mọi cặp đỉnh** trong một lần chạy. Hợp với đồ thị nhỏ (`n <= 400` hoặc khoảng đó) và nhiều truy vấn khoảng cách.',
+          text: 'Floyd-Warshall tìm đường đi ngắn nhất giữa mọi cặp đỉnh trong một lần chạy. Thuật toán hợp với đồ thị nhỏ, cỡ $n \\le 400$ đỉnh, và với bài có nhiều truy vấn khoảng cách.',
         },
         {
           type: 'p',
-          text: 'Đây là quy hoạch động: `d[i][j]` là đường ngắn nhất từ `i` tới `j` chỉ được đi qua các đỉnh trung gian thuộc `{1..k}`. Khi thêm đỉnh `k`, đường tốt nhất hoặc không qua `k`, hoặc đi `i -> k -> j`. Vì vậy `d[i][j] = min(d[i][j], d[i][k] + d[k][j])`.',
+          text: 'Floyd-Warshall là một thuật toán quy hoạch động. Gọi $d[k][i][j]$ là độ dài đường ngắn nhất từ $i$ tới $j$ khi chỉ được đi qua các đỉnh trung gian trong tập $\\{1, 2, \\dots, k\\}$. Khi thêm đỉnh $k$, đường tốt nhất hoặc không qua $k$, hoặc đi từ $i$ tới $k$ rồi từ $k$ tới $j$. Vì vậy:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} d[k][i][j] = \\min\\bigl(&d[k-1][i][j],\\\\ &d[k-1][i][k] + d[k-1][k][j]\\bigr) \\end{aligned}',
+          caption: 'Truy hồi Floyd-Warshall',
+        },
+        {
+          type: 'p',
+          text: 'Code mẫu bỏ chiều $k$, chỉ giữ một mảng hai chiều và chạy câu lệnh: `d[i][j] = min(d[i][j], d[i][k] + d[k][j])`.',
         },
       ],
     },
@@ -22,10 +31,10 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Khởi tạo `d[i][i] = 0`, `d[i][j] = w` nếu có cạnh, còn lại `INF`.',
-            'Ba vòng lặp lồng nhau, **vòng `k` ngoài cùng**, rồi `i`, rồi `j`.',
-            'Nếu `d[i][k]` và `d[k][j]` đều khác `INF`: `d[i][j] = min(d[i][j], d[i][k] + d[k][j])`.',
-            'Sau khi chạy, `d[i][i] < 0` nghĩa là `i` nằm trên chu trình âm. Độ phức tạp `O(V^3)`.',
+            'Khởi tạo $d[i][i] = 0$. Nếu có cạnh nối $i$ với $j$ thì $d[i][j]$ bằng trọng số cạnh đó, còn lại bằng $+\\infty$ (trong code là `INF`).',
+            'Viết ba vòng lặp lồng nhau theo thứ tự $k$, $i$, $j$; **vòng $k$ phải ở ngoài cùng**.',
+            'Nếu $d[i][k]$ và $d[k][j]$ đều khác $+\\infty$ thì gán `d[i][j] = min(d[i][j], d[i][k] + d[k][j])`.',
+            'Sau khi chạy xong, $d[i][i] < 0$ nghĩa là đỉnh $i$ nằm trên một chu trình âm. Độ phức tạp $O(n^3)$, với $n$ là số đỉnh.',
           ],
         },
         {
@@ -33,8 +42,8 @@ const content: TopicContent = {
           headers: ['Bài toán', 'Thuật toán nên dùng'],
           rows: [
             ['Một nguồn, trọng số không âm', 'Dijkstra'],
-            ['Một nguồn, có cạnh âm', 'Bellman-Ford / SPFA'],
-            ['Mọi cặp, `n` nhỏ', 'Floyd-Warshall'],
+            ['Một nguồn, có cạnh âm', 'Bellman-Ford hoặc SPFA'],
+            ['Mọi cặp, $n$ nhỏ', 'Floyd-Warshall'],
             ['Không trọng số', 'BFS'],
           ],
         },
@@ -47,13 +56,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Đọc cạnh bằng `d[u][v] = min(d[u][v], w)` để xử lý cạnh lặp. Floyd cũng dùng được cho bao đóng bắc cầu: thay `min` bằng `reach[i][j] |= reach[i][k] && reach[k][j]`.',
+          text: 'Khi đọc cạnh, gán `d[u][v] = min(d[u][v], w)` để giữ cạnh nhỏ nhất nếu có cạnh lặp. Floyd cũng tính được bao đóng bắc cầu: thay phép lấy min bằng `reach[i][j] |= reach[i][k] && reach[k][j]`.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Đặt vòng `k` ở trong là **sai**. Chọn `INF` khoảng `1e18` thì `INF + INF` tràn `long long`; kiểm tra khác `INF` trước khi cộng hoặc chọn `INF = 1e15`.',
+          text: 'Đặt vòng $k$ ở trong là sai. Nếu chọn `INF` khoảng `1e18` thì `INF + INF` tràn `long long`, nên phải kiểm tra khác `INF` trước khi cộng, hoặc chọn `INF = 1e15`.',
         },
       ],
     },
@@ -100,7 +109,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp `O(V^3)` thời gian và `O(V^2)` bộ nhớ, mỗi truy vấn `O(1)`. Vòng `k` luôn đặt ngoài cùng.',
+        'Thời gian $O(n^3)$, bộ nhớ $O(n^2)$, mỗi truy vấn $O(1)$. Vòng $k$ luôn đặt ngoài cùng.',
     },
   ],
 };

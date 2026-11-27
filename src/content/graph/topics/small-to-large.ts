@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều bài hỏi về **mọi cây con**: mỗi cây con có bao nhiêu màu khác nhau, màu nào xuất hiện nhiều nhất... Cách thẳng là dựng lại một `set` cho từng đỉnh, tốn `O(n²)`. Kỹ thuật **gộp nhỏ vào lớn** sửa rất ít: khi gộp tập của con vào tập của cha, luôn đổ tập **nhỏ hơn** vào tập **lớn hơn**.',
+          text: 'Nhiều bài hỏi về mọi cây con, chẳng hạn mỗi cây con có bao nhiêu màu khác nhau, hay màu nào xuất hiện nhiều nhất. Cách thẳng là dựng lại một `set` cho từng đỉnh, tốn $O(n^2)$. Kỹ thuật **gộp nhỏ vào lớn** chỉ sửa một điểm: khi gộp tập của con vào tập của cha, luôn đổ tập nhỏ hơn vào tập lớn hơn.',
         },
         {
           type: 'p',
-          text: 'Vì sao nhanh? Xét một phần tử. Mỗi lần nó bị chuyển, nó nằm ở tập nhỏ hơn, nên tập mới chứa nó lớn ít nhất **gấp đôi**. Kích thước không vượt `n`, vậy mỗi phần tử bị chuyển tối đa `log n` lần. Tổng `O(n log n)` lần chèn, nhân thêm `log n` nếu dùng `set`.',
+          text: 'Xét một phần tử bất kỳ: mỗi lần bị chuyển, nó nằm ở tập nhỏ hơn, nên tập mới chứa nó lớn ít nhất gấp đôi tập cũ. Kích thước tập không vượt quá $n$, nên mỗi phần tử bị chuyển tối đa $\\log n$ lần. Con số này bằng số lần nhân đôi từ 1 lên tới $n$, chỉ 17 lần khi $n = 10^5$. Tổng cộng có $O(n \\log n)$ lần chèn, nhân thêm $\\log n$ nếu dùng `set`.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: cây gốc 1, con là 2 và 3; đỉnh 3 có con 4, 5. Màu `[2, 3, 2, 2, 1]`. Tập của 3 là `{2, 1}`, của 2 là `{3}`. Gộp `{3}` vào `{2, 1}` (đổi chỗ nếu cần) được `{1, 2, 3}`: cây con gốc 1 có 3 màu.',
+          text: 'Ví dụ: cây gốc 1 có hai con là 2 và 3, đỉnh 3 có hai con là 4 và 5. Màu của các đỉnh từ 1 đến 5 lần lượt là 2, 3, 2, 2, 1. Tập của đỉnh 3 là $\\{2, 1\\}$, tập của đỉnh 2 là $\\{3\\}$. Gộp $\\{3\\}$ vào $\\{2, 1\\}$, đổi chỗ hai tập nếu cần, được $\\{1, 2, 3\\}$, nên cây con gốc 1 có 3 màu.',
         },
       ],
     },
@@ -26,23 +26,27 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Duyệt các đỉnh theo thứ tự con trước cha (ví dụ ngược thứ tự BFS).',
-            'Tại đỉnh `v`, mọi con đã gộp xong vào `S[v]`: ghi đáp án của `v`.',
-            'Gộp `S[v]` vào `S[par[v]]`: nếu `S[v]` lớn hơn thì `swap` hai tập trước (`swap` của `set` chỉ tốn `O(1)`), rồi chèn từng phần tử của tập nhỏ vào tập lớn.',
+            'Duyệt các đỉnh theo thứ tự con trước cha, ví dụ ngược thứ tự BFS.',
+            'Khi tới đỉnh $v$, mọi con của $v$ đã được gộp xong vào $S[v]$. Ghi đáp án của $v$ ngay lúc này.',
+            'Gộp $S[v]$ vào $S[\\mathit{par}[v]]$. Nếu $S[v]$ lớn hơn thì `swap` hai tập trước, vì `swap` của `set` chỉ tốn $O(1)$. Sau đó chèn từng phần tử của tập nhỏ vào tập lớn.',
           ],
         },
         {
           type: 'table',
           headers: ['Kỹ thuật', 'Cách làm', 'Độ phức tạp'],
           rows: [
-            ['Gộp nhỏ vào lớn', 'Mỗi đỉnh giữ một `set`/`map`, đổ tập nhỏ vào tập lớn', '`O(n log² n)` với `set`'],
-            ['DSU on tree (Sack)', 'Một mảng đếm chung; giữ lại dữ liệu của **con nặng**, xóa và thêm lại các con nhẹ', '`O(n log n)`'],
-            ['Cái túi trên cây', '`dp[v][k]` với `k ≤ sz[v]`, gộp từng con, vòng lặp chỉ chạy tới kích thước thật', '`O(n²)`'],
+            ['Gộp nhỏ vào lớn', 'Mỗi đỉnh giữ một `set` hoặc `map`, đổ tập nhỏ vào tập lớn', '$O(n \\log^2 n)$ với `set`'],
+            ['DSU on tree (Sack)', 'Một mảng đếm chung; giữ lại dữ liệu của con nặng, xóa rồi thêm lại các con nhẹ', '$O(n \\log n)$'],
+            ['Cái túi trên cây', '$\\mathit{dp}[v][k]$ với $k \\le \\mathit{sz}[v]$, gộp từng con, vòng lặp chỉ chạy tới kích thước thật', '$O(n^2)$'],
           ],
         },
         {
           type: 'p',
-          text: '**Sack**: con nặng là con có cây con lớn nhất. Một đỉnh chỉ bị "thêm lại" khi trên đường lên gốc nó nằm trong cây con nhẹ, mà đi lên qua cạnh nhẹ thì kích thước gấp đôi, nên tối đa `log n` lần. **Cái túi trên cây**: gộp hai phần kích thước `a` và `b` tốn `a·b`, đúng bằng số cặp đỉnh một bên một bên; mỗi cặp đỉnh chỉ được "ghép" một lần tại LCA của chúng, nên tổng không quá `n²`.',
+          text: 'Trong Sack, **con nặng** là con có cây con lớn nhất. Một đỉnh chỉ bị thêm lại khi nó nằm trong cây con của một con nhẹ trên đường lên gốc. Mỗi lần đi lên qua một cạnh nhẹ, kích thước cây con tăng ít nhất gấp đôi, nên mỗi đỉnh bị thêm lại tối đa $\\log n$ lần.',
+        },
+        {
+          type: 'p',
+          text: 'Trong cái túi trên cây, gộp hai phần có kích thước $a$ và $b$ tốn $a b$ phép tính, đúng bằng số cặp đỉnh có một đỉnh ở mỗi phần. Mỗi cặp đỉnh chỉ được ghép một lần, tại LCA của chúng, nên tổng số phép tính không vượt quá $n^2$.',
         },
       ],
     },
@@ -53,13 +57,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Lưu tập bằng con trỏ hoặc chỉ số rồi `swap`, đừng copy cả `set`. Với cái túi trên cây, vòng lặp phải chạy tới `sz` hiện tại chứ không phải tới `K` hay `n`, nếu không độ phức tạp vỡ thành `O(n³)`.',
+          text: 'Lưu tập bằng con trỏ hoặc chỉ số rồi `swap`, không copy cả `set`. Với cái túi trên cây, vòng lặp phải chạy tới $\\mathit{sz}$ hiện tại chứ không chạy tới $K$ hay $n$; nếu không, độ phức tạp tăng thành $O(n^3)$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Sau khi `swap`, tập của cha có thể là tập cũ của con: phải ghi đáp án của con **trước** khi gộp. Cây dạng đường thẳng dài `2·10^5` dễ tràn stack nếu DFS đệ quy; dùng thứ tự BFS như mã dưới đây.',
+          text: 'Sau khi `swap`, tập của cha có thể là tập cũ của con, nên phải ghi đáp án của con trước khi gộp. Cây dạng đường thẳng có $2 \\cdot 10^5$ đỉnh dễ làm tràn stack nếu DFS đệ quy; khi đó dùng thứ tự BFS như code mẫu bên dưới.',
         },
       ],
     },
@@ -111,7 +115,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi màu bị chuyển tối đa `log n` lần, mỗi lần chèn `set` tốn `O(log n)`, tổng `O(n log² n)`. Điểm mấu chốt là `swap` để luôn duyệt tập nhỏ, và ghi `ans[v]` trước khi gộp lên cha.',
+        'Mỗi màu bị chuyển tối đa $\\log n$ lần, mỗi lần chèn vào `set` tốn $O(\\log n)$, nên tổng là $O(n \\log^2 n)$. Hai chỗ cần làm đúng: `swap` để luôn duyệt tập nhỏ, và ghi `ans[v]` trước khi gộp lên cha.',
     },
   ],
 };

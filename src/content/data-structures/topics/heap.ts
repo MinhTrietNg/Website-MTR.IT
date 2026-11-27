@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Hàng đợi ưu tiên** là hàng đợi mà người được phục vụ trước là người **ưu tiên nhất** (lớn nhất hoặc nhỏ nhất), không phải người đến trước. Giống phòng cấp cứu: ca nặng nhất vào trước.',
+          text: 'Trong **hàng đợi ưu tiên**, phần tử được lấy ra trước là phần tử ưu tiên nhất (lớn nhất hoặc nhỏ nhất), không phải phần tử vào trước. Phòng cấp cứu cũng vậy: ca nặng nhất được vào trước.',
         },
         {
           type: 'p',
-          text: 'Bên trong, nó là một **heap**: cây nhị phân gần đầy, nút cha luôn lớn hơn hoặc bằng hai nút con (max-heap). Cây được cất trong mảng đánh số từ 1: nút `i` có con `2i`, `2i+1` và cha `i/2`. Gốc `a[1]` luôn là số lớn nhất.',
+          text: 'Bên trong, hàng đợi ưu tiên là một **heap**: cây nhị phân gần đầy, trong đó nút cha luôn lớn hơn hoặc bằng hai nút con (max-heap). Cây được cất trong mảng $a$ đánh số từ 1. Nút $i$ có hai con $2i$, $2i + 1$ và cha $\\lfloor i/2 \\rfloor$, tức phần nguyên của $i/2$ (trong C++ là `i / 2`). Gốc $a[1]$ luôn là số lớn nhất.',
         },
         {
           type: 'p',
-          text: 'Thêm, xóa gốc đều tốn `O(log n)` vì chỉ đi trên một đường từ gốc tới lá. Xem phần tử lớn nhất tốn `O(1)`.',
+          text: 'Thêm một phần tử hay xóa gốc đều tốn $O(\\log n)$, vì chỉ đi trên một đường từ gốc tới lá. Mỗi tầng của heap chứa gấp đôi tầng trên, nên $n$ phần tử chỉ xếp thành khoảng $\\log n$ tầng (logarit cơ số 2), chừng 20 tầng khi $n = 10^6$. Xem phần tử lớn nhất tốn $O(1)$.',
         },
       ],
     },
@@ -24,30 +24,33 @@ const content: TopicContent = {
       heading: 'Thuật toán',
       blocks: [
         {
-          type: 'steps',
+          type: 'list',
           items: [
-            '**Thêm (sift-up):** đặt số mới vào cuối mảng. Trong khi nó lớn hơn cha thì đổi chỗ với cha.',
-            '**Xóa gốc (sift-down):** chép phần tử cuối lên gốc, giảm kích thước. Trong khi nó nhỏ hơn con lớn hơn trong hai con thì đổi chỗ với con đó.',
-            'Trong C++ dùng sẵn `priority_queue<int>` (max-heap). Min-heap viết là `priority_queue<int, vector<int>, greater<int>>`. Với `pair`, heap so sánh `first` trước rồi tới `second`.',
+            '**Thêm (sift-up)**: đặt số mới vào cuối mảng. Trong khi số đó lớn hơn cha thì đổi chỗ với cha.',
+            '**Xóa gốc (sift-down)**: chép phần tử cuối lên gốc rồi giảm kích thước. Trong khi số đó nhỏ hơn con lớn hơn trong hai con thì đổi chỗ với con đó.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Trong C++ có sẵn `priority_queue<int>` là max-heap. Min-heap viết là `priority_queue<int, vector<int>, greater<int>>`. Với `pair`, heap so sánh `first` trước rồi tới `second`.',
         },
         {
           type: 'table',
           headers: ['Bước', 'Mảng heap', 'Giải thích'],
           rows: [
             ['Ban đầu', '9 5 7 1 3', 'Max-heap 5 phần tử'],
-            ['Thêm 8', '9 5 7 1 3 **8**', '8 ở vị trí 6, cha là vị trí 3 (giá trị 7)'],
-            ['8 > 7, đổi chỗ', '9 5 **8** 1 3 7', 'Cha mới là vị trí 1 (giá trị 9)'],
-            ['8 < 9, dừng', '9 5 8 1 3 7', 'Heap hợp lệ'],
+            ['Thêm 8', '9 5 7 1 3 8', '8 ở vị trí 6, cha là vị trí 3 (giá trị 7)'],
+            ['$8 > 7$, đổi chỗ', '9 5 8 1 3 7', 'Cha mới là vị trí 1 (giá trị 9)'],
+            ['$8 < 9$, dừng', '9 5 8 1 3 7', 'Heap hợp lệ'],
           ],
         },
         {
           type: 'table',
           headers: ['Bài toán', 'Cách dùng heap'],
           rows: [
-            ['Gộp dãy chi phí nhỏ nhất', 'Min-heap: mỗi lần lấy hai số nhỏ nhất `x, y`, cộng `x + y` vào chi phí, đẩy `x + y` trở lại'],
-            ['k phần tử lớn nhất', 'Min-heap giữ đúng `k` số; số mới lớn hơn gốc thì bỏ gốc, đẩy số mới. Độ phức tạp `O(n log k)`'],
-            ['Trung vị động', 'Max-heap giữ nửa nhỏ, min-heap giữ nửa lớn, cân bằng để kích thước lệch không quá 1; trung vị nằm ở gốc max-heap'],
+            ['Gộp dãy chi phí nhỏ nhất', 'Min-heap: mỗi lần lấy hai số nhỏ nhất $x$, $y$, cộng $x + y$ vào chi phí rồi đẩy $x + y$ trở lại'],
+            ['$k$ phần tử lớn nhất', 'Min-heap giữ đúng $k$ số; số mới lớn hơn gốc thì bỏ gốc và đẩy số mới vào. Độ phức tạp $O(n \\log k)$'],
+            ['Trung vị động', 'Max-heap giữ nửa nhỏ, min-heap giữ nửa lớn, cân bằng để kích thước lệch nhau không quá 1; trung vị nằm ở gốc max-heap'],
           ],
         },
       ],
@@ -59,13 +62,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Muốn min-heap mà lười viết `greater`, có thể đẩy `-x` vào max-heap và đổi dấu khi lấy ra. Với `pair<khoảng cách, đỉnh>`, heap tự sắp theo khoảng cách.',
+          text: 'Muốn min-heap mà không viết `greater`, có thể đẩy `-x` vào max-heap và đổi dấu khi lấy ra. Với `pair<khoảng cách, đỉnh>`, heap tự sắp theo khoảng cách.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: '`priority_queue` mặc định là **max-heap**, rất hay bị nhầm. Gọi `top()` hoặc `pop()` khi heap rỗng gây lỗi chạy. Tổng chi phí gộp dễ vượt `int`, hãy dùng `long long`.',
+          text: '`priority_queue` mặc định là max-heap, không phải min-heap. Gọi `top()` hoặc `pop()` khi heap rỗng gây lỗi chạy. Tổng chi phí gộp dễ vượt `int`, nên dùng `long long`.',
         },
       ],
     },
@@ -102,7 +105,7 @@ int main() {
 }
 `,
       explain:
-        'Có `n - 1` lần gộp, mỗi lần `O(log n)`, tổng `O(n log n)`. Luôn gộp hai số nhỏ nhất là chiến lược tham lam đúng (giống mã Huffman).',
+        'Có $n - 1$ lần gộp, mỗi lần $O(\\log n)$, tổng $O(n \\log n)$. Luôn gộp hai số nhỏ nhất là chiến lược tham lam đúng, giống cách dựng mã Huffman.',
     },
   ],
 };

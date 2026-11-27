@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán gốc: với mỗi vị trí `i`, tìm phần tử **lớn hơn gần nhất bên phải** của `a[i]`. Làm hai vòng lặp mất `O(n^2)`. Ngăn xếp đơn điệu làm được trong `O(n)`.',
+          text: 'Bài toán gốc: với mỗi vị trí $i$, tìm phần tử **lớn hơn gần nhất bên phải** của $a[i]$. Hai vòng lặp lồng nhau mất $O(n^2)$. Ngăn xếp đơn điệu làm được trong $O(n)$.',
         },
         {
           type: 'p',
-          text: 'Hình dung một hàng người đứng chờ "người cao hơn mình". Khi một người cao đến, mọi người thấp hơn đang chờ đều đã tìm được câu trả lời và rời hàng. Vì vậy những người còn chờ luôn có chiều cao **giảm dần** từ đáy lên đỉnh stack.',
+          text: 'Stack giữ những phần tử còn đang chờ một phần tử lớn hơn. Khi $a[i]$ đến, mọi phần tử nhỏ hơn $a[i]$ đang chờ đều có đáp án là $a[i]$ và bị lấy ra. Vì vậy các phần tử còn chờ luôn giảm dần từ đáy lên đỉnh stack. Giống một hàng người chờ gặp ai đó cao hơn mình: khi một người cao đến, mọi người thấp hơn trong hàng đã có câu trả lời và rời hàng.',
         },
         {
           type: 'p',
-          text: 'Ví dụ `a = 2 1 5 3 4`. Đáp án lần lượt là `5 5 -1 4 -1` (`-1` nghĩa là không có).',
+          text: 'Ví dụ với $a = (2, 1, 5, 3, 4)$, đáp án lần lượt là `5 5 -1 4 -1`, trong đó `-1` nghĩa là không có.',
         },
       ],
     },
@@ -26,31 +26,31 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Duyệt `i` từ trái sang phải. Stack lưu **chỉ số** các phần tử chưa có đáp án.',
-            'Trong khi stack khác rỗng và `a[đỉnh] < a[i]`: đáp án của đỉnh là `a[i]`, lấy đỉnh ra.',
-            'Đẩy `i` vào stack. Hết dãy, ai còn trong stack thì đáp án là `-1`.',
-            'Mỗi chỉ số vào và ra stack đúng một lần nên tổng là `O(n)`.',
+            'Duyệt $i$ từ trái sang phải. Stack lưu chỉ số của các phần tử chưa có đáp án.',
+            'Gọi $j$ là chỉ số ở đỉnh stack. Trong khi stack khác rỗng và $a[j] < a[i]$, đáp án của $j$ là $a[i]$, rồi lấy $j$ ra.',
+            'Đẩy $i$ vào stack. Hết dãy, chỉ số nào còn trong stack thì có đáp án là `-1`.',
+            'Mỗi chỉ số vào và ra stack nhiều nhất một lần, nên tổng thời gian là $O(n)$.',
           ],
         },
         {
           type: 'table',
-          headers: ['i', 'a[i]', 'Bị lấy ra (và đáp án)', 'Stack (giá trị)'],
+          headers: ['$i$', '$a[i]$', 'Giá trị bị lấy ra', 'Stack (giá trị)'],
           rows: [
             ['0', '2', '—', '2'],
             ['1', '1', '—', '2 1'],
-            ['2', '5', '1 → 5, 2 → 5', '5'],
+            ['2', '5', '1 (đáp án 5), 2 (đáp án 5)', '5'],
             ['3', '3', '—', '5 3'],
-            ['4', '4', '3 → 4', '5 4'],
+            ['4', '4', '3 (đáp án 4)', '5 4'],
           ],
         },
         {
           type: 'table',
           headers: ['Bài toán', 'Cách dùng stack đơn điệu'],
           rows: [
-            ['Nhỏ hơn gần nhất bên trái', 'Duyệt trái sang phải, bật khi `a[đỉnh] >= a[i]`, đỉnh còn lại là đáp án'],
-            ['Hình chữ nhật lớn nhất trong biểu đồ cột', 'Cột `i` lan được tới `L[i]` và `R[i]` (nhỏ hơn gần nhất hai phía), diện tích `a[i] * (R[i] - L[i] - 1)`'],
-            ['Hình chữ nhật toàn số 1 trong ma trận 0/1', 'Mỗi hàng tính `h[j]` = số ô 1 liên tiếp hướng lên, rồi giải bài biểu đồ cột cho hàng đó, tổng `O(m·n)`'],
-            ['Đếm đoạn con nhận `a[i]` làm max', 'Số đoạn là `(i - L[i]) * (R[i] - i)`, với `L` là lớn hơn **hẳn** bên trái, `R` là lớn hơn **hoặc bằng** bên phải'],
+            ['Nhỏ hơn gần nhất bên trái', 'Duyệt từ trái sang phải, lấy đỉnh $j$ ra khi $a[j] \\ge a[i]$; đỉnh còn lại là đáp án'],
+            ['Hình chữ nhật lớn nhất trong biểu đồ cột', 'Cột $i$ lan được tới $L[i]$ và $R[i]$ (nhỏ hơn gần nhất ở hai phía), diện tích là $a[i] \\cdot (R[i] - L[i] - 1)$'],
+            ['Hình chữ nhật toàn số 1 trong ma trận 0/1', 'Với mỗi hàng, gọi $h[j]$ là số ô 1 liên tiếp hướng lên ở cột $j$, rồi giải bài biểu đồ cột cho hàng đó; tổng $O(m n)$ với ma trận $m \\times n$'],
+            ['Đếm đoạn con nhận $a[i]$ làm max', 'Số đoạn là $(i - L[i]) \\cdot (R[i] - i)$, với $L[i]$ là phần tử lớn hơn hẳn gần nhất bên trái, $R[i]$ là phần tử lớn hơn hoặc bằng gần nhất bên phải'],
           ],
         },
       ],
@@ -62,13 +62,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Luôn lưu **chỉ số** trong stack, không lưu giá trị: từ chỉ số suy ra được cả giá trị lẫn khoảng cách. Đặt lính canh `L[i] = 0`, `R[i] = n + 1` khi không có phần tử thỏa mãn.',
+          text: 'Luôn lưu chỉ số trong stack, không lưu giá trị, vì từ chỉ số suy ra được cả giá trị lẫn khoảng cách. Khi không có phần tử thỏa mãn, đặt lính canh `L[i] = 0` và `R[i] = n + 1`.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Khi có giá trị bằng nhau, một phía dùng `<`, phía kia dùng `<=`, nếu không sẽ đếm trùng hoặc đếm thiếu. Diện tích và số đoạn có thể tới `10^{10}`, phải dùng `long long`.',
+          text: 'Khi có giá trị bằng nhau, một phía dùng `<`, phía kia dùng `<=`; nếu không sẽ đếm trùng hoặc đếm thiếu. Diện tích và số đoạn có thể tới $10^{10}$, phải dùng `long long`.',
         },
       ],
     },
@@ -114,7 +114,7 @@ int main() {
 }
 `,
       explain:
-        'Hai lần quét stack đơn điệu, tổng `O(n)` thời gian và bộ nhớ. Dùng `long long` vì chiều cao nhân chiều rộng có thể vượt `int`.',
+        'Hai lần quét bằng stack đơn điệu, tổng $O(n)$ thời gian và bộ nhớ. Dùng `long long` vì chiều cao nhân chiều rộng có thể vượt `int`.',
     },
   ],
 };

@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều bài hỏi: liệt kê mọi cấu hình (hoán vị, xâu nhị phân, dãy ngoặc...) theo **thứ tự từ điển**, cấu hình thứ `k` là gì? Hoặc ngược lại: cấu hình này đứng thứ mấy? Số cấu hình có thể tới `10^18`, nên không thể sinh lần lượt.',
+          text: 'Nhiều bài hỏi: liệt kê mọi cấu hình (hoán vị, xâu nhị phân, dãy ngoặc…) theo **thứ tự từ điển** thì cấu hình thứ $k$ là gì? Bài ngược lại hỏi một cấu hình cho trước đứng thứ mấy. Số cấu hình có thể tới $10^{18}$ nên không thể sinh lần lượt.',
         },
         {
           type: 'p',
-          text: 'Ý tưởng cốt lõi giống tra từ trong từ điển: muốn tìm từ thứ `k`, ta không đọc từng trang mà nhảy cả nhóm. Ở mỗi vị trí, thử ký tự nhỏ nhất trước và **đếm số cách hoàn thiện** phần còn lại. Nếu `k` lớn hơn số đó, cả nhóm bị bỏ qua: trừ `k` đi và thử ký tự tiếp theo. Ngược lại thì chốt ký tự này và đi tiếp.',
+          text: 'Ở mỗi vị trí, thử ký tự nhỏ nhất trước và đếm số cách hoàn thiện phần còn lại. Nếu $k$ lớn hơn số đó thì cả nhóm bị bỏ qua: trừ số đó khỏi $k$ rồi thử ký tự tiếp theo. Ngược lại thì chốt ký tự này và đi tiếp. Tra từ điển cũng vậy: muốn tìm từ thứ $k$, ta nhảy qua cả nhóm từ chứ không đọc từng trang.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: hoán vị `3 1 2` của `{1, 2, 3}` đứng thứ mấy? Vị trí 1 là `3`: có 2 số nhỏ hơn chưa dùng, mỗi số mở đầu `2! = 2` hoán vị, bỏ qua `4`. Vị trí 2 là `1`: không có số nhỏ hơn chưa dùng. Vậy có 4 hoán vị đứng trước, `3 1 2` là hoán vị **thứ 5**.',
+          text: 'Ví dụ: hoán vị $(3, 1, 2)$ của $\\{1, 2, 3\\}$ đứng thứ mấy? Vị trí 1 là số 3, có hai số nhỏ hơn chưa dùng, mỗi số mở đầu $2! = 1 \\cdot 2 = 2$ hoán vị, nên bỏ qua 4 hoán vị. Vị trí 2 là số 1, không có số nhỏ hơn chưa dùng. Vậy có 4 hoán vị đứng trước và $(3, 1, 2)$ là hoán vị thứ 5.',
         },
       ],
     },
@@ -26,27 +26,27 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Chuẩn bị bảng đếm `cnt(trạng thái)` = số cách hoàn thiện. Hoán vị: `(n - i)!`. Xâu nhị phân độ dài `n` không có hai số 1 liền nhau: QHĐ đếm theo số ký tự còn lại. Dãy ngoặc: `cnt[len][b]` = số cách viết thêm `len` ký tự khi đang có `b` ngoặc mở chưa đóng.',
-            'Tìm cấu hình thứ `k` (đánh số từ 1): tại mỗi vị trí, duyệt các lựa chọn hợp lệ từ nhỏ đến lớn. Gọi `c` là số cách hoàn thiện nếu chọn nó. Nếu `k > c` thì `k -= c`; ngược lại chốt lựa chọn đó.',
-            'Tính thứ tự của một cấu hình: đi qua từng vị trí, cộng `cnt` của mọi lựa chọn **nhỏ hơn** lựa chọn thật. Thứ tự = tổng + 1.',
-            'Khi số cách có thể vượt `10^18`, chặn trên: `c = min(c, LIMIT)` để không tràn `long long`.',
+            'Chuẩn bị bảng đếm số cách hoàn thiện từ mỗi trạng thái. Với hoán vị đã điền $i$ vị trí, số đó là $(n - i)!$. Với xâu nhị phân độ dài $n$ không có hai số 1 liền nhau, dùng quy hoạch động đếm theo số ký tự còn lại. Với dãy ngoặc, gọi $\\mathit{cnt}[\\mathit{len}][b]$ là số cách viết thêm $\\mathit{len}$ ký tự khi đang có $b$ ngoặc mở chưa đóng.',
+            'Tìm cấu hình thứ $k$ (đánh số từ 1): tại mỗi vị trí, duyệt các lựa chọn hợp lệ từ nhỏ đến lớn. Gọi $c$ là số cách hoàn thiện nếu chọn lựa chọn đó. Nếu $k > c$ thì gán `k -= c` và thử lựa chọn tiếp theo, ngược lại thì chốt lựa chọn đó.',
+            'Tính thứ tự của một cấu hình: đi qua từng vị trí và cộng số cách hoàn thiện của mọi lựa chọn nhỏ hơn lựa chọn thật. Thứ tự bằng tổng này cộng 1.',
+            'Khi số cách có thể vượt $10^{18}$, chặn trên bằng `c = min(c, LIMIT)` để không tràn `long long`.',
           ],
         },
         {
           type: 'table',
-          headers: ['Vị trí', 'Thử', 'Số cách hoàn thiện', 'k trước → sau', 'Chốt'],
+          headers: ['Vị trí', 'Thử', 'Số cách hoàn thiện', 'Cập nhật $k$', 'Chốt'],
           rows: [
-            ['1', '`(`', '5 (mọi dãy đều mở đầu bằng `(`)', '3 → 3', '`(`'],
-            ['2', '`(`', '3', '3 → 3', '`((`'],
-            ['3', '`(`', '1 (chỉ có `((()))`)', '3 → 2', 'không'],
-            ['3', '`)`', '2', '2 → 2', '`(()`'],
-            ['4', '`(`', '1 (`(()())`)', '2 → 1', 'không'],
-            ['4', '`)`', '1', '1 → 1', '`(())`, còn lại `()`'],
+            ['1', '`(`', '5 (mọi dãy đều mở đầu bằng `(`)', 'Giữ 3', '`(`'],
+            ['2', '`(`', '3', 'Giữ 3', '`((`'],
+            ['3', '`(`', '1 (chỉ có `((()))`)', '$3 - 1 = 2$', 'không'],
+            ['3', '`)`', '2', 'Giữ 2', '`(()`'],
+            ['4', '`(`', '1 (`(()())`)', '$2 - 1 = 1$', 'không'],
+            ['4', '`)`', '1', 'Giữ 1', '`(())`, còn lại `()`'],
           ],
         },
         {
           type: 'p',
-          text: 'Bảng trên dựng dãy ngoặc đúng **thứ 3** độ dài 6 (quy ước `(` nhỏ hơn `)`), kết quả `(())()`. Khi `k` nhỏ (vài nghìn) và cấu hình là hoán vị, có thể gọi `next_permutation` đúng `k - 1` lần cho nhanh gọn.',
+          text: 'Bảng trên dựng dãy ngoặc đúng thứ 3 có độ dài 6, với quy ước `(` nhỏ hơn `)`. Kết quả là `(())()`. Khi $k$ nhỏ (vài nghìn) và cấu hình là hoán vị, có thể gọi `next_permutation` đúng $k - 1$ lần cho gọn.',
         },
       ],
     },
@@ -57,13 +57,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Một khuôn cho mọi bài',
-          text: 'Mọi bài "cấu hình thứ k" chỉ khác nhau ở hàm đếm `cnt`. Viết hàm đếm trước, kiểm tra nó bằng duyệt trâu với `n` nhỏ, rồi mới ghép vòng dựng cấu hình.',
+          text: 'Mọi bài tìm cấu hình thứ $k$ chỉ khác nhau ở hàm đếm. Viết hàm đếm trước và kiểm tra nó bằng duyệt trâu với $n$ nhỏ, rồi mới ghép vòng dựng cấu hình.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Nhầm đánh số từ 0 và từ 1 (sai lệch đúng 1). Quên chặn trên khi đếm nên `long long` tràn và so sánh `k > c` sai. Thứ tự duyệt lựa chọn phải đúng thứ tự từ điển của đề, ví dụ đề có thể quy ước `)` nhỏ hơn `(`.',
+          text: 'Nhầm đánh số từ 0 và từ 1 làm kết quả lệch đúng một vị trí. Quên chặn trên khi đếm thì `long long` tràn và phép so sánh $k > c$ cho kết quả sai. Thứ tự duyệt lựa chọn phải đúng thứ tự từ điển của đề, vì đề có thể quy ước `)` nhỏ hơn `(`.',
         },
       ],
     },
@@ -133,7 +133,7 @@ int main() {
 }
 `,
       explain:
-        'Bảng đếm tốn `O(n^2)` thời gian và bộ nhớ, mỗi lần dựng hoặc tính thứ tự chỉ `O(n)`. Chú ý chặn trên `LIMIT` vì số dãy ngoặc (số Catalan) vượt `10^18` khi `n` khoảng 36.',
+        'Bảng đếm tốn $O(n^2)$ thời gian và bộ nhớ, mỗi lần dựng dãy hoặc tính thứ tự chỉ tốn $O(n)$. Cần chặn trên bằng `LIMIT`, vì số dãy ngoặc đúng (số Catalan) vượt $10^{18}$ khi $n$ khoảng 36.',
     },
   ],
 };

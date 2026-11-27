@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Xử lý **online** là trả lời từng truy vấn ngay khi đọc. Xử lý **offline** là đọc hết truy vấn trước, rồi **sắp xếp lại thứ tự** cho tiện, cuối cùng in đáp án theo thứ tự gốc. Khi đề không bắt trả lời ngay, offline thường biến bài khó thành bài dễ với BIT hoặc DSU.',
+          text: 'Xử lý online là trả lời từng truy vấn ngay khi đọc nó. Xử lý offline là đọc hết các truy vấn trước, sắp xếp lại thứ tự cho tiện, rồi in đáp án theo thứ tự gốc. Khi đề không bắt trả lời ngay, cách offline thường biến bài khó thành bài dễ với BIT hoặc DSU.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: đếm số giá trị **khác nhau** trên đoạn `[l, r]`. Nếu xét các truy vấn theo `r` tăng dần, ta chỉ cần "đánh dấu 1" tại **lần xuất hiện cuối cùng** (tính tới `r`) của mỗi giá trị; đáp án là tổng các dấu trong `[l, r]`. Với `a = [1, 2, 1, 3, 2]`, khi `r = 5`: dấu nằm ở vị trí 3 (số 1), 4 (số 3), 5 (số 2). Truy vấn `[2, 5]` → 3, truy vấn `[1, 3]` (xét lúc `r = 3`, dấu ở 2 và 3) → 2.',
+          text: 'Ví dụ, cần đếm số giá trị khác nhau trên đoạn $[l, r]$. Xét các truy vấn theo $r$ tăng dần. Với mỗi giá trị, ta chỉ đánh dấu **lần xuất hiện cuối cùng** của nó tính tới vị trí $r$. Khi đó đáp án là số vị trí có dấu trong đoạn $[l, r]$.',
+        },
+        {
+          type: 'p',
+          text: 'Với $a = [1, 2, 1, 3, 2]$, khi $r = 5$ thì dấu nằm ở vị trí 3 (giá trị 1), vị trí 4 (giá trị 3) và vị trí 5 (giá trị 2). Truy vấn $[2, 5]$ có đáp án 3. Truy vấn $[1, 3]$ được xét lúc $r = 3$, khi dấu nằm ở vị trí 2 và 3, nên đáp án là 2.',
         },
       ],
     },
@@ -22,10 +26,10 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Đọc mọi truy vấn, lưu kèm chỉ số gốc; sắp xếp theo `r` tăng dần.',
-            'Duyệt `i = 1..n`: nếu `a[i]` đã xuất hiện ở `last[a[i]]` thì cộng `-1` vào BIT tại đó; cộng `+1` tại `i`; gán `last[a[i]] = i`.',
-            'Với mọi truy vấn có `r == i`: đáp án là tổng BIT trên `[l, r]`.',
-            'In đáp án theo chỉ số gốc. Tổng `O((n + q) log n)`.',
+            'Đọc mọi truy vấn, lưu kèm chỉ số gốc, rồi sắp xếp theo $r$ tăng dần.',
+            'Duyệt $i$ từ 1 đến $n$. Nếu giá trị $a[i]$ đã xuất hiện ở vị trí $\\mathit{last}[a[i]]$ thì cộng $-1$ vào BIT tại vị trí đó. Sau đó cộng 1 vào BIT tại $i$ và gán `last[a[i]] = i`.',
+            'Với mọi truy vấn có $r = i$, đáp án là tổng của BIT trên đoạn $[l, r]$.',
+            'In đáp án theo chỉ số gốc. Mỗi lần cập nhật hay hỏi tổng, BIT chỉ đi qua khoảng $\\log n$ ô, chừng 17 ô khi $n = 10^5$. Vì vậy tổng thời gian là $O((n + q) \\log n)$.',
           ],
         },
         {
@@ -33,14 +37,14 @@ const content: TopicContent = {
           headers: ['Kỹ thuật offline', 'Ý chính', 'Ví dụ'],
           rows: [
             ['Sắp truy vấn theo đầu mút', 'Quét một lần, cập nhật BIT dần', 'Số giá trị khác nhau trên đoạn'],
-            ['Sắp truy vấn theo giá trị', 'Thêm phần tử theo giá trị tăng dần vào BIT', 'Đếm số phần tử `<= k` trên `[l, r]`'],
-            ['Đảo ngược thời gian', 'Xóa cạnh khó, thêm cạnh dễ: làm từ cuối về đầu bằng DSU', 'Xóa dần cạnh, hỏi số thành phần liên thông'],
-            ['CDQ (mở rộng)', 'Chia đôi theo thời gian; cập nhật ở nửa trái tác động truy vấn ở nửa phải', 'Đếm điểm trội 3 chiều trong `O(n log² n)`'],
+            ['Sắp truy vấn theo giá trị', 'Thêm phần tử vào BIT theo giá trị tăng dần', 'Đếm số phần tử $\\le k$ trên $[l, r]$'],
+            ['Đảo ngược thời gian', 'Xóa cạnh thì khó, thêm cạnh thì dễ, nên làm từ cuối về đầu bằng DSU', 'Xóa dần cạnh, hỏi số thành phần liên thông'],
+            ['CDQ (mở rộng)', 'Chia đôi theo thời gian; cập nhật ở nửa trái tác động tới truy vấn ở nửa phải', 'Đếm điểm trội 3 chiều trong $O(n \\log^2 n)$'],
           ],
         },
         {
           type: 'p',
-          text: '**Mở rộng CDQ:** sắp các điểm theo chiều thứ nhất, chia đôi; giải đệ quy hai nửa, rồi đếm đóng góp từ nửa trái sang nửa phải bằng cách sắp theo chiều thứ hai và dùng BIT cho chiều thứ ba. Đây chính là khuôn chia để trị, áp dụng cho trục thời gian.',
+          text: '**CDQ** là chia để trị trên trục thời gian. Sắp các điểm theo chiều thứ nhất, chia đôi và giải đệ quy hai nửa. Sau đó đếm đóng góp từ nửa trái sang nửa phải: sắp theo chiều thứ hai và dùng BIT cho chiều thứ ba.',
         },
       ],
     },
@@ -51,13 +55,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Dấu hiệu dùng offline',
-          text: 'Đề cho hết truy vấn trong input và không có kiểu "đáp án trước quyết định truy vấn sau" (không mã hóa bằng `last`). Khi thấy thao tác xóa trên DSU, hãy nghĩ ngay tới đảo ngược thời gian.',
+          text: 'Dùng được offline khi đề cho hết truy vấn trong input và truy vấn sau không phụ thuộc đáp án truy vấn trước, tức không mã hóa bằng `last`. Gặp thao tác xóa trên DSU thì nghĩ ngay tới đảo ngược thời gian.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên lưu chỉ số gốc nên in đáp án sai thứ tự. Giá trị `a[i]` lớn tới `10^9` thì `last` phải là `map` hoặc nén tọa độ trước. Nếu đề bắt online (truy vấn sau phụ thuộc đáp án trước) thì mọi cách sắp xếp lại đều không dùng được.',
+          text: 'Quên lưu chỉ số gốc thì in đáp án sai thứ tự. Giá trị $a[i]$ lớn tới $10^9$ thì mảng `last` phải thay bằng `map`, hoặc nén tọa độ trước. Nếu đề bắt online, tức truy vấn sau phụ thuộc đáp án trước, thì mọi cách sắp xếp lại đều không dùng được.',
         },
       ],
     },
@@ -106,7 +110,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Sắp xếp truy vấn `O(q log q)`, quét dãy với BIT `O((n + q) log n)`. Phải lưu chỉ số gốc để in đáp án đúng thứ tự.',
+      explain: 'Sắp xếp truy vấn tốn $O(q \\log q)$, quét dãy với BIT tốn $O((n + q) \\log n)$. Phải lưu chỉ số gốc để in đáp án đúng thứ tự.',
     },
   ],
 };

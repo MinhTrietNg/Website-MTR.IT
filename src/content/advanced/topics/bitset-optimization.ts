@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '`std::bitset<N>` là một dãy `N` bit được đóng gói thành các từ máy 64 bit. Các phép `&`, `|`, `^`, `<<`, `>>`, `count()` xử lý **64 bit trong một lệnh**, nên một phép toán trên cả dãy chỉ tốn khoảng `N / 64` bước thay vì `N`. Thuật toán không đổi, chỉ chia hằng số cho 64.',
+          text: '`std::bitset<N>` lưu một dãy $N$ bit, đóng gói thành các số 64 bit. Các phép `&`, `|`, `^`, `<<`, `>>` và hàm `count()` xử lý 64 bit trong một phép tính. Vì vậy một phép trên cả dãy tốn khoảng $N/64$ phép tính thay vì $N$. Thuật toán không đổi, chỉ có hằng số được chia cho 64.',
         },
         {
           type: 'p',
-          text: 'Ví dụ subset sum: bit thứ `s` bằng 1 nghĩa là "tạo được tổng `s`". Ban đầu chỉ có bit 0. Thêm số `x` tức là: mọi tổng cũ `s` sinh thêm tổng `s + x`, chính là `b |= b << x`. Với `a = [2, 3, 7]`: sau 2 → `{0, 2}`; sau 3 → `{0, 2, 3, 5}`; sau 7 → `{0, 2, 3, 5, 7, 9, 10, 12}`, tức **8** tổng.',
+          text: 'Ví dụ với bài tổng con (subset sum), bit thứ $s$ bằng 1 khi chọn được vài số có tổng đúng bằng $s$. Ban đầu chỉ có bit 0 bằng 1. Thêm số $x$ thì mọi tổng cũ $s$ sinh thêm tổng $s + x$, và chương trình làm việc đó bằng một câu lệnh: `b |= b << x`.',
+        },
+        {
+          type: 'p',
+          text: 'Với $a = [2, 3, 7]$: sau số 2 có các tổng $\\{0, 2\\}$; sau số 3 có $\\{0, 2, 3, 5\\}$; sau số 7 có $\\{0, 2, 3, 5, 7, 9, 10, 12\\}$, tức 8 tổng.',
         },
       ],
     },
@@ -23,23 +27,23 @@ const content: TopicContent = {
           type: 'table',
           headers: ['Bài toán', 'Cách thường', 'Dùng bitset'],
           rows: [
-            ['Subset sum, `n` số, tổng tối đa `S`', '`O(n · S)`', '`b |= b << a[i]`: `O(n · S / 64)`'],
-            ['Bao đóng bắc cầu (ai tới được ai)', 'Floyd `O(n³)`', 'Nếu `i` tới được `k` thì `reach[i] |= reach[k]`: `O(n³ / 64)`'],
-            ['Đếm tam giác trong đồ thị', 'Thử mọi bộ ba `O(n³)`', 'Với mỗi cạnh `(u, v)`: `(adj[u] & adj[v]).count()`: `O(m · n / 64)`'],
+            ['Tổng con, $n$ số, tổng tối đa $S$', '$O(n S)$', '`b |= b << a[i]`, chạy trong $O(n S / 64)$'],
+            ['Bao đóng bắc cầu (ai tới được ai)', 'Floyd $O(n^3)$', 'Nếu $i$ tới được $k$ thì `reach[i] |= reach[k]`, chạy trong $O(n^3 / 64)$'],
+            ['Đếm tam giác trong đồ thị $n$ đỉnh, $m$ cạnh', 'Thử mọi bộ ba, $O(n^3)$', 'Với mỗi cạnh $(u, v)$ tính `(adj[u] & adj[v]).count()`, chạy trong $O(m n / 64)$'],
           ],
         },
         {
           type: 'steps',
           items: [
-            'Ước lượng độ phức tạp cách thường, ví dụ `n · S = 2000 · 10^5 = 2·10^8` phép.',
-            'Kiểm tra vòng trong cùng có phải là một phép AND/OR/XOR/dịch bit trên cả mảng 0/1 hay không.',
-            'Nếu có, thay mảng `bool` bằng `bitset<MAXS>`; chi phí còn `2·10^8 / 64 ≈ 3·10^6` từ máy — chạy rất nhanh.',
+            'Ước lượng độ phức tạp của cách thường, ví dụ $n S = 2000 \\cdot 10^5 = 2 \\cdot 10^8$ phép tính.',
+            'Kiểm tra vòng lặp trong cùng có phải một phép AND, OR, XOR hay dịch bit trên cả mảng 0/1 hay không.',
+            'Nếu có, thay mảng `bool` bằng `bitset<MAXS>`. Chi phí còn khoảng $2 \\cdot 10^8 / 64 \\approx 3 \\cdot 10^6$ phép tính trên số 64 bit, chạy dưới 0,1 giây.',
             'Kích thước bitset phải là **hằng số lúc biên dịch**, nên chọn theo giới hạn lớn nhất của đề.',
           ],
         },
         {
           type: 'p',
-          text: 'Quy tắc ước lượng: nếu cách thường cỡ `10^10`, chia 64 còn khoảng `1.6·10^8` phép đơn giản, thường vẫn lọt 1–2 giây. Nếu cách thường cỡ `10^12` thì bitset không cứu được, cần thuật toán khác.',
+          text: 'Cách ước lượng nhanh: cách thường cỡ $10^{10}$ phép tính thì chia 64 còn khoảng $1{,}6 \\cdot 10^8$ phép tính đơn giản, thường vẫn chạy kịp trong 1 đến 2 giây. Cách thường cỡ $10^{12}$ thì bitset không cứu được, cần thuật toán khác.',
         },
       ],
     },
@@ -50,13 +54,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Khi nào nghĩ tới bitset',
-          text: 'Trạng thái là mảng 0/1 và phép chuyển là "OR cả một hàng" hoặc "dịch cả mảng". Giới hạn kiểu `n, S <= 10^5` hoặc `n <= 2000` với lời giải `O(n³)` là dấu hiệu rõ. `count()`, `any()`, `_Find_first()`, `_Find_next(i)` cũng chạy theo từng từ 64 bit.',
+          text: 'Nghĩ tới bitset khi trạng thái là mảng 0/1 và phép chuyển là OR cả một hàng hoặc dịch cả mảng. Giới hạn kiểu $n, S \\le 10^5$, hoặc $n \\le 2000$ với lời giải $O(n^3)$, cũng là dấu hiệu rõ. Các hàm `count()`, `any()`, `_Find_first()`, `_Find_next(i)` cũng chạy theo từng khối 64 bit.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Không khai báo `bitset<N>` cỡ lớn làm biến cục bộ trong hàm (dễ tràn stack) — hãy để toàn cục. Mảng `bitset<2000> reach[2000]` chỉ tốn 0.5 MB nhưng `bitset<100000>` nhân với `10^5` hàng thì quá bộ nhớ. Truy cập từng bit bằng `b[i]` trong vòng lặp thì **không** được tăng tốc.',
+          text: 'Khai báo `bitset<N>` cỡ lớn làm biến cục bộ trong hàm dễ tràn stack, nên đặt nó ở phạm vi toàn cục. Mảng `bitset<2000> reach[2000]` chỉ tốn 0,5 MB, nhưng `bitset<100000>` nhân với $10^5$ hàng thì vượt giới hạn bộ nhớ. Truy cập từng bit bằng `b[i]` trong vòng lặp thì không được tăng tốc.',
         },
       ],
     },
@@ -91,7 +95,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Mỗi số tốn `O(MAXS / 64)` nên tổng là `O(n · S / 64)`, bộ nhớ chỉ `MAXS / 8` byte. Kích thước bitset phải là hằng số và nên đặt toàn cục.',
+      explain: 'Mỗi số tốn khoảng `MAXS / 64` phép tính trên số 64 bit, nên tổng thời gian là $O(n S / 64)$, với $S$ là tổng lớn nhất. Bộ nhớ chỉ `MAXS / 8` byte. Kích thước bitset phải là hằng số và nên đặt toàn cục.',
     },
   ],
 };

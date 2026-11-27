@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Prim cũng tìm cây khung nhỏ nhất (MST) như Kruskal, nhưng theo kiểu "mọc cây": bắt đầu từ một đỉnh, mỗi bước thêm vào cây **cạnh rẻ nhất** nối một đỉnh trong cây với một đỉnh ngoài cây.',
+          text: 'Prim cũng tìm cây khung nhỏ nhất (MST) như Kruskal, nhưng cho cây lớn dần từ một đỉnh. Mỗi bước, Prim thêm vào cây cạnh rẻ nhất nối một đỉnh trong cây với một đỉnh ngoài cây.',
         },
         {
           type: 'p',
-          text: 'Cách làm rất giống Dijkstra: `key[v]` là trọng số cạnh rẻ nhất nối `v` với cây hiện tại. Mỗi bước lấy đỉnh ngoài cây có `key` nhỏ nhất, đưa vào cây, rồi cập nhật `key` các đỉnh kề. Khác Dijkstra ở chỗ so sánh `w` chứ không phải `dist[u] + w`.',
+          text: 'Cách cài đặt giống Dijkstra. Gọi $\\mathit{key}[v]$ là trọng số của cạnh rẻ nhất nối $v$ với cây hiện tại. Mỗi bước lấy đỉnh ngoài cây có $\\mathit{key}$ nhỏ nhất, đưa vào cây, rồi cập nhật $\\mathit{key}$ của các đỉnh kề. Điểm khác là Prim so sánh $w$ với $\\mathit{key}[v]$, còn Dijkstra so sánh $\\mathit{dist}[u] + w$ với $\\mathit{dist}[v]$.',
         },
       ],
     },
@@ -22,18 +22,22 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Gán `key[v] = INF`, `key[1] = 0`, đẩy `{0, 1}` vào priority queue.',
-            'Lấy `{k, u}` nhỏ nhất; nếu `u` đã trong cây thì bỏ qua, ngược lại đưa `u` vào cây và cộng `k` vào đáp án.',
-            'Với mỗi cạnh `(u, v, w)` mà `v` chưa trong cây và `w < key[v]`: gán `key[v] = w`, đẩy `{w, v}` vào queue.',
-            'Lặp đến khi queue rỗng. Độ phức tạp `O(E log V)`.',
+            'Khởi tạo $\\mathit{key}[v] = +\\infty$ với mọi $v$, riêng $\\mathit{key}[1] = 0$. Đẩy cặp $(0, 1)$ vào hàng đợi ưu tiên (priority queue).',
+            'Lấy ra cặp $(k, u)$ có $k$ nhỏ nhất. Nếu $u$ đã ở trong cây thì bỏ qua; ngược lại đưa $u$ vào cây và cộng $k$ vào đáp án.',
+            'Với mỗi cạnh $(u, v)$ trọng số $w$ mà $v$ chưa ở trong cây và $w < \\mathit{key}[v]$, gán `key[v] = w` rồi đẩy cặp $(w, v)$ vào hàng đợi.',
+            'Lặp đến khi hàng đợi rỗng.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Với $n$ đỉnh và $m$ cạnh, độ phức tạp là $O(m \\log n)$. Ở đây $\\log n$ là logarit cơ số 2 của $n$, bằng khoảng 17 khi $n = 10^5$.',
         },
         {
           type: 'table',
           headers: ['Tiêu chí', 'Kruskal', 'Prim'],
           rows: [
-            ['Cách làm', 'Xét cạnh tăng dần, dùng DSU', 'Mọc cây từ một đỉnh, dùng heap'],
-            ['Độ phức tạp', '`O(E log E)`', '`O(E log V)` hoặc `O(V^2)` với ma trận'],
+            ['Cách làm', 'Xét cạnh tăng dần, dùng DSU', 'Cho cây lớn dần từ một đỉnh, dùng heap'],
+            ['Độ phức tạp', '$O(m \\log m)$', '$O(m \\log n)$, hoặc $O(n^2)$ với ma trận kề'],
             ['Hợp với', 'Đồ thị thưa, danh sách cạnh', 'Đồ thị dày, ma trận kề'],
           ],
         },
@@ -46,13 +50,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Với đồ thị đầy đủ (ví dụ `n` điểm trên mặt phẳng, cạnh là khoảng cách), dùng Prim `O(V^2)` không heap: mỗi bước quét tìm đỉnh có `key` nhỏ nhất.',
+          text: 'Với đồ thị đầy đủ, ví dụ $n$ điểm trên mặt phẳng với trọng số cạnh là khoảng cách, dùng Prim $O(n^2)$ không cần heap. Mỗi bước quét qua mọi đỉnh ngoài cây để tìm đỉnh có $\\mathit{key}$ nhỏ nhất.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Phải đếm số đỉnh đã vào cây: nếu nhỏ hơn `n` thì đồ thị không liên thông. Tổng trọng số dùng `long long`.',
+          text: 'Phải đếm số đỉnh đã vào cây: nếu ít hơn $n$ thì đồ thị không liên thông. Tổng trọng số lưu bằng `long long`.',
         },
       ],
     },
@@ -106,7 +110,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp `O(E log V)`. Biến đếm `cnt` giúp phát hiện đồ thị không liên thông.',
+        'Độ phức tạp $O(m \\log n)$. Trong code, mảng $\\mathit{key}$ có tên `key_`. Biến đếm `cnt` giúp phát hiện đồ thị không liên thông.',
     },
   ],
 };

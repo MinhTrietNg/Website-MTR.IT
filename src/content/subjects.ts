@@ -32,7 +32,7 @@ export const subjects: Subject[] = [
     title: 'Số học và Tổ hợp',
     tagline: 'Modulo, sàng nguyên tố, đếm tổ hợp',
     description:
-      'Nền tảng toán cho lập trình thi đấu: ước bội, số nguyên tố, modulo, lũy thừa nhanh, tổ hợp và các công cụ số học nâng cao. Mốc THCS: chặng 1–2. Chặng 1 có thêm bài hình học trên tọa độ (tam giác, hình chữ nhật) mức THCS.',
+      'Nền tảng toán cho lập trình thi đấu: ước bội, số nguyên tố, modulo, lũy thừa nhanh, tổ hợp và các công cụ số học nâng cao. Mốc THCS: chặng 1 và 2. Chặng 1 có thêm bài hình học trên tọa độ (tam giác, hình chữ nhật) mức THCS.',
     status: 'available',
     glyph: 'Σ',
     track: 'core',
@@ -43,7 +43,7 @@ export const subjects: Subject[] = [
     title: 'Quy hoạch động',
     tagline: 'Trạng thái, chuyển trạng thái và tối ưu',
     description:
-      'Từ đệ quy có nhớ đến các bài kinh điển (cái túi, LIS, LCS) và các dạng mở rộng trạng thái: chia đoạn, trên đoạn, bitmask, chữ số, cấu hình thứ k, trò chơi, xác suất. Mốc THCS: chặng 1–2 và bài chia dãy thành đoạn (bản O(n^2)).',
+      'Từ đệ quy có nhớ đến các bài nền tảng (cái túi, LIS, LCS) và các dạng mở rộng trạng thái: chia đoạn, trên đoạn, bitmask, chữ số, cấu hình thứ k, trò chơi, xác suất. Mốc THCS: chặng 1 và 2, cùng bài chia dãy thành đoạn (bản O(n²)).',
     status: 'available',
     glyph: 'DP',
     track: 'core',
@@ -65,7 +65,7 @@ export const subjects: Subject[] = [
     title: 'Lý thuyết đồ thị',
     tagline: 'Từ BFS/DFS đến khớp cầu, cây khung và LCA',
     description:
-      'Lộ trình đồ thị đầy đủ cho kỳ thi HSG: duyệt đồ thị, đường đi ngắn nhất, DSU, cây khung, liên thông nâng cao, kỹ thuật trên cây và phần mở rộng cho VOI. Mốc THCS: chặng 1–2 (trừ bipartite, cycle-detection); phần này chỉ cần Nền tảng thuật toán. Các bài QHĐ trên DAG/cây cần Nhập môn QHĐ, phân rã nặng nhẹ cần segment tree ở Cấu trúc dữ liệu.',
+      'Lộ trình đồ thị đầy đủ cho kỳ thi HSG: duyệt đồ thị, đường đi ngắn nhất, DSU, cây khung, liên thông nâng cao, kỹ thuật trên cây và phần mở rộng cho VOI. Mốc THCS: chặng 1 và 2, trừ Đồ thị hai phía và Phát hiện chu trình. Học mốc THCS chỉ cần xong Nền tảng thuật toán. Các bài quy hoạch động trên DAG và trên cây cần học Nhập môn quy hoạch động trước. Phân rã nặng nhẹ cần cây phân đoạn (segment tree) ở Cấu trúc dữ liệu.',
     status: 'available',
     glyph: 'G',
     track: 'core',
@@ -96,7 +96,7 @@ export const subjects: Subject[] = [
   {
     id: 'advanced',
     title: 'Kỹ thuật nâng cao',
-    tagline: 'Chia để trị, offline, bitset, tối ưu QHĐ',
+    tagline: 'Chia để trị, offline, bitset, tối ưu quy hoạch động',
     description:
       'Các kỹ thuật tổng hợp ở câu khó HSG THPT và đề HSG Quốc gia: chia để trị, chia đôi tập, bitset, xử lý offline và tối ưu quy hoạch động. Mốc THCS: không có.',
     status: 'available',

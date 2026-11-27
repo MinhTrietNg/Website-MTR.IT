@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Trong thi, ta gần như luôn dùng `sort(a.begin(), a.end())` có sẵn, chạy `O(n log n)`. Khi muốn thứ tự khác tăng dần, ta đưa thêm một **hàm so sánh** `cmp(x, y)`: trả về `true` nghĩa là "`x` phải đứng **trước** `y`".',
+          text: 'Khi đi thi, ta gần như luôn dùng hàm `sort(a.begin(), a.end())` có sẵn, chạy trong $O(n \\log n)$. Ở đây $\\log n$ tính theo cơ số 2; vì $2^{20} \\approx 10^6$, sắp xếp $10^6$ số chỉ tốn cỡ $2 \\cdot 10^7$ phép so sánh. Khi cần thứ tự khác tăng dần, ta đưa thêm một **hàm so sánh** `cmp(x, y)`. Hàm này trả về `true` khi phần tử thứ nhất phải đứng trước phần tử thứ hai.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: xếp hạng học sinh theo điểm giảm dần, cùng điểm thì theo tên tăng dần. Danh sách `Dung 9, An 8, Binh 9, Chi 8` sau khi sắp là `Binh 9, Dung 9, An 8, Chi 8`.',
+          text: 'Ví dụ, xếp hạng học sinh theo điểm giảm dần, cùng điểm thì theo tên tăng dần. Danh sách `Dung 9, An 8, Binh 9, Chi 8` sau khi sắp là `Binh 9, Dung 9, An 8, Chi 8`.',
         },
       ],
     },
@@ -27,16 +27,16 @@ const content: TopicContent = {
             ['`sort(a.begin(), a.end(), greater<int>())`', 'Giảm dần.'],
             ['`sort(..., [](const T& x, const T& y) { return ...; })`', 'Sắp theo lambda tự viết.'],
             ['`if (x.k1 != y.k1) return x.k1 > y.k1; return x.k2 < y.k2;`', 'Nhiều khóa: khóa 1 giảm, bằng nhau thì khóa 2 tăng.'],
-            ['`stable_sort(...)`', 'Như `sort` nhưng phần tử bằng nhau giữ thứ tự ban đầu.'],
-            ['`iota(id.begin(), id.end(), 0)` rồi sắp `id`', 'Sắp **chỉ số**: giữ nguyên mảng gốc, biết phần tử đứng thứ mấy lúc đầu.'],
+            ['`stable_sort(...)`', 'Giống `sort`, nhưng các phần tử bằng nhau giữ thứ tự ban đầu.'],
+            ['`iota(id.begin(), id.end(), 0)` rồi sắp `id`', 'Sắp mảng chỉ số: mảng gốc giữ nguyên, và biết mỗi phần tử lúc đầu đứng thứ mấy.'],
           ],
         },
         {
           type: 'steps',
           items: [
-            'Liệt kê các khóa theo thứ tự ưu tiên và chiều (tăng hay giảm) của từng khóa.',
-            'Viết lambda: so khóa 1, nếu khác nhau thì trả kết quả luôn; nếu bằng thì so khóa 2, và cứ thế.',
-            'Kiểm tra quy tắc **strict weak ordering**: `cmp(x, x)` phải là `false`; nếu `cmp(x, y)` đúng thì `cmp(y, x)` sai; nếu `cmp(x, y)` và `cmp(y, z)` đúng thì `cmp(x, z)` đúng.',
+            'Liệt kê các khóa theo thứ tự ưu tiên, kèm chiều tăng hay giảm của từng khóa.',
+            'Viết lambda: so khóa 1, nếu khác nhau thì trả kết quả ngay; nếu bằng nhau thì so tiếp khóa 2, và cứ thế.',
+            'Kiểm tra quy tắc **strict weak ordering**. `cmp(x, x)` phải là `false`. Nếu `cmp(x, y)` đúng thì `cmp(y, x)` sai. Nếu `cmp(x, y)` và `cmp(y, z)` cùng đúng thì `cmp(x, z)` đúng.',
           ],
         },
       ],
@@ -48,13 +48,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Cần in ra vị trí ban đầu thì sắp mảng chỉ số, hoặc lưu `pair(giá trị, chỉ số)`. Muốn giữ thứ tự nhập cho các phần tử bằng nhau thì dùng `stable_sort`, vì `sort` không hứa điều đó.',
+          text: 'Cần in ra vị trí ban đầu thì sắp mảng chỉ số, hoặc lưu `pair(giá trị, chỉ số)`. Muốn các phần tử bằng nhau giữ thứ tự nhập thì dùng `stable_sort`, vì `sort` không bảo đảm điều này.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tuyệt đối không dùng `<=` hoặc `>=` trong hàm so sánh: khi `x == y` hàm trả `true`, vi phạm strict weak ordering, có thể làm chương trình chạy sai hoặc bị lỗi khi chạy (RE). Truyền tham số bằng `const T&` để không phải sao chép struct lớn.',
+          text: 'Không dùng `<=` hoặc `>=` trong hàm so sánh. Khi hai phần tử bằng nhau, hàm sẽ trả `true` và vi phạm strict weak ordering. Khi đó chương trình có thể cho kết quả sai hoặc bị lỗi khi chạy (RE). Truyền tham số bằng `const T&` để không phải sao chép struct lớn.',
         },
       ],
     },
@@ -100,7 +100,7 @@ int main() {
 }
 `,
       explain:
-        'Cả `sort` và `stable_sort` đều `O(n log n)`. Hàm so sánh chỉ dùng `<` hoặc `>` để luôn đúng quy tắc strict weak ordering.',
+        'Cả `sort` và `stable_sort` đều chạy trong $O(n \\log n)$. Hàm so sánh chỉ dùng `<` hoặc `>`, nên luôn đúng quy tắc strict weak ordering.',
     },
   ],
 };

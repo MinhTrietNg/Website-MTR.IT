@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Tìm kiếm theo chiều sâu (Depth-First Search, DFS) giống cách đi mê cung: cứ đi tiếp sang một đỉnh chưa thăm; khi bị kẹt thì **quay lui (backtrack)** về đỉnh trước đó và thử ngả khác.',
+          text: 'Tìm kiếm theo chiều sâu (Depth-First Search, DFS) cứ đi tiếp sang một đỉnh kề chưa thăm. Khi hết đường thì **quay lui (backtrack)** về đỉnh trước đó và thử ngả khác. Đi trong mê cung cũng làm như vậy.',
         },
         {
           type: 'p',
-          text: 'DFS thường viết bằng đệ quy, rất ngắn. Nó là nền tảng cho nhiều thuật toán: đếm thành phần liên thông, tìm chu trình, sắp xếp topo, tìm cầu và khớp, thành phần liên thông mạnh. Ghi lại thời điểm vào `tin[u]` và ra `tout[u]` của mỗi đỉnh giúp trả lời nhiều câu hỏi về cấu trúc đồ thị.',
+          text: 'DFS thường viết bằng đệ quy, hàm chỉ vài dòng. Nhiều thuật toán dựa trên DFS: đếm thành phần liên thông, tìm chu trình, sắp xếp tô-pô, tìm cầu và khớp, tìm thành phần liên thông mạnh. Ghi lại thời điểm vào $\\mathit{tin}[u]$ và thời điểm ra $\\mathit{tout}[u]$ của mỗi đỉnh $u$ giúp trả lời nhiều câu hỏi về cấu trúc đồ thị.',
         },
       ],
     },
@@ -22,11 +22,15 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Gọi `dfs(u)`: đánh dấu `vis[u] = true`, ghi `tin[u]`.',
-            'Duyệt từng đỉnh kề `v` của `u`; nếu `v` chưa thăm thì gọi `dfs(v)`.',
-            'Khi duyệt xong mọi đỉnh kề, ghi `tout[u]` và trở về.',
-            'Ở hàm `main`, gọi `dfs` cho mọi đỉnh chưa thăm để phủ cả đồ thị không liên thông. Độ phức tạp `O(V + E)`.',
+            'Hàm `dfs(u)` gán `vis[u] = true` và ghi thời điểm vào `tin[u]`.',
+            'Duyệt từng đỉnh kề $v$ của $u$. Nếu $v$ chưa thăm thì gọi `dfs(v)`.',
+            'Khi đã duyệt hết các đỉnh kề, ghi thời điểm ra `tout[u]` rồi trở về.',
+            'Trong hàm `main`, gọi `dfs` cho mọi đỉnh chưa thăm để phủ cả đồ thị không liên thông. Độ phức tạp là $O(n + m)$, với $n$ là số đỉnh, $m$ là số cạnh.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Chạy tay trên đồ thị có ba cạnh $(1, 2)$, $(1, 3)$, $(2, 4)$, bắt đầu từ đỉnh 1. Thứ tự thăm là 1, 2, 4, 3.',
         },
         {
           type: 'table',
@@ -39,10 +43,6 @@ const content: TopicContent = {
             ['5', '1', 'Đi tới 3', '1, 3'],
           ],
         },
-        {
-          type: 'p',
-          text: 'Bảng trên chạy tay trên đồ thị có cạnh 1-2, 1-3, 2-4: thứ tự thăm là 1, 2, 4, 3.',
-        },
       ],
     },
     {
@@ -52,13 +52,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Dùng biến toàn cục `timer` để gán `tin`/`tout`. Đỉnh `u` là tổ tiên của `v` khi và chỉ khi `tin[u] <= tin[v]` và `tout[v] <= tout[u]`.',
+          text: 'Dùng một biến đếm toàn cục, trong code mẫu là `timer_`, để ghi $\\mathit{tin}$ và $\\mathit{tout}$. Đỉnh $u$ là tổ tiên của $v$ trong cây DFS khi và chỉ khi $\\mathit{tin}[u] \\le \\mathit{tin}[v]$ và $\\mathit{tout}[v] \\le \\mathit{tout}[u]$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Đệ quy sâu tới `10^5`–`10^6` tầng có thể tràn ngăn xếp (stack overflow), nhất là khi đồ thị là một đường thẳng. Khi đó chuyển sang DFS bằng `stack` tự quản lý hoặc kiểm tra giới hạn stack của trình chấm.',
+          text: 'Đệ quy sâu từ $10^5$ đến $10^6$ tầng có thể tràn ngăn xếp (stack overflow), nhất là khi các đỉnh nối thành một đường dài. Khi đó chuyển sang DFS dùng `stack` tự quản lý, hoặc kiểm tra giới hạn stack của trình chấm.',
         },
       ],
     },
@@ -105,7 +105,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi đỉnh và mỗi cạnh được xét hằng số lần nên độ phức tạp `O(V + E)`. Chú ý độ sâu đệ quy có thể bằng `n`.',
+        'Mỗi đỉnh được thăm một lần, mỗi cạnh được xét hai lần (một lần từ mỗi đầu), nên độ phức tạp là $O(n + m)$. Độ sâu đệ quy có thể lên tới $n$.',
     },
   ],
 };

@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều bài hỏi "giá trị **lớn nhất** (hoặc **nhỏ nhất**) là bao nhiêu để vẫn làm được việc X". Thay vì tìm thẳng đáp án, ta **đoán** một giá trị `x` rồi hỏi: "với `x` thì làm được không?". Câu hỏi đó là **hàm kiểm tra** `check(x)`.',
+          text: 'Nhiều bài hỏi giá trị lớn nhất hoặc nhỏ nhất là bao nhiêu để vẫn làm được một việc nào đó. Ta không tìm thẳng đáp án mà đoán một giá trị $x$, rồi hỏi với $x$ thì có làm được không. Câu hỏi đó được viết thành **hàm kiểm tra** `check(x)`.',
         },
         {
           type: 'p',
-          text: 'Mấu chốt: `check` phải **đơn điệu**. Nghĩa là các giá trị làm được nằm liền một phía, ví dụ: Đ Đ Đ Đ S S S. Khi đó ta chặt nhị phân để tìm chỗ đổi từ Đúng sang Sai, giống tìm kiếm nhị phân trên mảng.',
+          text: 'Hàm `check` phải **đơn điệu**, tức các giá trị làm được nằm liền về một phía. Ví dụ, xét $x$ tăng dần thì kết quả của `check` là đúng, đúng, đúng, đúng, sai, sai, sai. Khi đó ta chặt nhị phân để tìm chỗ đổi từ đúng sang sai, giống tìm kiếm nhị phân trên mảng.',
         },
         {
           type: 'p',
-          text: 'Ví dụ (cưa gỗ): 4 cây cao `20 15 10 17`, cần lấy ít nhất `7` mét gỗ. Đặt lưỡi cưa ở độ cao `H`, mỗi cây cao hơn `H` cho phần dư. Tìm `H` lớn nhất. `H = 15` cho `5 + 0 + 0 + 2 = 7` (đủ), `H = 16` cho `4 + 0 + 0 + 1 = 5` (thiếu). Đáp án `15`.',
+          text: 'Ví dụ bài cưa gỗ: có 4 cây cao 20, 15, 10, 17 và cần lấy ít nhất $M = 7$ mét gỗ. Đặt lưỡi cưa ở độ cao $H$, mỗi cây cao hơn $H$ cho phần gỗ nằm trên lưỡi cưa. Cần tìm $H$ lớn nhất.',
+        },
+        {
+          type: 'p',
+          text: 'Với $H = 15$, ta thu được $5 + 0 + 0 + 2 = 7$ mét, vừa đủ. Với $H = 16$, ta chỉ thu được $4 + 0 + 0 + 1 = 5$ mét, bị thiếu. Đáp án là 15.',
         },
       ],
     },
@@ -26,33 +30,43 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Viết `check(x)` và kiểm tra tính đơn điệu: nếu `x` làm được thì mọi giá trị "dễ hơn" `x` cũng làm được.',
-            'Chọn khoảng `[lo, hi]` chắc chắn chứa đáp án. Ví dụ cưa gỗ: `lo = 0`, `hi = max(a)`.',
-            'Lặp khi `lo < hi`: lấy `mid = lo + (hi - lo + 1) / 2`. Nếu `check(mid)` đúng thì `lo = mid`, sai thì `hi = mid - 1`. Kết thúc, `lo` là đáp án lớn nhất.',
-            'Tìm đáp án **nhỏ nhất** thì đảo lại: `mid = lo + (hi - lo) / 2`; đúng thì `hi = mid`, sai thì `lo = mid + 1`.',
-            'Đáp án **số thực**: không so `lo < hi` mà lặp cố định khoảng 100 lần, mỗi lần gán `lo = mid` hoặc `hi = mid`.',
-          ],
-        },
-        {
-          type: 'table',
-          headers: ['Lượt', 'lo', 'hi', 'mid', 'Gỗ thu được', 'check'],
-          rows: [
-            ['1', '0', '20', '10', '10+5+0+7 = 22', 'Đúng → lo = 10'],
-            ['2', '10', '20', '15', '5+0+0+2 = 7', 'Đúng → lo = 15'],
-            ['3', '15', '20', '18', '2+0+0+0 = 2', 'Sai → hi = 17'],
-            ['4', '15', '17', '16', '4+0+0+1 = 5', 'Sai → hi = 15'],
-            ['Dừng', '15', '15', '', '', 'Đáp án 15'],
+            'Viết hàm `check(x)` và kiểm tra tính đơn điệu: nếu $x$ làm được thì mọi giá trị dễ hơn $x$ cũng làm được. Trong bài cưa gỗ, giá trị dễ hơn là độ cao thấp hơn.',
+            'Chọn đoạn $[\\mathit{lo}, \\mathit{hi}]$ chắc chắn chứa đáp án. Với bài cưa gỗ, lấy $\\mathit{lo} = 0$ và $\\mathit{hi}$ bằng chiều cao của cây cao nhất.',
+            'Lặp khi $\\mathit{lo} < \\mathit{hi}$: lấy `mid = lo + (hi - lo + 1) / 2`. Nếu `check(mid)` đúng thì gán `lo = mid`, sai thì gán `hi = mid - 1`. Khi vòng lặp dừng, $\\mathit{lo}$ là đáp án lớn nhất.',
           ],
         },
         {
           type: 'p',
-          text: 'Dạng **min-max**: "chia mảng thành `k` đoạn sao cho tổng đoạn lớn nhất là nhỏ nhất" — chặt giá trị `S`, `check(S)` là tham lam cắt đoạn mỗi khi tổng vượt `S` và đếm số đoạn `≤ k`. Dạng **max-min** làm tương tự theo chiều ngược lại. Độ phức tạp chung: `O(log(khoảng) × chi phí check)`.',
+          text: 'Bảng dưới chạy tay bài cưa gỗ với $M = 7$, tìm độ cao lớn nhất.',
+        },
+        {
+          type: 'table',
+          headers: ['Lượt', '$\\mathit{lo}$', '$\\mathit{hi}$', '$\\mathit{mid}$', 'Gỗ thu được', '`check(mid)`'],
+          rows: [
+            ['1', '0', '20', '10', '$10 + 5 + 0 + 7 = 22$', 'Đúng: `lo = 10`'],
+            ['2', '10', '20', '15', '$5 + 0 + 0 + 2 = 7$', 'Đúng: `lo = 15`'],
+            ['3', '15', '20', '18', '$2 + 0 + 0 + 0 = 2$', 'Sai: `hi = 17`'],
+            ['4', '15', '17', '16', '$4 + 0 + 0 + 1 = 5$', 'Sai: `hi = 15`'],
+            ['Dừng', '15', '15', '—', '—', 'Đáp án 15'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Tìm đáp án nhỏ nhất thì làm ngược lại: lấy `mid = lo + (hi - lo) / 2`, đúng thì gán `hi = mid`, sai thì gán `lo = mid + 1`. Khi đáp án là số thực, không dừng theo điều kiện $\\mathit{lo} < \\mathit{hi}$ mà lặp cố định khoảng 100 lần, mỗi lần gán `lo = mid` hoặc `hi = mid`.',
+        },
+        {
+          type: 'p',
+          text: 'Một bài dạng min-max: chia mảng thành $k$ đoạn liên tiếp sao cho tổng lớn nhất của một đoạn là nhỏ nhất. Ta chặt nhị phân theo giá trị $S$ của tổng đó. Hàm `check(S)` cắt đoạn tham lam mỗi khi tổng vượt quá $S$, rồi kiểm tra số đoạn có không quá $k$ hay không. Dạng max-min làm tương tự theo chiều ngược lại.',
+        },
+        {
+          type: 'p',
+          text: 'Mỗi lần chặt, khoảng đáp án giảm một nửa, nên số lần gọi `check` khoảng $\\log R$, với $R$ là độ rộng khoảng đáp án. Độ phức tạp chung là $O(T \\log R)$, với $T$ là chi phí một lần gọi `check`.',
         },
         {
           type: 'callout',
           tone: 'info',
           title: 'Mở rộng: tìm kiếm tam phân',
-          text: 'Nếu hàm `f(x)` **lồi** (đi xuống rồi đi lên), muốn tìm điểm thấp nhất thì dùng tìm kiếm tam phân: lấy hai điểm `m1 < m2`, nếu `f(m1) < f(m2)` thì bỏ phần bên phải `m2`, ngược lại bỏ phần bên trái `m1`.',
+          text: 'Hàm $f(x)$ gọi là **lồi** khi nó đi xuống rồi đi lên. Muốn tìm điểm thấp nhất của hàm lồi, dùng tìm kiếm tam phân. Lấy hai điểm $m_1 < m_2$ trong khoảng đang xét. Nếu $f(m_1) < f(m_2)$ thì bỏ phần bên phải $m_2$, ngược lại bỏ phần bên trái $m_1$.',
         },
       ],
     },
@@ -63,13 +77,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Dấu hiệu nhận bài',
-          text: 'Đề có cụm "lớn nhất sao cho", "nhỏ nhất để", "tối thiểu hóa giá trị lớn nhất" và việc **kiểm tra** một đáp án dễ hơn nhiều so với **tìm** nó. Viết `check` thành hàm riêng để dễ thử tay.',
+          text: 'Đề thường có cụm "lớn nhất sao cho", "nhỏ nhất để" hoặc "tối thiểu hóa giá trị lớn nhất". Ngoài ra, kiểm tra một đáp án phải dễ hơn nhiều so với tìm ra nó. Viết `check` thành hàm riêng để dễ thử tay.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Dùng `mid = (lo + hi) / 2` kèm `lo = mid` sẽ **lặp vô hạn** khi `hi = lo + 1`; phải làm tròn lên. Tổng trong `check` dễ tràn `int`, dùng `long long`. Chọn `hi` quá nhỏ sẽ bỏ sót đáp án.',
+          text: 'Dùng `mid = (lo + hi) / 2` cùng với `lo = mid` sẽ **lặp vô hạn** khi $\\mathit{hi} = \\mathit{lo} + 1$, nên phải làm tròn lên. Tổng trong `check` dễ tràn `int`, hãy dùng `long long`. Chọn $\\mathit{hi}$ quá nhỏ sẽ bỏ sót đáp án.',
         },
       ],
     },
@@ -112,7 +126,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp `O(n log(max a))`. Vì tìm giá trị lớn nhất và gán `lo = mid` nên `mid` phải làm tròn lên, nếu không vòng lặp không dừng.',
+        'Độ phức tạp là $O(n \\log A)$, với $A$ là chiều cao của cây cao nhất. Vì tìm giá trị lớn nhất và gán `lo = mid`, nên `mid` phải làm tròn lên, nếu không vòng lặp không dừng.',
     },
   ],
 };

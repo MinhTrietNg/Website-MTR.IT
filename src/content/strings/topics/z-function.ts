@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Với xâu `s` dài `n`, `z[i]` là độ dài đoạn dài nhất bắt đầu tại `i` **trùng với tiền tố** của `s`. Quy ước `z[0] = 0` (hoặc `n`, tùy sách).',
+          text: 'Với xâu $s$ dài $n$, **hàm Z** gán cho mỗi vị trí $i$ một số $z[i]$. Số này là độ dài của đoạn dài nhất bắt đầu tại $i$ và trùng với tiền tố của $s$. Quy ước $z[0] = 0$; có sách lấy $z[0] = n$.',
         },
         {
           type: 'p',
-          text: 'Ví dụ `s = "aabxaab"` có `z = 0 1 0 0 3 1 0`. Tại `i = 4`, đoạn `"aab"` trùng ba ký tự đầu `"aab"` rồi hết xâu, nên `z[4] = 3`.',
+          text: 'Ví dụ xâu `"aabxaab"` có $z$ lần lượt là $0, 1, 0, 0, 3, 1, 0$. Tại $i = 4$, đoạn `"aab"` trùng ba ký tự đầu `"aab"` rồi hết xâu, nên $z[4] = 3$.',
         },
         {
           type: 'p',
-          text: 'Để tính nhanh, ta giữ **cửa sổ** `[l, r)`: đoạn khớp tiền tố có đầu mút phải xa nhất đã tìm được, tức `s[l..r-1] = s[0..r-l-1]`. Nếu `i` nằm trong cửa sổ thì `s[i..]` giống `s[i-l..]` ít nhất tới `r`, nên có thể "mượn" sẵn `z[i-l]` thay vì so lại từ đầu. Giống như chép bài từ bản nháp đã kiểm tra: phần đã chắc chắn thì chép luôn, chỉ dò thêm phần sau.',
+          text: 'Để tính nhanh, ta giữ **cửa sổ** $[l, r)$, là đoạn khớp tiền tố có đầu mút phải xa nhất đã tìm được, tức $s[l..r-1] = s[0..r-l-1]$. Nếu $i$ nằm trong cửa sổ thì $s[i..r-1] = s[i-l..r-l-1]$. Do đó có thể mượn sẵn $z[i-l]$, không cần so lại từ đầu. Chép bài từ bản nháp đã kiểm tra cũng vậy: phần đã biết đúng thì chép luôn, chỉ dò thêm phần sau.',
         },
       ],
     },
@@ -26,26 +26,26 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Khởi tạo `l = r = 0`, mọi `z[i] = 0`.',
-            'Với `i` từ `1` tới `n - 1`: nếu `i < r` thì gán sẵn `z[i] = min(r - i, z[i - l])`.',
-            'So tiếp từng ký tự: trong khi `i + z[i] < n` và `s[z[i]] == s[i + z[i]]` thì tăng `z[i]`.',
-            'Nếu `i + z[i] > r` thì dời cửa sổ: `l = i`, `r = i + z[i]`.',
-            '**Tìm mẫu**: tính `z` của `P + "#" + T`. Mỗi `i > m` có `z[i] == m` là một lần xuất hiện, bắt đầu tại `i - m - 1` trong `T` (đánh số từ 0).',
+            'Khởi tạo $l = r = 0$ và mọi $z[i] = 0$.',
+            'Với $i$ từ 1 đến $n - 1$: nếu $i < r$ thì gán sẵn `z[i] = min(r - i, z[i - l])`.',
+            'So tiếp từng ký tự: trong khi $i + z[i] < n$ và $s[z[i]] = s[i + z[i]]$ thì tăng $z[i]$ thêm 1.',
+            'Nếu $i + z[i] > r$ thì dời cửa sổ: `l = i`, `r = i + z[i]`.',
+            'Tìm mẫu $P$ dài $m$ trong văn bản $T$: tính $z$ của xâu nối `P + "#" + T`. Mỗi $i > m$ có $z[i] = m$ là một lần xuất hiện, bắt đầu tại vị trí $i - m - 1$ trong $T$ (đánh số từ 0).',
           ],
         },
         {
           type: 'table',
           headers: ['Tiêu chí', 'Hàm Z', 'Hàm tiền tố (KMP)'],
           rows: [
-            ['Ý nghĩa ô thứ `i`', 'Khớp tiền tố **bắt đầu** tại `i`', 'Tiền tố trùng hậu tố **kết thúc** tại `i`'],
-            ['Tìm mẫu', '`z[i] == m` trên `P#T`', '`pi[i] == m` trên `P#T`'],
-            ['Độ phức tạp', '`O(n)`', '`O(n)`'],
-            ['Đổi sang dạng kia', 'Với mỗi `i > 0`, `pi[i + z[i] - 1] = max(..., z[i])`, sau đó đi từ phải sang trái gán `pi[i] = max(pi[i], pi[i+1] - 1)`', 'Dựng lại xâu rồi tính `z` (hoặc dùng công thức tương tự)'],
+            ['Ý nghĩa ô thứ $i$', 'Khớp tiền tố, bắt đầu tại $i$', 'Tiền tố trùng hậu tố, kết thúc tại $i$'],
+            ['Tìm mẫu', '$z[i] = m$ trên xâu `P#T`', '$\\pi[i] = m$ trên xâu `P#T`'],
+            ['Độ phức tạp', '$O(n)$', '$O(n)$'],
+            ['Đổi sang dạng kia', 'Với mỗi $i > 0$, nâng $\\pi[i + z[i] - 1]$ lên ít nhất $z[i]$. Sau đó đi từ phải sang trái và gán `pi[i] = max(pi[i], pi[i + 1] - 1)`', 'Dựng lại xâu rồi tính $z$, hoặc dùng công thức tương tự'],
           ],
         },
         {
           type: 'p',
-          text: 'Vì `r` chỉ tăng và mỗi lần so trùng ở bước 3 đều đẩy `r` sang phải, tổng số lần so sánh là `O(n)`.',
+          text: 'Vì $r$ chỉ tăng và mỗi lần so trùng ở bước 3 đều đẩy $r$ sang phải, tổng số lần so sánh là $O(n)$.',
         },
       ],
     },
@@ -56,13 +56,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Khi nào chọn Z',
-          text: 'Hàm Z rất hợp với các câu hỏi "đoạn bắt đầu tại `i` khớp tiền tố bao xa", ví dụ đếm tiền tố xuất hiện ở đâu, hoặc kiểm tra `s` có chu kỳ `p` (đúng khi `p + z[p] == n`).',
+          text: 'Nên dùng hàm Z cho các câu hỏi dạng "đoạn bắt đầu tại $i$ khớp tiền tố bao xa". Ví dụ tìm những chỗ tiền tố xuất hiện, hoặc kiểm tra $s$ có chu kỳ $p$ hay không, đúng khi $p + z[p] = n$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Phải lấy `min(r - i, z[i - l])`, không được gán thẳng `z[i - l]` vì phần ngoài cửa sổ chưa được kiểm tra. Ký tự `#` phải không có trong `P` và `T`, nếu không `z[i]` có thể vượt `m`.',
+          text: 'Phải chặn bằng `z[i] = min(r - i, z[i - l])`, không được gán thẳng `z[i] = z[i - l]`, vì phần ngoài cửa sổ chưa được kiểm tra. Ký tự `\'#\'` phải không có trong $P$ và $T$. Nếu không, $z[i]$ có thể vượt $m$.',
         },
       ],
     },
@@ -109,7 +109,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi lần so trùng đều đẩy `r` sang phải nên tổng `O(n + m)`. Nhớ chặn bằng `min(r - i, z[i - l])` khi mượn giá trị trong cửa sổ.',
+        'Mỗi lần so trùng đều đẩy $r$ sang phải, nên tổng thời gian là $O(n + m)$. Khi mượn giá trị trong cửa sổ, nhớ chặn bằng `z[i] = min(r - i, z[i - l])`.',
     },
   ],
 };

@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Trọng tâm** (centroid) của cây `n` đỉnh là đỉnh mà khi xoá nó đi, mỗi mảnh còn lại có **không quá `n/2` đỉnh**. Cây nào cũng có ít nhất một trọng tâm.',
+          text: '**Trọng tâm (centroid)** của cây $n$ đỉnh là đỉnh mà khi xóa nó đi, mỗi mảnh còn lại có không quá $n/2$ đỉnh. Cây nào cũng có ít nhất một trọng tâm.',
         },
         {
           type: 'p',
-          text: 'Phân rã trọng tâm làm như sau: tìm trọng tâm `c`, xử lý mọi đường đi **đi qua `c`**, xoá `c` rồi làm lại trên từng mảnh. Mỗi lần xuống một tầng, kích thước mảnh giảm ít nhất một nửa, nên chỉ có `O(log n)` tầng. Mỗi đỉnh nằm trong `O(log n)` mảnh, tổng công việc thường là `O(n log n)`.',
+          text: 'Phân rã trọng tâm làm như sau: tìm trọng tâm $c$, xử lý mọi đường đi qua $c$, xóa $c$ rồi làm lại trên từng mảnh. Mỗi lần xuống một tầng, kích thước mảnh giảm ít nhất một nửa, nên chỉ có khoảng $\\log n$ tầng (logarit cơ số 2), chừng 17 tầng khi $n = 10^5$. Mỗi đỉnh nằm trong $O(\\log n)$ mảnh, nên tổng công việc thường là $O(n \\log n)$.',
         },
         {
           type: 'p',
-          text: 'Mấu chốt: một đường `u–v` bất kỳ đi qua **đúng một** trọng tâm được chọn sớm nhất trong các đỉnh trên đường đó. Vì vậy mỗi cặp đỉnh được đếm đúng một lần. Ví dụ đường thẳng `1-2-3-4-5`: trọng tâm là 3, các mảnh `{1, 2}` và `{4, 5}` có 2 đỉnh, không vượt quá `5/2`.',
+          text: 'Xét đường đi giữa hai đỉnh $u$ và $v$. Trong các đỉnh trên đường này, có đúng một đỉnh được chọn làm trọng tâm sớm nhất, và đường được xử lý tại trọng tâm đó. Vì vậy mỗi cặp đỉnh được đếm đúng một lần. Ví dụ với cây đường thẳng 1, 2, 3, 4, 5: trọng tâm là 3, hai mảnh $\\{1, 2\\}$ và $\\{4, 5\\}$ đều có 2 đỉnh, không vượt quá $5/2$.',
         },
       ],
     },
@@ -26,24 +26,24 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Tính `sz` của mảnh hiện tại bằng một DFS (bỏ qua đỉnh đã xoá). Gọi `total = sz[gốc mảnh]`.',
-            'Tìm trọng tâm: từ gốc mảnh, nếu có con `v` với `sz[v] * 2 > total` thì đi xuống `v`; không còn con nào như vậy thì đỉnh đang đứng là trọng tâm.',
-            'Đếm cặp qua trọng tâm `c`: duyệt lần lượt từng nhánh con, lấy danh sách độ sâu `d` của nhánh đó. Với mỗi `d`, cộng `cnt[K - d]` (số đỉnh đã gặp ở các nhánh **trước**). Xong nhánh mới thêm các `d` vào `cnt`. Khởi tạo `cnt[0] = 1` cho chính `c`.',
-            'Xoá dấu `cnt` đã dùng, đánh dấu `c` đã xoá, gọi đệ quy cho từng mảnh còn lại.',
+            'Tính $\\mathit{sz}$ của mảnh hiện tại bằng một lần DFS, bỏ qua các đỉnh đã xóa. Gọi $\\mathit{total}$ là $\\mathit{sz}$ của gốc mảnh.',
+            'Tìm trọng tâm: bắt đầu từ gốc mảnh, nếu có con $v$ với $2 \\cdot \\mathit{sz}[v] > \\mathit{total}$ thì đi xuống $v$. Khi không còn con nào như vậy, đỉnh đang đứng là trọng tâm.',
+            'Đếm cặp có khoảng cách đúng $K$ qua trọng tâm $c$: khởi tạo $\\mathit{cnt}[0] = 1$ cho chính $c$. Duyệt lần lượt từng nhánh con và lấy danh sách độ sâu $d$ của nhánh đó. Với mỗi $d$, cộng $\\mathit{cnt}[K - d]$, tức số đỉnh có độ sâu $K - d$ ở các nhánh trước. Xong một nhánh mới thêm các độ sâu của nó vào $\\mathit{cnt}$.',
+            'Xóa các ô $\\mathit{cnt}$ đã dùng, đánh dấu $c$ đã xóa, rồi gọi đệ quy cho từng mảnh còn lại.',
           ],
         },
         {
           type: 'table',
-          headers: ['Bài toán', 'Việc làm tại mỗi trọng tâm c', 'Độ phức tạp'],
+          headers: ['Bài toán', 'Việc tại trọng tâm', 'Độ phức tạp'],
           rows: [
-            ['Đếm cặp có khoảng cách đúng K', 'Ghép độ sâu từ các nhánh khác nhau bằng mảng `cnt`', '`O(n log n)`'],
-            ['Đếm cặp có khoảng cách ≤ K', 'Sắp xếp độ sâu, hai con trỏ, trừ phần cặp cùng nhánh', '`O(n log² n)`'],
-            ['Tô màu đỉnh, hỏi đỉnh tô gần nhất', 'Lưu `best[c]` = khoảng cách nhỏ nhất từ c tới đỉnh tô trong mảnh của c; truy vấn đi theo các tổ tiên trên cây trọng tâm', '`O(log n)` mỗi thao tác (khi lưu sẵn khoảng cách)'],
+            ['Đếm cặp có khoảng cách đúng $K$', 'Ghép độ sâu từ các nhánh khác nhau bằng mảng $\\mathit{cnt}$', '$O(n \\log n)$'],
+            ['Đếm cặp có khoảng cách không quá $K$', 'Sắp xếp độ sâu, dùng hai con trỏ, rồi trừ các cặp nằm cùng nhánh', '$O(n \\log^2 n)$'],
+            ['Tô màu đỉnh, hỏi đỉnh đã tô gần nhất', 'Lưu $\\mathit{best}[c]$ là khoảng cách nhỏ nhất từ $c$ tới một đỉnh đã tô trong mảnh của $c$; truy vấn đi qua các tổ tiên trên cây trọng tâm', '$O(\\log n)$ mỗi thao tác, khi đã lưu sẵn khoảng cách'],
           ],
         },
         {
           type: 'p',
-          text: 'Với bài tô màu: tô đỉnh `v` thì đi qua mọi tổ tiên `c` của `v` trên **cây trọng tâm** và cập nhật `best[c] = min(best[c], dist(c, v))`. Hỏi đỉnh `v` thì lấy min của `best[c] + dist(c, v)` trên cùng các tổ tiên. Có `O(log n)` tổ tiên nên mỗi thao tác rất nhanh.',
+          text: 'Với bài tô màu, gọi $\\operatorname{dist}(c, v)$ là khoảng cách giữa hai đỉnh $c$ và $v$. Khi tô đỉnh $v$, ta đi qua mọi tổ tiên $c$ của $v$ trên cây trọng tâm và thay $\\mathit{best}[c]$ bằng $\\min(\\mathit{best}[c], \\operatorname{dist}(c, v))$. Khi hỏi đỉnh $v$, ta lấy giá trị nhỏ nhất của $\\mathit{best}[c] + \\operatorname{dist}(c, v)$ trên cùng các tổ tiên đó. Đỉnh $v$ chỉ có $O(\\log n)$ tổ tiên nên mỗi thao tác tốn $O(\\log n)$.',
         },
       ],
     },
@@ -54,13 +54,17 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Luôn tính lại `sz` cho từng mảnh trước khi tìm trọng tâm, vì `sz` cũ là của cây lớn hơn. Khi đếm cặp, ghép nhánh mới với các nhánh **đã duyệt** thì tự động không đếm cặp nằm cùng một nhánh. Cắt DFS thu độ sâu khi `d > K` để tiết kiệm thời gian.',
+          text: 'Luôn tính lại $\\mathit{sz}$ cho từng mảnh trước khi tìm trọng tâm, vì $\\mathit{sz}$ cũ là của cây lớn hơn. Khi đếm cặp, chỉ ghép nhánh mới với các nhánh đã duyệt thì sẽ không đếm cặp nằm cùng một nhánh. Dừng DFS thu độ sâu khi $d > K$ để tiết kiệm thời gian.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Mảng `cnt` phải được xoá về 0 **chỉ ở những ô đã dùng**; xoá cả mảng mỗi lần sẽ thành `O(n²)`. Số cặp có thể tới `n(n-1)/2`, nhớ dùng `long long`. Mọi DFS đều phải bỏ qua đỉnh đã đánh dấu `removed`. Các hàm `calcSize`, `findCentroid`, `collect` trong code mẫu là **đệ quy**: ở lần phân rã đầu tiên trên cây đường thẳng `n ~ 2·10^5`, độ sâu đệ quy bằng `n` và có thể tràn stack trên máy chấm giới hạn stack nhỏ; khi đó viết lại bằng BFS (lấy thứ tự, tính kích thước bằng cách duyệt ngược) như ở bài HLD. Các lần phân rã sau chỉ sâu tối đa bằng kích thước thành phần.',
+          text: 'Chỉ xóa về 0 **những ô của mảng `cnt` đã dùng**; xóa cả mảng ở mỗi trọng tâm sẽ thành $O(n^2)$. Số cặp có thể tới $n(n-1)/2$, nên dùng `long long`. Mọi DFS đều phải bỏ qua đỉnh đã đánh dấu `removed_`.',
+        },
+        {
+          type: 'p',
+          text: 'Các hàm `calcSize`, `findCentroid`, `collect` trong code mẫu thứ nhất là đệ quy. Ở lần phân rã đầu, cây đường thẳng với $n$ cỡ $2 \\cdot 10^5$ cho độ sâu đệ quy bằng $n$, dễ tràn stack khi máy chấm giới hạn stack nhỏ. Khi đó viết lại bằng BFS như ở bài HLD: lấy thứ tự duyệt, rồi duyệt ngược để tính kích thước. Các lần phân rã sau chỉ sâu tối đa bằng kích thước của mảnh.',
         },
       ],
     },
@@ -136,7 +140,7 @@ int main() {
 }
 `,
       explain:
-        'Có `O(log n)` tầng, mỗi tầng duyệt tổng cộng `O(n)` đỉnh nên độ phức tạp `O(n log n)`. Chú ý ghép mỗi nhánh với các nhánh trước rồi mới thêm vào `cnt`, để không đếm cặp cùng nhánh.',
+        'Có $O(\\log n)$ tầng, mỗi tầng duyệt tổng cộng $O(n)$ đỉnh, nên độ phức tạp là $O(n \\log n)$. Mỗi nhánh được ghép với các nhánh trước rồi mới thêm vào `cnt`, để không đếm cặp nằm cùng nhánh.',
     },
     {
       title: 'Tô màu đỉnh, hỏi đỉnh đã tô gần nhất (Xenia and Tree)',
@@ -245,7 +249,7 @@ int main() {
 }
 `,
       explain:
-        'Khi dựng cây trọng tâm, lưu `cpar[c]` (trọng tâm cha), `clev[c]` (mức) và `dist_[k][v]` (khoảng cách từ `v` tới tổ tiên trọng tâm mức `k`, tính bằng BFS trong thành phần). Đường đi giữa hai đỉnh bất kỳ luôn đi qua một tổ tiên trọng tâm chung của chúng, nên `paint` cập nhật `best` trên chuỗi `O(log n)` tổ tiên và `query` lấy min `best[c] + dist_[clev[c]][v]` trên cùng chuỗi. Dựng `O(n log n)`, mỗi thao tác `O(log n)`. Toàn bộ dùng stack và BFS tường minh nên không tràn stack trên cây đường thẳng.',
+        'Lúc dựng, code lưu `cpar[c]` (trọng tâm cha), `clev[c]` (mức) và `dist_[k][v]` (khoảng cách từ $v$ tới tổ tiên trọng tâm mức $k$, tính bằng BFS trong mảnh). Đường đi giữa hai đỉnh bất kỳ luôn đi qua một tổ tiên trọng tâm chung của chúng. Vì vậy `paint` cập nhật `best` trên $O(\\log n)$ tổ tiên, còn `query` lấy giá trị nhỏ nhất của `best[c] + dist_[clev[c]][v]` trên cùng các tổ tiên đó. Dựng mất $O(n \\log n)$, mỗi thao tác mất $O(\\log n)$; code chỉ dùng stack và BFS tường minh nên không tràn stack trên cây đường thẳng.',
     },
   ],
 };

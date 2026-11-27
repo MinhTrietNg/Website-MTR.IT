@@ -8,11 +8,22 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Trên đồ thị vô hướng, **cầu (bridge)** là cạnh mà xóa đi thì số thành phần liên thông tăng. **Khớp (articulation point)** là đỉnh mà xóa đi (cùng các cạnh nối nó) thì số thành phần liên thông tăng. Ví dụ: con đường duy nhất nối hai khu dân cư.',
+          text: 'Bài này xét đồ thị vô hướng với hai khái niệm sau:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Cầu (bridge)**: cạnh mà khi xóa đi thì số thành phần liên thông tăng, ví dụ con đường duy nhất nối hai khu dân cư.',
+            '**Khớp (articulation point)**: đỉnh mà khi xóa đi cùng các cạnh nối với nó thì số thành phần liên thông tăng.',
+          ],
         },
         {
           type: 'p',
-          text: 'Thuật toán Tarjan chạy một lần DFS, gán `num[u]` là thứ tự thăm và `low[u]` là `num` nhỏ nhất mà cây con của `u` **với tới được** bằng một cạnh ngược. Nếu cây con của `v` không thoát được lên trên `u` thì cạnh `u-v` là cầu. Bỏ hết cầu sẽ được các thành phần **2-cạnh liên thông**; tách tại khớp sẽ được các thành phần **2-đỉnh liên thông**.',
+          text: 'Thuật toán Tarjan chạy một lần DFS và gán cho mỗi đỉnh $u$ hai số. Số $\\mathit{num}[u]$ là thứ tự thăm $u$. Số $\\mathit{low}[u]$ là giá trị $\\mathit{num}$ nhỏ nhất mà cây con gốc $u$ với tới được bằng một cạnh ngược.',
+        },
+        {
+          type: 'p',
+          text: 'Xét $v$ là con của $u$ trong cây DFS. Nếu cây con gốc $v$ không với tới được $u$ hay tổ tiên nào của $u$ thì cạnh $(u, v)$ là cầu. Bỏ hết cầu thì đồ thị tách thành các **thành phần 2-cạnh liên thông**; tách tại các khớp thì được các thành phần 2-đỉnh liên thông.',
         },
       ],
     },
@@ -22,20 +33,20 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'DFS từ đỉnh `u`: gán `num[u] = low[u] = ++timer`.',
-            'Với cạnh tới `v` đã thăm (không phải cạnh vừa đi xuống): `low[u] = min(low[u], num[v])`.',
-            'Với `v` chưa thăm: gọi `dfs(v)`, rồi `low[u] = min(low[u], low[v])`.',
-            'Nếu `low[v] > num[u]` thì cạnh `u-v` là cầu.',
-            'Nếu `low[v] >= num[u]` và `u` không phải gốc thì `u` là khớp. Gốc là khớp khi có từ 2 con trở lên trong cây DFS.',
+            'DFS từ đỉnh $u$: gán `num[u] = low[u] = ++timer`.',
+            'Với cạnh tới đỉnh $v$ đã thăm, trừ cạnh vừa đi xuống $u$: gán `low[u] = min(low[u], num[v])`.',
+            'Với $v$ chưa thăm: gọi `dfs(v)`, rồi gán `low[u] = min(low[u], low[v])`.',
+            'Nếu $\\mathit{low}[v] > \\mathit{num}[u]$ thì cạnh $(u, v)$ là cầu.',
+            'Nếu $\\mathit{low}[v] \\ge \\mathit{num}[u]$ và $u$ không phải gốc thì $u$ là khớp. Gốc là khớp khi nó có từ hai con trở lên trong cây DFS.',
           ],
         },
         {
           type: 'table',
           headers: ['Điều kiện', 'Kết luận'],
           rows: [
-            ['`low[v] > num[u]`', 'Cạnh `u-v` là cầu'],
-            ['`low[v] >= num[u]`, `u` không phải gốc', '`u` là khớp'],
-            ['`u` là gốc, số con DFS `>= 2`', '`u` là khớp'],
+            ['$\\mathit{low}[v] > \\mathit{num}[u]$', 'Cạnh $(u, v)$ là cầu'],
+            ['$\\mathit{low}[v] \\ge \\mathit{num}[u]$ và $u$ không phải gốc', '$u$ là khớp'],
+            ['$u$ là gốc và có từ 2 con trong cây DFS', '$u$ là khớp'],
           ],
         },
       ],
@@ -47,13 +58,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Truyền **chỉ số cạnh** cha thay vì đỉnh cha khi bỏ qua cạnh vừa đi xuống. Cách này xử lý đúng cả khi có cạnh lặp (hai cạnh song song giữa `u` và `v` thì không cạnh nào là cầu).',
+          text: 'Để bỏ qua cạnh vừa đi xuống, truyền chỉ số của cạnh cha chứ không truyền đỉnh cha. Cách này đúng cả khi có cạnh lặp: giữa $u$ và $v$ có hai cạnh song song thì không cạnh nào là cầu.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Đồ thị có thể không liên thông: phải gọi DFS từ mọi đỉnh chưa thăm. Một khớp có thể thỏa điều kiện nhiều lần, dùng mảng `bool` để không đếm trùng. Đồ thị lớn dễ tràn stack đệ quy.',
+          text: 'Đồ thị có thể không liên thông, nên phải gọi DFS từ mọi đỉnh chưa thăm. Một khớp có thể thỏa điều kiện nhiều lần; dùng mảng `bool` để không đếm trùng. Với đồ thị lớn, đệ quy sâu dễ làm tràn stack.',
         },
       ],
     },
@@ -108,7 +119,7 @@ int main() {
 }
 `,
       explain:
-        'Một lần DFS nên độ phức tạp `O(V + E)`. Bỏ qua cạnh cha theo chỉ số cạnh để đúng với cạnh lặp.',
+        'Chương trình chạy một lần DFS nên độ phức tạp là $O(n + m)$, với $n$ là số đỉnh, $m$ là số cạnh. Cạnh cha được bỏ qua theo chỉ số cạnh, nên kết quả vẫn đúng khi có cạnh lặp.',
     },
   ],
 };

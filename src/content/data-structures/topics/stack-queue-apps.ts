@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Ngăn xếp (stack)** giống một chồng đĩa: đĩa đặt lên sau cùng sẽ được lấy ra trước. Quy tắc này gọi là **LIFO** (vào sau, ra trước). Đẩy 1, 2, 3 vào rồi lấy ra, ta được 3, 2, 1.',
+          text: '**Ngăn xếp (stack)** là cấu trúc mà phần tử vào sau cùng được lấy ra trước, giống một chồng đĩa. Quy tắc này gọi là LIFO (vào sau, ra trước). Đẩy 1, 2, 3 vào rồi lấy hết ra, ta được 3, 2, 1.',
         },
         {
           type: 'p',
-          text: '**Hàng đợi (queue)** giống hàng người mua vé: ai đến trước được phục vụ trước. Quy tắc này gọi là **FIFO** (vào trước, ra trước). Đẩy 1, 2, 3 vào rồi lấy ra, ta được 1, 2, 3.',
+          text: '**Hàng đợi (queue)** là cấu trúc mà phần tử vào trước được lấy ra trước, giống hàng người mua vé. Quy tắc này gọi là FIFO (vào trước, ra trước). Đẩy 1, 2, 3 vào rồi lấy hết ra, ta được 1, 2, 3.',
         },
         {
           type: 'p',
-          text: 'Cả hai đều cài được bằng một mảng. Stack chỉ cần biến `top` chỉ đỉnh. Queue cần hai biến: `l` chỉ người đứng đầu, `r` chỉ chỗ trống cuối hàng. Mọi thao tác đều tốn `O(1)`.',
+          text: 'Cả hai đều cài được bằng một mảng. Stack chỉ cần thêm biến `top` trỏ vào đỉnh. Queue cần hai chỉ số: $l$ trỏ vào phần tử đứng đầu, $r$ trỏ vào ô trống ngay sau cuối hàng. Mọi thao tác đều tốn $O(1)$.',
         },
       ],
     },
@@ -27,21 +27,39 @@ const content: TopicContent = {
           type: 'table',
           headers: ['Thao tác', 'Stack bằng mảng', 'Queue bằng mảng'],
           rows: [
-            ['Thêm x', '`st[++top] = x`', '`q[r++] = x`'],
+            ['Thêm $x$', '`st[++top] = x`', '`q[r++] = x`'],
             ['Xem phần tử sẽ lấy', '`st[top]`', '`q[l]`'],
             ['Lấy ra', '`top--`', '`l++`'],
             ['Kiểm tra rỗng', '`top == 0`', '`l == r`'],
           ],
         },
         {
+          type: 'p',
+          text: 'Kiểm tra dãy ngoặc đúng bằng stack:',
+        },
+        {
           type: 'steps',
           items: [
-            '**Kiểm tra dãy ngoặc đúng.** Duyệt từng kí tự. Gặp ngoặc mở thì đẩy vào stack.',
-            'Gặp ngoặc đóng: nếu stack rỗng hoặc đỉnh không phải ngoặc mở cùng loại thì dãy **sai**. Nếu khớp thì lấy đỉnh ra.',
-            'Duyệt xong mà stack còn ngoặc thì dãy sai, rỗng thì dãy đúng. Ví dụ `([)]` sai vì gặp `)` khi đỉnh là `[`.',
-            '**Tính biểu thức hậu tố** (toán tử đứng sau hai số). Gặp số thì đẩy vào stack. Gặp toán tử thì lấy ra `b` trước, `a` sau, tính `a op b` rồi đẩy kết quả vào.',
-            'Hết biểu thức, số còn lại duy nhất trong stack là đáp án.',
+            'Duyệt từng ký tự. Gặp ngoặc mở thì đẩy vào stack.',
+            'Gặp ngoặc đóng mà stack rỗng, hoặc đỉnh không phải ngoặc mở cùng loại, thì dãy sai. Nếu khớp thì lấy đỉnh ra.',
+            'Duyệt xong mà stack còn ngoặc thì dãy sai, stack rỗng thì dãy đúng. Ví dụ `([)]` sai vì gặp `)` khi đỉnh là `[`.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Biểu thức hậu tố viết toán tử sau hai số mà nó tác động. Tính giá trị biểu thức hậu tố bằng stack:',
+        },
+        {
+          type: 'steps',
+          items: [
+            'Gặp số thì đẩy vào stack.',
+            'Gặp toán tử thì lấy ra số $b$ trước, số $a$ sau. Tính kết quả với $a$ đứng bên trái, $b$ đứng bên phải toán tử, ví dụ $a - b$, rồi đẩy kết quả vào.',
+            'Hết biểu thức, số duy nhất còn trong stack là đáp án.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Bảng dưới tính biểu thức `8 3 - 2 *`, tức $(8 - 3) \\cdot 2$.',
         },
         {
           type: 'table',
@@ -49,14 +67,14 @@ const content: TopicContent = {
           rows: [
             ['`8`', 'đẩy 8', '8'],
             ['`3`', 'đẩy 3', '8 3'],
-            ['`-`', 'b = 3, a = 8, đẩy 8 - 3 = 5', '5'],
+            ['`-`', '$b = 3$, $a = 8$, đẩy $8 - 3 = 5$', '5'],
             ['`2`', 'đẩy 2', '5 2'],
-            ['`*`', 'b = 2, a = 5, đẩy 10', '10'],
+            ['`*`', '$b = 2$, $a = 5$, đẩy $5 \\cdot 2 = 10$', '10'],
           ],
         },
         {
           type: 'p',
-          text: '**Mô phỏng xử lý theo lượt** dùng queue: mỗi việc ở đầu hàng được làm tối đa `t` đơn vị thời gian. Nếu chưa xong thì quay lại cuối hàng với thời gian còn lại. Queue giữ đúng thứ tự công bằng giữa các việc.',
+          text: '**Mô phỏng xử lý theo lượt** dùng queue. Mỗi việc ở đầu hàng được làm tối đa $t$ đơn vị thời gian. Nếu chưa xong, việc đó quay lại cuối hàng với thời gian còn lại. Nhờ queue, các việc được làm lần lượt theo đúng thứ tự.',
         },
       ],
     },
@@ -67,13 +85,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Cài stack, queue bằng mảng tĩnh vừa nhanh vừa dễ gỡ lỗi. Với queue mô phỏng nhiều lượt, cấp mảng đủ lớn cho **tổng số lần đẩy**, hoặc dùng `queue` của STL.',
+          text: 'Cài stack, queue bằng mảng tĩnh vừa nhanh vừa dễ gỡ lỗi. Với queue mô phỏng nhiều lượt, cấp mảng đủ lớn cho tổng số lần đẩy, hoặc dùng `queue` của STL.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Luôn kiểm tra stack rỗng trước khi lấy ra. Với phép `-` và `/` trong hậu tố, phần tử lấy ra **đầu tiên** là số bên phải. Kết quả trung gian có thể vượt `int`, hãy dùng `long long`.',
+          text: 'Luôn kiểm tra stack rỗng trước khi lấy ra. Với phép trừ và phép chia trong biểu thức hậu tố, số lấy ra đầu tiên là số bên phải. Kết quả trung gian có thể vượt `int`, nên dùng `long long`.',
         },
       ],
     },
@@ -118,7 +136,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi kí tự được đẩy và lấy ra nhiều nhất một lần nên độ phức tạp `O(n)` thời gian và bộ nhớ. Đừng quên kiểm tra stack rỗng ở cuối.',
+        'Gọi $n$ là độ dài xâu. Mỗi ký tự được đẩy vào và lấy ra nhiều nhất một lần, nên chương trình chạy trong $O(n)$ thời gian và dùng $O(n)$ bộ nhớ. Đừng quên kiểm tra stack rỗng ở cuối.',
     },
     {
       title: 'Tính giá trị biểu thức hậu tố',
@@ -153,7 +171,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi token xử lý `O(1)` nên tổng `O(n)`. Chú ý thứ tự `a op b` với `b` là số lấy ra đầu tiên.',
+        'Mỗi token xử lý trong $O(1)$, nên tổng cộng $O(n)$. Chú ý thứ tự: số lấy ra đầu tiên là $b$, số bên phải, nên phép trừ phải tính $a - b$.',
     },
   ],
 };

@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: cây `n` đỉnh, mỗi đỉnh có một giá trị. Cần làm nhiều lần hai việc: **sửa giá trị một đỉnh** và **tính tổng (hoặc max) trên đường đi từ `u` tới `v`**. Đi từng đỉnh mất `O(n)` mỗi truy vấn, quá chậm.',
+          text: 'Bài toán: cây $n$ đỉnh, mỗi đỉnh có một giá trị. Cần làm nhiều lần hai việc: sửa giá trị của một đỉnh, và tính tổng (hoặc max) trên đường đi từ $u$ tới $v$. Đi qua từng đỉnh trên đường mất $O(n)$ cho mỗi truy vấn, quá chậm.',
         },
         {
           type: 'p',
-          text: 'Phân rã nặng nhẹ (Heavy-Light Decomposition, HLD) cắt cây thành các **chuỗi nặng**. Ở mỗi đỉnh, con có cây con lớn nhất là **con nặng**, cạnh tới nó là cạnh nặng; các cạnh còn lại là cạnh nhẹ. Đi theo cạnh nhẹ xuống dưới thì kích thước cây con giảm ít nhất một nửa, nên mọi đường từ gốc xuống đi qua tối đa `log n` cạnh nhẹ, tức là cắt ngang tối đa `O(log n)` chuỗi.',
+          text: 'Phân rã nặng nhẹ (Heavy-Light Decomposition, HLD) cắt cây thành các **chuỗi nặng**. Ở mỗi đỉnh, con có cây con lớn nhất là con nặng, cạnh nối tới nó là cạnh nặng, các cạnh còn lại là cạnh nhẹ. Đi xuống theo một cạnh nhẹ thì kích thước cây con giảm ít nhất một nửa.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: gốc 1 có con 2 (cây con 3 đỉnh: 2, 4, 5) và con 3 (1 đỉnh). Con nặng của 1 là 2, của 2 là 4. Chuỗi nặng: `1 → 2 → 4`, còn `3` và `5` là hai chuỗi một đỉnh. Đánh số DFS đi con nặng trước: pos(1)=0, pos(2)=1, pos(4)=2, pos(5)=3, pos(3)=4. Chuỗi `1-2-4` thành đoạn liên tiếp `[0, 2]` trên segment tree.',
+          text: 'Vì vậy mọi đường từ gốc xuống đi qua tối đa $\\log n$ cạnh nhẹ, tức cắt ngang $O(\\log n)$ chuỗi. Kích thước cây con bắt đầu từ $n$ và chỉ giảm một nửa được khoảng $\\log n$ lần (cơ số 2), tức chừng 18 lần khi $n = 2 \\cdot 10^5$.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ: gốc 1 có con 2 (cây con gồm ba đỉnh 2, 4, 5) và con 3 (một đỉnh). Con nặng của 1 là 2, con nặng của 2 là 4. Chuỗi nặng gồm các đỉnh 1, 2, 4, còn 3 và 5 là hai chuỗi một đỉnh. Đánh số DFS đi con nặng trước cho $\\mathit{pos}[1] = 0$, $\\mathit{pos}[2] = 1$, $\\mathit{pos}[4] = 2$, $\\mathit{pos}[5] = 3$, $\\mathit{pos}[3] = 4$, nên chuỗi 1, 2, 4 thành đoạn liên tiếp $[0, 2]$ trên segment tree.',
         },
       ],
     },
@@ -26,25 +30,25 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'DFS lần 1: tính `par`, `dep`, `sz` và `heavy[u]` là con có `sz` lớn nhất.',
-            'DFS lần 2: gán `head[u]` là đỉnh đầu chuỗi chứa `u`, `pos[u]` là số thứ tự. Luôn đi vào `heavy[u]` **trước** (cùng `head`), các con nhẹ mở chuỗi mới với `head[v] = v`.',
-            'Dựng segment tree trên mảng giá trị theo thứ tự `pos`. Sửa đỉnh `u` là sửa điểm tại `pos[u]`.',
-            'Truy vấn đường `u–v`: khi `head[u] != head[v]`, chọn đỉnh có `head` sâu hơn (giả sử `u`), lấy đoạn `[pos[head[u]], pos[u]]`, rồi nhảy `u = par[head[u]]`.',
-            'Khi hai đỉnh cùng chuỗi, lấy thêm đoạn giữa `pos` của chúng. Mỗi truy vấn đường gồm `O(log n)` đoạn, mỗi đoạn `O(log n)`, tổng `O(log² n)`.',
+            'DFS lần 1 tính $\\mathit{par}$, $\\mathit{dep}$, $\\mathit{sz}$ và $\\mathit{heavy}[u]$, tức con có $\\mathit{sz}$ lớn nhất của $u$.',
+            'DFS lần 2 gán $\\mathit{head}[u]$ là đỉnh đầu của chuỗi chứa $u$ và $\\mathit{pos}[u]$ là số thứ tự của $u$. Luôn đi vào $\\mathit{heavy}[u]$ trước để nó cùng $\\mathit{head}$ với $u$; mỗi con nhẹ $v$ mở một chuỗi mới với $\\mathit{head}[v] = v$.',
+            'Dựng segment tree trên mảng giá trị xếp theo thứ tự $\\mathit{pos}$. Sửa đỉnh $u$ là sửa điểm tại vị trí $\\mathit{pos}[u]$.',
+            'Truy vấn đường từ $u$ tới $v$: khi $\\mathit{head}[u] \\ne \\mathit{head}[v]$, chọn đỉnh có $\\mathit{head}$ sâu hơn, giả sử là $u$. Lấy đoạn $[\\mathit{pos}[\\mathit{head}[u]], \\mathit{pos}[u]]$ rồi nhảy lên bằng câu lệnh `u = par[head[u]]`.',
+            'Khi hai đỉnh đã cùng chuỗi, lấy thêm đoạn nằm giữa $\\mathit{pos}$ của chúng. Mỗi truy vấn đường gồm $O(\\log n)$ đoạn, mỗi đoạn tốn $O(\\log n)$, tổng cộng $O(\\log^2 n)$.',
           ],
         },
         {
           type: 'table',
-          headers: ['Bước', 'u', 'v', 'Đoạn lấy', 'Ghi chú'],
+          headers: ['Bước', '$u$', '$v$', 'Đoạn lấy', 'Ghi chú'],
           rows: [
-            ['1', '5', '3', '[pos 5, pos 5] = [3, 3]', 'head(5)=5 có độ sâu 2, sâu hơn head(3)=3 có độ sâu 1, nên xử lý 5 rồi nhảy u = par(5) = 2'],
-            ['2', '2', '3', '[pos 3, pos 3] = [4, 4]', 'head(2)=1 nông hơn head(3)=3, nên xử lý 3, nhảy tới par(3) = 1'],
-            ['3', '2', '1', '[pos 1, pos 2] = [0, 1]', 'Cùng chuỗi head = 1, lấy đoạn cuối và dừng'],
+            ['1', '5', '3', '$[\\mathit{pos}[5], \\mathit{pos}[5]] = [3, 3]$', 'Đỉnh $\\mathit{head}[5] = 5$ có độ sâu 2, sâu hơn $\\mathit{head}[3] = 3$ có độ sâu 1, nên xử lý 5 rồi nhảy $u$ lên $\\mathit{par}[5] = 2$'],
+            ['2', '2', '3', '$[\\mathit{pos}[3], \\mathit{pos}[3]] = [4, 4]$', 'Đỉnh $\\mathit{head}[2] = 1$ nông hơn $\\mathit{head}[3] = 3$, nên xử lý 3 rồi nhảy lên $\\mathit{par}[3] = 1$'],
+            ['3', '2', '1', '$[\\mathit{pos}[1], \\mathit{pos}[2]] = [0, 1]$', 'Hai đỉnh cùng chuỗi có $\\mathit{head} = 1$, lấy đoạn cuối rồi dừng'],
           ],
         },
         {
           type: 'p',
-          text: 'Bảng trên chạy tay truy vấn đường `5–3` trên cây ví dụ: ba đoạn `{5}`, `{3}`, `{1, 2}` ghép lại đúng bằng đường `5 → 2 → 1 → 3`.',
+          text: 'Bảng trên chạy tay truy vấn đường từ 5 tới 3 trên cây ví dụ. Ba đoạn $\\{5\\}$, $\\{3\\}$, $\\{1, 2\\}$ ghép lại đúng bằng các đỉnh trên đường 5, 2, 1, 3.',
         },
       ],
     },
@@ -55,13 +59,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Vì DFS đi con nặng trước nên cây con của `u` vẫn là đoạn `[pos[u], pos[u] + sz[u] - 1]`. Một cách đánh số dùng được cho cả truy vấn đường đi lẫn truy vấn cây con. Nếu giá trị nằm trên **cạnh**, gán giá trị cạnh `(par[v], v)` cho đỉnh `v` và bỏ đỉnh LCA ở đoạn cuối: lấy `[pos[u] + 1, pos[v]]`.',
+          text: 'Vì DFS đi con nặng trước, cây con của $u$ vẫn là đoạn liên tiếp $[\\mathit{pos}[u], \\mathit{pos}[u] + \\mathit{sz}[u] - 1]$. Một cách đánh số dùng được cho cả truy vấn đường đi lẫn truy vấn cây con. Nếu giá trị nằm trên cạnh, gán giá trị của cạnh $(\\mathit{par}[v], v)$ cho đỉnh $v$ và bỏ đỉnh LCA ở đoạn cuối, tức lấy $[\\mathit{pos}[u] + 1, \\mathit{pos}[v]]$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'So sánh `dep[head[u]]` chứ **không phải** `dep[u]` khi chọn đỉnh để nhảy, nếu không sẽ nhảy quá LCA. Với `n` cỡ `2·10^5` và cây dạng đường thẳng, DFS đệ quy có thể tràn stack trên một số máy chấm: khi đó viết DFS bằng stack hoặc thứ tự BFS (code mẫu bên dưới làm theo cách này).',
+          text: 'Khi chọn đỉnh để nhảy, so sánh $\\mathit{dep}[\\mathit{head}[u]]$ chứ không so $\\mathit{dep}[u]$, nếu không sẽ nhảy quá LCA. Với $n$ cỡ $2 \\cdot 10^5$ và cây dạng đường thẳng, DFS đệ quy có thể làm tràn stack trên một số máy chấm. Khi đó viết DFS bằng stack hoặc theo thứ tự BFS, như code mẫu bên dưới.',
         },
       ],
     },
@@ -157,7 +161,7 @@ int main() {
 }
 `,
       explain:
-        'Dựng mất `O(n)`: BFS lấy thứ tự, duyệt ngược để tính `sz` và con nặng, rồi dùng stack tường minh đi hết từng chuỗi nặng nên mỗi chuỗi là một đoạn `pos` liên tiếp; segment tree dựng thẳng từ lá lên (gọi `update` từng phần tử sẽ mất `O(n log n)`). Mỗi truy vấn đường đi `O(log² n)`, sửa điểm `O(log n)`. Không có đệ quy nên không lo tràn stack khi cây là đường thẳng.',
+        'Phần dựng chạy trong $O(n)$: BFS lấy thứ tự duyệt rồi duyệt ngược để tính `sz` và con nặng. Sau đó một stack tường minh đi hết từng chuỗi nặng, nên mỗi chuỗi là một đoạn `pos` liên tiếp. Segment tree được dựng thẳng từ lá lên; gọi `update` cho từng phần tử sẽ mất $O(n \\log n)$. Mỗi truy vấn đường đi tốn $O(\\log^2 n)$, mỗi lần sửa điểm tốn $O(\\log n)$, và vì không có đệ quy nên cây dạng đường thẳng không làm tràn stack.',
     },
   ],
 };

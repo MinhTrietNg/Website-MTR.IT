@@ -8,11 +8,24 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Quy hoạch động trên cây (tree DP) tính đáp án cho mỗi cây con từ đáp án của các cây con nhỏ hơn. Cây con của các con rời nhau, nên kết quả tại `u` chỉ phụ thuộc vào kết quả tại các con của `u`.',
+          text: 'Quy hoạch động trên cây (tree DP) tính đáp án cho mỗi cây con từ đáp án của các cây con nhỏ hơn. Cây con của các con rời nhau, nên kết quả tại $u$ chỉ phụ thuộc vào kết quả tại các con của $u$.',
         },
         {
           type: 'p',
-          text: 'Bài mẫu: **tập độc lập có trọng số lớn nhất** (chọn các đỉnh, không chọn hai đỉnh kề nhau, tổng giá trị lớn nhất). Gọi `dp[u][1]` là tổng tốt nhất trong cây con `u` khi **chọn** `u`, `dp[u][0]` khi **không chọn** `u`. Chọn `u` thì không được chọn con; không chọn `u` thì mỗi con tự do lấy phương án tốt hơn.',
+          text: 'Bài mẫu là **tập độc lập có trọng số lớn nhất**: chọn một số đỉnh, không có hai đỉnh nào kề nhau, sao cho tổng giá trị lớn nhất. Đỉnh $u$ có giá trị $a[u]$. Gọi $\\mathit{dp}[u][1]$ là tổng tốt nhất trong cây con gốc $u$ khi chọn $u$, còn $\\mathit{dp}[u][0]$ là tổng tốt nhất khi không chọn $u$.',
+        },
+        {
+          type: 'p',
+          text: 'Chọn $u$ thì không được chọn con nào của $u$. Không chọn $u$ thì mỗi con tự lấy phương án tốt hơn. Với $v$ chạy qua các con của $u$:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} \\mathit{dp}[u][1] &= a[u] + \\sum_{v} \\mathit{dp}[v][0] \\\\ \\mathit{dp}[u][0] &= \\sum_{v} \\max(\\mathit{dp}[v][0], \\mathit{dp}[v][1]) \\end{aligned}',
+          caption: 'Tập độc lập lớn nhất trên cây',
+        },
+        {
+          type: 'p',
+          text: 'Ký hiệu tổng (chữ sigma lớn) có chỉ số $v$ ở dưới nghĩa là cộng trên mọi con $v$ của $u$. Lá không có con nên tổng bằng 0.',
         },
       ],
     },
@@ -22,18 +35,18 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'DFS từ gốc; xử lý xong mọi con trước khi tính cho `u` (thứ tự hậu thứ tự, post-order).',
-            'Khởi tạo `dp[u][1] = a[u]`, `dp[u][0] = 0`.',
-            'Với mỗi con `v`: `dp[u][1] += dp[v][0]`; `dp[u][0] += max(dp[v][0], dp[v][1])`.',
-            'Đáp án là `max(dp[root][0], dp[root][1])`. Độ phức tạp `O(n)`.',
+            'DFS từ gốc và tính xong mọi con trước khi tính cho $u$, tức duyệt theo hậu thứ tự (post-order).',
+            'Khởi tạo $\\mathit{dp}[u][1] = a[u]$ và $\\mathit{dp}[u][0] = 0$.',
+            'Với mỗi con $v$, chạy hai câu lệnh `dp[u][1] += dp[v][0]` và `dp[u][0] += max(dp[v][0], dp[v][1])`.',
+            'Với gốc $r$, đáp án là $\\max(\\mathit{dp}[r][0], \\mathit{dp}[r][1])$. Độ phức tạp $O(n)$.',
           ],
         },
         {
           type: 'table',
           headers: ['Trạng thái', 'Ý nghĩa', 'Công thức'],
           rows: [
-            ['`dp[u][1]`', 'Chọn `u`', '`a[u] + tổng dp[v][0]`'],
-            ['`dp[u][0]`', 'Không chọn `u`', '`tổng max(dp[v][0], dp[v][1])`'],
+            ['$\\mathit{dp}[u][1]$', 'Chọn $u$', '$a[u]$ cộng tổng $\\mathit{dp}[v][0]$ của các con'],
+            ['$\\mathit{dp}[u][0]$', 'Không chọn $u$', 'Tổng $\\max(\\mathit{dp}[v][0], \\mathit{dp}[v][1])$ của các con'],
           ],
         },
       ],
@@ -45,13 +58,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Khi định nghĩa trạng thái, hỏi: "cần biết gì về `u` để ghép với cha?". Thường chỉ cần thêm một chiều nhỏ như chọn/không chọn, màu của `u`, hoặc số đỉnh đã lấy.',
+          text: 'Khi định nghĩa trạng thái, tự hỏi: cần biết gì về $u$ để ghép với cha? Thường chỉ cần thêm một chiều nhỏ, như chọn hay không chọn $u$, màu của $u$, hoặc số đỉnh đã lấy.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tổng giá trị dễ vượt `int`, dùng `long long`. Cây sâu làm tràn stack đệ quy; có thể duyệt BFS rồi tính DP theo thứ tự ngược.',
+          text: 'Tổng giá trị dễ vượt `int`, nên dùng `long long`. Cây sâu làm tràn stack đệ quy; khi đó duyệt BFS rồi tính quy hoạch động theo thứ tự ngược.',
         },
       ],
     },
@@ -98,7 +111,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi đỉnh tính một lần nên độ phức tạp `O(n)`. Con phải được tính xong trước cha.',
+        'Mỗi đỉnh được tính một lần nên độ phức tạp là $O(n)$. Con phải được tính xong trước cha.',
     },
   ],
 };

@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: mảng `a[1..n]` có hai loại thao tác — **gán** `a[i] = v` và **hỏi** tổng (hoặc min, max, gcd) trên đoạn `[l, r]`. Làm thô mất `O(n)` mỗi câu hỏi. Cây phân đoạn làm cả hai trong `O(log n)`.',
+          text: 'Bài toán: mảng $a[1..n]$ có hai loại thao tác. Thao tác gán đặt $a[i] = v$, thao tác hỏi tính tổng (hoặc min, max, ƯCLN) trên đoạn $[l, r]$. Làm trực tiếp thì mỗi câu hỏi tốn $O(n)$. **Cây phân đoạn (segment tree)** làm cả hai thao tác trong $O(\\log n)$, với $\\log n$ (cơ số 2) xấp xỉ chiều cao của cây.',
         },
         {
           type: 'p',
-          text: 'Mỗi nút của cây quản lý một đoạn. Gốc quản lý `[1, n]`; nút quản lý `[l, r]` chia đôi tại `mid = (l + r) / 2` cho hai con `[l, mid]` và `[mid + 1, r]`; lá quản lý một phần tử. Mỗi nút lưu kết quả của đoạn mình, tính bằng cách **kết hợp hai con**.',
+          text: 'Mỗi nút của cây quản lý một đoạn, gốc quản lý $[1, n]$. Nút quản lý $[l, r]$ chia đôi tại `mid = (l + r) / 2` cho hai con $[l, \\mathit{mid}]$ và $[\\mathit{mid} + 1, r]$. Lá quản lý một phần tử. Mỗi nút lưu kết quả của đoạn mình, tính bằng cách kết hợp kết quả của hai con.',
         },
         {
           type: 'p',
-          text: 'Ví dụ `a = [2, 5, 1, 4]`: gốc `[1,4]` lưu 12, hai con `[1,2]` lưu 7 và `[3,4]` lưu 5. Hỏi tổng `[2, 4]`: đoạn này được ghép từ nút `[2,2]` (5) và nút `[3,4]` (5), đáp án 10 — chỉ cần vài nút thay vì cộng từng phần tử.',
+          text: 'Ví dụ với $a = [2, 5, 1, 4]$: gốc $[1, 4]$ lưu 12, hai con $[1, 2]$ và $[3, 4]$ lưu 7 và 5. Đoạn hỏi $[2, 4]$ được ghép từ nút $[2, 2]$ lưu 5 và nút $[3, 4]$ lưu 5, nên đáp án là 10. Ta chỉ cộng giá trị của vài nút chứ không cộng từng phần tử.',
         },
       ],
     },
@@ -26,22 +26,22 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Lưu cây trong mảng `t` kích thước `4n`: nút `id` có hai con `2·id` và `2·id + 1`, gốc là `1`.',
-            '**Xây** `build(id, l, r)`: nếu `l == r` thì `t[id] = a[l]`; ngược lại xây hai con rồi `t[id] = t[2id] + t[2id+1]`. Tổng `O(n)`.',
-            '**Cập nhật điểm** `update(id, l, r, i, v)`: đi xuống đúng một nhánh chứa `i` tới lá, gán giá trị, rồi tính lại các nút trên đường quay lên. `O(log n)`.',
-            '**Truy vấn** `get(id, l, r, u, v)`: nếu `[l, r]` nằm ngoài `[u, v]` trả về phần tử trung hòa (0 với tổng); nếu nằm trọn trong thì trả `t[id]`; còn lại hỏi hai con rồi kết hợp. `O(log n)`.',
-            'Đổi sang min/max/gcd: thay phép `+` và phần tử trung hòa (`+∞`, `-∞`, `0`). Phép kết hợp chỉ cần có **tính kết hợp**: `(x ∘ y) ∘ z = x ∘ (y ∘ z)`.',
+            'Lưu cây trong mảng $t$ kích thước $4n$. Nút $\\mathit{id}$ có hai con $2 \\cdot \\mathit{id}$ và $2 \\cdot \\mathit{id} + 1$, gốc là nút 1.',
+            'Xây cây bằng `build(id, l, r)`. Nếu $l = r$ thì gán `t[id] = a[l]`, ngược lại xây hai con rồi gán `t[id] = t[2 * id] + t[2 * id + 1]`. Cả bước xây tốn $O(n)$.',
+            'Cập nhật điểm bằng `update(id, l, r, i, v)`: đi xuống đúng một nhánh chứa $i$ tới lá rồi gán giá trị. Trên đường quay lên, tính lại các nút đã đi qua. Mỗi lần cập nhật tốn $O(\\log n)$.',
+            'Truy vấn bằng `get(id, l, r, u, v)`. Nếu $[l, r]$ nằm ngoài $[u, v]$ thì trả về phần tử trung hòa (0 với phép tổng). Nếu $[l, r]$ nằm trọn trong $[u, v]$ thì trả về $t[\\mathit{id}]$. Còn lại hỏi hai con rồi kết hợp, tổng cộng $O(\\log n)$.',
+            'Đổi sang min, max hay ƯCLN: thay phép $+$ và phần tử trung hòa, lần lượt là $+\\infty$, $-\\infty$ và 0. Phép kết hợp chỉ cần có **tính kết hợp**, tức $(x \\circ y) \\circ z = x \\circ (y \\circ z)$.',
           ],
         },
         {
           type: 'table',
           headers: ['Tiêu chí', 'Segment tree', 'Fenwick tree (BIT)'],
           rows: [
-            ['Phép toán hỗ trợ', 'Mọi phép có tính kết hợp: tổng, min, max, gcd...', 'Chủ yếu tổng/XOR (cần phép ngược)'],
-            ['Min/max trên đoạn bất kỳ', 'Có', 'Không trực tiếp'],
-            ['Bộ nhớ', '`4n`', '`n + 1`'],
-            ['Độ dài code, hằng số', 'Dài hơn, chậm hơn chút', 'Rất ngắn, nhanh'],
-            ['Mở rộng (cập nhật đoạn...)', 'Dễ, bằng lazy propagation', 'Hạn chế'],
+            ['Phép toán hỗ trợ', 'Mọi phép có tính kết hợp: tổng, min, max, ƯCLN', 'Chủ yếu tổng, XOR (cần phép ngược)'],
+            ['Min, max trên đoạn bất kỳ', 'Có', 'Không trực tiếp'],
+            ['Bộ nhớ', '$4n$', '$n + 1$'],
+            ['Độ dài code, hằng số', 'Dài hơn, chậm hơn chút', 'Ngắn, nhanh'],
+            ['Mở rộng (cập nhật đoạn)', 'Dễ, bằng lazy propagation', 'Hạn chế'],
           ],
         },
       ],
@@ -53,13 +53,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Viết ba hàm `build`, `update`, `get` cùng bộ tham số `(id, l, r)` để không nhầm. Với bài chỉ cần tổng, BIT nhanh hơn; khi đề cần min/max/gcd hoặc thông tin phức tạp, chọn segment tree.',
+          text: 'Viết ba hàm `build`, `update`, `get` với cùng bộ tham số đầu `(id, l, r)` để không nhầm. Bài chỉ cần tổng thì BIT nhanh hơn. Bài cần min, max, ƯCLN hoặc thông tin phức tạp hơn thì chọn segment tree.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Mảng cây khai báo chỉ `2n` sẽ tràn chỉ số — luôn dùng `4n`. Phần tử trung hòa sai (ví dụ trả 0 cho truy vấn min) cho đáp án sai lặng lẽ. Tổng trên đoạn dễ vượt `int`, hãy dùng `long long`.',
+          text: 'Mảng cây khai báo $2n$ phần tử sẽ tràn chỉ số, nên luôn khai báo $4n$. Phần tử trung hòa sai, ví dụ trả 0 cho truy vấn min, cho đáp án sai mà chương trình không báo lỗi gì. Tổng trên đoạn dễ vượt `int`, nên dùng `long long`.',
         },
       ],
     },
@@ -123,7 +123,7 @@ int main() {
 }
 `,
       explain:
-        'Xây cây `O(n)`, mỗi cập nhật và truy vấn `O(log n)`, bộ nhớ `O(4n)`. Đổi sang min chỉ cần thay `+` bằng `min` và giá trị trả về khi ngoài đoạn thành `LLONG_MAX`.',
+        'Xây cây tốn $O(n)$, mỗi cập nhật và truy vấn tốn $O(\\log n)$. Bộ nhớ là $O(n)$, cụ thể là mảng $4n$ phần tử. Đổi sang min chỉ cần thay `+` bằng `min` và đổi giá trị trả về khi ngoài đoạn thành `LLONG_MAX`.',
     },
   ],
 };

@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán điển hình: cho `n <= 40` số, đếm số tập con có tổng đúng bằng `X`. Thử hết `2^40 ≈ 10^12` tập con là quá chậm. Nhưng nếu **chia đôi** dãy thành hai nửa, mỗi nửa chỉ có `2^20 ≈ 10^6` tập con — liệt kê được dễ dàng.',
+          text: 'Bài toán điển hình: cho $n \\le 40$ số, đếm số tập con có tổng đúng bằng $X$. Thử hết $2^{40} \\approx 10^{12}$ tập con thì quá chậm. Nếu chia đôi dãy thành hai nửa thì mỗi nửa chỉ có $2^{20} \\approx 10^6$ tập con, liệt kê hết được.',
         },
         {
           type: 'p',
-          text: 'Mỗi tập con của cả dãy = (một tập con nửa trái) + (một tập con nửa phải). Vậy với mỗi tổng `s` của nửa trái, ta chỉ cần đếm có bao nhiêu tổng của nửa phải bằng `X - s`. Ví dụ `a = [1, 2, 3, 2]`, `X = 5`: nửa trái `[1, 2]` có các tổng `{0, 1, 2, 3}`, nửa phải `[3, 2]` có các tổng `{0, 2, 3, 5}`. Ghép: 0+5, 2+3, 3+2 → **3** tập con.',
+          text: 'Mỗi tập con của cả dãy ghép từ một tập con của nửa trái và một tập con của nửa phải. Vậy với mỗi tổng $s$ của nửa trái, ta chỉ cần đếm số tổng của nửa phải bằng $X - s$.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ $a = [1, 2, 3, 2]$ và $X = 5$. Nửa trái $[1, 2]$ có các tổng $\\{0, 1, 2, 3\\}$, nửa phải $[3, 2]$ có các tổng $\\{0, 2, 3, 5\\}$. Các cách ghép là $0 + 5$, $2 + 3$ và $3 + 2$, nên có 3 tập con.',
         },
       ],
     },
@@ -22,20 +26,20 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Chia dãy thành nửa trái (`n/2` phần tử) và nửa phải (phần còn lại).',
-            'Liệt kê mọi tổng tập con của mỗi nửa vào hai mảng `L` và `R` (mỗi mảng tối đa `2^20` phần tử).',
-            'Sắp xếp `R`.',
-            'Với mỗi `s` trong `L`, đếm số phần tử bằng `X - s` trong `R` bằng chặt nhị phân (`equal_range`) hoặc dùng hai con trỏ khi `L` cũng đã sắp xếp.',
-            'Cộng dồn số đếm vào đáp án (dùng `long long`).',
+            'Chia dãy thành nửa trái gồm $n/2$ phần tử đầu (làm tròn xuống) và nửa phải gồm phần còn lại.',
+            'Liệt kê mọi tổng tập con của mỗi nửa vào hai mảng $L$ và $R$, mỗi mảng tối đa $2^{20}$ phần tử.',
+            'Sắp xếp $R$.',
+            'Với mỗi $s$ trong $L$, đếm số phần tử của $R$ bằng $X - s$. Dùng tìm kiếm nhị phân (`equal_range`), hoặc hai con trỏ nếu $L$ cũng đã sắp xếp.',
+            'Cộng dồn số đếm vào đáp án, biến đáp án dùng kiểu `long long`.',
           ],
         },
         {
           type: 'table',
-          headers: ['Cách', 'Thời gian với n = 40', 'Ghi chú'],
+          headers: ['Cách', 'Thời gian khi $n = 40$', 'Ghi chú'],
           rows: [
-            ['Duyệt mọi tập con', '`2^40 ≈ 10^12`', 'Không chạy kịp'],
-            ['Chia đôi + sắp xếp + chặt nhị phân', '`2^20 · 20 ≈ 2·10^7`', 'Cách chuẩn, ổn định'],
-            ['Chia đôi + hash (`unordered_map`)', '`≈ 2^20` thao tác hash', 'Nhanh trên lý thuyết nhưng hằng số lớn, dễ bị test chống hash'],
+            ['Duyệt mọi tập con', '$2^{40} \\approx 10^{12}$', 'Không chạy kịp'],
+            ['Chia đôi, sắp xếp, tìm kiếm nhị phân', '$2^{20} \\cdot 20 \\approx 2 \\cdot 10^7$', 'Cách chuẩn, ổn định'],
+            ['Chia đôi, dùng hash (`unordered_map`)', 'Khoảng $2^{20}$ phép tính hash', 'Nhanh trên lý thuyết nhưng hằng số lớn, dễ gặp test chống hash'],
           ],
         },
       ],
@@ -47,20 +51,20 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Dấu hiệu nhận biết',
-          text: '`n` khoảng 30–45 và lời giải thử hết là `2^n` thì gần như chắc chắn là chia đôi tập. Liệt kê tổng của một nửa bằng cách "nhân đôi" mảng: mỗi phần tử mới tạo thêm bản sao các tổng cũ cộng phần tử đó — nhanh hơn duyệt bitmask.',
+          text: 'Khi $n$ từ 30 đến 45 và lời giải thử hết là $O(2^n)$, gần như chắc chắn đề cần chia đôi tập. Để liệt kê tổng của một nửa, nhân đôi mảng tổng sau mỗi phần tử: mỗi tổng cũ sinh thêm một tổng mới bằng nó cộng phần tử đó. Cách này nhanh hơn duyệt bitmask.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tổng có thể vượt `int` (40 số cỡ `10^9`), số tập con thỏa mãn có thể tới `2^40` — cả hai đều phải `long long`. Đừng quên tập rỗng (tổng 0) ở mỗi nửa nếu đề tính cả tập rỗng. Mảng `2^20` phần tử `long long` tốn 8 MB mỗi mảng, vẫn ổn.',
+          text: 'Tổng có thể vượt `int` (40 số cỡ $10^9$), số tập con thỏa mãn có thể tới $2^{40}$, nên cả hai đều phải dùng `long long`. Đừng quên tập rỗng (tổng 0) ở mỗi nửa nếu đề tính cả tập rỗng. Mỗi mảng $2^{20}$ phần tử `long long` tốn 8 MB, vẫn đủ bộ nhớ.',
         },
       ],
     },
   ],
   code: [
     {
-      title: 'Đếm tập con có tổng bằng X (n <= 40)',
+      title: 'Đếm tập con có tổng bằng X (n ≤ 40)',
       source: `// Input: n X, tiếp theo n số nguyên dương a[i]
 // Output: số tập con (kể cả rỗng nếu X = 0) có tổng đúng bằng X
 #include <bits/stdc++.h>
@@ -99,7 +103,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Thời gian `O(2^(n/2) · n)`, bộ nhớ `O(2^(n/2))`. Số đáp án có thể rất lớn nên biến đếm phải là `long long`.',
+      explain: 'Thời gian $O(n \\cdot 2^{n/2})$, bộ nhớ $O(2^{n/2})$. Số tập con thỏa mãn có thể tới $2^{40}$ nên biến đếm `ans` phải là `long long`.',
     },
   ],
 };

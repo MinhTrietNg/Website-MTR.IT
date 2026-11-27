@@ -8,15 +8,33 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều dãy số được cho bởi công thức truy hồi **tuyến tính**, ví dụ Fibonacci `F(n) = F(n − 1) + F(n − 2)`. Tính lần lượt mất `O(n)`, không chạy nổi khi `n = 10^18`.',
+          text: 'Nhiều dãy số được cho bởi công thức truy hồi tuyến tính, ví dụ dãy Fibonacci $F_n = F_{n-1} + F_{n-2}$. Tính lần lượt từng số hạng mất $O(n)$, không chạy nổi khi $n = 10^{18}$.',
         },
         {
           type: 'p',
-          text: 'Mẹo: gom các số hạng liên tiếp thành một vector, và một bước truy hồi trở thành **phép nhân với một ma trận cố định** `M`. Với Fibonacci: `(F(n+1), F(n)) = M · (F(n), F(n−1))` với `M = [[1, 1], [1, 0]]`. Đi `n` bước nghĩa là nhân với `M^n`, và `M^n` tính bằng lũy thừa nhanh chỉ mất `O(log n)` phép nhân ma trận.',
+          text: 'Gom các số hạng liên tiếp thành một vector. Khi đó một bước truy hồi là phép nhân vector với một ma trận cố định $M$, gọi là **ma trận chuyển**. Với dãy Fibonacci:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{pmatrix} F_{n+1} \\\\ F_n \\end{pmatrix} = \\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix} \\begin{pmatrix} F_n \\\\ F_{n-1} \\end{pmatrix}',
+          caption: 'Một bước của dãy Fibonacci',
         },
         {
           type: 'p',
-          text: 'Ví dụ `n = 10 = 8 + 2`: `M^10 = M^8 · M^2 = [[89, 55], [55, 34]]`, nên `F(10) = 55`.',
+          text: 'Đi $n$ bước nghĩa là nhân với $M^n$. Lũy thừa $M^n$ tính bằng lũy thừa nhanh, chỉ mất $O(\\log n)$ phép nhân ma trận. Với $n = 10^{18}$, $\\log n$ (cơ số 2) chỉ khoảng 60, vì $2^{60} \\approx 1{,}15 \\cdot 10^{18}$.',
+        },
+        {
+          type: 'p',
+          text: 'Với $n = 10 = 8 + 2$, chỉ cần nhân $M^8$ với $M^2$:',
+        },
+        {
+          type: 'math',
+          tex: 'M^{10} = M^8 \\cdot M^2 = \\begin{pmatrix} 89 & 55 \\\\ 55 & 34 \\end{pmatrix}',
+          caption: 'Lũy thừa bậc 10 của ma trận Fibonacci',
+        },
+        {
+          type: 'p',
+          text: 'Phần tử ở hàng 1, cột 2 là $F_{10} = 55$.',
         },
       ],
     },
@@ -26,23 +44,30 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Chọn trạng thái: vector gồm `k` số hạng gần nhất nếu truy hồi bậc `k`.',
-            'Lập ma trận chuyển `M` cỡ `k × k`: dòng đầu là các hệ số của công thức, các dòng sau "dời" số hạng xuống một vị trí.',
-            'Nhân hai ma trận: `C[i][j] = Σ A[i][t] · B[t][j]` (lấy modulo sau mỗi phép nhân). Mất `O(k^3)`.',
-            'Tính `M^n` như lũy thừa nhanh: bắt đầu từ ma trận đơn vị `I`; nếu bit thấp nhất của `n` là 1 thì `res = res · M`; rồi `M = M · M`, `n = n / 2`. Tổng `O(k^3 log n)`.',
-            '**Đếm đường đi:** với `A` là ma trận kề của đồ thị, phần tử `A^k[u][v]` là số đường đi (được lặp đỉnh) dài đúng `k` cạnh từ `u` tới `v`.',
+            'Chọn trạng thái: với truy hồi bậc $k$, vector gồm $k$ số hạng gần nhất.',
+            'Lập ma trận chuyển $M$ cỡ $k \\times k$. Hàng đầu là các hệ số của công thức, các hàng sau dời mỗi số hạng xuống một vị trí.',
+            'Tích $C = A \\cdot B$ có $C[i][j]$ bằng tổng các tích $A[i][t] \\cdot B[t][j]$ trên mọi $t$, lấy modulo sau mỗi phép nhân. Mỗi lần nhân hai ma trận $k \\times k$ mất $O(k^3)$.',
+            'Tính $M^n$ như lũy thừa nhanh, bắt đầu từ ma trận đơn vị $I$. Nếu bit thấp nhất của $n$ là 1 thì `res = mul(res, M)`; sau đó `M = mul(M, M)` và `n >>= 1`. Tổng cộng mất $O(k^3 \\log n)$.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Bảng dưới tính $M^{10}$ theo các bit của $10 = 1010_2$. Mỗi ô ghi hai hàng của ma trận.',
         },
         {
           type: 'table',
           headers: ['Lũy thừa', 'Ma trận', 'Ghi chú'],
           rows: [
-            ['M^1', '`[[1, 1], [1, 0]]`', 'Ma trận gốc'],
-            ['M^2', '`[[2, 1], [1, 1]]`', 'Bit 1 của 10 bật: nhân vào kết quả'],
-            ['M^4', '`[[5, 3], [3, 2]]`', 'Bit 2 tắt: bỏ qua'],
-            ['M^8', '`[[34, 21], [21, 13]]`', 'Bit 3 bật: nhân vào kết quả'],
-            ['M^10 = M^8 · M^2', '`[[89, 55], [55, 34]]`', '`F(11) = 89, F(10) = 55`'],
+            ['$M^1$', 'Hàng $(1, 1)$ và $(1, 0)$', 'Ma trận gốc'],
+            ['$M^2$', 'Hàng $(2, 1)$ và $(1, 1)$', 'Bit 1 của 10 bật: nhân vào kết quả'],
+            ['$M^4$', 'Hàng $(5, 3)$ và $(3, 2)$', 'Bit 2 tắt: bỏ qua'],
+            ['$M^8$', 'Hàng $(34, 21)$ và $(21, 13)$', 'Bit 3 bật: nhân vào kết quả'],
+            ['$M^{10} = M^8 \\cdot M^2$', 'Hàng $(89, 55)$ và $(55, 34)$', '$F_{11} = 89$, $F_{10} = 55$'],
           ],
+        },
+        {
+          type: 'p',
+          text: 'Cách làm này còn dùng để đếm đường đi. Với $A$ là ma trận kề của đồ thị, phần tử $(A^L)[u][v]$ là số đường đi dài đúng $L$ cạnh từ $u$ tới $v$, được phép đi lại đỉnh.',
         },
       ],
     },
@@ -53,20 +78,20 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Viết sẵn kiểu `Mat` là `vector<vector<long long>>` cùng hai hàm `mul` và `power`, dùng lại cho mọi bài. Truy hồi có hằng số, ví dụ `f(n) = f(n−1) + f(n−2) + 3`, thì thêm số `1` vào vector trạng thái.',
+          text: 'Viết sẵn kiểu `Mat` là `vector<vector<long long>>` cùng hai hàm `mul` và `power` để dùng lại cho mọi bài. Truy hồi có hằng số, ví dụ $f_n = f_{n-1} + f_{n-2} + 3$, thì thêm số 1 vào vector trạng thái.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Mỗi tích `A[i][t] · B[t][j]` cỡ `10^18`: phải lấy modulo **ngay sau mỗi phép nhân**, nếu cộng dồn nhiều tích rồi mới modulo sẽ tràn `long long`. Đọc `n` bằng `long long`. Ma trận cỡ `k > 100` với `log n = 60` sẽ quá chậm vì `O(k^3 log n)`.',
+          text: 'Mỗi tích $A[i][t] \\cdot B[t][j]$ có thể tới $10^{18}$, nên phải lấy modulo ngay sau mỗi phép nhân. Cộng dồn nhiều tích rồi mới lấy modulo sẽ tràn `long long`. Số $n$ tới $10^{18}$ cũng phải đọc bằng `long long`. Ma trận cỡ $k > 100$ với $\\log n \\approx 60$ đã quá chậm, vì độ phức tạp là $O(k^3 \\log n)$.',
         },
       ],
     },
   ],
   code: [
     {
-      title: 'Số Fibonacci thứ n với n tới 1e18',
+      title: 'Số Fibonacci thứ n với n tới 10¹⁸',
       source: `// Input: n (0 <= n <= 1e18)
 // Output: F(n) mod 1e9+7, với F(0) = 0, F(1) = 1
 #include <bits/stdc++.h>
@@ -104,7 +129,8 @@ int main() {
     cout << P[0][1] << "\\n"; // M^n = [[F(n+1), F(n)], [F(n), F(n-1)]]
     return 0;
 }`,
-      explain: 'Độ phức tạp `O(k^3 log n)` với `k = 2`, khoảng 60 lần nhân ma trận. Chú ý trường hợp `n = 0` cho ma trận đơn vị nên vẫn in đúng `F(0) = 0`.',
+      explain:
+        'Độ phức tạp $O(k^3 \\log n)$ với $k = 2$. Khi $n = 10^{18}$, vòng lặp chạy khoảng 60 lần. Mỗi lần có một phép bình phương $M$ và có thể thêm một phép nhân vào `res`, nên tổng cộng tối đa khoảng 120 lần nhân ma trận $2 \\times 2$. Khi $n = 0$, hàm `power` trả về ma trận đơn vị nên vẫn in đúng $F_0 = 0$.',
     },
     {
       title: 'Đếm đường đi dài đúng k cạnh',
@@ -144,7 +170,8 @@ int main() {
     cout << res[0][n - 1] << "\\n"; // A^k[u][v] = số đường đi dài k từ u tới v
     return 0;
 }`,
-      explain: 'Độ phức tạp `O(n^3 log k)`. Đường đi ở đây được phép đi lại đỉnh và cạnh; mỗi phần tử `A^k[u][v]` đếm đúng các dãy `k` cạnh nối `u` tới `v`.',
+      explain:
+        'Gọi $L$ là độ dài đường đi, đọc vào biến `k`. Độ phức tạp $O(n^3 \\log L)$ với $n$ là số đỉnh. Đường đi ở đây được phép đi lại đỉnh và cạnh, nên phần tử $(A^L)[u][v]$ đếm đúng các dãy $L$ cạnh nối $u$ tới $v$.',
     },
   ],
 };

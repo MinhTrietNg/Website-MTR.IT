@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Một **ký tự** (`char`) là một chữ, một chữ số hay một dấu, viết trong nháy đơn: `\'a\'`, `\'7\'`, `\' \'`. Bên trong máy, mỗi ký tự thật ra là một con số gọi là **mã ASCII**: `\'A\'` là 65, `\'a\'` là 97, `\'0\'` là 48.',
+          text: 'Một **ký tự** (kiểu `char`) là một chữ cái, một chữ số hay một dấu, viết trong nháy đơn: `\'a\'`, `\'7\'`, `\' \'`.',
         },
         {
           type: 'p',
-          text: 'Một **xâu** (`string`) giống như một đoàn tàu: mỗi toa chở một ký tự, các toa được đánh số từ 0. Xâu `"Hello"` có 5 toa: `s[0] = \'H\'`, ..., `s[4] = \'o\'`. Xâu viết trong nháy kép.',
+          text: 'Trong máy, mỗi ký tự được lưu bằng một con số gọi là **mã ASCII**. Ví dụ `\'A\'` là 65, `\'a\'` là 97, `\'0\'` là 48.',
         },
         {
           type: 'p',
-          text: 'Vì ký tự là số nên ta cộng trừ được: `\'a\' - \'A\' = 32`, còn `\'7\' - \'0\' = 7` (đổi chữ số thành số).',
+          text: 'Một **xâu** (kiểu `string`) là một dãy ký tự được đánh số từ 0, viết trong nháy kép. Xâu `s = "Hello"` có 5 ký tự, từ `s[0] = \'H\'` đến `s[4] = \'o\'`.',
+        },
+        {
+          type: 'p',
+          text: 'Vì ký tự là số nên ta cộng, trừ được. Phép `\'a\' - \'A\'` cho 32, còn phép `\'7\' - \'0\'` cho 7, nên trừ đi `\'0\'` là cách đổi một ký tự chữ số thành số.',
         },
       ],
     },
@@ -24,24 +28,28 @@ const content: TopicContent = {
       heading: 'Cú pháp và ví dụ',
       blocks: [
         {
+          type: 'p',
+          text: 'Trong bảng dưới, `s` là xâu `"em hoc"`, `t` là một xâu khác, `c` là một ký tự và `x` là một số.',
+        },
+        {
           type: 'table',
-          headers: ['Cú pháp', 'Ý nghĩa', 'Ví dụ với s = "em hoc"'],
+          headers: ['Cú pháp', 'Ý nghĩa', 'Ví dụ'],
           rows: [
-            ['`cin >> s`', 'Đọc một từ, dừng ở dấu cách', 'Gõ "em hoc" thì s = "em"'],
-            ['`getline(cin, s)`', 'Đọc cả dòng, kể cả dấu cách', 's = "em hoc"'],
-            ['`s.size()`', 'Số ký tự', '6'],
-            ['`s.substr(i, k)`', 'Lấy k ký tự bắt đầu từ vị trí i', '`s.substr(3, 3)` là "hoc"'],
-            ['`s.find(t)`', 'Vị trí đầu tiên của t, không có thì trả về `string::npos`', '`s.find("hoc")` là 3'],
-            ['`s.erase(i, k)`', 'Xóa k ký tự từ vị trí i', '`s.erase(0, 3)` còn "hoc"'],
-            ['`s.insert(i, t)`', 'Chèn xâu t vào trước vị trí i', '`s.insert(0, "Toi ")`'],
-            ['`toupper(c)`, `tolower(c)`', 'Đổi ký tự sang chữ hoa / thường', '`toupper(\'e\')` là `\'E\'`'],
-            ['`stoi(t)`, `stoll(t)`', 'Xâu thành số', '`stoi("42")` là 42'],
-            ['`to_string(x)`', 'Số thành xâu', '`to_string(42)` là "42"'],
+            ['`cin >> s`', 'Đọc một từ, dừng ở dấu cách', 'Gõ `em hoc` thì `s` là `"em"`'],
+            ['`getline(cin, s)`', 'Đọc cả dòng, kể cả dấu cách', 'Gõ `em hoc` thì `s` là `"em hoc"`'],
+            ['`s.size()`', 'Số ký tự của xâu', '6'],
+            ['`s.substr(i, k)`', 'Lấy `k` ký tự, bắt đầu từ vị trí `i`', '`s.substr(3, 3)` là `"hoc"`'],
+            ['`s.find(t)`', 'Vị trí đầu tiên của `t` trong `s`, không có thì trả về `string::npos`', '`s.find("hoc")` là 3'],
+            ['`s.erase(i, k)`', 'Xóa `k` ký tự từ vị trí `i`', '`s.erase(0, 3)` còn `"hoc"`'],
+            ['`s.insert(i, t)`', 'Chèn xâu `t` vào trước vị trí `i`', '`s.insert(0, "Toi ")` cho `"Toi em hoc"`'],
+            ['`toupper(c)`, `tolower(c)`', 'Đổi ký tự sang chữ hoa, chữ thường', '`toupper(\'e\')` là `\'E\'`'],
+            ['`stoi(t)`, `stoll(t)`', 'Đổi xâu thành số', '`stoi("42")` là 42'],
+            ['`to_string(x)`', 'Đổi số thành xâu', '`to_string(42)` là `"42"`'],
           ],
         },
         {
           type: 'p',
-          text: 'Phép `+` nối hai xâu: `"ab" + string("cd")` cho `"abcd"`. So sánh `s == t`, `s < t` theo thứ tự từ điển.',
+          text: 'Phép `+` nối hai xâu, ví dụ `"ab" + string("cd")` cho `"abcd"`. Các phép so sánh `s == t`, `s < t` so hai xâu theo thứ tự từ điển.',
         },
       ],
     },
@@ -52,19 +60,20 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Lỗi trôi dòng',
-          text: 'Sau `cin >> n`, ký tự xuống dòng vẫn còn trong bộ đệm. Gọi ngay `getline(cin, s)` sẽ đọc được **xâu rỗng**. Cách sửa: thêm `cin.ignore();` trước `getline`, hoặc dùng `getline(cin >> ws, s)` để bỏ hết khoảng trắng phía trước.',
+          text: 'Sau `cin >> n`, ký tự xuống dòng vẫn còn trong bộ đệm. Gọi ngay `getline(cin, s)` thì sẽ đọc được xâu rỗng. Cách sửa là thêm `cin.ignore();` trước `getline`, hoặc dùng `getline(cin >> ws, s)` để bỏ hết khoảng trắng phía trước.',
         },
         {
-          type: 'callout',
-          tone: 'warn',
-          title: 'Kết quả của find',
-          text: 'Khi không tìm thấy, `find` trả về `string::npos` (một số rất lớn), không phải -1. Luôn so sánh `if (s.find(t) != string::npos)`. Truy cập `s[i]` với `i >= s.size()` là lỗi, chương trình có thể chạy sai mà không báo.',
+          type: 'list',
+          items: [
+            '**Kết quả của `find`**: khi không tìm thấy, `find` trả về `string::npos`, là giá trị lớn nhất của kiểu `size_t`, chứ không phải `-1`. Luôn kiểm tra bằng `if (s.find(t) != string::npos)`.',
+            '**Chỉ số ngoài xâu**: truy cập `s[i]` với `i >= s.size()` là lỗi, chương trình có thể chạy sai mà không báo.',
+          ],
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: '`s.size()` có kiểu không dấu: viết `for (int i = 0; i < (int)s.size(); i++)` để tránh lỗi khi so với số âm. `stoi` chỉ chứa được số kiểu `int`; số lớn hơn khoảng 2 tỉ thì dùng `stoll`.',
+          text: '`s.size()` trả về số không dấu, nên viết `for (int i = 0; i < (int)s.size(); i++)` để tránh lỗi khi so với số âm. `stoi` chỉ đổi được số trong giới hạn của `int`; số lớn hơn khoảng 2 tỉ thì dùng `stoll`.',
         },
       ],
     },
@@ -110,7 +119,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi hàm `find`, `substr`, `erase`, `insert` tốn thời gian tỉ lệ với độ dài xâu, tức `O(n)`. Điểm cần nhớ nhất là dòng `cin.ignore()` trước `getline`.',
+        'Mỗi hàm `find`, `substr`, `erase`, `insert` tốn thời gian tỉ lệ với độ dài xâu, tức $O(L)$ với $L$ là độ dài của `s`. Dòng cần nhớ nhất là `cin.ignore()` đặt trước `getline`.',
     },
   ],
 };

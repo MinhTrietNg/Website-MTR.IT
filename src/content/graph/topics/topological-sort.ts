@@ -8,11 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Sắp xếp topo (topological sort) xếp các đỉnh của đồ thị có hướng thành một hàng sao cho mọi cạnh `u -> v` đều có `u` đứng trước `v`. Ví dụ: sắp thứ tự học các môn khi có môn tiên quyết.',
+          text: '**Sắp xếp tô-pô** (topological sort) xếp các đỉnh của đồ thị có hướng thành một hàng sao cho với mọi cạnh $u \\to v$, đỉnh $u$ đứng trước đỉnh $v$. Ví dụ: xếp thứ tự học các môn khi có môn tiên quyết.',
         },
         {
           type: 'p',
-          text: 'Chỉ làm được khi đồ thị **không có chu trình** (DAG). Thuật toán Kahn: đỉnh có bán bậc vào (in-degree) bằng 0 thì không phụ thuộc ai, đưa ra trước; xóa nó đi làm giảm bậc vào của các đỉnh kề, lại xuất hiện đỉnh bậc 0 mới. Cách khác là DFS: đỉnh nào **rời DFS sau cùng** thì đứng đầu.',
+          text: 'Sắp xếp tô-pô chỉ làm được khi đồ thị không có chu trình. Đồ thị có hướng không chu trình gọi là DAG (Directed Acyclic Graph).',
+        },
+        {
+          type: 'p',
+          text: 'Thuật toán Kahn dựa trên **bán bậc vào** (in-degree) của một đỉnh, tức số cạnh đi vào đỉnh đó. Đỉnh có bán bậc vào bằng 0 không phụ thuộc đỉnh nào, nên được đưa ra trước. Xóa đỉnh đó khỏi đồ thị thì bán bậc vào của các đỉnh kề giảm đi, và lại có đỉnh mới với bán bậc vào bằng 0.',
+        },
+        {
+          type: 'p',
+          text: 'Cách khác là dùng DFS: đỉnh rời DFS càng muộn thì càng đứng đầu. Xếp các đỉnh theo thứ tự rời DFS rồi đảo ngược, ta được một thứ tự tô-pô.',
         },
       ],
     },
@@ -22,18 +30,22 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Tính `deg[v]` = số cạnh đi vào `v`.',
-            'Đẩy mọi đỉnh có `deg[v] == 0` vào queue.',
-            'Lấy `u` khỏi queue, thêm vào kết quả. Với mỗi cạnh `u -> v`, giảm `deg[v]`; nếu về 0 thì đẩy `v` vào queue.',
-            'Nếu kết quả có ít hơn `n` đỉnh thì đồ thị có chu trình. Độ phức tạp `O(V + E)`.',
+            'Với mọi đỉnh $v$, tính $\\mathit{deg}[v]$ là số cạnh đi vào $v$.',
+            'Đẩy mọi đỉnh $v$ có $\\mathit{deg}[v] = 0$ vào hàng đợi.',
+            'Lấy đỉnh $u$ ra khỏi hàng đợi và thêm vào kết quả. Với mỗi cạnh $u \\to v$, giảm $\\mathit{deg}[v]$ đi 1; nếu $\\mathit{deg}[v]$ về 0 thì đẩy $v$ vào hàng đợi.',
+            'Lặp đến khi hàng đợi rỗng. Nếu kết quả có ít hơn $n$ đỉnh thì đồ thị có chu trình.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Với $n$ đỉnh và $m$ cạnh, độ phức tạp là $O(n + m)$.',
         },
         {
           type: 'table',
           headers: ['Cách làm', 'Ưu điểm', 'Lưu ý'],
           rows: [
-            ['Kahn (BFS)', 'Phát hiện chu trình ngay, không đệ quy', 'Dùng `priority_queue` để ra thứ tự topo nhỏ nhất theo từ điển'],
-            ['DFS', 'Code ngắn, tận dụng DFS sẵn có', 'Đảo ngược thứ tự rời đỉnh; cần ba màu để bắt chu trình'],
+            ['Kahn (BFS)', 'Phát hiện chu trình ngay, không đệ quy', 'Thay hàng đợi bằng `priority_queue` để được thứ tự tô-pô nhỏ nhất theo thứ tự từ điển'],
+            ['DFS', 'Code ngắn, tận dụng DFS sẵn có', 'Đảo ngược thứ tự rời đỉnh; cần tô ba màu để phát hiện chu trình'],
           ],
         },
       ],
@@ -45,20 +57,20 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Thứ tự topo là nền tảng cho quy hoạch động trên DAG: duyệt đỉnh theo thứ tự topo thì khi xét `v`, mọi đỉnh đi vào `v` đã được tính xong.',
+          text: 'Quy hoạch động trên DAG dựa vào thứ tự tô-pô. Duyệt đỉnh theo thứ tự này thì khi xét $v$, mọi đỉnh có cạnh đi vào $v$ đã được tính xong.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên kiểm tra chu trình: nếu số đỉnh lấy ra nhỏ hơn `n` phải in "không thể" theo đề. Đề yêu cầu thứ tự nhỏ nhất theo từ điển thì `queue` thường không đủ, phải đổi sang min-heap.',
+          text: 'Hay quên kiểm tra chu trình. Nếu số đỉnh lấy ra ít hơn $n$ thì phải in thông báo không có lời giải theo đúng đề, ví dụ `IMPOSSIBLE`. Đề yêu cầu thứ tự nhỏ nhất theo từ điển thì `queue` không bảo đảm điều đó, phải đổi sang min-heap.',
         },
       ],
     },
   ],
   code: [
     {
-      title: 'Sắp xếp topo bằng thuật toán Kahn',
+      title: 'Sắp xếp tô-pô bằng thuật toán Kahn',
       source: `// Input: n m, tiếp theo m dòng "u v" (cạnh có hướng u -> v, đỉnh từ 1)
 // Output: một thứ tự topo, hoặc IMPOSSIBLE nếu có chu trình
 #include <bits/stdc++.h>
@@ -98,7 +110,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi đỉnh vào queue một lần, mỗi cạnh xét một lần: `O(V + E)`. Luôn kiểm tra `order.size() < n` để phát hiện chu trình.',
+        'Mỗi đỉnh vào hàng đợi một lần và mỗi cạnh được xét một lần, nên độ phức tạp là $O(n + m)$. Luôn kiểm tra `order.size() < n` để phát hiện chu trình.',
     },
   ],
 };

@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Chu trình (cycle) là đường đi xuất phát và kết thúc tại cùng một đỉnh. Phát hiện chu trình cần cho nhiều bài: kiểm tra phụ thuộc vòng, kiểm tra một đồ thị có phải cây không, kiểm tra sắp xếp topo được không.',
+          text: 'Chu trình (cycle) là đường đi xuất phát và kết thúc tại cùng một đỉnh. Nhiều bài cần phát hiện chu trình: kiểm tra phụ thuộc vòng, kiểm tra đồ thị có phải cây không, kiểm tra có sắp xếp tô-pô được không.',
         },
         {
           type: 'p',
-          text: 'Với đồ thị **có hướng**, dùng DFS ba màu: trắng (chưa thăm), xám (đang nằm trên đường DFS hiện tại), đen (đã xong). Gặp cạnh tới đỉnh **xám** nghĩa là quay về một đỉnh đang mở, tức có chu trình. Với đồ thị **vô hướng**, gặp đỉnh đã thăm mà không phải cha trực tiếp là có chu trình (hoặc dùng DSU).',
+          text: 'Với đồ thị có hướng, ta dùng DFS ba màu. Trắng là chưa thăm, xám là đang nằm trên đường DFS hiện tại, đen là đã duyệt xong. Gặp cạnh tới một đỉnh xám nghĩa là quay về một đỉnh đang mở, tức là có chu trình.',
+        },
+        {
+          type: 'p',
+          text: 'Với đồ thị vô hướng, gặp một đỉnh đã thăm mà không phải cha trực tiếp của đỉnh đang xét thì có chu trình. Cũng có thể dùng DSU.',
         },
       ],
     },
@@ -23,17 +27,17 @@ const content: TopicContent = {
           type: 'steps',
           items: [
             'Gán `color[v] = 0` (trắng) cho mọi đỉnh.',
-            '`dfs(u)`: gán `color[u] = 1` (xám).',
-            'Với cạnh `u -> v`: nếu `color[v] == 1` thì có chu trình; nếu `color[v] == 0` thì ghi `par[v] = u` và gọi `dfs(v)`.',
-            'Duyệt xong thì gán `color[u] = 2` (đen). Gọi DFS cho mọi đỉnh trắng. Độ phức tạp `O(V + E)`.',
+            'Khi gọi `dfs(u)`, gán `color[u] = 1` (xám).',
+            'Với mỗi cạnh $u \\to v$: nếu $v$ xám thì có chu trình; nếu $v$ trắng thì ghi `par[v] = u` rồi gọi `dfs(v)`.',
+            'Duyệt hết các cạnh đi ra từ $u$ thì gán `color[u] = 2` (đen). Gọi DFS từ mọi đỉnh còn trắng. Độ phức tạp $O(n + m)$, với $n$ là số đỉnh và $m$ là số cạnh.',
           ],
         },
         {
           type: 'table',
           headers: ['Loại đồ thị', 'Dấu hiệu có chu trình'],
           rows: [
-            ['Có hướng', 'Cạnh tới đỉnh đang xám (cạnh ngược)'],
-            ['Vô hướng', 'Cạnh tới đỉnh đã thăm khác cha; hoặc DSU gộp hai đỉnh đã cùng nhóm'],
+            ['Có hướng', 'Có cạnh tới đỉnh đang xám (cạnh ngược)'],
+            ['Vô hướng', 'Có cạnh tới đỉnh đã thăm khác cha, hoặc DSU gộp hai đỉnh đã cùng nhóm'],
           ],
         },
       ],
@@ -45,13 +49,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Để in chu trình, lưu `par[]`; khi gặp cạnh `u -> v` với `v` xám thì đi ngược từ `u` theo `par` tới `v`.',
+          text: 'Để in chu trình, lưu mảng cha `par`. Khi gặp cạnh $u \\to v$ với $v$ xám, đi ngược từ $u$ theo `par` cho tới $v$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Trên đồ thị có hướng, gặp đỉnh **đen** không phải là chu trình; chỉ đỉnh xám mới đúng. Hai màu (thăm/chưa thăm) là không đủ. Đồ thị vô hướng có cạnh lặp thì cạnh lặp đã là chu trình độ dài 2.',
+          text: 'Trên đồ thị có hướng, gặp cạnh tới đỉnh đen không có nghĩa là có chu trình; chỉ đỉnh xám mới báo hiệu chu trình. Vì vậy hai màu thăm và chưa thăm là không đủ. Đồ thị vô hướng có cạnh lặp thì cạnh lặp đó đã tạo một chu trình độ dài 2.',
         },
       ],
     },
@@ -101,7 +105,7 @@ int main() {
 }
 `,
       explain:
-        'DFS ba màu chạy `O(V + E)`. Chu trình in ra bắt đầu và kết thúc tại cùng một đỉnh.',
+        'DFS ba màu chạy trong $O(n + m)$. Chu trình in ra bắt đầu và kết thúc tại cùng một đỉnh.',
     },
   ],
 };

@@ -8,22 +8,22 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'STL có sẵn nhiều "hộp đựng" dữ liệu. Mỗi hộp có một cách cất và lấy đồ riêng. Chọn đúng hộp thì code ngắn và chạy nhanh.',
+          text: 'STL có sẵn nhiều cấu trúc để chứa dữ liệu. Mỗi cấu trúc có một cách thêm và lấy phần tử riêng. Chọn đúng cấu trúc thì code ngắn và chạy nhanh.',
         },
         {
           type: 'list',
           items: [
-            '**stack** (ngăn xếp) giống chồng đĩa: đặt lên trên cùng, lấy ra cũng từ trên cùng. Vào sau, ra trước.',
-            '**queue** (hàng đợi) giống hàng người mua vé: ai đến trước được phục vụ trước.',
-            '**deque** là hàng đợi hai đầu: thêm và bớt được ở cả đầu lẫn cuối.',
-            '**priority_queue** giống phòng cấp cứu: người nặng nhất luôn được gọi trước. Mặc định lấy ra số **lớn nhất**.',
-            '**set** là tập hợp: không có phần tử trùng, luôn tự sắp tăng dần.',
-            '**map** là cuốn từ điển: mỗi **khóa** đi kèm một **giá trị**, ví dụ tên học sinh đi kèm điểm.',
+            '**stack** (ngăn xếp): vào sau thì ra trước.',
+            '**queue** (hàng đợi): vào trước thì ra trước.',
+            '**deque** (hàng đợi hai đầu): thêm và bớt được ở cả đầu lẫn cuối.',
+            '**priority_queue** (hàng đợi ưu tiên): mặc định luôn lấy ra số lớn nhất trước.',
+            '**set** (tập hợp): không có phần tử trùng, các phần tử luôn tự sắp tăng dần.',
+            '**map** (từ điển): mỗi khóa đi kèm một giá trị, ví dụ tên học sinh đi kèm điểm.',
           ],
         },
         {
           type: 'p',
-          text: 'Ví dụ: đẩy lần lượt 3, 1, 2 vào. `stack` lấy ra 2, 1, 3. `queue` lấy ra 3, 1, 2. `priority_queue` lấy ra 3, 2, 1. `set` chứa {1, 2, 3}.',
+          text: 'Ví dụ, đẩy lần lượt 3, 1, 2 vào từng cấu trúc rồi lấy ra hết. Lúc này `stack` cho ra 2, 1, 3, còn `queue` cho ra 3, 1, 2. Với `priority_queue`, thứ tự lấy ra là 3, 2, 1. Còn `set` chứa $\\{1, 2, 3\\}$.',
         },
       ],
     },
@@ -32,25 +32,34 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'table',
-          headers: ['Cấu trúc', 'Khai báo', 'Thao tác chính', 'Tốc độ mỗi thao tác'],
+          headers: ['Cấu trúc', 'Khai báo', 'Thao tác chính', 'Độ phức tạp'],
           rows: [
-            ['stack', '`stack<int> st;`', '`push(x)`, `top()`, `pop()`, `empty()`, `size()`', 'Rất nhanh, `O(1)`'],
-            ['queue', '`queue<int> q;`', '`push(x)`, `front()`, `back()`, `pop()`', 'Rất nhanh, `O(1)`'],
-            ['deque', '`deque<int> d;`', '`push_back`, `push_front`, `pop_back`, `pop_front`, `d[i]`', 'Rất nhanh, `O(1)`'],
-            ['priority_queue', '`priority_queue<int> pq;`', '`push(x)`, `top()` (lớn nhất), `pop()`', '`top` là `O(1)`; `push`, `pop` là `O(log n)`'],
-            ['set', '`set<int> s;`', '`insert(x)`, `erase(x)`, `count(x)`, `find(x)`, duyệt tăng dần', '`O(log n)`'],
-            ['map', '`map<string,int> m;`', '`m[k] = v`, `m[k]++`, `count(k)`, `erase(k)`, duyệt theo khóa tăng dần', '`O(log n)`'],
+            ['stack', '`stack<int> st;`', '`push(x)`, `top()`, `pop()`, `empty()`, `size()`', '$O(1)$'],
+            ['queue', '`queue<int> q;`', '`push(x)`, `front()`, `back()`, `pop()`', '$O(1)$'],
+            ['deque', '`deque<int> d;`', '`push_back`, `push_front`, `pop_back`, `pop_front`, `d[i]`', '$O(1)$'],
+            ['priority_queue', '`priority_queue<int> pq;`', '`push(x)`, `top()` (lớn nhất), `pop()`', '`top` là $O(1)$; `push`, `pop` là $O(\\log n)$'],
+            ['set', '`set<int> s;`', '`insert(x)`, `erase(x)`, `count(x)`, `find(x)`, duyệt tăng dần', '$O(\\log n)$'],
+            ['map', '`map<string,int> m;`', '`m[k] = v`, `m[k]++`, `count(k)`, `erase(k)`, duyệt theo khóa tăng dần', '$O(\\log n)$'],
           ],
         },
         {
-          type: 'steps',
+          type: 'p',
+          text: 'Trong bảng, $n$ là số phần tử đang có trong cấu trúc. Ký hiệu $\\log n$ là số mũ $k$ để $2^k = n$; vì $2^{20} \\approx 10^6$ nên với $n = 10^6$, $\\log n$ chỉ khoảng 20. Vì vậy $10^6$ thao tác $O(\\log n)$ tốn khoảng $2 \\cdot 10^7$ phép tính, chạy kịp trong 1 giây. Còn tìm $x$ bằng cách duyệt cả `vector` thì tốn $O(n)$ mỗi lần, hỏi nhiều lần sẽ quá thời gian.',
+        },
+        {
+          type: 'list',
           items: [
-            'Cần "lấy cái vừa cất gần nhất" (ví dụ kiểm tra ngoặc) thì dùng `stack`.',
-            'Cần "xử lý theo thứ tự đến" thì dùng `queue`; cần thêm bớt ở cả hai đầu thì dùng `deque`.',
-            'Cần liên tục lấy số lớn nhất thì dùng `priority_queue`. Muốn lấy số nhỏ nhất: `priority_queue<int, vector<int>, greater<int>> pq;`.',
-            'Cần bỏ trùng hoặc hỏi "x có xuất hiện không?" thì dùng `set`; cần đếm hay gắn thông tin cho từng khóa thì dùng `map`.',
-            'Với `n` khoảng `1e5` – `1e6`, `O(log n)` vẫn rất nhanh. Còn tìm `x` bằng cách duyệt cả `vector` là `O(n)` mỗi lần, hỏi nhiều lần sẽ chậm.',
+            'Cần lấy ra phần tử vừa thêm gần nhất, ví dụ khi kiểm tra dãy ngoặc, thì dùng `stack`.',
+            'Cần xử lý theo đúng thứ tự đến thì dùng `queue`. Cần thêm bớt ở cả hai đầu thì dùng `deque`.',
+            'Cần liên tục lấy số lớn nhất thì dùng `priority_queue`. Muốn lấy số nhỏ nhất thì khai báo: `priority_queue<int, vector<int>, greater<int>> pq;`.',
+            'Cần bỏ phần tử trùng, hoặc hỏi một số $x$ có xuất hiện hay không, thì dùng `set`. Cần đếm hay gắn thông tin cho từng khóa thì dùng `map`.',
           ],
+        },
+        {
+          type: 'callout',
+          tone: 'tip',
+          title: 'Mẹo nhớ',
+          text: '`set` không giữ phần tử trùng: chèn số 5 hai lần thì `s.size()` chỉ tăng thêm 1. Cần giữ phần tử trùng thì dùng `multiset`, sẽ học kỹ ở chuyên đề Cấu trúc dữ liệu.',
         },
       ],
     },
@@ -60,27 +69,21 @@ const content: TopicContent = {
         {
           type: 'callout',
           tone: 'warn',
-          title: 'Lấy từ hộp rỗng',
-          text: 'Gọi `top()`, `front()` hay `pop()` khi hộp đang rỗng sẽ làm chương trình lỗi (thường bị RE). Luôn kiểm tra `!st.empty()` trước. Nhớ: `queue` dùng `front()`, không có `top()`.',
+          title: 'Lấy từ cấu trúc rỗng',
+          text: 'Gọi `top()`, `front()` hay `pop()` khi cấu trúc đang rỗng sẽ làm chương trình lỗi, thường bị báo RE (lỗi khi chạy). Luôn kiểm tra `!st.empty()` trước. Nhớ rằng `queue` dùng `front()`, không có `top()`.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'map tự thêm khóa',
-          text: 'Chỉ cần viết `m[k]` (kể cả để đọc) là khóa `k` được thêm vào với giá trị 0. Muốn hỏi "có khóa này chưa" thì dùng `m.count(k)`.',
-        },
-        {
-          type: 'callout',
-          tone: 'tip',
-          title: 'Mẹo nhớ',
-          text: '`set` không giữ phần tử trùng: chèn số 5 hai lần thì `s.size()` chỉ tăng thêm 1. Cần giữ trùng thì dùng `multiset` (học kỹ ở chuyên đề Cấu trúc dữ liệu).',
+          text: 'Chỉ cần viết `m[k]`, kể cả khi chỉ để đọc, là khóa `k` được thêm vào với giá trị 0. Muốn hỏi map đã có khóa `k` hay chưa thì dùng `m.count(k)`.',
         },
       ],
     },
   ],
   code: [
     {
-      title: 'Thử cả 6 cấu trúc trên cùng một dãy số',
+      title: 'Thử cả sáu cấu trúc trên cùng một dãy số',
       source: `// Input: n, sau đó n số nguyên
 // Output: kết quả lấy ra từ stack, queue, deque, priority_queue, set, map
 #include <bits/stdc++.h>
@@ -127,7 +130,7 @@ int main() {
 }
 `,
       explain:
-        'Với `n` số: stack, queue, deque mất `O(n)` tổng cộng; priority_queue, set, map mất `O(n log n)`. Chú ý luôn kiểm tra `empty()` trước khi `top()`/`front()`/`pop()`.',
+        'Với $n$ số, stack, queue, deque tốn tổng cộng $O(n)$, còn priority_queue, set, map tốn $O(n \\log n)$. Nhớ luôn kiểm tra `empty()` trước khi gọi `top()`, `front()` hay `pop()`.',
     },
   ],
 };

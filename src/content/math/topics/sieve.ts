@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Khi phải kiểm tra **rất nhiều** số có nguyên tố không, chia thử từng số sẽ quá chậm. Sàng Eratosthenes làm ngược lại: thay vì hỏi "số này có ước không", ta lấy mỗi số nguyên tố `p` và **gạch bỏ mọi bội của nó**. Số nào còn sót lại là số nguyên tố.',
+          text: 'Khi phải kiểm tra nhiều số có nguyên tố không, chia thử từng số sẽ quá chậm. **Sàng Eratosthenes** làm ngược lại. Ta không hỏi từng số có ước hay không, mà lấy mỗi số nguyên tố $p$ và gạch bỏ mọi bội của nó. Số nào còn sót lại là số nguyên tố.',
         },
         {
           type: 'p',
-          text: 'Ví dụ sàng đến 20. Gạch bội của 2 từ 4: 4, 6, 8, ..., 20. Gạch bội của 3 từ 9: 9, 15 (12, 18 đã gạch). Đến `p = 5` thì `5 · 5 = 25 > 20`, dừng. Còn lại: 2, 3, 5, 7, 11, 13, 17, 19.',
+          text: 'Ví dụ sàng các số từ 2 đến 20. Gạch bội của 2 bắt đầu từ 4, gồm $4, 6, 8, \\dots, 20$. Gạch bội của 3 bắt đầu từ 9, gồm 9, 12, 15, 18; trong đó 12 và 18 đã bị gạch từ trước.',
         },
         {
           type: 'p',
-          text: 'Vì sao bắt đầu gạch từ `p · p`? Các bội nhỏ hơn như `2p`, `3p` đã bị gạch bởi số nguyên tố nhỏ hơn rồi.',
+          text: 'Đến $p = 5$ thì $5 \\cdot 5 = 25 > 20$ nên dừng. Các số còn lại là 2, 3, 5, 7, 11, 13, 17, 19.',
+        },
+        {
+          type: 'p',
+          text: 'Vì sao bắt đầu gạch từ $p^2$? Các bội nhỏ hơn như $2p$, $3p$ đã bị gạch khi xét các số nguyên tố nhỏ hơn $p$.',
         },
       ],
     },
@@ -26,20 +30,38 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Tạo mảng `isPrime[0..N]` gán `true`, rồi gán `isPrime[0] = isPrime[1] = false`.',
-            'Với `p` từ 2 khi `p * p <= N`: nếu `isPrime[p]` thì gạch `p*p, p*p + p, p*p + 2p, ...` (gán `false`).',
-            'Sàng xong trong `O(N log log N)`, đủ nhanh với `N = 10^7`.',
-            '**Sàng đếm ước**: với mỗi `d` từ 1 đến `N`, duyệt các bội `d, 2d, 3d, ...` và cộng `cnt[bội] += 1` (hoặc `sum[bội] += d` để có tổng ước). Tổng số bước là `N/1 + N/2 + ... ≈ N ln N`.',
-            '**Tiền xử lý**: tính một lần, rồi trả lời mỗi truy vấn trong `O(1)`. Ví dụ mảng cộng dồn `pc[x]` = số số nguyên tố `<= x`.',
+            'Tạo mảng `isPrime` với chỉ số từ 0 đến $N$, mọi phần tử bằng `true`. Sau đó gán `isPrime[0] = isPrime[1] = false`.',
+            'Cho $p$ chạy từ 2 trong khi $p^2 \\le N$. Nếu $p$ chưa bị gạch thì gạch các số $p^2, p^2 + p, p^2 + 2p, \\dots$ không vượt quá $N$, tức gán `false` cho chúng.',
           ],
         },
         {
+          type: 'p',
+          text: 'Sàng chạy trong $O(N \\log \\log N)$, đủ nhanh với $N = 10^7$. Ở đây $\\log N$ là số mũ $k$ thỏa $2^k = N$, khoảng 23 khi $N = 10^7$; lấy $\\log$ thêm một lần nữa chỉ còn khoảng 5.',
+        },
+        {
+          type: 'p',
+          text: '**Sàng đếm ước** dùng cùng ý tưởng gạch theo bội. Với mỗi $d$ từ 1 đến $N$, duyệt các bội $d, 2d, 3d, \\dots$ của $d$ và tăng số ước của mỗi bội thêm 1 (câu lệnh `cntDiv[j]++` trong code mẫu). Muốn có tổng các ước thì cộng $d$ thay cho 1. Tổng số bước là:',
+        },
+        {
+          type: 'math',
+          tex: '\\frac{N}{1} + \\frac{N}{2} + \\cdots + \\frac{N}{N} \\approx N \\ln N',
+          caption: 'Số bước của sàng đếm ước',
+        },
+        {
+          type: 'p',
+          text: 'Logarit tự nhiên của $N$ ký hiệu là $\\ln N$; với $N = 10^6$ thì $\\ln N \\approx 14$. Vì vậy sàng đếm ước tốn $O(N \\log N)$.',
+        },
+        {
+          type: 'p',
+          text: 'Cả hai sàng đều là **tiền xử lý**: tính một lần, rồi trả lời mỗi truy vấn trong $O(1)$. Ví dụ, gọi $\\mathit{pc}[x]$ là số các số nguyên tố không vượt quá $x$; mảng cộng dồn này tính một lần ngay sau khi sàng. Bảng dưới so sánh các cách làm khi có $Q$ truy vấn, mỗi số không vượt quá $N$.',
+        },
+        {
           type: 'table',
-          headers: ['Cách làm', 'Một số', 'Q truy vấn đến N'],
+          headers: ['Cách làm', 'Một số', '$Q$ truy vấn đến $N$'],
           rows: [
-            ['Chia thử đến căn', '`O(√x)`', '`O(Q√N)`: chậm khi Q lớn'],
-            ['Sàng + mảng tra', 'Tra `O(1)`', '`O(N log log N + Q)`'],
-            ['Sàng đếm ước theo bội', 'Tra `O(1)`', '`O(N log N + Q)`'],
+            ['Chia thử đến căn bậc hai', '$O(\\sqrt{x})$', '$O(Q \\sqrt{N})$, chậm khi $Q$ lớn'],
+            ['Sàng và mảng tra', 'Tra $O(1)$', '$O(N \\log \\log N + Q)$'],
+            ['Sàng đếm ước theo bội', 'Tra $O(1)$', '$O(N \\log N + Q)$'],
           ],
         },
       ],
@@ -51,13 +73,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Với `N = 10^7`, dùng `vector<char>` hoặc `vector<bool>` để tiết kiệm bộ nhớ, và khai báo ngoài `main` (mảng toàn cục) để tránh tràn stack. Viết `(long long)p * p` hoặc điều kiện `p <= N / p` khi `N` lớn.',
+          text: 'Khi sàng tới $10^7$, dùng `vector<char>` hoặc `vector<bool>` để tiết kiệm bộ nhớ, và khai báo ngoài `main` (mảng toàn cục) để tránh tràn stack. Khi giới hạn lớn, viết `(long long)p * p` hoặc điều kiện `p <= N / p` để tránh tràn `int`.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên gán `isPrime[0]` và `isPrime[1]` bằng `false`. Sàng đếm ước tốn `O(N log N)` và mảng `int`, nên chỉ làm tới khoảng `10^6`–`10^7`, đừng làm tới `10^8`.',
+          text: 'Quên gán `isPrime[0]` và `isPrime[1]` bằng `false`. Sàng đếm ước tốn $O(N \\log N)$ thời gian và một mảng `int`, nên chỉ làm tới khoảng $10^6$ hoặc $10^7$, không làm tới $10^8$.',
         },
       ],
     },
@@ -102,7 +124,8 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Tiền xử lý `O(N log log N)` cho sàng nguyên tố và `O(N log N)` cho sàng đếm ước, sau đó mỗi truy vấn `O(1)`. Muốn sàng nguyên tố tới `10^7` chỉ cần tăng `N`, nhưng nên tách riêng phần đếm ước với giới hạn nhỏ hơn.',
+      explain:
+        'Tiền xử lý mất $O(N \\log \\log N)$ cho sàng nguyên tố và $O(N \\log N)$ cho sàng đếm ước, sau đó mỗi truy vấn tốn $O(1)$. Muốn sàng nguyên tố tới $10^7$ chỉ cần sửa dòng `const int N = 1000000;`. Khi đó nên tách phần đếm ước ra với giới hạn nhỏ hơn.',
     },
   ],
 };

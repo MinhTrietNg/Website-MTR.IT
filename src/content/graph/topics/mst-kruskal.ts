@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Cây khung nhỏ nhất (Minimum Spanning Tree, MST) là tập `n - 1` cạnh nối tất cả các đỉnh của đồ thị vô hướng liên thông với **tổng trọng số nhỏ nhất**. Ví dụ: nối dây điện cho `n` nhà sao cho tốn ít tiền nhất.',
+          text: '**Cây khung nhỏ nhất** (Minimum Spanning Tree, MST) của một đồ thị vô hướng liên thông là tập cạnh nối tất cả các đỉnh, có tổng trọng số nhỏ nhất. Với đồ thị $n$ đỉnh, cây khung gồm $n - 1$ cạnh. Ví dụ: nối dây điện cho $n$ ngôi nhà sao cho tốn ít tiền nhất.',
         },
         {
           type: 'p',
-          text: 'Kruskal là thuật toán tham lam: xét các cạnh từ rẻ đến đắt, lấy cạnh nếu nó **không tạo chu trình** với các cạnh đã chọn. Kiểm tra chu trình bằng DSU: cạnh `(u, v)` tạo chu trình khi `u` và `v` đã cùng nhóm.',
+          text: 'Kruskal là thuật toán tham lam. Ta xét các cạnh từ rẻ đến đắt và lấy một cạnh nếu nó không tạo chu trình với các cạnh đã chọn. Việc kiểm tra chu trình dùng DSU: cạnh $(u, v)$ tạo chu trình khi $u$ và $v$ đã cùng nhóm.',
         },
       ],
     },
@@ -22,20 +22,24 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Sắp xếp danh sách cạnh tăng dần theo trọng số `w`.',
+            'Sắp xếp danh sách cạnh tăng dần theo trọng số $w$.',
             'Khởi tạo DSU, mỗi đỉnh một nhóm.',
-            'Duyệt từng cạnh `(u, v, w)`: nếu `unite(u, v)` thành công thì cộng `w` vào đáp án.',
-            'Dừng khi đã chọn đủ `n - 1` cạnh. Nếu duyệt hết mà chưa đủ thì đồ thị không liên thông.',
+            'Duyệt từng cạnh $(u, v)$ có trọng số $w$. Nếu `unite(u, v)` trả về `true` thì chọn cạnh này và cộng $w$ vào đáp án.',
+            'Dừng khi đã chọn đủ $n - 1$ cạnh. Nếu duyệt hết mà chưa đủ thì đồ thị không liên thông.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ với đồ thị 4 đỉnh, các cạnh đã sắp tăng dần theo trọng số:',
         },
         {
           type: 'table',
           headers: ['Cạnh (theo thứ tự)', 'Trọng số', 'Chọn?', 'Lý do'],
           rows: [
-            ['1-2', '1', 'Có', '1 và 2 khác nhóm'],
-            ['2-3', '2', 'Có', '3 khác nhóm {1, 2}'],
-            ['1-3', '3', 'Không', '1 và 3 đã cùng nhóm'],
-            ['3-4', '4', 'Có', 'Đủ 3 cạnh, tổng = 7'],
+            ['$(1, 2)$', '1', 'Có', '1 và 2 khác nhóm'],
+            ['$(2, 3)$', '2', 'Có', '3 khác nhóm $\\{1, 2\\}$'],
+            ['$(1, 3)$', '3', 'Không', '1 và 3 đã cùng nhóm'],
+            ['$(3, 4)$', '4', 'Có', '4 khác nhóm $\\{1, 2, 3\\}$; đủ 3 cạnh, tổng $1 + 2 + 4 = 7$'],
           ],
         },
       ],
@@ -47,13 +51,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Lưu cạnh dạng `struct {int w, u, v;}` hoặc `array<int,3>` với `w` đứng đầu để `sort` trực tiếp. Kruskal hợp với đồ thị thưa; đồ thị dày (ma trận kề) thì Prim `O(V^2)` có thể nhanh hơn.',
+          text: 'Lưu cạnh dạng `struct {int w, u, v;}` hoặc `array<int,3>` với trọng số đứng đầu, để gọi `sort` trực tiếp. Kruskal hợp với đồ thị thưa. Với đồ thị dày lưu bằng ma trận kề, Prim $O(n^2)$ có thể nhanh hơn.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tổng trọng số cây khung có thể vượt `int`: dùng `long long`. Nhớ kiểm tra đồ thị có liên thông không (đếm số cạnh đã chọn) trước khi in đáp án.',
+          text: 'Tổng trọng số cây khung có thể vượt phạm vi `int`, nên lưu bằng `long long`. Trước khi in đáp án, kiểm tra đồ thị có liên thông không bằng cách đếm số cạnh đã chọn.',
         },
       ],
     },
@@ -102,7 +106,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp `O(E log E)` do bước sắp xếp; phần DSU gần như tuyến tính. Tổng trọng số lưu bằng `long long`.',
+        'Với $n$ đỉnh và $m$ cạnh, độ phức tạp là $O(m \\log m)$ do bước sắp xếp; phần DSU gần như tuyến tính. Tổng trọng số lưu bằng `long long`.',
     },
   ],
 };

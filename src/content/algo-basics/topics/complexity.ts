@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Trước khi viết code, ta cần biết chương trình có chạy kịp thời gian không. Máy chấm thường cho **1 giây**, và trong 1 giây máy làm được khoảng `10^8` phép tính đơn giản (cộng, so sánh, gán).',
+          text: 'Trước khi viết code, ta cần biết chương trình có chạy kịp thời gian không. Máy chấm thường cho 1 giây mỗi test. Trong 1 giây, máy làm được khoảng $10^8$ phép tính đơn giản như cộng, so sánh, gán.',
         },
         {
           type: 'p',
-          text: 'Ta không đếm chính xác từng phép tính. Ta chỉ xem số phép tính **tăng theo n như thế nào** và viết bằng ký hiệu O lớn. Một vòng lặp `n` lần là `O(n)`. Hai vòng lặp lồng nhau, mỗi vòng `n` lần, là `O(n^2)`. Ta bỏ hằng số và bỏ phần nhỏ: `3n^2 + 5n + 7` vẫn là `O(n^2)`.',
+          text: 'Ta không đếm chính xác từng phép tính, chỉ xem số phép tính tăng nhanh thế nào khi $n$ tăng. Cách tăng đó viết bằng ký hiệu **$O$ lớn**. Một vòng lặp $n$ lần là $O(n)$. Hai vòng lặp lồng nhau, mỗi vòng $n$ lần, là $O(n^2)$.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: với `n = 10^5`, cách `O(n)` cần khoảng `10^5` phép tính, xong ngay. Cách `O(n^2)` cần khoảng `10^10` phép tính, tức khoảng 100 giây: chắc chắn quá thời gian.',
+          text: 'Ta bỏ hằng số nhân và bỏ các phần tăng chậm hơn, nên $3n^2 + 5n + 7$ vẫn là $O(n^2)$. Khi $n$ lớn, phần $n^2$ lớn hơn hẳn các phần còn lại.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ với $n = 10^5$, cách $O(n)$ cần khoảng $10^5$ phép tính, tức khoảng 1 mili giây. Cách $O(n^2)$ cần khoảng $10^{10}$ phép tính, tức khoảng 100 giây, nên chắc chắn quá thời gian.',
         },
       ],
     },
@@ -24,30 +28,37 @@ const content: TopicContent = {
       heading: 'Thuật toán',
       blocks: [
         {
-          type: 'steps',
-          items: [
-            'Đọc giới hạn `n` trong đề.',
-            'Đếm số vòng lặp lồng nhau trong cách làm của mình để có `O(...)`.',
-            'Thay `n` lớn nhất vào. Nếu kết quả khoảng `10^8` trở xuống thì yên tâm.',
-            'Làm ngược lại cũng được: nhìn `n` trong đề để đoán độ phức tạp đề muốn, theo bảng dưới.',
-          ],
+          type: 'p',
+          text: 'Số lần chia đôi $n$ cho tới khi còn 1 được ký hiệu là $\\log n$ (logarit cơ số 2); với $n = 10^6$ là khoảng 20. Tích $1 \\cdot 2 \\cdots n$ được ký hiệu là $n!$, đọc là $n$ giai thừa.',
         },
         {
-          type: 'table',
-          headers: ['Độ phức tạp', 'n tối đa trong 1 giây (ước lượng)', 'Thường gặp ở'],
-          rows: [
-            ['`O(log n)`', 'Rất lớn, cỡ `10^18`', 'Tìm kiếm nhị phân'],
-            ['`O(n)`', 'Khoảng `10^7` – `10^8`', 'Một vòng lặp'],
-            ['`O(n log n)`', 'Khoảng `10^6`', 'Sắp xếp'],
-            ['`O(n^2)`', 'Khoảng `5000` – `10^4`', 'Hai vòng lặp lồng nhau'],
-            ['`O(n^3)`', 'Khoảng `500`', 'Ba vòng lặp lồng nhau'],
-            ['`O(2^n)`', 'Khoảng `20` – `25`', 'Thử mọi tập con'],
-            ['`O(n!)`', 'Khoảng `10` – `11`', 'Thử mọi hoán vị'],
+          type: 'steps',
+          items: [
+            'Đọc giới hạn của $n$ trong đề.',
+            'Đếm số vòng lặp lồng nhau trong cách làm của mình để có độ phức tạp $O(\\dots)$.',
+            'Thay giá trị lớn nhất của $n$ vào. Nếu kết quả khoảng $10^8$ trở xuống thì cách làm chạy kịp.',
           ],
         },
         {
           type: 'p',
-          text: '**Độ phức tạp bộ nhớ** đo số ô nhớ cần dùng. Mảng `n` số `int` tốn `4n` byte. Giới hạn thường là 256 MB, đủ cho khoảng `6 · 10^7` số `int`. Mảng 2 chiều `10^4 × 10^4` số `int` đã tốn 400 MB, quá giới hạn.',
+          text: 'Làm ngược lại cũng được: nhìn giới hạn của $n$ để đoán độ phức tạp đề muốn, theo bảng dưới.',
+        },
+        {
+          type: 'table',
+          headers: ['Độ phức tạp', '$n$ tối đa (1 giây)', 'Thường gặp ở'],
+          rows: [
+            ['$O(\\log n)$', 'Cỡ $10^{18}$', 'Tìm kiếm nhị phân'],
+            ['$O(n)$', 'Từ $10^7$ đến $10^8$', 'Một vòng lặp'],
+            ['$O(n \\log n)$', 'Khoảng $10^6$', 'Sắp xếp'],
+            ['$O(n^2)$', 'Từ 5000 đến $10^4$', 'Hai vòng lặp lồng nhau'],
+            ['$O(n^3)$', 'Khoảng 500', 'Ba vòng lặp lồng nhau'],
+            ['$O(2^n)$', 'Từ 20 đến 25', 'Thử mọi tập con'],
+            ['$O(n!)$', 'Từ 10 đến 11', 'Thử mọi hoán vị'],
+          ],
+        },
+        {
+          type: 'p',
+          text: '**Độ phức tạp bộ nhớ** đo số ô nhớ cần dùng. Mảng $n$ số `int` tốn $4n$ byte. Giới hạn bộ nhớ thường là 256 MB, đủ cho khoảng $6 \\cdot 10^7$ số `int`. Mảng hai chiều $10^4 \\times 10^4$ số `int` đã tốn 400 MB, vượt giới hạn.',
         },
       ],
     },
@@ -58,20 +69,20 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Đọc giới hạn trước',
-          text: 'Thấy `n ≤ 20` hãy nghĩ tới thử mọi tập con. Thấy `n ≤ 5000` thì `O(n^2)` được. Thấy `n ≤ 10^5` hoặc `10^6` thì cần `O(n log n)` hoặc `O(n)`.',
+          text: 'Thấy $n \\le 20$ thì nghĩ tới cách thử mọi tập con. Thấy $n \\le 5000$ thì $O(n^2)$ chạy kịp. Thấy $n \\le 10^5$ hoặc $n \\le 10^6$ thì cần $O(n \\log n)$ hoặc $O(n)$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Đừng quên chi phí ẩn: một lệnh như `s.find(...)` hay xóa phần tử đầu `vector` bên trong vòng lặp cũng tốn `O(n)`. Khi có nhiều test trong một file, phải nhân thêm với số test.',
+          text: 'Đừng quên chi phí ẩn: lệnh `s.find(...)` hay xóa phần tử đầu của `vector` bên trong vòng lặp cũng tốn $O(n)$ mỗi lần. Khi một file có nhiều test, phải nhân thêm với số test.',
         },
       ],
     },
   ],
   code: [
     {
-      title: 'Cùng một bài, hai độ phức tạp: O(n^2) và O(n)',
+      title: 'Cùng một bài, hai độ phức tạp: O(n²) và O(n)',
       source: `// Input: n, sau đó n số nguyên a[i] (|a[i]| <= 10^4)
 // Output: tổng mọi tích a[i]*a[j] với i < j (tính 2 cách), rồi số phép nhân của cách 1
 #include <bits/stdc++.h>
@@ -107,7 +118,7 @@ int main() {
 }
 `,
       explain:
-        'Cách 1 là `O(n^2)`, cách 2 là `O(n)`, bộ nhớ đều `O(n)`. Thử `n = 10^5` sẽ thấy cách 1 chạy hàng chục giây trong khi cách 2 xong tức thì; dùng `long long` vì tổng có thể vượt `2 · 10^9`.',
+        'Cách 1 chạy trong $O(n^2)$, cách 2 chạy trong $O(n)$; bộ nhớ của cả hai là $O(n)$. Với $n = 10^5$, cách 1 cần khoảng $5 \\cdot 10^9$ phép nhân nên chạy hàng chục giây, còn cách 2 chỉ lặp $n$ lần, mất khoảng 1 mili giây. Dùng `long long` vì tổng có thể vượt $2 \\cdot 10^9$.',
     },
   ],
 };

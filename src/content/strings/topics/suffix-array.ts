@@ -8,27 +8,31 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Mảng hậu tố** `sa` của xâu `s` độ dài `n` là danh sách vị trí bắt đầu của mọi hậu tố, xếp theo **thứ tự từ điển**. **Mảng LCP**: `lcp[i]` là độ dài tiền tố chung dài nhất của hai hậu tố đứng cạnh nhau `sa[i]` và `sa[i+1]`. Hai mảng này biến nhiều bài về xâu con thành bài trên mảng số.',
+          text: '**Mảng hậu tố** $\\mathit{sa}$ của xâu $s$ độ dài $n$ là danh sách vị trí bắt đầu của mọi hậu tố, xếp theo thứ tự từ điển. Mảng LCP gồm các số $\\mathit{lcp}[i]$, là độ dài tiền tố chung dài nhất của hai hậu tố đứng cạnh nhau $\\mathit{sa}[i]$ và $\\mathit{sa}[i+1]$. Hai mảng này biến nhiều bài về xâu con thành bài trên mảng số.',
         },
         {
           type: 'p',
-          text: 'Ý tưởng then chốt: mọi xâu con là **tiền tố của một hậu tố**. Khi các hậu tố đã sắp xếp, những hậu tố có phần đầu giống nhau sẽ đứng sát nhau, nên phần trùng lặp chỉ cần so giữa hai hậu tố kề nhau.',
+          text: 'Mọi xâu con đều là tiền tố của một hậu tố. Khi các hậu tố đã sắp xếp, những hậu tố có phần đầu giống nhau đứng sát nhau. Vì vậy phần trùng lặp chỉ cần so giữa hai hậu tố kề nhau.',
+        },
+        {
+          type: 'p',
+          text: 'Với xâu `"banana"`, bảng dưới liệt kê các hậu tố theo thứ tự từ điển.',
         },
         {
           type: 'table',
-          headers: ['i', 'sa[i]', 'Hậu tố', 'lcp với hậu tố kế tiếp'],
+          headers: ['Hậu tố', '$i$', '$\\mathit{sa}[i]$', '$\\mathit{lcp}[i]$'],
           rows: [
-            ['0', '5', '`a`', '1'],
-            ['1', '3', '`ana`', '3'],
-            ['2', '1', '`anana`', '0'],
-            ['3', '0', '`banana`', '0'],
-            ['4', '4', '`na`', '2'],
-            ['5', '2', '`nana`', '—'],
+            ['`a`', '0', '5', '1'],
+            ['`ana`', '1', '3', '3'],
+            ['`anana`', '2', '1', '0'],
+            ['`banana`', '3', '0', '0'],
+            ['`na`', '4', '4', '2'],
+            ['`nana`', '5', '2', '—'],
           ],
         },
         {
           type: 'p',
-          text: 'Với `s = banana`: có `6 * 7 / 2 = 21` cách chọn xâu con, tổng `lcp` là `1 + 3 + 0 + 0 + 2 = 6`, nên số **xâu con phân biệt** là `21 - 6 = 15`.',
+          text: 'Xâu dài 6 có $6 \\cdot 7/2 = 21$ cách chọn xâu con. Tổng các giá trị $\\mathit{lcp}$ là $1 + 3 + 0 + 0 + 2 = 6$, nên số **xâu con phân biệt** là $21 - 6 = 15$.',
         },
       ],
     },
@@ -38,21 +42,21 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            '**Nhân đôi.** Thêm ký tự canh nhỏ nhất (ví dụ mã 0) vào cuối `s`. Bước đầu sắp xếp các đoạn độ dài `1` và gán **lớp** `c[i]`: hai đoạn bằng nhau thì cùng lớp, đoạn nhỏ hơn thì lớp nhỏ hơn.',
-            'Đã biết thứ tự các đoạn độ dài `k`. Đoạn độ dài `2k` bắt đầu ở `i` được mô tả bởi cặp `(c[i], c[i+k])`. Sắp xếp theo cặp này (đếm phân phối, nửa sau đã có thứ tự sẵn) cho ta thứ tự các đoạn `2k`, rồi tính lại lớp.',
-            'Lặp đến khi `k >= n`: có `log n` vòng, mỗi vòng `O(n)`, tổng `O(n log n)`. Bỏ hậu tố chỉ gồm ký tự canh là được `sa`.',
-            '**Kasai.** Gọi `rk[i]` là vị trí của hậu tố `i` trong `sa`. Duyệt `i = 0, 1, ..., n-1` và so hậu tố `i` với hậu tố đứng ngay sau nó trong `sa`. Nhận xét: nếu LCP ở bước `i` là `k` thì ở bước `i+1` nó **ít nhất `k - 1`**, nên chỉ cần giảm `k` đi 1 rồi so tiếp. Tổng `O(n)`.',
-            '**Xâu con chung dài nhất** của `A` và `B`: dựng `sa`, `lcp` cho `A#B` (`#` không có trong hai xâu). Đáp án là `max lcp[i]` trên các cặp kề nhau mà một hậu tố bắt đầu trong `A`, hậu tố kia bắt đầu trong `B`.',
+            'Thuật toán nhân đôi bắt đầu bằng việc thêm ký tự canh nhỏ nhất, ví dụ mã 0, vào cuối $s$. Sắp xếp các đoạn độ dài 1 và gán **lớp** $c[i]$: hai đoạn bằng nhau thì cùng lớp, đoạn nhỏ hơn thì lớp nhỏ hơn.',
+            'Giả sử đã biết thứ tự các đoạn độ dài $k$. Đoạn độ dài $2k$ bắt đầu ở $i$ được mô tả bởi cặp $(c[i], c[i+k])$. Sắp xếp theo cặp này được thứ tự các đoạn độ dài $2k$, rồi tính lại lớp. Bước sắp xếp dùng đếm phân phối, và nửa sau đã có thứ tự sẵn.',
+            'Lặp đến khi $k \\ge n$. Có khoảng $\\log n$ vòng, với $\\log n$ (cơ số 2) là số lần nhân đôi từ 1 cho tới khi đạt $n$. Mỗi vòng $O(n)$, nên tổng là $O(n \\log n)$. Bỏ hậu tố chỉ gồm ký tự canh là được $\\mathit{sa}$.',
+            'Thuật toán Kasai tính $\\mathit{lcp}$, với $\\mathit{rk}[i]$ là vị trí của hậu tố $i$ trong $\\mathit{sa}$. Duyệt $i$ từ 0 đến $n - 1$ và so hậu tố $i$ với hậu tố đứng ngay sau nó trong $\\mathit{sa}$. Nếu LCP ở bước $i$ là $k$ thì ở bước $i + 1$ nó ít nhất là $k - 1$, nên chỉ cần giảm $k$ đi 1 rồi so tiếp. Tổng thời gian $O(n)$.',
+            'Xâu con chung dài nhất của $A$ và $B$: dựng $\\mathit{sa}$ và $\\mathit{lcp}$ cho xâu nối `A#B`, với `\'#\'` không có trong hai xâu. Đáp án là $\\mathit{lcp}[i]$ lớn nhất trên các cặp kề nhau mà một hậu tố bắt đầu trong $A$, hậu tố kia bắt đầu trong $B$.',
           ],
         },
         {
           type: 'table',
           headers: ['Cách dựng', 'Độ phức tạp', 'Khi nào dùng'],
           rows: [
-            ['Sắp xếp mọi hậu tố bằng so sánh xâu', '`O(n^2 log n)`', '`n` tới vài nghìn'],
-            ['Nhân đôi + `sort` theo cặp', '`O(n log^2 n)`', 'Dễ viết, `n` tới khoảng `10^5`'],
-            ['Nhân đôi + đếm phân phối', '`O(n log n)`', '`n` tới `5 * 10^5` trở lên'],
-            ['Băm + chặt nhị phân để so hai hậu tố', '`O(n log^2 n)`', 'Khi đã có sẵn code hash'],
+            ['Sắp xếp mọi hậu tố bằng so sánh xâu', '$O(n^2 \\log n)$', '$n$ tới vài nghìn'],
+            ['Nhân đôi và `sort` theo cặp', '$O(n \\log^2 n)$', 'Dễ viết, $n$ tới khoảng $10^5$'],
+            ['Nhân đôi và đếm phân phối', '$O(n \\log n)$', '$n$ tới $5 \\cdot 10^5$ trở lên'],
+            ['Băm và chặt nhị phân để so hai hậu tố', '$O(n \\log^2 n)$', 'Khi đã có sẵn code hash'],
           ],
         },
       ],
@@ -64,13 +68,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo dùng LCP',
-          text: 'LCP của hai hậu tố bất kỳ ở vị trí `i < j` trong `sa` bằng `min(lcp[i..j-1])`, nên ghép thêm sparse table là trả lời được truy vấn LCP trong `O(1)`. Số xâu con phân biệt luôn là `n(n+1)/2 - tổng lcp`.',
+          text: 'LCP của hai hậu tố bất kỳ ở vị trí $i < j$ trong $\\mathit{sa}$ bằng giá trị nhỏ nhất trong $\\mathit{lcp}[i..j-1]$. Ghép thêm sparse table thì trả lời được truy vấn LCP trong $O(1)$. Số xâu con phân biệt luôn bằng $n(n+1)/2$ trừ tổng các $\\mathit{lcp}[i]$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Ký tự canh phải **nhỏ hơn mọi ký tự** khác và chỉ xuất hiện một lần, kể cả nhỏ hơn dấu ngăn `#` khi nối hai xâu; nếu không, thứ tự hậu tố bị sai. Mảng đếm trong vòng đầu phải đủ chỗ cho mã ký tự (256). Số xâu con `n(n+1)/2` tràn `int` khi `n` cỡ `10^5`, phải dùng `long long`.',
+          text: 'Ký tự canh phải nhỏ hơn mọi ký tự khác và chỉ xuất hiện một lần. Khi nối hai xâu, nó phải nhỏ hơn cả dấu ngăn `\'#\'`; nếu không, thứ tự hậu tố bị sai. Mảng đếm trong vòng đầu phải đủ chỗ cho mã ký tự (256). Số xâu con $n(n+1)/2$ tràn `int` khi $n$ cỡ $10^5$, phải dùng `long long`.',
         },
       ],
     },
@@ -149,7 +153,7 @@ int main() {
 }
 `,
       explain:
-        'Dựng mảng hậu tố `O(n log n)`, Kasai `O(n)`. Chú ý ký tự canh mã 0 nhỏ hơn dấu `#`, và LCP không thể vượt qua `#` vì nó chỉ xuất hiện một lần.',
+        'Dựng mảng hậu tố mất $O(n \\log n)$, Kasai mất $O(n)$. Chú ý ký tự canh mã 0 nhỏ hơn dấu `\'#\'`. LCP không thể vượt qua `\'#\'` vì ký tự này chỉ xuất hiện một lần.',
     },
   ],
 };

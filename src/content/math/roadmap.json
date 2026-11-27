@@ -3,25 +3,25 @@
     {
       "id": "stage-1",
       "title": "Số học cơ bản",
-      "goal": "Xử lý ước, bội, số nguyên tố, ƯCLN, số lớn, hình học tọa độ bằng công thức và các công thức giảm vòng lặp thường gặp trong đề HSG THCS.",
+      "goal": "Xử lý ước, bội, số nguyên tố, ƯCLN, số lớn và hình học tọa độ, dùng công thức thay cho vòng lặp trong các đề HSG THCS.",
       "order": 1
     },
     {
       "id": "stage-2",
       "title": "Đồng dư, lũy thừa nhanh và tổ hợp cơ bản",
-      "goal": "Tính toán an toàn dưới modulo, lũy thừa nhanh và đếm bằng quy tắc cộng/nhân, tam giác Pascal (mốc THCS dừng ở chặng này).",
+      "goal": "Tính theo modulo mà không bị tràn số, lũy thừa nhanh, đếm bằng quy tắc cộng, quy tắc nhân và tam giác Pascal. Mốc THCS dừng ở chặng này.",
       "order": 2
     },
     {
       "id": "stage-3",
       "title": "Nghịch đảo modulo và kỹ thuật đếm",
-      "goal": "Chia dưới modulo, tính C(n, k) với n lớn và đếm bằng chia kẹo, Catalan, bao hàm loại trừ.",
+      "goal": "Phép chia theo modulo, tính tổ hợp với n lớn và đếm bằng chia kẹo, số Catalan, bao hàm loại trừ.",
       "order": 3
     },
     {
       "id": "stage-4",
       "title": "Số học nâng cao",
-      "goal": "Phân tích thừa số nhanh, hàm phi Euler, Euclid mở rộng (kèm CRT) và lũy thừa ma trận.",
+      "goal": "Phân tích thừa số nhanh, hàm phi Euler, Euclid mở rộng (kèm định lý thặng dư Trung Hoa) và lũy thừa ma trận.",
       "order": 4
     }
   ],
@@ -36,26 +36,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Ước của n luôn đi theo cặp nên chỉ cần thử đến căn n. Từ đó ta kiểm tra số nguyên tố, phân tích thừa số, tính số ước, tổng ước và số chữ số 0 tận cùng của n!.",
-      "intuition": "Xếp n viên kẹo thành hình chữ nhật: nếu một cạnh là d thì cạnh kia là n/d, nên chỉ cần thử cạnh ngắn, tức là đến căn n.",
+      "summary": "Ước của $n$ luôn đi theo cặp nên chỉ cần thử các số không vượt quá $\\sqrt{n}$. Từ đó ta kiểm tra số nguyên tố và phân tích ra thừa số nguyên tố. Cùng cách đó ta tính số ước, tổng các ước và số chữ số 0 tận cùng của $n$ giai thừa.",
+      "intuition": "Nếu $d$ là ước của $n$ thì $n/d$ cũng là ước, và số nhỏ hơn trong hai số không vượt quá $\\sqrt{n}$. Xếp $n$ viên kẹo thành hình chữ nhật cũng vậy: một cạnh là $d$ thì cạnh kia là $n/d$, nên chỉ cần thử cạnh ngắn.",
       "keyIdeas": [
-        "Ước đi theo cặp (d, n/d), chỉ duyệt d với d*d <= n",
-        "Chia thử đến căn n để kiểm tra nguyên tố và phân tích thừa số; phần còn lại > 1 là một số nguyên tố",
-        "Số ước = tích (a_i + 1); tổng ước = tích (1 + p + ... + p^a)",
-        "Legendre: số mũ của p trong n! là tổng n/p^k; số 0 tận cùng của n! là số mũ của 5",
-        "Đếm số chia hết cho k trong [a, b] bằng b/k - (a-1)/k"
+        "Ước đi theo cặp $(d, n/d)$ nên chỉ cần duyệt các $d$ có $d^2 \\le n$.",
+        "Chia thử tới $\\sqrt{n}$ để kiểm tra nguyên tố và phân tích thừa số. Sau vòng lặp, phần còn lại lớn hơn 1 là một thừa số nguyên tố.",
+        "Với $n = p_1^{a_1} \\cdots p_k^{a_k}$, số ước là $(a_1 + 1) \\cdots (a_k + 1)$; tổng các ước là tích các $1 + p_i + \\cdots + p_i^{a_i}$.",
+        "Công thức Legendre: số mũ của $p$ trong $n!$ là $\\lfloor n/p \\rfloor + \\lfloor n/p^2 \\rfloor + \\cdots$. Số chữ số 0 tận cùng của $n!$ bằng số mũ của 5.",
+        "Số các số chia hết cho $k$ trong đoạn $[a, b]$ bằng $\\lfloor b/k \\rfloor - \\lfloor (a-1)/k \\rfloor$."
       ],
       "complexity": {
-        "time": "O(√n)",
-        "space": "O(log n)"
+        "time": "$O(\\sqrt{n})$",
+        "space": "$O(\\log n)$"
       },
       "pitfalls": [
-        "Coi 1 là số nguyên tố",
-        "Quên phần dư n > 1 sau vòng chia thử",
-        "Dùng sqrt số thực gây sai với n lớn; nên viết d * d <= n bằng long long",
-        "Đếm ước theo cặp mà đếm hai lần khi n là số chính phương"
+        "Coi 1 là số nguyên tố.",
+        "Quên phần còn lại $n > 1$ sau vòng chia thử.",
+        "Dùng `sqrt` số thực nên sai với $n$ lớn; nên viết điều kiện `d * d <= n` với kiểu `long long`.",
+        "Đếm ước theo cặp nhưng đếm ước $\\sqrt{n}$ hai lần khi $n$ là số chính phương."
       ],
-      "visualizationIdea": "Vẽ các cặp ước (d, n/d) như các hình chữ nhật diện tích n, tô sáng điểm dừng ở căn n.",
+      "visualizationIdea": "Vẽ các cặp ước (d, n/d) thành các hình chữ nhật diện tích n, tô sáng điểm dừng ở √n.",
       "references": [
         {
           "label": "CP-Algorithms: Number of divisors / sum of divisors",
@@ -83,26 +83,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Thuật toán Euclid tính ƯCLN bằng cách thay (a, b) bởi (b, a % b) đến khi b = 0. Từ ƯCLN suy ra BCNN, ƯCLN của cả dãy và đếm số chia hết cho x hoặc y bằng bao hàm loại trừ.",
-      "intuition": "Lát nền hình chữ nhật a x b bằng gạch vuông lớn nhất: cắt bỏ các hình vuông cạnh b khỏi a, phần thừa nhỏ hơn lại tiếp tục cắt, đến khi vừa khít.",
+      "summary": "Thuật toán Euclid tính ƯCLN bằng cách thay cặp $(a, b)$ bởi cặp $(b, r)$, với $r$ là số dư của $a$ khi chia cho $b$, tới khi $b = 0$. Từ ƯCLN ta suy ra BCNN, ƯCLN của cả dãy và đếm số chia hết cho $x$ hoặc $y$ bằng bao hàm loại trừ.",
+      "intuition": "Ước chung của $a$ và $b$ cũng là ước của số dư khi chia $a$ cho $b$, nên thay $a$ bằng số dư đó không làm đổi ƯCLN. Lát nền hình chữ nhật $a \\times b$ bằng gạch vuông lớn nhất cũng vậy: cắt bỏ các hình vuông cạnh $b$, phần thừa lại cắt tiếp tới khi vừa khít.",
       "keyIdeas": [
-        "gcd(a, b) = gcd(b, a % b), dừng khi b = 0",
-        "C++17 có gcd trong <numeric>, GCC có __gcd",
-        "BCNN = a / gcd(a, b) * b, chia trước nhân sau",
-        "ƯCLN của dãy: g = 0 rồi g = gcd(g, a[i])",
-        "Đếm bội của x hoặc y trong [a, b]: đếm(x) + đếm(y) - đếm(BCNN(x, y))"
+        "Công thức Euclid: $\\gcd(a, b) = \\gcd(b,\\ a \\bmod b)$, dừng khi $b = 0$.",
+        "C++17 có hàm `gcd` trong thư viện `<numeric>`, GCC có thêm `__gcd`.",
+        "BCNN của $a$ và $b$ tính bằng `a / gcd(a, b) * b`, chia trước rồi mới nhân.",
+        "ƯCLN của cả dãy: khởi tạo `g = 0` rồi lần lượt gán `g = gcd(g, a[i])`.",
+        "Số bội của $x$ hoặc $y$ trong $[a, b]$ bằng số bội của $x$ cộng số bội của $y$, trừ số bội của BCNN của $x$ và $y$."
       ],
       "complexity": {
-        "time": "O(log min(a, b))",
-        "space": "O(1)"
+        "time": "$O(\\log \\min(a, b))$",
+        "space": "$O(1)$"
       },
       "pitfalls": [
-        "Tính a * b / gcd gây tràn số",
-        "Trừ phần giao bằng x * y thay vì BCNN(x, y)",
-        "Quên dấu trừ một khi dùng (a - 1) / k để đếm trên đoạn",
-        "BCNN của nhiều số tràn long long mà không kiểm tra"
+        "Tính `a * b / gcd(a, b)` làm tích `a * b` tràn số.",
+        "Trừ phần giao bằng số bội của tích $x y$ thay vì số bội của BCNN của $x$ và $y$.",
+        "Quên trừ 1 ở cận dưới khi đếm trên đoạn, tức viết $\\lfloor a/k \\rfloor$ thay cho $\\lfloor (a-1)/k \\rfloor$.",
+        "Tính BCNN của nhiều số mà không kiểm tra tràn `long long`."
       ],
-      "visualizationIdea": "Hình chữ nhật 48 x 18 bị cắt dần thành các hình vuông, mỗi bước ứng với một lần a % b.",
+      "visualizationIdea": "Hình chữ nhật 48 × 18 bị cắt dần thành các hình vuông, mỗi bước ứng với một lần chia lấy dư.",
       "references": [
         {
           "label": "CP-Algorithms: Euclidean algorithm",
@@ -126,25 +126,25 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Sàng Eratosthenes lấy từng số nguyên tố p và gạch mọi bội của nó, số còn lại là số nguyên tố. Cùng ý tưởng duyệt bội, ta đếm ước hoặc tính tổng ước cho mọi số đến N, rồi trả lời nhiều truy vấn trong O(1).",
-      "intuition": "Như điểm danh lớp học: thay vì hỏi từng bạn có anh chị em nào không, mỗi gia đình đứng lên gọi tên tất cả con mình; ai không bị gọi là con một.",
+      "summary": "Sàng Eratosthenes lấy từng số nguyên tố $p$ và gạch mọi bội của nó, số còn lại là số nguyên tố. Cùng ý tưởng duyệt bội, ta đếm ước hoặc tính tổng ước cho mọi số tới $N$, rồi trả lời mỗi truy vấn trong $O(1)$.",
+      "intuition": "Mỗi số nguyên tố tự đi gạch các bội của nó, nên ta không phải hỏi từng số xem nó có ước hay không. Số nào không bị gạch là số nguyên tố.",
       "keyIdeas": [
-        "Gạch bội của p bắt đầu từ p * p, dừng khi p * p > N",
-        "Độ phức tạp O(N log log N), sàng được tới 10^7",
-        "Sàng đếm ước: mỗi d cộng 1 vào mọi bội của d, tổng O(N log N)",
-        "Tiền xử lý một lần, mỗi truy vấn tra mảng O(1); mảng cộng dồn đếm số nguyên tố <= x"
+        "Gạch bội của $p$ bắt đầu từ $p^2$, dừng khi $p^2 > N$.",
+        "Sàng chạy trong $O(N \\log \\log N)$, đủ nhanh với $N = 10^7$.",
+        "Sàng đếm ước: mỗi $d$ cộng 1 vào mọi bội của $d$, tổng cộng $O(N \\log N)$.",
+        "Tiền xử lý một lần, sau đó mỗi truy vấn chỉ tra mảng trong $O(1)$. Mảng cộng dồn cho biết số các số nguyên tố không vượt quá $x$."
       ],
       "complexity": {
-        "time": "O(N log log N)",
-        "space": "O(N)"
+        "time": "$O(N \\log \\log N)$",
+        "space": "$O(N)$"
       },
       "pitfalls": [
-        "Quên đánh dấu 0 và 1 không phải số nguyên tố",
-        "p * p tràn int khi N lớn",
-        "Khai báo mảng 10^7 phần tử trong main gây tràn stack",
-        "Sàng đếm ước tới giới hạn quá lớn gây quá thời gian hoặc bộ nhớ"
+        "Quên đánh dấu 0 và 1 không phải số nguyên tố.",
+        "Tính `p * p` bằng `int` bị tràn khi $N$ lớn.",
+        "Khai báo mảng $10^7$ phần tử bên trong `main` gây tràn stack.",
+        "Sàng đếm ước với giới hạn quá lớn làm vượt thời gian hoặc bộ nhớ."
       ],
-      "visualizationIdea": "Bảng số 1..100, mỗi số nguyên tố tô một màu và lần lượt gạch các bội của nó từ p * p.",
+      "visualizationIdea": "Bảng số từ 1 đến 100, mỗi số nguyên tố tô một màu và lần lượt gạch các bội của nó, bắt đầu từ p².",
       "references": [
         {
           "label": "CP-Algorithms: Sieve of Eratosthenes",
@@ -166,26 +166,26 @@
       "hsgRelevance": "important",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Khi số quá lớn cho long long, ta lưu nó bằng xâu chữ số và làm phép tính giống cách tính tay: cộng, trừ, nhân từ phải sang trái có nhớ, chia cho số nhỏ từ trái sang phải.",
-      "intuition": "Giống đặt tính cột trên giấy ở tiểu học: viết hai số thẳng hàng, tính từng cột và nhớ sang cột bên trái.",
+      "summary": "Khi số quá lớn so với `long long`, ta lưu nó bằng xâu chữ số và tính giống cách tính tay. Cộng, trừ, nhân đi từ phải sang trái và có nhớ; chia cho số nhỏ đi từ trái sang phải.",
+      "intuition": "Mỗi chữ số được tính riêng như một cột, phần nhớ chuyển sang cột bên trái. Đặt tính cột ở tiểu học cũng vậy: viết hai số thẳng hàng rồi tính từ hàng đơn vị.",
       "keyIdeas": [
-        "So sánh: xâu dài hơn thì lớn hơn, cùng độ dài thì so xâu trực tiếp",
-        "Cộng, trừ, nhân với số nhỏ: đi từ hàng đơn vị, giữ biến nhớ hoặc mượn",
-        "Nhân hai số lớn: c[i + j] += a[i] * b[j] rồi xử lý nhớ, O(n * m)",
-        "Chia cho số nhỏ: đi từ trái sang phải, r = r * 10 + d, số dư cuối cùng là A % k",
-        "Luôn xóa số 0 ở đầu kết quả"
+        "So sánh hai số: xâu dài hơn thì số lớn hơn, cùng độ dài thì so sánh trực tiếp hai xâu.",
+        "Cộng, trừ và nhân với số nhỏ đi từ hàng đơn vị, giữ một biến nhớ hoặc biến mượn.",
+        "Nhân hai số lớn bằng câu lệnh `c[i + j] += a[i] * b[j]` rồi xử lý nhớ, mất $O(n m)$ với $n$, $m$ là số chữ số của hai số.",
+        "Chia cho số nhỏ $k$: đi từ trái sang phải và cập nhật `r = r * 10 + d`; số dư cuối cùng là $A \\bmod k$.",
+        "Luôn xóa các số 0 ở đầu kết quả."
       ],
       "complexity": {
-        "time": "O(n) cho cộng, trừ, chia; O(n * m) cho nhân",
-        "space": "O(n + m)"
+        "time": "$O(n)$ cho cộng, trừ, chia; $O(n m)$ cho nhân",
+        "space": "$O(n + m)$"
       },
       "pitfalls": [
-        "Quên chữ số nhớ cuối cùng khi cộng",
-        "Không xóa số 0 ở đầu sau phép trừ hoặc chia",
-        "Trừ khi a < b mà không đổi chỗ và thêm dấu",
-        "Biến nhớ tràn khi nhân với số nhỏ quá lớn"
+        "Quên chữ số nhớ cuối cùng khi cộng.",
+        "Không xóa số 0 ở đầu sau phép trừ hoặc phép chia.",
+        "Trừ khi $a < b$ mà không đổi chỗ hai số và thêm dấu trừ.",
+        "Nhân với số nhỏ $k$ mà $k$ quá lớn làm biến nhớ bị tràn."
       ],
-      "visualizationIdea": "Đặt tính cột hai số, mỗi bước tô sáng một cột và hiện chữ số nhớ bay sang cột bên trái.",
+      "visualizationIdea": "Đặt tính cột hai số, mỗi bước tô sáng một cột và hiện chữ số nhớ chuyển sang cột bên trái.",
       "references": [
         {
           "label": "CP-Algorithms: Arbitrary-Precision Arithmetic",
@@ -203,24 +203,24 @@
       "hsgRelevance": "important",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Dùng công thức trên tọa độ nguyên để tính khoảng cách, hai lần diện tích tam giác, kiểm tra ba điểm thẳng hàng và xử lý hình chữ nhật song song trục. Giữ mọi phép tính bằng số nguyên để tránh sai số.",
-      "intuition": "Giống chơi cờ caro trên giấy ô li: mỗi điểm là một giao điểm có số hàng và số cột, mọi phép đo chỉ là cộng trừ nhân các số đó.",
+      "summary": "Dùng công thức trên tọa độ nguyên để tính khoảng cách, hai lần diện tích tam giác và kiểm tra ba điểm thẳng hàng. Bài cũng xử lý hình chữ nhật có cạnh song song với trục. Mọi phép tính giữ ở số nguyên để tránh sai số.",
+      "intuition": "Mỗi điểm được ghi bằng hai số nguyên là hoành độ và tung độ, nên mọi phép đo chỉ là cộng, trừ, nhân các số đó. Đánh cờ caro trên giấy ô li cũng vậy: mỗi nước đi ghi bằng số hàng và số cột.",
       "keyIdeas": [
-        "Hai lần diện tích tam giác |(x2-x1)(y3-y1) - (x3-x1)(y2-y1)| luôn là số nguyên",
-        "Ba điểm thẳng hàng khi hai lần diện tích bằng 0",
-        "So sánh khoảng cách bằng bình phương, không cần sqrt",
-        "Giao hai hình chữ nhật: max của cạnh trái/dưới, min của cạnh phải/trên",
-        "Hợp = S1 + S2 - giao"
+        "Hai lần diện tích tam giác là $\\lvert (x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1) \\rvert$, luôn là số nguyên.",
+        "Ba điểm thẳng hàng khi hai lần diện tích bằng 0.",
+        "So sánh khoảng cách bằng bình phương của chúng, không cần lấy căn.",
+        "Giao của hai hình chữ nhật: cạnh trái và cạnh dưới lấy max, cạnh phải và cạnh trên lấy min.",
+        "Diện tích hợp bằng $S_1 + S_2$ trừ diện tích phần giao."
       ],
       "complexity": {
-        "time": "O(1)",
-        "space": "O(1)"
+        "time": "$O(1)$",
+        "space": "$O(1)$"
       },
       "pitfalls": [
-        "Tràn int khi nhân tọa độ lớn",
-        "Không sắp lại hai góc của hình chữ nhật trước khi tính",
-        "Quên trị tuyệt đối khiến diện tích âm",
-        "Dùng <= thay vì < khi kiểm tra giao có diện tích dương"
+        "Tràn `int` khi nhân các tọa độ lớn.",
+        "Không sắp lại hai góc của hình chữ nhật trước khi tính.",
+        "Quên lấy trị tuyệt đối nên diện tích bị âm.",
+        "Dùng `<=` thay vì `<` khi kiểm tra phần giao có diện tích dương."
       ],
       "visualizationIdea": "Hai hình chữ nhật kéo thả trên lưới ô vuông, vùng giao tô đậm và diện tích hợp cập nhật trực tiếp.",
       "references": [
@@ -246,26 +246,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Khi đáp án quá lớn, đề yêu cầu in phần dư khi chia cho m. Ta lấy dư ngay sau mỗi phép cộng, trừ, nhân để các số luôn nhỏ và không bị tràn.",
-      "intuition": "Như chiếc đồng hồ 12 giờ: cộng thêm bao nhiêu tiếng thì kim cũng chỉ quay vòng trong 12 số, ta chỉ cần nhớ kim đang chỉ ở đâu.",
+      "summary": "Khi đáp án quá lớn, đề yêu cầu in số dư khi chia cho $m$. Ta lấy dư ngay sau mỗi phép cộng, trừ, nhân để các số luôn nhỏ và không bị tràn.",
+      "intuition": "Số dư khi chia cho $m$ chỉ nhận các giá trị từ 0 đến $m - 1$, nên ta chỉ cần nhớ số dư, không cần nhớ cả số. Đồng hồ 12 giờ cũng vậy: cộng thêm bao nhiêu tiếng, kim vẫn chỉ quay vòng trong 12 số.",
       "keyIdeas": [
-        "(a + b) mod m và (a * b) mod m có thể lấy dư từng số trước rồi mới tính.",
-        "Phép trừ có thể ra số âm: cộng thêm m rồi lấy dư lần nữa.",
-        "Hai số nhỏ hơn 10^9 + 7 nhân với nhau vừa long long; m tới 10^18 thì dùng __int128.",
-        "Số rất dài cho dạng xâu: r = (r * 10 + chữ số) mod m theo từng chữ số.",
-        "Phép chia không lấy dư trực tiếp được, cần nghịch đảo modulo."
+        "Khi tính $(a + b) \\bmod m$ hay $(a \\cdot b) \\bmod m$, có thể lấy dư từng số trước rồi mới cộng, nhân.",
+        "Phép trừ có thể ra số âm, nên cộng thêm $m$ rồi lấy dư lần nữa.",
+        "Tích hai số nhỏ hơn $10^9 + 7$ vừa kiểu `long long`; khi $m$ tới $10^{18}$ thì dùng `__int128`.",
+        "Số cho dạng xâu dài thì đi qua từng chữ số $d$, mỗi lần thay $r$ bằng $(10 r + d) \\bmod m$.",
+        "Phép chia không lấy dư trực tiếp được mà cần nghịch đảo modulo."
       ],
       "complexity": {
-        "time": "O(1) mỗi phép tính, O(L) cho xâu dài L",
-        "space": "O(1)"
+        "time": "$O(1)$ mỗi phép tính, $O(L)$ cho xâu dài $L$",
+        "space": "$O(1)$"
       },
       "pitfalls": [
-        "Nhân hai biến int rồi mới lấy dư nên bị tràn; phải viết 1LL * a * b % MOD.",
-        "Quên cộng m sau phép trừ nên in ra số âm.",
-        "Chỉ lấy dư ở cuối thay vì sau mỗi bước, giá trị trung gian đã tràn.",
-        "Khởi tạo tích bằng 1 nhưng m = 1 thì đáp án phải là 0."
+        "Nhân hai biến `int` rồi mới lấy dư nên bị tràn; phải viết `1LL * a * b % MOD`.",
+        "Quên cộng $m$ sau phép trừ nên in ra số âm.",
+        "Chỉ lấy dư ở cuối thay vì sau mỗi bước, nên giá trị trung gian đã tràn.",
+        "Khởi tạo tích bằng 1, nhưng khi $m = 1$ thì đáp án phải là 0."
       ],
-      "visualizationIdea": "Mặt đồng hồ m vạch, mỗi phép cộng hoặc nhân làm kim quay vòng và dừng ở phần dư.",
+      "visualizationIdea": "Mặt đồng hồ m vạch, mỗi phép cộng hoặc nhân làm kim quay vòng và dừng ở số dư.",
       "references": [
         {
           "label": "cp-algorithms",
@@ -289,25 +289,25 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 2,
-      "summary": "Tính a^b mod m với b tới 10^18 chỉ trong khoảng 2 log2(b) phép nhân, bằng cách bình phương cơ số liên tục và ghép theo các bit 1 của b.",
-      "intuition": "Gấp đôi tờ giấy: gấp 10 lần đã được 1024 lớp, không cần chồng 1024 tờ lên nhau từng tờ một.",
+      "summary": "Tính số dư của $a^b$ khi chia cho $m$, với $b$ tới $10^{18}$, chỉ bằng $O(\\log b)$ phép nhân. Cách làm là bình phương cơ số liên tục và nhân vào kết quả theo các bit 1 của $b$.",
+      "intuition": "Bình phương liên tục cho $a^2, a^4, a^8, \\dots$, nên số mũ tăng gấp đôi sau mỗi phép nhân. Giống gấp đôi một tờ giấy: gấp 10 lần đã được 1024 lớp, không phải chồng 1024 tờ.",
       "keyIdeas": [
-        "Viết b ở hệ nhị phân; a^b là tích các a^(2^i) ứng với bit 1.",
-        "Đệ quy: a^b = (a^(b/2))^2, nhân thêm a nếu b lẻ.",
-        "Vòng lặp: xét bit cuối của b, bình phương a, dịch b sang phải.",
-        "Khi m tới 10^18 dùng nhân Ấn Độ (cộng và nhân đôi) hoặc __int128 để không tràn."
+        "Viết $b$ ở hệ nhị phân; $a^b$ là tích các $a^{2^i}$ ứng với các bit 1 của $b$.",
+        "Bản đệ quy: $a^b = (a^{\\lfloor b/2 \\rfloor})^2$, nhân thêm $a$ nếu $b$ lẻ.",
+        "Bản vòng lặp: xét bit cuối của $b$, bình phương $a$, rồi dịch $b$ sang phải một bit.",
+        "Khi $m$ tới $10^{18}$, dùng nhân Ấn Độ (cộng và nhân đôi) hoặc `__int128` để không tràn."
       ],
       "complexity": {
-        "time": "O(log b)",
-        "space": "O(1) (bản đệ quy O(log b))"
+        "time": "$O(\\log b)$",
+        "space": "$O(1)$, bản đệ quy $O(\\log b)$"
       },
       "pitfalls": [
-        "Quên a %= m nên a * a tràn ngay bước đầu.",
-        "Khởi tạo res = 1 thay vì 1 % m, sai khi m = 1.",
-        "Dùng int cho a, b hoặc res nên tràn.",
-        "m cỡ 10^18 mà vẫn nhân trực tiếp long long."
+        "Quên `a %= m` nên `a * a` tràn ngay bước đầu.",
+        "Khởi tạo `res = 1` thay vì `res = 1 % m`, sai khi $m = 1$.",
+        "Dùng kiểu `int` cho cơ số, số mũ hoặc kết quả nên bị tràn.",
+        "Khi $m$ cỡ $10^{18}$ vẫn nhân trực tiếp hai số `long long`."
       ],
-      "visualizationIdea": "Bảng bit của b từ phải sang trái, mỗi ô hiện a^(2^i) và sáng lên khi bit bằng 1 để nhân vào kết quả.",
+      "visualizationIdea": "Bảng bit của b từ phải sang trái, mỗi ô hiện giá trị của a sau i lần bình phương và sáng lên khi bit bằng 1 để nhân vào kết quả.",
       "references": [
         {
           "label": "cp-algorithms",
@@ -331,24 +331,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Học cách đếm số cách bằng quy tắc cộng, quy tắc nhân và ba công thức hoán vị, chỉnh hợp, tổ hợp. Tính C(n, k) mod m với n tới 5000 chỉ bằng phép cộng nhờ tam giác Pascal.",
-      "intuition": "Chọn đồ đi chơi: 3 áo và 4 quần cho 12 bộ (nhân); chọn 2 bạn trực nhật trong 4 bạn thì đổi chỗ hai bạn vẫn là một nhóm (tổ hợp).",
+      "summary": "Đếm số cách bằng quy tắc cộng, quy tắc nhân và ba công thức hoán vị, chỉnh hợp, tổ hợp. Với $n$ tới 5000, tam giác Pascal cho mọi số tổ hợp theo modulo $m$ chỉ bằng phép cộng.",
+      "intuition": "Các bước làm nối tiếp nhau thì nhân số cách, các trường hợp tách rời thì cộng. Có 3 áo và 4 quần thì có $3 \\cdot 4 = 12$ bộ đồ. Chọn hai học sinh trực nhật trong bốn học sinh thì đổi thứ tự hai người vẫn là một nhóm, nên ta đếm bằng tổ hợp.",
       "keyIdeas": [
-        "Quy tắc cộng cho các trường hợp rời nhau, quy tắc nhân cho các bước nối tiếp.",
-        "Hoán vị n!, chỉnh hợp n!/(n-k)! khi có thứ tự, tổ hợp n!/(k!(n-k)!) khi không thứ tự.",
-        "C(n, k) = C(n-1, k-1) + C(n-1, k): phần tử cuối được chọn hoặc không.",
-        "Tam giác Pascal tránh được phép chia nên lấy modulo dễ dàng.",
-        "n lớn thì dùng giai thừa và nghịch đảo modulo (bài sau)."
+        "Quy tắc cộng dùng cho các trường hợp rời nhau, quy tắc nhân cho các bước nối tiếp.",
+        "Có $n!$ hoán vị; chỉnh hợp chập $k$ (có thứ tự) là $n!/(n-k)!$; tổ hợp chập $k$ (không thứ tự) là $n!/(k!\\,(n-k)!)$.",
+        "Công thức Pascal $\\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}$: phần tử cuối được chọn hoặc không.",
+        "Tam giác Pascal không cần phép chia nên lấy modulo dễ dàng.",
+        "Khi $n$ lớn thì dùng giai thừa và nghịch đảo modulo (bài sau)."
       ],
       "complexity": {
-        "time": "O(n^2) tiền xử lý, O(1) mỗi truy vấn",
-        "space": "O(n^2)"
+        "time": "$O(n^2)$ tiền xử lý, $O(1)$ mỗi truy vấn",
+        "space": "$O(n^2)$"
       },
       "pitfalls": [
         "Nhầm chỉnh hợp với tổ hợp do không xét thứ tự.",
-        "Tính n! rồi chia, bị tràn từ 21!.",
-        "Bảng 5001 x 5001 int tốn khoảng 100 MB, vượt giới hạn bộ nhớ nhỏ.",
-        "Không trả về 0 khi k > n hoặc k < 0."
+        "Tính $n!$ rồi mới chia nên bị tràn từ $21!$.",
+        "Bảng $5001 \\times 5001$ số `int` tốn khoảng 100 MB, vượt giới hạn bộ nhớ nhỏ.",
+        "Không trả về 0 khi $k > n$ hoặc $k < 0$."
       ],
       "visualizationIdea": "Tam giác Pascal hiện dần từng hàng, mỗi ô sáng lên cùng hai ô phía trên đã cộng thành nó.",
       "references": [
@@ -375,24 +375,24 @@
       "hsgRelevance": "core",
       "level": "thpt",
       "estimatedHours": 3,
-      "summary": "Phép chia dưới modulo được thay bằng nhân với nghịch đảo modulo. Với p nguyên tố, nghịch đảo của a là a^(p-2) theo định lý Fermat nhỏ; từ đó tiền xử lý giai thừa và nghịch đảo giai thừa để tính C(n, k) mod p trong O(1).",
-      "intuition": "Chia cho 4 cũng chính là nhân với 0.25; trong thế giới modulo, mỗi số (nguyên tố cùng nhau với p) đều có một số đóng vai trò 'một phần' của nó.",
+      "summary": "Phép chia theo modulo được thay bằng phép nhân với nghịch đảo modulo. Với $p$ nguyên tố, nghịch đảo của $a$ là $a^{p-2}$ lấy dư cho $p$, theo định lý Fermat nhỏ. Từ đó tiền xử lý giai thừa và nghịch đảo giai thừa để tính mỗi số tổ hợp theo modulo $p$ trong $O(1)$.",
+      "intuition": "Chia cho 4 cũng là nhân với $0{,}25$, vì $4 \\cdot 0{,}25 = 1$. Khi tính theo modulo $p$, mỗi số $a$ nguyên tố cùng nhau với $p$ có một số $a^{-1}$ để $a \\cdot a^{-1}$ chia $p$ dư 1. Vì vậy chia cho $a$ được thay bằng nhân với $a^{-1}$.",
       "keyIdeas": [
-        "a^(-1) tồn tại khi và chỉ khi gcd(a, m) = 1.",
-        "Fermat nhỏ: a^(p-1) ≡ 1 (mod p) nên a^(-1) = a^(p-2) mod p.",
-        "Nghịch đảo 1..n trong O(n): inv[i] = (p - p/i) * inv[p % i] % p.",
-        "invFact[N] tính bằng một lần lũy thừa, rồi invFact[i-1] = invFact[i] * i.",
-        "C(n, k) = fact[n] * invFact[k] * invFact[n-k] mod p."
+        "Số $a$ có nghịch đảo modulo $m$ khi và chỉ khi $\\gcd(a, m) = 1$.",
+        "Fermat nhỏ: $a^{p-1} \\equiv 1 \\pmod{p}$ nên $a^{-1} \\equiv a^{p-2} \\pmod{p}$.",
+        "Nghịch đảo của mọi số từ 1 đến $n$ tính trong $O(n)$ bằng `inv[i] = (p - p / i) * inv[p % i] % p`.",
+        "Tính $\\mathit{invFact}[N]$ bằng một lần lũy thừa, rồi đi lùi theo $\\mathit{invFact}[i-1] = \\mathit{invFact}[i] \\cdot i$ theo modulo $p$.",
+        "Số tổ hợp $\\binom{n}{k}$ bằng $\\mathit{fact}[n] \\cdot \\mathit{invFact}[k] \\cdot \\mathit{invFact}[n-k]$ theo modulo $p$."
       ],
       "complexity": {
-        "time": "O(N + log p) tiền xử lý, O(1) mỗi truy vấn",
-        "space": "O(N)"
+        "time": "$O(N + \\log p)$ tiền xử lý, $O(1)$ mỗi truy vấn",
+        "space": "$O(N)$"
       },
       "pitfalls": [
-        "Dùng Fermat khi modulo không nguyên tố.",
-        "Mảng giai thừa khai báo quá nhỏ so với n + k hoặc 2n cần dùng.",
-        "n >= p làm fact[n] bằng 0, phải dùng Lucas.",
-        "Quên trả về 0 khi k > n hoặc k < 0."
+        "Dùng định lý Fermat khi modulo không nguyên tố.",
+        "Khai báo mảng giai thừa nhỏ hơn $n + k$ hoặc $2n$ mà bài cần.",
+        "Khi $n \\ge p$ thì $\\mathit{fact}[n]$ bằng 0, phải dùng định lý Lucas.",
+        "Quên trả về 0 khi $k > n$ hoặc $k < 0$."
       ],
       "visualizationIdea": "Bảng nhân modulo 7, tô sáng ô bằng 1 trên mỗi hàng để thấy nghịch đảo của từng số.",
       "references": [
@@ -419,26 +419,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Gom các kỹ thuật đếm hay gặp: chia kẹo Euler, số Catalan, nguyên lý Dirichlet, đếm bằng song ánh và phần bù. Mở rộng định lý Lucas để tính C(n, k) mod p khi p nguyên tố nhỏ.",
-      "intuition": "Chia kẹo giống xếp một hàng kẹo rồi cắm vài que ngăn: mỗi cách cắm que là một cách chia, nên chỉ cần đếm chỗ cắm que.",
+      "summary": "Bài gom các kỹ thuật đếm hay gặp: chia kẹo Euler, số Catalan, nguyên lý Dirichlet, đếm bằng song ánh và đếm phần bù. Phần mở rộng dùng định lý Lucas để tính số tổ hợp theo modulo $p$ khi $p$ là số nguyên tố nhỏ.",
+      "intuition": "Đặt $k - 1$ que ngăn xen vào hàng $n$ viên kẹo, mỗi cách xếp kẹo và que ứng với đúng một cách chia kẹo cho $k$ người. Vì vậy chỉ cần đếm số cách chọn chỗ cho các que.",
       "keyIdeas": [
-        "Chia n vật giống nhau cho k người: C(n + k - 1, k - 1); mỗi người ít nhất 1: C(n - 1, k - 1).",
-        "Catalan(n) = C(2n, n) / (n + 1) đếm dãy ngoặc đúng, đường đi lưới, cây nhị phân, chia đa giác.",
-        "Dirichlet: n + 1 vật vào n hộp thì có hộp chứa ít nhất 2 vật; ứng dụng với số dư tổng tiền tố.",
-        "Song ánh: ghép một-một với tập dễ đếm hơn; phần bù: tổng trừ số cách xấu.",
-        "Lucas: C(n, k) mod p là tích C(n_i, k_i) theo các chữ số cơ số p."
+        "Chia $n$ vật giống nhau cho $k$ người có $\\binom{n + k - 1}{k - 1}$ cách; nếu mỗi người được ít nhất một vật thì có $\\binom{n - 1}{k - 1}$ cách.",
+        "Số Catalan thứ $n$ bằng $\\binom{2n}{n}/(n + 1)$, đếm dãy ngoặc đúng, đường đi trên lưới, cây nhị phân và cách chia đa giác.",
+        "Nguyên lý Dirichlet: xếp $n + 1$ vật vào $n$ hộp thì có hộp chứa ít nhất 2 vật; hay dùng với số dư của tổng tiền tố.",
+        "Song ánh ghép một-một với một tập dễ đếm hơn; phần bù lấy tổng số cách trừ số cách xấu.",
+        "Định lý Lucas: $\\binom{n}{k} \\bmod p$ bằng tích các $\\binom{n_i}{k_i}$ theo modulo $p$, với $n_i$, $k_i$ là các chữ số của $n$, $k$ trong cơ số $p$."
       ],
       "complexity": {
-        "time": "O(N) tiền xử lý, O(1) mỗi công thức",
-        "space": "O(N)"
+        "time": "$O(N)$ tiền xử lý, $O(1)$ mỗi công thức",
+        "space": "$O(N)$"
       },
       "pitfalls": [
-        "Mảng giai thừa không đủ cho n + k - 1 hoặc 2n.",
+        "Mảng giai thừa không đủ chỗ cho $n + k - 1$ hoặc $2n$.",
         "Nhầm vật giống nhau với vật khác nhau.",
-        "Catalan tính bằng hiệu hai tổ hợp mà quên cộng MOD nên ra số âm.",
-        "Dùng giai thừa khi n >= p với p nhỏ thay vì Lucas."
+        "Tính số Catalan bằng hiệu hai số tổ hợp mà quên cộng `MOD` nên ra số âm.",
+        "Dùng giai thừa khi $n \\ge p$ với $p$ nhỏ, thay vì dùng định lý Lucas."
       ],
-      "visualizationIdea": "Hàng ngôi sao và vạch ngăn có thể kéo thả, hiển thị ngay số kẹo của từng bạn tương ứng.",
+      "visualizationIdea": "Hàng ngôi sao và vạch ngăn có thể kéo thả, hiển thị ngay số kẹo của từng người tương ứng.",
       "references": [
         {
           "label": "cp-algorithms",
@@ -463,26 +463,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Nguyên lý bao hàm loại trừ giúp đếm phần tử thỏa ít nhất một điều kiện mà không đếm trùng: cộng tập đơn, trừ giao đôi, cộng giao ba, đổi dấu liên tục. Cài đặt thường duyệt mọi tập con điều kiện bằng bitmask.",
-      "intuition": "Điểm danh lớp có ba câu lạc bộ: cộng sĩ số từng câu lạc bộ thì bạn tham gia hai câu lạc bộ bị đếm hai lần, nên phải trừ bớt; trừ xong thì bạn tham gia cả ba lại bị mất, nên cộng lại.",
+      "summary": "Nguyên lý bao hàm loại trừ đếm các phần tử thỏa ít nhất một điều kiện mà không đếm trùng. Ta cộng các tập đơn, trừ các giao đôi, cộng các giao ba và cứ thế đổi dấu. Khi cài đặt, ta thường duyệt mọi tập con điều kiện bằng bitmask.",
+      "intuition": "Cộng số phần tử của từng tập thì phần tử thuộc nhiều tập bị đếm nhiều lần, nên ta trừ các giao đôi rồi cộng bù các giao ba. Đếm học sinh của ba câu lạc bộ cũng vậy: ai tham gia hai câu lạc bộ bị đếm hai lần nên phải trừ bớt. Trừ xong thì người tham gia cả ba câu lạc bộ lại bị mất, nên cộng lại.",
       "keyIdeas": [
-        "Giao gồm t tập mang dấu cộng khi t lẻ, dấu trừ khi t chẵn.",
-        "Mỗi tập con điều kiện ứng với một bitmask; dấu xác định bằng popcount.",
-        "Số phần tử không thỏa điều kiện nào = tổng − số thỏa ít nhất một điều kiện.",
-        "Khi các giao cùng cỡ có cùng kích thước, gộp chúng bằng hệ số C(k, i).",
-        "Toàn ánh n → k: tổng (−1)^i C(k,i) (k−i)^n; hoán vị không điểm bất động D(n) = (n−1)(D(n−1)+D(n−2))."
+        "Giao của $t$ tập mang dấu cộng khi $t$ lẻ, dấu trừ khi $t$ chẵn.",
+        "Mỗi tập con điều kiện ứng với một bitmask; dấu xác định bằng số bit 1 của bitmask đó.",
+        "Số phần tử không thỏa điều kiện nào bằng tổng số phần tử trừ số phần tử thỏa ít nhất một điều kiện.",
+        "Khi mọi giao gồm $i$ tập có cùng kích thước, gộp chúng lại bằng hệ số $\\binom{k}{i}$.",
+        "Số toàn ánh từ $n$ phần tử lên $k$ phần tử là tổng các $(-1)^i \\binom{k}{i} (k-i)^n$ với $i$ từ 0 đến $k$. Số hoán vị không có điểm bất động thỏa $D(n) = (n-1)(D(n-1) + D(n-2))$."
       ],
       "complexity": {
-        "time": "O(2^k · k)",
-        "space": "O(k)"
+        "time": "$O(2^k \\cdot k)$",
+        "space": "$O(k)$"
       },
       "pitfalls": [
-        "Tích các số được chọn tràn long long khi N lớn; phải kiểm tra prod > N / p trước khi nhân.",
+        "Tích các số được chọn tràn `long long` khi $N$ lớn; phải kiểm tra `prod > N / p` trước khi nhân.",
         "Quên đổi dấu hoặc đặt sai dấu theo số phần tử của tập con.",
-        "Tính theo modulo mà quên cộng MOD sau phép trừ nên ra số âm.",
-        "Dùng bitmask khi k quá lớn (k > 25) dẫn tới quá thời gian."
+        "Tính theo modulo mà quên cộng `MOD` sau phép trừ nên ra số âm.",
+        "Dùng bitmask khi $k$ quá lớn ($k > 25$) nên quá thời gian."
       ],
-      "visualizationIdea": "Biểu đồ Venn ba vòng tròn, mỗi vùng hiện số lần được đếm sau từng bước cộng, trừ, cộng để thấy cuối cùng mọi vùng đều được đếm đúng một lần.",
+      "visualizationIdea": "Biểu đồ Venn ba vòng tròn, mỗi vùng hiện số lần được đếm sau từng bước cộng, trừ, cộng, để thấy cuối cùng mọi vùng đều được đếm đúng một lần.",
       "references": [
         {
           "label": "CP-Algorithms",
@@ -506,26 +506,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Lưu ước nguyên tố nhỏ nhất spf[x] cho mọi x giúp phân tích thừa số bất kỳ số nào đến 1e7 trong O(log x). Sàng tuyến tính tính spf trong O(n), còn sàng trên đoạn tìm số nguyên tố trong [L, R] với R tới 1e12 bằng các số nguyên tố nhỏ hơn căn R.",
-      "intuition": "Mỗi số có một tấm thẻ ghi tên người bạn nguyên tố nhỏ nhất của nó; muốn biết cả gia đình thừa số, chỉ cần lần theo thẻ: chia cho người trên thẻ, rồi xem thẻ của thương, cho tới khi còn 1.",
+      "summary": "Lưu ước nguyên tố nhỏ nhất $\\mathit{spf}[x]$ cho mọi $x$ thì phân tích được mọi số tới $10^7$ trong $O(\\log x)$. Sàng tuyến tính tính mảng $\\mathit{spf}$ trong $O(n)$. Sàng trên đoạn tìm các số nguyên tố trong $[L, R]$ với $R$ tới $10^{12}$, chỉ dùng các số nguyên tố không vượt quá $\\sqrt{R}$.",
+      "intuition": "Mỗi số $x$ được ghi sẵn ước nguyên tố nhỏ nhất của nó. Muốn phân tích $x$, ta chia $x$ cho số ghi sẵn đó, rồi tra tiếp số ghi cho thương, tới khi còn 1.",
       "keyIdeas": [
-        "spf[x] là ước nguyên tố nhỏ nhất; chia liên tục cho spf[x] để phân tích x trong O(log x).",
-        "Sàng tuyến tính gán spf cho mỗi hợp số đúng một lần nhờ điều kiện p ≤ spf[i].",
-        "Hợp số x ≤ R luôn có ước nguyên tố ≤ √R.",
-        "Sàng đoạn chỉ cần mảng dài R − L + 1, chỉ số là j − L.",
-        "Bội đầu tiên cần gạch là max(p·p, ⌈L/p⌉·p)."
+        "Mảng $\\mathit{spf}$ lưu ước nguyên tố nhỏ nhất; chia $x$ liên tục cho $\\mathit{spf}[x]$ để phân tích $x$ trong $O(\\log x)$.",
+        "Sàng tuyến tính gán $\\mathit{spf}$ cho mỗi hợp số đúng một lần nhờ điều kiện $p \\le \\mathit{spf}[i]$.",
+        "Hợp số $x \\le R$ luôn có ước nguyên tố không vượt quá $\\sqrt{R}$.",
+        "Sàng đoạn chỉ cần mảng dài $R - L + 1$, số $j$ ứng với chỉ số $j - L$.",
+        "Bội đầu tiên cần gạch là $\\max(p^2,\\ \\lceil L/p \\rceil \\cdot p)$."
       ],
       "complexity": {
-        "time": "O(n) cho sàng spf; O(√R + (R−L) log log R) cho sàng đoạn",
-        "space": "O(n); O(√R + R − L)"
+        "time": "$O(n)$ cho sàng $\\mathit{spf}$; $O(\\sqrt{R} + (R - L) \\log \\log R)$ cho sàng đoạn",
+        "space": "$O(n)$ cho sàng $\\mathit{spf}$; $O(\\sqrt{R} + R - L)$ cho sàng đoạn"
       },
       "pitfalls": [
-        "Tràn số khi tính i·p hoặc p·p bằng int.",
-        "Quên loại số 1 khi L = 1 trong sàng đoạn.",
-        "Gạch nhầm chính số nguyên tố p khi p nằm trong [L, R] vì bắt đầu từ ⌈L/p⌉·p thay vì max với p·p.",
-        "Khai báo mảng spf 1e7 phần tử kiểu long long hoặc trong hàm gây tràn bộ nhớ hoặc stack."
+        "Tính `i * p` hoặc `p * p` bằng `int` nên bị tràn số.",
+        "Quên loại số 1 khi $L = 1$ trong sàng đoạn.",
+        "Gạch nhầm chính số nguyên tố $p$ khi $p$ nằm trong $[L, R]$, vì bắt đầu từ $\\lceil L/p \\rceil \\cdot p$ mà không lấy max với $p^2$.",
+        "Khai báo mảng `spf` gồm $10^7$ phần tử kiểu `long long`, hoặc khai báo trong hàm, gây tràn bộ nhớ hoặc tràn stack."
       ],
-      "visualizationIdea": "Lưới số 2..50 tô màu theo spf, kèm hoạt cảnh lần theo chuỗi chia x → x/spf[x] → ... → 1 để thấy phân tích thừa số.",
+      "visualizationIdea": "Lưới số từ 2 đến 50 tô màu theo spf, kèm hoạt cảnh lần theo chuỗi chia x → x / spf[x] → … → 1 để thấy phân tích thừa số.",
       "references": [
         {
           "label": "CP-Algorithms",
@@ -550,26 +550,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Hàm phi Euler φ(n) đếm số trong 1..n nguyên tố cùng nhau với n, tính bằng công thức từ phân tích thừa số hoặc sàng cho cả đoạn 1..n. Định lý Euler a^φ(m) ≡ 1 (mod m) giúp rút gọn số mũ lớn; cuối bài giới thiệu hàm Möbius.",
-      "intuition": "Xếp n chiếc ghế đánh số 1..n; mỗi ước nguyên tố p của n đuổi đi đúng một phần p số ghế (các bội của p). Số ghế còn lại sau khi mọi ước nguyên tố đã đuổi là φ(n).",
+      "summary": "Hàm phi Euler $\\varphi(n)$ đếm các số từ 1 đến $n$ nguyên tố cùng nhau với $n$. Ta tính nó từ phân tích thừa số, hoặc sàng cho mọi số từ 1 đến $n$. Định lý Euler nói rằng $a^{\\varphi(m)}$ chia $m$ dư 1 khi $a$, $m$ nguyên tố cùng nhau, nhờ đó rút gọn được số mũ lớn. Cuối bài giới thiệu hàm Möbius.",
+      "intuition": "Mỗi ước nguyên tố $p$ của $n$ loại đi các bội của $p$, tức $1/p$ trong các số từ 1 đến $n$. Số còn lại sau khi mọi ước nguyên tố đã loại là $\\varphi(n)$.",
       "keyIdeas": [
-        "φ(n) = n · Π(1 − 1/p) trên các ước nguyên tố p của n; φ(p) = p − 1.",
-        "Tính một φ(n) trong O(√n); sàng φ cho 1..n trong O(n log log n).",
-        "Số cặp a < b ≤ n nguyên tố cùng nhau bằng φ(2) + ... + φ(n).",
-        "Định lý Euler: gcd(a, m) = 1 thì a^b ≡ a^(b mod φ(m)) (mod m).",
-        "Möbius: Σ μ(d) trên ước của n bằng [n = 1], cho phép đếm cặp gcd = 1 bằng Σ μ(d)·⌊n/d⌋²."
+        "Hàm $\\varphi(n)$ bằng $n$ nhân với tích các $(1 - 1/p)$ trên mọi ước nguyên tố $p$ của $n$; riêng $\\varphi(p) = p - 1$.",
+        "Tính một giá trị $\\varphi(n)$ trong $O(\\sqrt{n})$; sàng $\\varphi$ cho mọi số từ 1 đến $n$ trong $O(n \\log \\log n)$.",
+        "Số cặp $1 \\le a < b \\le n$ nguyên tố cùng nhau bằng $\\varphi(2) + \\varphi(3) + \\cdots + \\varphi(n)$.",
+        "Định lý Euler: nếu $\\gcd(a, m) = 1$ thì $a^b \\equiv a^{b \\bmod \\varphi(m)} \\pmod{m}$.",
+        "Hàm Möbius: tổng các $\\mu(d)$ trên mọi ước $d$ của $n$ bằng 1 khi $n = 1$ và bằng 0 khi $n > 1$. Nhờ đó số cặp $(a, b)$ với $1 \\le a, b \\le n$ có ƯCLN bằng 1 là tổng các $\\mu(d) \\cdot \\lfloor n/d \\rfloor^2$ với $d$ từ 1 đến $n$."
       ],
       "complexity": {
-        "time": "O(√n) cho một giá trị; O(n log log n) cho sàng",
-        "space": "O(1); O(n)"
+        "time": "$O(\\sqrt{n})$ cho một giá trị; $O(n \\log \\log n)$ cho sàng",
+        "space": "$O(1)$ cho một giá trị; $O(n)$ cho sàng"
       },
       "pitfalls": [
-        "Rút gọn số mũ theo φ(m) khi gcd(a, m) ≠ 1 mà không dùng dạng mở rộng cộng thêm φ(m).",
-        "Quên xử lý thừa số nguyên tố lớn còn lại (n > 1) sau vòng lặp tới √n.",
-        "Viết res = res * (1 − 1/p) bằng số thực hoặc res * (p − 1) / p gây tràn hoặc sai số.",
-        "Cộng tổng các φ bằng int nên tràn số."
+        "Rút gọn số mũ theo $\\varphi(m)$ khi $\\gcd(a, m) \\ne 1$ mà không dùng dạng mở rộng cộng thêm $\\varphi(m)$.",
+        "Quên xử lý thừa số nguyên tố lớn còn lại ($n > 1$) sau vòng lặp tới $\\sqrt{n}$.",
+        "Viết `res = res * (1 - 1/p)` bằng số thực, hoặc `res * (p - 1) / p`, gây sai số hoặc tràn số.",
+        "Cộng dồn các giá trị $\\varphi(i)$ bằng kiểu `int` nên tràn số."
       ],
-      "visualizationIdea": "Lưới 1..n tô xám dần các bội của từng ước nguyên tố của n, số ô còn sáng chính là φ(n).",
+      "visualizationIdea": "Lưới từ 1 đến n tô xám dần các bội của từng ước nguyên tố của n, số ô còn sáng bằng φ(n).",
       "references": [
         {
           "label": "CP-Algorithms",
@@ -593,26 +593,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Euclid mở rộng tìm x, y với a·x + b·y = gcd(a, b), từ đó giải phương trình Diophantine tuyến tính, đồng dư tuyến tính và tìm nghịch đảo modulo khi modulo không nguyên tố. Phần mở rộng ghép nhiều đồng dư thành một bằng định lý thặng dư Trung Hoa.",
-      "intuition": "Có hai loại bình 30 lít và 18 lít, được đổ vào hoặc múc ra; Euclid mở rộng chỉ ra phải dùng mỗi loại bao nhiêu lần để đo đúng 6 lít, và mọi lượng đo được đều là bội của 6.",
+      "summary": "Gọi $g$ là ƯCLN của $a$ và $b$. Euclid mở rộng tìm $x$, $y$ thỏa $a x + b y = g$. Từ đó ta giải phương trình Diophantine tuyến tính, phương trình đồng dư tuyến tính và tìm nghịch đảo modulo khi modulo không nguyên tố. Phần mở rộng ghép nhiều đồng dư thành một bằng định lý thặng dư Trung Hoa.",
+      "intuition": "Lấy tổng các bội của $a$ và của $b$, kể cả bội âm, ta được đúng các bội của ƯCLN của $a$ và $b$. Bình 30 lít và bình 18 lít cũng vậy: đổ vào hay múc ra bao nhiêu lần, lượng đo được luôn là bội của 6. Euclid mở rộng chỉ ra cách dùng mỗi bình để đo đúng 6 lít.",
       "keyIdeas": [
-        "Truy hồi: x = y1, y = x1 − (a/b)·y1 từ nghiệm của cặp (b, a mod b).",
-        "a·x + b·y = c có nghiệm nguyên khi và chỉ khi gcd(a, b) chia hết c; nghiệm tổng quát dịch theo bước b/g và a/g.",
-        "a·x ≡ b (mod m) giải được khi gcd(a, m) | b, bằng cách chia cho g rồi nhân nghịch đảo.",
-        "Nghịch đảo modulo m tồn tại khi và chỉ khi gcd(a, m) = 1.",
-        "CRT ghép hai đồng dư thành một đồng dư theo lcm của hai modulo."
+        "Truy hồi: từ nghiệm $(x_1, y_1)$ của cặp $(b,\\ a \\bmod b)$, ta có $x = y_1$ và $y = x_1 - \\lfloor a/b \\rfloor \\cdot y_1$.",
+        "Phương trình $a x + b y = c$ có nghiệm nguyên khi và chỉ khi $g \\mid c$, với $g = \\gcd(a, b)$. Nghiệm tổng quát dịch theo bước $b/g$ và $a/g$.",
+        "Phương trình $a x \\equiv b \\pmod{m}$ giải được khi $g \\mid b$, với $g = \\gcd(a, m)$; chia cả ba số cho $g$ rồi nhân với nghịch đảo.",
+        "Nghịch đảo modulo $m$ của $a$ tồn tại khi và chỉ khi $\\gcd(a, m) = 1$.",
+        "Định lý thặng dư Trung Hoa (CRT) ghép hai đồng dư thành một đồng dư theo BCNN của hai modulo."
       ],
       "complexity": {
-        "time": "O(log min(a, b)); CRT O(n log M)",
-        "space": "O(log min(a, b)) do đệ quy"
+        "time": "$O(\\log \\min(a, b))$; ghép hệ $n$ đồng dư mất $O(n \\log M)$, với $M$ là modulo sau cùng",
+        "space": "$O(\\log \\min(a, b))$ do đệ quy"
       },
       "pitfalls": [
-        "Không đưa nghiệm âm về không âm, hoặc dùng x % m một lần khi x âm.",
-        "Quên kiểm tra điều kiện có nghiệm g | c.",
-        "Tràn số khi nhân m1 · t trong CRT; cần __int128.",
-        "Dùng Fermat nhỏ để lấy nghịch đảo khi modulo không nguyên tố."
+        "Không đưa nghiệm âm về số không âm; với $x$ âm, lấy `%` một lần vẫn ra số âm.",
+        "Quên kiểm tra điều kiện có nghiệm $g \\mid c$.",
+        "Tràn số khi tính tích $m_1 t$ trong CRT, cần nhân qua `__int128`.",
+        "Dùng định lý Fermat nhỏ để tìm nghịch đảo khi modulo không nguyên tố."
       ],
-      "visualizationIdea": "Bảng đệ quy Euclid đi xuống tìm gcd rồi đi ngược lên cập nhật (x, y) ở từng dòng, kèm kiểm tra a·x + b·y.",
+      "visualizationIdea": "Bảng đệ quy Euclid đi xuống tìm ƯCLN rồi đi ngược lên cập nhật (x, y) ở từng dòng, kèm kiểm tra ax + by.",
       "references": [
         {
           "label": "CP-Algorithms",
@@ -636,26 +636,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Một công thức truy hồi tuyến tính có thể viết thành phép nhân vector trạng thái với một ma trận cố định. Lũy thừa nhanh ma trận đó cho số hạng thứ n với n tới 1e18 trong O(k^3 log n), và cùng kỹ thuật đếm được số đường đi dài k trên đồ thị nhỏ.",
-      "intuition": "Ma trận chuyển giống một chiếc máy biến đổi: đưa vào hai số Fibonacci liên tiếp, máy trả ra cặp tiếp theo. Thay vì cho qua máy 1e18 lần, ta ghép máy với chính nó thành máy chạy 2, 4, 8, ... bước một lần.",
+      "summary": "Một công thức truy hồi tuyến tính viết được thành phép nhân vector trạng thái với một ma trận cố định. Lũy thừa nhanh ma trận đó cho số hạng thứ $n$ với $n$ tới $10^{18}$ trong $O(k^3 \\log n)$, với $k$ là cỡ ma trận. Cùng kỹ thuật đó đếm được số đường đi có độ dài cho trước trên đồ thị nhỏ.",
+      "intuition": "Nhân vector trạng thái với ma trận chuyển là đi thêm một bước truy hồi, chẳng hạn từ cặp Fibonacci $(F_{n+1}, F_n)$ sang $(F_{n+2}, F_{n+1})$. Bình phương ma trận liên tục cho các ma trận đi 2, 4, 8 bước một lần và cứ thế, nên không phải nhân $10^{18}$ lần.",
       "keyIdeas": [
-        "Trạng thái là vector k số hạng gần nhất; một bước truy hồi là nhân với ma trận k × k.",
+        "Trạng thái là vector gồm $k$ số hạng gần nhất; một bước truy hồi là nhân với ma trận $k \\times k$.",
         "Lũy thừa nhanh ma trận giống lũy thừa nhanh số, bắt đầu từ ma trận đơn vị.",
-        "Fibonacci: [[1,1],[1,0]]^n = [[F(n+1), F(n)], [F(n), F(n−1)]].",
+        "Fibonacci: lũy thừa bậc $n$ của ma trận có hai hàng $(1, 1)$, $(1, 0)$ là ma trận có hai hàng $(F_{n+1}, F_n)$, $(F_n, F_{n-1})$.",
         "Hằng số cộng thêm trong truy hồi được xử lý bằng cách thêm số 1 vào trạng thái.",
-        "A^k[u][v] bằng số đường đi dài đúng k cạnh từ u tới v."
+        "Với $A$ là ma trận kề, phần tử hàng $u$, cột $v$ của $A^L$ bằng số đường đi dài đúng $L$ cạnh từ $u$ tới $v$."
       ],
       "complexity": {
-        "time": "O(k^3 log n)",
-        "space": "O(k^2)"
+        "time": "$O(k^3 \\log n)$, với $k$ là cỡ ma trận",
+        "space": "$O(k^2)$"
       },
       "pitfalls": [
-        "Cộng dồn nhiều tích rồi mới lấy modulo làm tràn long long.",
+        "Cộng dồn nhiều tích rồi mới lấy modulo làm tràn `long long`.",
         "Khởi tạo kết quả bằng ma trận 0 thay vì ma trận đơn vị.",
-        "Lệch chỉ số: lấy nhầm F(n+1) thay cho F(n) trong ma trận kết quả.",
-        "Ma trận quá lớn khiến O(k^3 log n) vượt thời gian."
+        "Lệch chỉ số: lấy nhầm $F_{n+1}$ thay cho $F_n$ trong ma trận kết quả.",
+        "Ma trận quá lớn khiến $O(k^3 \\log n)$ vượt thời gian."
       ],
-      "visualizationIdea": "Thanh bit của n, mỗi bit bật làm sáng ma trận M^(2^i) tương ứng và nhân dồn vào ma trận kết quả.",
+      "visualizationIdea": "Thanh bit của n, mỗi bit bật làm sáng ma trận M sau i lần bình phương và nhân dồn nó vào ma trận kết quả.",
       "references": [
         {
           "label": "CP-Algorithms",

@@ -8,11 +8,24 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Trên đồ thị có hướng không chu trình (Directed Acyclic Graph, DAG), nhiều bài toán khó trên đồ thị thường trở nên dễ: đường đi dài nhất, đếm số đường đi, đường ngắn nhất có cạnh âm.',
+          text: 'Nhiều bài khó trên đồ thị tổng quát trở nên dễ trên đồ thị có hướng không chu trình (Directed Acyclic Graph, DAG). Ba ví dụ: tìm đường đi dài nhất, đếm số đường đi, tìm đường đi ngắn nhất khi có cạnh âm.',
         },
         {
           type: 'p',
-          text: 'Lý do: DAG có thứ tự topo. Duyệt đỉnh theo thứ tự này thì khi xử lý `u`, mọi đỉnh đi tới được `u` đã có kết quả cuối cùng. Ta chỉ cần "đẩy" kết quả từ `u` sang các đỉnh kề: `dp[v] = max(dp[v], dp[u] + w)` cho đường dài nhất, hoặc `cnt[v] += cnt[u]` để đếm đường đi.',
+          text: 'Lý do là DAG có thứ tự tô-pô. Duyệt đỉnh theo thứ tự này thì khi xử lý $u$, mọi đỉnh đi tới được $u$ đã có kết quả cuối cùng. Gọi $\\mathit{dp}[v]$ là độ dài đường đi dài nhất từ $s$ tới $v$, $\\mathit{cnt}[v]$ là số đường đi từ $s$ tới $v$. Với mọi đỉnh $v \\ne s$:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} \\mathit{dp}[v] &= \\max_{u \\to v} \\bigl(\\mathit{dp}[u] + w(u, v)\\bigr) \\\\ \\mathit{cnt}[v] &= \\sum_{u \\to v} \\mathit{cnt}[u] \\end{aligned}',
+          caption: 'Truy hồi trên DAG',
+        },
+        {
+          type: 'p',
+          text: 'Ở dòng đầu, $\\max$ lấy trên mọi cạnh $u \\to v$ đi vào $v$, với $w(u, v)$ là trọng số của cạnh. Dòng thứ hai là tổng của $\\mathit{cnt}[u]$ trên cùng các cạnh đó. Điều kiện đầu là $\\mathit{dp}[s] = 0$ và $\\mathit{cnt}[s] = 1$.',
+        },
+        {
+          type: 'p',
+          text: 'Khi cài đặt, ta không gom các cạnh đi vào $v$ mà đẩy kết quả từ $u$ sang từng đỉnh kề. Với mỗi cạnh $u \\to v$ trọng số $w$, chương trình chạy `dp[v] = max(dp[v], dp[u] + w)` và `cnt[v] += cnt[u]`.',
         },
       ],
     },
@@ -22,18 +35,22 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Tìm thứ tự topo bằng Kahn hoặc DFS.',
-            'Khởi tạo: `cnt[s] = 1`, `dp[s] = 0`; các đỉnh khác `dp = -INF` (chưa tới được), `cnt = 0`.',
-            'Duyệt `u` theo thứ tự topo; nếu `u` tới được thì với mỗi cạnh `u -> v`: cập nhật `dp[v]` và `cnt[v]`.',
-            'Đọc đáp án tại đích `t`. Độ phức tạp `O(V + E)`.',
+            'Tìm thứ tự tô-pô bằng thuật toán Kahn hoặc DFS.',
+            'Khởi tạo $\\mathit{dp}[s] = 0$ và $\\mathit{cnt}[s] = 1$. Mọi đỉnh $v$ khác có $\\mathit{dp}[v] = -\\infty$, nghĩa là chưa tới được, và $\\mathit{cnt}[v] = 0$.',
+            'Duyệt $u$ theo thứ tự tô-pô. Nếu $u$ tới được từ $s$ thì với mỗi cạnh $u \\to v$, cập nhật $\\mathit{dp}[v]$ và $\\mathit{cnt}[v]$ theo bảng dưới.',
+            'Đọc đáp án tại đỉnh đích $t$.',
           ],
         },
         {
+          type: 'p',
+          text: 'Với $n$ đỉnh và $m$ cạnh, độ phức tạp là $O(n + m)$.',
+        },
+        {
           type: 'table',
-          headers: ['Bài toán', 'Công thức chuyển'],
+          headers: ['Bài toán', 'Câu lệnh cập nhật'],
           rows: [
             ['Đường đi dài nhất', '`dp[v] = max(dp[v], dp[u] + w)`'],
-            ['Đường đi ngắn nhất', '`dp[v] = min(dp[v], dp[u] + w)` (cạnh âm vẫn đúng)'],
+            ['Đường đi ngắn nhất', '`dp[v] = min(dp[v], dp[u] + w)`, vẫn đúng khi có cạnh âm'],
             ['Đếm số đường đi', '`cnt[v] = (cnt[v] + cnt[u]) % MOD`'],
           ],
         },
@@ -46,13 +63,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Nếu đồ thị có chu trình, nén thành phần liên thông mạnh (SCC) để được DAG rồi mới làm DP. Có thể viết DP bằng DFS có nhớ (memoization) thay cho thứ tự topo.',
+          text: 'Nếu đồ thị có chu trình, nén mỗi thành phần liên thông mạnh (SCC) thành một đỉnh để được DAG, rồi mới làm quy hoạch động. Cũng có thể viết quy hoạch động bằng DFS có nhớ (memoization) thay cho thứ tự tô-pô.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Số đường đi tăng theo hàm mũ: luôn lấy modulo theo đề. Đường dài nhất trên đồ thị **có chu trình** là bài NP-khó; chỉ làm cách này khi chắc chắn là DAG. Đỉnh không tới được từ `s` không được dùng để cập nhật.',
+          text: 'Số đường đi tăng theo hàm mũ, nên luôn lấy modulo theo đề. Đường đi dài nhất trên đồ thị có chu trình là bài NP-khó, nên chỉ làm cách này khi đề bảo đảm đồ thị là DAG. Đỉnh không tới được từ $s$ không được dùng để cập nhật.',
         },
       ],
     },
@@ -102,7 +119,7 @@ int main() {
 }
 `,
       explain:
-        'Thứ tự topo cùng DP đều `O(V + E)`. Bỏ qua đỉnh chưa tới được để không cộng nhầm từ `-INF`.',
+        'Code lấy $s = 1$, $t = n$ và gộp thuật toán Kahn với quy hoạch động vào cùng một vòng lặp, tổng cộng $O(n + m)$. Đỉnh chưa tới được giữ giá trị `NEG`; điều kiện `dp[u] != NEG` bỏ qua các đỉnh này để không cộng nhầm từ $-\\infty$.',
     },
   ],
 };

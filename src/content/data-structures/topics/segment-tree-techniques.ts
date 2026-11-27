@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều câu hỏi không thể trả lời nếu mỗi nút chỉ lưu một số. Ví dụ: "đoạn con liên tiếp có tổng lớn nhất trong `[l, r]`". Biết đáp án của hai nửa vẫn chưa đủ, vì đoạn tốt nhất có thể **vắt qua** điểm giữa. Cách giải: cho mỗi nút lưu **nhiều thông tin** sao cho ghép hai con vẫn tính được đầy đủ.',
+          text: 'Nhiều câu hỏi không trả lời được nếu mỗi nút chỉ lưu một số. Ví dụ, tìm đoạn con liên tiếp có tổng lớn nhất trong $[l, r]$. Biết đáp án của hai nửa vẫn chưa đủ, vì đoạn tốt nhất có thể vắt qua điểm giữa. Cách giải là cho mỗi nút lưu **nhiều thông tin** hơn, đủ để ghép hai con vẫn tính được đáp án.',
         },
         {
           type: 'p',
-          text: 'Với tổng lớn nhất, nút lưu bộ bốn: `sum` (tổng cả đoạn), `pref` (tiền tố tốt nhất), `suf` (hậu tố tốt nhất), `best` (đoạn con tốt nhất). Ví dụ `[2, -5 | 3, 4]`: nửa trái `(sum -3, pref 2, suf -5, best 2)`, nửa phải `(7, 7, 7, 7)`. Ghép: `best = max(2, 7, suf trái + pref phải = -5 + 7) = 7`.',
+          text: 'Với tổng lớn nhất, nút lưu bốn trường. Trường `sum` là tổng cả đoạn, `pref` là tổng tiền tố lớn nhất, `suf` là tổng hậu tố lớn nhất, `best` là tổng đoạn con lớn nhất. Ví dụ dãy $2, -5, 3, 4$ chia thành hai nửa $[2, -5]$ và $[3, 4]$. Nửa trái có `sum = -3`, `pref = 2`, `suf = -3`, `best = 2`, còn nửa phải có cả bốn trường bằng 7.',
         },
         {
           type: 'p',
-          text: 'Kỹ thuật thứ hai là **đi xuống cây** để tìm vị trí: thay vì chặt nhị phân bên ngoài (`O(log² n)`), ta đứng ở nút, nhìn thông tin của con trái để quyết định rẽ trái hay phải, tổng cộng `O(log n)`.',
+          text: 'Khi ghép, `best` là số lớn nhất trong ba số 2, 7 và $-3 + 7 = 4$, tức là 7. Số thứ ba là `suf` của nửa trái cộng `pref` của nửa phải, ứng với đoạn vắt qua điểm giữa.',
+        },
+        {
+          type: 'p',
+          text: 'Kỹ thuật thứ hai là **đi xuống cây** để tìm vị trí. Chặt nhị phân theo đáp án bên ngoài cây, mỗi bước gọi một truy vấn, tốn tổng cộng $O(\\log^2 n)$. Đi xuống cây thì ở mỗi nút, ta nhìn thông tin của con trái để quyết định rẽ trái hay phải, nên chỉ tốn $O(\\log n)$. Ở đây $\\log n$ là logarit cơ số 2 của $n$, khoảng 17 khi $n = 10^5$.',
         },
       ],
     },
@@ -25,7 +29,7 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'table',
-          headers: ['Bài toán', 'Nút lưu', 'Ghép hai con L, R'],
+          headers: ['Bài toán', 'Nút lưu', 'Ghép hai con $L$, $R$'],
           rows: [
             [
               'Đoạn con tổng lớn nhất',
@@ -34,20 +38,27 @@ const content: TopicContent = {
             ],
             [
               'Dãy con ngoặc đúng dài nhất',
-              '`pairs` (cặp đã khớp), `open` (`(` thừa), `close` (`)` thừa)',
-              '`m = min(L.open, R.close)`; `pairs = L.pairs + R.pairs + m`; `open = L.open + R.open - m`; `close = L.close + R.close - m`. Đáp án `2 · pairs`',
+              '`pairs` (số cặp đã khớp), `open` (số `(` thừa), `close` (số `)` thừa)',
+              '`m = min(L.open, R.close)`; `pairs = L.pairs + R.pairs + m`; `open = L.open + R.open - m`; `close = L.close + R.close - m`. Đáp án là $2 \\cdot \\mathit{pairs}$',
             ],
           ],
         },
         {
+          type: 'p',
+          text: 'Tìm vị trí đầu tiên có $a[i] \\ge x$ trên cây lưu max:',
+        },
+        {
           type: 'steps',
           items: [
-            '**Tìm vị trí đầu tiên có `a[i] ≥ x`** trên cây lưu max: nếu `t[id] < x` thì không có, trả `-1`.',
-            'Nếu nút là lá thì trả về `l`.',
-            'Nếu max của con trái `≥ x` thì đi xuống con trái; ngược lại đi xuống con phải. Mỗi tầng đi đúng một nhánh nên `O(log n)`.',
-            'Muốn chỉ tìm trong `[u, n]`: bỏ qua nút nằm ngoài, và khi con trái không có đáp án thì mới thử con phải — vẫn `O(log n)`.',
-            '**Segment tree trên giá trị**: rời rạc hóa giá trị về `1..m`, lá thứ `v` đếm số lần giá trị `v` xuất hiện. Đi xuống cây theo số đếm sẽ tìm được **phần tử nhỏ thứ k** trong tập đang có.',
+            'Nếu $t[\\mathit{id}] < x$ thì không có vị trí nào, trả về `-1`.',
+            'Nếu nút là lá thì trả về $l$.',
+            'Nếu max của con trái lớn hơn hoặc bằng $x$ thì đi xuống con trái, ngược lại đi xuống con phải. Mỗi tầng chỉ đi đúng một nhánh, nên tốn $O(\\log n)$.',
+            'Muốn chỉ tìm trong $[u, n]$ thì bỏ qua nút nằm ngoài đoạn này, và chỉ thử con phải khi con trái không có đáp án. Độ phức tạp vẫn là $O(\\log n)$.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Một biến thể khác là **segment tree trên giá trị**. Rời rạc hóa giá trị về các số từ 1 đến $m$, lá thứ $v$ đếm số lần giá trị $v$ xuất hiện. Đi xuống cây theo số đếm sẽ tìm được phần tử nhỏ thứ $k$ trong tập đang có.',
         },
       ],
     },
@@ -58,13 +69,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Cách nghĩ ra nút phức hợp',
-          text: 'Hỏi: "đáp án của đoạn ghép gồm những trường hợp nào?" — nằm hẳn bên trái, hẳn bên phải, hoặc vắt qua giữa. Trường hợp vắt qua cần thông tin gì ở mép mỗi nửa, thì thêm thông tin đó vào nút. Viết riêng một hàm `merge(L, R)` dùng chung cho `build`, `update`, `get`.',
+          text: 'Tự hỏi đáp án của đoạn ghép gồm những trường hợp nào. Thường có ba trường hợp: nằm hẳn bên trái, nằm hẳn bên phải, hoặc vắt qua giữa. Trường hợp vắt qua cần thông tin gì ở mép mỗi nửa thì thêm thông tin đó vào nút. Viết riêng một hàm `merge(L, R)` dùng chung cho `build`, `update` và `get`.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Phép ghép **không giao hoán**: `merge(L, R)` khác `merge(R, L)`, nên khi truy vấn phải ghép đúng thứ tự trái rồi phải. Phần tử trung hòa cho nút phức hợp phải chọn cẩn thận (ví dụ `best = -∞` nếu đoạn con bắt buộc khác rỗng). Đi xuống cây chỉ đúng khi điều kiện có tính đơn điệu theo nút (max, tổng không âm).',
+          text: 'Phép ghép không có tính giao hoán: `merge(L, R)` khác `merge(R, L)`, nên khi truy vấn phải ghép đúng thứ tự trái rồi phải. Phần tử trung hòa cho nút phức hợp phải chọn cẩn thận, ví dụ cho `best` bằng âm vô cùng nếu đoạn con bắt buộc khác rỗng. Đi xuống cây chỉ đúng khi điều kiện đơn điệu theo nút, như max hoặc tổng các số không âm.',
         },
       ],
     },
@@ -136,7 +147,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi thao tác `O(log n)`, bộ nhớ `O(4n)` nút. Nút rỗng được đánh dấu bằng `best = NEG` để phép ghép bỏ qua nó, tránh cộng nhầm giá trị âm vô cùng.',
+        'Mỗi thao tác tốn $O(\\log n)$, bộ nhớ $O(n)$ với mảng $4n$ nút. Nút rỗng được đánh dấu bằng `best = NEG` để hàm `merge` bỏ qua nó, tránh cộng nhầm giá trị $-\\infty$.',
     },
   ],
 };

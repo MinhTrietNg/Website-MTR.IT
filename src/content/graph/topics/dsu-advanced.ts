@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'DSU thường chỉ trả lời "hai phần tử có cùng nhóm không". Bài nâng cao hỏi thêm **quan hệ** giữa chúng, ví dụ "`a[v] - a[u]` bằng bao nhiêu" hay "`u` và `v` cùng phe hay khác phe". Ta lưu thêm `d[v]` = độ lệch từ `v` tới **cha** của nó. Khi nén đường, cộng dồn để `d[v]` thành độ lệch tới **gốc**.',
+          text: 'DSU thường chỉ trả lời câu hỏi hai phần tử có cùng nhóm hay không. Bài nâng cao hỏi thêm quan hệ giữa chúng, ví dụ hiệu $a[v] - a[u]$ bằng bao nhiêu, hay $u$ và $v$ cùng phe hay khác phe.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: biết `a[2] - a[1] = 5` và `a[3] - a[2] = 3`. Sau hai lần gộp, gốc là 1, `d[2] = 5`, `d[3] = 8`. Hỏi `a[3] - a[1]` thì trả `d[3] - d[1] = 8`. Thêm điều kiện `a[3] - a[1] = 7` thì phát hiện mâu thuẫn ngay.',
+          text: 'Gọi $p[v]$ là cha của $v$. Ta lưu thêm $d[v] = a[v] - a[p[v]]$, tức độ lệch từ $v$ tới cha của nó. Khi nén đường, ta cộng dồn các độ lệch để $d[v]$ thành độ lệch từ $v$ tới gốc. Cách làm này gọi là **DSU có trọng số**.',
         },
         {
           type: 'p',
-          text: 'Quan hệ chẵn lẻ (cùng phe/khác phe) là trường hợp đặc biệt: thay phép cộng bằng phép XOR trên 0/1.',
+          text: 'Ví dụ: biết $a[2] - a[1] = 5$ và $a[3] - a[2] = 3$. Sau hai lần gộp, gốc là 1, $d[2] = 5$ và $d[3] = 8$. Khi hỏi $a[3] - a[1]$, ta trả lời $d[3] - d[1] = 8$. Nếu thêm điều kiện $a[3] - a[1] = 7$ thì phát hiện mâu thuẫn ngay, vì $8 \\ne 7$.',
+        },
+        {
+          type: 'p',
+          text: 'Quan hệ cùng phe, khác phe là trường hợp riêng. Khi đó $d[v]$ chỉ nhận 0 hoặc 1, và phép cộng được thay bằng phép XOR. Phép XOR ký hiệu là $\\oplus$, trong C++ viết `^`; với hai số 0, 1 thì $x \\oplus y = 1$ khi và chỉ khi $x \\ne y$.',
         },
       ],
     },
@@ -26,19 +30,25 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            '`find(v)`: tìm gốc `r` của `p[v]` (đệ quy), rồi `d[v] += d[p[v]]` và gán `p[v] = r`. Thứ tự quan trọng: cộng **trước** khi đổi cha.',
-            'Thêm điều kiện `a[v] - a[u] = w`: tìm gốc `ru, rv`. Nếu trùng gốc, kiểm tra `d[v] - d[u] == w`. Nếu khác, nối `rv` vào `ru` với `d[rv] = w + d[u] - d[v]`.',
-            '**Rollback**: bỏ nén đường, chỉ gộp theo kích thước (độ sâu cây vẫn `O(log n)`). Mỗi lần gộp đẩy `(rv, ru)` vào ngăn xếp; quay lui thì lấy ra, trả `p[rv] = rv` và trừ lại kích thước.',
-            '**Xóa cạnh offline (giới thiệu)**: mỗi cạnh "sống" trong một đoạn thời gian. Chia các đoạn lên cây phân đoạn theo thời gian, DFS trên cây đó: vào nút thì gộp các cạnh của nút, ra khỏi nút thì rollback. Tổng `O(m log q log n)`.',
+            'Hàm `find(v)`: tìm gốc $r$ của $p[v]$ bằng đệ quy, rồi chạy `d[v] += d[p[v]]` và gán `p[v] = r`. Phải cộng trước rồi mới đổi cha, vì sau khi đổi cha thì không còn đọc được độ lệch của cha cũ.',
+            'Thêm điều kiện $a[v] - a[u] = w$: tìm gốc $\\mathit{ru}$ của $u$ và gốc $\\mathit{rv}$ của $v$. Nếu hai gốc trùng nhau, kiểm tra $d[v] - d[u]$ có bằng $w$ không. Nếu khác nhau, nối $\\mathit{rv}$ vào $\\mathit{ru}$ với $d[\\mathit{rv}] = w + d[u] - d[v]$.',
           ],
         },
         {
+          type: 'p',
+          text: '**DSU rollback** cho phép quay lui các lần gộp. Cấu trúc này bỏ nén đường và chỉ gộp theo kích thước, nên độ sâu cây vẫn là $O(\\log n)$. Mỗi lần một đỉnh sâu thêm một tầng, cây chứa nó lớn ít nhất gấp đôi, nên độ sâu không vượt quá $\\log n$ (cơ số 2). Mỗi lần gộp, ta đẩy cặp $(\\mathit{rv}, \\mathit{ru})$ vào ngăn xếp; khi quay lui thì lấy cặp ra, gán lại `p[rv] = rv` và trừ lại kích thước của $\\mathit{ru}$.',
+        },
+        {
+          type: 'p',
+          text: 'Ứng dụng của DSU rollback là bài xóa cạnh offline (phần này chỉ giới thiệu), trong đó mỗi cạnh tồn tại trong một đoạn thời gian. Chia các đoạn này lên một cây phân đoạn (segment tree) dựng trên trục thời gian. Sau đó DFS trên cây này: vào nút thì gộp các cạnh của nút, ra khỏi nút thì rollback. Tổng độ phức tạp là $O(m \\log q \\log n)$, với $m$ là số cạnh và $q$ là số mốc thời gian.',
+        },
+        {
           type: 'table',
-          headers: ['Loại DSU', 'Nén đường', 'Gộp theo kích thước', 'find', 'Dùng khi'],
+          headers: ['Loại DSU', 'Nén đường', 'Gộp theo kích thước', 'Một lần `find`', 'Dùng khi'],
           rows: [
-            ['DSU thường', 'Có', 'Có', 'gần `O(1)`', 'Chỉ cần biết cùng nhóm'],
-            ['DSU có trọng số', 'Có (cộng dồn `d`)', 'Có', 'gần `O(1)`', 'Hiệu giá trị, chẵn lẻ'],
-            ['DSU rollback', '**Không**', 'Có', '`O(log n)`', 'Cần hoàn tác, xóa cạnh offline'],
+            ['DSU thường', 'Có', 'Có', 'Gần $O(1)$', 'Chỉ cần biết cùng nhóm'],
+            ['DSU có trọng số', 'Có (cộng dồn $d$)', 'Có', 'Gần $O(1)$', 'Hiệu giá trị, chẵn lẻ'],
+            ['DSU rollback', 'Không', 'Có', '$O(\\log n)$', 'Cần hoàn tác, xóa cạnh offline'],
           ],
         },
       ],
@@ -50,13 +60,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Luôn suy công thức `d[rv]` từ đẳng thức `a[v] - a[u] = w` với `a[x] = a[gốc] + d[x]`, đừng nhớ máy móc. Với quan hệ chẵn lẻ: `d[rv] = w ^ d[u] ^ d[v]`.',
+          text: 'Công thức $d[\\mathit{rv}]$ nên suy lại từ đẳng thức, không nhớ máy móc. Sau `find`, mọi $x$ thỏa $a[x] = a[r] + d[x]$ với $r$ là gốc của $x$. Thế vào $a[v] - a[u] = w$ được $a[\\mathit{rv}] - a[\\mathit{ru}] = w + d[u] - d[v]$. Với quan hệ chẵn lẻ, công thức là $d[\\mathit{rv}] = w \\oplus d[u] \\oplus d[v]$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'DSU rollback mà lỡ nén đường thì quay lui sẽ sai, vì các thay đổi do nén đường không được ghi lại. Với DSU có trọng số, hiệu có thể vượt `int`: dùng `long long` cho `d`.',
+          text: 'DSU rollback mà lỡ nén đường thì quay lui sẽ sai, vì các thay đổi do nén đường không được ghi lại. Với DSU có trọng số, hiệu có thể vượt `int`, nên dùng `long long` cho mảng $d$.',
         },
       ],
     },
@@ -112,7 +122,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi thao tác gần `O(1)` nhờ nén đường và gộp theo kích thước. Điểm mấu chốt là dòng cộng `d[v] += d[p[v]]` phải đứng trước `p[v] = r`.',
+        'Mỗi thao tác chạy gần $O(1)$ nhờ nén đường và gộp theo kích thước. Dòng cộng `d[v] += d[p[v]]` phải đứng trước dòng `p[v] = r`.',
     },
     {
       title: 'DSU rollback: lưu mốc và quay lui',
@@ -168,7 +178,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi `find` tốn `O(log n)` vì chỉ gộp theo kích thước. Quay lui có tổng chi phí không vượt số lần gộp đã làm.',
+        'Mỗi lần `find` tốn $O(\\log n)$ vì chỉ gộp theo kích thước. Tổng chi phí quay lui không vượt quá số lần gộp đã làm.',
     },
   ],
 };

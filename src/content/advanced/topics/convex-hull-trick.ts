@@ -8,15 +8,37 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài mẫu: chia dãy `n` số dương thành các đoạn liên tiếp, mỗi đoạn tốn `(tổng đoạn)² + C`, tìm tổng nhỏ nhất. Với tổng tiền tố `S`: `dp[i] = min over j < i of dp[j] + (S[i] - S[j])² + C`, tính thẳng mất `O(n²)`.',
+          text: 'Bài mẫu: chia dãy $n$ số dương thành các đoạn liên tiếp. Đoạn có tổng $s$ thì tốn $s^2 + C$. Cần tìm tổng chi phí nhỏ nhất.',
         },
         {
           type: 'p',
-          text: 'Khai triển bình phương: `dp[i] = S[i]² + C + min(-2·S[j]·S[i] + dp[j] + S[j]²)`. Đặt `x = S[i]`, mỗi `j` là **một đường thẳng** `y = m·x + b` với `m = -2·S[j]`, `b = dp[j] + S[j]²`. Vậy mỗi bước cần: thêm một đường thẳng và hỏi **giá trị nhỏ nhất của các đường tại x**. Tập điểm thấp nhất tạo thành đường gấp khúc lồi (bao dưới), chỉ các đường trên bao mới có ích.',
+          text: 'Gọi $S[i] = a[1] + a[2] + \\cdots + a[i]$ là tổng tiền tố, $S[0] = 0$. Gọi $\\mathit{dp}[i]$ là chi phí nhỏ nhất khi chia $i$ số đầu. Đoạn cuối là $a[j+1..i]$ nên:',
+        },
+        {
+          type: 'math',
+          tex: '\\mathit{dp}[i] = \\min_{0 \\le j < i} \\bigl(\\mathit{dp}[j] + (S[i] - S[j])^2\\bigr) + C',
+          caption: 'Truy hồi của bài mẫu',
         },
         {
           type: 'p',
-          text: 'Ví dụ `a = [1, 2, 3]`, `C = 5`, `S = [0, 1, 3, 6]`: `dp[1] = 6`, `dp[2] = min(0 + 9, 6 + 4) + 5 = 14`, `dp[3] = min(0 + 36, 6 + 25, 14 + 9) + 5 = 28` (chia `[1, 2] [3]`).',
+          text: 'Tính thẳng theo công thức này mất $O(n^2)$. Khai triển bình phương rồi đưa các số hạng chỉ phụ thuộc $i$ ra ngoài $\\min$:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} \\mathit{dp}[i] = S[i]^2 + C + \\min_{0 \\le j < i} \\bigl(&\\mathit{dp}[j] + S[j]^2\\\\ &- 2 S[j] \\cdot S[i]\\bigr) \\end{aligned}',
+          caption: 'Sau khi khai triển bình phương',
+        },
+        {
+          type: 'p',
+          text: 'Đặt $x = S[i]$. Mỗi $j$ ứng với một đường thẳng $y = m x + b$, trong đó $m = -2 S[j]$ và $b = \\mathit{dp}[j] + S[j]^2$. Vậy ở mỗi bước $i$, ta hỏi giá trị nhỏ nhất của các đường đã có tại $x$, rồi thêm đường ứng với $j = i$.',
+        },
+        {
+          type: 'p',
+          text: 'Với mỗi $x$, lấy điểm thấp nhất trong các đường. Các điểm này tạo thành một đường gấp khúc lồi, gọi là **bao dưới**. Chỉ những đường nằm trên bao dưới mới có thể cho đáp án.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ: $a = [1, 2, 3]$ và $C = 5$, nên $S = [0, 1, 3, 6]$. Ta có $\\mathit{dp}[1] = 6$ và $\\mathit{dp}[2] = \\min(0 + 9,\\ 6 + 4) + 5 = 14$. Cuối cùng $\\mathit{dp}[3] = \\min(0 + 36,\\ 6 + 25,\\ 14 + 9) + 5 = 28$, ứng với cách chia $[1, 2]$ và $[3]$.',
         },
       ],
     },
@@ -26,21 +48,21 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Trường hợp đơn điệu: hệ số góc thêm vào **giảm dần** và `x` truy vấn **tăng dần**. Giữ các đường trên bao trong một deque.',
-            'Thêm đường `l3`: trong khi hai đường cuối `l1, l2` cùng `l3` làm `l2` thừa (giao điểm `l1`–`l3` nằm không xa hơn giao điểm `l1`–`l2`), bỏ `l2`. Rồi đẩy `l3` vào cuối.',
-            'Truy vấn tại `x`: trong khi đường thứ hai cho giá trị không lớn hơn đường đầu, bỏ đường đầu (vì `x` chỉ tăng, nó không bao giờ tốt lại). Đáp án là giá trị đường đầu.',
-            'Mỗi đường vào/ra deque một lần nên tổng `O(n)`. Nếu `x` không đơn điệu thì tìm kiếm nhị phân trên deque, `O(log n)` mỗi truy vấn.',
-            'Trường hợp tổng quát (hệ số góc lộn xộn): dùng **Li Chao tree** — cây phân đoạn trên trục `x`, mỗi nút giữ một đường thắng tại điểm giữa; thêm đường và truy vấn đều `O(log)`.',
+            'Trường hợp đơn điệu: hệ số góc của đường thêm vào giảm dần và $x$ truy vấn tăng dần. Giữ các đường trên bao dưới trong một deque.',
+            'Thêm đường mới $l_3$: xét hai đường cuối deque là $l_1$ và $l_2$. Nếu hoành độ giao điểm của $l_1$ với $l_3$ không lớn hơn hoành độ giao điểm của $l_1$ với $l_2$ thì $l_2$ thừa. Bỏ $l_2$ và xét lại, cuối cùng đẩy $l_3$ vào cuối deque.',
+            'Truy vấn tại $x$: khi đường thứ hai cho giá trị không lớn hơn đường đầu thì bỏ đường đầu. Vì $x$ chỉ tăng nên đường đầu không bao giờ tốt trở lại. Đáp án là giá trị của đường đầu tại $x$.',
+            'Mỗi lần thêm đường hay truy vấn tốn $O(1)$ khấu hao. Khấu hao nghĩa là tính trung bình trên cả dãy thao tác: mỗi đường vào và ra deque một lần, nên tổng thời gian là $O(n)$. Nếu $x$ không đơn điệu thì tìm kiếm nhị phân trên deque, mất $O(\\log n)$ mỗi truy vấn. Mỗi bước tìm loại được một nửa số đường, nên với $n = 10^5$ chỉ cần khoảng 17 bước.',
+            'Trường hợp tổng quát, hệ số góc thêm vào không theo thứ tự nào: dùng **Li Chao tree**, một cây phân đoạn (segment tree) trên trục $x$. Mỗi nút của cây giữ đường thắng tại điểm giữa đoạn của nút. Thêm đường và truy vấn đều mất $O(\\log X)$, với $X$ là kích thước miền của $x$.',
           ],
         },
         {
           type: 'table',
           headers: ['Cách', 'Điều kiện', 'Thêm đường', 'Truy vấn'],
           rows: [
-            ['Duyệt mọi j', 'Không', '`O(1)`', '`O(n)`'],
-            ['Deque (CHT)', 'Hệ số góc đơn điệu, `x` đơn điệu', '`O(1)` trung bình', '`O(1)` trung bình'],
-            ['Deque + nhị phân', 'Hệ số góc đơn điệu', '`O(1)` trung bình', '`O(log n)`'],
-            ['Li Chao tree', 'Không cần gì, chỉ cần biết miền `x`', '`O(log X)`', '`O(log X)`'],
+            ['Duyệt mọi $j$', 'Không', '$O(1)$', '$O(n)$'],
+            ['Deque (CHT)', 'Hệ số góc và $x$ đều đơn điệu', '$O(1)$ khấu hao', '$O(1)$ khấu hao'],
+            ['Deque và tìm kiếm nhị phân', 'Hệ số góc đơn điệu', '$O(1)$ khấu hao', '$O(\\log n)$'],
+            ['Li Chao tree', 'Chỉ cần biết trước miền của $x$', '$O(\\log X)$', '$O(\\log X)$'],
           ],
         },
       ],
@@ -52,13 +74,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Chọn cách cài',
-          text: 'Li Chao tree ngắn, khó sai và không cần điều kiện đơn điệu nên là lựa chọn an toàn khi thi. Nếu miền `x` lớn, nén toạ độ các `x` sẽ truy vấn rồi dựng cây trên chỉ số.',
+          text: 'Li Chao tree ngắn, khó sai và không cần điều kiện đơn điệu nên là lựa chọn an toàn khi thi. Nếu miền của $x$ lớn, nén tọa độ các giá trị $x$ sẽ truy vấn rồi dựng cây trên chỉ số.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Phép so sánh giao điểm nhân chéo các số cỡ `10^17 · 10^9` rất dễ tràn `long long`: dùng `__int128` hoặc `long double`. Nhớ đổi dấu khi bài hỏi max thay vì min, và kiểm tra hướng đơn điệu (tăng hay giảm) của cả hệ số góc lẫn `x`.',
+          text: 'Phép so sánh giao điểm nhân chéo hai số, tích có thể cỡ $10^{17} \\cdot 10^9$ nên tràn `long long`. Dùng `__int128` hoặc `long double`. Nhớ đổi dấu khi bài hỏi max chứ không phải min, và kiểm tra hướng đơn điệu (tăng hay giảm) của cả hệ số góc lẫn $x$.',
         },
       ],
     },
@@ -103,10 +125,10 @@ int main() {
 }
 `,
       explain:
-        'Mỗi đường vào và ra deque tối đa một lần nên `O(n)`. Phép nhân chéo trong `bad` dùng `__int128` để tránh tràn số.',
+        'Mỗi đường vào và ra deque tối đa một lần nên tổng thời gian là $O(n)$. Phép nhân chéo trong `bad` dùng `__int128` để tránh tràn số.',
     },
     {
-      title: 'Cùng bài toán, dùng Li Chao tree trên toạ độ đã nén',
+      title: 'Cùng bài toán, dùng Li Chao tree trên tọa độ đã nén',
       source: `// Input/Output giống chương trình trên; Li Chao tree không cần hệ số góc đơn điệu
 #include <bits/stdc++.h>
 using namespace std;
@@ -156,7 +178,7 @@ int main() {
 }
 `,
       explain:
-        'Thêm đường và truy vấn đều `O(log n)` nên tổng `O(n log n)`. Đường khởi tạo có hệ số góc 0 và tung độ rất lớn nên không bao giờ thắng, đồng thời không tràn khi tính giá trị.',
+        'Thêm đường và truy vấn đều mất $O(\\log n)$ nên tổng là $O(n \\log n)$. Đường khởi tạo có hệ số góc 0 và tung độ gốc `4e18`, đủ lớn để không bao giờ thắng mà tính giá trị vẫn không tràn.',
     },
   ],
 };

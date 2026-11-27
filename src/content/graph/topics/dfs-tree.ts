@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Khi chạy DFS, mỗi lần đi từ `u` sang đỉnh chưa thăm `v` ta có một **cạnh cây (tree edge)**. Các cạnh cây tạo thành **cây DFS**. Mọi cạnh còn lại của đồ thị được phân loại theo quan hệ giữa hai đầu mút trong cây này.',
+          text: 'Khi chạy DFS, mỗi lần đi từ đỉnh $u$ sang một đỉnh chưa thăm $v$, ta được một **cạnh cây (tree edge)**. Các cạnh cây tạo thành cây DFS. Mọi cạnh còn lại của đồ thị được phân loại theo quan hệ giữa hai đầu mút của nó trong cây này.',
         },
         {
           type: 'p',
-          text: 'Điều quan trọng nhất: trên đồ thị **vô hướng**, mọi cạnh không thuộc cây đều là **cạnh ngược (back edge)** nối một đỉnh với tổ tiên của nó; không có cạnh "ngang" giữa hai nhánh. Tính chất này là nền tảng của thuật toán tìm cầu, khớp và chu trình. Dùng `tin`/`tout` để phân loại cạnh.',
+          text: 'Trên đồ thị vô hướng, mọi cạnh không thuộc cây đều là **cạnh ngược (back edge)**, tức cạnh nối một đỉnh với một tổ tiên của nó. Không có cạnh ngang nối hai nhánh khác nhau. Tính chất này là nền tảng của các thuật toán tìm cầu, khớp và chu trình.',
+        },
+        {
+          type: 'p',
+          text: 'Để phân loại cạnh, ta ghi thời điểm vào $\\mathit{tin}[u]$ và thời điểm ra $\\mathit{tout}[u]$ của mỗi đỉnh. Mảng `color` ghi trạng thái của đỉnh: 0 là chưa thăm, 1 (màu xám) là đang mở, tức đã vào nhưng chưa ra, 2 là đã xong.',
         },
       ],
     },
@@ -21,20 +25,20 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'table',
-          headers: ['Loại cạnh u -> v', 'Ý nghĩa', 'Nhận biết khi xét cạnh'],
+          headers: ['Loại cạnh $u \\to v$', 'Ý nghĩa', 'Nhận biết khi xét cạnh'],
           rows: [
-            ['Cạnh cây', '`v` được thăm lần đầu từ `u`', '`v` chưa thăm'],
-            ['Cạnh ngược', '`v` là tổ tiên của `u`', '`v` đang mở (xám)'],
-            ['Cạnh xuôi', '`v` là hậu duệ (không phải con trực tiếp)', '`v` đã xong và `tin[u] < tin[v]`'],
-            ['Cạnh ngang', 'Hai nhánh khác nhau', '`v` đã xong và `tin[v] < tin[u]`'],
+            ['Cạnh cây', '$v$ được thăm lần đầu từ $u$', '$v$ chưa thăm'],
+            ['Cạnh ngược', '$v$ là tổ tiên của $u$', '$v$ đang mở (xám)'],
+            ['Cạnh xuôi', '$v$ là hậu duệ, không phải con trực tiếp', '$v$ đã xong và $\\mathit{tin}[u] < \\mathit{tin}[v]$'],
+            ['Cạnh ngang', '$u$, $v$ ở hai nhánh khác nhau', '$v$ đã xong và $\\mathit{tin}[v] < \\mathit{tin}[u]$'],
           ],
         },
         {
           type: 'steps',
           items: [
-            'DFS, gán `tin[u]` khi vào và `color[u] = 1`.',
-            'Với mỗi cạnh `u -> v`, phân loại theo bảng trên.',
-            'Khi rời `u`, gán `tout[u]` và `color[u] = 2`. Độ phức tạp `O(V + E)`.',
+            'Khi vào đỉnh $u$: gán `color[u] = 1` và ghi thời điểm vào $\\mathit{tin}[u]$.',
+            'Với mỗi cạnh $u \\to v$, phân loại theo bảng trên.',
+            'Khi rời $u$: gán `color[u] = 2` và ghi thời điểm ra $\\mathit{tout}[u]$. Độ phức tạp là $O(n + m)$, với $n$ là số đỉnh, $m$ là số cạnh.',
           ],
         },
       ],
@@ -46,13 +50,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Cạnh xuôi và cạnh ngang chỉ xuất hiện trên đồ thị **có hướng**. Đồ thị có chu trình khi và chỉ khi DFS gặp ít nhất một cạnh ngược.',
+          text: 'Cạnh xuôi và cạnh ngang chỉ xuất hiện trên đồ thị có hướng. Đồ thị có chu trình khi và chỉ khi DFS gặp ít nhất một cạnh ngược.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Trên đồ thị vô hướng, cạnh đi ngược về cha cũng trông như cạnh ngược; phải bỏ qua cạnh vừa đi xuống. Cây DFS phụ thuộc thứ tự duyệt `adj`, nên đáp án phân loại có thể khác nhau giữa các lần chạy.',
+          text: 'Trên đồ thị vô hướng, cạnh đi ngược về cha trông cũng như cạnh ngược, nên phải bỏ qua cạnh vừa đi xuống. Cây DFS phụ thuộc thứ tự các đỉnh trong `adj`, nên cùng một đồ thị có thể cho kết quả phân loại khác nhau khi thứ tự duyệt khác nhau.',
         },
       ],
     },
@@ -100,7 +104,7 @@ int main() {
 }
 `,
       explain:
-        'Một lần DFS nên độ phức tạp `O(V + E)`. Số cạnh ngược khác 0 nghĩa là đồ thị có chu trình.',
+        'Chương trình chạy một lần DFS nên độ phức tạp là $O(n + m)$. Số cạnh ngược khác 0 nghĩa là đồ thị có chu trình.',
     },
   ],
 };

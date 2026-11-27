@@ -8,11 +8,23 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Đồ thị (graph) gồm tập đỉnh (vertex) và tập cạnh (edge). Trước khi chạy thuật toán, cần lưu đồ thị trong bộ nhớ sao cho truy cập nhanh. Cách lưu ảnh hưởng trực tiếp tới tốc độ và bộ nhớ.',
+          text: 'Đồ thị (graph) gồm tập đỉnh (vertex) và tập cạnh (edge). Trong bài này, $n$ là số đỉnh và $m$ là số cạnh. Trước khi chạy thuật toán, cần lưu đồ thị trong bộ nhớ sao cho truy cập nhanh. Cách lưu quyết định cả tốc độ lẫn bộ nhớ.',
         },
         {
           type: 'p',
-          text: 'Ba cách phổ biến: **ma trận kề (adjacency matrix)** `a[u][v]`, **danh sách kề (adjacency list)** `adj[u]` chứa các đỉnh kề của `u`, và **danh sách cạnh (edge list)** lưu từng bộ `(u, v, w)`. Trong thi HSG, danh sách kề là lựa chọn mặc định.',
+          text: 'Có ba cách lưu thường dùng:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Ma trận kề (adjacency matrix)**: ô `a[u][v]` cho biết có cạnh $(u, v)$ hay không, hoặc trọng số của cạnh đó.',
+            '**Danh sách kề (adjacency list)**: `adj[u]` chứa các đỉnh kề với $u$.',
+            '**Danh sách cạnh (edge list)**: lưu từng bộ $(u, v, w)$, gồm hai đầu và trọng số của cạnh.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Trong thi học sinh giỏi, danh sách kề là lựa chọn mặc định.',
         },
       ],
     },
@@ -20,22 +32,26 @@ const content: TopicContent = {
       heading: 'Thuật toán',
       blocks: [
         {
+          type: 'p',
+          text: 'Bảng dưới so sánh ba cách lưu. Bậc của đỉnh $u$ là số đỉnh kề với $u$, ký hiệu $\\deg u$.',
+        },
+        {
           type: 'table',
           headers: ['Tiêu chí', 'Ma trận kề', 'Danh sách kề', 'Danh sách cạnh'],
           rows: [
-            ['Bộ nhớ', '`O(V^2)`', '`O(V + E)`', '`O(E)`'],
-            ['Kiểm tra cạnh (u, v)', '`O(1)`', '`O(deg(u))`', '`O(E)`'],
-            ['Duyệt đỉnh kề của u', '`O(V)`', '`O(deg(u))`', '`O(E)`'],
-            ['Dùng khi', '`n <= 1000`, Floyd', 'Hầu hết bài: BFS, DFS, Dijkstra', 'Kruskal, Bellman-Ford'],
+            ['Bộ nhớ', '$O(n^2)$', '$O(n + m)$', '$O(m)$'],
+            ['Kiểm tra cạnh $(u, v)$', '$O(1)$', '$O(\\deg u)$', '$O(m)$'],
+            ['Duyệt đỉnh kề của $u$', '$O(n)$', '$O(\\deg u)$', '$O(m)$'],
+            ['Dùng khi', '$n \\le 1000$, Floyd', 'Phần lớn các bài: BFS, DFS, Dijkstra', 'Kruskal, Bellman-Ford'],
           ],
         },
         {
           type: 'steps',
           items: [
-            'Đọc `n`, `m`.',
-            'Với mỗi cạnh `u v` (có thể kèm `w`): thêm `v` vào `adj[u]`.',
-            'Nếu đồ thị vô hướng, thêm cả `u` vào `adj[v]`.',
-            'Đồ thị có trọng số thì lưu cặp `{v, w}` trong `adj[u]`.',
+            'Đọc số đỉnh $n$ và số cạnh $m$.',
+            'Đọc từng cạnh gồm hai đầu $u$, $v$ (có thể kèm trọng số $w$), rồi thêm $v$ vào `adj[u]`.',
+            'Nếu đồ thị vô hướng, thêm cả $u$ vào `adj[v]`.',
+            'Nếu đồ thị có trọng số, lưu cặp `{v, w}` vào `adj[u]`.',
           ],
         },
       ],
@@ -47,13 +63,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Khai báo `vector<pair<int,int>> adj[N]` toàn cục. Với nhiều test trong một file, nhớ `adj[i].clear()` cho `i` từ 1 tới `n` trước mỗi test.',
+          text: 'Khai báo `vector<pair<int,int>> adj[N]` ở phạm vi toàn cục. Nếu một file có nhiều test, nhớ gọi `adj[i].clear()` với $i$ từ 1 đến $n$ trước mỗi test.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Ma trận `int a[100000][100000]` cần khoảng 40 GB, chắc chắn quá bộ nhớ. Đề có thể cho cạnh lặp (multi-edge) hoặc khuyên (self-loop); đọc kỹ đề và đánh số đỉnh từ 1 cho khớp input.',
+          text: 'Ma trận `int a[100000][100000]` cần khoảng 40 GB, vượt xa giới hạn bộ nhớ. Đề có thể cho cạnh lặp (multi-edge) hoặc khuyên (self-loop), nên cần đọc kỹ đề. Đánh số đỉnh từ 1 cho khớp với input.',
         },
       ],
     },
@@ -94,7 +110,7 @@ int main() {
 }
 `,
       explain:
-        'Đọc đồ thị mất `O(V + E)` với danh sách kề, nhưng ma trận kề luôn tốn `O(V^2)` bộ nhớ. Chọn đúng cách lưu theo giới hạn `n`.',
+        'Với danh sách kề, đọc đồ thị mất $O(n + m)$. Ma trận kề luôn tốn $O(n^2)$ bộ nhớ dù đồ thị ít cạnh, nên chọn cách lưu theo giới hạn của $n$.',
     },
   ],
 };

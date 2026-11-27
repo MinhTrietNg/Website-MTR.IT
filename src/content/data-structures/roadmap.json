@@ -3,19 +3,19 @@
     {
       "id": "stage-1",
       "title": "Ngăn xếp, heap và tập hợp động",
-      "goal": "Dùng stack, ngăn xếp đơn điệu, hàng đợi ưu tiên và set/map để xử lý dãy nhanh (mốc THCS gồm chặng 1 và bài hàng đợi đơn điệu).",
+      "goal": "Dùng stack, ngăn xếp đơn điệu, hàng đợi ưu tiên và set, map để xử lý dãy nhanh. Kiến thức mức THCS gồm chặng này và bài hàng đợi đơn điệu ở chặng 2.",
       "order": 1
     },
     {
       "id": "stage-2",
       "title": "Cửa sổ trượt và truy vấn đoạn cơ bản",
-      "goal": "Trả lời min/max cửa sổ trượt bằng deque đơn điệu, truy vấn đoạn tĩnh bằng sparse table và truy vấn có cập nhật điểm bằng BIT, segment tree.",
+      "goal": "Tìm min, max của cửa sổ trượt bằng deque đơn điệu. Trả lời truy vấn đoạn trên mảng tĩnh bằng sparse table, truy vấn có cập nhật điểm bằng BIT hoặc segment tree.",
       "order": 2
     },
     {
       "id": "stage-3",
       "title": "Truy vấn đoạn nâng cao",
-      "goal": "Cập nhật đoạn với lazy, kỹ thuật nút phức hợp, chia căn và thuật toán Mo, cấu trúc bền vững cho đề VOI.",
+      "goal": "Cập nhật đoạn bằng lan truyền lười, ghép nút phức hợp, chia căn và thuật toán Mo. Phần cấu trúc bền vững dành cho đề VOI.",
       "order": 3
     }
   ],
@@ -30,24 +30,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Ngăn xếp lấy ra phần tử vào sau cùng (LIFO), hàng đợi lấy ra phần tử vào sớm nhất (FIFO). Cả hai cài được bằng mảng với thao tác O(1) và là công cụ cho các bài kiểm tra ngoặc, tính biểu thức hậu tố, mô phỏng xử lý theo lượt.",
-      "intuition": "Stack là chồng đĩa: đĩa đặt sau cùng được lấy trước. Queue là hàng người mua vé: ai đến trước được phục vụ trước.",
+      "summary": "Ngăn xếp lấy ra phần tử vào sau cùng (LIFO), hàng đợi lấy ra phần tử vào sớm nhất (FIFO). Cả hai cài được bằng mảng, mỗi thao tác $O(1)$. Chúng dùng để kiểm tra dãy ngoặc, tính biểu thức hậu tố và mô phỏng xử lý theo lượt.",
+      "intuition": "Ngăn xếp chỉ thêm và lấy ở đỉnh, hàng đợi thêm ở cuối và lấy ở đầu. Chồng đĩa cũng vậy: đĩa đặt sau cùng được lấy trước. Hàng người mua vé thì ngược lại: ai đến trước được phục vụ trước.",
       "keyIdeas": [
-        "LIFO cho stack, FIFO cho queue",
-        "Cài bằng mảng: stack dùng biến top, queue dùng hai biến l và r",
-        "Dãy ngoặc đúng: ngoặc đóng phải khớp với đỉnh stack và cuối cùng stack rỗng",
-        "Biểu thức hậu tố: gặp toán tử thì lấy hai số, số lấy ra trước là toán hạng phải",
-        "Mô phỏng theo lượt: việc chưa xong quay lại cuối queue"
+        "Stack theo nguyên tắc LIFO, queue theo nguyên tắc FIFO.",
+        "Cài bằng mảng: stack dùng biến `top` trỏ vào đỉnh, queue dùng hai chỉ số $l$ và $r$.",
+        "Dãy ngoặc đúng khi mỗi ngoặc đóng khớp với ngoặc ở đỉnh stack và cuối cùng stack rỗng.",
+        "Biểu thức hậu tố: gặp toán tử thì lấy ra hai số, số lấy ra trước là toán hạng bên phải.",
+        "Mô phỏng theo lượt: việc chưa xong thì đưa lại về cuối queue."
       ],
       "complexity": {
-        "time": "O(n)",
-        "space": "O(n)"
+        "time": "$O(n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Lấy ra khi stack hoặc queue đang rỗng",
-        "Quên kiểm tra stack rỗng sau khi duyệt hết dãy ngoặc",
-        "Đảo nhầm thứ tự toán hạng với phép trừ và phép chia",
-        "Mảng queue không đủ lớn cho tổng số lần đẩy khi mô phỏng nhiều lượt"
+        "Lấy phần tử ra khi stack hoặc queue đang rỗng.",
+        "Quên kiểm tra stack rỗng sau khi duyệt hết dãy ngoặc.",
+        "Đảo nhầm thứ tự hai toán hạng của phép trừ và phép chia.",
+        "Mảng queue không đủ chỗ cho tổng số lần đẩy vào khi mô phỏng nhiều lượt."
       ],
       "visualizationIdea": "Mô phỏng duyệt một dãy ngoặc, đẩy và lấy ngoặc khỏi stack, tô đỏ chỗ gặp ngoặc đóng không khớp.",
       "references": [
@@ -73,24 +73,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Ngăn xếp đơn điệu giữ các chỉ số có giá trị tăng hoặc giảm dần, giúp tìm phần tử lớn hơn hay nhỏ hơn gần nhất cho mọi vị trí trong O(n). Từ đó giải bài hình chữ nhật lớn nhất trong biểu đồ cột, trong ma trận 0/1 và đếm số đoạn con nhận a[i] làm max.",
-      "intuition": "Một hàng người chờ gặp người cao hơn mình: khi người cao đến, mọi người thấp hơn đang chờ đều có câu trả lời và rời hàng.",
+      "summary": "Ngăn xếp đơn điệu giữ các chỉ số có giá trị tăng dần hoặc giảm dần. Với nó, ta tìm được phần tử lớn hơn hay nhỏ hơn gần nhất của mọi vị trí trong $O(n)$. Kỹ thuật này giải bài hình chữ nhật lớn nhất trong biểu đồ cột, trong ma trận 0/1 và bài đếm số đoạn con nhận $a[i]$ làm max.",
+      "intuition": "Stack giữ các vị trí chưa tìm được phần tử lớn hơn. Khi một phần tử lớn hơn tới, mọi vị trí nhỏ hơn nó ở đỉnh stack có ngay đáp án và bị bật ra. Giống một hàng người chờ gặp người cao hơn mình: người cao vừa tới thì mọi người thấp hơn đang chờ đều có câu trả lời và rời hàng.",
       "keyIdeas": [
-        "Stack lưu chỉ số các phần tử chưa có đáp án, giá trị đơn điệu",
-        "Mỗi chỉ số vào và ra stack đúng một lần nên tổng O(n)",
-        "Hình chữ nhật lớn nhất: cột i lan tới phần tử nhỏ hơn gần nhất hai phía",
-        "Ma trận 0/1: mỗi hàng là một biểu đồ cột chiều cao số ô 1 liên tiếp hướng lên",
-        "Đếm đoạn nhận a[i] làm max: (i - L[i]) * (R[i] - i) với xử lý bằng nhau lệch một phía"
+        "Stack lưu chỉ số của các phần tử chưa có đáp án, giá trị của chúng đơn điệu.",
+        "Mỗi chỉ số vào và ra stack đúng một lần nên tổng thời gian là $O(n)$.",
+        "Hình chữ nhật lớn nhất: cột $i$ lan sang hai phía tới cột thấp hơn gần nhất.",
+        "Ma trận 0/1: mỗi hàng là một biểu đồ cột, chiều cao là số ô 1 liên tiếp tính từ hàng đó lên trên.",
+        "Số đoạn con nhận $a[i]$ làm max là $(i - L[i])(R[i] - i)$, với $L[i]$, $R[i]$ là vị trí gần nhất hai bên có giá trị lớn hơn. Một phía tính cả giá trị bằng để không đếm trùng."
       ],
       "complexity": {
-        "time": "O(n)",
-        "space": "O(n)"
+        "time": "$O(n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Dùng cùng dấu < hoặc <= ở cả hai phía khi có giá trị bằng nhau, gây đếm trùng hoặc thiếu",
-        "Lưu giá trị thay vì chỉ số nên không tính được độ rộng",
-        "Tràn int khi nhân chiều cao với chiều rộng hoặc khi đếm số đoạn",
-        "Quên lính canh 0 và n + 1 khi không tồn tại phần tử thỏa mãn"
+        "Dùng cùng dấu `<` hoặc cùng dấu `<=` ở cả hai phía khi có giá trị bằng nhau, gây đếm trùng hoặc đếm thiếu.",
+        "Lưu giá trị thay vì chỉ số nên không tính được độ rộng.",
+        "Tràn `int` khi nhân chiều cao với chiều rộng hoặc khi đếm số đoạn.",
+        "Quên lính canh 0 và $n + 1$ khi không có phần tử thỏa mãn."
       ],
       "visualizationIdea": "Mô phỏng duyệt dãy 10 số, đẩy và bật phần tử khỏi stack đơn điệu, ghi phần tử lớn hơn gần nhất bên phải cho từng vị trí.",
       "references": [
@@ -116,24 +116,24 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "Heap là cây nhị phân gần đầy cất trong mảng, nút cha luôn ưu tiên hơn nút con, nên lấy phần tử lớn nhất hoặc nhỏ nhất trong O(1) và thêm, xóa trong O(log n). priority_queue của C++ là heap dựng sẵn, dùng cho bài gộp dãy, k phần tử lớn nhất và trung vị động.",
-      "intuition": "Phòng cấp cứu: bệnh nhân nặng nhất luôn được gọi vào trước, không quan trọng ai đến trước.",
+      "summary": "Heap là cây nhị phân gần đầy cất trong mảng, trong đó nút cha luôn ưu tiên hơn nút con. Lấy phần tử lớn nhất hoặc nhỏ nhất mất $O(1)$, thêm và xóa mất $O(\\log n)$. Trong C++, `priority_queue` là heap dựng sẵn, dùng cho bài gộp dãy, bài tìm $k$ phần tử lớn nhất và bài trung vị động.",
+      "intuition": "Heap luôn đưa phần tử ưu tiên nhất lên gốc, bất kể phần tử đó được thêm vào lúc nào. Phòng cấp cứu cũng vậy: bệnh nhân nặng nhất được gọi vào trước, ai đến trước không quan trọng.",
       "keyIdeas": [
-        "Mảng đánh số từ 1: con của i là 2i và 2i+1, cha là i/2",
-        "Thêm dùng sift-up, xóa gốc dùng sift-down, mỗi thao tác O(log n)",
-        "priority_queue mặc định là max-heap; min-heap cần greater",
-        "Gộp dãy chi phí nhỏ nhất: luôn gộp hai số nhỏ nhất",
-        "k lớn nhất dùng min-heap kích thước k; trung vị động dùng hai heap cân bằng"
+        "Mảng đánh số từ 1: con của nút $i$ là $2i$ và $2i + 1$, cha là $\\lfloor i/2 \\rfloor$.",
+        "Thêm phần tử dùng sift-up, xóa gốc dùng sift-down, mỗi thao tác $O(\\log n)$.",
+        "Kiểu `priority_queue` mặc định là max-heap; muốn min-heap thì thêm `greater`.",
+        "Gộp dãy với chi phí nhỏ nhất: luôn gộp hai số nhỏ nhất.",
+        "Tìm $k$ số lớn nhất bằng min-heap kích thước $k$; trung vị động dùng hai heap cân bằng."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Nhầm priority_queue mặc định là min-heap",
-        "Gọi top hoặc pop khi heap rỗng",
-        "Tràn int khi cộng dồn chi phí gộp",
-        "Hai heap trung vị lệch kích thước quá 1 do quên cân bằng"
+        "Nhầm `priority_queue` mặc định là min-heap.",
+        "Gọi `top` hoặc `pop` khi heap rỗng.",
+        "Tràn `int` khi cộng dồn chi phí gộp.",
+        "Hai heap của bài trung vị lệch kích thước quá 1 do quên cân bằng."
       ],
       "visualizationIdea": "Hiển thị heap dạng cây nhị phân song song với mảng, mô phỏng push (sift-up) và pop (sift-down) từng bước.",
       "references": [
@@ -157,26 +157,26 @@
       "hsgRelevance": "core",
       "level": "thcs",
       "estimatedHours": 4,
-      "summary": "set, multiset và map giữ dữ liệu luôn được sắp xếp, mỗi thao tác O(log n). Chúng giúp đếm tần suất khi giá trị rất lớn, tìm phần tử gần nhất bằng lower_bound và quản lý các đoạn rời nhau.",
-      "intuition": "Một cuốn sổ danh bạ tự xếp theo thứ tự: thêm tên mới vào là sổ tự chèn đúng chỗ, muốn tìm tên gần nhất chỉ cần lật tới trang đó.",
+      "summary": "Các cấu trúc `set`, `multiset` và `map` giữ dữ liệu luôn được sắp xếp, mỗi thao tác $O(\\log n)$. Chúng giúp đếm tần suất khi giá trị tới $10^9$, tìm phần tử gần nhất bằng `lower_bound` và quản lý các đoạn rời nhau.",
+      "intuition": "Mỗi phần tử mới được chèn ngay vào đúng chỗ trong dãy đã sắp, nên luôn tìm được phần tử gần nhất với một giá trị. Giống một cuốn danh bạ tự xếp theo vần: thêm tên mới thì sổ tự chèn vào đúng chỗ, tìm tên gần nhất chỉ cần lật tới trang đó.",
       "keyIdeas": [
-        "map<int,int> thay mảng đếm khi giá trị tới 1e9",
-        "lower_bound cho phần tử nhỏ nhất >= x, prev của nó là phần tử lớn nhất < x",
-        "multiset xóa một bản sao bằng erase(find(x))",
-        "Tập đoạn rời nhau lưu trong map từ đầu trái tới đầu phải, gộp khi thêm",
-        "Mở rộng: unordered_map với hàm băm tự viết chống anti-hash, ordered_set của pb_ds"
+        "Dùng `map<int,int>` thay mảng đếm khi giá trị tới $10^9$.",
+        "Hàm `lower_bound` trả về phần tử nhỏ nhất $\\ge x$; phần tử đứng trước nó là phần tử lớn nhất $< x$.",
+        "Muốn xóa một bản sao trong `multiset`, dùng `erase(find(x))`.",
+        "Tập đoạn rời nhau lưu trong `map` từ đầu trái tới đầu phải, gộp đoạn khi thêm.",
+        "Mở rộng: `unordered_map` với hàm băm tự viết để chống anti-hash, `ordered_set` của pb_ds."
       ],
       "complexity": {
-        "time": "O(log n) mỗi thao tác",
-        "space": "O(n)"
+        "time": "$O(\\log n)$ mỗi thao tác",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "ms.erase(x) xóa mọi bản sao thay vì một",
-        "Giải tham chiếu s.end() hoặc gọi prev(s.begin())",
-        "Dùng lower_bound(s.begin(), s.end(), x) trên set khiến chạy O(n)",
-        "Đọc cnt[x] để kiểm tra làm chèn khóa mới vào map"
+        "Gọi `ms.erase(x)` xóa mọi bản sao thay vì một.",
+        "Giải tham chiếu `s.end()` hoặc gọi `prev(s.begin())`.",
+        "Dùng `lower_bound(s.begin(), s.end(), x)` trên `set` khiến mỗi lần tìm chạy $O(n)$.",
+        "Đọc `cnt[x]` để kiểm tra, vô tình chèn khóa mới vào `map`."
       ],
-      "visualizationIdea": "Minh hoạ tập đã sắp xếp trên trục số, với mỗi truy vấn x tô hai ứng viên lower_bound và phần tử đứng trước nó.",
+      "visualizationIdea": "Minh họa tập đã sắp xếp trên trục số, với mỗi truy vấn x tô hai ứng viên lower_bound và phần tử đứng trước nó.",
       "references": [
         {
           "label": "USACO Guide",
@@ -200,24 +200,24 @@
       "hsgRelevance": "important",
       "level": "thcs",
       "estimatedHours": 3,
-      "summary": "Hàng đợi hai đầu đơn điệu lưu chỉ số các phần tử còn có thể làm min (hoặc max) của cửa sổ trượt. Nhờ loại ngay phần tử vừa kém hơn vừa cũ hơn, ta có min/max mọi cửa sổ độ dài k trong O(n).",
-      "intuition": "Chọn người giỏi nhất trong k năm gần đây: một bạn mới vào giỏi hơn bạn cũ thì bạn cũ không bao giờ còn cơ hội nữa, loại ngay.",
+      "summary": "Hàng đợi hai đầu đơn điệu lưu chỉ số các phần tử còn có thể làm min hoặc max của cửa sổ trượt. Phần tử vừa kém hơn vừa cũ hơn bị loại ngay, nên ta tìm được min hoặc max của mọi cửa sổ độ dài $k$ trong $O(n)$.",
+      "intuition": "Phần tử mới nhỏ hơn phần tử cũ thì phần tử cũ không bao giờ làm min được nữa, vì nó còn rời cửa sổ sớm hơn. Chọn người giỏi nhất trong $k$ năm gần đây cũng vậy: người mới vào giỏi hơn người cũ thì người cũ hết cơ hội.",
       "keyIdeas": [
-        "Deque lưu chỉ số, giá trị tăng dần với bài min (giảm dần với bài max)",
-        "Thêm vào cuối sau khi bỏ các phần tử cuối không tốt hơn",
-        "Bỏ đầu khi chỉ số đã ra khỏi cửa sổ, tức front <= i - k",
-        "Mỗi chỉ số vào và ra một lần nên tổng O(n)",
-        "Là nền tảng tối ưu quy hoạch động có min trên đoạn trượt"
+        "Deque lưu chỉ số, giá trị tăng dần với bài min và giảm dần với bài max.",
+        "Trước khi thêm vào cuối, bỏ các phần tử ở cuối không tốt hơn phần tử mới.",
+        "Bỏ phần tử ở đầu khi chỉ số đã ra khỏi cửa sổ, tức khi chỉ số đó $\\le i - k$.",
+        "Mỗi chỉ số vào và ra một lần nên tổng thời gian là $O(n)$.",
+        "Kỹ thuật này là nền tảng để tối ưu quy hoạch động có min trên đoạn trượt."
       ],
       "complexity": {
-        "time": "O(n)",
-        "space": "O(k)"
+        "time": "$O(n)$",
+        "space": "$O(k)$"
       },
       "pitfalls": [
-        "Lưu giá trị thay vì chỉ số nên không biết phần tử nào hết hạn",
-        "Lệch một đơn vị ở điều kiện hết hạn",
-        "In đáp án trước khi cửa sổ đủ k phần tử",
-        "Xem front hoặc back khi deque rỗng"
+        "Lưu giá trị thay vì chỉ số nên không biết phần tử nào đã hết hạn.",
+        "Lệch một đơn vị ở điều kiện hết hạn.",
+        "In đáp án trước khi cửa sổ đủ $k$ phần tử.",
+        "Xem `front` hoặc `back` khi deque rỗng."
       ],
       "visualizationIdea": "Mô phỏng cửa sổ độ dài k trượt trên dãy, hiển thị deque bên dưới với các phần tử bị bỏ ở cuối và hết hạn ở đầu.",
       "references": [
@@ -241,26 +241,26 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 2,
-      "summary": "Sparse table chuẩn bị trước đáp án cho mọi đoạn có độ dài lũy thừa của 2. Nhờ đó trả lời min/max/gcd trên đoạn của mảng tĩnh chỉ trong O(1), đổi lại không cập nhật được.",
-      "intuition": "Như lát gạch một hành lang bằng hai tấm gạch cùng cỡ đặt từ hai đầu: hai tấm có thể đè lên nhau ở giữa, nhưng hành lang vẫn được phủ kín.",
+      "summary": "Sparse table tính trước đáp án cho mọi đoạn có độ dài là lũy thừa của 2. Nhờ đó mỗi truy vấn min, max hay ƯCLN trên đoạn của mảng tĩnh chỉ mất $O(1)$, đổi lại không cập nhật được.",
+      "intuition": "Đoạn truy vấn được phủ bằng hai đoạn cùng độ dài lũy thừa của 2, một đoạn bắt đầu từ đầu trái, một đoạn kết thúc ở đầu phải. Hai đoạn có thể chồng nhau, vì một phần tử được xét hai lần vẫn không làm đổi min. Giống lát hành lang bằng hai tấm gạch cùng cỡ đặt từ hai đầu: hai tấm đè lên nhau ở giữa mà hành lang vẫn kín.",
       "keyIdeas": [
-        "st[k][i] là kết quả trên đoạn dài 2^k bắt đầu tại i",
-        "Công thức truy hồi: st[k][i] = op(st[k-1][i], st[k-1][i + 2^(k-1)])",
-        "Truy vấn [l, r] dùng k = lg[r-l+1] và hai đoạn chồng nhau phủ kín",
-        "Chỉ dùng O(1) cho phép toán lấy trùng không sai: min, max, gcd, AND, OR",
-        "Mảng tĩnh: mọi cập nhật buộc xây lại toàn bộ bảng"
+        "Ô $\\mathit{st}[k][i]$ lưu kết quả trên đoạn dài $2^k$ bắt đầu tại $i$.",
+        "Truy hồi: đoạn dài $2^k$ ghép từ hai đoạn dài $2^{k-1}$ bắt đầu tại $i$ và $i + 2^{k-1}$.",
+        "Truy vấn $[l, r]$: lấy $k = \\mathit{lg}[r - l + 1]$ và hai đoạn dài $2^k$ chồng nhau phủ kín $[l, r]$.",
+        "Chỉ trả lời trong $O(1)$ được với phép mà lấy trùng không làm sai: min, max, ƯCLN, AND, OR.",
+        "Mảng tĩnh: mỗi lần cập nhật buộc xây lại cả bảng."
       ],
       "complexity": {
-        "time": "O(n log n) tiền xử lý, O(1) mỗi truy vấn",
-        "space": "O(n log n)"
+        "time": "$O(n \\log n)$ tiền xử lý, $O(1)$ mỗi truy vấn",
+        "space": "$O(n \\log n)$"
       },
       "pitfalls": [
-        "Dùng mẹo hai đoạn chồng nhau cho tổng hoặc XOR nên tính trùng",
-        "Gọi log2 bằng số thực thay vì mảng lg tính sẵn",
-        "Chỉ số vượt mảng khi i + 2^k > n",
-        "Khai báo LOG quá nhỏ so với n"
+        "Dùng mẹo hai đoạn chồng nhau cho tổng hoặc XOR nên một phần bị tính hai lần.",
+        "Gọi `log2` trên số thực thay vì dùng mảng `lg` tính sẵn.",
+        "Chỉ số vượt mảng khi $i + 2^k > n$.",
+        "Khai báo `LOG` quá nhỏ so với $n$."
       ],
-      "visualizationIdea": "Vẽ các tầng của bảng st như các thanh độ dài 1, 2, 4 và tô sáng hai thanh dài 2^k chồng nhau phủ đoạn truy vấn.",
+      "visualizationIdea": "Vẽ các tầng của bảng st như các thanh độ dài 1, 2, 4 và tô sáng hai thanh cùng độ dài 2 mũ k chồng nhau phủ đoạn truy vấn.",
       "references": [
         {
           "label": "cp-algorithms",
@@ -282,25 +282,25 @@
       "hsgRelevance": "core",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Cây Fenwick (BIT) là một mảng mà mỗi ô lưu tổng của một đoạn có độ dài bằng lowbit của chỉ số. Nhờ đó cả cập nhật điểm lẫn tính tổng tiền tố đều chỉ mất O(log n), với code rất ngắn.",
-      "intuition": "Như một hệ thống két tiền theo từng cấp: muốn biết tổng tiền từ đầu tới ngăn i, chỉ cần cộng vài két lớn thay vì đếm từng ngăn nhỏ.",
+      "summary": "Cây Fenwick (BIT) là một mảng mà mỗi ô lưu tổng của một đoạn, độ dài đoạn bằng giá trị bit 1 thấp nhất của chỉ số ô. Cả cập nhật điểm lẫn tính tổng tiền tố đều chỉ mất $O(\\log n)$, và phần cài đặt ngắn.",
+      "intuition": "Tổng tiền tố tới $i$ được ghép từ vài đoạn có sẵn, mỗi bước bỏ bit 1 thấp nhất của $i$, nên chỉ cộng $O(\\log n)$ ô. Ví dụ tổng tới 7 bằng $t[7] + t[6] + t[4]$, chỉ ba ô.",
       "keyIdeas": [
-        "lowbit(i) = i & -i; t[i] lưu tổng đoạn (i - lowbit(i), i]",
-        "add đi lên bằng i += lowbit(i), sum đi xuống bằng i -= lowbit(i)",
-        "Đếm nghịch thế: rời rạc hóa rồi đếm số phần tử lớn hơn đã gặp",
-        "Cập nhật đoạn - hỏi điểm bằng BIT trên mảng hiệu",
-        "Tìm vị trí thứ k bằng cách nhảy theo lũy thừa của 2 giảm dần",
-        "Mở rộng: hai BIT cho cộng đoạn - tổng đoạn, BIT 2D cho lưới"
+        "Ô $t[i]$ lưu tổng đoạn $(i - \\operatorname{lowbit}(i), i]$, với `lowbit(i) = i & -i` là giá trị bit 1 thấp nhất của $i$.",
+        "Hàm `add` đi lên bằng `i += lowbit(i)`, hàm `sum` đi xuống bằng `i -= lowbit(i)`.",
+        "Đếm nghịch thế: rời rạc hóa rồi đếm số phần tử lớn hơn đã gặp.",
+        "Cập nhật đoạn, hỏi điểm bằng BIT trên mảng hiệu.",
+        "Tìm vị trí thứ $k$ bằng cách nhảy theo lũy thừa của 2 giảm dần.",
+        "Mở rộng: hai BIT cho bài cộng đoạn, tổng đoạn; BIT hai chiều cho lưới."
       ],
       "complexity": {
-        "time": "O(log n) mỗi thao tác",
-        "space": "O(n)"
+        "time": "$O(\\log n)$ mỗi thao tác",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Đánh số từ 0 làm add(0, v) lặp vô hạn",
-        "Rời rạc hóa sai khiến giá trị bằng nhau bị coi là nghịch thế",
-        "Tràn int khi đếm nghịch thế, cần long long",
-        "Dùng BIT cho min/max trên đoạn bất kỳ"
+        "Đánh số từ 0 làm `add(0, v)` lặp vô hạn.",
+        "Rời rạc hóa sai khiến hai giá trị bằng nhau bị coi là nghịch thế.",
+        "Tràn `int` khi đếm nghịch thế, cần `long long`.",
+        "Dùng BIT cho min/max trên đoạn bất kỳ."
       ],
       "visualizationIdea": "Vẽ mỗi ô t[i] như một thanh phủ đoạn (i - lowbit(i), i] và tô sáng đường nhảy của add và sum.",
       "references": [
@@ -328,24 +328,24 @@
       "hsgRelevance": "core",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Cây phân đoạn chia mảng thành các đoạn lồng nhau, mỗi nút lưu kết quả của đoạn mình quản lý. Nhờ đó cập nhật một phần tử và hỏi tổng/min/max/gcd trên đoạn đều mất O(log n).",
-      "intuition": "Như cách tổng hợp điểm trong trường: lớp gộp từ học sinh, khối gộp từ lớp, trường gộp từ khối; sửa điểm một em chỉ cần cập nhật lớp, khối và trường của em đó.",
+      "summary": "Cây phân đoạn (segment tree) chia mảng thành các đoạn lồng nhau, mỗi nút lưu kết quả của đoạn nó quản lý. Cập nhật một phần tử và hỏi tổng, min, max hay ƯCLN trên đoạn đều mất $O(\\log n)$.",
+      "intuition": "Mỗi nút gộp kết quả của hai nút con, nên sửa một phần tử chỉ phải tính lại các nút trên đường từ lá lên gốc. Tổng hợp điểm trong trường cũng vậy: lớp gộp từ học sinh, khối gộp từ lớp, trường gộp từ khối. Sửa điểm một học sinh chỉ cần tính lại lớp, khối và trường của học sinh đó.",
       "keyIdeas": [
-        "Nút quản lý [l, r] chia đôi tại mid cho hai con",
-        "Lưu cây trong mảng 4n, con của id là 2id và 2id+1",
-        "Cập nhật điểm đi theo một nhánh rồi tính lại khi quay lên",
-        "Truy vấn: ngoài đoạn trả phần tử trung hòa, trọn trong trả t[id], còn lại hỏi hai con",
-        "Dùng được với mọi phép có tính kết hợp: tổng, min, max, gcd"
+        "Nút quản lý đoạn $[l, r]$ chia đôi tại $\\mathit{mid}$ cho hai con.",
+        "Lưu cây trong mảng $4n$ phần tử, con của nút $\\mathit{id}$ là $2 \\cdot \\mathit{id}$ và $2 \\cdot \\mathit{id} + 1$.",
+        "Cập nhật điểm đi theo một nhánh xuống lá rồi tính lại các nút khi quay lên.",
+        "Truy vấn: nút nằm ngoài đoạn trả phần tử trung hòa, nằm trọn trong đoạn trả $t[\\mathit{id}]$, còn lại hỏi hai con.",
+        "Dùng được với mọi phép có tính kết hợp: tổng, min, max, ƯCLN."
       ],
       "complexity": {
-        "time": "O(n) xây, O(log n) mỗi thao tác",
-        "space": "O(n)"
+        "time": "$O(n)$ để xây, $O(\\log n)$ mỗi thao tác",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Khai báo mảng cây 2n thay vì 4n",
-        "Phần tử trung hòa sai cho truy vấn min/max",
-        "Tràn int khi lưu tổng đoạn",
-        "Quên tính lại nút cha sau khi cập nhật"
+        "Khai báo mảng cây $2n$ phần tử thay vì $4n$.",
+        "Chọn sai phần tử trung hòa cho truy vấn min/max.",
+        "Tràn `int` khi lưu tổng đoạn.",
+        "Quên tính lại nút cha sau khi cập nhật."
       ],
       "visualizationIdea": "Vẽ cây nhị phân các đoạn, tô màu các nút được ghép lại để trả lời một truy vấn và đường đi khi cập nhật một điểm.",
       "references": [
@@ -375,24 +375,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Lan truyền lười cho phép cập nhật cả một đoạn trên segment tree trong O(log n): nút nằm trọn trong đoạn chỉ được sửa và ghi nhãn, nhãn được đẩy xuống con khi thật sự cần. Kết hợp gán và cộng đòi hỏi quy ước thứ tự nhãn rõ ràng.",
-      "intuition": "Như lớp trưởng nhận thông báo 'cả lớp được cộng 1 điểm': ghi vào sổ lớp trước, chỉ khi có bạn hỏi điểm riêng mới chép xuống từng tổ, từng bạn.",
+      "summary": "Lan truyền lười cho phép cập nhật cả một đoạn trên segment tree trong $O(\\log n)$. Nút nằm trọn trong đoạn chỉ được sửa giá trị và ghi nhãn; nhãn được đẩy xuống con khi thật sự cần. Khi có cả gán lẫn cộng, cần quy ước rõ thứ tự áp nhãn.",
+      "intuition": "Nhãn ở một nút nghĩa là cả đoạn của nút đó đã được cập nhật, nhưng các nút con chưa biết. Chỉ khi có truy vấn đi xuống, nhãn mới được chép xuống hai con. Lớp trưởng cũng làm thế khi cả lớp được cộng 1 điểm: ghi vào sổ lớp trước, ai hỏi điểm riêng mới chép xuống tổ và từng người.",
       "keyIdeas": [
-        "Nút nằm trọn trong đoạn cập nhật: sửa t[id] và ghi nhãn, không đi xuống",
-        "push đẩy nhãn xuống hai con trước khi đi xuống",
-        "Nhãn cộng nhân với độ dài đoạn của từng con",
-        "Hai loại nhãn gán và cộng: quy ước gán trước, cộng sau",
-        "Gán mới xóa nhãn cộng; cộng mới gộp vào nhãn gán nếu có"
+        "Nút nằm trọn trong đoạn cập nhật: sửa $t[\\mathit{id}]$ và ghi nhãn, không đi xuống.",
+        "Hàm `push` đẩy nhãn xuống hai con trước khi đi xuống.",
+        "Nhãn cộng được nhân với độ dài đoạn của từng con.",
+        "Hai loại nhãn gán và cộng: quy ước áp gán trước, cộng sau.",
+        "Gán mới xóa nhãn cộng; cộng mới gộp vào nhãn gán nếu nút đang có nhãn gán."
       ],
       "complexity": {
-        "time": "O(log n) mỗi thao tác",
-        "space": "O(n)"
+        "time": "$O(\\log n)$ mỗi thao tác",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Quên push trước khi đi xuống con",
-        "Nhân nhãn với độ dài đoạn của cha thay vì của con",
-        "Sai thứ tự áp nhãn gán và cộng",
-        "Dùng giá trị 0 làm dấu hiệu 'không có nhãn gán' trong khi có thể gán bằng 0"
+        "Quên gọi `push` trước khi đi xuống con.",
+        "Nhân nhãn với độ dài đoạn của cha thay vì của con.",
+        "Áp nhãn gán và nhãn cộng sai thứ tự.",
+        "Dùng giá trị 0 để đánh dấu không có nhãn gán, trong khi đề cho phép gán bằng 0."
       ],
       "visualizationIdea": "Vẽ cây phân đoạn với nhãn lazy hiện trên mỗi nút, cho thấy nhãn dừng ở nút nằm trọn trong đoạn và được đẩy xuống khi có truy vấn đi qua.",
       "references": [
@@ -422,24 +422,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Khi mỗi nút cần lưu nhiều thông tin (tổng, tiền tố, hậu tố, đáp án tốt nhất), segment tree trả lời được những câu hỏi mà đáp án có thể vắt qua điểm giữa. Ngoài ra có thể đi xuống cây để tìm vị trí đầu tiên thỏa điều kiện trong O(log n).",
-      "intuition": "Như ghép hai đoạn đường: muốn biết quãng đẹp nhất của cả tuyến, mỗi đoạn không chỉ báo quãng đẹp nhất bên trong mà còn báo phần đẹp nhất ở hai đầu mút để nối với đoạn bên cạnh.",
+      "summary": "Khi mỗi nút lưu nhiều thông tin (tổng, tiền tố, hậu tố, đáp án tốt nhất), segment tree trả lời được câu hỏi có đáp án vắt qua điểm giữa. Ngoài ra, đi xuống cây từ gốc tìm được vị trí đầu tiên thỏa điều kiện trong $O(\\log n)$.",
+      "intuition": "Với bài đoạn con tổng lớn nhất, mỗi nút lưu tổng lớn nhất của một đoạn con bất kỳ, của đoạn sát đầu trái và của đoạn sát đầu phải. Khi gộp hai con, đoạn tốt nhất nằm trọn trong một con, hoặc vắt qua chỗ nối: đoạn sát phải của con trái cộng đoạn sát trái của con phải.",
       "keyIdeas": [
-        "Nút phức hợp: lưu đủ thông tin để ghép hai con",
-        "Đoạn con tổng lớn nhất: sum, pref, suf, best",
-        "Ngoặc đúng dài nhất: số cặp khớp, số ngoặc mở thừa, số ngoặc đóng thừa",
-        "Đi xuống cây tìm vị trí đầu tiên thỏa điều kiện trong O(log n)",
-        "Segment tree trên giá trị đã rời rạc hóa để tìm phần tử nhỏ thứ k"
+        "Nút phức hợp lưu đủ thông tin để ghép hai con.",
+        "Đoạn con tổng lớn nhất: mỗi nút lưu `sum`, `pref`, `suf`, `best`.",
+        "Ngoặc đúng dài nhất: lưu số cặp đã khớp, số ngoặc mở thừa và số ngoặc đóng thừa.",
+        "Đi xuống cây tìm vị trí đầu tiên thỏa điều kiện trong $O(\\log n)$.",
+        "Segment tree trên giá trị đã rời rạc hóa tìm được phần tử nhỏ thứ $k$."
       ],
       "complexity": {
-        "time": "O(log n) mỗi thao tác",
-        "space": "O(n)"
+        "time": "$O(\\log n)$ mỗi thao tác",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Ghép hai con sai thứ tự vì phép ghép không giao hoán",
-        "Chọn sai phần tử trung hòa cho nút phức hợp",
-        "Chặt nhị phân bên ngoài cây làm mất thêm log n",
-        "Đi xuống cây với điều kiện không đơn điệu"
+        "Ghép hai con sai thứ tự, trong khi phép ghép không giao hoán.",
+        "Chọn sai phần tử trung hòa cho nút phức hợp.",
+        "Tìm kiếm nhị phân bên ngoài cây làm độ phức tạp nhân thêm $\\log n$.",
+        "Đi xuống cây với điều kiện không đơn điệu."
       ],
       "visualizationIdea": "Hiển thị bộ bốn (sum, pref, suf, best) trên từng nút và tô sáng đoạn vắt qua điểm giữa khi ghép hai con.",
       "references": [
@@ -463,24 +463,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Chia mảng thành khoảng căn n khối, lưu sẵn đáp án từng khối để mỗi truy vấn đoạn chỉ tốn O(căn n). Thuật toán Mo sắp xếp các truy vấn offline theo khối rồi trượt hai đầu đoạn để trả lời tất cả.",
-      "intuition": "Như đếm sách trên giá: thay vì đếm từng cuốn, ta dán nhãn số cuốn lên mỗi ngăn; muốn đếm một dãy dài thì cộng nhãn các ngăn nằm trọn, chỉ đếm tay vài cuốn lẻ ở hai đầu.",
+      "summary": "Chia mảng thành khoảng $\\sqrt{n}$ khối và lưu sẵn đáp án của từng khối, để mỗi truy vấn đoạn chỉ tốn $O(\\sqrt{n})$. Thuật toán Mo sắp xếp các truy vấn offline theo khối rồi trượt hai đầu đoạn để trả lời tất cả.",
+      "intuition": "Đoạn truy vấn gồm các khối nằm trọn, cộng nhanh nhờ đáp án lưu sẵn, và hai phần lẻ ở hai đầu phải duyệt từng phần tử. Đếm sách trên giá cũng vậy: mỗi ngăn dán sẵn nhãn số cuốn. Muốn đếm một dãy dài, ta cộng nhãn các ngăn nằm trọn và chỉ đếm tay vài cuốn lẻ ở hai đầu.",
       "keyIdeas": [
-        "Khối kích thước B xấp xỉ căn n; phần tử i thuộc khối i / B",
-        "Đoạn [l, r] = phần lẻ đầu + các khối trọn + phần lẻ cuối, tổng O(căn n) thao tác",
-        "Cập nhật điểm chỉ cần sửa a[i] và đáp án của một khối",
-        "Mo: sắp truy vấn theo (khối của l, r), trượt L và R bằng hai hàm add/remove",
-        "Mo tốn O((n + q) căn n) và chỉ dùng cho bài offline, không cập nhật"
+        "Khối có kích thước $B \\approx \\sqrt{n}$; phần tử $i$ thuộc khối $\\lfloor i/B \\rfloor$.",
+        "Đoạn $[l, r]$ gồm phần lẻ đầu, các khối trọn và phần lẻ cuối, tổng cộng $O(\\sqrt{n})$ phép tính.",
+        "Cập nhật điểm chỉ cần sửa $a[i]$ và đáp án của một khối.",
+        "Mo sắp truy vấn theo cặp (khối của $l$, $r$), rồi trượt hai đầu $L$, $R$ bằng hai hàm `add` và `remove`.",
+        "Mo chạy trong $O((n + q) \\sqrt{n})$ và chỉ dùng cho bài offline, không có cập nhật."
       ],
       "complexity": {
-        "time": "O(√n) mỗi truy vấn chia căn; O((n + q)√n) cho Mo",
-        "space": "O(n)"
+        "time": "$O(\\sqrt{n})$ mỗi truy vấn với chia căn; $O((n + q) \\sqrt{n})$ với Mo",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Trong Mo thu hẹp trước khi mở rộng làm mảng đếm bị âm",
-        "Quên lưu chỉ số gốc của truy vấn nên in sai thứ tự",
-        "Không nén giá trị lớn trước khi dùng làm chỉ số mảng đếm",
-        "Tính sai biên phần lẻ khi l và r cùng một khối"
+        "Trong Mo, thu hẹp đoạn trước khi mở rộng làm mảng đếm bị âm.",
+        "Quên lưu chỉ số gốc của truy vấn nên in sai thứ tự.",
+        "Không nén giá trị lớn trước khi dùng làm chỉ số mảng đếm.",
+        "Tính sai biên phần lẻ khi $l$ và $r$ cùng một khối."
       ],
       "visualizationIdea": "Tô màu các khối trên mảng 9 phần tử, làm nổi phần lẻ đầu, khối trọn và phần lẻ cuối của truy vấn [2, 8]; với Mo, vẽ hai con trỏ L, R trượt giữa các truy vấn đã sắp xếp.",
       "references": [
@@ -506,24 +506,24 @@
       "hsgRelevance": "advanced",
       "level": "voi",
       "estimatedHours": 6,
-      "summary": "Segment tree bền vững giữ lại mọi phiên bản sau mỗi lần cập nhật, mỗi lần chỉ tạo thêm O(log n) nút mới và dùng chung phần còn lại. Ứng dụng kinh điển là tìm phần tử nhỏ thứ k trên đoạn bằng hiệu hai phiên bản tiền tố.",
-      "intuition": "Như sửa một cuốn sổ bằng cách chỉ chép lại những trang bị sửa và kẹp vào bản mới, các trang không đổi thì hai bản dùng chung; muốn xem bản cũ chỉ cần mở đúng bìa của nó.",
+      "summary": "Segment tree bền vững giữ lại mọi phiên bản sau mỗi lần cập nhật. Mỗi lần chỉ tạo thêm $O(\\log n)$ nút mới và dùng chung phần còn lại. Ứng dụng thường gặp là tìm phần tử nhỏ thứ $k$ trên đoạn bằng hiệu hai phiên bản tiền tố.",
+      "intuition": "Mỗi lần cập nhật chỉ sao chép các nút trên đường từ gốc tới lá, các nút khác dùng chung với phiên bản cũ. Giống sửa một cuốn sổ bằng cách chép lại các trang bị sửa và kẹp vào bản mới. Trang không đổi thì hai bản dùng chung, muốn xem bản cũ chỉ cần mở đúng bìa của nó.",
       "keyIdeas": [
-        "Cập nhật điểm chỉ đổi O(log n) nút trên đường từ gốc tới lá, chỉ sao chép những nút đó",
-        "Mỗi phiên bản là một nút gốc root[v]; nút cũ không bao giờ bị sửa",
-        "Nút 0 tự trỏ về chính nó làm cây rỗng, khỏi cần build",
-        "Phiên bản i là cây đếm trên miền giá trị của tiền tố a[1..i]",
-        "Cây của đoạn [l, r] bằng root[r] trừ root[l-1], đi xuống để tìm phần tử nhỏ thứ k"
+        "Cập nhật điểm chỉ đổi $O(\\log n)$ nút trên đường từ gốc tới lá, và chỉ sao chép những nút đó.",
+        "Mỗi phiên bản là một nút gốc $\\mathit{root}[v]$; nút cũ không bao giờ bị sửa.",
+        "Nút 0 tự trỏ về chính nó, làm cây rỗng nên không cần dựng cây ban đầu.",
+        "Phiên bản $i$ là cây đếm trên miền giá trị của tiền tố $a[1..i]$.",
+        "Cây đếm của đoạn $[l, r]$ bằng phiên bản $\\mathit{root}[r]$ trừ phiên bản $\\mathit{root}[l-1]$; đi xuống trên hiệu này để tìm phần tử nhỏ thứ $k$."
       ],
       "complexity": {
-        "time": "O((n + q) log n)",
-        "space": "O(n log n)"
+        "time": "$O((n + q) \\log n)$",
+        "space": "$O(n \\log n)$"
       },
       "pitfalls": [
-        "Cấp phát thiếu nút (cần khoảng n * (log n + 1)) gây tràn mảng",
-        "Sửa trực tiếp nút cũ làm hỏng các phiên bản dùng chung",
-        "Dùng root[l] thay vì root[l-1] khi lấy hiệu",
-        "Quên đổi vị trí lá đã nén về giá trị thật"
+        "Cấp phát thiếu nút (cần khoảng $n(\\log n + 1)$ nút) gây tràn mảng.",
+        "Sửa trực tiếp nút cũ làm hỏng các phiên bản dùng chung nút đó.",
+        "Dùng $\\mathit{root}[l]$ thay vì $\\mathit{root}[l-1]$ khi lấy hiệu.",
+        "Quên đổi vị trí lá đã nén về giá trị thật."
       ],
       "visualizationIdea": "Vẽ các phiên bản cây đếm của a = [3, 1, 2] cạnh nhau, tô màu các nút mới tạo ở mỗi phiên bản và mũi tên chỉ các nút dùng chung.",
       "references": [

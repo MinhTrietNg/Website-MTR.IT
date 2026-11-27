@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Tìm kiếm theo chiều rộng (Breadth-First Search, BFS) duyệt đồ thị **theo từng lớp**: trước hết thăm đỉnh xuất phát, rồi mọi đỉnh cách nó 1 cạnh, rồi mọi đỉnh cách 2 cạnh, và cứ thế.',
+          text: 'Tìm kiếm theo chiều rộng (Breadth-First Search, BFS) duyệt đồ thị theo từng lớp. Đầu tiên là đỉnh xuất phát, sau đó là mọi đỉnh cách nó 1 cạnh, rồi mọi đỉnh cách nó 2 cạnh, cứ thế tiếp tục.',
         },
         {
           type: 'p',
-          text: 'Để giữ đúng thứ tự lớp, BFS dùng hàng đợi (queue): đỉnh nào vào trước được xét trước. Nhờ vậy, lần đầu tiên chạm tới một đỉnh cũng là lúc đi theo đường **ít cạnh nhất**. Đây là lý do BFS giải bài đường đi ngắn nhất trên đồ thị không trọng số.',
+          text: 'Để giữ đúng thứ tự lớp, BFS dùng hàng đợi (queue), đỉnh nào vào trước thì được xét trước. Nhờ vậy, lần đầu chạm tới một đỉnh cũng là lúc đi theo đường ít cạnh nhất. Vì thế BFS giải được bài đường đi ngắn nhất trên đồ thị không trọng số.',
         },
       ],
     },
@@ -22,20 +22,20 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Gán `dist[v] = -1` cho mọi đỉnh (chưa thăm). Gán `dist[s] = 0` và đẩy `s` vào queue.',
-            'Lấy đỉnh `u` ở đầu queue ra.',
-            'Với mỗi đỉnh kề `v` của `u` mà `dist[v] == -1`: gán `dist[v] = dist[u] + 1`, `par[v] = u` rồi đẩy `v` vào queue.',
-            'Lặp lại bước 2–3 đến khi queue rỗng. Độ phức tạp `O(V + E)`.',
+            'Gán `dist[v] = -1` cho mọi đỉnh $v$, nghĩa là chưa thăm. Gán `dist[s] = 0` và đẩy đỉnh xuất phát $s$ vào hàng đợi.',
+            'Lấy đỉnh $u$ ở đầu hàng đợi ra.',
+            'Với mỗi đỉnh kề $v$ của $u$ mà `dist[v] == -1`, gán `dist[v] = dist[u] + 1` và `par[v] = u`, rồi đẩy $v$ vào hàng đợi.',
+            'Lặp lại bước 2 và bước 3 cho tới khi hàng đợi rỗng. Độ phức tạp là $O(n + m)$, với $n$ là số đỉnh, $m$ là số cạnh.',
           ],
         },
         {
           type: 'table',
           headers: ['Tiêu chí', 'BFS', 'DFS'],
           rows: [
-            ['Cấu trúc dữ liệu', 'Hàng đợi (queue)', 'Ngăn xếp (stack) / đệ quy'],
+            ['Cấu trúc dữ liệu', 'Hàng đợi (queue)', 'Ngăn xếp (stack) hoặc đệ quy'],
             ['Thứ tự thăm', 'Theo lớp, gần trước xa sau', 'Đi sâu hết một nhánh rồi quay lui'],
             ['Đường ngắn nhất (không trọng số)', 'Có', 'Không'],
-            ['Ứng dụng điển hình', 'Khoảng cách, loang theo bước', 'Thành phần liên thông, cầu, khớp, topo'],
+            ['Ứng dụng thường gặp', 'Khoảng cách, loang theo bước', 'Thành phần liên thông, cầu, khớp, sắp xếp tô-pô'],
           ],
         },
       ],
@@ -47,13 +47,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Dùng luôn mảng `dist` khởi tạo `-1` làm mảng đánh dấu, không cần thêm mảng `visited`. Muốn in đường đi thì lưu `par[v]` và truy ngược từ đích.',
+          text: 'Mảng `dist` khởi tạo bằng `-1` dùng luôn làm dấu đã thăm, không cần thêm mảng `visited`. Muốn in đường đi thì lưu thêm $\\mathit{par}[v]$ là đỉnh đứng ngay trước $v$, rồi truy ngược từ đích.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Phải đánh dấu đỉnh **ngay khi đẩy vào queue**, không đợi lúc lấy ra; nếu không, một đỉnh có thể vào queue nhiều lần và chương trình chạy chậm hẳn. Nhớ xét trường hợp không tới được đích (`dist = -1`).',
+          text: 'Đánh dấu đỉnh **ngay khi đẩy vào hàng đợi**, không đợi tới lúc lấy ra. Nếu đợi, một đỉnh có thể vào hàng đợi nhiều lần và chương trình chạy chậm hẳn. Nhớ xét trường hợp không tới được đích, khi đó khoảng cách vẫn là `-1`.',
         },
       ],
     },
@@ -103,7 +103,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi đỉnh vào queue đúng một lần, mỗi cạnh được xét tối đa hai lần nên độ phức tạp `O(V + E)`. Mảng `dist = -1` vừa là khoảng cách vừa là dấu đã thăm.',
+        'Mỗi đỉnh tới được vào hàng đợi đúng một lần, mỗi cạnh được xét tối đa hai lần, nên độ phức tạp là $O(n + m)$. Mảng `dist` vừa lưu khoảng cách, vừa làm dấu đã thăm: ô bằng `-1` ứng với đỉnh chưa thăm.',
     },
   ],
 };

@@ -8,17 +8,17 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Mảng là **một dãy ô nhớ liền nhau, cùng kiểu**, đánh số thứ tự. Hãy hình dung dãy tủ đựng đồ ở siêu thị: mỗi tủ có một số hiệu, muốn lấy đồ ở tủ số 3 thì đi thẳng tới tủ 3, không cần mở tủ 1 và 2.',
+          text: '**Mảng** là một dãy ô nhớ liền nhau, cùng kiểu, được đánh số thứ tự. Nhờ số thứ tự, chương trình đọc ngay được một ô bất kỳ mà không phải đi qua các ô đứng trước. Ví dụ đọc `a[3]` là lấy ngay ô số 3, không cần đọc `a[0]`, `a[1]`, `a[2]`.',
         },
         {
           type: 'p',
-          text: 'Khai báo `int a[100];` tạo 100 ô từ `a[0]` đến `a[99]`. Trong C++ chỉ số **bắt đầu từ 0**. Nhiều bạn thi HSG thích dùng chỉ số từ 1 (`a[1]..a[n]`) cho khớp với đề; khi đó khai báo dư ra vài ô, ví dụ `a[n + 5]`.',
+          text: 'Khai báo `int a[100];` tạo 100 ô từ `a[0]` đến `a[99]`. Trong C++, chỉ số bắt đầu từ 0. Khi thi, nhiều học sinh dùng chỉ số từ 1, tức các ô từ `a[1]` đến `a[n]`, cho khớp với cách đánh số trong đề. Khi đó phải khai báo dư ra vài ô, ví dụ `a[n + 5]`.',
         },
         {
           type: 'list',
           items: [
-            '**Mảng toàn cục** (khai báo ngoài `main`): tự được gán 0, được khai báo rất lớn (cỡ 10^7 số `int`).',
-            '**Mảng cục bộ** (trong `main`): chứa giá trị rác nếu không gán, và mảng quá lớn dễ làm chương trình bị lỗi tràn bộ nhớ ngăn xếp.',
+            '**Mảng toàn cục** (khai báo ngoài `main`): mọi ô tự bằng 0, và có thể khai báo tới cỡ $10^7$ số `int`.',
+            '**Mảng cục bộ** (khai báo trong `main`): chứa giá trị rác nếu không gán; mảng quá lớn dễ làm chương trình lỗi vì tràn bộ nhớ ngăn xếp.',
           ],
         },
       ],
@@ -27,20 +27,24 @@ const content: TopicContent = {
       heading: 'Cú pháp và ví dụ',
       blocks: [
         {
+          type: 'p',
+          text: 'Bảng dưới dùng chỉ số từ 1 đến `n`. Cột ví dụ làm trên mảng `a` gồm 1 2 3 4 5.',
+        },
+        {
           type: 'table',
-          headers: ['Thao tác', 'Cách làm', 'Ví dụ với a = 1 2 3 4 5'],
+          headers: ['Thao tác', 'Cách làm', 'Ví dụ'],
           rows: [
             ['Duyệt', '`for (int i = 1; i <= n; i++) cout << a[i];`', 'In 1 2 3 4 5'],
             ['Đảo mảng', 'Đổi chỗ `a[i]` với `a[n + 1 - i]` khi `i < n + 1 - i`', '5 4 3 2 1'],
-            ['Kiểm tra đối xứng', 'Mọi `i` đều có `a[i] == a[n + 1 - i]`', '1 2 3 2 1 là đối xứng'],
-            ['Dịch vòng trái k', 'Phần tử mới ở vị trí `i` là `a[(i - 1 + k) % n + 1]`', 'k = 2: 3 4 5 1 2'],
-            ['Chèn x vào vị trí p', 'Dời `a[n]..a[p]` sang phải 1 ô (duyệt từ cuối), gán `a[p] = x`, `n++`', 'Chèn 9 vào p = 2: 1 9 2 3 4 5'],
-            ['Xóa vị trí p', 'Dời `a[p + 1]..a[n]` sang trái 1 ô, `n--`', 'Xóa p = 2: 1 3 4 5'],
+            ['Kiểm tra đối xứng', 'Mọi `i` đều có `a[i] == a[n + 1 - i]`', 'Dãy 1 2 3 2 1 đối xứng'],
+            ['Dịch vòng trái `k` bước', 'Phần tử mới ở vị trí `i` là `a[(i - 1 + k) % n + 1]`', 'Dịch 2 bước: 3 4 5 1 2'],
+            ['Chèn `x` vào vị trí `p`', 'Duyệt từ `a[n]` lùi về `a[p]`, dời từng ô sang phải một ô, rồi gán `a[p] = x` và `n++`', 'Chèn 9 vào vị trí 2: 1 9 2 3 4 5'],
+            ['Xóa ô ở vị trí `p`', 'Dời các ô từ `a[p + 1]` đến `a[n]` sang trái một ô, rồi `n--`', 'Xóa vị trí 2: 1 3 4 5'],
           ],
         },
         {
           type: 'p',
-          text: '**Mảng đánh dấu (đếm tần suất):** khi các giá trị nhỏ (ví dụ đến 10^6), dùng `cnt[v]` là số lần giá trị `v` xuất hiện. Đọc `x` thì `cnt[x]++`. Ví dụ dãy 2 5 2 7 2 cho `cnt[2] = 3`, `cnt[5] = 1`, `cnt[7] = 1`.',
+          text: '**Mảng đánh dấu** (mảng đếm tần suất) dùng khi các giá trị đều nhỏ, ví dụ không quá $10^6$. Gọi $\\mathit{cnt}[v]$ là số lần giá trị $v$ xuất hiện; mỗi khi đọc được một số `x` thì làm `cnt[x]++`. Ví dụ dãy 2 5 2 7 2 cho $\\mathit{cnt}[2] = 3$, $\\mathit{cnt}[5] = 1$, $\\mathit{cnt}[7] = 1$.',
         },
       ],
     },
@@ -51,13 +55,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Truy cập ngoài mảng',
-          text: 'Mảng `int a[5]` chỉ có `a[0]..a[4]`. Đọc `a[5]` hay `a[-1]` thì C++ **không báo lỗi** mà âm thầm đọc ô nhớ khác, cho kết quả sai ngẫu nhiên hoặc chương trình bị dừng (Runtime Error). Khi chèn phần tử, phải dời từ cuối về đầu, nếu không sẽ ghi đè mất dữ liệu.',
+          text: 'Mảng `int a[5]` chỉ có các ô từ `a[0]` đến `a[4]`. Đọc `a[5]` hay `a[-1]` thì C++ không báo lỗi mà lặng lẽ đọc ô nhớ khác. Kết quả là đáp án sai ngẫu nhiên, hoặc chương trình bị dừng với lỗi Runtime Error. Khi chèn phần tử, phải dời từ cuối về đầu, nếu không sẽ ghi đè mất dữ liệu.',
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Khai báo mảng toàn cục với kích thước theo giới hạn đề cộng thêm vài ô, ví dụ `const int N = 100005; int a[N];`. Như vậy vừa có sẵn giá trị 0, vừa không sợ thiếu ô khi dùng chỉ số từ 1.',
+          text: 'Khai báo mảng toàn cục có kích thước bằng giới hạn của đề cộng thêm vài ô, ví dụ `const int N = 100005; int a[N];`. Mảng khi đó có sẵn giá trị 0 và không thiếu ô khi dùng chỉ số từ 1.',
         },
       ],
     },
@@ -106,7 +110,7 @@ int main() {
 }
 `,
       explain:
-        'Các thao tác đảo, kiểm tra đối xứng, dịch vòng đều `O(n)`; đếm tần suất tốn `O(n + MAXV)` thời gian và bộ nhớ. Chú ý lấy `k % n` trước khi dịch và chỉ dùng mảng đánh dấu khi giá trị đủ nhỏ.',
+        'Đảo mảng, kiểm tra đối xứng và dịch vòng đều chạy trong $O(n)$. Đếm tần suất tốn $O(n + V)$ cả thời gian lẫn bộ nhớ, với $V$ là giới hạn giá trị, tức hằng `MAXV` trong chương trình. Nhớ lấy `k % n` trước khi dịch, và chỉ dùng mảng đánh dấu khi giá trị đủ nhỏ.',
     },
   ],
 };

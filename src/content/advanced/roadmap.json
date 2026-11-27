@@ -9,13 +9,13 @@
     {
       "id": "stage-2",
       "title": "Xử lý truy vấn offline",
-      "goal": "Sắp xếp lại truy vấn và tìm kiếm nhị phân song song để giảm độ khó cấu trúc dữ liệu.",
+      "goal": "Sắp xếp lại truy vấn và dùng tìm kiếm nhị phân song song để chỉ cần đến cấu trúc dữ liệu đơn giản.",
       "order": 2
     },
     {
       "id": "stage-3",
       "title": "Tối ưu quy hoạch động",
-      "goal": "Đưa quy hoạch động O(n^2) về O(n) hoặc O(n log n) bằng hàng đợi đơn điệu, chia để trị và bao lồi đường thẳng.",
+      "goal": "Đưa quy hoạch động O(n²) về O(n) hoặc O(n log n) bằng hàng đợi đơn điệu, chia để trị và bao lồi đường thẳng.",
       "order": 3
     }
   ],
@@ -30,23 +30,23 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Chia đoạn làm đôi, giải đệ quy hai nửa rồi chỉ xử lý thêm phần đi qua điểm giữa. Nếu phần qua giữa tính được trong O(len), cả thuật toán chạy O(n log n).",
-      "intuition": "Như hai lớp cùng làm bài kiểm tra: mỗi lớp tự chấm bài của mình, giáo viên chỉ cần lo những câu hỏi so sánh giữa hai lớp.",
+      "summary": "Chia đoạn làm đôi, giải đệ quy hai nửa rồi chỉ xử lý thêm phần đi qua điểm giữa. Nếu phần qua giữa tính được trong $O(\\mathit{len})$, với $\\mathit{len}$ là độ dài đoạn, thì cả thuật toán chạy trong $O(n \\log n)$.",
+      "intuition": "Hai nửa đã được giải riêng, nên khi ghép chỉ còn phải xét những đoạn hay cặp có một đầu ở mỗi nửa. Khi chấm bài kiểm tra của hai lớp, mỗi lớp tự chấm bài của mình, giáo viên chỉ lo các câu so sánh giữa hai lớp.",
       "keyIdeas": [
-        "Khuôn mẫu: chia đôi tại mid - giải hai nửa - xử lý phần qua giữa",
-        "Phần qua giữa luôn chứa a[mid] và a[mid+1], nên dễ hơn bài gốc",
-        "Đoạn con tốt nhất qua giữa = hậu tố tốt nhất trái + tiền tố tốt nhất phải",
-        "Đếm cặp (i, j) ở hai nửa: sắp xếp hai nửa rồi dùng hai con trỏ",
-        "Ghép O(len) cho O(n log n); ghép O(len log len) cho O(n log^2 n)"
+        "Khuôn chung: chia đôi tại $\\mathit{mid}$, giải hai nửa, rồi xử lý phần qua giữa.",
+        "Phần qua giữa luôn chứa $a[\\mathit{mid}]$ và $a[\\mathit{mid} + 1]$, nên dễ hơn bài gốc.",
+        "Đoạn con tốt nhất qua giữa bằng hậu tố tốt nhất của nửa trái cộng tiền tố tốt nhất của nửa phải.",
+        "Đếm cặp $(i, j)$ có $i$ ở nửa trái, $j$ ở nửa phải: sắp xếp hai nửa rồi dùng hai con trỏ.",
+        "Ghép trong $O(\\mathit{len})$ cho tổng $O(n \\log n)$; ghép trong $O(\\mathit{len} \\log \\mathit{len})$ cho tổng $O(n \\log^2 n)$."
       ],
       "complexity": {
-        "time": "O(n log n)",
-        "space": "O(n)"
+        "time": "$O(n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Khởi tạo hậu tố/tiền tố tốt nhất bằng 0 thay vì -INF, sai khi dãy toàn số âm",
-        "Tràn int khi cộng tổng đoạn",
-        "Đếm trùng cặp nằm trọn trong một nửa ở bước ghép"
+        "Khởi tạo hậu tố, tiền tố tốt nhất bằng 0 thay vì $-\\infty$ nên sai khi dãy toàn số âm.",
+        "Tràn `int` khi cộng tổng đoạn.",
+        "Đếm trùng các cặp nằm trọn trong một nửa ở bước ghép."
       ],
       "visualizationIdea": "Cây đệ quy chia đôi dãy, tô sáng phần hậu tố trái và tiền tố phải được ghép ở mỗi nút.",
       "references": [
@@ -72,22 +72,22 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 3,
-      "summary": "Khi n khoảng 40, thay vì thử 2^n tập con, chia dãy làm hai nửa, liệt kê 2^(n/2) tổng mỗi nửa rồi ghép bằng sắp xếp và chặt nhị phân.",
-      "intuition": "Hai nhóm bạn đào hầm từ hai đầu núi và gặp nhau ở giữa: mỗi nhóm chỉ đào một nửa quãng đường.",
+      "summary": "Khi $n$ khoảng 40, thử hết $2^n$ tập con là quá chậm. Ta chia dãy làm hai nửa, liệt kê $2^{n/2}$ tổng của mỗi nửa, rồi ghép hai nửa bằng sắp xếp và tìm kiếm nhị phân.",
+      "intuition": "Mỗi tập con ghép từ một tập con của nửa trái và một tập con của nửa phải, nên chỉ cần liệt kê từng nửa rồi tìm cặp khớp nhau. Hai đội đào hầm từ hai đầu núi cũng làm vậy: mỗi đội chỉ đào nửa quãng đường rồi gặp nhau ở giữa.",
       "keyIdeas": [
-        "Mỗi tập con = tập con nửa trái + tập con nửa phải",
-        "Liệt kê tổng mỗi nửa: tối đa 2^20 giá trị",
-        "Sắp xếp một nửa, với mỗi tổng s bên kia tìm X - s bằng equal_range hoặc hai con trỏ",
-        "Giảm từ 2^n xuống khoảng 2^(n/2) * n"
+        "Mỗi tập con của cả dãy là hợp của một tập con nửa trái và một tập con nửa phải.",
+        "Mỗi nửa có tối đa $2^{20}$ tổng cần liệt kê.",
+        "Sắp xếp tổng của một nửa. Với mỗi tổng $s$ của nửa kia, tìm các tổng bằng $X - s$ bằng `equal_range` hoặc hai con trỏ.",
+        "Số phép tính giảm từ $2^n$ xuống khoảng $n \\cdot 2^{n/2}$."
       ],
       "complexity": {
-        "time": "O(2^(n/2) * n)",
-        "space": "O(2^(n/2))"
+        "time": "$O(n \\cdot 2^{n/2})$",
+        "space": "$O(2^{n/2})$"
       },
       "pitfalls": [
-        "Dùng int cho tổng hoặc cho số đếm đáp án",
-        "Quên tập rỗng ở mỗi nửa",
-        "Dùng unordered_map với hằng số lớn hoặc bị test chống hash"
+        "Dùng `int` cho tổng hoặc cho biến đếm đáp án.",
+        "Quên tập rỗng ở mỗi nửa.",
+        "Dùng `unordered_map` nên chậm vì hằng số lớn, hoặc bị test chống hash."
       ],
       "visualizationIdea": "Hai cột tổng đã sắp xếp của hai nửa, hai con trỏ di chuyển ngược chiều để tìm các cặp có tổng bằng X.",
       "references": [
@@ -111,23 +111,23 @@
       "hsgRelevance": "advanced",
       "level": "voi",
       "estimatedHours": 3,
-      "summary": "std::bitset xử lý 64 bit trong một lệnh, nên các phép AND/OR/dịch trên cả mảng 0/1 nhanh gấp khoảng 64 lần. Dùng để tăng tốc subset sum, bao đóng bắc cầu và đếm tam giác.",
-      "intuition": "Thay vì bật từng bóng đèn một, bạn gạt một cầu dao điều khiển cả dãy 64 bóng cùng lúc.",
+      "summary": "`std::bitset` xử lý 64 bit trong một phép tính, nên các phép AND, OR và dịch bit trên cả mảng 0/1 nhanh gấp khoảng 64 lần. Kỹ thuật này tăng tốc bài tổng con (subset sum), bao đóng bắc cầu và đếm tam giác.",
+      "intuition": "Một phép tính trên số 64 bit xử lý 64 bit cùng lúc, nên `bitset` làm xong 64 phép tính trên `bool` trong một lần. Giống gạt một cầu dao bật cả dãy 64 bóng đèn thay vì bật từng bóng.",
       "keyIdeas": [
-        "Một phép toán trên bitset N bit tốn khoảng N/64 bước",
-        "Subset sum: can |= can << x",
-        "Bao đóng bắc cầu: nếu i tới được k thì reach[i] |= reach[k]",
-        "Đếm tam giác: (adj[u] & adj[v]).count() cho mỗi cạnh",
-        "Kích thước bitset phải là hằng số lúc biên dịch"
+        "Một phép trên bitset $N$ bit tốn khoảng $N/64$ phép tính.",
+        "Tổng con: mỗi số $x$ cập nhật bằng câu lệnh `can |= can << x`.",
+        "Bao đóng bắc cầu: nếu $i$ tới được $k$ thì `reach[i] |= reach[k]`.",
+        "Đếm tam giác: với mỗi cạnh $(u, v)$, cộng `(adj[u] & adj[v]).count()`.",
+        "Kích thước bitset phải là hằng số lúc biên dịch."
       ],
       "complexity": {
-        "time": "O(n * S / 64)",
-        "space": "O(S / 64)"
+        "time": "$O(n S / 64)$, với $S$ là tổng lớn nhất",
+        "space": "$O(S / 64)$"
       },
       "pitfalls": [
-        "Khai báo bitset lớn làm biến cục bộ gây tràn stack",
-        "Duyệt từng bit b[i] trong vòng lặp nên không được tăng tốc",
-        "Mảng bitset hai chiều quá lớn vượt giới hạn bộ nhớ"
+        "Khai báo bitset lớn làm biến cục bộ gây tràn stack.",
+        "Duyệt từng bit `b[i]` trong vòng lặp nên không được tăng tốc.",
+        "Mảng bitset hai chiều quá lớn vượt giới hạn bộ nhớ."
       ],
       "visualizationIdea": "Dải bit của các tổng tạo được, mỗi số mới làm dải dịch phải x ô rồi OR với dải cũ.",
       "references": [
@@ -151,23 +151,23 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Đọc hết truy vấn trước, sắp xếp lại theo thứ tự thuận tiện rồi xử lý bằng BIT hoặc DSU, cuối cùng in theo thứ tự gốc. Bao gồm đảo ngược thời gian và mở rộng CDQ.",
-      "intuition": "Người phát thư không đi theo thứ tự thư nhận được mà sắp thư theo tuyến phố rồi đi một vòng là giao hết.",
+      "summary": "Đọc hết truy vấn trước, sắp xếp lại theo thứ tự thuận tiện rồi xử lý bằng BIT hoặc DSU, cuối cùng in đáp án theo thứ tự gốc. Bài gồm cả kỹ thuật đảo ngược thời gian và phần mở rộng CDQ.",
+      "intuition": "Thứ tự trả lời không cần trùng thứ tự đọc, nên ta xếp truy vấn sao cho cấu trúc dữ liệu chỉ phải đi một lượt. Người phát thư sắp thư theo tuyến phố rồi đi một vòng là giao hết, chứ không đi theo thứ tự nhận thư.",
       "keyIdeas": [
-        "Lưu chỉ số gốc của truy vấn rồi sắp xếp theo đầu mút hoặc theo giá trị",
-        "Số giá trị khác nhau trên đoạn: sắp theo r, chỉ đánh dấu lần xuất hiện cuối",
-        "Đảo ngược thời gian biến thao tác xóa thành thêm, hợp với DSU",
-        "CDQ: chia đôi theo thời gian, nửa trái cập nhật ảnh hưởng nửa phải truy vấn",
-        "Chỉ dùng được khi đề không bắt trả lời online"
+        "Lưu chỉ số gốc của truy vấn rồi sắp xếp theo đầu mút hoặc theo giá trị.",
+        "Đếm số giá trị khác nhau trên đoạn: sắp truy vấn theo $r$, chỉ đánh dấu lần xuất hiện cuối của mỗi giá trị.",
+        "Đảo ngược thời gian biến thao tác xóa thành thao tác thêm, hợp với DSU.",
+        "CDQ chia đôi theo thời gian, cập nhật ở nửa trái tác động lên truy vấn ở nửa phải.",
+        "Chỉ dùng được khi đề không bắt trả lời online."
       ],
       "complexity": {
-        "time": "O((n + q) log n)",
-        "space": "O(n + q)"
+        "time": "$O((n + q) \\log n)$",
+        "space": "$O(n + q)$"
       },
       "pitfalls": [
-        "Quên lưu chỉ số gốc nên in sai thứ tự",
-        "Giá trị lớn mà không nén tọa độ trước khi dùng mảng last",
-        "Áp dụng offline cho bài có truy vấn mã hóa theo đáp án trước"
+        "Quên lưu chỉ số gốc nên in sai thứ tự.",
+        "Giá trị lớn mà không nén tọa độ trước khi dùng mảng `last`.",
+        "Áp dụng offline cho bài có truy vấn được mã hóa theo đáp án trước."
       ],
       "visualizationIdea": "Con trỏ r quét dãy từ trái sang phải, dấu 1 nhảy tới lần xuất hiện mới nhất của mỗi giá trị, truy vấn sáng lên khi r tới đầu mút phải.",
       "references": [
@@ -193,23 +193,23 @@
       "hsgRelevance": "advanced",
       "level": "voi",
       "estimatedHours": 5,
-      "summary": "Cho mọi truy vấn cùng chặt nhị phân đáp án một lúc: mỗi vòng mô phỏng các cập nhật một lần bằng BIT hoặc DSU và kiểm tra các truy vấn tại điểm giữa của chúng.",
-      "intuition": "Thay vì mỗi học sinh tự xem lại cả bộ phim để tìm cảnh mình cần, cả lớp xem chung một lần, ai cần cảnh nào thì giơ tay đúng lúc cảnh đó chiếu.",
+      "summary": "Mọi truy vấn cùng chặt nhị phân đáp án một lúc. Mỗi vòng mô phỏng các cập nhật đúng một lần bằng BIT hoặc DSU và kiểm tra mỗi truy vấn tại điểm giữa khoảng của nó.",
+      "intuition": "Mỗi vòng chỉ chạy lại các cập nhật một lần, và mỗi truy vấn được kiểm tra đúng lúc tới mốc giữa của nó. Giống cả lớp xem chung bộ phim một lần, ai cần cảnh nào thì giơ tay khi cảnh đó chiếu.",
       "keyIdeas": [
-        "Mỗi truy vấn giữ khoảng [lo, hi] riêng",
-        "Gom truy vấn theo mid, mô phỏng cập nhật 1..k một lần mỗi vòng",
-        "Sau O(log k) vòng mọi khoảng thu về một điểm",
-        "Dùng giá trị k + 1 cho trường hợp không bao giờ đạt",
-        "Tổng O((n + q) log n log C)"
+        "Mỗi truy vấn giữ khoảng đáp án $[\\mathit{lo}, \\mathit{hi}]$ riêng.",
+        "Mỗi vòng gom truy vấn theo $\\mathit{mid}$ và mô phỏng các cập nhật từ 1 đến $k$ một lần.",
+        "Sau $O(\\log k)$ vòng, mọi khoảng thu về một điểm.",
+        "Dùng giá trị $k + 1$ cho trường hợp không bao giờ đạt.",
+        "Tổng thời gian là $O((n + q) \\log n \\log C)$, với $C$ là độ rộng miền đáp án."
       ],
       "complexity": {
-        "time": "O((n + q) log n log C)",
-        "space": "O(n + q)"
+        "time": "$O((n + q) \\log n \\log C)$, với $C$ là độ rộng miền đáp án",
+        "space": "$O(n + q)$"
       },
       "pitfalls": [
-        "Không xóa BIT/DSU ở đầu mỗi vòng",
-        "Tràn int khi cộng dồn giá trị",
-        "Quên trường hợp vô nghiệm nên trả nhầm k"
+        "Không xóa BIT hay DSU ở đầu mỗi vòng.",
+        "Tràn `int` khi cộng dồn giá trị.",
+        "Quên trường hợp vô nghiệm nên trả nhầm $k$."
       ],
       "visualizationIdea": "Bảng các khoảng [lo, hi] của từng truy vấn co lại sau mỗi vòng, cùng thanh thời gian các cập nhật được áp dụng.",
       "references": [
@@ -221,7 +221,7 @@
     },
     {
       "id": "dp-monotonic-queue-opt",
-      "title": "Tối ưu QHĐ bằng hàng đợi đơn điệu và cấu trúc dữ liệu",
+      "title": "Tối ưu quy hoạch động bằng hàng đợi đơn điệu và cấu trúc dữ liệu",
       "stage": "stage-3",
       "order": 1,
       "prerequisites": [],
@@ -229,24 +229,24 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 4,
-      "summary": "Khi dp[i] lấy min của dp[j] + f(j) với j trong một cửa sổ trượt, ta không cần duyệt lại cả cửa sổ. Deque đơn điệu, min tiền tố hoặc segment tree giúp lấy min nhanh, đưa O(n·k) về O(n) hoặc O(n log n).",
-      "intuition": "Như chọn người cao nhất trong hàng đang di chuyển qua cửa: ai vừa thấp hơn vừa đến sớm hơn một người mới thì chắc chắn không bao giờ được chọn, nên mời ra khỏi hàng luôn.",
+      "summary": "Khi $\\mathit{dp}[i]$ lấy min của $\\mathit{dp}[j] + f(j)$ với $j$ trong một cửa sổ trượt, ta không cần duyệt lại cả cửa sổ. Deque đơn điệu, min tiền tố hoặc cây phân đoạn (segment tree) lấy được min nhanh, đưa $O(n k)$ về $O(n)$ hoặc $O(n \\log n)$.",
+      "intuition": "Một chỉ số vừa cũ hơn vừa kém hơn chỉ số mới thì không bao giờ được chọn nữa, nên bỏ ngay khỏi deque. Chọn người cao nhất trong một hàng đang đi qua cửa cũng vậy: ai thấp hơn mà lại đến sớm hơn một người mới thì không còn cơ hội.",
       "keyIdeas": [
-        "Tách phần chỉ phụ thuộc i ra ngoài min, phần còn lại chỉ phụ thuộc j.",
-        "Tập j là đoạn trượt [i-k, i-1]: deque chỉ số với dp tăng dần, đầu deque là min.",
-        "Tập j là mọi chỉ số trước i: chỉ cần một biến min tiền tố.",
-        "Điều kiện j theo giá trị (h[j] < h[i]): lưu dp[j] vào segment tree hoặc BIT theo khoá h[j].",
-        "Mỗi chỉ số vào và ra deque tối đa một lần nên tổng là O(n)."
+        "Tách phần chỉ phụ thuộc $i$ ra ngoài min, phần còn lại chỉ phụ thuộc $j$.",
+        "Khi $j$ chạy trong đoạn trượt $[i - k, i - 1]$, giữ deque chỉ số với $\\mathit{dp}$ tăng dần, đầu deque là min.",
+        "Khi $j$ là mọi chỉ số trước $i$, chỉ cần một biến min tiền tố.",
+        "Điều kiện trên $j$ theo giá trị (như $h[j] < h[i]$) thì lưu $\\mathit{dp}[j]$ vào segment tree hoặc BIT theo khóa $h[j]$.",
+        "Mỗi chỉ số vào và ra deque tối đa một lần nên tổng thời gian là $O(n)$."
       ],
       "complexity": {
-        "time": "O(n) với deque, O(n log n) với segment tree",
-        "space": "O(n)"
+        "time": "$O(n)$ với deque, $O(n \\log n)$ với segment tree",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Lưu giá trị thay vì chỉ số trong deque nên không biết phần tử nào đã hết hạn.",
-        "Đọc front trước khi bỏ các chỉ số đã ra khỏi cửa sổ.",
-        "Nhầm biên cửa sổ (i-k hay i-k-1), cần chạy tay ví dụ nhỏ.",
-        "Dùng int cho dp làm tràn số khi tổng chi phí lớn."
+        "Lưu giá trị thay vì chỉ số trong deque nên không biết phần tử nào đã ra khỏi cửa sổ.",
+        "Đọc `front` trước khi bỏ các chỉ số đã ra khỏi cửa sổ.",
+        "Nhầm biên cửa sổ ($i - k$ hay $i - k - 1$); chạy tay một ví dụ nhỏ để kiểm tra.",
+        "Dùng `int` cho mảng `dp` làm tràn số khi tổng chi phí lớn."
       ],
       "visualizationIdea": "Thanh cửa sổ trượt trên mảng dp, bên dưới là deque với các ô bị đẩy ra ở đầu (hết hạn) và ở cuối (bị ô mới nhỏ hơn đè).",
       "references": [
@@ -258,7 +258,7 @@
     },
     {
       "id": "dp-divide-conquer-opt",
-      "title": "Tối ưu QHĐ chia để trị và Knuth",
+      "title": "Tối ưu quy hoạch động: chia để trị và Knuth",
       "stage": "stage-3",
       "order": 2,
       "prerequisites": [
@@ -269,24 +269,24 @@
       "hsgRelevance": "advanced",
       "level": "voi",
       "estimatedHours": 6,
-      "summary": "Khi điểm cắt tối ưu opt[i] không giảm theo i, ta tính dp ở điểm giữa trước rồi thu hẹp khoảng tìm cho hai nửa, đưa bài chia k nhóm từ O(k n^2) về O(k n log n). Bài cũng giới thiệu tối ưu Knuth cho QHĐ đoạn và Aliens trick để bỏ chiều số nhóm.",
-      "intuition": "Như xếp học sinh theo chiều cao vào hàng: biết vị trí của bạn đứng giữa rồi thì bạn thấp hơn chắc chắn đứng bên trái, bạn cao hơn đứng bên phải, không cần tìm lại cả hàng.",
+      "summary": "Khi điểm cắt tối ưu $\\mathit{opt}[i]$ không giảm theo $i$, ta tính $\\mathit{dp}$ ở điểm giữa trước rồi thu hẹp khoảng tìm cho hai nửa. Nhờ vậy bài chia $k$ nhóm giảm từ $O(k n^2)$ xuống $O(k n \\log n)$. Bài cũng giới thiệu tối ưu Knuth cho quy hoạch động trên đoạn và Aliens trick để bỏ chiều số nhóm.",
+      "intuition": "Biết điểm cắt tốt nhất của vị trí giữa thì điểm cắt của nửa trái không vượt nó, của nửa phải không nhỏ hơn nó. Khi xếp hàng theo chiều cao, biết chỗ của người đứng giữa thì người thấp hơn chỉ tìm chỗ bên trái, người cao hơn chỉ tìm bên phải.",
       "keyIdeas": [
-        "Công thức dp[g][i] = min dp[g-1][j] + cost(j+1, i) với opt[g][i] <= opt[g][i+1].",
-        "Tính mid trước, nửa trái tìm j trong [optl, opt[mid]], nửa phải trong [opt[mid], optr].",
-        "Bất đẳng thức tứ giác của cost là điều kiện đủ thường gặp cho opt đơn điệu.",
-        "Knuth: opt[l][r-1] <= opt[l][r] <= opt[l+1][r] đưa QHĐ đoạn từ O(n^3) về O(n^2).",
-        "Aliens trick: phạt lambda mỗi nhóm, tìm kiếm nhị phân lambda khi đáp án lồi theo k."
+        "Giá trị $\\mathit{dp}[g][i]$ là min của $\\mathit{dp}[g - 1][j] + \\operatorname{cost}(j + 1,\\ i)$ trên mọi $j$. Kỹ thuật dùng được khi $\\mathit{opt}[g][i] \\le \\mathit{opt}[g][i + 1]$.",
+        "Tính $\\mathit{dp}$ tại $\\mathit{mid}$ trước; nửa trái tìm $j$ trong $[\\mathit{optl}, \\mathit{opt}[\\mathit{mid}]]$, nửa phải tìm trong $[\\mathit{opt}[\\mathit{mid}], \\mathit{optr}]$.",
+        "Hàm chi phí thỏa bất đẳng thức tứ giác là điều kiện đủ thường gặp để $\\mathit{opt}$ đơn điệu.",
+        "Knuth: điều kiện $\\mathit{opt}[l][r - 1] \\le \\mathit{opt}[l][r] \\le \\mathit{opt}[l + 1][r]$ đưa quy hoạch động trên đoạn từ $O(n^3)$ về $O(n^2)$.",
+        "Aliens trick: cộng mức phạt $\\lambda$ cho mỗi nhóm, rồi tìm kiếm nhị phân $\\lambda$ khi đáp án lồi theo $k$."
       ],
       "complexity": {
-        "time": "O(k n log n)",
-        "space": "O(n)"
+        "time": "$O(k n \\log n)$",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Áp dụng khi opt không đơn điệu, cho đáp án sai mà không báo lỗi.",
-        "Quên giới hạn j <= mid - 1 khiến đoạn cuối rỗng.",
-        "INF cộng cost bị tràn long long.",
-        "Aliens trick: xử lý hoà sai khiến không tìm được lambda cho đúng k nhóm."
+        "Áp dụng khi $\\mathit{opt}$ không đơn điệu cho đáp án sai mà không báo lỗi.",
+        "Quên giới hạn $j \\le \\mathit{mid} - 1$ khiến đoạn cuối rỗng.",
+        "Phép cộng `INF + cost` bị tràn `long long`.",
+        "Aliens trick: xử lý trường hợp hòa sai khiến không tìm được $\\lambda$ cho đúng $k$ nhóm."
       ],
       "visualizationIdea": "Cây đệ quy trên trục i, mỗi nút tô khoảng [optl, optr] được phép duyệt và đánh dấu opt[mid] tìm được.",
       "references": [
@@ -312,24 +312,24 @@
       "hsgRelevance": "advanced",
       "level": "voi",
       "estimatedHours": 7,
-      "summary": "Khi công thức QHĐ viết được thành min của các đường thẳng y = m x + b tại một điểm x, ta chỉ cần giữ bao dưới của các đường đó. Hệ số góc và x đơn điệu thì dùng deque O(n); trường hợp tổng quát dùng Li Chao tree O(n log n).",
-      "intuition": "Mỗi đường thẳng là một gói cước điện thoại: phí cố định là b, giá mỗi phút là m. Với số phút x bất kỳ, chỉ vài gói trên đường gấp khúc thấp nhất từng là rẻ nhất; các gói còn lại vứt đi được.",
+      "summary": "Khi công thức quy hoạch động viết được thành min của các đường thẳng $y = m x + b$ tại một điểm $x$, ta chỉ cần giữ bao dưới của các đường đó. Nếu hệ số góc và $x$ đơn điệu thì dùng deque, chạy trong $O(n)$; trường hợp tổng quát dùng Li Chao tree, chạy trong $O(n \\log n)$.",
+      "intuition": "Tại mỗi $x$ chỉ đường thấp nhất có ích, và các đoạn thấp nhất nối lại thành một đường gấp khúc lồi gọi là bao dưới. Mỗi gói cước điện thoại cũng là một đường thẳng, với phí cố định $b$ và giá mỗi phút $m$. Với mỗi số phút $x$, gói rẻ nhất luôn nằm trên đường gấp khúc thấp nhất, các gói khác bỏ được.",
       "keyIdeas": [
-        "Khai triển công thức, tách phần chỉ phụ thuộc i; phần tích S[j]·S[i] cho hệ số góc, phần chỉ phụ thuộc j cho tung độ gốc.",
-        "Chỉ các đường trên bao dưới (đường gấp khúc lồi) mới có thể là min.",
-        "Hệ số góc giảm dần và x tăng dần: deque, bỏ đường thừa ở cuối khi thêm, bỏ đường hết hạn ở đầu khi truy vấn.",
-        "x không đơn điệu: tìm kiếm nhị phân trên deque.",
-        "Li Chao tree: cây phân đoạn trên miền x, mỗi nút giữ đường thắng tại điểm giữa, không cần điều kiện đơn điệu."
+        "Khai triển công thức và tách phần chỉ phụ thuộc $i$. Phần tích $S[j] \\cdot S[i]$ cho hệ số góc, phần chỉ phụ thuộc $j$ cho tung độ gốc.",
+        "Chỉ các đường trên bao dưới (đường gấp khúc lồi) mới có thể cho giá trị min.",
+        "Hệ số góc giảm dần và $x$ tăng dần thì dùng deque: bỏ đường thừa ở cuối khi thêm, bỏ đường hết tác dụng ở đầu khi truy vấn.",
+        "Khi $x$ không đơn điệu, tìm kiếm nhị phân trên deque.",
+        "Li Chao tree là cây phân đoạn trên miền $x$, mỗi nút giữ đường thắng tại điểm giữa, không cần điều kiện đơn điệu."
       ],
       "complexity": {
-        "time": "O(n) với deque đơn điệu, O(n log n) với Li Chao tree",
-        "space": "O(n)"
+        "time": "$O(n)$ với deque đơn điệu, $O(n \\log n)$ với Li Chao tree",
+        "space": "$O(n)$"
       },
       "pitfalls": [
-        "Tràn long long khi nhân chéo để so sánh giao điểm, cần __int128.",
-        "Nhầm hướng đơn điệu (min/max, hệ số góc tăng/giảm) làm deque bỏ nhầm đường.",
+        "Tràn `long long` khi nhân chéo để so sánh giao điểm, cần `__int128`.",
+        "Nhầm hướng đơn điệu (min hay max, hệ số góc tăng hay giảm) làm deque bỏ nhầm đường.",
         "Hai đường cùng hệ số góc gây chia cho 0 hoặc so sánh sai nếu không xử lý riêng.",
-        "Li Chao tree với miền x quá lớn mà không nén toạ độ hoặc không cài dạng động."
+        "Dùng Li Chao tree trên miền $x$ quá lớn mà không nén tọa độ hoặc không cài dạng động."
       ],
       "visualizationIdea": "Vẽ các đường thẳng trên mặt phẳng, tô đậm bao dưới và một đường dọc x di chuyển sang phải, đường đầu deque bị loại khi đường kế tiếp thấp hơn.",
       "references": [

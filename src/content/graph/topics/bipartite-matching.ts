@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Cho đồ thị hai phía: bên trái `n` đỉnh (ví dụ học sinh), bên phải `k` đỉnh (ví dụ đề tài), cạnh nghĩa là "có thể ghép". **Cặp ghép cực đại (maximum matching)** là tập cạnh lớn nhất sao cho mỗi đỉnh thuộc tối đa một cạnh.',
+          text: 'Cho đồ thị hai phía: bên trái có $n$ đỉnh (ví dụ học sinh), bên phải có $k$ đỉnh (ví dụ đề tài). Mỗi cạnh nối hai đỉnh có thể ghép với nhau. **Cặp ghép cực đại (maximum matching)** là tập cạnh nhiều nhất sao cho mỗi đỉnh thuộc tối đa một cạnh của tập.',
         },
         {
           type: 'p',
-          text: 'Thuật toán Kuhn dựa trên **đường tăng (augmenting path)**: thử ghép đỉnh trái `u` với một đỉnh phải `v`. Nếu `v` còn trống thì ghép luôn; nếu `v` đã ghép với `u2`, thử "đẩy" `u2` sang một đỉnh phải khác bằng đệ quy. Đẩy được thì `u` lấy `v`, số cặp tăng thêm 1.',
+          text: "Thuật toán Kuhn dựa trên **đường tăng (augmenting path)**. Ta thử ghép đỉnh trái $u$ với một đỉnh phải $v$. Nếu $v$ còn trống thì ghép ngay; nếu $v$ đã ghép với đỉnh trái $u'$ thì gọi đệ quy để chuyển $u'$ sang một đỉnh phải khác. Chuyển được thì $u$ nhận $v$ và số cặp tăng thêm 1.",
         },
       ],
     },
@@ -22,10 +22,10 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Gán `mt[v] = 0` (chưa ghép) cho mọi đỉnh phải `v`.',
-            'Với mỗi đỉnh trái `u`: xóa mảng `used`, gọi `tryKuhn(u)`.',
-            '`tryKuhn(u)`: duyệt từng `v` kề `u` chưa `used`; đánh dấu `used[v]`. Nếu `mt[v] == 0` hoặc `tryKuhn(mt[v])` thành công thì gán `mt[v] = u`, trả về true.',
-            'Đếm số lần `tryKuhn` thành công. Độ phức tạp `O(V * E)`.',
+            'Gán $\\mathit{mt}[v] = 0$ cho mọi đỉnh phải $v$; giá trị 0 nghĩa là $v$ chưa ghép.',
+            'Với mỗi đỉnh trái $u$, xóa mảng `used` rồi gọi `tryKuhn(u)`.',
+            'Hàm `tryKuhn(u)` duyệt từng đỉnh $v$ kề $u$ chưa được đánh dấu trong `used`, rồi đánh dấu $v$. Nếu $v$ chưa ghép, hoặc lời gọi `tryKuhn(mt[v])` thành công, thì gán `mt[v] = u` và trả về `true`.',
+            'Đáp án là số lần `tryKuhn` thành công. Độ phức tạp $O(V E)$, với $V$ là số đỉnh và $E$ là số cạnh.',
           ],
         },
       ],
@@ -37,13 +37,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Mẹo tăng tốc: chỉ xóa `used` khi `tryKuhn` vừa thành công, hoặc ghép tham lam trước một lượt. Định lý König: trên đồ thị hai phía, số cặp ghép cực đại bằng **phủ đỉnh nhỏ nhất (minimum vertex cover)**.',
+          text: 'Có hai cách tăng tốc: chỉ xóa `used` khi `tryKuhn` vừa thành công, hoặc ghép tham lam một lượt trước khi chạy Kuhn. Định lý König: trên đồ thị hai phía, số cặp ghép cực đại bằng số đỉnh của **phủ đỉnh nhỏ nhất (minimum vertex cover)**.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Quên xóa `used` trước mỗi đỉnh trái làm thiếu cặp. Cạnh chỉ cần lưu một chiều từ trái sang phải; đánh số hai phía riêng để không lẫn chỉ số.',
+          text: 'Quên xóa `used` trước mỗi đỉnh trái thì sẽ thiếu cặp. Cạnh chỉ cần lưu một chiều, từ trái sang phải. Đánh số hai phía riêng để không lẫn chỉ số.',
         },
       ],
     },
@@ -95,7 +95,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi lượt `tryKuhn` tốn `O(E)`, tổng `O(V * E)`, đủ nhanh với `n` khoảng `10^3`. Nhớ xóa `used` trước mỗi lượt.',
+        'Mỗi lượt `tryKuhn` tốn $O(E)$, nên tổng là $O(V E)$, với $V$ là số đỉnh và $E$ là số cạnh. Cách này đủ nhanh khi $n$ khoảng $10^3$. Nhớ xóa `used` trước mỗi lượt.',
     },
   ],
 };

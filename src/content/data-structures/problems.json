@@ -7,8 +7,8 @@
       "url": "https://cses.fi/problemset/task/2162",
       "topic": "stack-queue-apps",
       "difficulty": "easy",
-      "summaryVi": "Các bạn nhỏ ngồi vòng tròn, lần lượt loại người đứng cách một vị trí; in thứ tự bị loại.",
-      "hintVi": "Mô phỏng bằng hàng đợi: người sống sót thì đẩy về cuối, người kế tiếp bị loại.",
+      "summaryVi": "Có $n$ bạn nhỏ ngồi thành vòng tròn, đánh số từ 1 đến $n$ ($1 \\le n \\le 2 \\cdot 10^5$). Đi quanh vòng, cứ bỏ qua một bạn thì loại bạn kế tiếp; in thứ tự các bạn bị loại.",
+      "hintVi": "Mô phỏng bằng hàng đợi: người còn ở lại được đẩy về cuối, người kế tiếp bị loại.",
       "verified": true
     },
     {
@@ -18,8 +18,8 @@
       "url": "https://codeforces.com/problemset/problem/5/C",
       "topic": "stack-queue-apps",
       "difficulty": "medium",
-      "summaryVi": "Cho xâu ngoặc, tìm độ dài đoạn con là dãy ngoặc đúng dài nhất và đếm số đoạn như vậy.",
-      "hintVi": "Dùng ngăn xếp lưu chỉ số của dấu ngoặc mở chưa khớp, tính độ dài khi khớp.",
+      "summaryVi": "Cho xâu ngoặc độ dài không quá $10^6$. Tìm độ dài đoạn con dài nhất là dãy ngoặc đúng và đếm số đoạn có độ dài đó.",
+      "hintVi": "Dùng ngăn xếp lưu chỉ số của các ngoặc mở chưa khớp; khi một ngoặc đóng khớp được thì tính độ dài đoạn vừa tạo.",
       "verified": false
     },
     {
@@ -29,8 +29,8 @@
       "url": "https://oj.vnoi.info/problem/mbracket",
       "topic": "stack-queue-apps",
       "difficulty": "hard",
-      "summaryVi": "Sau mỗi lần thêm một dấu ngoặc vào đầu hoặc cuối xâu, tìm đoạn con ngoặc đúng ngắn nhất chứa dấu vừa thêm.",
-      "hintVi": "Bắt đầu bằng việc khớp ngoặc bằng stack; nghĩ cách duy trì thông tin khớp khi thêm ở hai đầu.",
+      "summaryVi": "Cho xâu chỉ gồm ngoặc tròn và ngoặc vuông, dài không quá $10^5$, và $N$ lần thêm ($1 \\le N \\le 10^5$). Sau mỗi lần thêm một dấu ngoặc vào đầu hoặc cuối xâu, in độ dài đoạn con ngoặc đúng ngắn nhất chứa dấu vừa thêm, không có thì in `0`.",
+      "hintVi": "Bắt đầu bằng việc khớp ngoặc bằng stack, rồi tìm cách duy trì thông tin khớp khi thêm ngoặc ở hai đầu.",
       "verified": true
     },
     {
@@ -40,8 +40,8 @@
       "url": "https://cses.fi/problemset/task/1645",
       "topic": "monotonic-stack",
       "difficulty": "easy",
-      "summaryVi": "Với mỗi vị trí, tìm vị trí gần nhất bên trái có giá trị nhỏ hơn.",
-      "hintVi": "Duy trì ngăn xếp các giá trị tăng dần, bỏ phần tử không nhỏ hơn giá trị hiện tại.",
+      "summaryVi": "Cho dãy $x_1, x_2, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Với mỗi vị trí, tìm vị trí gần nhất bên trái có giá trị nhỏ hơn.",
+      "hintVi": "Duy trì ngăn xếp có giá trị tăng dần, bỏ các phần tử không nhỏ hơn giá trị hiện tại.",
       "verified": true
     },
     {
@@ -51,8 +51,8 @@
       "url": "https://cses.fi/problemset/task/1142",
       "topic": "monotonic-stack",
       "difficulty": "medium",
-      "summaryVi": "Cho các cột kề nhau với chiều cao khác nhau, tìm hình chữ nhật lớn nhất nằm trong biểu đồ.",
-      "hintVi": "Với mỗi cột, tìm biên trái và biên phải gần nhất có cột thấp hơn bằng stack đơn điệu.",
+      "summaryVi": "Hàng rào gồm $n$ tấm ván rộng 1 đặt kề nhau, tấm thứ $i$ cao $k_i$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le k_i \\le 10^9$). Tìm diện tích lớn nhất của một hình chữ nhật nằm trong hàng rào.",
+      "hintVi": "Với mỗi cột, dùng stack đơn điệu tìm cột thấp hơn gần nhất ở bên trái và bên phải.",
       "verified": true
     },
     {
@@ -62,8 +62,8 @@
       "url": "https://cses.fi/problemset/task/1147",
       "topic": "monotonic-stack",
       "difficulty": "medium",
-      "summaryVi": "Trong ma trận ô trống và ô vướng, tìm hình chữ nhật toàn ô trống có diện tích lớn nhất.",
-      "hintVi": "Coi mỗi hàng là một biểu đồ cột (chiều cao dồn lên từ các hàng trên) rồi áp dụng bài hình chữ nhật lớn nhất.",
+      "summaryVi": "Cho lưới $n \\times m$ gồm ô trống và ô vướng ($1 \\le n, m \\le 1000$). Tìm hình chữ nhật chỉ gồm ô trống có diện tích lớn nhất.",
+      "hintVi": "Coi mỗi hàng là một biểu đồ cột, chiều cao là số ô trống liên tiếp tính từ hàng đó lên trên, rồi giải bài hình chữ nhật lớn nhất.",
       "verified": true
     },
     {
@@ -73,8 +73,8 @@
       "url": "https://codeforces.com/contest/547/problem/B",
       "topic": "monotonic-stack",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi độ dài x, tìm giá trị lớn nhất của min trên mọi đoạn con liên tiếp độ dài x.",
-      "hintVi": "Tìm đoạn mở rộng tối đa quanh mỗi phần tử khi nó là min, rồi cập nhật đáp án theo độ dài.",
+      "summaryVi": "Cho dãy $n$ số ($1 \\le n \\le 2 \\cdot 10^5$). Với mỗi độ dài $x$ từ 1 đến $n$, tìm giá trị lớn nhất của min trên mọi đoạn con liên tiếp độ dài $x$.",
+      "hintVi": "Với mỗi phần tử, tìm đoạn dài nhất mà nó là min, rồi cập nhật đáp án theo độ dài đoạn.",
       "verified": true
     },
     {
@@ -84,8 +84,8 @@
       "url": "https://codeforces.com/contest/1402/problem/A",
       "topic": "monotonic-stack",
       "difficulty": "hard",
-      "summaryVi": "Đếm số hình chữ nhật có thể cắt từ một hàng rào gồm các tấm ván cao thấp khác nhau, kết quả lấy theo modulo.",
-      "hintVi": "Với mỗi ván, xét vùng nó là nhỏ nhất bằng stack đơn điệu và đếm tổ hợp chiều rộng, chiều cao.",
+      "summaryVi": "Hàng rào gồm $n$ tấm ván, tấm thứ $i$ cao $h_i$ và rộng $w_i$ ($1 \\le n \\le 10^5$). Đếm số hình chữ nhật cắt được từ hàng rào, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Với mỗi tấm ván, dùng stack đơn điệu tìm vùng mà nó thấp nhất, rồi đếm tổ hợp chiều rộng và chiều cao.",
       "verified": true
     },
     {
@@ -95,8 +95,8 @@
       "url": "https://oj.vnoi.info/problem/qbheap",
       "topic": "heap",
       "difficulty": "easy",
-      "summaryVi": "Duy trì tập số nguyên: thêm số mới, bỏ phần tử lớn nhất, cuối cùng in các số còn lại giảm dần.",
-      "hintVi": "Dùng priority_queue; chú ý giới hạn kích thước và thứ tự in cuối.",
+      "summaryVi": "Duy trì một danh sách số tự nhiên không quá $10^9$ với hai thao tác. Thao tác thêm một số bị bỏ qua nếu danh sách đã có $15\\,000$ phần tử. Thao tác xóa bỏ mọi phần tử bằng giá trị lớn nhất. Cuối cùng in số giá trị còn lại, rồi in các giá trị đó theo thứ tự giảm dần, mỗi giá trị một lần.",
+      "hintVi": "Dùng `priority_queue`; chú ý giới hạn kích thước và thứ tự in ở cuối.",
       "verified": true
     },
     {
@@ -106,8 +106,8 @@
       "url": "https://cses.fi/problemset/task/1164",
       "topic": "heap",
       "difficulty": "medium",
-      "summaryVi": "Gán phòng cho các khách có khoảng ở cho trước sao cho dùng ít phòng nhất.",
-      "hintVi": "Sắp xếp theo ngày đến, dùng heap lưu thời điểm trả phòng sớm nhất của các phòng đang dùng.",
+      "summaryVi": "Có $n$ khách ($1 \\le n \\le 2 \\cdot 10^5$), khách thứ $i$ ở từ ngày $a_i$ đến ngày $b_i$. Phân phòng sao cho hai khách cùng phòng không trùng ngày ở và số phòng dùng ít nhất.",
+      "hintVi": "Sắp xếp khách theo ngày đến, dùng heap lưu ngày trả phòng của các phòng đang dùng để lấy ra phòng trả sớm nhất.",
       "verified": true
     },
     {
@@ -117,8 +117,8 @@
       "url": "https://cses.fi/problemset/task/1161",
       "topic": "heap",
       "difficulty": "medium",
-      "summaryVi": "Cắt một que dài thành các đoạn với độ dài cho trước, chi phí mỗi lần cắt bằng độ dài que bị cắt; tìm tổng chi phí nhỏ nhất.",
-      "hintVi": "Đảo ngược quá trình: gộp hai đoạn nhỏ nhất liên tục bằng min-heap.",
+      "summaryVi": "Cắt một que dài $x$ thành $n$ đoạn có độ dài cho trước ($1 \\le x \\le 10^9$, $1 \\le n \\le 2 \\cdot 10^5$). Mỗi lần cắt tốn chi phí bằng độ dài que bị cắt; tìm tổng chi phí nhỏ nhất.",
+      "hintVi": "Làm ngược quá trình: liên tục gộp hai đoạn ngắn nhất bằng min-heap.",
       "verified": true
     },
     {
@@ -128,8 +128,8 @@
       "url": "https://oj.vnoi.info/problem/medquery",
       "topic": "heap",
       "difficulty": "medium",
-      "summaryVi": "Duy trì tập số với phép thêm và xóa, sau mỗi thao tác in ra trung vị.",
-      "hintVi": "Chia tập thành hai nửa nhỏ và lớn bằng hai heap, cân bằng kích thước sau mỗi thao tác.",
+      "summaryVi": "Duy trì tập số nguyên không âm nhỏ hơn $10^9$, cho phép trùng nhau, qua $Q$ thao tác thêm hoặc xóa ($1 \\le Q \\le 10^6$); sau mỗi thao tác in trung vị.",
+      "hintVi": "Chia tập thành nửa nhỏ và nửa lớn bằng hai heap, cân bằng kích thước sau mỗi thao tác.",
       "verified": true
     },
     {
@@ -139,8 +139,8 @@
       "url": "https://cses.fi/problemset/task/1076",
       "topic": "heap",
       "difficulty": "hard",
-      "summaryVi": "In trung vị của mọi cửa sổ trượt độ dài k trên dãy số.",
-      "hintVi": "Giữ hai nửa cân bằng; cần cách xóa phần tử rời khỏi cửa sổ (xóa lười hoặc multiset).",
+      "summaryVi": "Cho dãy $n$ số và số $k$ ($1 \\le k \\le n \\le 2 \\cdot 10^5$). In trung vị của mọi cửa sổ trượt độ dài $k$.",
+      "hintVi": "Giữ hai nửa cân bằng; cần thêm cách xóa phần tử rời khỏi cửa sổ, chẳng hạn xóa lười hoặc dùng `multiset`.",
       "verified": true
     },
     {
@@ -150,8 +150,8 @@
       "url": "https://cses.fi/problemset/task/1621",
       "topic": "ordered-sets",
       "difficulty": "easy",
-      "summaryVi": "Đếm số giá trị phân biệt trong dãy.",
-      "hintVi": "Dùng set hoặc sắp xếp rồi đếm các giá trị khác nhau liên tiếp.",
+      "summaryVi": "Cho dãy $n$ số nguyên ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x_i \\le 10^9$). Đếm số giá trị phân biệt trong dãy.",
+      "hintVi": "Dùng `set`, hoặc sắp xếp rồi đếm các vị trí có giá trị khác phần tử đứng ngay trước.",
       "verified": true
     },
     {
@@ -161,8 +161,8 @@
       "url": "https://cses.fi/problemset/task/1640",
       "topic": "ordered-sets",
       "difficulty": "easy",
-      "summaryVi": "Tìm hai vị trí khác nhau có tổng giá trị bằng x cho trước.",
-      "hintVi": "Dùng map từ giá trị sang vị trí, kiểm tra x - a[i] đã xuất hiện chưa.",
+      "summaryVi": "Cho dãy $a_1, a_2, \\dots, a_n$ và số $x$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x, a_i \\le 10^9$). Tìm hai vị trí khác nhau có tổng giá trị bằng $x$.",
+      "hintVi": "Dùng `map` từ giá trị sang vị trí, kiểm tra giá trị $x - a[i]$ đã xuất hiện chưa.",
       "verified": true
     },
     {
@@ -172,8 +172,8 @@
       "url": "https://cses.fi/problemset/task/1091",
       "topic": "ordered-sets",
       "difficulty": "medium",
-      "summaryVi": "Mỗi khách có mức giá tối đa chấp nhận, cần bán vé giá cao nhất không vượt mức đó trong số vé còn lại.",
-      "hintVi": "Lưu giá vé trong multiset, dùng upper_bound rồi lùi một bước để tìm vé phù hợp.",
+      "summaryVi": "Có $n$ vé với giá cho trước và $m$ khách đến lần lượt ($1 \\le n, m \\le 2 \\cdot 10^5$). Mỗi khách mua vé đắt nhất trong số vé còn lại mà không vượt mức giá tối đa của mình.",
+      "hintVi": "Lưu giá vé trong `multiset`, dùng `upper_bound` rồi lùi một bước để tìm vé phù hợp.",
       "verified": true
     },
     {
@@ -183,8 +183,8 @@
       "url": "https://cses.fi/problemset/task/1163",
       "topic": "ordered-sets",
       "difficulty": "medium",
-      "summaryVi": "Đường có các đèn giao thông được thêm dần; sau mỗi lần thêm, tìm đoạn đường không có đèn dài nhất.",
-      "hintVi": "Đảo ngược thời gian (xóa đèn) hoặc dùng set vị trí kèm multiset độ dài các đoạn.",
+      "summaryVi": "Con đường dài $x$ được lắp lần lượt $n$ đèn giao thông ($1 \\le x \\le 10^9$, $1 \\le n \\le 2 \\cdot 10^5$). Sau mỗi lần lắp, in độ dài đoạn đường dài nhất không có đèn.",
+      "hintVi": "Làm ngược thời gian (gỡ dần từng đèn), hoặc dùng `set` vị trí đèn kèm `multiset` độ dài các đoạn.",
       "verified": true
     },
     {
@@ -194,8 +194,8 @@
       "url": "https://cses.fi/problemset/task/2163",
       "topic": "ordered-sets",
       "difficulty": "hard",
-      "summaryVi": "Bài vòng tròn loại người, nhưng bước nhảy k tổng quát.",
-      "hintVi": "Cần cấu trúc tìm phần tử thứ k động, ví dụ ordered_set của pb_ds.",
+      "summaryVi": "Có $n$ người ngồi thành vòng tròn và số $k$ ($1 \\le n \\le 2 \\cdot 10^5$, $0 \\le k \\le 10^9$). Đi quanh vòng, mỗi lần bỏ qua $k$ người rồi loại người kế tiếp; in thứ tự bị loại.",
+      "hintVi": "Cần cấu trúc tìm phần tử thứ $k$ trong tập thay đổi, ví dụ `ordered_set` của pb_ds.",
       "verified": true
     },
     {
@@ -205,8 +205,8 @@
       "url": "https://cses.fi/problemset/task/3221",
       "topic": "monotonic-queue",
       "difficulty": "easy",
-      "summaryVi": "In giá trị nhỏ nhất của mọi cửa sổ trượt độ dài k.",
-      "hintVi": "Dùng deque lưu chỉ số có giá trị tăng dần, bỏ chỉ số ra ngoài cửa sổ ở đầu.",
+      "summaryVi": "Dãy $n$ số được sinh theo $v_1 = x$, $v_{i+1} = (a v_i + b) \\bmod c$. In XOR của các giá trị nhỏ nhất trên mọi cửa sổ trượt độ dài $k$ ($1 \\le k \\le n \\le 10^7$; $0 \\le x, a, b \\le 10^9$; $1 \\le c \\le 10^9$).",
+      "hintVi": "Dùng deque lưu chỉ số có giá trị tăng dần, bỏ ở đầu các chỉ số đã ra khỏi cửa sổ.",
       "verified": true
     },
     {
@@ -216,8 +216,8 @@
       "url": "https://cses.fi/problemset/task/1644",
       "topic": "monotonic-queue",
       "difficulty": "medium",
-      "summaryVi": "Tìm đoạn con có tổng lớn nhất với độ dài trong khoảng [a, b].",
-      "hintVi": "Dùng tổng tiền tố; với mỗi i cần min prefix trong cửa sổ trượt, duy trì bằng deque.",
+      "summaryVi": "Cho dãy $n$ số và hai số $a$, $b$ ($1 \\le a \\le b \\le n \\le 2 \\cdot 10^5$). Tìm tổng lớn nhất của một đoạn con có độ dài từ $a$ đến $b$.",
+      "hintVi": "Dùng tổng tiền tố; với mỗi $i$ cần giá trị nhỏ nhất của các tổng tiền tố trong một cửa sổ trượt, duy trì bằng deque.",
       "verified": true
     },
     {
@@ -227,8 +227,8 @@
       "url": "https://dmoj.ca/problem/coci12c4p4",
       "topic": "monotonic-queue",
       "difficulty": "medium",
-      "summaryVi": "Bài COCI 2012 trong bảng bài của USACO Guide về cực trị cửa sổ trượt (cần đọc đề gốc để rõ yêu cầu).",
-      "hintVi": "Nghĩ đến duy trì max/min của cửa sổ bằng deque đơn điệu.",
+      "summaryVi": "Bài COCI 2012 trong danh sách bài về cực trị cửa sổ trượt của USACO Guide (cần đọc đề gốc để rõ yêu cầu).",
+      "hintVi": "Duy trì max và min của cửa sổ bằng deque đơn điệu.",
       "verified": true
     },
     {
@@ -238,8 +238,8 @@
       "url": "https://oj.uz/problem/view/BOI15_hac",
       "topic": "monotonic-queue",
       "difficulty": "hard",
-      "summaryVi": "Bài Baltic OI 2015 trong bảng bài của USACO Guide về cực trị cửa sổ trượt (cần đọc đề gốc).",
-      "hintVi": "Chuyển về tính min của các tổng cửa sổ trượt trên mảng vòng.",
+      "summaryVi": "Bài Baltic OI 2015 trong danh sách bài về cực trị cửa sổ trượt của USACO Guide (cần đọc đề gốc).",
+      "hintVi": "Đưa về tính min của các tổng cửa sổ trượt trên mảng vòng.",
       "verified": true
     },
     {
@@ -249,8 +249,8 @@
       "url": "https://cses.fi/problemset/task/1647",
       "topic": "sparse-table",
       "difficulty": "easy",
-      "summaryVi": "Trả lời nhiều truy vấn giá trị nhỏ nhất trên đoạn của mảng không thay đổi.",
-      "hintVi": "Xây bảng st[k][i], mỗi truy vấn lấy min của hai đoạn dài 2^k chồng nhau.",
+      "summaryVi": "Cho mảng $n$ số không đổi và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Mỗi truy vấn hỏi giá trị nhỏ nhất trên một đoạn.",
+      "hintVi": "Xây bảng $\\mathit{st}[k][i]$; mỗi truy vấn lấy min của hai đoạn dài $2^k$ chồng nhau.",
       "verified": true
     },
     {
@@ -261,7 +261,7 @@
       "topic": "sparse-table",
       "difficulty": "easy",
       "summaryVi": "Bài RMQ nhập môn: cho mảng và nhiều truy vấn tìm min trên đoạn.",
-      "hintVi": "Cài sparse table đúng dạng nền tảng; chú ý log2 tiền xử lý.",
+      "hintVi": "Cài sparse table dạng cơ bản; tính sẵn mảng `lg` thay vì gọi `log2` ở mỗi truy vấn.",
       "verified": false
     },
     {
@@ -272,7 +272,7 @@
       "topic": "sparse-table",
       "difficulty": "medium",
       "summaryVi": "Bài VNOJ gắn thẻ RMQ, số học và tìm kiếm nhị phân (trang chỉ hiện thẻ, cần đọc đề gốc).",
-      "hintVi": "gcd là phép kết hợp và lũy đẳng nên sparse table dùng được cho truy vấn gcd đoạn.",
+      "hintVi": "ƯCLN có tính kết hợp và $\\gcd(x, x) = x$, nên sparse table trả lời được truy vấn ƯCLN trên đoạn.",
       "verified": true
     },
     {
@@ -282,8 +282,8 @@
       "url": "https://oj.vnoi.info/problem/rmq_divseq",
       "topic": "sparse-table",
       "difficulty": "hard",
-      "summaryVi": "Với mỗi truy vấn, đếm số cách chia đoạn thành hai phần liên tiếp mà mỗi phần có mọi phần tử phân biệt.",
-      "hintVi": "Tính với mỗi vị trí đoạn phân biệt dài nhất, rồi dùng RMQ để kiểm tra điều kiện trên đoạn.",
+      "summaryVi": "Cho dãy $a_1, a_2, \\dots, a_n$ và $q$ truy vấn đoạn $[l, r]$ ($1 \\le n, q \\le 5 \\cdot 10^5$, $1 \\le a_i \\le 10^9$). Với mỗi truy vấn, đếm số cách chia đoạn thành hai phần liên tiếp khác rỗng mà mỗi phần có mọi phần tử phân biệt.",
+      "hintVi": "Với mỗi vị trí, tính đoạn dài nhất có mọi phần tử phân biệt, rồi dùng RMQ để kiểm tra điều kiện trên đoạn truy vấn.",
       "verified": true
     },
     {
@@ -293,8 +293,8 @@
       "url": "https://cses.fi/problemset/task/1648",
       "topic": "fenwick-tree",
       "difficulty": "easy",
-      "summaryVi": "Mảng có cập nhật giá trị một phần tử và truy vấn tổng đoạn.",
-      "hintVi": "Dùng BIT: tổng đoạn = prefix(r) - prefix(l-1).",
+      "summaryVi": "Cho mảng $n$ số và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$): đổi giá trị một phần tử hoặc hỏi tổng một đoạn.",
+      "hintVi": "Dùng BIT: tổng đoạn $[l, r]$ bằng $S(r) - S(l - 1)$, với $S(p)$ là tổng tiền tố tới $p$.",
       "verified": true
     },
     {
@@ -304,8 +304,8 @@
       "url": "https://cses.fi/problemset/task/1651",
       "topic": "fenwick-tree",
       "difficulty": "easy",
-      "summaryVi": "Cộng một giá trị vào cả đoạn và truy vấn giá trị tại một vị trí.",
-      "hintVi": "Lưu mảng hiệu trên BIT, giá trị điểm là tổng tiền tố của mảng hiệu.",
+      "summaryVi": "Trên mảng $n$ số, xử lý $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$): cộng một giá trị vào cả đoạn, hoặc hỏi giá trị tại một vị trí.",
+      "hintVi": "Lưu mảng hiệu trên BIT; giá trị tại một điểm là tổng tiền tố của mảng hiệu.",
       "verified": true
     },
     {
@@ -315,8 +315,8 @@
       "url": "https://www.spoj.com/problems/INVCNT",
       "topic": "fenwick-tree",
       "difficulty": "medium",
-      "summaryVi": "Đếm số cặp nghịch thế của mảng.",
-      "hintVi": "Duyệt từ trái sang phải, dùng BIT đếm số phần tử đã gặp lớn hơn giá trị hiện tại (rời rạc hóa nếu cần).",
+      "summaryVi": "Đếm số cặp nghịch thế của một mảng gồm tối đa $2 \\cdot 10^5$ phần tử.",
+      "hintVi": "Duyệt từ trái sang phải, dùng BIT đếm số phần tử đã gặp lớn hơn giá trị hiện tại; rời rạc hóa nếu giá trị lớn.",
       "verified": true
     },
     {
@@ -326,8 +326,8 @@
       "url": "https://cses.fi/problemset/task/1749",
       "topic": "fenwick-tree",
       "difficulty": "medium",
-      "summaryVi": "Cho danh sách số, lần lượt xóa phần tử ở vị trí cho trước (tính theo danh sách hiện tại) và in giá trị bị xóa.",
-      "hintVi": "Dùng BIT đánh dấu phần tử còn sống, tìm vị trí thứ k bằng đi xuống trên BIT.",
+      "summaryVi": "Cho danh sách $n$ số ($1 \\le n \\le 2 \\cdot 10^5$). Lần lượt xóa phần tử ở vị trí cho trước (tính theo danh sách hiện tại) và in giá trị bị xóa.",
+      "hintVi": "Dùng BIT đánh dấu các phần tử còn lại, tìm vị trí thứ $k$ bằng cách đi xuống trên BIT.",
       "verified": true
     },
     {
@@ -337,8 +337,8 @@
       "url": "https://cses.fi/problemset/task/1144",
       "topic": "fenwick-tree",
       "difficulty": "hard",
-      "summaryVi": "Cập nhật lương từng người và đếm số người có lương trong một khoảng.",
-      "hintVi": "Rời rạc hóa mọi giá trị xuất hiện (offline) rồi dùng BIT đếm trên giá trị.",
+      "summaryVi": "Có $n$ nhân viên và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$, lương tới $10^9$): đổi lương một người, hoặc đếm số người có lương trong khoảng $[a, b]$.",
+      "hintVi": "Rời rạc hóa mọi giá trị xuất hiện (xử lý offline) rồi dùng BIT đếm theo giá trị.",
       "verified": true
     },
     {
@@ -348,7 +348,7 @@
       "url": "https://cses.fi/problemset/task/1649",
       "topic": "segment-tree",
       "difficulty": "easy",
-      "summaryVi": "Mảng có cập nhật điểm và truy vấn min trên đoạn.",
+      "summaryVi": "Xử lý $q$ truy vấn trên mảng $n$ số ($1 \\le n, q \\le 2 \\cdot 10^5$): đổi giá trị một phần tử hoặc hỏi min trên một đoạn.",
       "hintVi": "Cài segment tree cơ bản với phép min, cập nhật từ lá lên gốc.",
       "verified": true
     },
@@ -359,8 +359,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_q",
       "topic": "segment-tree",
       "difficulty": "medium",
-      "summaryVi": "Chọn dãy hoa có chiều cao tăng dần để tổng vẻ đẹp lớn nhất.",
-      "hintVi": "dp[i] = beauty + max dp[j] với h[j] < h[i]; tối ưu bằng segment tree max theo chiều cao.",
+      "summaryVi": "Có $N$ bông hoa xếp hàng, bông thứ $i$ cao $h_i$ và có vẻ đẹp $a_i$, các $h_i$ đôi một khác nhau ($1 \\le N \\le 2 \\cdot 10^5$). Chọn một số bông có chiều cao tăng dần từ trái sang phải để tổng vẻ đẹp lớn nhất.",
+      "hintVi": "Gọi $\\mathit{dp}[i]$ là tổng vẻ đẹp lớn nhất khi dãy kết thúc ở bông $i$, thì $\\mathit{dp}[i] = a[i] + \\max \\mathit{dp}[j]$, lấy trên mọi $j < i$ có $h[j] < h[i]$. Tìm giá trị lớn nhất đó bằng segment tree max đánh chỉ số theo chiều cao.",
       "verified": true
     },
     {
@@ -370,8 +370,8 @@
       "url": "https://judge.yosupo.jp/problem/point_set_range_composite",
       "topic": "segment-tree",
       "difficulty": "medium",
-      "summaryVi": "Mảng các hàm bậc nhất, hỗ trợ đặt lại một hàm và tính hợp thành của các hàm trên một đoạn.",
-      "hintVi": "Hợp hàm có tính kết hợp nhưng không giao hoán, nên chú ý thứ tự khi gộp hai nút con.",
+      "summaryVi": "Cho dãy $N$ hàm bậc nhất $f_i(x) = a_i x + b_i$ và $Q$ truy vấn ($1 \\le N, Q \\le 5 \\cdot 10^5$). Mỗi truy vấn đặt lại một hàm, hoặc tính giá trị tại một điểm của hợp các hàm trên một đoạn, modulo $998\\,244\\,353$.",
+      "hintVi": "Phép hợp hàm có tính kết hợp nhưng không giao hoán, nên khi gộp hai nút con phải giữ đúng thứ tự.",
       "verified": true
     },
     {
@@ -381,8 +381,8 @@
       "url": "https://cses.fi/problemset/task/2206",
       "topic": "segment-tree",
       "difficulty": "hard",
-      "summaryVi": "Mỗi tiệm có giá cơ bản, chi phí giao phụ thuộc khoảng cách; hỗ trợ đổi giá và tìm tiệm rẻ nhất cho một vị trí.",
-      "hintVi": "Tách khoảng cách thành hai trường hợp trái/phải rồi duy trì hai segment tree.",
+      "summaryVi": "Có $n$ tiệm pizza dọc một con đường và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Chi phí gồm giá của tiệm cộng khoảng cách tới tiệm; hỗ trợ đổi giá một tiệm và tìm tiệm rẻ nhất cho một vị trí.",
+      "hintVi": "Tách khoảng cách thành hai trường hợp tiệm ở bên trái và tiệm ở bên phải, rồi duy trì hai segment tree.",
       "verified": true
     },
     {
@@ -392,8 +392,8 @@
       "url": "https://oj.vnoi.info/problem/qmax2",
       "topic": "segment-tree-lazy",
       "difficulty": "easy",
-      "summaryVi": "Mảng ban đầu toàn 0, xen kẽ cộng một giá trị vào đoạn và hỏi max trên đoạn.",
-      "hintVi": "Lazy tag lưu lượng cộng chưa đẩy xuống, nút lưu max của đoạn.",
+      "summaryVi": "Dãy $n$ phần tử ban đầu bằng 0 ($n \\le 5 \\cdot 10^4$). Có $m$ thao tác ($m \\le 10^5$) thuộc hai loại: cộng $k$ ($1 \\le k \\le 10^4$) vào mọi phần tử của một đoạn, hỏi max trên một đoạn.",
+      "hintVi": "Nhãn lazy lưu lượng cộng chưa đẩy xuống, mỗi nút lưu max của đoạn.",
       "verified": true
     },
     {
@@ -403,8 +403,8 @@
       "url": "https://codeforces.com/contest/1179/problem/C",
       "topic": "segment-tree-techniques",
       "difficulty": "hard",
-      "summaryVi": "Sau mỗi thay đổi giá món ăn hoặc túi tiền của khách, xác định món cuối cùng còn lại cho Serge.",
-      "hintVi": "Với mỗi giá v, đặt b[v] = (số món giá >= v) - (số khách có tiền >= v): thêm món giá a là cộng 1 trên [1, a], thêm khách tiền x là trừ 1 trên [1, x]. Đáp án là v lớn nhất có b[v] > 0; tìm bằng segment tree lazy lưu max rồi đi xuống từ gốc, ưu tiên con phải.",
+      "summaryVi": "Có $n$ món ăn và $m$ khách xếp hàng ($1 \\le n, m \\le 3 \\cdot 10^5$), mỗi khách mua món đắt nhất mà mình đủ tiền. Sau mỗi lần đổi giá một món hoặc đổi số tiền của một khách, xác định món còn lại cho Serge.",
+      "hintVi": "Với mỗi giá $v$, gọi $b[v]$ là số món có giá $\\ge v$ trừ số khách có tiền $\\ge v$. Thêm món giá $a$ là cộng 1 trên đoạn $[1, a]$, thêm khách có $x$ đồng là trừ 1 trên $[1, x]$. Đáp án là $v$ lớn nhất có $b[v] > 0$; tìm bằng segment tree lazy lưu max, đi xuống từ gốc và ưu tiên con phải.",
       "verified": true
     },
     {
@@ -414,7 +414,7 @@
       "url": "https://cses.fi/problemset/task/1735",
       "topic": "segment-tree-lazy",
       "difficulty": "medium",
-      "summaryVi": "Mảng hỗ trợ cộng giá trị vào đoạn, gán giá trị cho đoạn và truy vấn tổng đoạn.",
+      "summaryVi": "Cho mảng $n$ số và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$): cộng một giá trị vào đoạn, gán một giá trị cho đoạn, hoặc hỏi tổng đoạn.",
       "hintVi": "Mỗi nút lưu cặp nhãn (gán, cộng) và quy tắc kết hợp: nhãn gán mới ghi đè nhãn cộng cũ.",
       "verified": true
     },
@@ -425,8 +425,8 @@
       "url": "https://cses.fi/problemset/task/1736",
       "topic": "segment-tree-lazy",
       "difficulty": "hard",
-      "summaryVi": "Cộng cấp số cộng 1, 2, 3,... vào đoạn và truy vấn tổng đoạn.",
-      "hintVi": "Nhãn lazy lưu cặp (số hạng đầu, công sai) và cộng dồn được.",
+      "summaryVi": "Trên mảng $n$ số, xử lý $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$): cộng lần lượt $1, 2, 3, \\dots$ vào các phần tử của một đoạn, hoặc hỏi tổng một đoạn.",
+      "hintVi": "Nhãn lazy lưu cặp (số hạng đầu, công sai); hai nhãn như vậy cộng dồn được.",
       "verified": true
     },
     {
@@ -436,8 +436,8 @@
       "url": "https://cses.fi/problemset/task/1143",
       "topic": "segment-tree-techniques",
       "difficulty": "easy",
-      "summaryVi": "Mỗi nhóm khách cần khách sạn đầu tiên còn đủ phòng và sau đó số phòng giảm đi.",
-      "hintVi": "Segment tree max, đi xuống nhánh trái nếu max nhánh trái đủ.",
+      "summaryVi": "Có $n$ khách sạn xếp hàng và $m$ nhóm khách đến lần lượt ($1 \\le n, m \\le 2 \\cdot 10^5$). Mỗi nhóm vào khách sạn đầu tiên còn đủ phòng cho cả nhóm, sau đó số phòng trống ở đó giảm đi.",
+      "hintVi": "Dùng segment tree max, đi xuống nhánh trái nếu max của nhánh trái đủ phòng, ngược lại đi sang nhánh phải.",
       "verified": true
     },
     {
@@ -447,8 +447,8 @@
       "url": "https://cses.fi/problemset/task/1190",
       "topic": "segment-tree-techniques",
       "difficulty": "medium",
-      "summaryVi": "Hỗ trợ cập nhật điểm và hỏi tổng đoạn con lớn nhất trên toàn mảng (cho phép rỗng).",
-      "hintVi": "Mỗi nút lưu tổng, tiền tố tốt nhất, hậu tố tốt nhất, đoạn con tốt nhất.",
+      "summaryVi": "Cho mảng $n$ số và $m$ lần cập nhật ($1 \\le n, m \\le 2 \\cdot 10^5$). Sau mỗi lần đổi giá trị một phần tử, in tổng lớn nhất của một đoạn con trên toàn mảng (cho phép đoạn rỗng).",
+      "hintVi": "Mỗi nút lưu tổng, tiền tố tốt nhất, hậu tố tốt nhất và đoạn con tốt nhất.",
       "verified": true
     },
     {
@@ -458,8 +458,8 @@
       "url": "https://cses.fi/problemset/task/1188",
       "topic": "segment-tree-techniques",
       "difficulty": "medium",
-      "summaryVi": "Xâu nhị phân bị lật bit nhiều lần, sau mỗi lần in độ dài đoạn liên tiếp giống nhau dài nhất.",
-      "hintVi": "Mỗi nút lưu run đầu, run cuối và run dài nhất cho cả hai giá trị bit.",
+      "summaryVi": "Xâu nhị phân độ dài $n$ bị lật bit $m$ lần ($1 \\le n, m \\le 2 \\cdot 10^5$). Sau mỗi lần lật, in độ dài đoạn liên tiếp dài nhất gồm các bit giống nhau.",
+      "hintVi": "Mỗi nút lưu độ dài đoạn liên tiếp ở đầu, ở cuối và đoạn dài nhất, cho cả hai giá trị bit.",
       "verified": true
     },
     {
@@ -469,8 +469,8 @@
       "url": "https://oj.uz/problem/view/BOI18_election",
       "topic": "segment-tree-techniques",
       "difficulty": "hard",
-      "summaryVi": "Bài Balkan OI 2018 trong bảng bài segment tree mở rộng của USACO Guide (cần đọc đề gốc).",
-      "hintVi": "Nút lưu nhiều đại lượng để gộp được hai đoạn.",
+      "summaryVi": "Bài Balkan OI 2018 trong danh sách bài segment tree mở rộng của USACO Guide (cần đọc đề gốc).",
+      "hintVi": "Mỗi nút lưu đủ đại lượng để gộp được hai đoạn.",
       "verified": true
     },
     {
@@ -480,8 +480,8 @@
       "url": "https://oj.vnoi.info/problem/dquery",
       "topic": "sqrt-decomposition",
       "difficulty": "easy",
-      "summaryVi": "Với nhiều truy vấn đoạn, đếm số giá trị phân biệt trong đoạn.",
-      "hintVi": "Xử lý offline bằng thuật toán Mo hoặc sắp xếp theo đầu phải kết hợp BIT.",
+      "summaryVi": "Cho dãy $n$ số và $q$ truy vấn ($1 \\le n \\le 3 \\cdot 10^4$, $1 \\le q \\le 2 \\cdot 10^5$). Mỗi truy vấn hỏi số giá trị phân biệt trong một đoạn.",
+      "hintVi": "Xử lý offline bằng thuật toán Mo, hoặc sắp truy vấn theo đầu phải và dùng BIT.",
       "verified": true
     },
     {
@@ -491,8 +491,8 @@
       "url": "https://codeforces.com/contest/576/problem/C",
       "topic": "sqrt-decomposition",
       "difficulty": "medium",
-      "summaryVi": "Sắp xếp các điểm trên mặt phẳng thành đường đi có tổng khoảng cách Manhattan không quá giới hạn.",
-      "hintVi": "Chia mặt phẳng thành dải rộng khoảng căn n và duyệt zigzag, cùng tư tưởng sắp xếp của Mo.",
+      "summaryVi": "Cho $n$ điểm có tọa độ nguyên từ 0 đến $10^6$ ($1 \\le n \\le 10^6$). Sắp các điểm thành một đường đi có tổng khoảng cách Manhattan không quá $25 \\cdot 10^8$.",
+      "hintVi": "Chia mặt phẳng thành các dải rộng khoảng $\\sqrt{n}$ rồi duyệt theo kiểu zigzag, cùng ý tưởng sắp xếp của Mo.",
       "verified": true
     },
     {
@@ -502,8 +502,8 @@
       "url": "https://codeforces.com/problemset/problem/13/E",
       "topic": "sqrt-decomposition",
       "difficulty": "medium",
-      "summaryVi": "Dãy hố với lực đẩy; cập nhật lực và mô phỏng quả bóng nhảy qua các hố.",
-      "hintVi": "Chia khối, mỗi hố lưu hố thoát khỏi khối và số bước.",
+      "summaryVi": "Dãy $N$ hố, hố thứ $i$ đẩy quả bóng tới hố $i + a_i$ ($1 \\le N, M \\le 10^5$). Xử lý $M$ thao tác: đổi lực đẩy của một hố, hoặc thả bóng vào một hố và mô phỏng đường bóng nhảy.",
+      "hintVi": "Chia khối; mỗi hố lưu hố đầu tiên ngoài khối mà bóng tới được và số bước để tới đó.",
       "verified": true
     },
     {
@@ -513,8 +513,8 @@
       "url": "https://codeforces.com/contest/86/problem/D",
       "topic": "sqrt-decomposition",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi truy vấn đoạn, tính tổng của (số lần xuất hiện)^2 nhân giá trị trên các giá trị phân biệt.",
-      "hintVi": "Áp dụng Mo, cập nhật đáp án O(1) khi thêm hoặc bớt một phần tử.",
+      "summaryVi": "Cho dãy $n$ số và $t$ truy vấn đoạn ($1 \\le n, t \\le 2 \\cdot 10^5$, $1 \\le a_i \\le 10^6$). Với mỗi đoạn, gọi $K_s$ là số lần giá trị $s$ xuất hiện trong đoạn; tính tổng $K_s^2 \\cdot s$ trên mọi giá trị $s$.",
+      "hintVi": "Áp dụng Mo; khi thêm hoặc bớt một phần tử, cập nhật đáp án trong $O(1)$.",
       "verified": true
     },
     {
@@ -524,8 +524,8 @@
       "url": "https://codeforces.com/contest/877/problem/F",
       "topic": "sqrt-decomposition",
       "difficulty": "hard",
-      "summaryVi": "Đếm đoạn con nằm trong truy vấn có tổng điểm bằng k.",
-      "hintVi": "Dùng tổng tiền tố, Mo trên các chỉ số tiền tố với mảng đếm.",
+      "summaryVi": "Cho dãy $n$ số, số $k$ và $q$ truy vấn đoạn ($1 \\le n, q \\le 10^5$). Với mỗi truy vấn, đếm số đoạn con nằm trong đoạn đó có tổng điểm bằng $k$.",
+      "hintVi": "Dùng tổng tiền tố, chạy Mo trên các chỉ số tiền tố với một mảng đếm.",
       "verified": true
     },
     {
@@ -535,8 +535,8 @@
       "url": "https://cses.fi/problemset/task/1737",
       "topic": "persistent-segment-tree",
       "difficulty": "easy",
-      "summaryVi": "Có nhiều bản sao của mảng, hỗ trợ sửa một bản và truy vấn tổng đoạn trên bản bất kỳ.",
-      "hintVi": "Mỗi bản là một gốc segment tree; sao chép bản chỉ cần giữ con trỏ gốc.",
+      "summaryVi": "Cho mảng $n$ số và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Mỗi truy vấn sửa một phần tử của một bản sao, hỏi tổng đoạn trên một bản sao, hoặc tạo thêm bản sao của một bản có sẵn.",
+      "hintVi": "Mỗi bản là một gốc segment tree; sao chép một bản chỉ cần giữ lại con trỏ gốc.",
       "verified": true
     },
     {
@@ -546,8 +546,8 @@
       "url": "https://www.spoj.com/problems/MKTHNUM/",
       "topic": "persistent-segment-tree",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi truy vấn đoạn, tìm phần tử nhỏ thứ k.",
-      "hintVi": "Dựng phiên bản theo prefix trên giá trị, đi xuống bằng hiệu hai phiên bản.",
+      "summaryVi": "Cho dãy $n$ số và $m$ truy vấn ($1 \\le n \\le 10^5$, $1 \\le m \\le 5000$). Mỗi truy vấn hỏi phần tử nhỏ thứ $k$ trong một đoạn.",
+      "hintVi": "Dựng các phiên bản theo tiền tố trên miền giá trị, đi xuống bằng hiệu hai phiên bản.",
       "verified": true
     },
     {
@@ -557,8 +557,8 @@
       "url": "https://codeforces.com/problemset/problem/522/D",
       "topic": "persistent-segment-tree",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi truy vấn đoạn, tìm khoảng cách nhỏ nhất giữa hai vị trí chứa cùng giá trị.",
-      "hintVi": "Xét các cặp vị trí liền kề cùng giá trị rồi truy vấn min trên bền vững hoặc offline.",
+      "summaryVi": "Cho dãy $n$ số và $m$ truy vấn đoạn ($1 \\le n, m \\le 5 \\cdot 10^5$). Với mỗi đoạn, tìm khoảng cách nhỏ nhất giữa hai vị trí có cùng giá trị trong đoạn.",
+      "hintVi": "Xét các cặp vị trí liền kề có cùng giá trị, rồi truy vấn min trên segment tree bền vững hoặc xử lý offline.",
       "verified": true
     },
     {
@@ -568,8 +568,8 @@
       "url": "https://www.spoj.com/problems/COT/",
       "topic": "persistent-segment-tree",
       "difficulty": "hard",
-      "summaryVi": "Trên cây có giá trị ở đỉnh, tìm giá trị nhỏ thứ k trên đường đi giữa hai đỉnh.",
-      "hintVi": "Mỗi đỉnh kế thừa phiên bản từ cha, kết hợp LCA và hiệu các phiên bản.",
+      "summaryVi": "Cây có $N$ đỉnh, mỗi đỉnh mang một giá trị, và $M$ truy vấn ($1 \\le N, M \\le 10^5$). Mỗi truy vấn hỏi giá trị nhỏ thứ $k$ trên đường đi giữa hai đỉnh.",
+      "hintVi": "Mỗi đỉnh kế thừa phiên bản của cha; kết hợp LCA và hiệu các phiên bản.",
       "verified": true
     }
   ]

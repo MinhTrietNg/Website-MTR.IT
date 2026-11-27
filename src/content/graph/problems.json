@@ -7,8 +7,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=668",
       "topic": "graph-representation",
       "difficulty": "easy",
-      "summaryVi": "Cho tọa độ và công suất phát của các con bò, chọn một con làm nguồn để tin nhắn lan được tới nhiều con nhất.",
-      "hintVi": "Hai con bò nối nhau nếu khoảng cách không vượt công suất của người phát; dựng danh sách kề (có hướng) rồi duyệt từ mỗi đỉnh.",
+      "summaryVi": "Cho tọa độ và công suất phát của $N$ con bò ($1 \\le N \\le 200$). Chọn một con làm nguồn sao cho tin nhắn lan tới được nhiều con nhất.",
+      "hintVi": "Con $i$ phát tới được con $j$ khi khoảng cách giữa hai con không vượt công suất của con $i$. Dựng danh sách kề có hướng theo luật đó rồi duyệt từ mỗi đỉnh.",
       "verified": true
     },
     {
@@ -18,8 +18,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=944",
       "topic": "graph-representation",
       "difficulty": "medium",
-      "summaryVi": "Các con bò được nối thành nhóm qua các cặp bạn bè; cần rào hình chữ nhật nhỏ nhất bao trọn một nhóm bò.",
-      "hintVi": "Dựng danh sách kề từ các cạnh, tìm từng thành phần liên thông và theo dõi min/max tọa độ của thành phần đó.",
+      "summaryVi": "Đàn bò gồm $N$ con với tọa độ cho trước, cùng $M$ cặp bạn bè ($2 \\le N \\le 10^5$, $1 \\le M < 10^5$); các cặp bạn bè nối bò thành từng nhóm. Tìm chu vi nhỏ nhất của hàng rào hình chữ nhật bao trọn một nhóm.",
+      "hintVi": "Dựng danh sách kề từ các cạnh, tìm từng thành phần liên thông và ghi lại tọa độ nhỏ nhất, lớn nhất theo mỗi trục của thành phần đó.",
       "verified": true
     },
     {
@@ -29,8 +29,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=644",
       "topic": "dfs",
       "difficulty": "easy",
-      "summaryVi": "Đóng dần từng chuồng theo thứ tự cho trước, sau mỗi lần cho biết các chuồng còn lại có liên thông hay không.",
-      "hintVi": "Với dữ liệu nhỏ có thể chạy DFS lại sau mỗi lần xóa đỉnh; tránh dùng đỉnh đã bị đóng khi duyệt.",
+      "summaryVi": "Trang trại gồm $N$ chuồng và $M$ con đường ($1 \\le N, M \\le 3000$). Đóng dần từng chuồng theo thứ tự cho trước; sau mỗi lần, cho biết các chuồng còn mở có liên thông hay không.",
+      "hintVi": "Dữ liệu nhỏ nên chạy lại DFS sau mỗi lần xóa đỉnh là đủ. Khi duyệt, nhớ bỏ qua các chuồng đã đóng.",
       "verified": true
     },
     {
@@ -40,8 +40,8 @@
       "url": "https://cses.fi/problemset/task/1674",
       "topic": "dfs",
       "difficulty": "easy",
-      "summaryVi": "Cho cây công ty gốc là giám đốc, với mỗi nhân viên đếm số cấp dưới trực tiếp và gián tiếp của người đó.",
-      "hintVi": "Dùng DFS và cộng dồn kích thước cây con từ lá lên gốc; chú ý giới hạn n lớn nên cân nhắc độ sâu đệ quy.",
+      "summaryVi": "Cho cây công ty gồm $n$ nhân viên, gốc là giám đốc ($1 \\le n \\le 2 \\cdot 10^5$). Với mỗi nhân viên, đếm số cấp dưới trực tiếp và gián tiếp của người đó.",
+      "hintVi": "Dùng DFS cộng dồn kích thước cây con từ lá lên gốc. Vì $n$ lớn, cần để ý độ sâu đệ quy.",
       "verified": true
     },
     {
@@ -51,8 +51,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=570",
       "topic": "dfs",
       "difficulty": "medium",
-      "summaryVi": "Bessie đi trong lưới các phòng, mỗi phòng có công tắc bật đèn các phòng khác; đếm số phòng tối đa có thể bật đèn.",
-      "hintVi": "Chỉ đi vào phòng đã sáng; mỗi lần bật được phòng mới thì thử lại các phòng kề đã biết, lặp đến khi không đổi.",
+      "summaryVi": "Bessie đi trong lưới $N \\times N$ phòng ($2 \\le N \\le 100$), mỗi phòng có công tắc bật đèn một số phòng khác. Đếm số phòng nhiều nhất có thể bật đèn.",
+      "hintVi": "Chỉ đi vào phòng đã sáng. Mỗi lần bật được phòng mới thì thử lại các phòng kề đã biết, lặp tới khi không còn thay đổi.",
       "verified": true
     },
     {
@@ -62,8 +62,8 @@
       "url": "https://codeforces.com/contest/1365/problem/D",
       "topic": "bfs",
       "difficulty": "easy",
-      "summaryVi": "Chặn một số ô trong mê cung sao cho mọi người tốt thoát được ra lối ra còn người xấu thì không.",
-      "hintVi": "Chặn mọi ô trống kề người xấu, rồi BFS từ lối ra kiểm tra điều kiện về người tốt và người xấu.",
+      "summaryVi": "Mê cung $n \\times m$ ($1 \\le n, m \\le 50$) có người tốt và người xấu. Chặn một số ô trống sao cho mọi người tốt thoát được ra lối ra còn người xấu thì không.",
+      "hintVi": "Chặn mọi ô trống kề người xấu, rồi BFS từ lối ra để kiểm tra mọi người tốt tới được và không người xấu nào tới được.",
       "verified": true
     },
     {
@@ -73,8 +73,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=380",
       "topic": "bfs",
       "difficulty": "medium",
-      "summaryVi": "Trượt tuyết trên lưới độ cao, chỉ đi giữa hai ô kề nếu chênh lệch độ cao không quá D; tìm D nhỏ nhất để tới được mọi điểm mốc.",
-      "hintVi": "Tìm kiếm nhị phân theo D; với mỗi D dùng BFS kiểm tra các mốc có cùng thành phần liên thông không.",
+      "summaryVi": "Trượt tuyết trên lưới độ cao $M \\times N$ ($1 \\le M, N \\le 500$), chỉ đi giữa hai ô kề khi độ cao chênh không quá $D$. Tìm $D$ nhỏ nhất để các điểm mốc đi được tới nhau.",
+      "hintVi": "Tìm kiếm nhị phân theo $D$. Với mỗi $D$, dùng BFS kiểm tra các mốc có cùng một thành phần liên thông không.",
       "verified": true
     },
     {
@@ -84,8 +84,8 @@
       "url": "https://cses.fi/problemset/task/1666",
       "topic": "connected-components",
       "difficulty": "easy",
-      "summaryVi": "Cho các thành phố và đường đã có, tìm số đường tối thiểu cần xây thêm để mọi thành phố đều đi được tới nhau.",
-      "hintVi": "Đếm số thành phần liên thông k; đáp án là k-1, nối đại diện của các thành phần liên tiếp.",
+      "summaryVi": "Cho $n$ thành phố và $m$ con đường ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm số đường ít nhất cần xây thêm để mọi thành phố đi được tới nhau.",
+      "hintVi": "Đếm số thành phần liên thông $k$, đáp án là $k - 1$: nối đại diện của các thành phần liền nhau.",
       "verified": true
     },
     {
@@ -95,8 +95,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=1159",
       "topic": "connected-components",
       "difficulty": "medium",
-      "summaryVi": "Thêm tối đa hai con đường để chuồng 1 đến được chuồng N sao cho tổng chi phí (bình phương độ chênh) nhỏ nhất.",
-      "hintVi": "Tìm thành phần chứa 1 và chứa N; xét các phương án nối trực tiếp hoặc qua một thành phần trung gian, dùng tìm kiếm trên mảng đã sắp.",
+      "summaryVi": "Cho $N$ cánh đồng và $M$ con đường ($1 \\le N \\le 10^5$, $0 \\le M \\le 10^5$). Thêm tối đa hai con đường để đi được từ cánh đồng 1 tới cánh đồng $N$; nối cánh đồng $i$ với $j$ tốn $(i - j)^2$. Tìm tổng chi phí nhỏ nhất.",
+      "hintVi": "Tìm thành phần chứa 1 và thành phần chứa $N$. Xét nối thẳng hai thành phần đó hoặc nối qua một thành phần trung gian, dùng tìm kiếm nhị phân trên mảng đã sắp xếp.",
       "verified": true
     },
     {
@@ -106,8 +106,8 @@
       "url": "https://codeforces.com/problemset/problem/920/E",
       "topic": "connected-components",
       "difficulty": "hard",
-      "summaryVi": "Cho đồ thị bù (cho biết các cạnh KHÔNG có), tìm số và kích thước các thành phần liên thông.",
-      "hintVi": "BFS nhưng giữ tập các đỉnh chưa thăm; mỗi lần chỉ lấy ra các đỉnh không bị cấm, nhờ đó mỗi đỉnh/cạnh được xử lý một lần.",
+      "summaryVi": "Cho đồ thị $n$ đỉnh, đề chỉ liệt kê $m$ cặp đỉnh không có cạnh, mọi cặp còn lại đều có cạnh ($1 \\le n \\le 2 \\cdot 10^5$). Tìm số thành phần liên thông và kích thước từng thành phần.",
+      "hintVi": "BFS nhưng giữ tập các đỉnh chưa thăm. Mỗi lần chỉ lấy ra những đỉnh không bị cấm, nhờ đó mỗi đỉnh và mỗi cặp cấm chỉ được xử lý một lần.",
       "verified": true
     },
     {
@@ -117,8 +117,8 @@
       "url": "https://cses.fi/problemset/task/1192",
       "topic": "flood-fill",
       "difficulty": "easy",
-      "summaryVi": "Đếm số phòng (vùng ô trống liên thông) trên bản đồ lưới gồm tường và sàn.",
-      "hintVi": "Mỗi lần gặp ô sàn chưa thăm thì tăng đáp án và loang (DFS/BFS) toàn bộ vùng đó.",
+      "summaryVi": "Bản đồ lưới $n \\times m$ gồm tường và sàn ($1 \\le n, m \\le 1000$). Đếm số phòng, tức số vùng ô sàn liên thông.",
+      "hintVi": "Gặp ô sàn chưa thăm thì tăng đáp án và loang (DFS hoặc BFS) hết vùng đó.",
       "verified": true
     },
     {
@@ -128,8 +128,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=895",
       "topic": "flood-fill",
       "difficulty": "easy",
-      "summaryVi": "Trên lưới kem, tìm khối kem liên thông có diện tích lớn nhất (nếu hòa thì chu vi nhỏ nhất) và in ra diện tích, chu vi.",
-      "hintVi": "Loang từng khối, đồng thời đếm số cạnh ô kem tiếp giáp ô trống hoặc biên lưới để ra chu vi.",
+      "summaryVi": "Trên lưới kem $N \\times N$ ($1 \\le N \\le 1000$), tìm khối kem liên thông có diện tích lớn nhất, nếu bằng nhau thì lấy khối có chu vi nhỏ nhất. In diện tích và chu vi của khối đó.",
+      "hintVi": "Loang từng khối, đồng thời đếm số cạnh ô kem giáp ô trống hoặc biên lưới để ra chu vi.",
       "verified": true
     },
     {
@@ -139,8 +139,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=596",
       "topic": "flood-fill",
       "difficulty": "medium",
-      "summaryVi": "Cho đường hàng rào dạng chuỗi bước đi, tính số cổng tối thiểu cần để có thể đi tới mọi vùng bị hàng rào chia ra.",
-      "hintVi": "Nhân đôi tọa độ để hàng rào chiếm ô riêng rồi đếm số vùng liên thông của phần không bị rào, trừ đi vùng bên ngoài.",
+      "summaryVi": "Hàng rào được cho bằng một dãy $N$ bước đi ($1 \\le N \\le 1000$). Tính số cổng ít nhất cần mở để đi được tới mọi vùng mà hàng rào chia ra.",
+      "hintVi": "Nhân đôi tọa độ để hàng rào chiếm ô riêng, rồi đếm số vùng liên thông của phần không bị rào. Đáp án là số vùng trừ đi 1 (vùng bên ngoài).",
       "verified": true
     },
     {
@@ -150,8 +150,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=860",
       "topic": "flood-fill",
       "difficulty": "medium",
-      "summaryVi": "Trên lưới chữ số, các khối cùng chữ số liên thông có kích thước từ K trở lên bị xóa rồi các ô phía trên rơi xuống; lặp đến khi hết khối để xóa.",
-      "hintVi": "Mỗi vòng: loang tìm các khối đủ lớn, xóa chúng, mô phỏng trọng lực theo từng cột, dừng khi không còn khối nào bị xóa.",
+      "summaryVi": "Lưới chữ số có $N$ hàng và 10 cột ($1 \\le N \\le 100$). Các khối liên thông cùng chữ số có từ $K$ ô trở lên bị xóa, rồi các ô phía trên rơi xuống. Lặp lại tới khi không còn khối nào để xóa.",
+      "hintVi": "Mỗi vòng: loang tìm các khối đủ lớn, xóa chúng, mô phỏng trọng lực theo từng cột. Dừng khi không còn khối nào bị xóa.",
       "verified": true
     },
     {
@@ -161,7 +161,7 @@
       "url": "https://cses.fi/problemset/task/1667",
       "topic": "shortest-path-unweighted",
       "difficulty": "easy",
-      "summaryVi": "Tìm đường đi qua ít máy tính nhất từ máy 1 đến máy n và in ra một đường đi như vậy.",
+      "summaryVi": "Mạng gồm $n$ máy tính và $m$ đường nối ($2 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm đường đi qua ít máy tính nhất từ máy 1 tới máy $n$ và in ra một đường như vậy.",
       "hintVi": "BFS từ đỉnh 1 và lưu đỉnh cha để truy vết đường đi.",
       "verified": true
     },
@@ -172,7 +172,7 @@
       "url": "https://cses.fi/problemset/task/1193",
       "topic": "shortest-path-unweighted",
       "difficulty": "easy",
-      "summaryVi": "Tìm đường ngắn nhất từ A đến B trong mê cung lưới và in dãy các bước U/D/L/R.",
+      "summaryVi": "Tìm đường ngắn nhất từ ô `'A'` tới ô `'B'` trong mê cung lưới $n \\times m$ ($1 \\le n, m \\le 1000$). In đường đi dưới dạng xâu các ký tự `'U'`, `'D'`, `'L'`, `'R'`.",
       "hintVi": "BFS trên lưới, lưu hướng đi vào từng ô để truy ngược đường.",
       "verified": true
     },
@@ -183,8 +183,8 @@
       "url": "https://cses.fi/problemset/task/1194",
       "topic": "shortest-path-unweighted",
       "difficulty": "medium",
-      "summaryVi": "Bạn phải thoát khỏi mê cung có nhiều quái vật cùng di chuyển; tìm đường đến biên mà luôn tới ô trước quái vật.",
-      "hintVi": "BFS đa nguồn từ mọi quái vật để có thời gian chúng tới từng ô, rồi BFS cho người và chỉ đi vào ô khi tới sớm hơn.",
+      "summaryVi": "Người chơi phải thoát khỏi mê cung $n \\times m$ ($1 \\le n, m \\le 1000$) có nhiều quái vật cùng di chuyển. Tìm đường ra biên sao cho luôn tới mỗi ô trước mọi quái vật.",
+      "hintVi": "BFS nhiều nguồn từ mọi quái vật để biết thời điểm chúng tới từng ô. Sau đó BFS cho người, chỉ đi vào ô mà người tới sớm hơn quái vật.",
       "verified": true
     },
     {
@@ -194,8 +194,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=620",
       "topic": "shortest-path-unweighted",
       "difficulty": "medium",
-      "summaryVi": "Có hai xô sữa dung tích X, Y; sau tối đa K thao tác đổ, đổ đầy, đổ sang nhau, lượng sữa trong xô lớn có thể gần M nhất là bao nhiêu.",
-      "hintVi": "Coi mỗi trạng thái (lượng ở xô 1, lượng ở xô 2) là một đỉnh, các thao tác là cạnh, và BFS theo số bước.",
+      "summaryVi": "Có hai xô dung tích $X$ và $Y$ ($1 \\le X, Y \\le 100$). Mỗi thao tác là đổ đầy một xô, đổ hết một xô hoặc rót từ xô này sang xô kia. Sau tối đa $K$ thao tác ($1 \\le K \\le 100$), tìm tổng lượng sữa trong hai xô gần $M$ nhất ($1 \\le M \\le 200$).",
+      "hintVi": "Coi mỗi trạng thái (lượng sữa ở xô 1, lượng sữa ở xô 2) là một đỉnh, mỗi thao tác là một cạnh, rồi BFS theo số bước.",
       "verified": true
     },
     {
@@ -205,8 +205,8 @@
       "url": "https://cses.fi/problemset/task/1668",
       "topic": "bipartite",
       "difficulty": "easy",
-      "summaryVi": "Chia các học sinh thành hai đội sao cho không cặp bạn bè nào ở cùng một đội, hoặc báo không thể.",
-      "hintVi": "Tô hai màu bằng BFS/DFS; gặp cạnh nối hai đỉnh cùng màu thì không tồn tại cách chia.",
+      "summaryVi": "Chia $n$ học sinh thành hai đội sao cho không cặp bạn bè nào cùng đội, hoặc báo không thể ($1 \\le n \\le 10^5$, có $m \\le 2 \\cdot 10^5$ cặp bạn bè).",
+      "hintVi": "Tô hai màu bằng BFS hoặc DFS; gặp cạnh nối hai đỉnh cùng màu thì không có cách chia.",
       "verified": true
     },
     {
@@ -216,8 +216,8 @@
       "url": "https://codeforces.com/contest/862/problem/B",
       "topic": "bipartite",
       "difficulty": "easy",
-      "summaryVi": "Cho một cây, thêm số cạnh tối đa sao cho đồ thị vẫn hai phía và không có cạnh song song hay khuyên.",
-      "hintVi": "Cây luôn hai phía; đếm kích thước hai phần a và b, số cạnh tối đa của đồ thị hai phía đầy đủ là a*b, trừ đi n-1 cạnh đã có.",
+      "summaryVi": "Cho một cây $n$ đỉnh ($1 \\le n \\le 10^5$). Thêm nhiều cạnh nhất sao cho đồ thị vẫn hai phía và không có cạnh song song hay khuyên.",
+      "hintVi": "Cây luôn là đồ thị hai phía. Đếm kích thước hai phía $a$ và $b$; đồ thị hai phía đầy đủ có $a b$ cạnh, trừ đi $n - 1$ cạnh đã có.",
       "verified": true
     },
     {
@@ -227,8 +227,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=920",
       "topic": "bipartite",
       "difficulty": "easy",
-      "summaryVi": "Các ràng buộc cho biết hai đồng cỏ phải cùng loại hay khác loại cỏ; đếm số cách trồng hợp lệ biểu diễn dưới dạng chuỗi nhị phân.",
-      "hintVi": "Mỗi ràng buộc là một cạnh có nhãn cùng/khác, tô màu từng thành phần liên thông; nếu mâu thuẫn thì đáp án 0, nếu không thì mỗi thành phần có 2 lựa chọn.",
+      "summaryVi": "Nông trại gồm $N$ đồng cỏ, kèm $M$ ràng buộc ($2 \\le N \\le 10^5$, $1 \\le M \\le 10^5$), mỗi ràng buộc cho biết hai đồng cỏ phải trồng cùng loại hay khác loại cỏ. Đếm số cách trồng hợp lệ và in kết quả ở dạng nhị phân.",
+      "hintVi": "Mỗi ràng buộc là một cạnh có nhãn cùng hoặc khác; tô màu từng thành phần liên thông. Có mâu thuẫn thì đáp án là 0, không thì mỗi thành phần có 2 lựa chọn.",
       "verified": true
     },
     {
@@ -238,8 +238,8 @@
       "url": "https://codeforces.com/problemset/problem/1176/E",
       "topic": "bipartite",
       "difficulty": "medium",
-      "summaryVi": "Chọn tối đa n/2 đỉnh sao cho mọi đỉnh hoặc được chọn hoặc kề với một đỉnh được chọn.",
-      "hintVi": "Tô hai màu đồ thị liên thông theo tính chẵn lẻ khoảng cách BFS; một trong hai lớp màu có không quá n/2 đỉnh và luôn phủ được tất cả.",
+      "summaryVi": "Cho đồ thị liên thông $n$ đỉnh ($2 \\le n \\le 2 \\cdot 10^5$). Chọn không quá $\\lfloor n/2 \\rfloor$ đỉnh sao cho mỗi đỉnh hoặc được chọn, hoặc kề với một đỉnh được chọn.",
+      "hintVi": "Tô hai màu theo tính chẵn lẻ của khoảng cách BFS. Một trong hai lớp màu có không quá $\\lfloor n/2 \\rfloor$ đỉnh và luôn phủ được mọi đỉnh.",
       "verified": true
     },
     {
@@ -249,8 +249,8 @@
       "url": "https://oj.vnoi.info/problem/dsu_o",
       "topic": "bipartite",
       "difficulty": "medium",
-      "summaryVi": "Thêm lần lượt các cạnh vào đồ thị rỗng và cho biết vị trí cạnh đầu tiên khiến đồ thị không còn là đồ thị hai phía, hoặc -1 nếu không bao giờ xảy ra.",
-      "hintVi": "Dùng DSU có thêm thông tin tính chẵn lẻ (cùng phía hay khác phía) so với đại diện; hoặc tìm kiếm nhị phân kết hợp tô màu.",
+      "summaryVi": "Thêm lần lượt các cạnh vào đồ thị rỗng. Cho biết thứ tự của cạnh đầu tiên làm đồ thị không còn hai phía, hoặc in `-1` nếu điều đó không xảy ra.",
+      "hintVi": "Dùng DSU lưu thêm tính chẵn lẻ của mỗi đỉnh (cùng phía hay khác phía) so với đại diện; hoặc tìm kiếm nhị phân kết hợp tô màu.",
       "verified": true
     },
     {
@@ -260,8 +260,8 @@
       "url": "https://codeforces.com/contest/1991/problem/E",
       "topic": "bipartite",
       "difficulty": "hard",
-      "summaryVi": "Bài tương tác trên đồ thị: kết quả trò chơi tô màu đỉnh giữa hai người phụ thuộc vào việc đồ thị có phải hai phía hay không.",
-      "hintVi": "Kiểm tra tính hai phía trước khi chơi, rồi xây chiến lược tương ứng cho từng trường hợp.",
+      "summaryVi": "Bài tương tác trên đồ thị $n$ đỉnh, $m$ cạnh ($1 \\le n, m \\le 10^4$). Kết quả trò chơi tô màu đỉnh giữa hai người phụ thuộc vào việc đồ thị có hai phía hay không.",
+      "hintVi": "Kiểm tra tính hai phía trước khi chơi, rồi dựng chiến lược riêng cho từng trường hợp.",
       "verified": true
     },
     {
@@ -271,8 +271,8 @@
       "url": "https://cses.fi/problemset/task/1669",
       "topic": "cycle-detection",
       "difficulty": "medium",
-      "summaryVi": "Tìm một chu trình (đi qua ít nhất 3 thành phố, không lặp đỉnh) trong đồ thị vô hướng và in ra, hoặc báo không có.",
-      "hintVi": "DFS có lưu đỉnh cha; gặp cạnh tới đỉnh đã thăm khác cha thì lần ngược theo mảng cha để dựng chu trình.",
+      "summaryVi": "Bản đồ gồm $n$ thành phố và $m$ con đường hai chiều ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm và in một chu trình qua ít nhất 3 thành phố, không lặp đỉnh, hoặc báo không có.",
+      "hintVi": "DFS có lưu đỉnh cha. Gặp cạnh tới một đỉnh đã thăm khác cha thì lần ngược theo mảng cha để dựng chu trình.",
       "verified": true
     },
     {
@@ -282,7 +282,7 @@
       "url": "https://cses.fi/problemset/task/1678",
       "topic": "cycle-detection",
       "difficulty": "medium",
-      "summaryVi": "Tìm một chu trình có hướng trong đồ thị đường bay một chiều và in ra các thành phố trên chu trình.",
+      "summaryVi": "Cho $n$ thành phố và $m$ đường bay một chiều ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm một chu trình có hướng và in các thành phố trên chu trình đó.",
       "hintVi": "DFS ba màu (chưa thăm, đang trong ngăn xếp, đã xong); gặp cạnh tới đỉnh đang trong ngăn xếp là có chu trình.",
       "verified": true
     },
@@ -293,8 +293,8 @@
       "url": "https://cses.fi/problemset/task/1751",
       "topic": "cycle-detection",
       "difficulty": "hard",
-      "summaryVi": "Mỗi hành tinh có một cổng dịch chuyển tới hành tinh khác; với mỗi hành tinh đếm số bước đi trước khi gặp lại hành tinh đã đến.",
-      "hintVi": "Đồ thị mỗi đỉnh có đúng một cạnh ra; xác định các chu trình và độ dài, sau đó đỉnh nằm ngoài chu trình có đáp án bằng 1 + đáp án của đỉnh kế tiếp.",
+      "summaryVi": "Vũ trụ gồm $n$ hành tinh ($1 \\le n \\le 2 \\cdot 10^5$), mỗi hành tinh có một cổng dịch chuyển tới một hành tinh khác. Với mỗi hành tinh xuất phát, đếm số lần dịch chuyển trước khi gặp lại một hành tinh đã đi qua.",
+      "hintVi": "Mỗi đỉnh có đúng một cạnh ra. Tìm các chu trình và độ dài của chúng; đỉnh nằm ngoài chu trình có đáp án bằng 1 cộng đáp án của đỉnh kế tiếp.",
       "verified": true
     },
     {
@@ -304,8 +304,8 @@
       "url": "https://atcoder.jp/contests/abc176/tasks/abc176_d",
       "topic": "bfs-01",
       "difficulty": "medium",
-      "summaryVi": "Trên lưới, có thể đi sang ô kề mở hoặc dùng phép dịch chuyển tới ô mở trong hình vuông 5x5; tìm số lần dịch chuyển ít nhất để tới đích.",
-      "hintVi": "Đi bộ tốn 0, dịch chuyển tốn 1; dùng hàng đợi hai đầu (deque) để chạy BFS 0-1.",
+      "summaryVi": "Trên lưới $H \\times W$ ($1 \\le H, W \\le 10^3$), mỗi bước được đi sang ô mở kề cạnh, hoặc dùng phép dịch chuyển tới một ô mở trong hình vuông $5 \\times 5$ quanh mình. Tìm số lần dịch chuyển ít nhất để tới đích.",
+      "hintVi": "Đi bộ tốn 0, dịch chuyển tốn 1; dùng hàng đợi hai đầu (deque) để chạy 0-1 BFS.",
       "verified": true
     },
     {
@@ -315,8 +315,8 @@
       "url": "https://codeforces.com/problemset/problem/1063/B",
       "topic": "bfs-01",
       "difficulty": "medium",
-      "summaryVi": "Trong mê cung lưới, số bước sang trái và sang phải bị giới hạn; đếm số ô có thể đến được từ ô xuất phát.",
-      "hintVi": "Số bước lên/xuống không bị giới hạn nên chỉ cần tối thiểu hóa số bước sang trái (số bước phải suy ra); dùng BFS 0-1 với deque.",
+      "summaryVi": "Mê cung lưới $n \\times m$ ($1 \\le n, m \\le 2000$); số bước sang trái không quá $x$, số bước sang phải không quá $y$. Đếm số ô tới được từ ô xuất phát.",
+      "hintVi": "Số bước lên, xuống không bị giới hạn. Số bước sang phải suy ra được từ số bước sang trái, nên chỉ cần làm nhỏ nhất số bước sang trái bằng 0-1 BFS với deque.",
       "verified": false
     },
     {
@@ -326,8 +326,8 @@
       "url": "https://codeforces.com/problemset/problem/173/B",
       "topic": "bfs-01",
       "difficulty": "medium",
-      "summaryVi": "Trên lưới có các ô chứa tia laser/gương, tìm cách đưa tia từ cạnh này sang cạnh kia với số lần đổi hướng ít nhất.",
-      "hintVi": "Mô hình hóa theo đồ thị hai loại đỉnh hàng và cột, cạnh có trọng số 0 hoặc 1 rồi dùng BFS 0-1. Cần xác nhận lại đề trước khi đăng.",
+      "summaryVi": "Trên lưới $n \\times m$ ($2 \\le n, m \\le 1000$) có các ô chứa tia laser hoặc gương. Tìm cách đưa tia từ cạnh này sang cạnh kia với số lần đổi hướng ít nhất.",
+      "hintVi": "Mô hình hóa bằng đồ thị có hai loại đỉnh là hàng và cột, cạnh có trọng số 0 hoặc 1, rồi chạy 0-1 BFS. Cần xác nhận lại đề trước khi đăng.",
       "verified": false
     },
     {
@@ -337,8 +337,8 @@
       "url": "https://cses.fi/problemset/task/1671",
       "topic": "dijkstra",
       "difficulty": "easy",
-      "summaryVi": "Tính đường bay rẻ nhất từ thành phố 1 tới mọi thành phố khác trong đồ thị có hướng có trọng số dương.",
-      "hintVi": "Dijkstra với priority_queue; nhớ dùng kiểu long long cho khoảng cách.",
+      "summaryVi": "Bản đồ gồm $n$ thành phố và $m$ đường bay một chiều có giá dương ($2 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tính chi phí rẻ nhất từ thành phố 1 tới mọi thành phố.",
+      "hintVi": "Dijkstra với `priority_queue`; nhớ dùng `long long` cho khoảng cách.",
       "verified": true
     },
     {
@@ -348,8 +348,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=861",
       "topic": "dijkstra",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi đồng cỏ, xác định xem Bessie có thể rẽ qua một đống cỏ khô để ăn mà không đi chậm hơn đường ngắn nhất tới chuồng hay không.",
-      "hintVi": "Chạy Dijkstra từ chuồng, rồi Dijkstra đa nguồn từ các đống cỏ với khoảng cách ban đầu là d[chuồng] trừ giá trị đống cỏ; so sánh hai kết quả.",
+      "summaryVi": "Trang trại gồm $N$ đồng cỏ, $M$ con đường và $K$ đống cỏ khô ($2 \\le N \\le 5 \\cdot 10^4$, $1 \\le M \\le 10^5$). Với mỗi đồng cỏ, xác định con bò ở đó có thể rẽ qua một đống cỏ khô để ăn mà không chậm hơn đường ngắn nhất về chuồng không.",
+      "hintVi": "Chạy Dijkstra từ chuồng. Sau đó chạy Dijkstra nhiều nguồn từ các đống cỏ. Khoảng cách ban đầu tại mỗi đống cỏ bằng khoảng cách từ chuồng tới nó trừ đi giá trị của nó; cuối cùng so sánh hai kết quả.",
       "verified": true
     },
     {
@@ -359,8 +359,8 @@
       "url": "https://oj.vnoi.info/problem/vr_dijkstra_sgraph",
       "topic": "dijkstra",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi đỉnh từ 2 đến n, tìm chu trình ngắn nhất xuất phát từ 1, đi qua đỉnh đó và quay về 1 trong đồ thị có hướng có trọng số, hoặc -1.",
-      "hintVi": "Đáp án cho đỉnh v là d(1,v) + d(v,1); chạy Dijkstra trên đồ thị gốc và trên đồ thị đảo chiều cạnh.",
+      "summaryVi": "Cho đồ thị có hướng có trọng số. Với mỗi đỉnh từ 2 tới $n$, tìm chu trình ngắn nhất xuất phát từ đỉnh 1, đi qua đỉnh đó rồi quay về 1, hoặc in `-1`.",
+      "hintVi": "Đáp án cho đỉnh $v$ là $d(1, v) + d(v, 1)$. Chạy Dijkstra trên đồ thị gốc và trên đồ thị đảo chiều cạnh.",
       "verified": true
     },
     {
@@ -370,8 +370,8 @@
       "url": "https://cses.fi/problemset/task/1195",
       "topic": "dijkstra",
       "difficulty": "medium",
-      "summaryVi": "Tìm chi phí nhỏ nhất đi từ thành phố 1 đến n khi được giảm một nửa giá đúng một chuyến bay.",
-      "hintVi": "Dijkstra trên đồ thị trạng thái (đỉnh, đã dùng giảm giá hay chưa), hoặc dùng hai lần Dijkstra từ đầu và từ cuối.",
+      "summaryVi": "Mạng bay gồm $n$ thành phố và $m$ chuyến bay ($2 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm chi phí nhỏ nhất đi từ thành phố 1 tới $n$ khi được giảm nửa giá đúng một chuyến bay.",
+      "hintVi": "Dijkstra trên đồ thị trạng thái (đỉnh, đã dùng phiếu giảm giá hay chưa), hoặc chạy Dijkstra hai lần từ đầu và từ cuối.",
       "verified": true
     },
     {
@@ -381,8 +381,8 @@
       "url": "https://cses.fi/problemset/task/1202",
       "topic": "dijkstra",
       "difficulty": "medium",
-      "summaryVi": "Với các đường bay rẻ nhất từ 1 tới n, tính chi phí nhỏ nhất, số đường đi, số chuyến bay ít nhất và nhiều nhất trên một đường như vậy.",
-      "hintVi": "Chạy Dijkstra và duy trì thêm ba mảng cập nhật cùng lúc: số cách (modulo), số cạnh min, số cạnh max, khi gặp đường ngắn bằng nhau thì cộng dồn.",
+      "summaryVi": "Giữa $n$ thành phố có $m$ chuyến bay ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Xét các hành trình rẻ nhất từ 1 tới $n$. In chi phí nhỏ nhất, số hành trình như vậy (modulo $10^9 + 7$), số chuyến bay ít nhất và nhiều nhất trên một hành trình.",
+      "hintVi": "Chạy Dijkstra và cập nhật thêm ba mảng cùng lúc: số cách (theo modulo), số cạnh ít nhất, số cạnh nhiều nhất. Gặp đường dài bằng đường tốt nhất thì cộng dồn số cách và cập nhật hai mảng còn lại.",
       "verified": true
     },
     {
@@ -392,8 +392,8 @@
       "url": "https://cses.fi/problemset/task/1196",
       "topic": "dijkstra",
       "difficulty": "hard",
-      "summaryVi": "Tìm k giá trị chi phí nhỏ nhất (cho phép trùng đường) của các hành trình từ thành phố 1 đến thành phố n.",
-      "hintVi": "Mở rộng Dijkstra: mỗi đỉnh cho phép được lấy ra khỏi hàng đợi tối đa k lần, lưu k giá trị nhỏ nhất bằng max-heap.",
+      "summaryVi": "Với $n$ thành phố và $m$ chuyến bay ($2 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm $k$ giá nhỏ nhất ($1 \\le k \\le 10$) của các hành trình từ thành phố 1 tới $n$; một hành trình được đi qua một thành phố nhiều lần.",
+      "hintVi": "Mở rộng Dijkstra: mỗi đỉnh được lấy ra khỏi hàng đợi tối đa $k$ lần; lưu $k$ giá trị nhỏ nhất bằng max-heap.",
       "verified": true
     },
     {
@@ -403,8 +403,8 @@
       "url": "https://cses.fi/problemset/task/1673",
       "topic": "bellman-ford",
       "difficulty": "medium",
-      "summaryVi": "Tìm điểm số lớn nhất khi đi từ phòng 1 đến phòng n qua các đường có điểm cộng/trừ, hoặc -1 nếu có thể tăng điểm vô hạn.",
-      "hintVi": "Đổi dấu để tìm đường ngắn nhất, Bellman-Ford; chỉ tính chu trình âm nếu nó vừa đến được từ 1 vừa tới được n.",
+      "summaryVi": "Trò chơi gồm $n$ phòng và $m$ đường hầm một chiều có điểm cộng hoặc trừ ($1 \\le n \\le 2500$, $1 \\le m \\le 5000$). Tìm điểm lớn nhất khi đi từ phòng 1 tới phòng $n$, hoặc in `-1` nếu điểm có thể tăng vô hạn.",
+      "hintVi": "Đổi dấu trọng số để thành bài đường đi ngắn nhất rồi chạy Bellman-Ford. Chỉ tính chu trình âm nếu nó vừa tới được từ 1, vừa đi tới được $n$.",
       "verified": true
     },
     {
@@ -414,8 +414,8 @@
       "url": "https://cses.fi/problemset/task/1197",
       "topic": "bellman-ford",
       "difficulty": "medium",
-      "summaryVi": "Cho đồ thị có hướng có trọng số âm, tìm và in một chu trình có tổng trọng số âm nếu tồn tại.",
-      "hintVi": "Chạy Bellman-Ford từ nguồn ảo (khởi tạo mọi d = 0); nếu vòng lặp thứ n còn cập nhật được thì lần theo mảng cha n bước để vào chu trình.",
+      "summaryVi": "Đồ thị có hướng gồm $n$ đỉnh, $m$ cạnh ($1 \\le n \\le 2500$, $1 \\le m \\le 5000$), trọng số có thể âm. Tìm và in một chu trình có tổng trọng số âm nếu có.",
+      "hintVi": "Chạy Bellman-Ford từ một nguồn ảo, tức khởi tạo mọi khoảng cách bằng 0. Nếu vòng thứ $n$ còn cập nhật được thì lần theo mảng cha $n$ bước để vào chu trình.",
       "verified": true
     },
     {
@@ -425,8 +425,8 @@
       "url": "https://cses.fi/problemset/task/1672",
       "topic": "floyd-warshall",
       "difficulty": "easy",
-      "summaryVi": "Trả lời nhiều truy vấn về khoảng cách ngắn nhất giữa hai thành phố bất kỳ trong đồ thị vô hướng.",
-      "hintVi": "n nhỏ (500), chạy Floyd-Warshall một lần; chú ý có thể có cạnh song song và giá trị vô cùng.",
+      "summaryVi": "Bản đồ vô hướng gồm $n$ thành phố, $m$ con đường, kèm $q$ truy vấn ($1 \\le n \\le 500$, $1 \\le q \\le 10^5$). Trả lời khoảng cách ngắn nhất giữa hai thành phố cho từng truy vấn.",
+      "hintVi": "Vì $n \\le 500$ nên chạy Floyd-Warshall một lần. Chú ý cạnh song song và cặp thành phố không có đường đi (khoảng cách vô cùng).",
       "verified": true
     },
     {
@@ -436,8 +436,8 @@
       "url": "https://oj.vnoi.info/problem/floyd",
       "topic": "floyd-warshall",
       "difficulty": "easy",
-      "summaryVi": "Cho đồ thị vô hướng trọng số dương, trả lời các truy vấn hỏi khoảng cách ngắn nhất hoặc in một đường đi ngắn nhất giữa hai đỉnh.",
-      "hintVi": "Với đồ thị nhỏ dùng Floyd-Warshall và lưu thêm mảng next/trace để dựng lại đường đi.",
+      "summaryVi": "Cho đồ thị vô hướng trọng số dương. Mỗi truy vấn hỏi khoảng cách ngắn nhất, hoặc yêu cầu in một đường đi ngắn nhất giữa hai đỉnh.",
+      "hintVi": "Đồ thị nhỏ nên dùng Floyd-Warshall, lưu thêm mảng `next` hoặc `trace` để dựng lại đường đi.",
       "verified": true
     },
     {
@@ -447,8 +447,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=971",
       "topic": "floyd-warshall",
       "difficulty": "hard",
-      "summaryVi": "Biến đổi một chuỗi chữ cái thành chuỗi gồm các đoạn liên tiếp cùng chữ cái, mỗi đoạn dài ít nhất K, với tổng chi phí đổi chữ nhỏ nhất.",
-      "hintVi": "Dùng Floyd-Warshall tính chi phí đổi giữa mọi cặp chữ cái, rồi quy hoạch động với tiền tố tổng chi phí chuyển cả đoạn sang một chữ cái.",
+      "summaryVi": "Cho xâu độ dài $N$ gồm $M$ chữ cái đầu của bảng chữ cái ($1 \\le N \\le 10^5$, $1 \\le M \\le 26$). Đổi chữ để xâu gồm các đoạn liên tiếp cùng chữ, mỗi đoạn dài ít nhất $K$, với tổng chi phí đổi chữ nhỏ nhất.",
+      "hintVi": "Dùng Floyd-Warshall tính chi phí đổi giữa mọi cặp chữ cái. Sau đó quy hoạch động, dùng tổng tiền tố của chi phí đổi cả đoạn sang một chữ cái.",
       "verified": true
     },
     {
@@ -458,8 +458,8 @@
       "url": "https://codeforces.com/contest/1473/problem/E",
       "topic": "shortest-path-modeling",
       "difficulty": "hard",
-      "summaryVi": "Tìm đường đi ngắn nhất trong đồ thị vô hướng có trọng số với cách tính chi phí được bớt đi cạnh dài nhất và cộng thêm cạnh ngắn nhất trên đường đi.",
-      "hintVi": "Mở rộng đỉnh thành 4 trạng thái (chưa chọn, đã bỏ một cạnh, đã nhân đôi một cạnh, cả hai) rồi chạy Dijkstra.",
+      "summaryVi": "Cho đồ thị vô hướng có trọng số $n$ đỉnh, $m$ cạnh ($2 \\le n \\le 2 \\cdot 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Chi phí một đường đi bằng tổng trọng số trừ cạnh lớn nhất rồi cộng cạnh nhỏ nhất. Tìm chi phí nhỏ nhất từ đỉnh 1 tới mọi đỉnh.",
+      "hintVi": "Mở rộng mỗi đỉnh thành 4 trạng thái (chưa dùng gì, đã bỏ một cạnh, đã nhân đôi một cạnh, đã làm cả hai) rồi chạy Dijkstra.",
       "verified": false
     },
     {
@@ -469,8 +469,8 @@
       "url": "https://cses.fi/problemset/task/1679",
       "topic": "topological-sort",
       "difficulty": "easy",
-      "summaryVi": "Cho các cặp môn học điều kiện tiên quyết, sắp một thứ tự học hợp lệ hoặc báo không thể.",
-      "hintVi": "Thuật toán Kahn: dùng hàng đợi các đỉnh bậc vào bằng 0; nếu không lấy ra đủ n đỉnh thì có chu trình.",
+      "summaryVi": "Chương trình học gồm $n$ môn và $m$ điều kiện tiên quyết ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm một thứ tự học hợp lệ hoặc báo không thể.",
+      "hintVi": "Thuật toán Kahn: hàng đợi chứa các đỉnh có bậc vào bằng 0; nếu không lấy ra đủ $n$ đỉnh thì có chu trình.",
       "verified": true
     },
     {
@@ -480,8 +480,8 @@
       "url": "https://codeforces.com/problemset/problem/510/C",
       "topic": "topological-sort",
       "difficulty": "easy",
-      "summaryVi": "Cho danh sách tên đã được sắp xếp theo một thứ tự bảng chữ cái lạ, khôi phục một thứ tự bảng chữ cái phù hợp hoặc báo không có.",
-      "hintVi": "So sánh từng cặp tên liền kề để rút ra quan hệ trước-sau giữa hai chữ cái đầu tiên khác nhau, rồi sắp xếp topo 26 chữ cái.",
+      "summaryVi": "Cho $n$ tên ($1 \\le n \\le 100$, mỗi tên dài không quá 100) đã xếp theo một thứ tự bảng chữ cái lạ. Khôi phục một thứ tự bảng chữ cái phù hợp hoặc báo không có.",
+      "hintVi": "So từng cặp tên liền kề để biết chữ cái nào đứng trước ở vị trí khác nhau đầu tiên, rồi sắp xếp tô-pô 26 chữ cái.",
       "verified": true
     },
     {
@@ -491,8 +491,8 @@
       "url": "https://codeforces.com/contest/1385/problem/E",
       "topic": "topological-sort",
       "difficulty": "medium",
-      "summaryVi": "Đồ thị có cả cạnh có hướng và vô hướng; định hướng các cạnh vô hướng sao cho đồ thị thu được không có chu trình.",
-      "hintVi": "Sắp xếp topo phần cạnh có hướng; nếu có chu trình thì vô nghiệm, ngược lại định hướng cạnh vô hướng theo thứ tự topo.",
+      "summaryVi": "Đồ thị $n$ đỉnh, $m$ cạnh có cả cạnh có hướng và cạnh vô hướng; tổng $n$ và tổng $m$ qua các test không quá $2 \\cdot 10^5$. Định hướng các cạnh vô hướng sao cho đồ thị không có chu trình.",
+      "hintVi": "Sắp xếp tô-pô phần cạnh có hướng; có chu trình thì vô nghiệm, ngược lại định hướng cạnh vô hướng theo thứ tự tô-pô.",
       "verified": true
     },
     {
@@ -502,8 +502,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=838",
       "topic": "topological-sort",
       "difficulty": "medium",
-      "summaryVi": "Cho các quan sát thứ tự vắt sữa; tìm số quan sát đầu tiên lớn nhất không mâu thuẫn và vị trí sớm nhất có thể của bò số 1.",
-      "hintVi": "Tìm kiếm nhị phân số quan sát dùng; mỗi lần kiểm tra bằng sắp xếp topo, và lấy theo thứ tự từ điển nhỏ nhất để đặt bò 1 sớm nhất.",
+      "summaryVi": "Nông dân ghi lại $M$ quan sát về đàn $N$ con bò ($1 \\le N \\le 10^5$, $1 \\le M \\le 5 \\cdot 10^4$), mỗi quan sát là một dãy bò phải được vắt sữa theo đúng thứ tự đó. Tìm $X$ lớn nhất để $X$ quan sát đầu không mâu thuẫn, rồi in thứ tự vắt sữa nhỏ nhất theo thứ tự từ điển thỏa $X$ quan sát ấy.",
+      "hintVi": "Tìm kiếm nhị phân theo $X$, mỗi lần kiểm tra bằng sắp xếp tô-pô. Với $X$ tìm được, chạy Kahn với hàng đợi ưu tiên để ra thứ tự từ điển nhỏ nhất.",
       "verified": true
     },
     {
@@ -513,8 +513,8 @@
       "url": "https://cses.fi/problemset/task/1757",
       "topic": "topological-sort",
       "difficulty": "hard",
-      "summaryVi": "Tìm thứ tự học các môn thỏa điều kiện tiên quyết sao cho thứ tự từ điển nhỏ nhất có thể.",
-      "hintVi": "Trong thuật toán Kahn, dùng hàng đợi ưu tiên (heap) để luôn lấy đỉnh có chỉ số nhỏ nhất trong số các đỉnh bậc vào bằng 0.",
+      "summaryVi": "Chương trình học gồm $n$ môn và $m$ điều kiện tiên quyết ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm thứ tự học hợp lệ sao cho môn 1 được học sớm nhất có thể, rồi tới môn 2 sớm nhất có thể, và cứ thế.",
+      "hintVi": "Lấy đỉnh có chỉ số nhỏ nhất bằng hàng đợi ưu tiên trong Kahn là chưa đúng. Đảo chiều mọi cạnh, chạy Kahn với hàng đợi ưu tiên luôn lấy đỉnh có chỉ số lớn nhất, rồi đảo ngược dãy kết quả.",
       "verified": true
     },
     {
@@ -524,8 +524,8 @@
       "url": "https://cses.fi/problemset/task/1680",
       "topic": "dag-dp",
       "difficulty": "easy",
-      "summaryVi": "Tìm hành trình đi qua nhiều thành phố nhất từ thành phố 1 đến thành phố n trong đồ thị có hướng không chu trình.",
-      "hintVi": "Quy hoạch động theo thứ tự topo: dp[v] = max dp[u]+1 qua các cạnh u->v, lưu đỉnh trước để truy vết.",
+      "summaryVi": "Mạng $n$ thành phố và $m$ đường bay một chiều không tạo chu trình ($2 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm hành trình từ thành phố 1 tới $n$ đi qua nhiều thành phố nhất.",
+      "hintVi": "Quy hoạch động theo thứ tự tô-pô: $\\mathit{dp}[v]$ là giá trị lớn nhất của $\\mathit{dp}[u] + 1$ trên các cạnh $u \\to v$; lưu đỉnh đứng trước để truy vết.",
       "verified": true
     },
     {
@@ -535,8 +535,8 @@
       "url": "https://cses.fi/problemset/task/1681",
       "topic": "dag-dp",
       "difficulty": "easy",
-      "summaryVi": "Đếm số cách đi từ màn 1 đến màn n trong đồ thị màn chơi có hướng không chu trình, kết quả lấy theo modulo.",
-      "hintVi": "dp[v] là số đường đi từ 1 đến v; cập nhật theo thứ tự topo, nhớ lấy modulo.",
+      "summaryVi": "Đồ thị màn chơi có hướng, không chu trình, gồm $n$ màn và $m$ đường đi ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Đếm số cách đi từ màn 1 tới màn $n$, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Gọi $\\mathit{dp}[v]$ là số đường đi từ 1 tới $v$; cập nhật theo thứ tự tô-pô, nhớ lấy modulo.",
       "verified": true
     },
     {
@@ -546,8 +546,8 @@
       "url": "https://codeforces.com/contest/919/problem/D",
       "topic": "dag-dp",
       "difficulty": "medium",
-      "summaryVi": "Mỗi đỉnh có một chữ cái; tìm giá trị lớn nhất của một đường đi, là số lần xuất hiện nhiều nhất của một chữ cái trên đường, hoặc báo vô hạn nếu có chu trình.",
-      "hintVi": "Kiểm tra chu trình bằng sắp xếp topo; dp[v][c] là số chữ c nhiều nhất trên đường kết thúc tại v, tính theo thứ tự topo cho cả 26 chữ cái.",
+      "summaryVi": "Đồ thị có hướng $n$ đỉnh, $m$ cạnh ($1 \\le n, m \\le 3 \\cdot 10^5$), mỗi đỉnh mang một chữ cái. Giá trị của một đường đi là số lần xuất hiện của chữ cái xuất hiện nhiều nhất trên đường. Tìm giá trị lớn nhất, hoặc in `-1` nếu giá trị lớn tùy ý vì có chu trình.",
+      "hintVi": "Kiểm tra chu trình bằng sắp xếp tô-pô. Gọi $\\mathit{dp}[v][c]$ là số chữ $c$ nhiều nhất trên một đường kết thúc tại $v$, tính theo thứ tự tô-pô cho cả 26 chữ cái.",
       "verified": true
     },
     {
@@ -557,8 +557,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=1017",
       "topic": "dag-dp",
       "difficulty": "medium",
-      "summaryVi": "Cho các sự kiện có mốc ngày sớm nhất và ràng buộc 'sự kiện b cách a ít nhất x ngày', tính ngày sớm nhất có thể của mỗi sự kiện.",
-      "hintVi": "Các ràng buộc tạo DAG có trọng số; duyệt theo thứ tự topo và lấy max của (ngày của a + x) với mốc ban đầu.",
+      "summaryVi": "Lịch gồm $N$ sự kiện ($1 \\le N \\le 10^5$), mỗi sự kiện có mốc ngày sớm nhất. Kèm theo $C$ ràng buộc ($1 \\le C \\le 10^5$) dạng sự kiện $b$ cách sự kiện $a$ ít nhất $x$ ngày. Tính ngày sớm nhất có thể của mỗi sự kiện.",
+      "hintVi": "Các ràng buộc tạo thành một DAG có trọng số. Duyệt theo thứ tự tô-pô; ngày của $b$ là giá trị lớn nhất giữa mốc ban đầu của $b$ và ngày của $a$ cộng $x$.",
       "verified": true
     },
     {
@@ -568,8 +568,8 @@
       "url": "https://oj.vnoi.info/problem/dsu_a",
       "topic": "dsu",
       "difficulty": "easy",
-      "summaryVi": "Cài đặt cấu trúc gộp các tập và trả lời truy vấn hai phần tử có thuộc cùng một tập hay không bằng YES/NO.",
-      "hintVi": "Cài đặt find với nén đường đi và union theo kích thước hoặc hạng.",
+      "summaryVi": "Cài đặt cấu trúc gộp các tập, trả lời truy vấn hai phần tử có thuộc cùng một tập không bằng `YES` hoặc `NO`.",
+      "hintVi": "Cài `find` có nén đường đi và gộp theo kích thước hoặc theo hạng.",
       "verified": true
     },
     {
@@ -579,8 +579,8 @@
       "url": "https://cses.fi/problemset/task/1676",
       "topic": "dsu",
       "difficulty": "easy",
-      "summaryVi": "Thêm dần các con đường, sau mỗi lần cho biết số thành phần liên thông và kích thước thành phần lớn nhất.",
-      "hintVi": "DSU quản lý kích thước thành phần; mỗi lần union thành công thì giảm số thành phần và cập nhật max.",
+      "summaryVi": "Ban đầu $n$ thành phố chưa có đường nào; lần lượt xây $m$ con đường ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Sau mỗi lần, in số thành phần liên thông và kích thước thành phần lớn nhất.",
+      "hintVi": "DSU lưu kích thước thành phần. Mỗi lần gộp thành công thì giảm số thành phần và cập nhật kích thước lớn nhất.",
       "verified": true
     },
     {
@@ -590,8 +590,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=646",
       "topic": "dsu",
       "difficulty": "medium",
-      "summaryVi": "Đóng dần các chuồng theo thứ tự và sau mỗi bước cho biết các chuồng còn mở có liên thông không, với dữ liệu lớn.",
-      "hintVi": "Đảo ngược thời gian: mở chuồng theo thứ tự ngược, nối với hàng xóm đã mở bằng DSU và theo dõi số thành phần.",
+      "summaryVi": "Trang trại gồm $N$ chuồng và $M$ con đường ($1 \\le N, M \\le 2 \\cdot 10^5$). Đóng dần các chuồng theo thứ tự, sau mỗi bước cho biết các chuồng còn mở có liên thông không.",
+      "hintVi": "Đảo ngược thời gian: mở chuồng theo thứ tự ngược lại, nối với các chuồng kề đã mở bằng DSU và theo dõi số thành phần.",
       "verified": true
     },
     {
@@ -601,8 +601,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=789",
       "topic": "dsu",
       "difficulty": "medium",
-      "summaryVi": "Cho đồ thị các video với độ liên quan trên cạnh, mỗi truy vấn (K, v) hỏi có bao nhiêu video có độ liên quan tới v không nhỏ hơn K.",
-      "hintVi": "Xử lý offline: sắp cạnh giảm dần theo độ liên quan và truy vấn giảm dần theo K, vừa hợp nhất DSU vừa trả lời bằng kích thước thành phần.",
+      "summaryVi": "Cho đồ thị các video với độ liên quan trên cạnh ($1 \\le N, Q \\le 10^5$). Mỗi truy vấn $(K, v)$ hỏi có bao nhiêu video có độ liên quan tới $v$ không nhỏ hơn $K$.",
+      "hintVi": "Xử lý offline: sắp cạnh giảm dần theo độ liên quan và truy vấn giảm dần theo $K$. Vừa gộp DSU vừa trả lời bằng kích thước thành phần.",
       "verified": true
     },
     {
@@ -612,8 +612,8 @@
       "url": "https://cses.fi/problemset/task/2101",
       "topic": "dsu",
       "difficulty": "hard",
-      "summaryVi": "Các con đường được thêm lần lượt; mỗi truy vấn hỏi tại thời điểm nào sớm nhất hai thành phố trở nên liên thông.",
-      "hintVi": "DSU không nén đường nhưng union theo kích thước, ghi thời điểm vào mỗi cạnh cha-con; truy vấn lấy max thời điểm trên đường giữa hai đỉnh trong cây DSU.",
+      "summaryVi": "Giữa $n$ thành phố, $m$ con đường được xây lần lượt; kèm $q$ truy vấn ($1 \\le n, m, q \\le 2 \\cdot 10^5$). Mỗi truy vấn hỏi sau lần xây thứ mấy thì hai thành phố lần đầu liên thông.",
+      "hintVi": "DSU không nén đường, gộp theo kích thước và ghi thời điểm lên mỗi cạnh cha con. Truy vấn lấy thời điểm lớn nhất trên đường giữa hai đỉnh trong cây DSU.",
       "verified": true
     },
     {
@@ -623,8 +623,8 @@
       "url": "https://cses.fi/problemset/task/1675",
       "topic": "mst-kruskal",
       "difficulty": "easy",
-      "summaryVi": "Chọn các con đường cần sửa với tổng chi phí nhỏ nhất để mọi thành phố liên thông, hoặc báo không thể.",
-      "hintVi": "Sắp cạnh tăng dần, dùng DSU nhận cạnh nối hai thành phần khác nhau; nếu không đủ n-1 cạnh thì IMPOSSIBLE.",
+      "summaryVi": "Mạng $n$ thành phố có $m$ con đường cần sửa với chi phí cho trước ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Chọn các đường để sửa với tổng chi phí nhỏ nhất sao cho mọi thành phố liên thông, hoặc báo không thể.",
+      "hintVi": "Sắp cạnh tăng dần, dùng DSU nhận cạnh nối hai thành phần khác nhau; không đủ $n - 1$ cạnh thì in `IMPOSSIBLE`.",
       "verified": true
     },
     {
@@ -634,8 +634,8 @@
       "url": "https://oj.vnoi.info/problem/dsu_j",
       "topic": "mst-kruskal",
       "difficulty": "easy",
-      "summaryVi": "Cho đồ thị liên thông có trọng số, tìm cây khung có tổng trọng số nhỏ nhất.",
-      "hintVi": "Kruskal với DSU; chú ý tổng có thể vượt int.",
+      "summaryVi": "Tìm cây khung có tổng trọng số nhỏ nhất của một đồ thị liên thông có trọng số.",
+      "hintVi": "Kruskal với DSU; chú ý tổng có thể vượt giới hạn `int`.",
       "verified": true
     },
     {
@@ -645,8 +645,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=623",
       "topic": "mst-kruskal",
       "difficulty": "medium",
-      "summaryVi": "Cánh đồng bị chia thành lưới ô bởi các hàng rào dọc/ngang; phá một số đoạn rào với tổng độ dài nhỏ nhất để mọi ô thông nhau.",
-      "hintVi": "Coi mỗi ô là một đỉnh, mỗi đoạn rào là cạnh có trọng số bằng độ dài; tìm cây khung nhỏ nhất bằng Kruskal, chú ý số cạnh lớn nên cần sắp xếp hiệu quả.",
+      "summaryVi": "Cánh đồng $A \\times B$ bị $n$ hàng rào dọc và $m$ hàng rào ngang chia thành lưới ô ($0 \\le n, m \\le 2000$). Phá một số đoạn rào với tổng độ dài nhỏ nhất để mọi ô thông nhau.",
+      "hintVi": "Coi mỗi ô là một đỉnh, mỗi đoạn rào là một cạnh có trọng số bằng độ dài; tìm cây khung nhỏ nhất bằng Kruskal. Số cạnh lớn nên cần sắp xếp hiệu quả.",
       "verified": true
     },
     {
@@ -656,8 +656,8 @@
       "url": "https://oj.vnoi.info/problem/dsu_k",
       "topic": "mst-kruskal",
       "difficulty": "hard",
-      "summaryVi": "Tìm cây khung có hiệu giữa cạnh lớn nhất và cạnh nhỏ nhất là nhỏ nhất, hoặc in NOT FOUND nếu không có cây khung.",
-      "hintVi": "Sắp cạnh tăng dần, thử từng cạnh làm cạnh nhỏ nhất rồi chạy Kruskal; tối ưu dần bằng cách tận dụng thứ tự đã sắp.",
+      "summaryVi": "Tìm cây khung có hiệu giữa cạnh lớn nhất và cạnh nhỏ nhất là nhỏ nhất, hoặc in `NOT FOUND` nếu không có cây khung.",
+      "hintVi": "Sắp cạnh tăng dần, thử từng cạnh làm cạnh nhỏ nhất rồi chạy Kruskal; tận dụng thứ tự đã sắp để bớt việc làm lại.",
       "verified": true
     },
     {
@@ -667,8 +667,8 @@
       "url": "https://oj.vnoi.info/problem/qbmst",
       "topic": "mst-prim",
       "difficulty": "easy",
-      "summaryVi": "Cho đồ thị liên thông vô hướng có trọng số, in tổng trọng số của cây khung nhỏ nhất.",
-      "hintVi": "Cài đặt Prim dùng priority_queue (heap) để chọn cạnh nhỏ nhất ra khỏi tập đỉnh đã chọn.",
+      "summaryVi": "In tổng trọng số của cây khung nhỏ nhất trong một đồ thị vô hướng liên thông có trọng số.",
+      "hintVi": "Cài Prim dùng `priority_queue` (heap) để chọn cạnh nhỏ nhất nối tập đỉnh đã chọn với bên ngoài.",
       "verified": true
     },
     {
@@ -678,8 +678,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=531",
       "topic": "mst-prim",
       "difficulty": "medium",
-      "summaryVi": "Các đội đấu với nhau, mỗi trận có điểm bằng XOR hai mã đội; chọn tập trận đấu liên thông với tổng điểm lớn nhất.",
-      "hintVi": "Đồ thị đầy đủ, tìm cây khung LỚN nhất; Prim O(N^2) hợp với đồ thị dày.",
+      "summaryVi": "Giải đấu có $N$ đội ($1 \\le N \\le 2000$), trận giữa hai đội có điểm bằng XOR mã của hai đội. Chọn một tập trận đấu nối mọi đội với tổng điểm lớn nhất.",
+      "hintVi": "Đồ thị đầy đủ, cần tìm cây khung lớn nhất; Prim $O(N^2)$ hợp với đồ thị dày.",
       "verified": true
     },
     {
@@ -689,8 +689,8 @@
       "url": "https://usaco.org/index.php?page=viewproblem2&cpid=1211",
       "topic": "mst-prim",
       "difficulty": "medium",
-      "summaryVi": "Nối các trang trại có tọa độ lại thành mạng liên thông với tổng chi phí (bình phương khoảng cách) nhỏ nhất.",
-      "hintVi": "Không cần dựng sẵn mọi cạnh: Prim O(N^2) tính khoảng cách khi cần.",
+      "summaryVi": "Nối $N$ trang trại có tọa độ cho trước thành một mạng liên thông với tổng chi phí nhỏ nhất. Chi phí nối hai trang trại là bình phương khoảng cách.",
+      "hintVi": "Không cần dựng sẵn mọi cạnh: dùng Prim $O(N^2)$ và tính khoảng cách khi cần.",
       "verified": true
     },
     {
@@ -700,8 +700,8 @@
       "url": "https://codeforces.com/contest/472/problem/D",
       "topic": "mst-prim",
       "difficulty": "medium",
-      "summaryVi": "Cho ma trận khoảng cách giữa mọi cặp đỉnh, kiểm tra xem có tồn tại cây có trọng số dương sinh ra đúng ma trận đó không.",
-      "hintVi": "Tìm cây khung nhỏ nhất từ ma trận bằng Prim, rồi tính lại khoảng cách trên cây và so với ma trận gốc.",
+      "summaryVi": "Cho ma trận khoảng cách $n \\times n$ ($1 \\le n \\le 2000$). Kiểm tra có tồn tại cây trọng số dương sinh ra đúng ma trận đó không.",
+      "hintVi": "Tìm cây khung nhỏ nhất từ ma trận bằng Prim, rồi tính lại khoảng cách trên cây và so với ma trận đã cho.",
       "verified": true
     },
     {
@@ -711,8 +711,8 @@
       "url": "https://oj.vnoi.info/problem/dsu_p",
       "topic": "dsu-advanced",
       "difficulty": "easy",
-      "summaryVi": "Hợp nhất các tập, có thể lưu mốc và hoàn tác mọi phép hợp từ mốc gần nhất, sau mỗi thao tác in số tập hiện có.",
-      "hintVi": "DSU không nén đường, hợp theo kích thước, lưu ngăn xếp các thay đổi để hoàn tác.",
+      "summaryVi": "Gộp các tập, có thể lưu mốc và hoàn tác mọi phép gộp từ mốc gần nhất. Sau mỗi thao tác in số tập hiện có.",
+      "hintVi": "DSU không nén đường, gộp theo kích thước, lưu các thay đổi vào ngăn xếp để hoàn tác.",
       "verified": true
     },
     {
@@ -722,8 +722,8 @@
       "url": "https://atcoder.jp/contests/abc087/tasks/arc090_b",
       "topic": "dsu-advanced",
       "difficulty": "medium",
-      "summaryVi": "Cho các ràng buộc dạng người R cách người L về bên phải đúng D đơn vị, kiểm tra xem có tồn tại cách đặt vị trí thỏa mọi ràng buộc không.",
-      "hintVi": "DSU lưu độ lệch tới gốc; khi hai đỉnh đã cùng tập thì so sánh độ lệch có khớp không.",
+      "summaryVi": "Trên một đường thẳng có $N$ người, kèm $M$ ràng buộc ($1 \\le N \\le 10^5$, $0 \\le M \\le 2 \\cdot 10^5$), mỗi ràng buộc nói người $R_i$ đứng bên phải người $L_i$ đúng $D_i$ đơn vị. Kiểm tra có cách đặt vị trí thỏa mọi ràng buộc không.",
+      "hintVi": "DSU lưu độ lệch tới gốc; khi hai đỉnh đã cùng tập thì so độ lệch có khớp không.",
       "verified": true
     },
     {
@@ -733,8 +733,8 @@
       "url": "https://oj.vnoi.info/problem/dsu_r",
       "topic": "dsu-advanced",
       "difficulty": "medium",
-      "summaryVi": "Đồ thị ban đầu rỗng, nhận chuỗi thêm cạnh, xóa cạnh và truy vấn số thành phần liên thông.",
-      "hintVi": "Mỗi cạnh tồn tại trên một đoạn thời gian; chia để trị trên trục thời gian (segment tree) và dùng DSU có rollback.",
+      "summaryVi": "Đồ thị ban đầu rỗng, nhận một dãy thao tác thêm cạnh, xóa cạnh và truy vấn số thành phần liên thông.",
+      "hintVi": "Mỗi cạnh tồn tại trên một đoạn thời gian. Chia để trị trên trục thời gian bằng segment tree và dùng DSU có rollback.",
       "verified": true
     },
     {
@@ -744,8 +744,8 @@
       "url": "https://cses.fi/problemset/task/2133",
       "topic": "dsu-advanced",
       "difficulty": "hard",
-      "summaryVi": "Sau mỗi lần thêm hoặc xóa một cạnh của đồ thị vô hướng, in số thành phần liên thông.",
-      "hintVi": "Xử lý offline: gán mỗi cạnh vào các nút của segment tree theo đoạn thời gian tồn tại, DFS cây thời gian với DSU rollback.",
+      "summaryVi": "Đồ thị vô hướng $n$ đỉnh, $m$ cạnh ban đầu và $k$ thao tác ($1 \\le n, m, k \\le 10^5$). Sau mỗi lần thêm hoặc xóa một cạnh, in số thành phần liên thông.",
+      "hintVi": "Xử lý offline: gán mỗi cạnh vào các nút của segment tree theo đoạn thời gian nó tồn tại, rồi DFS cây thời gian với DSU rollback.",
       "verified": true
     },
     {
@@ -755,7 +755,7 @@
       "url": "https://codeforces.com/problemset/problem/118/E",
       "topic": "dfs-tree",
       "difficulty": "medium",
-      "summaryVi": "Định hướng các con đường hai chiều thành một chiều sao cho từ mọi thành phố vẫn đi được tới mọi thành phố khác, hoặc báo không thể.",
+      "summaryVi": "Bản đồ gồm $n$ thành phố và $m$ con đường hai chiều ($2 \\le n \\le 10^5$, $1 \\le m \\le 3 \\cdot 10^5$). Định hướng mọi con đường thành một chiều sao cho từ mọi thành phố vẫn đi được tới mọi thành phố khác, hoặc báo không thể.",
       "hintVi": "DFS: cạnh cây hướng xuống, cạnh ngược hướng lên; nếu có cầu thì không thể. Cần xác nhận lại tên đề trước khi đăng.",
       "verified": false
     },
@@ -766,8 +766,8 @@
       "url": "https://codeforces.com/problemset/problem/1325/F",
       "topic": "dfs-tree",
       "difficulty": "hard",
-      "summaryVi": "Trong đồ thị liên thông, hoặc tìm tập độc lập đủ lớn, hoặc tìm một chu trình đủ dài.",
-      "hintVi": "Dùng cây DFS: nếu có cạnh ngược tạo chu trình đủ dài thì lấy; ngược lại tô màu theo độ sâu để chọn tập độc lập. Cần xác nhận lại đề trước khi đăng.",
+      "summaryVi": "Trong đồ thị liên thông $n$ đỉnh ($5 \\le n \\le 10^5$), hoặc tìm một tập độc lập đủ lớn, hoặc tìm một chu trình đủ dài.",
+      "hintVi": "Dùng cây DFS: nếu có cạnh ngược tạo chu trình đủ dài thì lấy chu trình đó; ngược lại tô màu theo độ sâu để chọn tập độc lập. Cần xác nhận lại đề trước khi đăng.",
       "verified": false
     },
     {
@@ -777,8 +777,8 @@
       "url": "https://codeforces.com/problemset/problem/1391/E",
       "topic": "dfs-tree",
       "difficulty": "hard",
-      "summaryVi": "Trong đồ thị liên thông, hoặc tìm một đường đi đủ dài, hoặc ghép các đỉnh thành các cặp thỏa điều kiện cho trước.",
-      "hintVi": "Dựng cây DFS: nếu có độ sâu đủ lớn thì lấy đường đi gốc-lá; ngược lại ghép các đỉnh cùng độ sâu. Cần xác nhận lại đề trước khi đăng.",
+      "summaryVi": "Trong đồ thị liên thông $n$ đỉnh, $m$ cạnh ($2 \\le n \\le 5 \\cdot 10^5$, $1 \\le m \\le 10^6$), hoặc tìm một đường đi đủ dài, hoặc ghép các đỉnh thành các cặp thỏa điều kiện cho trước.",
+      "hintVi": "Dựng cây DFS: nếu có đỉnh đủ sâu thì lấy đường đi từ gốc xuống đỉnh đó; ngược lại ghép các đỉnh cùng độ sâu. Cần xác nhận lại đề trước khi đăng.",
       "verified": false
     },
     {
@@ -788,8 +788,8 @@
       "url": "https://oj.vnoi.info/problem/graph_",
       "topic": "bridges-articulation",
       "difficulty": "easy",
-      "summaryVi": "Cho đồ thị vô hướng N đỉnh M cạnh, đếm số đỉnh khớp và số cầu.",
-      "hintVi": "Thuật toán Tarjan với mảng num[] và low[]; nhớ xử lý riêng đỉnh gốc DFS.",
+      "summaryVi": "Đếm số đỉnh khớp và số cầu của đồ thị vô hướng $N$ đỉnh, $M$ cạnh.",
+      "hintVi": "Thuật toán Tarjan với hai mảng `num` và `low`; nhớ xử lý riêng đỉnh gốc của DFS.",
       "verified": true
     },
     {
@@ -799,8 +799,8 @@
       "url": "https://open.kattis.com/problems/birthday",
       "topic": "bridges-articulation",
       "difficulty": "medium",
-      "summaryVi": "Kiểm tra xem có tồn tại một mối quan hệ bạn bè mà nếu cắt đi thì có người không còn liên lạc được với James hay không.",
-      "hintVi": "Bài toán tìm cầu trong đồ thị vô hướng; kiểm tra xem đồ thị có cạnh cầu hay không bằng low-link.",
+      "summaryVi": "Kiểm tra có tồn tại một quan hệ bạn bè mà nếu cắt đi thì có người không còn liên lạc được với James hay không.",
+      "hintVi": "Bài này là tìm cầu trong đồ thị vô hướng: kiểm tra đồ thị có cầu hay không bằng low-link.",
       "verified": true
     },
     {
@@ -810,8 +810,8 @@
       "url": "https://oj.vnoi.info/problem/onbridge",
       "topic": "bridges-articulation",
       "difficulty": "hard",
-      "summaryVi": "Thêm lần lượt M cạnh vào đồ thị N đỉnh và sau mỗi lần thêm in số cầu hiện có.",
-      "hintVi": "Duy trì rừng DFS/thành phần 2-cạnh-liên-thông bằng DSU, khi thêm cạnh thì nén đường nối hai thành phần trong cây cầu.",
+      "summaryVi": "Thêm lần lượt $M$ cạnh vào đồ thị $N$ đỉnh, sau mỗi lần thêm in số cầu hiện có.",
+      "hintVi": "Dùng DSU duy trì rừng DFS và các thành phần 2-cạnh-liên thông. Khi thêm cạnh, nén các thành phần trên đường nối hai đầu cạnh trong cây cầu.",
       "verified": true
     },
     {
@@ -821,8 +821,8 @@
       "url": "https://cses.fi/problemset/task/1682",
       "topic": "scc",
       "difficulty": "easy",
-      "summaryVi": "Kiểm tra xem từ mọi thành phố có đi được tới mọi thành phố khác không, nếu không thì chỉ ra một cặp (a, b) không đi được.",
-      "hintVi": "Chạy DFS từ 1 trên đồ thị gốc và trên đồ thị đảo chiều; hoặc dùng thuật toán tìm SCC.",
+      "summaryVi": "Mạng bay một chiều gồm $n$ thành phố và $m$ đường bay ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Kiểm tra từ mọi thành phố có đi được tới mọi thành phố khác không; nếu không, chỉ ra một cặp $(a, b)$ mà từ $a$ không đi được tới $b$.",
+      "hintVi": "Chạy DFS từ 1 trên đồ thị gốc và trên đồ thị đảo chiều, hoặc dùng thuật toán tìm SCC.",
       "verified": true
     },
     {
@@ -832,7 +832,7 @@
       "url": "https://cses.fi/problemset/task/1683",
       "topic": "scc",
       "difficulty": "medium",
-      "summaryVi": "Chia các hành tinh thành các vương quốc sao cho hai hành tinh cùng vương quốc khi và chỉ khi đi được lẫn nhau.",
+      "summaryVi": "Vũ trụ gồm $n$ hành tinh và $m$ cổng dịch chuyển một chiều ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Chia các hành tinh thành các vương quốc sao cho hai hành tinh cùng vương quốc khi và chỉ khi đi được tới nhau.",
       "hintVi": "Tìm các thành phần liên thông mạnh bằng Kosaraju hoặc Tarjan và gán nhãn thành phần cho từng đỉnh.",
       "verified": true
     },
@@ -843,8 +843,8 @@
       "url": "https://cses.fi/problemset/task/1686",
       "topic": "scc",
       "difficulty": "medium",
-      "summaryVi": "Mỗi phòng có một số đồng xu; tìm tổng xu lớn nhất có thể thu được trên một hành trình đi theo các đường một chiều.",
-      "hintVi": "Nén các SCC thành một đỉnh với trọng số bằng tổng xu, rồi quy hoạch động trên DAG thu được.",
+      "summaryVi": "Mê cung gồm $n$ phòng và $m$ đường hầm một chiều ($1 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$), mỗi phòng có một số đồng xu. Tìm tổng số xu lớn nhất thu được trên một hành trình.",
+      "hintVi": "Thu gọn mỗi SCC thành một đỉnh có trọng số bằng tổng số xu, rồi quy hoạch động trên DAG thu được.",
       "verified": true
     },
     {
@@ -854,8 +854,8 @@
       "url": "https://cses.fi/problemset/task/1684",
       "topic": "scc",
       "difficulty": "hard",
-      "summaryVi": "Mỗi người chọn hai loại topping muốn có hoặc không muốn có; chọn pizza thỏa ít nhất một mong muốn của mỗi người.",
-      "hintVi": "Đây là bài 2-SAT: dựng đồ thị kéo theo (mỗi biến có hai đỉnh x, không x) và kiểm tra x, không x có cùng SCC không.",
+      "summaryVi": "Có $n$ người và $m$ loại topping ($1 \\le n, m \\le 10^5$). Mỗi người nêu hai mong muốn về việc có hoặc không có một loại topping; chọn pizza thỏa ít nhất một mong muốn của mỗi người.",
+      "hintVi": "Bài này là 2-SAT: dựng đồ thị suy diễn, mỗi biến $x$ có hai đỉnh $x$ và $\\lnot x$, rồi kiểm tra $x$ và $\\lnot x$ có cùng SCC không.",
       "verified": true
     },
     {
@@ -865,8 +865,8 @@
       "url": "https://oj.vnoi.info/problem/twosat",
       "topic": "two-sat",
       "difficulty": "easy",
-      "summaryVi": "Mỗi du khách có hai mong muốn về việc chọn hoặc không chọn thành phố và cần ít nhất một mong muốn được thỏa; chọn tập thành phố thỏa mọi người hoặc báo NO.",
-      "hintVi": "Mỗi mong muốn (a hoặc b) tạo hai cạnh suy diễn not a -> b và not b -> a; kiểm tra x và not x không cùng SCC.",
+      "summaryVi": "Mỗi du khách có hai mong muốn về việc chọn hay không chọn một thành phố và cần ít nhất một mong muốn được thỏa. Chọn tập thành phố thỏa mọi người, hoặc in `NO`.",
+      "hintVi": "Mỗi mong muốn $a \\lor b$ tạo hai cạnh suy diễn $\\lnot a \\Rightarrow b$ và $\\lnot b \\Rightarrow a$; kiểm tra $x$ và $\\lnot x$ không cùng SCC.",
       "verified": true
     },
     {
@@ -876,8 +876,8 @@
       "url": "https://atcoder.jp/contests/practice2/tasks/practice2_h",
       "topic": "two-sat",
       "difficulty": "medium",
-      "summaryVi": "Mỗi lá cờ có hai vị trí khả dĩ, chọn một vị trí cho mỗi lá sao cho mọi cặp cách nhau ít nhất D, in phương án hoặc No.",
-      "hintVi": "Với mỗi cặp lá cờ và mỗi cặp lựa chọn vi phạm khoảng cách, thêm mệnh đề cấm; n nhỏ nên dựng cạnh O(n^2) là đủ.",
+      "summaryVi": "Cần đặt $N$ lá cờ ($1 \\le N \\le 1000$), lá thứ $i$ đặt ở vị trí $X_i$ hoặc $Y_i$. Chọn vị trí cho mỗi lá sao cho mọi cặp cách nhau ít nhất $D$; in một phương án hoặc `No`.",
+      "hintVi": "Với mỗi cặp lá cờ và mỗi cặp lựa chọn vi phạm khoảng cách, thêm một mệnh đề cấm. Vì $N$ nhỏ nên dựng $O(N^2)$ cạnh là đủ.",
       "verified": true
     },
     {
@@ -887,8 +887,8 @@
       "url": "https://codeforces.com/contest/776/problem/D",
       "topic": "two-sat",
       "difficulty": "medium",
-      "summaryVi": "Mỗi cửa mở bằng công tắc nối với đúng hai cửa nên cần cấu hình công tắc đưa mọi cửa về trạng thái mở.",
-      "hintVi": "Mỗi công tắc là một biến boolean; mỗi cửa cho một ràng buộc XOR hai biến, đổi thành hai cặp mệnh đề.",
+      "summaryVi": "Tòa nhà có $n$ cửa và $m$ công tắc ($2 \\le n, m \\le 10^5$). Mỗi cửa nối với đúng hai công tắc, bật một công tắc thì đổi trạng thái mọi cửa nối với nó. Cho trạng thái ban đầu, hỏi có cách bật công tắc để mọi cửa cùng mở không.",
+      "hintVi": "Mỗi công tắc là một biến đúng sai. Mỗi cửa cho một ràng buộc XOR giữa hai biến, đổi thành hai cặp mệnh đề.",
       "verified": false
     },
     {
@@ -898,8 +898,8 @@
       "url": "https://codeforces.com/contest/1689/problem/C",
       "topic": "tree-basics",
       "difficulty": "easy",
-      "summaryVi": "Cây nhị phân có virus lây từ gốc; mỗi lượt có thể xóa một đỉnh, tìm số đỉnh tối đa còn nguyên vẹn.",
-      "hintVi": "Quy hoạch động theo kích thước cây con, xét hai trường hợp xóa con trái hoặc con phải.",
+      "summaryVi": "Cây nhị phân $n$ đỉnh ($2 \\le n \\le 3 \\cdot 10^5$) có virus lây từ gốc. Mỗi lượt được xóa một đỉnh chưa nhiễm; tìm số đỉnh nhiều nhất còn nguyên vẹn.",
+      "hintVi": "Quy hoạch động theo kích thước cây con, xét hai trường hợp xóa con trái hoặc xóa con phải.",
       "verified": true
     },
     {
@@ -909,8 +909,8 @@
       "url": "https://cses.fi/problemset/task/2079",
       "topic": "tree-basics",
       "difficulty": "medium",
-      "summaryVi": "Tìm một trọng tâm của cây: đỉnh mà khi xóa đi thì mọi thành phần còn lại có kích thước không quá n/2.",
-      "hintVi": "Tính kích thước cây con bằng DFS rồi đi từ gốc xuống phía con có kích thước lớn hơn n/2 cho tới khi không còn.",
+      "summaryVi": "Cho cây $n$ đỉnh ($1 \\le n \\le 2 \\cdot 10^5$). Tìm một trọng tâm, tức đỉnh mà khi xóa đi thì mọi thành phần còn lại có không quá $\\lfloor n/2 \\rfloor$ đỉnh.",
+      "hintVi": "Tính kích thước cây con bằng DFS, rồi đi từ gốc xuống phía con có kích thước lớn hơn $n/2$ cho tới khi không còn con như vậy.",
       "verified": true
     },
     {
@@ -920,8 +920,8 @@
       "url": "https://cses.fi/problemset/task/1131",
       "topic": "tree-diameter",
       "difficulty": "easy",
-      "summaryVi": "Tìm đường kính của cây, tức độ dài (số cạnh) của đường đi dài nhất giữa hai đỉnh.",
-      "hintVi": "Hai lần BFS/DFS: từ đỉnh bất kỳ tìm đỉnh xa nhất u, rồi từ u tìm đỉnh xa nhất; hoặc quy hoạch động hai nhánh sâu nhất.",
+      "summaryVi": "Tìm đường kính của cây $n$ đỉnh ($1 \\le n \\le 2 \\cdot 10^5$), tức số cạnh của đường đi dài nhất giữa hai đỉnh.",
+      "hintVi": "Duyệt hai lần: từ đỉnh bất kỳ tìm đỉnh xa nhất $u$, rồi từ $u$ tìm đỉnh xa nhất. Cách khác là quy hoạch động với hai nhánh sâu nhất.",
       "verified": true
     },
     {
@@ -931,8 +931,8 @@
       "url": "https://cses.fi/problemset/task/1132",
       "topic": "tree-diameter",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi đỉnh của cây, tính khoảng cách tới đỉnh xa nhất.",
-      "hintVi": "Đỉnh xa nhất luôn là một trong hai đầu mút của đường kính; tính khoảng cách từ hai đầu mút rồi lấy max.",
+      "summaryVi": "Trên cây $n$ đỉnh ($1 \\le n \\le 2 \\cdot 10^5$), tính cho mỗi đỉnh khoảng cách tới đỉnh xa nó nhất.",
+      "hintVi": "Đỉnh xa nhất luôn là một trong hai đầu mút của đường kính. Tính khoảng cách từ hai đầu mút rồi lấy giá trị lớn hơn.",
       "verified": true
     },
     {
@@ -942,8 +942,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_p",
       "topic": "tree-dp",
       "difficulty": "easy",
-      "summaryVi": "Đếm số cách tô các đỉnh của cây bằng hai màu trắng/đen sao cho không có hai đỉnh đen kề nhau.",
-      "hintVi": "dp[v][0/1] với trạng thái đỉnh v tô trắng hoặc đen, kết hợp các con theo phép nhân.",
+      "summaryVi": "Cho cây $N$ đỉnh ($1 \\le N \\le 10^5$). Đếm số cách tô mỗi đỉnh trắng hoặc đen sao cho không có hai đỉnh đen kề nhau, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Dùng hai trạng thái $\\mathit{dp}[v][0]$, $\\mathit{dp}[v][1]$, là số cách khi $v$ tô trắng, tô đen; kết hợp các con bằng phép nhân.",
       "verified": true
     },
     {
@@ -953,8 +953,8 @@
       "url": "https://www.usaco.org/index.php?page=viewproblem2&cpid=766",
       "topic": "tree-dp",
       "difficulty": "easy",
-      "summaryVi": "Tô cây bằng ba màu sao cho hai đỉnh kề khác màu, một số đỉnh đã được tô sẵn; đếm số cách tô.",
-      "hintVi": "dp[v][c] là số cách tô cây con của v khi v có màu c, nhân các tổng của con theo hai màu còn lại.",
+      "summaryVi": "Cây gồm $N$ chuồng ($1 \\le N \\le 10^5$), tô ba màu sao cho hai chuồng kề nhau khác màu, một số chuồng đã tô sẵn. Đếm số cách tô, in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Trạng thái $\\mathit{dp}[v][c]$ là số cách tô cây con của $v$ khi $v$ có màu $c$; nhân các tổng của mỗi con theo hai màu còn lại.",
       "verified": true
     },
     {
@@ -964,8 +964,8 @@
       "url": "https://cses.fi/problemset/task/1130",
       "topic": "tree-dp",
       "difficulty": "medium",
-      "summaryVi": "Tìm số cặp ghép tối đa trong cây, mỗi đỉnh chỉ thuộc nhiều nhất một cặp.",
-      "hintVi": "Có thể tham lam từ lá lên (ghép lá với cha nếu cha còn tự do) hoặc dp[v][đã ghép/chưa ghép].",
+      "summaryVi": "Tìm số cặp ghép nhiều nhất trên cây $n$ đỉnh ($1 \\le n \\le 2 \\cdot 10^5$), mỗi đỉnh thuộc nhiều nhất một cặp.",
+      "hintVi": "Có thể tham lam từ lá lên (ghép lá với cha nếu cha còn tự do), hoặc quy hoạch động với hai trạng thái $v$ đã ghép và chưa ghép.",
       "verified": true
     },
     {
@@ -975,8 +975,8 @@
       "url": "https://oj.vnoi.info/problem/ptree",
       "topic": "tree-dp",
       "difficulty": "medium",
-      "summaryVi": "Cho cây có trọng số đỉnh (có thể âm), chọn một tập đúng P đỉnh liên thông sao cho tổng trọng số lớn nhất và in các đỉnh đó.",
-      "hintVi": "dp[v][k] là tổng lớn nhất khi chọn k đỉnh trong cây con của v, hợp các con kiểu knapsack trên cây.",
+      "summaryVi": "Cho cây có trọng số trên đỉnh (có thể âm). Chọn đúng $P$ đỉnh tạo thành một tập liên thông sao cho tổng trọng số lớn nhất và in các đỉnh đó.",
+      "hintVi": "Trạng thái $\\mathit{dp}[v][k]$ là tổng lớn nhất khi chọn $k$ đỉnh trong cây con của $v$; gộp các con theo kiểu cái túi trên cây.",
       "verified": true
     },
     {
@@ -986,8 +986,8 @@
       "url": "https://codeforces.com/contest/161/problem/D",
       "topic": "tree-dp",
       "difficulty": "medium",
-      "summaryVi": "Đếm số cặp đỉnh trong cây có khoảng cách đúng bằng k.",
-      "hintVi": "dp[v][d] là số đỉnh ở độ sâu d trong cây con của v, ghép các con và đếm cặp khi gộp.",
+      "summaryVi": "Đếm số cặp đỉnh có khoảng cách đúng bằng $k$ trên cây $n$ đỉnh ($1 \\le n \\le 5 \\cdot 10^4$, $1 \\le k \\le 500$).",
+      "hintVi": "Dùng $\\mathit{dp}[v][d]$ là số đỉnh ở độ sâu $d$ trong cây con của $v$; khi gộp các con thì đếm luôn các cặp.",
       "verified": true
     },
     {
@@ -997,8 +997,8 @@
       "url": "https://cses.fi/problemset/task/1133",
       "topic": "tree-dp",
       "difficulty": "hard",
-      "summaryVi": "Với mỗi đỉnh của cây, tính tổng khoảng cách tới tất cả các đỉnh khác.",
-      "hintVi": "Quy hoạch động đổi gốc (rerooting): tính đáp án cho gốc rồi suy ra đáp án cho con theo kích thước cây con.",
+      "summaryVi": "Trên cây $n$ đỉnh ($1 \\le n \\le 2 \\cdot 10^5$), tính cho mỗi đỉnh tổng khoảng cách tới mọi đỉnh khác.",
+      "hintVi": "Quy hoạch động đổi gốc (rerooting): tính đáp án cho gốc, rồi suy ra đáp án của con theo kích thước cây con.",
       "verified": true
     },
     {
@@ -1008,8 +1008,8 @@
       "url": "https://cses.fi/problemset/task/1137",
       "topic": "euler-tour",
       "difficulty": "medium",
-      "summaryVi": "Cây có giá trị trên đỉnh; hỗ trợ cập nhật giá trị một đỉnh và hỏi tổng giá trị trong cây con của một đỉnh.",
-      "hintVi": "Đánh số theo thứ tự vào/ra DFS để cây con thành một đoạn liên tiếp, rồi dùng Fenwick tree hoặc segment tree.",
+      "summaryVi": "Cây $n$ đỉnh có giá trị trên đỉnh và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$): đổi giá trị một đỉnh, hoặc hỏi tổng giá trị trong cây con của một đỉnh.",
+      "hintVi": "Đánh số theo thứ tự vào ra của DFS để cây con thành một đoạn liên tiếp, rồi dùng cây Fenwick hoặc segment tree.",
       "verified": true
     },
     {
@@ -1019,8 +1019,8 @@
       "url": "https://cses.fi/problemset/task/1139",
       "topic": "euler-tour",
       "difficulty": "medium",
-      "summaryVi": "Mỗi đỉnh có một màu; với mỗi đỉnh đếm số màu khác nhau trong cây con của nó.",
-      "hintVi": "Dùng Euler tour để đưa về bài đếm số giá trị phân biệt trên đoạn, xử lý offline bằng Fenwick tree hoặc small-to-large.",
+      "summaryVi": "Mỗi đỉnh của cây $n$ đỉnh ($1 \\le n \\le 2 \\cdot 10^5$) có một màu. Với mỗi đỉnh, đếm số màu khác nhau trong cây con của nó.",
+      "hintVi": "Dùng Euler tour đưa về bài đếm số giá trị phân biệt trên đoạn, xử lý offline bằng cây Fenwick, hoặc dùng gộp nhỏ vào lớn.",
       "verified": true
     },
     {
@@ -1030,8 +1030,8 @@
       "url": "https://atcoder.jp/contests/abc202/tasks/abc202_e",
       "topic": "euler-tour",
       "difficulty": "medium",
-      "summaryVi": "Mỗi truy vấn cho đỉnh u và độ sâu d, đếm số đỉnh nằm trong cây con của u có độ sâu đúng d.",
-      "hintVi": "Gom các đỉnh theo độ sâu, giữ thời điểm vào của mỗi đỉnh; tìm kiếm nhị phân đoạn [tin[u], tout[u]] trong danh sách của độ sâu d.",
+      "summaryVi": "Cây $N$ đỉnh gốc 1 và $Q$ truy vấn ($2 \\le N \\le 2 \\cdot 10^5$, $1 \\le Q \\le 2 \\cdot 10^5$). Mỗi truy vấn cho đỉnh $u$ và độ sâu $d$, đếm số đỉnh trong cây con của $u$ có độ sâu đúng bằng $d$.",
+      "hintVi": "Gom các đỉnh theo độ sâu, lưu thời điểm vào của mỗi đỉnh. Tìm kiếm nhị phân đoạn $[\\mathit{tin}[u], \\mathit{tout}[u]]$ trong danh sách của độ sâu $d$.",
       "verified": true
     },
     {
@@ -1041,8 +1041,8 @@
       "url": "https://cses.fi/problemset/task/1138",
       "topic": "euler-tour",
       "difficulty": "hard",
-      "summaryVi": "Cây có giá trị trên đỉnh; hỗ trợ đổi giá trị một đỉnh và hỏi tổng giá trị trên đường từ gốc đến một đỉnh.",
-      "hintVi": "Khi đổi giá trị đỉnh v thì cộng cho cả đoạn Euler của cây con v; truy vấn là lấy giá trị tại một vị trí (Fenwick cập nhật đoạn, truy vấn điểm).",
+      "summaryVi": "Cây $n$ đỉnh có giá trị trên đỉnh và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$): đổi giá trị một đỉnh, hoặc hỏi tổng giá trị trên đường từ gốc tới một đỉnh.",
+      "hintVi": "Khi đổi giá trị đỉnh $v$, cộng phần chênh lệch cho cả đoạn Euler tour của cây con $v$. Truy vấn chỉ lấy giá trị tại một vị trí (cây Fenwick cập nhật đoạn, truy vấn điểm).",
       "verified": true
     },
     {
@@ -1052,8 +1052,8 @@
       "url": "https://cses.fi/problemset/task/1687",
       "topic": "lca",
       "difficulty": "easy",
-      "summaryVi": "Cho cây công ty, mỗi truy vấn hỏi người quản lý cấp k phía trên của một nhân viên.",
-      "hintVi": "Nhảy nhị phân (binary lifting) với bảng up[v][j] là tổ tiên bậc 2^j.",
+      "summaryVi": "Cây công ty gồm $n$ nhân viên và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Mỗi truy vấn hỏi người quản lý cấp $k$ phía trên một nhân viên.",
+      "hintVi": "Binary lifting với bảng $\\mathit{up}[k][v]$ là tổ tiên thứ $2^k$ của $v$.",
       "verified": true
     },
     {
@@ -1063,7 +1063,7 @@
       "url": "https://cses.fi/problemset/task/1688",
       "topic": "lca",
       "difficulty": "medium",
-      "summaryVi": "Cho cây công ty, mỗi truy vấn hỏi người quản lý chung gần nhất của hai nhân viên.",
+      "summaryVi": "Cây công ty gồm $n$ nhân viên và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Truy vấn hỏi người quản lý chung gần nhất của hai nhân viên.",
       "hintVi": "Đưa hai đỉnh về cùng độ sâu rồi nhảy đồng thời bằng binary lifting; hoặc dùng Euler tour kết hợp sparse table.",
       "verified": true
     },
@@ -1074,8 +1074,8 @@
       "url": "https://cses.fi/problemset/task/1135",
       "topic": "lca",
       "difficulty": "medium",
-      "summaryVi": "Trả lời các truy vấn khoảng cách (số cạnh) giữa hai đỉnh bất kỳ của cây.",
-      "hintVi": "dist(a,b) = depth[a] + depth[b] - 2*depth[lca(a,b)].",
+      "summaryVi": "Cây $n$ đỉnh và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Trả lời khoảng cách (số cạnh) giữa hai đỉnh cho từng truy vấn.",
+      "hintVi": "Gọi $d[v]$ là độ sâu của $v$ và $w$ là LCA của $a$, $b$. Khoảng cách giữa $a$ và $b$ bằng $d[a] + d[b] - 2d[w]$.",
       "verified": true
     },
     {
@@ -1085,8 +1085,8 @@
       "url": "https://cses.fi/problemset/task/1750",
       "topic": "lca",
       "difficulty": "medium",
-      "summaryVi": "Mỗi hành tinh có một cổng dịch chuyển; mỗi truy vấn hỏi sau k lần dịch chuyển từ hành tinh x thì tới hành tinh nào.",
-      "hintVi": "Dùng binary lifting trên đồ thị mỗi đỉnh có một cạnh ra, phân tích k thành các lũy thừa của 2.",
+      "summaryVi": "Vũ trụ gồm $n$ hành tinh, mỗi hành tinh có một cổng dịch chuyển, và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Mỗi truy vấn hỏi xuất phát từ hành tinh $x$, sau $k$ lần dịch chuyển ($0 \\le k \\le 10^9$) thì tới hành tinh nào.",
+      "hintVi": "Dùng binary lifting trên đồ thị mà mỗi đỉnh có một cạnh ra, tách $k$ thành tổng các lũy thừa của 2.",
       "verified": true
     },
     {
@@ -1096,8 +1096,8 @@
       "url": "https://oj.vnoi.info/problem/euler_g",
       "topic": "lca",
       "difficulty": "hard",
-      "summaryVi": "Cây tới 10^5 đỉnh và tới 10^7 truy vấn được sinh từ kết quả trước đó, in ra XOR của mọi LCA tìm được.",
-      "hintVi": "Cần truy vấn LCA O(1): Euler tour kết hợp sparse table RMQ, vì binary lifting O(log n) có thể quá chậm.",
+      "summaryVi": "Cây tới $10^5$ đỉnh và tới $10^7$ truy vấn, mỗi truy vấn được sinh từ kết quả trước đó. In XOR của mọi LCA tìm được.",
+      "hintVi": "Cần LCA trong $O(1)$ mỗi truy vấn: Euler tour kết hợp sparse table RMQ, vì binary lifting $O(\\log n)$ có thể quá chậm.",
       "verified": true
     },
     {
@@ -1107,8 +1107,8 @@
       "url": "https://cses.fi/problemset/task/1136",
       "topic": "lca",
       "difficulty": "hard",
-      "summaryVi": "Cho m đường đi trên cây, với mỗi đỉnh đếm số đường đi đi qua đỉnh đó.",
-      "hintVi": "Dùng mảng hiệu trên cây: cộng 1 tại hai đầu, trừ 1 tại LCA và cha của LCA, sau đó cộng dồn từ lá lên gốc.",
+      "summaryVi": "Trên cây $n$ đỉnh cho $m$ đường đi ($1 \\le n, m \\le 2 \\cdot 10^5$). Với mỗi đỉnh, đếm số đường đi đi qua đỉnh đó.",
+      "hintVi": "Dùng mảng hiệu trên cây: cộng 1 tại hai đầu đường đi, trừ 1 tại LCA và tại cha của LCA, rồi cộng dồn từ lá lên gốc.",
       "verified": true
     },
     {
@@ -1118,8 +1118,8 @@
       "url": "https://atcoder.jp/contests/abc167/tasks/abc167_d",
       "topic": "functional-graph",
       "difficulty": "easy",
-      "summaryVi": "Xuất phát từ thị trấn 1 và đi theo máy dịch chuyển đúng K lần với K tới 10^18, tìm thị trấn kết thúc.",
-      "hintVi": "Phát hiện chu trình rồi lấy phần dư K theo độ dài chu trình, hoặc nhảy nhị phân.",
+      "summaryVi": "Vương quốc có $N$ thị trấn ($2 \\le N \\le 2 \\cdot 10^5$). Xuất phát từ thị trấn 1, đi theo máy dịch chuyển đúng $K$ lần ($1 \\le K \\le 10^{18}$); tìm thị trấn kết thúc.",
+      "hintVi": "Phát hiện chu trình rồi lấy phần dư của $K$ theo độ dài chu trình, hoặc dùng binary lifting.",
       "verified": true
     },
     {
@@ -1129,8 +1129,8 @@
       "url": "https://cses.fi/problemset/task/1160",
       "topic": "functional-graph",
       "difficulty": "hard",
-      "summaryVi": "Mỗi hành tinh có đúng một cổng ra, trả lời số lần dịch chuyển ít nhất từ a tới b hoặc -1 nếu không tới được.",
-      "hintVi": "Phân loại theo đỉnh trên chu trình hay trên đuôi; dùng độ sâu tới chu trình, vị trí trong chu trình và binary lifting.",
+      "summaryVi": "Vũ trụ gồm $n$ hành tinh, mỗi hành tinh có đúng một cổng ra, và $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Mỗi truy vấn hỏi số lần dịch chuyển ít nhất từ $a$ tới $b$, hoặc `-1` nếu không tới được.",
+      "hintVi": "Phân loại theo đỉnh nằm trên chu trình hay trên đuôi; dùng độ sâu tới chu trình, vị trí trong chu trình và binary lifting.",
       "verified": true
     },
     {
@@ -1140,8 +1140,8 @@
       "url": "https://atcoder.jp/contests/abc222/tasks/abc222_f",
       "topic": "rerooting-dp",
       "difficulty": "medium",
-      "summaryVi": "Cây các thị trấn có phí trên cạnh và giá trị D ở mỗi đỉnh, với mỗi thị trấn i tìm max trên j khác i của (phí đường i tới j cộng D_j).",
-      "hintVi": "Rerooting: lưu giá trị lớn nhất và nhì từ các con, khi đẩy xuống con loại trừ đúng phần con đó.",
+      "summaryVi": "Cây gồm $N$ thị trấn ($2 \\le N \\le 2 \\cdot 10^5$), mỗi cạnh có phí đi đường, thị trấn $j$ có giá trị $D_j$. Với mỗi thị trấn $i$, tìm giá trị lớn nhất của phí đường từ $i$ tới $j$ cộng $D_j$, xét mọi $j \\ne i$.",
+      "hintVi": "Đổi gốc (rerooting): lưu giá trị lớn nhất và lớn nhì từ các con; khi đẩy xuống một con thì loại trừ đúng phần của con đó.",
       "verified": true
     },
     {
@@ -1151,8 +1151,8 @@
       "url": "https://atcoder.jp/contests/dp/tasks/dp_v",
       "topic": "rerooting-dp",
       "difficulty": "hard",
-      "summaryVi": "Với mỗi đỉnh v bắt buộc tô đen, đếm cách tô đen hoặc trắng các đỉnh sao cho các đỉnh đen liên thông, lấy modulo M cho trước.",
-      "hintVi": "M không nguyên tố nên không chia được; dùng prefix và suffix tích của các (dp[con]+1) để loại trừ một con.",
+      "summaryVi": "Xét cây $N$ đỉnh ($1 \\le N \\le 10^5$). Với mỗi đỉnh $v$, đếm số cách tô mọi đỉnh đen hoặc trắng sao cho $v$ đen và các đỉnh đen liên thông. In kết quả modulo $M$ ($2 \\le M \\le 10^9$).",
+      "hintVi": "$M$ không nhất thiết là số nguyên tố nên không chia được. Dùng tích tiền tố và tích hậu tố của các giá trị $\\mathit{dp}[c] + 1$, với $c$ là con, để loại trừ một con.",
       "verified": true
     },
     {
@@ -1162,8 +1162,8 @@
       "url": "https://cses.fi/problemset/task/1691",
       "topic": "euler-path",
       "difficulty": "medium",
-      "summaryVi": "Tìm hành trình đi qua mỗi con đường đúng một lần và quay về điểm xuất phát (chu trình Euler) trong đồ thị vô hướng.",
-      "hintVi": "Điều kiện: mọi đỉnh bậc chẵn và đồ thị liên thông (phần có cạnh); dựng chu trình bằng thuật toán Hierholzer.",
+      "summaryVi": "Bưu tá đi trên $n$ ngã tư và $m$ con đường hai chiều ($2 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm hành trình đi qua mỗi con đường đúng một lần rồi quay về điểm xuất phát, tức chu trình Euler.",
+      "hintVi": "Điều kiện: mọi đỉnh có bậc chẵn và phần đồ thị có cạnh phải liên thông. Dựng chu trình bằng thuật toán Hierholzer.",
       "verified": true
     },
     {
@@ -1173,8 +1173,8 @@
       "url": "https://cses.fi/problemset/task/1693",
       "topic": "euler-path",
       "difficulty": "medium",
-      "summaryVi": "Tìm đường đi từ 1 đến n đi qua mỗi cổng dịch chuyển (cạnh có hướng) đúng một lần.",
-      "hintVi": "Đường đi Euler trong đồ thị có hướng: kiểm tra điều kiện bậc vào/ra, thêm cạnh n->1 hoặc dùng Hierholzer từ 1.",
+      "summaryVi": "Có $n$ hành tinh và $m$ cổng dịch chuyển một chiều ($2 \\le n \\le 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Tìm đường đi từ 1 tới $n$ dùng mỗi cổng đúng một lần.",
+      "hintVi": "Bài này tìm đường đi Euler trên đồ thị có hướng: kiểm tra điều kiện bậc vào, bậc ra, rồi thêm cạnh $n \\to 1$ hoặc chạy Hierholzer từ 1.",
       "verified": true
     },
     {
@@ -1184,8 +1184,8 @@
       "url": "https://cses.fi/problemset/task/1692",
       "topic": "euler-path",
       "difficulty": "hard",
-      "summaryVi": "Dựng chuỗi nhị phân ngắn nhất chứa mọi chuỗi con nhị phân độ dài n đúng một lần dưới dạng chuỗi con liên tiếp.",
-      "hintVi": "Dựng đồ thị có 2^(n-1) đỉnh (chuỗi n-1 bit) và cạnh là chuỗi n bit, rồi tìm đường đi Euler.",
+      "summaryVi": "Cho $n$ ($1 \\le n \\le 15$). Dựng xâu nhị phân ngắn nhất chứa mọi xâu nhị phân độ dài $n$ làm xâu con liên tiếp, mỗi xâu đúng một lần.",
+      "hintVi": "Dựng đồ thị có $2^{n-1}$ đỉnh, mỗi đỉnh là một xâu $n - 1$ bit, mỗi cạnh là một xâu $n$ bit, rồi tìm đường đi Euler.",
       "verified": true
     },
     {
@@ -1195,8 +1195,8 @@
       "url": "https://cses.fi/problemset/task/1696",
       "topic": "bipartite-matching",
       "difficulty": "easy",
-      "summaryVi": "Ghép các bạn nam với bạn nữ theo danh sách các cặp có thể nhảy cùng nhau sao cho số cặp là nhiều nhất và in các cặp.",
-      "hintVi": "Ghép cặp cực đại trên đồ thị hai phía: dùng thuật toán đường tăng (Kuhn) hoặc đưa về luồng cực đại.",
+      "summaryVi": "Lớp có $n$ bạn nam, $m$ bạn nữ và $k$ cặp có thể nhảy cùng nhau ($1 \\le n, m \\le 500$, $1 \\le k \\le 1000$). Ghép nhiều cặp nhất và in các cặp đó.",
+      "hintVi": "Cặp ghép cực đại trên đồ thị hai phía: dùng thuật toán đường mở rộng (Kuhn) hoặc đưa về luồng cực đại.",
       "verified": true
     },
     {
@@ -1206,8 +1206,8 @@
       "url": "https://oj.vnoi.info/problem/nkbm",
       "topic": "bipartite-matching",
       "difficulty": "easy",
-      "summaryVi": "Cho đồ thị hai phía, tìm số cạnh lớn nhất sao cho không hai cạnh nào có chung đỉnh.",
-      "hintVi": "Thuật toán Kuhn với đường tăng luồng; chỉ cần in số lượng cặp.",
+      "summaryVi": "Tìm cặp ghép lớn nhất của đồ thị hai phía, tức số cạnh nhiều nhất mà không có hai cạnh nào chung đỉnh.",
+      "hintVi": "Thuật toán Kuhn tìm đường mở rộng; chỉ cần in số cặp ghép.",
       "verified": true
     },
     {
@@ -1217,8 +1217,8 @@
       "url": "https://oj.vnoi.info/problem/fmatch",
       "topic": "bipartite-matching",
       "difficulty": "medium",
-      "summaryVi": "Cho danh sách bò đực bò cái có thể ghép cặp, tìm số cặp lớn nhất mỗi con được dùng tối đa một lần.",
-      "hintVi": "Dữ liệu lớn nên cần Hopcroft-Karp thay vì Kuhn đơn giản.",
+      "summaryVi": "Cho danh sách các cặp bò đực, bò cái có thể ghép với nhau. Tìm số cặp nhiều nhất, mỗi con được dùng tối đa một lần.",
+      "hintVi": "Dữ liệu lớn nên cần Hopcroft-Karp thay cho Kuhn.",
       "verified": true
     },
     {
@@ -1228,8 +1228,8 @@
       "url": "https://judge.yosupo.jp/problem/bipartitematching",
       "topic": "bipartite-matching",
       "difficulty": "hard",
-      "summaryVi": "Tìm một cặp ghép cực đại trong đồ thị hai phía rất lớn và in ra các cạnh được chọn.",
-      "hintVi": "Cài đặt Hopcroft-Karp O(E sqrt V) để qua giới hạn thời gian.",
+      "summaryVi": "Đồ thị hai phía có $L$ đỉnh trái, $R$ đỉnh phải và $M$ cạnh ($1 \\le L, R \\le 10^5$, $1 \\le M \\le 2 \\cdot 10^5$). Tìm một cặp ghép cực đại và in các cạnh được chọn.",
+      "hintVi": "Cài Hopcroft-Karp, chạy trong $O(M \\sqrt{L + R})$, để qua giới hạn thời gian.",
       "verified": true
     },
     {
@@ -1239,7 +1239,7 @@
       "url": "https://cses.fi/problemset/task/1694",
       "topic": "max-flow",
       "difficulty": "medium",
-      "summaryVi": "Tìm tốc độ tải tối đa từ máy 1 đến máy n qua mạng các đường truyền có dung lượng cho trước.",
+      "summaryVi": "Mạng gồm $n$ máy tính và $m$ đường truyền có dung lượng ($2 \\le n \\le 500$, $1 \\le m \\le 1000$). Tìm tốc độ tải lớn nhất từ máy 1 tới máy $n$.",
       "hintVi": "Luồng cực đại: Dinic hoặc Edmonds-Karp trên mạng có hướng; cạnh song song có thể cộng dung lượng.",
       "verified": true
     },
@@ -1250,8 +1250,8 @@
       "url": "https://oj.vnoi.info/problem/nkflow",
       "topic": "max-flow",
       "difficulty": "medium",
-      "summaryVi": "Cho mạng có hướng tối đa 1000 đỉnh với dung lượng trên cạnh, tìm luồng cực đại từ đỉnh nguồn đến đỉnh thu.",
-      "hintVi": "Cài Edmonds-Karp hoặc Dinic với đồ thị thặng dư lưu cạnh xuôi và cạnh ngược.",
+      "summaryVi": "Cho mạng có hướng tối đa 1000 đỉnh, mỗi cạnh có dung lượng. Tìm luồng cực đại từ đỉnh nguồn tới đỉnh thu.",
+      "hintVi": "Cài Edmonds-Karp hoặc Dinic với đồ thị thặng dư lưu cả cạnh xuôi và cạnh ngược.",
       "verified": true
     },
     {
@@ -1261,8 +1261,8 @@
       "url": "https://oj.vnoi.info/problem/fflow",
       "topic": "max-flow",
       "difficulty": "medium",
-      "summaryVi": "Cho đồ thị vô hướng có dung lượng (5000 đỉnh, 30000 cạnh), tìm luồng cực đại từ đỉnh 1 đến đỉnh N.",
-      "hintVi": "Cạnh vô hướng được biểu diễn bằng hai cạnh có hướng cùng dung lượng; cần Dinic để chạy nhanh.",
+      "summaryVi": "Cho đồ thị vô hướng có dung lượng, với $N \\le 5000$ đỉnh và $M \\le 3 \\cdot 10^4$ cạnh. Tìm luồng cực đại từ đỉnh 1 tới đỉnh $N$.",
+      "hintVi": "Cạnh vô hướng được biểu diễn bằng hai cạnh có hướng cùng dung lượng; cần Dinic để chạy kịp thời gian.",
       "verified": true
     },
     {
@@ -1272,8 +1272,8 @@
       "url": "https://cses.fi/problemset/task/1711",
       "topic": "max-flow",
       "difficulty": "hard",
-      "summaryVi": "Tìm số lượng tối đa các đường đi từ 1 đến n không dùng chung cạnh nào và in ra các đường đi đó.",
-      "hintVi": "Đặt dung lượng mỗi cạnh bằng 1, chạy luồng cực đại rồi truy vết các đường đi từ các cạnh có luồng dương.",
+      "summaryVi": "Mê cung gồm $n$ phòng và $m$ đường hầm một chiều ($2 \\le n \\le 500$, $1 \\le m \\le 1000$). Tìm số đường đi nhiều nhất từ 1 tới $n$ không dùng chung cạnh, và in các đường đi đó.",
+      "hintVi": "Đặt dung lượng mỗi cạnh bằng 1, chạy luồng cực đại, rồi truy vết các đường đi theo các cạnh có luồng dương.",
       "verified": true
     },
     {
@@ -1283,8 +1283,8 @@
       "url": "https://cses.fi/problemset/task/1695",
       "topic": "max-flow",
       "difficulty": "hard",
-      "summaryVi": "Tìm số con đường tối thiểu cần chặn để không còn đường từ 1 đến n và in danh sách các con đường đó.",
-      "hintVi": "Lát cắt nhỏ nhất bằng luồng cực đại: sau khi chạy luồng, duyệt từ nguồn trong đồ thị thặng dư rồi lấy các cạnh nối vùng với được duyệt sang chưa duyệt.",
+      "summaryVi": "Thành phố có $n$ ngã tư và $m$ con đường hai chiều ($2 \\le n \\le 500$, $1 \\le m \\le 1000$). Tìm số con đường ít nhất cần chặn để không còn đường từ 1 tới $n$, và in các con đường đó.",
+      "hintVi": "Lát cắt nhỏ nhất bằng luồng cực đại. Chạy luồng xong, duyệt từ nguồn trên đồ thị thặng dư, rồi lấy các cạnh nối vùng đã duyệt sang vùng chưa duyệt.",
       "verified": true
     },
     {
@@ -1294,8 +1294,8 @@
       "url": "https://oj.vnoi.info/problem/cf_edu2e",
       "topic": "small-to-large",
       "difficulty": "medium",
-      "summaryVi": "Với mỗi đỉnh của cây có màu, tính tổng các màu xuất hiện nhiều nhất trong cây con.",
-      "hintVi": "DSU on tree (Sack): giữ cnt của con nặng, thêm phần con nhẹ và duy trì tần suất lớn nhất cùng tổng.",
+      "summaryVi": "Mỗi đỉnh của cây $n$ đỉnh ($1 \\le n \\le 10^5$) có một màu. Với mỗi đỉnh, tính tổng các màu xuất hiện nhiều nhất trong cây con của nó.",
+      "hintVi": "DSU on tree (Sack): giữ mảng đếm của con nặng, thêm phần của các con nhẹ, duy trì tần suất lớn nhất và tổng tương ứng.",
       "verified": true
     },
     {
@@ -1305,8 +1305,8 @@
       "url": "https://oj.vnoi.info/problem/vr_makontree_knapsackontree1",
       "topic": "small-to-large",
       "difficulty": "medium",
-      "summaryVi": "Cho cây có trọng số tối đa 5000 đỉnh, với mỗi k tìm tổng trọng số lớn nhất của một tập con liên thông đúng k đỉnh.",
-      "hintVi": "dp[v][k] gộp từng con, chặn k theo kích thước cây con để tổng độ phức tạp là O(n^2).",
+      "summaryVi": "Cho cây có trọng số, tối đa 5000 đỉnh. Với mỗi $k$, tìm tổng trọng số lớn nhất của một tập con liên thông gồm đúng $k$ đỉnh.",
+      "hintVi": "Gộp $\\mathit{dp}[v][k]$ với từng con, chặn $k$ theo kích thước cây con để tổng độ phức tạp là $O(n^2)$.",
       "verified": true
     },
     {
@@ -1316,8 +1316,8 @@
       "url": "https://codeforces.com/contest/1923/problem/E",
       "topic": "small-to-large",
       "difficulty": "hard",
-      "summaryVi": "Cây có màu ở mỗi đỉnh, đếm số cặp đỉnh cùng màu mà trên đường đi giữa chúng không có đỉnh nào khác cùng màu đó.",
-      "hintVi": "Duy trì map màu sang số đỉnh nhìn thấy được, gộp nhỏ vào lớn, khi vào đỉnh có màu c thì đặt lại bộ đếm của c.",
+      "summaryVi": "Trên cây $n$ đỉnh ($2 \\le n \\le 2 \\cdot 10^5$), mỗi đỉnh có một màu. Đếm số cặp đỉnh cùng màu mà trên đường đi giữa chúng không có đỉnh nào khác cùng màu đó.",
+      "hintVi": "Duy trì `map` từ màu sang số đỉnh còn nhìn thấy được, gộp nhỏ vào lớn; khi vào một đỉnh màu $c$ thì đặt lại bộ đếm của màu $c$.",
       "verified": true
     },
     {
@@ -1327,8 +1327,8 @@
       "url": "https://oj.vnoi.info/problem/qtree3",
       "topic": "heavy-light-decomposition",
       "difficulty": "medium",
-      "summaryVi": "Cây ban đầu toàn đỉnh trắng, xử lý các truy vấn đổi màu một đỉnh hoặc tìm đỉnh đen đầu tiên trên đường từ đỉnh 1 tới một đỉnh cho trước.",
-      "hintVi": "Mỗi chuỗi nặng giữ một cấu trúc cho đỉnh đen nhỏ nhất theo vị trí; duyệt các chuỗi trên đường từ dưới lên và lấy đỉnh đen gần gốc nhất.",
+      "summaryVi": "Cây $N$ đỉnh, ban đầu toàn trắng, và $Q$ truy vấn ($1 \\le N, Q \\le 10^5$). Truy vấn có hai loại: đổi màu một đỉnh, hoặc tìm đỉnh đen đầu tiên trên đường từ đỉnh 1 tới một đỉnh cho trước.",
+      "hintVi": "Mỗi chuỗi nặng giữ một cấu trúc cho biết đỉnh đen có vị trí nhỏ nhất. Duyệt các chuỗi trên đường từ dưới lên và lấy đỉnh đen gần gốc nhất.",
       "verified": true
     },
     {
@@ -1338,8 +1338,8 @@
       "url": "https://cses.fi/problemset/task/2134",
       "topic": "heavy-light-decomposition",
       "difficulty": "medium",
-      "summaryVi": "Cây có giá trị trên đỉnh, hỗ trợ cập nhật giá trị một đỉnh và truy vấn giá trị lớn nhất trên đường đi giữa hai đỉnh.",
-      "hintVi": "Đánh số theo HLD, segment tree max; mỗi truy vấn nhảy qua O(log n) chuỗi, mỗi chuỗi là một đoạn.",
+      "summaryVi": "Trên cây $n$ đỉnh có giá trị trên đỉnh, xử lý $q$ truy vấn ($1 \\le n, q \\le 2 \\cdot 10^5$). Truy vấn có hai loại: đổi giá trị một đỉnh, hoặc hỏi giá trị lớn nhất trên đường đi giữa hai đỉnh.",
+      "hintVi": "Đánh số theo HLD, dùng segment tree lấy max; mỗi truy vấn nhảy qua $O(\\log n)$ chuỗi, mỗi chuỗi là một đoạn.",
       "verified": true
     },
     {
@@ -1349,8 +1349,8 @@
       "url": "https://oj.vnoi.info/problem/qtreex",
       "topic": "heavy-light-decomposition",
       "difficulty": "hard",
-      "summaryVi": "Cây có trọng số trên cạnh, xử lý cập nhật trọng số một cạnh, đảo dấu mọi cạnh trên một đường và truy vấn cạnh có trọng số lớn nhất trên đường.",
-      "hintVi": "Gán trọng số cạnh cho đỉnh con; segment tree lazy lưu cả max lẫn min để đảo dấu một đoạn.",
+      "summaryVi": "Cây có trọng số trên cạnh. Cần xử lý ba loại thao tác: đổi trọng số một cạnh, đảo dấu mọi cạnh trên một đường, hỏi trọng số lớn nhất trên một đường.",
+      "hintVi": "Gán trọng số cạnh cho đỉnh con. Segment tree có lazy lưu cả max lẫn min để đảo dấu cả một đoạn.",
       "verified": true
     },
     {
@@ -1360,8 +1360,8 @@
       "url": "https://codeforces.com/contest/321/problem/C",
       "topic": "centroid-decomposition",
       "difficulty": "easy",
-      "summaryVi": "Gán cấp bậc A..Z cho các đỉnh của cây sao cho hai đỉnh cùng cấp luôn có đỉnh cấp cao hơn nằm trên đường đi giữa chúng.",
-      "hintVi": "Dựng cây trọng tâm; độ sâu trong cây trọng tâm chính là cấp bậc.",
+      "summaryVi": "Cho cây $n$ đỉnh ($2 \\le n \\le 10^5$). Gán cấp bậc từ `'A'` tới `'Z'` cho các đỉnh sao cho giữa hai đỉnh cùng cấp luôn có một đỉnh cấp cao hơn nằm trên đường đi nối chúng.",
+      "hintVi": "Dựng cây trọng tâm; độ sâu của đỉnh trong cây trọng tâm chính là cấp bậc của nó.",
       "verified": true
     },
     {
@@ -1371,8 +1371,8 @@
       "url": "https://cses.fi/problemset/task/2080",
       "topic": "centroid-decomposition",
       "difficulty": "medium",
-      "summaryVi": "Đếm số đường đi trong cây có độ dài đúng k cạnh.",
-      "hintVi": "Với mỗi trọng tâm, đếm đường đi qua nó bằng mảng đếm theo độ sâu rồi trừ trùng giữa các nhánh.",
+      "summaryVi": "Đếm số đường đi có đúng $k$ cạnh trên cây $n$ đỉnh ($1 \\le k \\le n \\le 2 \\cdot 10^5$).",
+      "hintVi": "Với mỗi trọng tâm, đếm đường đi qua nó bằng mảng đếm theo độ sâu, rồi trừ phần trùng giữa các nhánh.",
       "verified": true
     },
     {
@@ -1382,8 +1382,8 @@
       "url": "https://oj.vnoi.info/problem/centroid_c",
       "topic": "centroid-decomposition",
       "difficulty": "medium",
-      "summaryVi": "Cây ban đầu chỉ đỉnh 1 màu đỏ, xử lý truy vấn tô đỏ một đỉnh và hỏi khoảng cách từ một đỉnh tới đỉnh đỏ gần nhất.",
-      "hintVi": "Mỗi trọng tâm lưu khoảng cách nhỏ nhất tới đỉnh đỏ trong thành phần; truy vấn duyệt O(log n) tổ tiên trên cây trọng tâm.",
+      "summaryVi": "Cây $n$ đỉnh và $m$ truy vấn ($2 \\le n, m \\le 10^5$); ban đầu chỉ đỉnh 1 màu đỏ. Truy vấn có hai loại: tô đỏ một đỉnh, hoặc hỏi khoảng cách từ một đỉnh tới đỉnh đỏ gần nhất.",
+      "hintVi": "Mỗi trọng tâm lưu khoảng cách nhỏ nhất tới đỉnh đỏ trong thành phần của nó; truy vấn duyệt $O(\\log n)$ tổ tiên trên cây trọng tâm.",
       "verified": true
     },
     {
@@ -1393,8 +1393,8 @@
       "url": "https://cses.fi/problemset/task/2081",
       "topic": "centroid-decomposition",
       "difficulty": "hard",
-      "summaryVi": "Đếm số đường đi trong cây có độ dài trong đoạn [a, b].",
-      "hintVi": "Dùng cây trọng tâm với mảng đếm theo độ sâu và tổng tiền tố, cần gộp các nhánh theo độ sâu tối đa để giữ O(n log n).",
+      "summaryVi": "Cho cây $n$ đỉnh và hai số $a$, $b$ ($1 \\le a \\le b \\le n \\le 2 \\cdot 10^5$). Đếm số đường đi có số cạnh nằm trong đoạn $[a, b]$.",
+      "hintVi": "Dùng cây trọng tâm với mảng đếm theo độ sâu và tổng tiền tố; gộp các nhánh theo độ sâu lớn nhất tăng dần để giữ $O(n \\log n)$.",
       "verified": true
     }
   ]

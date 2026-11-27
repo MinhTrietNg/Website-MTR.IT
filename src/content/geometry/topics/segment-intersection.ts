@@ -8,15 +8,26 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: cho hai đoạn AB và CD, hỏi chúng có điểm chung không. Ý chính: hai đoạn cắt nhau "ngang qua nhau" khi **C và D nằm ở hai phía của đường AB**, đồng thời **A và B nằm ở hai phía của đường CD**. "Hai phía" kiểm tra bằng dấu của tích có hướng `ccw`: hai dấu trái nhau.',
+          text: 'Cho hai đoạn thẳng $A B$ và $C D$, cần biết chúng có điểm chung hay không. Hai đoạn cắt chéo nhau khi $C$ và $D$ nằm ở hai phía của đường thẳng $A B$, đồng thời $A$ và $B$ nằm ở hai phía của đường thẳng $C D$.',
         },
         {
           type: 'p',
-          text: 'Phần khó là các trường hợp chạm: một đầu mút nằm trên đoạn kia, hoặc bốn điểm thẳng hàng. Khi đó ta dùng phép **điểm P nằm trên đoạn AB**: `cross(B-A, P-A) == 0` (thẳng hàng) và `dot(A-P, B-P) <= 0` (P nằm giữa A và B, kể cả trùng đầu mút).',
+          text: 'Hai điểm $C$, $D$ nằm ở hai phía của đường thẳng $A B$ khi $\\overrightarrow{A B} \\times \\overrightarrow{A C}$ và $\\overrightarrow{A B} \\times \\overrightarrow{A D}$ trái dấu. Hàm `ccw` của bài trước trả về đúng dấu này: 1 nếu dương, $-1$ nếu âm, 0 nếu bằng 0.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: AB từ (0,0) tới (4,4), CD từ (0,4) tới (4,0). `ccw(A,B,C) = +1`, `ccw(A,B,D) = -1`, `ccw(C,D,A) = -1`, `ccw(C,D,B) = +1`: cả hai cặp trái dấu nên cắt nhau, tại (2,2). Còn (0,0)-(2,0) và (3,0)-(5,0) thẳng hàng nhưng rời nhau: không cắt.',
+          text: 'Phần khó là các trường hợp chạm: một đầu mút nằm trên đoạn kia, hoặc cả bốn điểm thẳng hàng. Khi đó ta cần kiểm tra điểm $P$ có nằm trên đoạn $A B$ hay không (hàm `onSeg` trong code mẫu). Điểm $P$ nằm trên đoạn $A B$, kể cả trùng đầu mút, khi thỏa cả hai điều kiện:',
+        },
+        {
+          type: 'list',
+          items: [
+            'Thẳng hàng: $\\overrightarrow{A B} \\times \\overrightarrow{A P} = 0$.',
+            'Nằm giữa $A$ và $B$: $\\overrightarrow{P A} \\cdot \\overrightarrow{P B} \\le 0$.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ với $A(0, 0)$, $B(4, 4)$, $C(0, 4)$, $D(4, 0)$. Ta có $\\operatorname{ccw}(A, B, C) = 1$ và $\\operatorname{ccw}(A, B, D) = -1$, còn $\\operatorname{ccw}(C, D, A) = -1$ và $\\operatorname{ccw}(C, D, B) = 1$. Cả hai cặp đều trái dấu, nên hai đoạn cắt nhau tại $(2, 2)$. Ngược lại, đoạn từ $(0, 0)$ tới $(2, 0)$ và đoạn từ $(3, 0)$ tới $(5, 0)$ thẳng hàng nhưng rời nhau, nên không cắt.',
         },
       ],
     },
@@ -26,22 +37,34 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Tính `o1 = ccw(A,B,C)`, `o2 = ccw(A,B,D)`, `o3 = ccw(C,D,A)`, `o4 = ccw(C,D,B)`.',
-            'Nếu `o1*o2 < 0` và `o3*o4 < 0`: cắt nhau tại đúng một điểm nằm trong cả hai đoạn.',
-            'Ngược lại, nếu C hoặc D nằm trên đoạn AB, hoặc A hoặc B nằm trên đoạn CD: có điểm chung (chạm đầu mút hoặc chồng lên nhau khi thẳng hàng).',
-            'Các trường hợp còn lại: không cắt.',
-            'Muốn tìm giao điểm hai **đường thẳng** AB và CD: nếu `cross(B-A, D-C) != 0` thì giao điểm là `A + (B-A)*t` với `t = cross(C-A, D-C) / cross(B-A, D-C)`. Mẫu bằng 0 nghĩa là song song hoặc trùng nhau.',
+            'Tính `o1 = ccw(A, B, C)`, `o2 = ccw(A, B, D)`, `o3 = ccw(C, D, A)`, `o4 = ccw(C, D, B)`.',
+            'Nếu `o1 * o2 < 0` và `o3 * o4 < 0` thì hai đoạn cắt nhau tại đúng một điểm nằm trong cả hai đoạn.',
+            'Ngược lại, xét xem $C$ hoặc $D$ có nằm trên đoạn $A B$ không, và $A$ hoặc $B$ có nằm trên đoạn $C D$ không. Nếu có thì hai đoạn có điểm chung: chạm ở đầu mút, hoặc chồng lên nhau khi thẳng hàng.',
+            'Mọi trường hợp còn lại là không cắt.',
           ],
         },
         {
           type: 'table',
-          headers: ['Tình huống', 'Dấu ccw', 'Kết luận'],
+          headers: ['Tình huống', 'Dấu của ccw', 'Kết luận'],
           rows: [
-            ['Cắt chéo nhau', '`o1*o2 < 0`, `o3*o4 < 0`', 'Có, 1 điểm'],
-            ['Đầu mút chạm đoạn kia', 'Một giá trị bằng 0, điểm đó nằm trên đoạn', 'Có'],
+            ['Cắt chéo nhau', '`o1 * o2 < 0`, `o3 * o4 < 0`', 'Có, một điểm'],
+            ['Đầu mút chạm đoạn kia', 'Một giá trị bằng 0 và điểm ứng với nó nằm trên đoạn kia', 'Có'],
             ['Thẳng hàng, chồng lên nhau', 'Cả bốn bằng 0, có đầu mút nằm trên đoạn kia', 'Có, có thể vô số điểm'],
             ['Thẳng hàng, rời nhau', 'Cả bốn bằng 0, không đầu mút nào nằm trên đoạn kia', 'Không'],
           ],
+        },
+        {
+          type: 'p',
+          text: 'Muốn tìm giao điểm của hai đường thẳng $A B$ và $C D$, ta viết giao điểm dưới dạng $A + t \\overrightarrow{A B}$. Khi $\\overrightarrow{A B} \\times \\overrightarrow{C D} \\ne 0$, tham số $t$ bằng:',
+        },
+        {
+          type: 'math',
+          tex: 't = \\frac{\\overrightarrow{A C} \\times \\overrightarrow{C D}}{\\overrightarrow{A B} \\times \\overrightarrow{C D}}',
+          caption: 'Tham số của giao điểm hai đường thẳng',
+        },
+        {
+          type: 'p',
+          text: 'Mẫu số bằng 0 nghĩa là hai đường thẳng song song hoặc trùng nhau.',
         },
       ],
     },
@@ -52,13 +75,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Toàn bộ phần **kiểm tra** cắt/không cắt làm bằng số nguyên. Chỉ khi cần in tọa độ giao điểm mới chia ra số thực, và chia một lần ở cuối.',
+          text: 'Toàn bộ phần kiểm tra cắt hay không cắt làm bằng số nguyên. Chỉ khi cần in tọa độ giao điểm mới chia ra số thực, và chỉ chia một lần ở cuối.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Chỉ kiểm tra "hai phía" mà quên trường hợp thẳng hàng sẽ trả lời sai khi bốn điểm cùng nằm trên một đường. Đừng nhân `o1*o2` khi o là giá trị `cross` gốc (tới 1e18): nhân hai số đó tràn `long long`, hãy đổi về dấu -1/0/+1 trước.',
+          text: 'Chỉ kiểm tra hai phía mà quên trường hợp thẳng hàng thì sẽ trả lời sai khi bốn điểm cùng nằm trên một đường thẳng. Không nhân trực tiếp hai giá trị `cross` gốc: mỗi giá trị có thể tới $10^{18}$, nên tích của chúng tràn `long long`. Đổi mỗi giá trị về dấu $-1$, 0 hoặc 1 rồi mới nhân, như hàm `ccw` đã làm.',
         },
       ],
     },
@@ -111,7 +134,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Mỗi truy vấn O(1). Phần quyết định cắt hay không hoàn toàn bằng số nguyên; chỉ việc in tọa độ giao điểm dùng `long double`.',
+      explain: 'Mỗi truy vấn chạy trong $O(1)$. Phần quyết định có cắt hay không dùng toàn số nguyên; riêng việc in tọa độ giao điểm mới dùng `long double`.',
     },
   ],
 };

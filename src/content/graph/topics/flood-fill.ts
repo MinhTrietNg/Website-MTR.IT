@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Loang (flood fill) là BFS/DFS trên **lưới ô vuông**. Mỗi ô là một đỉnh, hai ô chung cạnh là hai đỉnh kề. Giống tô màu trong phần mềm vẽ: chọn một ô, màu lan ra mọi ô cùng loại nối liền với nó.',
+          text: 'Loang (flood fill) là BFS hoặc DFS chạy trên lưới ô vuông. Mỗi ô là một đỉnh, hai ô chung cạnh là hai đỉnh kề. Giống công cụ đổ màu trong phần mềm vẽ: chọn một ô, màu lan ra mọi ô cùng loại nối liền với nó.',
         },
         {
           type: 'p',
-          text: 'Bài thường gặp: đếm số hòn đảo, tìm diện tích vùng lớn nhất, đếm số phòng trong bản đồ. Không cần dựng danh sách kề; dùng hai mảng hướng `dx`, `dy` để sinh 4 ô hàng xóm.',
+          text: 'Bài thường gặp: đếm số hòn đảo, tìm diện tích vùng lớn nhất, đếm số phòng trong bản đồ. Không cần dựng danh sách kề. Hai mảng hướng `dx`, `dy` sinh ra 4 ô kề của một ô.',
         },
       ],
     },
@@ -22,10 +22,10 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Đọc lưới `n x m`. Khai báo `dx[] = {-1, 1, 0, 0}`, `dy[] = {0, 0, -1, 1}`.',
-            'Duyệt mọi ô; gặp ô hợp lệ chưa thăm thì tăng số vùng và BFS từ ô đó.',
-            'Trong BFS, từ ô `(x, y)` sinh 4 ô `(x + dx[k], y + dy[k])`; chỉ nhận ô nằm trong lưới, đúng loại và chưa thăm.',
-            'Đếm số ô lấy ra khỏi queue để có diện tích vùng. Độ phức tạp `O(n * m)`.',
+            'Đọc lưới $n \\times m$, gồm $n$ hàng và $m$ cột. Khai báo `dx[] = {-1, 1, 0, 0}` và `dy[] = {0, 0, -1, 1}`.',
+            'Duyệt mọi ô. Gặp ô đúng loại mà chưa thăm thì tăng số vùng và chạy BFS từ ô đó.',
+            'Trong BFS, từ ô $(x, y)$ sinh 4 ô $(x + \\mathit{dx}[k],\\ y + \\mathit{dy}[k])$ với $k$ từ 0 đến 3. Chỉ nhận ô nằm trong lưới, đúng loại và chưa thăm.',
+            'Số ô lấy ra khỏi hàng đợi là diện tích của vùng. Độ phức tạp là $O(n m)$.',
           ],
         },
       ],
@@ -37,13 +37,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Viết hàm `inside(x, y)` kiểm tra biên cho gọn. Nếu đề cho đi 8 hướng (chéo) thì thêm 4 hướng chéo vào `dx`, `dy`.',
+          text: 'Viết hàm `inside(x, y)` kiểm tra biên cho gọn. Nếu đề cho đi cả 8 hướng thì thêm 4 hướng chéo vào `dx` và `dy`.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Lưới `1000 x 1000` có `10^6` ô: DFS đệ quy rất dễ tràn stack, nên dùng BFS. Kiểm tra biên **trước** khi truy cập mảng, và đánh dấu ô ngay khi đẩy vào queue.',
+          text: 'Lưới $1000 \\times 1000$ có $10^6$ ô, nên DFS đệ quy có thể sâu tới $10^6$ tầng và tràn stack. Dùng BFS thay cho DFS đệ quy. Kiểm tra biên trước khi truy cập mảng, và đánh dấu ô ngay khi đẩy vào hàng đợi.',
         },
       ],
     },
@@ -99,7 +99,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi ô vào queue tối đa một lần nên độ phức tạp `O(n * m)`. Lưới dùng chỉ số từ 0 vì đọc bằng `string`.',
+        'Mỗi ô vào hàng đợi tối đa một lần nên độ phức tạp là $O(n m)$. Lưới đánh số từ 0 vì mỗi hàng được đọc vào một `string`.',
     },
   ],
 };

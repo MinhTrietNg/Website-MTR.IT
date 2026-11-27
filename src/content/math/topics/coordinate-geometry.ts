@@ -8,15 +8,24 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Mỗi điểm trên mặt phẳng có tọa độ `(x, y)`. Đề thường cho tọa độ **nguyên**, và ta cố gắng tính toàn bộ bằng số nguyên để không bị sai số. Bí quyết: thay vì tính diện tích tam giác `S` (có thể lẻ `0.5`), ta tính `2S`, luôn là số nguyên.',
+          text: 'Mỗi điểm trên mặt phẳng có tọa độ $(x, y)$. Đề thường cho tọa độ nguyên, và ta cố tính mọi thứ bằng số nguyên để không bị sai số. Diện tích tam giác $S$ có thể có phần lẻ $0{,}5$, nên ta tính $2S$, luôn là số nguyên.',
         },
         {
           type: 'p',
-          text: 'Với tam giác `A(x1, y1)`, `B(x2, y2)`, `C(x3, y3)`: `2S = |(x2 - x1)(y3 - y1) - (x3 - x1)(y2 - y1)|`. Ví dụ `A(0, 0)`, `B(4, 0)`, `C(0, 3)`: `2S = |4 · 3 - 0 · 0| = 12`, nên `S = 6`. Nếu `2S = 0` thì ba điểm **thẳng hàng**.',
+          text: 'Giá trị tuyệt đối của $t$ ký hiệu là $\\lvert t \\rvert$. Với tam giác có ba đỉnh $A(x_1, y_1)$, $B(x_2, y_2)$, $C(x_3, y_3)$, ta có:',
+        },
+        {
+          type: 'math',
+          tex: '2S = \\lvert (x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1) \\rvert',
+          caption: 'Hai lần diện tích tam giác ABC',
         },
         {
           type: 'p',
-          text: 'Hình chữ nhật **song song trục** chỉ cần hai góc: dưới trái `(x1, y1)` và trên phải `(x2, y2)`.',
+          text: 'Ví dụ $A(0, 0)$, $B(4, 0)$, $C(0, 3)$ cho $2S = \\lvert 4 \\cdot 3 - 0 \\cdot 0 \\rvert = 12$, nên $S = 6$. Nếu $2S = 0$ thì ba điểm **thẳng hàng**.',
+        },
+        {
+          type: 'p',
+          text: 'Hình chữ nhật **song song trục** có các cạnh song song với hai trục tọa độ. Hình này chỉ cần lưu hai góc: góc dưới trái $(x_1, y_1)$ và góc trên phải $(x_2, y_2)$.',
         },
       ],
     },
@@ -27,20 +36,43 @@ const content: TopicContent = {
           type: 'table',
           headers: ['Bài toán', 'Công thức', 'Ghi chú'],
           rows: [
-            ['Khoảng cách `AB`', '`sqrt((x2-x1)^2 + (y2-y1)^2)`', 'Chỉ cần so sánh thì so bình phương, khỏi `sqrt`'],
-            ['Hai lần diện tích tam giác', '`|(x2-x1)(y3-y1) - (x3-x1)(y2-y1)|`', 'Luôn nguyên; chia 2 khi in'],
-            ['Ba điểm thẳng hàng', '`(x2-x1)(y3-y1) == (x3-x1)(y2-y1)`', 'Không chia, không sai số'],
-            ['Điểm `(x, y)` trong hình chữ nhật', '`x1 <= x <= x2` và `y1 <= y <= y2`', 'Dùng `<` nếu không tính điểm trên cạnh'],
+            [
+              'Khoảng cách $A B$',
+              '$\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$',
+              'Chỉ cần so sánh thì so bình phương, không cần gọi `sqrt`',
+            ],
+            [
+              'Hai lần diện tích tam giác',
+              '$\\lvert (x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1) \\rvert$',
+              'Luôn nguyên; chia 2 khi in',
+            ],
+            [
+              'Ba điểm thẳng hàng',
+              '$(x_2 - x_1)(y_3 - y_1) = (x_3 - x_1)(y_2 - y_1)$',
+              'Không chia, không sai số',
+            ],
+            [
+              'Điểm $(x, y)$ trong hình chữ nhật',
+              '$x_1 \\le x \\le x_2$ và $y_1 \\le y \\le y_2$',
+              'Dùng $<$ nếu không tính điểm trên cạnh',
+            ],
           ],
+        },
+        {
+          type: 'p',
+          text: 'Xét hai hình chữ nhật song song trục $R_1$ và $R_2$. Hình $R_1$ có góc dưới trái $(x_1, y_1)$, góc trên phải $(x_2, y_2)$; hình $R_2$ có góc dưới trái $(x_3, y_3)$, góc trên phải $(x_4, y_4)$.',
         },
         {
           type: 'steps',
           items: [
-            'Giao của hai hình chữ nhật `R1`, `R2`: `lx = max(x1, x3)`, `rx = min(x2, x4)`, `ly = max(y1, y3)`, `ry = min(y2, y4)`.',
-            'Nếu `lx < rx` và `ly < ry` thì giao có diện tích `(rx - lx)(ry - ly)`; ngược lại diện tích giao bằng 0.',
-            'Diện tích phần hợp = `S1 + S2 - S(giao)` (phần giao bị đếm hai lần nên trừ đi một lần).',
-            'Ví dụ `R1 = (0, 0)–(4, 3)`, `R2 = (2, 1)–(6, 5)`: giao `(2, 1)–(4, 3)` có diện tích 4; hợp `= 12 + 16 - 4 = 24`.',
+            'Tính tọa độ bốn cạnh của phần giao: $\\mathit{lx} = \\max(x_1, x_3)$, $\\mathit{rx} = \\min(x_2, x_4)$, $\\mathit{ly} = \\max(y_1, y_3)$, $\\mathit{ry} = \\min(y_2, y_4)$.',
+            'Nếu $\\mathit{lx} < \\mathit{rx}$ và $\\mathit{ly} < \\mathit{ry}$ thì phần giao có diện tích $(\\mathit{rx} - \\mathit{lx})(\\mathit{ry} - \\mathit{ly})$. Ngược lại, diện tích phần giao bằng 0.',
+            'Diện tích phần hợp bằng tổng diện tích hai hình trừ diện tích phần giao, vì phần giao bị đếm hai lần.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ $R_1$ có hai góc $(0, 0)$, $(4, 3)$ và $R_2$ có hai góc $(2, 1)$, $(6, 5)$. Phần giao có hai góc $(2, 1)$, $(4, 3)$ và diện tích 4. Diện tích phần hợp là $12 + 16 - 4 = 24$.',
         },
       ],
     },
@@ -51,13 +83,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Dùng `long long` cho mọi tích tọa độ. In diện tích tam giác từ `2S`: nếu `2S` chẵn in `2S / 2`, nếu lẻ in `2S / 2` kèm `.5`, không cần `double`.',
+          text: 'Dùng `long long` cho mọi tích tọa độ. Diện tích tam giác in được từ $2S$ mà không cần `double`: in thương nguyên của $2S$ chia 2, rồi in thêm `.5` nếu $2S$ lẻ.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tọa độ tới `10^9` thì tích lên tới `10^18`, `int` sẽ tràn. Đề có thể cho hai góc theo thứ tự bất kỳ: hãy sắp lại để `x1 < x2`, `y1 < y2` trước khi tính. Quên trị tuyệt đối thì diện tích có thể ra số âm.',
+          text: 'Tọa độ tới $10^9$ thì tích lên tới $10^{18}$, kiểu `int` sẽ tràn. Đề có thể cho hai góc theo thứ tự bất kỳ, nên sắp lại để $x_1 < x_2$ và $y_1 < y_2$ trước khi tính. Quên lấy giá trị tuyệt đối thì diện tích có thể ra số âm.',
         },
       ],
     },
@@ -99,7 +131,8 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Mọi phép tính là `O(1)` và chỉ dùng số nguyên nên không có sai số. Với tọa độ tới `10^9`, các tích vẫn nằm trong `long long`.',
+      explain:
+        'Mọi phép tính đều $O(1)$ và chỉ dùng số nguyên nên không có sai số. Với tọa độ tới $10^9$, các tích vẫn nằm trong `long long`.',
     },
   ],
 };

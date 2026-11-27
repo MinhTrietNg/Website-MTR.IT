@@ -8,17 +8,17 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Phần lớn đề THCS dùng lại vài **khuôn mẫu vòng lặp** quen thuộc. Giống như nấu ăn: biết vài món cơ bản (luộc, rán, xào) thì món mới nào cũng ghép được từ chúng. Học thuộc các khuôn dưới đây, em sẽ viết nhanh và ít sai.',
+          text: 'Phần lớn đề THCS dùng lại vài **khuôn mẫu vòng lặp** quen thuộc. Ví dụ bài tính tổng các chữ số của `n` chỉ là khuôn tách chữ số ghép với khuôn cộng dồn. Nắm chắc các khuôn dưới đây thì em viết code nhanh hơn và ít sai hơn.',
         },
         {
           type: 'list',
           items: [
-            '**Tổng / tích:** biến bắt đầu bằng 0 (tổng) hoặc 1 (tích), mỗi lần lặp cộng hoặc nhân thêm.',
-            '**Đếm:** biến `cnt = 0`, gặp phần tử thỏa điều kiện thì `cnt++`.',
-            '**Max / min:** lấy phần tử đầu tiên làm mốc, gặp số lớn hơn (nhỏ hơn) thì cập nhật.',
-            '**Tách chữ số:** `n % 10` là chữ số cuối, `n /= 10` bỏ chữ số cuối, lặp đến khi `n = 0`.',
-            '**Đổi hệ cơ số b:** lặp lấy `n % b` rồi `n /= b`; các số dư đọc **ngược từ dưới lên** là kết quả.',
-            '**In hình:** vòng ngoài chạy theo dòng, vòng trong in ký tự trên dòng đó.',
+            '**Tổng, tích**: biến bắt đầu bằng 0 (tổng) hoặc 1 (tích), mỗi lần lặp cộng hoặc nhân thêm một số.',
+            '**Đếm**: khởi tạo `cnt = 0`, gặp phần tử thỏa điều kiện thì `cnt++`.',
+            '**Max, min**: lấy phần tử đầu tiên làm mốc, gặp số lớn hơn (nhỏ hơn) thì cập nhật.',
+            '**Tách chữ số**: `n % 10` là chữ số cuối, `n /= 10` bỏ chữ số cuối, lặp đến khi `n` bằng 0.',
+            '**Đổi sang hệ cơ số `b`**: lặp lấy `n % b` rồi `n /= b`. Đọc các số dư theo thứ tự ngược, từ dưới lên, là được kết quả.',
+            '**In hình**: vòng ngoài chạy theo dòng, vòng trong in các ký tự trên dòng đó.',
           ],
         },
       ],
@@ -26,6 +26,10 @@ const content: TopicContent = {
     {
       heading: 'Cú pháp và ví dụ',
       blocks: [
+        {
+          type: 'p',
+          text: 'Bảng dưới đổi 13 sang hệ 2: mỗi bước lấy chữ số `n % 2` rồi chia `n` cho 2.',
+        },
         {
           type: 'table',
           headers: ['Bước', '`n % 2` (chữ số nhị phân)', '`n` sau khi chia 2'],
@@ -39,14 +43,14 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Đọc các số dư từ dưới lên: 13 = `1101` ở hệ 2. Hệ 16 làm giống hệt, chỉ khác số dư từ 10 đến 15 được viết thành chữ `A` đến `F`. Ví dụ 255 = `FF`.',
+          text: 'Đọc các số dư từ dưới lên, ta được 13 viết ở hệ 2 là `1101`. Hệ 16 làm giống hệt, chỉ khác là số dư từ 10 đến 15 được viết bằng chữ `A` đến `F`. Ví dụ 255 viết ở hệ 16 là `FF`.',
         },
         {
-          type: 'steps',
+          type: 'list',
           items: [
-            'Kiểm tra số nguyên tố: thử chia `n` cho mọi `i` từ 2 khi `i * i <= n`; chia hết thì không nguyên tố. Nhớ `n < 2` không phải số nguyên tố.',
-            'In tam giác cao 3: dòng `i` in `i` dấu `*`, ta được `*`, `**`, `***`.',
-            'Cộng 100 000 số, mỗi số đến 1 000 000 000: tổng có thể tới 10^14, **vượt xa** giới hạn `int` (khoảng 2,1 x 10^9). Phải khai báo `long long sum = 0;`.',
+            'Kiểm tra số nguyên tố: thử chia `n` cho từng `i` từ 2 trở đi, chừng nào còn `i * i <= n`. Gặp một `i` chia hết `n` thì `n` không nguyên tố. Nhớ rằng `n` nhỏ hơn 2 thì không phải số nguyên tố.',
+            'In tam giác cao 3: dòng thứ `i` in `i` dấu `*`, được ba dòng `*`, `**`, `***`.',
+            'Tính tổng lớn: cộng $10^5$ số, mỗi số tới $10^9$, thì tổng có thể tới $10^{14}$, vượt xa giới hạn của `int` (khoảng $2{,}1 \\cdot 10^9$). Phải khai báo `long long sum = 0;`.',
           ],
         },
       ],
@@ -58,13 +62,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Tràn số và khởi tạo sai',
-          text: 'Biến tổng kiểu `int` bị tràn sẽ cho ra số âm vô lý mà không báo lỗi. Biến tích phải bắt đầu bằng 1, không phải 0. Khởi tạo max bằng 0 là sai khi mọi số đều âm: hãy lấy phần tử đầu tiên làm mốc.',
+          text: 'Biến tổng kiểu `int` khi tràn sẽ ra số âm vô lý mà chương trình không báo lỗi. Biến tích phải bắt đầu bằng 1, không phải 0. Khởi tạo biến max bằng 0 sẽ sai khi mọi số đều âm, nên lấy phần tử đầu tiên làm mốc.',
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Tách chữ số bằng `while (n > 0)` sẽ bỏ sót trường hợp `n = 0` (có 1 chữ số 0); hãy xét riêng hoặc dùng `do-while`. Khi đổi cơ số, gom các số dư vào một xâu rồi đảo ngược bằng `reverse`.',
+          text: 'Tách chữ số bằng `while (n > 0)` sẽ bỏ sót trường hợp `n` bằng 0, vốn có một chữ số 0. Xét riêng trường hợp này hoặc dùng `do-while`. Khi đổi cơ số, gom các số dư vào một xâu rồi đảo ngược bằng `reverse`.',
         },
       ],
     },
@@ -123,7 +127,7 @@ int main() {
 }
 `,
       explain:
-        '**Độ phức tạp** là cách ước lượng số bước chương trình phải làm khi dữ liệu lớn dần. Viết `O(n)` nghĩa là số bước tỉ lệ với `n` (n gấp đôi thì thời gian chạy cũng khoảng gấp đôi); `O(log x)` nghĩa là số bước chỉ bằng khoảng số chữ số của `x`; bài Độ phức tạp ở chuyên đề Thuật toán cơ bản sẽ học kỹ. Ở đây duyệt dãy một lần nên `O(n)`; tách chữ số và đổi cơ số mất `O(log x)`. Ví dụ chạy: Input ba dòng `5`, `3 -1 4 8 -6`, `10` cho Output hai dòng `8 8 -6 3` và `1 1010 A`. Điểm mấu chốt: tổng dùng `long long`, max/min khởi tạo bằng phần tử đầu tiên.',
+        'Duyệt dãy một lần có **độ phức tạp** $O(n)$, nghĩa là số bước tỉ lệ với $n$: $n$ gấp đôi thì thời gian chạy cũng khoảng gấp đôi. Tách chữ số và đổi cơ số chỉ lặp cỡ số chữ số của $x$ lần, ký hiệu $O(\\log x)$; bài Độ phức tạp sẽ học kỹ cách ước lượng này. Input ba dòng `5`, `3 -1 4 8 -6`, `10` cho Output hai dòng `8 8 -6 3` và `1 1010 A`. Cần nhớ: tổng dùng `long long`, max và min khởi tạo bằng phần tử đầu tiên.',
     },
   ],
 };

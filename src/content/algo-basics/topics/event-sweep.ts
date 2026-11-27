@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Cho `n` đoạn `[l, r]` với tọa độ tới `10^9`. Cần biết: điểm nào bị phủ bởi nhiều đoạn nhất, tổng độ dài phần hợp các đoạn, hay lúc đông nhất có bao nhiêu người cùng có mặt. Mảng hiệu cần mảng dài `10^9` nên không dùng được.',
+          text: 'Cho $n$ đoạn $[l, r]$ với tọa độ tới $10^9$. Bài có thể hỏi điểm nào bị nhiều đoạn phủ nhất, tổng độ dài phần hợp của các đoạn, hay lúc đông nhất có bao nhiêu người cùng có mặt. Mảng hiệu cần mảng dài $10^9$ ô nên không dùng được.',
         },
         {
           type: 'p',
-          text: 'Nhận xét: số đoạn đang phủ chỉ thay đổi tại các đầu mút. Vì vậy biến mỗi đoạn thành **hai sự kiện**: "vào" tại `l` (cộng 1) và "ra" tại `r` (trừ 1). Sắp `2n` sự kiện theo tọa độ rồi đi từ trái sang phải, giữ biến đếm `cnt`. Chỉ tốn `O(n log n)`, không phụ thuộc độ lớn tọa độ.',
+          text: 'Số đoạn đang phủ chỉ thay đổi tại các đầu mút. Vì vậy ta biến mỗi đoạn thành **hai sự kiện**: sự kiện vào tại $l$ làm biến đếm tăng 1, sự kiện ra tại $r$ làm biến đếm giảm 1. Sắp $2n$ sự kiện theo tọa độ rồi đi từ trái sang phải, giữ biến đếm $\\mathit{cnt}$.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: `[1, 4]`, `[2, 6]`, `[4, 8]`, `[9, 10]`. Điểm `4` thuộc cả ba đoạn đầu nên đáp án phủ nhiều nhất là **3**; phần hợp là `[1, 8]` và `[9, 10]`, dài `7 + 1 = 8`.',
+          text: 'Cách này chỉ tốn $O(n \\log n)$ cho bước sắp xếp, không phụ thuộc độ lớn tọa độ. Ở đây $\\log n$ là số bước chia đôi để đưa $n$ về 1, chỉ khoảng 18 khi $n = 2 \\cdot 10^5$.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ có bốn đoạn $[1, 4]$, $[2, 6]$, $[4, 8]$, $[9, 10]$. Điểm 4 thuộc cả ba đoạn đầu, nên số đoạn phủ một điểm nhiều nhất là 3. Phần hợp gồm $[1, 8]$ và $[9, 10]$, dài $7 + 1 = 8$.',
         },
       ],
     },
@@ -26,23 +30,23 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Với mỗi đoạn, thêm sự kiện `(l, vào)` và `(r, ra)`.',
-            'Sắp xếp theo tọa độ; **cùng tọa độ thì phá hòa theo quy ước của đề** (xem bảng dưới).',
-            'Duyệt lần lượt. Trước khi xử lý sự kiện tại `x`: nếu `cnt > 0` thì cộng `x - prev` vào độ dài hợp. Gán `prev = x`.',
-            'Sự kiện vào thì `cnt++` và cập nhật `best = max(best, cnt)`; sự kiện ra thì `cnt--`.',
+            'Với mỗi đoạn $[l, r]$, thêm sự kiện vào tại $l$ và sự kiện ra tại $r$.',
+            'Sắp xếp các sự kiện theo tọa độ. **Sự kiện cùng tọa độ thì phá hòa theo quy ước của đề**, xem bảng thứ hai bên dưới.',
+            'Duyệt lần lượt từng sự kiện. Trước khi xử lý sự kiện tại tọa độ $x$, nếu $\\mathit{cnt} > 0$ thì cộng $x - \\mathit{prev}$ vào độ dài hợp. Sau đó gán `prev = x`.',
+            'Gặp sự kiện vào thì chạy `cnt++` và `best = max(best, cnt)`. Gặp sự kiện ra thì chạy `cnt--`.',
           ],
         },
         {
           type: 'table',
-          headers: ['Sự kiện', 'Thêm vào hợp', 'cnt sau', 'best'],
+          headers: ['Sự kiện', 'Thêm vào hợp', '$\\mathit{cnt}$ sau', '$\\mathit{best}$'],
           rows: [
             ['(1, vào)', '0', '1', '1'],
-            ['(2, vào)', '+1 (từ 1 tới 2)', '2', '2'],
-            ['(4, vào)', '+2 (từ 2 tới 4)', '3', '3'],
+            ['(2, vào)', '+1 (từ 1 đến 2)', '2', '2'],
+            ['(4, vào)', '+2 (từ 2 đến 4)', '3', '3'],
             ['(4, ra)', '+0', '2', '3'],
             ['(6, ra)', '+2', '1', '3'],
             ['(8, ra)', '+2', '0', '3'],
-            ['(9, vào)', '0 (cnt = 0)', '1', '3'],
+            ['(9, vào)', '0 (vì $\\mathit{cnt} = 0$)', '1', '3'],
             ['(10, ra)', '+1', '0', '3'],
           ],
         },
@@ -50,8 +54,8 @@ const content: TopicContent = {
           type: 'table',
           headers: ['Loại đoạn', 'Cùng tọa độ thì xử lý', 'Lý do'],
           rows: [
-            ['Đóng `[l, r]`: chạm đầu mút là có chung điểm', 'Vào trước, ra sau', '`[1, 4]` và `[4, 8]` cùng chứa điểm 4'],
-            ['Nửa mở `[l, r)`: người rời đi lúc `r`', 'Ra trước, vào sau', 'Người rời lúc 4 không gặp người đến lúc 4'],
+            ['Đoạn đóng $[l, r]$, chạm đầu mút là có chung điểm', 'Vào trước, ra sau', '$[1, 4]$ và $[4, 8]$ cùng chứa điểm 4'],
+            ['Nửa mở $[l, r)$, người rời đi lúc $r$', 'Ra trước, vào sau', 'Người rời lúc 4 không gặp người đến lúc 4'],
           ],
         },
       ],
@@ -63,13 +67,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Mã hóa sự kiện thành `pair(x, t)` với `t = 0` là vào, `t = 1` là ra; `sort` sẵn cho thứ tự "vào trước". Đổi thành `t = 0` là ra nếu đề dùng đoạn nửa mở. Tổng độ dài có thể tới `2·10^9` nên dùng `long long`.',
+          text: 'Mã hóa sự kiện thành `pair` gồm tọa độ $x$ và loại $t$, với $t = 0$ là vào, $t = 1$ là ra. Khi đó `sort` tự xếp sự kiện vào trước sự kiện ra ở cùng tọa độ. Nếu đề dùng đoạn nửa mở thì đổi lại, cho $t = 0$ là ra. Tổng độ dài có thể tới $2 \\cdot 10^9$ nên dùng `long long`.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Phá hòa sai thứ tự làm đáp án lệch 1 ở các test có đầu mút trùng nhau, và ví dụ trong đề thường không bắt được lỗi này. Khi tọa độ nhỏ (tới khoảng `10^6`) thì mảng hiệu đơn giản hơn; quét trên mặt phẳng thuộc chuyên đề Hình học.',
+          text: 'Phá hòa sai thứ tự làm đáp án lệch 1 ở các test có đầu mút trùng nhau, và ví dụ trong đề thường không bắt được lỗi này. Khi tọa độ nhỏ, tới khoảng $10^6$, mảng hiệu đơn giản hơn. Quét trên mặt phẳng thuộc chuyên đề Hình học.',
         },
       ],
     },
@@ -116,7 +120,7 @@ int main() {
 }
 `,
       explain:
-        'Sắp xếp `2n` sự kiện tốn `O(n log n)`, lần quét chỉ `O(n)`, không phụ thuộc độ lớn tọa độ. Điểm mấu chốt là thứ tự phá hòa trong `sort`: đổi mã loại sự kiện nếu đề dùng đoạn nửa mở.',
+        'Sắp xếp $2n$ sự kiện tốn $O(n \\log n)$, lần quét chỉ tốn $O(n)$, không phụ thuộc độ lớn tọa độ. Cần để ý thứ tự phá hòa trong `sort`: nếu đề dùng đoạn nửa mở thì đổi mã loại sự kiện.',
     },
   ],
 };

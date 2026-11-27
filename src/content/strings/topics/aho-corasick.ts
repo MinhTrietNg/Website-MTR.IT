@@ -8,15 +8,23 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: cho **nhiều mẫu** `P1, P2, ..., Pk` và một văn bản `T`, tìm mọi lần xuất hiện của mọi mẫu. Chạy KMP riêng cho từng mẫu tốn `O(k * |T|)`, quá chậm khi có hàng nghìn mẫu. Aho-Corasick làm được trong **một lần quét** `T`.',
+          text: 'Cho nhiều mẫu $P_1, P_2, \\dots, P_k$ và một văn bản $T$, cần tìm mọi lần xuất hiện của mọi mẫu. Chạy KMP riêng cho từng mẫu tốn $O(k \\lvert T \\rvert)$, với $\\lvert T \\rvert$ là độ dài của $T$. Cách này quá chậm khi có hàng nghìn mẫu. Aho-Corasick làm được trong một lần quét $T$.',
         },
         {
           type: 'p',
-          text: 'Cách làm: dựng trie chứa mọi mẫu. Mỗi nút của trie là một xâu `u` (đường đi từ gốc). Thêm cho mỗi nút một **liên kết hậu tố** `link[u]`: nút ứng với **hậu tố thật dài nhất** của `u` mà cũng có trong trie. Đây chính là hàm tiền tố `pi` của KMP, nhưng làm trên cả cây thay vì trên một xâu. Khi đọc văn bản mà không đi tiếp được, ta nhảy theo `link` thay vì quay về gốc.',
+          text: 'Trước hết dựng trie chứa mọi mẫu. Mỗi nút $u$ của trie ứng với một xâu, là đường đi từ gốc tới $u$. Mỗi nút có thêm một **liên kết hậu tố** $\\mathit{link}[u]$, trỏ tới nút ứng với hậu tố thật dài nhất của xâu $u$ mà cũng có trong trie.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: mẫu `he`, `she`, `his`, `hers`, văn bản `ushers`. Đọc tới `ush` rồi `e` ta ở nút `she`. Nút này khớp mẫu `she`, nhưng hậu tố `he` của nó cũng là một mẫu: `link[she] = he`. Vì vậy ở mỗi nút phải xét **cả chuỗi liên kết** để không bỏ sót mẫu ngắn nằm bên trong. Kết quả: `she` 1 lần, `he` 1 lần, `hers` 1 lần, `his` 0 lần.',
+          text: 'Liên kết hậu tố giống hàm tiền tố $\\pi$ của KMP, nhưng làm trên cả cây chứ không trên một xâu. Khi đọc văn bản mà không đi tiếp được, ta nhảy theo liên kết hậu tố, không quay về gốc.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ các mẫu `he`, `she`, `his`, `hers` và văn bản `ushers`. Đọc tới `ush` rồi `\'e\'`, ta ở nút `she`. Nút này khớp mẫu `she`, nhưng hậu tố `he` của nó cũng là một mẫu, và liên kết hậu tố của nút `she` là nút `he`.',
+        },
+        {
+          type: 'p',
+          text: 'Do đó ở mỗi nút phải xét cả dãy liên kết hậu tố để không bỏ sót mẫu ngắn nằm bên trong. Kết quả: `she` xuất hiện 1 lần, `he` 1 lần, `hers` 1 lần, `his` 0 lần.',
         },
       ],
     },
@@ -26,16 +34,16 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Chèn mọi mẫu vào trie bằng mảng `nxt[u][c]`, nhớ nút kết thúc của từng mẫu.',
-            'BFS từ gốc. Con trực tiếp của gốc có `link = 0` (gốc). Với nút `u` đã có link, xét từng chữ `c`: nếu có con `v = nxt[u][c]` thì `link[v] = nxt[link[u]][c]`; nếu không có con thì gán luôn `nxt[u][c] = nxt[link[u]][c]`.',
-            'Sau bước 2, `nxt` trở thành **automaton đầy đủ**: từ mọi trạng thái, mọi chữ đều có chỗ đi, không cần vòng `while` nhảy link như KMP.',
-            'Quét văn bản: `u = nxt[u][T[i]]`, cộng `hit[u]++` (số lần đứng ở nút `u`).',
-            'Duyệt các nút theo **thứ tự BFS ngược** và cộng `hit[link[u]] += hit[u]`. Khi đó `hit` tại nút cuối của mẫu chính là số lần mẫu xuất hiện. Tổng độ phức tạp `O((tổng độ dài mẫu) * 26 + |T|)`.',
+            'Chèn mọi mẫu vào trie bằng mảng `nxt`, nhớ nút kết thúc của từng mẫu.',
+            'BFS từ gốc; con trực tiếp của gốc có liên kết hậu tố là gốc (nút 0). Với nút $u$ đã có liên kết, xét từng chữ $c$: nếu có con $v = \\mathit{nxt}[u][c]$ thì $\\mathit{link}[v] = \\mathit{nxt}[\\mathit{link}[u]][c]$; nếu không có con thì gán luôn `nxt[u][c] = nxt[lnk[u]][c]`. Trong code mẫu, mảng $\\mathit{link}$ tên là `lnk`.',
+            'Sau bước 2, `nxt` trở thành **automaton đầy đủ**: từ mọi trạng thái, chữ nào cũng có chỗ đi, nên không cần vòng `while` nhảy liên kết như KMP.',
+            'Quét văn bản: với mỗi ký tự, chạy `u = nxt[u][T[i]]` rồi `hit[u]++`, với $\\mathit{hit}[u]$ là số lần đứng ở nút $u$.',
+            'Duyệt các nút $v$ theo thứ tự BFS ngược và cộng `hit[lnk[v]] += hit[v]`. Khi đó $\\mathit{hit}$ tại nút cuối của mỗi mẫu là số lần mẫu đó xuất hiện. Tổng độ phức tạp là $O(26S + \\lvert T \\rvert)$, với $S$ là tổng độ dài các mẫu.',
           ],
         },
         {
           type: 'table',
-          headers: ['Nút (xâu)', 'link', 'Lý do'],
+          headers: ['Nút (xâu)', 'Liên kết hậu tố', 'Lý do'],
           rows: [
             ['`h`, `s`', 'gốc', 'Con của gốc, không có hậu tố thật khác rỗng'],
             ['`he`', 'gốc', 'Hậu tố `e` không có trong trie'],
@@ -47,7 +55,11 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: '**Quy hoạch động trên automaton.** Ví dụ: đếm số xâu độ dài `L` không chứa mẫu nào. Đánh dấu `bad[u] = true` nếu xâu của `u` có một hậu tố là mẫu (tính bằng `bad[u] |= bad[link[u]]` theo thứ tự BFS). Gọi `dp[i][u]` là số cách viết `i` chữ đầu mà đang đứng ở nút `u`; chuyển `dp[i+1][nxt[u][c]] += dp[i][u]` với mọi `c` sao cho đích không `bad`. Độ phức tạp `O(L * số nút * 26)`.',
+          text: '**Quy hoạch động trên automaton**: ví dụ đếm số xâu độ dài $L$ không chứa mẫu nào. Đánh dấu $\\mathit{bad}[u]$ là đúng nếu xâu của nút $u$ có một hậu tố là mẫu. Mảng này tính bằng `bad[u] |= bad[lnk[u]]` theo thứ tự BFS.',
+        },
+        {
+          type: 'p',
+          text: 'Gọi $\\mathit{dp}[i][u]$ là số cách viết $i$ chữ đầu mà đang đứng ở nút $u$. Chuyển trạng thái bằng `dp[i + 1][nxt[u][c]] += dp[i][u]` với mọi chữ $c$ mà nút đích không bị đánh dấu. Độ phức tạp $O(26L K)$, với $K$ là số nút của trie.',
         },
       ],
     },
@@ -58,13 +70,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Luôn dựng automaton đầy đủ bằng BFS như trên: code ngắn, không có vòng `while`, và dùng thẳng cho quy hoạch động. Thông tin cần gộp theo link (số mẫu kết thúc, cờ `bad`, tổng điểm) thì cộng dồn **ngay trong BFS** vì `link[u]` luôn nông hơn `u` nên đã xử lý xong.',
+          text: 'Luôn dựng automaton đầy đủ bằng BFS như trên: code ngắn, không có vòng `while`, và dùng thẳng được cho quy hoạch động. Thông tin cần gộp theo liên kết hậu tố, như số mẫu kết thúc, cờ $\\mathit{bad}$ hay tổng điểm, thì cộng dồn ngay trong BFS. Làm vậy được vì $\\mathit{link}[u]$ luôn nông hơn $u$, nên đã xử lý xong.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Không được duyệt cả chuỗi `link` ở mỗi ký tự của văn bản: với mẫu `aaa...a` dài `m` và văn bản toàn chữ `a`, chuỗi link dài `m` nên tốn `O(|T| * m)`. Hãy đếm `hit` rồi cộng ngược theo BFS. Nhớ ước lượng bộ nhớ: `nxt[S][26]` với `S = 10^6` đã tốn khoảng 100 MB. Số lần xuất hiện có thể vượt `int`, dùng `long long`.',
+          text: 'Không duyệt cả dãy liên kết ở mỗi ký tự của văn bản. Với mẫu `"aaa...a"` dài $m$ và văn bản toàn chữ `\'a\'`, dãy liên kết dài $m$ nên tốn $O(m \\lvert T \\rvert)$; thay vào đó, đếm $\\mathit{hit}$ rồi cộng ngược theo BFS. Mảng `nxt` kích thước $S \\times 26$ với $S = 10^6$ đã tốn khoảng 100 MB, nên ước lượng bộ nhớ trước. Số lần xuất hiện có thể vượt `int`, nên dùng `long long`.',
         },
       ],
     },
@@ -140,7 +152,7 @@ int main() {
 }
 `,
       explain:
-        'Dựng automaton `O(26 * S)` với `S` là tổng độ dài mẫu, quét văn bản `O(|T|)`. Mẫu trùng nhau dùng chung nút kết thúc nên vẫn đúng; cộng ngược theo BFS thay cho việc nhảy link ở từng ký tự.',
+        'Dựng automaton mất $O(26S)$, với $S$ là tổng độ dài các mẫu; quét văn bản mất $O(\\lvert T \\rvert)$. Các mẫu trùng nhau dùng chung nút kết thúc nên vẫn đúng. Cộng ngược theo BFS thay cho việc nhảy liên kết ở từng ký tự.',
     },
   ],
 };

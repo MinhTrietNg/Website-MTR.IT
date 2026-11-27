@@ -8,15 +8,33 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nhiều bài đường đi ngắn nhất không cho sẵn đồ thị chuẩn: được dùng phép đặc biệt tối đa `k` lần, phải nhớ hướng đang đi, hay phải nhặt đủ vài chìa khóa. Cách giải chung: **đưa thông tin cần nhớ vào trong đỉnh**. Đỉnh mới là cặp `(u, j)` với `j` là trạng thái thêm; cạnh mới là các bước chuyển hợp lệ. Sau đó chạy BFS, 0-1 BFS hoặc Dijkstra như bình thường.',
+          text: 'Nhiều bài đường đi ngắn nhất không cho sẵn đồ thị chuẩn. Đề có thể cho dùng một phép đặc biệt tối đa $k$ lần, bắt nhớ hướng đang đi, hay bắt nhặt đủ một số vật. Cách giải chung là đưa thông tin cần nhớ vào trong đỉnh.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: được miễn phí tối đa `k = 1` con đường. Đi cạnh `u → v` trọng số 5 sinh ra hai cạnh: `(u, 0) → (v, 0)` tốn 5 và `(u, 0) → (v, 1)` tốn 0. Đáp án là `min(dist[t][0], dist[t][1])`. Đồ thị có `n·(k+1)` đỉnh.',
+          text: 'Đỉnh mới là cặp $(u, j)$, trong đó $u$ là đỉnh cũ và $j$ là trạng thái cần nhớ thêm. Cạnh mới là các bước chuyển hợp lệ giữa hai trạng thái. Sau đó chạy BFS, 0-1 BFS hoặc Dijkstra như bình thường.',
         },
         {
           type: 'p',
-          text: 'Một nhóm câu hỏi khác dựa trên hai mảng: `ds` (khoảng cách từ `s`, Dijkstra xuôi) và `dt` (khoảng cách tới `t`, Dijkstra trên **đồ thị ngược**). Gọi `D = ds[t]`.',
+          text: 'Ví dụ: được đi miễn phí tối đa $k = 1$ con đường. Cạnh $u \\to v$ có trọng số 5 sinh ra hai cạnh: $(u, 0) \\to (v, 0)$ tốn 5 và $(u, 0) \\to (v, 1)$ tốn 0. Đáp án là $\\min(\\mathit{dist}[t][0], \\mathit{dist}[t][1])$. Đồ thị mới có $n(k + 1)$ đỉnh.',
+        },
+        {
+          type: 'p',
+          text: 'Bảng dưới gom các dạng hay gặp.',
+        },
+        {
+          type: 'table',
+          headers: ['Đề bài nói', 'Đỉnh trạng thái', 'Thuật toán'],
+          rows: [
+            ['Được dùng phép đặc biệt tối đa $k$ lần', '$(u, j)$, $j$ là số lần đã dùng', 'Dijkstra trên $n(k + 1)$ đỉnh'],
+            ['Rẽ hướng tốn 1, đi thẳng tốn 0', '(ô, hướng)', '0-1 BFS'],
+            ['Phải nhặt đủ $p \\le 10$ vật', '$(u, \\mathit{mask})$, $\\mathit{mask}$ là tập vật đã nhặt', 'BFS hoặc Dijkstra trên $n \\cdot 2^p$ đỉnh'],
+            ['Khoảng cách tới nguồn gần nhất', 'Giữ nguyên $u$', 'Dijkstra đa nguồn'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Dijkstra đa nguồn đẩy mọi nguồn vào hàng đợi với khoảng cách 0 rồi chạy một lần. Ví dụ: tính khoảng cách từ mỗi nhà tới trạm cứu hỏa gần nhất.',
         },
       ],
     },
@@ -24,28 +42,25 @@ const content: TopicContent = {
       heading: 'Thuật toán',
       blocks: [
         {
-          type: 'steps',
-          items: [
-            'Chạy Dijkstra từ `s` lấy `ds` và `cs` (số đường ngắn nhất từ `s`): khi `ds[u] + w < ds[v]` thì gán `cs[v] = cs[u]`; khi bằng thì `cs[v] += cs[u]`.',
-            'Đảo chiều mọi cạnh, chạy Dijkstra từ `t` lấy `dt` và `ct`.',
-            'Cạnh `u → v` (trọng số `w`) nằm trên **một** đường ngắn nhất khi `ds[u] + w + dt[v] == D`.',
-            'Đỉnh `v` nằm trên **mọi** đường ngắn nhất khi `ds[v] + dt[v] == D` và `cs[v] · ct[v] == cs[t]`.',
-            'Nhiều nguồn (ví dụ khoảng cách tới trạm cứu hỏa gần nhất): đẩy mọi nguồn vào hàng đợi với `dist = 0` rồi chạy một lần.',
-          ],
+          type: 'p',
+          text: 'Một nhóm câu hỏi khác dùng hai mảng khoảng cách. Mảng $\\mathit{ds}$ lưu khoảng cách từ $s$, tính bằng Dijkstra trên đồ thị gốc. Mảng $\\mathit{dt}$ lưu khoảng cách tới $t$, tính bằng Dijkstra từ $t$ trên **đồ thị ngược**, tức đồ thị có mọi cạnh đổi chiều. Gọi $D = \\mathit{ds}[t]$ là độ dài đường ngắn nhất từ $s$ tới $t$.',
         },
         {
-          type: 'table',
-          headers: ['Đề bài nói', 'Đỉnh trạng thái', 'Thuật toán'],
-          rows: [
-            ['Được dùng phép đặc biệt tối đa `k` lần', '`(u, số lần đã dùng)`', 'Dijkstra trên `n·(k+1)` đỉnh'],
-            ['Rẽ hướng tốn 1, đi thẳng tốn 0', '`(ô, hướng)`', '0-1 BFS'],
-            ['Phải nhặt đủ `p ≤ 10` chìa khóa', '`(u, mask)`', 'BFS/Dijkstra trên `n·2^p` đỉnh'],
-            ['Khoảng cách tới nguồn gần nhất', 'Giữ nguyên `u`', 'Dijkstra đa nguồn'],
+          type: 'steps',
+          items: [
+            'Chạy Dijkstra từ $s$ để có $\\mathit{ds}$ và $\\mathit{cs}$, với $\\mathit{cs}[v]$ là số đường ngắn nhất từ $s$ tới $v$. Khi nới (relax) cạnh $u \\to v$ trọng số $w$: nếu $\\mathit{ds}[u] + w < \\mathit{ds}[v]$ thì gán `cs[v] = cs[u]`, nếu bằng nhau thì chạy `cs[v] += cs[u]`.',
+            'Đảo chiều mọi cạnh rồi chạy Dijkstra từ $t$ để có $\\mathit{dt}$ và $\\mathit{ct}$.',
+            'Cạnh $u \\to v$ trọng số $w$ nằm trên ít nhất một đường ngắn nhất khi $\\mathit{ds}[u] + w + \\mathit{dt}[v] = D$.',
+            'Tích $\\mathit{cs}[v] \\cdot \\mathit{ct}[v]$ là số đường ngắn nhất đi qua $v$. Vì vậy đỉnh $v$ nằm trên mọi đường ngắn nhất khi $\\mathit{ds}[v] + \\mathit{dt}[v] = D$ và $\\mathit{cs}[v] \\cdot \\mathit{ct}[v] = \\mathit{cs}[t]$.',
           ],
         },
         {
           type: 'p',
-          text: 'Chạy tay: cạnh `1→2, 1→3, 2→4, 3→4` cùng nặng 1 và `1→4` nặng 3, `s = 1, t = 4`. Có `D = 2`, `cs[4] = 2`. Đỉnh 2 có `cs·ct = 1 ≠ 2` nên không nằm trên mọi đường; chỉ đỉnh 1 và 4 thỏa. Cạnh `1→4` có `0 + 3 + 0 = 3 ≠ 2` nên không thuộc đường ngắn nhất nào.',
+          text: 'Chạy tay với $s = 1$, $t = 4$ và năm cạnh: $1 \\to 2$, $1 \\to 3$, $2 \\to 4$, $3 \\to 4$ cùng nặng 1, cạnh $1 \\to 4$ nặng 3. Ta có $D = 2$ và $\\mathit{cs}[4] = 2$.',
+        },
+        {
+          type: 'p',
+          text: 'Đỉnh 2 có $\\mathit{cs}[2] \\cdot \\mathit{ct}[2] = 1 \\ne 2$, nên không nằm trên mọi đường ngắn nhất. Chỉ đỉnh 1 và đỉnh 4 thỏa điều kiện. Cạnh $1 \\to 4$ có $\\mathit{ds}[1] + 3 + \\mathit{dt}[4] = 3 \\ne 2$, nên không thuộc đường ngắn nhất nào.',
         },
       ],
     },
@@ -56,13 +71,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo mô hình hóa',
-          text: 'Trước khi code, tự hỏi: "Muốn đi tiếp đúng luật, mình cần nhớ thêm gì?". Thứ đó chính là chiều thứ hai của đỉnh. Ước lượng ngay số đỉnh `n·(số trạng thái)` để biết có kịp thời gian không.',
+          text: 'Trước khi code, tự hỏi: "Muốn đi tiếp đúng luật thì cần nhớ thêm gì?" Thông tin đó là thành phần thứ hai của đỉnh. Sau đó ước lượng số đỉnh, bằng $n$ nhân số trạng thái, để biết chương trình có chạy kịp không.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Số đường đi tăng rất nhanh, đề thường bắt lấy theo modulo; khi đó phép so sánh `cs[v] · ct[v] == cs[t]` có thể trùng nhầm, nên dùng hai modulo khác nhau nếu cần chắc chắn. Đếm đường đi chỉ đúng khi mọi cạnh có trọng số **dương**: cạnh nặng 0 có thể tạo vòng và số đường thành vô hạn.',
+          text: 'Số đường đi tăng theo hàm mũ nên đề thường bắt lấy theo modulo. Khi đó phép so sánh tích chỉ so số dư, nên có thể đúng nhầm. Để giảm khả năng trùng nhầm, kiểm tra thêm với một modulo thứ hai. Đếm đường đi chỉ đúng khi mọi cạnh có trọng số dương, vì cạnh nặng 0 có thể tạo chu trình và số đường thành vô hạn.',
         },
       ],
     },
@@ -128,7 +143,7 @@ int main() {
 }
 `,
       explain:
-        'Hai lần Dijkstra, tổng `O((n + m) log m)`. Số đường được lấy theo modulo nên phép so sánh tích là kiểm tra theo modulo; muốn an toàn tuyệt đối thì dùng thêm modulo thứ hai.',
+        'Với $n$ đỉnh và $m$ cạnh, hai lần Dijkstra tốn tổng cộng $O((n + m) \\log m)$. Số đường lưu theo modulo `MOD`, nên câu lệnh `cs[v] * ct[v] % MOD == cs[t]` chỉ kiểm tra số dư. Dùng thêm một modulo thứ hai thì khả năng trùng nhầm giảm đi.',
     },
   ],
 };

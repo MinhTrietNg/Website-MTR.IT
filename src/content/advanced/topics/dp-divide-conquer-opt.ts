@@ -8,15 +8,33 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài mẫu: chia dãy `n` số không âm thành đúng `k` đoạn liên tiếp, chi phí mỗi đoạn là **bình phương tổng** của nó, cần tổng chi phí nhỏ nhất. Công thức: `dp[g][i] = min(dp[g-1][j] + cost(j+1, i))` với `j < i`. Tính thẳng mất `O(k·n²)`.',
+          text: 'Bài mẫu: chia dãy $n$ số không âm thành đúng $k$ đoạn liên tiếp. Chi phí của mỗi đoạn là bình phương tổng các số trong đoạn. Cần tìm tổng chi phí nhỏ nhất.',
         },
         {
           type: 'p',
-          text: 'Gọi `opt[g][i]` là `j` tốt nhất (lấy `j` nhỏ nhất nếu hoà). Với nhiều hàm chi phí (ví dụ thoả **bất đẳng thức tứ giác** `cost(a,c) + cost(b,d) ≤ cost(a,d) + cost(b,c)` với `a ≤ b ≤ c ≤ d`), ta có `opt[g][i] ≤ opt[g][i+1]`: điểm cắt cuối **không lùi** khi `i` tăng. Vậy tính `i = mid` trước, rồi nửa trái chỉ cần xét `j ≤ opt[mid]`, nửa phải chỉ xét `j ≥ opt[mid]`.',
+          text: 'Gọi $\\mathit{dp}[g][i]$ là chi phí nhỏ nhất khi chia $i$ số đầu thành $g$ đoạn, $\\operatorname{cost}(l, r)$ là chi phí của đoạn $a[l..r]$. Đoạn cuối là $a[j+1..i]$ nên:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} \\mathit{dp}[g][i] = \\min_{j < i} \\bigl(&\\mathit{dp}[g-1][j]\\\\ &+ \\operatorname{cost}(j + 1,\\ i)\\bigr) \\end{aligned}',
+          caption: 'Truy hồi chia dãy thành k đoạn',
         },
         {
           type: 'p',
-          text: 'Ví dụ `a = [1, 2, 3, 4]`, `k = 2`: các cách cắt cho `1 + 81 = 82`, `9 + 49 = 58`, `36 + 16 = 52`. Đáp án là **52** (cắt thành `[1, 2, 3] [4]`).',
+          text: 'Tính thẳng mất $O(k n^2)$. Gọi $\\mathit{opt}[g][i]$ là $j$ tốt nhất, lấy $j$ nhỏ nhất nếu nhiều $j$ cho cùng giá trị. Nhiều hàm chi phí thỏa **bất đẳng thức tứ giác**, tức với mọi $a \\le b \\le c \\le d$:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} \\operatorname{cost}(a, c) + \\operatorname{cost}(b, d) &\\le \\operatorname{cost}(a, d)\\\\ &\\quad + \\operatorname{cost}(b, c) \\end{aligned}',
+          caption: 'Bất đẳng thức tứ giác',
+        },
+        {
+          type: 'p',
+          text: 'Khi đó $\\mathit{opt}[g][i] \\le \\mathit{opt}[g][i+1]$, tức điểm cắt cuối không lùi khi $i$ tăng. Vì vậy ta tính $i = \\mathit{mid}$ trước. Sau đó nửa trái chỉ cần xét $j \\le \\mathit{opt}[g][\\mathit{mid}]$, nửa phải chỉ cần xét $j \\ge \\mathit{opt}[g][\\mathit{mid}]$.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ: $a = [1, 2, 3, 4]$ và $k = 2$. Ba cách cắt cho chi phí $1 + 81 = 82$, $9 + 49 = 58$ và $36 + 16 = 52$. Đáp án là 52, ứng với cách chia $[1, 2, 3]$ và $[4]$.',
         },
       ],
     },
@@ -26,25 +44,32 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Khởi tạo `prev[0] = 0`, `prev[i] = INF` với `i > 0` (dùng 0 nhóm). Dùng tổng tiền tố để `cost(l, r)` là `O(1)`.',
-            'Với mỗi `g = 1..k`, gọi `solve(1, n, 0, n-1)` để điền `cur[1..n]`.',
-            '`solve(l, r, optl, optr)`: lấy `mid = (l+r)/2`, duyệt `j` từ `optl` tới `min(mid-1, optr)`, chọn `j` tốt nhất làm `best`, gán `cur[mid]`.',
-            'Đệ quy `solve(l, mid-1, optl, best)` và `solve(mid+1, r, best, optr)`. Mỗi tầng đệ quy duyệt tổng `O(n)` giá trị `j`, có `log n` tầng.',
-            'Gán `prev = cur` rồi sang nhóm tiếp theo. Đáp án là `prev[n]`.',
+            'Khởi tạo `prv[0] = 0` và `prv[i] = INF` với $i > 0$, ứng với 0 nhóm. Dùng tổng tiền tố để hàm `cost(l, r)` chạy trong $O(1)$.',
+            'Với mỗi $g$ từ 1 đến $k$, gọi `solve(1, n, 0, n - 1)` để điền mảng `cur` từ chỉ số 1 đến $n$.',
+            'Hàm `solve(l, r, optl, optr)` lấy `mid = (l + r) / 2` rồi duyệt $j$ từ `optl` tới `min(mid - 1, optr)`. Chỉ số $j$ tốt nhất lưu vào `best`, giá trị tốt nhất gán vào `cur[mid]`.',
+            'Gọi đệ quy `solve(l, mid - 1, optl, best)` và `solve(mid + 1, r, best, optr)`. Mỗi tầng đệ quy duyệt tổng cộng $O(n)$ giá trị $j$. Mỗi lần gọi, đoạn $[l, r]$ ngắn đi một nửa nên có khoảng $\\log n$ tầng.',
+            'Gán `prv = cur` rồi sang nhóm tiếp theo. Đáp án là `prv[n]`.',
           ],
         },
         {
           type: 'table',
-          headers: ['Kỹ thuật', 'Dạng công thức', 'Điều kiện', 'Từ → Còn'],
+          headers: ['Kỹ thuật', 'Dạng truy hồi', 'Điều kiện', 'Độ phức tạp'],
           rows: [
-            ['Chia để trị', '`dp[g][i] = min dp[g-1][j] + cost(j+1, i)`', '`opt[g][i] ≤ opt[g][i+1]`', '`O(k·n²)` → `O(k·n log n)`'],
-            ['Knuth', '`dp[l][r] = min dp[l][m] + dp[m+1][r] + w(l, r)`', '`opt[l][r-1] ≤ opt[l][r] ≤ opt[l+1][r]`', '`O(n³)` → `O(n²)`'],
-            ['Aliens (WQS)', 'Bắt buộc dùng đúng `k` nhóm', 'Đáp án là hàm **lồi** theo `k`', 'Bỏ chiều `k`, thêm `log` lần tìm kiếm nhị phân'],
+            ['Chia để trị', '$\\mathit{dp}[g][i]$ là min của $\\mathit{dp}[g-1][j] + \\operatorname{cost}(j + 1,\\ i)$', '$\\mathit{opt}[g][i] \\le \\mathit{opt}[g][i+1]$', 'Từ $O(k n^2)$ xuống $O(k n \\log n)$'],
+            ['Knuth', '$\\mathit{dp}[l][r]$ là min của $\\mathit{dp}[l][m] + \\mathit{dp}[m+1][r] + w(l, r)$', '$\\mathit{opt}[l][r-1] \\le \\mathit{opt}[l][r] \\le \\mathit{opt}[l+1][r]$', 'Từ $O(n^3)$ xuống $O(n^2)$'],
+            ['Aliens (WQS)', 'Bắt buộc dùng đúng $k$ nhóm', 'Đáp án là hàm lồi theo $k$', 'Bỏ chiều $k$, nhân thêm số bước tìm kiếm nhị phân'],
           ],
         },
         {
           type: 'p',
-          text: '**Knuth** (giới thiệu): khi duyệt QHĐ đoạn theo độ dài tăng dần, `m` chỉ cần chạy trong `[opt[l][r-1], opt[l+1][r]]`; tổng số lần duyệt rút về `O(n²)`. **Aliens trick** (giới thiệu): phạt mỗi nhóm thêm `λ`, giải QHĐ một chiều không giới hạn số nhóm, đếm số nhóm dùng; tìm kiếm nhị phân `λ` để số nhóm bằng `k`, đáp án là kết quả trừ `λ·k`.',
+          text: 'Hai kỹ thuật sau chỉ được giới thiệu ở đây:',
+        },
+        {
+          type: 'list',
+          items: [
+            '**Knuth**: khi duyệt quy hoạch động đoạn theo độ dài tăng dần, $m$ chỉ cần chạy trong đoạn $[\\mathit{opt}[l][r-1], \\mathit{opt}[l+1][r]]$. Tổng số lần duyệt rút về $O(n^2)$.',
+            '**Aliens trick**: phạt mỗi nhóm thêm $\\lambda$, rồi giải quy hoạch động một chiều không giới hạn số nhóm và đếm số nhóm đã dùng. Tìm kiếm nhị phân $\\lambda$ sao cho số nhóm bằng $k$. Đáp án là kết quả trừ đi $\\lambda k$.',
+          ],
         },
       ],
     },
@@ -55,13 +80,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Kiểm tra nhanh',
-          text: 'Không chắc `opt` đơn điệu? Viết bản `O(k·n²)` in ra `opt` trên vài bộ ngẫu nhiên nhỏ, xem có tăng dần không, rồi so đáp án hai bản. Chi phí kiểu bình phương tổng, số cặp bằng nhau trong đoạn thường thoả điều kiện.',
+          text: 'Khi không chắc $\\mathit{opt}$ đơn điệu, viết bản $O(k n^2)$ in ra $\\mathit{opt}$ trên vài bộ dữ liệu ngẫu nhiên nhỏ. Xem $\\mathit{opt}$ có tăng dần không, rồi so đáp án của hai bản. Các chi phí như bình phương tổng hay số cặp bằng nhau trong đoạn thường thỏa điều kiện này.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Khoảng duyệt `j` phải cắt ở `min(mid-1, optr)` để đoạn cuối không rỗng. Giá trị `INF` phải đủ lớn nhưng `INF + cost` không tràn `long long`. Khi hoà nên lấy `j` nhỏ nhất (dùng dấu `<`) cho nhất quán.',
+          text: 'Khoảng duyệt $j$ phải dừng ở `min(mid - 1, optr)` để đoạn cuối không rỗng. Giá trị `INF` phải đủ lớn nhưng `INF + cost` không được tràn `long long`. Khi nhiều $j$ cho cùng giá trị, nên lấy $j$ nhỏ nhất (so sánh bằng dấu `<`) cho nhất quán.',
         },
       ],
     },
@@ -121,7 +146,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi nhóm tốn `O(n log n)` nên tổng `O(k·n log n)`, bộ nhớ `O(n)` nhờ chỉ giữ hai hàng. Tính đúng dựa trên tính đơn điệu của `opt`, thoả với chi phí bình phương tổng khi các số không âm.',
+        'Mỗi nhóm tốn $O(n \\log n)$ nên tổng thời gian là $O(k n \\log n)$. Bộ nhớ là $O(n)$ vì chỉ giữ hai hàng `prv` và `cur`. Chương trình đúng nhờ $\\mathit{opt}$ đơn điệu, và điều này thỏa với chi phí bình phương tổng khi các số không âm.',
     },
   ],
 };

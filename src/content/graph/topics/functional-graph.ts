@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Đồ thị hàm là đồ thị có hướng mà **mỗi đỉnh có đúng một cạnh ra**, cho bởi mảng `f`: từ `v` luôn đi sang `f[v]`. Ví dụ: hoán vị, "mỗi người chuyền bóng cho đúng một người", hay dãy `x → x² mod p`.',
+          text: 'Đồ thị hàm là đồ thị có hướng mà **mỗi đỉnh có đúng một cạnh ra**, cho bởi mảng $f$: từ $v$ luôn đi sang $f[v]$. Hoán vị cho ta một đồ thị hàm, và một nhóm người mà mỗi người chuyền bóng cho đúng một người cũng vậy. Dãy số mà mỗi số $x$ sinh ra số tiếp theo $x^2 \\bmod p$, tức số dư khi chia $x^2$ cho $p$, cũng là đi trên một đồ thị hàm.',
         },
         {
           type: 'p',
-          text: 'Đi mãi từ một đỉnh, vì chỉ có `n` đỉnh nên sớm muộn sẽ lặp lại, rồi quay vòng mãi. Đường đi có hình chữ **ρ (rho)**: một **đuôi** dài `μ` rồi một **chu trình** dài `λ`. Cả đồ thị gồm vài thành phần, mỗi thành phần có đúng một chu trình, các cây treo vào chu trình đó.',
+          text: 'Xuất phát từ một đỉnh và cứ đi theo cạnh ra. Vì chỉ có $n$ đỉnh, sớm muộn ta sẽ gặp lại một đỉnh đã qua, rồi từ đó quay vòng mãi. Đường đi có hình chữ $\\rho$ (rho): đi hết một đoạn đuôi dài $\\mu$ thì vào một chu trình dài $\\lambda$ (trong code là `mu` và `lam`). Cả đồ thị gồm vài thành phần, mỗi thành phần có đúng một chu trình và các cây treo vào chu trình đó.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: `f = [2, 3, 4, 5, 3]` (đỉnh 1..5). Từ 1: `1 → 2 → 3 → 4 → 5 → 3 → ...`. Đuôi là `1, 2` nên `μ = 2`; chu trình `3 → 4 → 5` nên `λ = 3`.',
+          text: 'Lấy ví dụ $f = [2, 3, 4, 5, 3]$ trên các đỉnh từ 1 đến 5. Từ đỉnh 1, đường đi là $1 \\to 2 \\to 3 \\to 4 \\to 5 \\to 3 \\to \\cdots$. Đuôi gồm hai đỉnh 1, 2 nên $\\mu = 2$; chu trình là $3 \\to 4 \\to 5$ nên $\\lambda = 3$.',
         },
       ],
     },
@@ -25,15 +25,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Nhảy `k` bước** (k tới `10^18`) bằng binary lifting: `up[0][v] = f[v]`, `up[j][v] = up[j-1][ up[j-1][v] ]`. Tách `k` thành các lũy thừa của 2 và nhảy lần lượt: `O(log k)` mỗi truy vấn.',
+          text: 'Để nhảy $k$ bước với $k$ tới $10^{18}$, ta dùng nhảy nhị phân (binary lifting). Gọi $\\mathit{up}[j][v]$ là đỉnh tới được sau $2^j$ bước từ $v$; khi đó $\\mathit{up}[0][v] = f[v]$ và $\\mathit{up}[j][v] = \\mathit{up}[j-1][\\mathit{up}[j-1][v]]$. Tách $k$ thành tổng các lũy thừa của 2 rồi nhảy lần lượt, mỗi truy vấn mất $O(\\log k)$. Số lần nhảy không quá số chữ số của $k$ ở hệ nhị phân, tức khoảng $\\log k$ (cơ số 2), chừng 60 với $k = 10^{18}$.',
         },
         {
           type: 'steps',
           items: [
-            '**Floyd (rùa và thỏ)**: rùa đi 1 bước, thỏ đi 2 bước mỗi lượt, bắt đầu từ `x0`, đến khi gặp nhau. Chỗ gặp chắc chắn nằm trên chu trình.',
-            'Tìm `μ`: đưa rùa về `x0`, thỏ giữ nguyên chỗ gặp; cả hai cùng đi 1 bước. Số bước đến khi gặp lại là `μ`, chỗ gặp là đỉnh đầu chu trình.',
-            'Tìm `λ`: từ đỉnh đầu chu trình, cho thỏ đi tiếp đến khi quay về. Số bước là `λ`.',
-            'Muốn tìm mọi chu trình của cả đồ thị: tô màu 3 trạng thái (chưa thăm, đang đi, xong); gặp lại đỉnh "đang đi" là phát hiện một chu trình mới.',
+            'Thuật toán Floyd (rùa và thỏ): xuất phát từ $x_0$, mỗi lượt rùa đi 1 bước, thỏ đi 2 bước, tới khi hai con gặp nhau. Chỗ gặp luôn nằm trên chu trình.',
+            'Tìm $\\mu$: đưa rùa về $x_0$, thỏ giữ nguyên ở chỗ gặp, rồi cả hai cùng đi 1 bước mỗi lượt. Số bước tới khi gặp lại là $\\mu$, và chỗ gặp là đỉnh đầu chu trình.',
+            'Tìm $\\lambda$: từ đỉnh đầu chu trình, cho thỏ đi tiếp tới khi quay về chỗ cũ. Số bước đã đi là $\\lambda$.',
+            'Muốn tìm mọi chu trình của cả đồ thị, tô mỗi đỉnh một trong ba màu: chưa thăm, đang đi, đã xong. Gặp lại một đỉnh đang đi nghĩa là vừa phát hiện một chu trình mới.',
           ],
         },
         {
@@ -44,9 +44,9 @@ const content: TopicContent = {
             ['1', '2', '3'],
             ['2', '3', '5'],
             ['3', '4', '4 (gặp)'],
-            ['Tìm μ: 0', '1', '4'],
-            ['Tìm μ: 1', '2', '5'],
-            ['Tìm μ: 2', '3', '3 (gặp, μ = 2)'],
+            ['Tìm $\\mu$, lượt 0', '1', '4'],
+            ['Tìm $\\mu$, lượt 1', '2', '5'],
+            ['Tìm $\\mu$, lượt 2', '3', '3 (gặp, $\\mu = 2$)'],
           ],
         },
       ],
@@ -58,13 +58,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Biết `μ`, `λ` thì vị trí sau `k` bước tính thẳng: nếu `k < μ` thì đi tay, ngược lại chỉ cần đi `μ + (k - μ) mod λ` bước. Floyd chỉ cần bộ nhớ `O(1)`, hợp với dãy số sinh bằng công thức không lưu nổi.',
+          text: 'Biết $\\mu$ và $\\lambda$ thì tính thẳng được vị trí sau $k$ bước. Nếu $k < \\mu$ thì đi từng bước; ngược lại chỉ cần đi $\\mu + ((k - \\mu) \\bmod \\lambda)$ bước. Floyd chỉ cần $O(1)$ bộ nhớ, hợp với dãy số sinh bằng công thức mà không lưu nổi.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Bảng `up` cần `LOG = 60` tầng cho `k ≤ 10^18`, và `k` phải là `long long`; viết `1 << j` thay vì `1LL << j` sẽ tràn. Bảng `60 × n` số nguyên khá nặng: với `n = 2·10^5` là khoảng 48 MB, cần xem giới hạn bộ nhớ.',
+          text: 'Bảng $\\mathit{up}$ cần `LOG = 60` tầng cho $k \\le 10^{18}$, và $k$ phải là `long long`. Viết `1 << j` thay cho `1LL << j` sẽ tràn số. Bảng $60 \\times n$ số nguyên khá nặng: với $n = 2 \\cdot 10^5$ là khoảng 48 MB, cần xem giới hạn bộ nhớ.',
         },
       ],
     },
@@ -115,7 +115,7 @@ int main() {
 }
 `,
       explain:
-        'Floyd chạy `O(μ + λ)` với bộ nhớ phụ `O(1)`; dựng bảng nhảy `O(n log k)`, mỗi truy vấn `O(log k)`. Luôn dùng `long long` cho `k` và dịch bit bằng số 64 bit.',
+        'Floyd chạy trong $O(\\mu + \\lambda)$ với bộ nhớ phụ $O(1)$. Dựng bảng nhảy mất $O(n \\log k)$, mỗi truy vấn mất $O(\\log k)$. Luôn dùng `long long` cho $k$ và dịch bit trên số 64 bit.',
     },
   ],
 };

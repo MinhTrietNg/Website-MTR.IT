@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: '**Xâu con chung dài nhất** (LCS) của hai xâu `a` và `b` là xâu dài nhất có thể lấy ra từ cả hai bằng cách xóa bớt ký tự, giữ nguyên thứ tự. Ví dụ `a = "ACBD"`, `b = "ABCD"` có LCS dài 3, chẳng hạn `"ABD"`.',
+          text: '**Xâu con chung dài nhất** (LCS) của hai xâu $a$ và $b$ là xâu dài nhất lấy ra được từ cả hai bằng cách xóa bớt ký tự. Các ký tự còn lại giữ nguyên thứ tự. Ví dụ `a = "ACBD"` và `b = "ABCD"` có LCS dài 3, chẳng hạn `"ABD"`.',
         },
         {
           type: 'p',
-          text: 'Ta gọi `dp[i][j]` là đáp án khi chỉ xét `i` ký tự đầu của `a` và `j` ký tự đầu của `b`. Chỉ cần nhìn **ký tự cuối** của hai phần đầu này: nếu chúng bằng nhau thì ghép được thêm 1 ký tự; nếu khác nhau thì bỏ ký tự cuối của một trong hai xâu.',
+          text: 'Gọi $\\mathit{dp}[i][j]$ là đáp án khi chỉ xét $i$ ký tự đầu của $a$ và $j$ ký tự đầu của $b$. Ta chỉ cần nhìn ký tự cuối của hai phần đầu này. Nếu chúng bằng nhau thì ghép được thêm 1 ký tự. Nếu khác nhau thì bỏ ký tự cuối của một trong hai xâu.',
         },
         {
           type: 'p',
-          text: '**Khoảng cách sửa xâu** (edit distance) là số phép ít nhất (thêm, xóa, thay một ký tự) để biến `a` thành `b`. Bảng cũng có dạng `dp[i][j]`, chỉ khác công thức.',
+          text: '**Khoảng cách sửa xâu** (edit distance) là số phép ít nhất để biến $a$ thành $b$, mỗi phép thêm, xóa hoặc thay một ký tự. Bảng cũng có dạng $\\mathit{dp}[i][j]$, chỉ khác công thức.',
         },
       ],
     },
@@ -24,29 +24,49 @@ const content: TopicContent = {
       heading: 'Thuật toán',
       blocks: [
         {
+          type: 'p',
+          text: 'Đánh số ký tự của hai xâu từ 1. Với LCS, hàng 0 và cột 0 bằng 0. Khi $a[i] = b[j]$ thì $\\mathit{dp}[i][j] = \\mathit{dp}[i-1][j-1] + 1$, còn khi $a[i] \\ne b[j]$:',
+        },
+        {
+          type: 'math',
+          tex: '\\mathit{dp}[i][j] = \\max(\\mathit{dp}[i-1][j], \\mathit{dp}[i][j-1])',
+          caption: 'LCS khi hai ký tự cuối khác nhau',
+        },
+        {
+          type: 'p',
+          text: 'Với khoảng cách sửa xâu, $\\mathit{dp}[i][0] = i$ vì phải xóa hết, $\\mathit{dp}[0][j] = j$ vì phải thêm hết. Khi $a[i] = b[j]$ thì $\\mathit{dp}[i][j] = \\mathit{dp}[i-1][j-1]$, còn khi $a[i] \\ne b[j]$:',
+        },
+        {
+          type: 'math',
+          tex: '\\begin{aligned} \\mathit{dp}[i][j] = 1 + \\min\\bigl(&\\mathit{dp}[i-1][j], \\mathit{dp}[i][j-1],\\\\ &\\mathit{dp}[i-1][j-1]\\bigr) \\end{aligned}',
+          caption: 'Sửa xâu khi hai ký tự cuối khác nhau',
+        },
+        {
+          type: 'p',
+          text: 'Ba ô trong $\\min$ lần lượt ứng với xóa, thêm và thay một ký tự.',
+        },
+        {
           type: 'steps',
           items: [
-            'LCS: `dp[0][j] = dp[i][0] = 0`. Nếu `a[i] == b[j]` thì `dp[i][j] = dp[i-1][j-1] + 1`, ngược lại `dp[i][j] = max(dp[i-1][j], dp[i][j-1])`.',
-            'Sửa xâu: `dp[i][0] = i` (xóa hết), `dp[0][j] = j` (thêm hết). Nếu `a[i] == b[j]` thì `dp[i][j] = dp[i-1][j-1]`, ngược lại lấy 1 + nhỏ nhất của `dp[i-1][j]` (xóa), `dp[i][j-1]` (thêm), `dp[i-1][j-1]` (thay).',
-            'Điền bảng theo từng hàng `i` từ 1 đến `n`, trong mỗi hàng cho `j` từ 1 đến `m`. Đáp án ở `dp[n][m]`.',
-            'Truy vết: đứng ở ô `(n, m)`, nếu hai ký tự bằng nhau thì lấy ký tự đó và đi chéo lên; nếu không thì đi về ô bên cạnh có giá trị bằng ô hiện tại. Đảo ngược xâu thu được.',
-            'Tiết kiệm bộ nhớ: hàng `i` chỉ cần hàng `i-1`, nên giữ **hai hàng** là đủ khi chỉ cần độ dài (không truy vết được).',
+            'Với $n$, $m$ là độ dài của $a$, $b$, điền bảng theo từng hàng $i$ từ 1 đến $n$, trong mỗi hàng cho $j$ từ 1 đến $m$. Đáp án nằm ở $\\mathit{dp}[n][m]$.',
+            'Truy vết LCS: bắt đầu ở ô $(n, m)$. Nếu hai ký tự bằng nhau thì lấy ký tự đó và đi chéo lên. Nếu không thì đi sang ô bên cạnh có giá trị bằng ô hiện tại. Cuối cùng đảo ngược xâu thu được.',
+            'Tiết kiệm bộ nhớ: hàng $i$ chỉ cần hàng $i - 1$, nên giữ hai hàng là đủ khi chỉ cần độ dài. Cách này không truy vết được.',
           ],
         },
         {
           type: 'table',
-          headers: ['LCS', '(rỗng)', 'A', 'B', 'C', 'D'],
+          headers: ['LCS', '(rỗng)', '`A`', '`B`', '`C`', '`D`'],
           rows: [
             ['(rỗng)', '0', '0', '0', '0', '0'],
-            ['A', '0', '**1**', '1', '1', '1'],
-            ['C', '0', '1', '1', '**2**', '2'],
-            ['B', '0', '1', '**2**', '2', '2'],
-            ['D', '0', '1', '2', '2', '**3**'],
+            ['`A`', '0', '**1**', '1', '1', '1'],
+            ['`C`', '0', '1', '1', '**2**', '2'],
+            ['`B`', '0', '1', '**2**', '2', '2'],
+            ['`D`', '0', '1', '2', '2', '**3**'],
           ],
         },
         {
           type: 'p',
-          text: 'Bảng trên chạy tay với `a = "ACBD"` (hàng) và `b = "ABCD"` (cột). Ô in đậm là chỗ hai ký tự bằng nhau. Với cùng cặp xâu, khoảng cách sửa xâu bằng 2 (thay C thành B và B thành C).',
+          text: 'Bảng trên chạy tay với `a = "ACBD"` (hàng) và `b = "ABCD"` (cột). Ô in đậm là chỗ hai ký tự bằng nhau. Với cùng cặp xâu, khoảng cách sửa xâu bằng 2, gồm thay `\'C\'` thành `\'B\'` và thay `\'B\'` thành `\'C\'`.',
         },
       ],
     },
@@ -57,13 +77,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Đánh chỉ số từ 1 cho tiện: so sánh `a[i-1]` với `b[j-1]` khi xâu lưu từ 0, hàng 0 và cột 0 là trường hợp xâu rỗng. Với `n, m` cỡ 5000 trở lên, bảng `int` đầy đủ tốn khoảng 100 MB, hãy dùng hai hàng.',
+          text: 'Khi xâu lưu từ chỉ số 0, so sánh `a[i-1]` với `b[j-1]` để bảng vẫn đánh số từ 1. Hàng 0 và cột 0 ứng với xâu rỗng. Với $n$, $m$ cỡ 5000 trở lên, bảng `int` đầy đủ tốn khoảng 100 MB, nên dùng hai hàng.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Nhầm **xâu con** (lấy rời rạc) với **đoạn con** (liên tiếp): bài đoạn con chung dài nhất có công thức khác, khi khác nhau thì gán 0. Khi sửa xâu, đừng quên khởi tạo hàng 0 và cột 0 khác 0.',
+          text: 'Nhầm xâu con (lấy rời rạc) với đoạn con (liên tiếp) là lỗi hay gặp. Bài đoạn con chung dài nhất có công thức khác, khi hai ký tự khác nhau thì gán 0. Ở bài sửa xâu, nhớ khởi tạo hàng 0 và cột 0 khác 0.',
         },
       ],
     },
@@ -117,7 +137,7 @@ int main() {
     return 0;
 }`,
       explain:
-        'Cả hai bảng đều tốn thời gian `O(n * m)`. LCS cần bảng đầy đủ `O(n * m)` để truy vết, còn khoảng cách sửa xâu chỉ cần `O(m)` bộ nhớ nhờ hai hàng; sau vòng lặp, hàng cuối nằm trong `prv` vì đã `swap`.',
+        'Cả hai bảng đều chạy trong $O(n m)$ thời gian. LCS cần bảng đầy đủ $O(n m)$ để truy vết. Khoảng cách sửa xâu chỉ cần $O(m)$ bộ nhớ nhờ giữ hai hàng. Sau vòng lặp, hàng cuối nằm trong `prv` vì đã `swap`.',
     },
   ],
 };

@@ -8,11 +8,11 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Dijkstra tìm đường đi ngắn nhất từ một đỉnh `s` tới mọi đỉnh trên đồ thị có trọng số **không âm**.',
+          text: 'Dijkstra tìm đường đi ngắn nhất từ một đỉnh nguồn $s$ tới mọi đỉnh khác, với điều kiện mọi cạnh có trọng số không âm. Đồ thị có $n$ đỉnh và $m$ cạnh.',
         },
         {
           type: 'p',
-          text: 'Ý tưởng tham lam: trong các đỉnh chưa chốt, đỉnh có `dist` nhỏ nhất chắc chắn đã đúng, vì mọi đường khác đều phải đi vòng qua đỉnh xa hơn. Ta chốt đỉnh đó rồi dùng nó để cải thiện (relax) các đỉnh kề. Hàng đợi ưu tiên (priority queue) giúp lấy đỉnh nhỏ nhất nhanh.',
+          text: 'Thuật toán chọn đỉnh theo kiểu tham lam: trong các đỉnh chưa chốt, đỉnh $u$ có $\\mathit{dist}[u]$ nhỏ nhất chắc chắn đã có khoảng cách đúng. Mọi đường khác tới $u$ phải rời tập đỉnh đã chốt qua một đỉnh chưa chốt $v$ có $\\mathit{dist}[v] \\ge \\mathit{dist}[u]$; trọng số không âm nên đường đó không ngắn hơn $\\mathit{dist}[u]$. Ta chốt đỉnh đó rồi dùng nó để nới (relax) các đỉnh kề. Hàng đợi ưu tiên (priority queue) giúp lấy nhanh đỉnh có khoảng cách nhỏ nhất.',
         },
       ],
     },
@@ -22,19 +22,23 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Gán `dist[v] = INF` cho mọi đỉnh, `dist[s] = 0`, đẩy `{0, s}` vào priority queue.',
-            'Lấy cặp `{d, u}` nhỏ nhất ra. Nếu `d > dist[u]` thì đây là bản cũ, bỏ qua.',
-            'Với mỗi cạnh `(u, v, w)`: nếu `dist[u] + w < dist[v]` thì cập nhật `dist[v]` và đẩy `{dist[v], v}` vào queue.',
-            'Lặp đến khi queue rỗng. Độ phức tạp `O((V + E) log V)`.',
+            'Khởi tạo $\\mathit{dist}[s] = 0$ và $\\mathit{dist}[v] = +\\infty$ với mọi đỉnh $v$ khác (trong code là `INF`). Đẩy cặp $(0, s)$ vào hàng đợi ưu tiên.',
+            'Lấy ra cặp $(d, u)$ có $d$ nhỏ nhất. Nếu $d \\ne \\mathit{dist}[u]$ thì cặp này đã cũ, bỏ qua. Mỗi cặp được đẩy vào lúc $\\mathit{dist}[u] = d$, sau đó $\\mathit{dist}[u]$ chỉ giảm, nên cặp cũ luôn có $d > \\mathit{dist}[u]$.',
+            'Với mỗi cạnh $u \\to v$ trọng số $w$: nếu $\\mathit{dist}[u] + w < \\mathit{dist}[v]$ thì giảm $\\mathit{dist}[v]$ xuống $\\mathit{dist}[u] + w$ và đẩy cặp $(\\mathit{dist}[v], v)$ vào hàng đợi.',
+            'Lặp tới khi hàng đợi rỗng.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Mỗi lần đẩy vào hay lấy ra khỏi hàng đợi ưu tiên tốn $O(\\log n)$, cộng lại thành $O((n + m) \\log n)$ cho cả thuật toán. Với $n = 10^5$, $\\log n$ (logarit cơ số 2) chỉ khoảng 17.',
         },
         {
           type: 'table',
           headers: ['Thuật toán', 'Trọng số âm', 'Phạm vi', 'Độ phức tạp'],
           rows: [
-            ['Dijkstra', 'Không', 'Một nguồn', '`O((V + E) log V)`'],
-            ['Bellman-Ford', 'Có, phát hiện chu trình âm', 'Một nguồn', '`O(V * E)`'],
-            ['Floyd-Warshall', 'Có (không chu trình âm)', 'Mọi cặp', '`O(V^3)`'],
+            ['Dijkstra', 'Không', 'Một nguồn', '$O((n + m) \\log n)$'],
+            ['Bellman-Ford', 'Có, phát hiện được chu trình âm', 'Một nguồn', '$O(n m)$'],
+            ['Floyd-Warshall', 'Có, nếu không có chu trình âm', 'Mọi cặp', '$O(n^3)$'],
           ],
         },
       ],
@@ -52,7 +56,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tổng trọng số dễ vượt `2^31`: dùng `long long` cho `dist` và đặt `INF` khoảng `1e18`. Dijkstra **sai** khi có cạnh âm. Đỉnh không tới được vẫn giữ `INF`, cần in theo yêu cầu đề (thường là `-1`).',
+          text: 'Tổng trọng số dễ vượt $2^{31}$, nên dùng `long long` cho `dist` và đặt `INF` khoảng `1e18`. Dijkstra cho kết quả sai khi có cạnh âm. Đỉnh không tới được vẫn giữ `INF` và phải in theo yêu cầu của đề, thường là `-1`.',
         },
       ],
     },
@@ -105,7 +109,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp `O((V + E) log V)`. Nhớ dùng `long long` cho khoảng cách và bỏ qua bản ghi cũ trong queue.',
+        'Độ phức tạp $O((n + m) \\log n)$. Nhớ dùng `long long` cho khoảng cách và bỏ qua bản ghi cũ trong hàng đợi.',
     },
   ],
 };

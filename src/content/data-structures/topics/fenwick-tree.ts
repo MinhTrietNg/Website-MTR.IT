@@ -8,15 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán: mảng `a[1..n]` vừa bị **cộng thêm vào một phần tử**, vừa bị hỏi **tổng tiền tố** `a[1] + ... + a[i]`. Mảng cộng dồn trả lời nhanh nhưng cập nhật chậm `O(n)`. Cây Fenwick (BIT) làm cả hai việc trong `O(log n)`.',
+          text: 'Bài toán: mảng $a[1..n]$ vừa bị cộng thêm vào một phần tử, vừa bị hỏi tổng tiền tố $a[1] + a[2] + \\cdots + a[i]$. Mảng cộng dồn trả lời nhanh nhưng mỗi lần cập nhật tốn $O(n)$. **Cây Fenwick** (BIT) làm cả hai việc trong $O(\\log n)$, vì mỗi thao tác chỉ đi qua khoảng $\\log n$ ô. Số $\\log n$ (cơ số 2) gần bằng số chữ số của $n$ khi viết ở hệ nhị phân, cỡ 17 với $n = 10^5$.',
         },
         {
           type: 'p',
-          text: 'Chìa khóa là `lowbit(i) = i & (-i)`: giá trị của bit 1 thấp nhất của `i`. Ô `t[i]` lưu tổng của đoạn `(i - lowbit(i), i]`. Ví dụ `t[6]` lưu `a[5] + a[6]` vì `lowbit(6) = 2`; `t[8]` lưu `a[1..8]`.',
+          text: 'Cây dựa trên hàm `lowbit(i) = i & -i`, cho giá trị của bit 1 thấp nhất của $i$. Ô $t[i]$ lưu tổng của đoạn $(i - \\operatorname{lowbit}(i), i]$, tức các chỉ số từ $i - \\operatorname{lowbit}(i) + 1$ đến $i$. Ví dụ $\\operatorname{lowbit}(6) = 2$ nên $t[6] = a[5] + a[6]$. Còn $\\operatorname{lowbit}(8) = 8$ nên $t[8]$ là tổng của cả $a[1..8]$.',
         },
         {
           type: 'p',
-          text: 'Tính tổng tiền tố 7: `t[7] + t[6] + t[4]` (mỗi bước bỏ bit thấp nhất: 7 → 6 → 4 → 0). Cộng vào `a[3]`: sửa `t[3], t[4], t[8]` (mỗi bước cộng thêm bit thấp nhất: 3 → 4 → 8). Mỗi đường đi dài không quá `log n` bước.',
+          text: 'Tổng tiền tố đến 7 bằng $t[7] + t[6] + t[4]$, vì mỗi bước bỏ đi bit 1 thấp nhất của chỉ số: 7, 6, 4 rồi về 0. Khi cộng vào $a[3]$, ta sửa $t[3]$, $t[4]$ và $t[8]$, vì mỗi bước cộng thêm bit 1 thấp nhất: 3, 4 rồi 8. Mỗi đường đi dài không quá $\\log n$ bước.',
         },
       ],
     },
@@ -25,39 +25,39 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'table',
-          headers: ['i', 'lowbit(i)', 't[i] quản lý đoạn'],
+          headers: ['$i$', '$\\operatorname{lowbit}(i)$', 'Đoạn do $t[i]$ quản lý'],
           rows: [
-            ['1', '1', '[1, 1]'],
-            ['2', '2', '[1, 2]'],
-            ['3', '1', '[3, 3]'],
-            ['4', '4', '[1, 4]'],
-            ['5', '1', '[5, 5]'],
-            ['6', '2', '[5, 6]'],
-            ['7', '1', '[7, 7]'],
-            ['8', '8', '[1, 8]'],
+            ['1', '1', '$[1, 1]$'],
+            ['2', '2', '$[1, 2]$'],
+            ['3', '1', '$[3, 3]$'],
+            ['4', '4', '$[1, 4]$'],
+            ['5', '1', '$[5, 5]$'],
+            ['6', '2', '$[5, 6]$'],
+            ['7', '1', '$[7, 7]$'],
+            ['8', '8', '$[1, 8]$'],
           ],
         },
         {
           type: 'steps',
           items: [
-            '**Cập nhật điểm** `add(i, v)`: trong khi `i ≤ n`: `t[i] += v; i += i & -i`.',
-            '**Tổng tiền tố** `sum(i)`: trong khi `i > 0`: `res += t[i]; i -= i & -i`. Tổng đoạn `[l, r] = sum(r) - sum(l - 1)`.',
-            '**Đếm nghịch thế** (cặp `i < j`, `a[i] > a[j]`): rời rạc hóa giá trị về `1..m`, duyệt từ trái sang; với mỗi `a[j]`, số phần tử đứng trước lớn hơn nó là `j - 1 - sum(a[j])`; sau đó `add(a[j], 1)`.',
-            '**Cập nhật đoạn, hỏi điểm**: dựng BIT trên mảng hiệu. Cộng `v` vào `[l, r]` là `add(l, v)` và `add(r + 1, -v)`; giá trị `a[i]` chính là `sum(i)`.',
-            '**Tìm vị trí thứ k** (BIT đếm, mọi giá trị không âm): đi từ bước nhảy `2^LOG` giảm dần, nếu `pos + step ≤ n` và `t[pos + step] < k` thì `k -= t[pos + step]; pos += step`. Đáp án `pos + 1`, mất `O(log n)`.',
+            '**Cập nhật điểm** `add(i, v)`: trong khi $i \\le n$, chạy `t[i] += v; i += i & -i`.',
+            '**Tổng tiền tố** `sum(i)`: trong khi $i > 0$, chạy `res += t[i]; i -= i & -i`. Gọi $S(i)$ là giá trị hàm này trả về; khi đó tổng đoạn $[l, r]$ bằng $S(r) - S(l - 1)$.',
+            '**Đếm nghịch thế**, tức đếm số cặp $i < j$ mà $a[i] > a[j]$: rời rạc hóa giá trị về các số từ 1 đến $m$ rồi duyệt từ trái sang. Với mỗi $a[j]$, số phần tử đứng trước và lớn hơn nó là $j - 1 - S(a[j])$. Sau đó gọi `add(a[j], 1)`.',
+            '**Cập nhật đoạn, hỏi điểm**: dựng BIT trên mảng hiệu. Cộng $v$ vào đoạn $[l, r]$ là gọi `add(l, v)` và `add(r + 1, -v)`. Khi đó giá trị $a[i]$ bằng $S(i)$.',
+            '**Tìm vị trí thứ $k$** trên BIT đếm, khi mọi giá trị không âm. Thử bước nhảy $\\mathit{step}$ từ lũy thừa của 2 lớn nhất không vượt quá $n$, giảm dần. Nếu $\\mathit{pos} + \\mathit{step} \\le n$ và $t[\\mathit{pos} + \\mathit{step}] < k$ thì chạy `k -= t[pos + step]; pos += step`. Đáp án là $\\mathit{pos} + 1$, tốn $O(\\log n)$.',
           ],
         },
         {
           type: 'table',
           headers: ['Mở rộng', 'Cách làm', 'Độ phức tạp'],
           rows: [
-            ['Cộng đoạn, tổng đoạn', 'Hai BIT `B1`, `B2`; tổng tiền tố `p` = `sum1(p) * p - sum2(p)`', '`O(log n)`'],
-            ['BIT 2D', 'Hai vòng lặp lồng nhau theo hàng và cột', '`O(log n · log m)`'],
+            ['Cộng đoạn, tổng đoạn', 'Hai BIT `B1`, `B2`; gọi $S_1(i)$, $S_2(i)$ là tổng tiền tố của chúng, khi đó tổng $a[1..i]$ bằng $S_1(i) \\cdot i - S_2(i)$', '$O(\\log n)$'],
+            ['BIT 2D', 'Hai vòng lặp lồng nhau theo hàng và cột', '$O(\\log n \\log m)$'],
           ],
         },
         {
           type: 'p',
-          text: 'Ví dụ đếm nghịch thế `a = [3, 1, 2]`: gặp 3 có 0 số lớn hơn đứng trước; gặp 1 có `1 - sum(1) = 1`; gặp 2 có `2 - sum(2) = 2 - 1 = 1`. Tổng **2** nghịch thế: (3,1) và (3,2).',
+          text: 'Ví dụ đếm nghịch thế với $a = [3, 1, 2]$: gặp 3 thì chưa có số nào đứng trước. Gặp 1, có $1 - S(1) = 1 - 0 = 1$ số lớn hơn đứng trước. Gặp 2, có $2 - S(2) = 2 - 1 = 1$ số. Tổng cộng 2 nghịch thế là $(3, 1)$ và $(3, 2)$.',
         },
       ],
     },
@@ -65,23 +65,27 @@ const content: TopicContent = {
       heading: 'Ghi nhớ khi thi',
       blocks: [
         {
+          type: 'p',
+          text: 'BIT chỉ hợp với phép có phép ngược như tổng, XOR. Min, max trên đoạn bất kỳ thì dùng segment tree. Ngoại lệ hay gặp là max tiền tố khi mỗi vị trí chỉ được cập nhật tăng, ví dụ quy hoạch động dãy con tăng dài nhất trong $O(n \\log n)$. Khi đó `upd(i, v)` gán `t[j] = max(t[j], v)` dọc đường đi lên.',
+        },
+        {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'BIT ngắn, ít lỗi và chạy nhanh hơn segment tree. Hãy thuộc lòng hai vòng `for` của `add` và `sum`. Dùng `long long` cho số nghịch thế: với `n = 2·10^5` có thể tới khoảng `2·10^10`.',
+          text: 'BIT ngắn, ít lỗi và chạy nhanh hơn segment tree. Nên thuộc lòng hai vòng `for` của `add` và `sum`. Số nghịch thế cần kiểu `long long`, vì với $n = 2 \\cdot 10^5$ nó có thể tới khoảng $2 \\cdot 10^{10}$.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'BIT phải **đánh số từ 1**: `add(0, v)` làm vòng lặp chạy mãi vì `lowbit(0) = 0`. Khi rời rạc hóa, các giá trị bằng nhau phải nhận cùng một hạng, nếu không sẽ đếm nhầm cặp bằng nhau là nghịch thế. BIT chỉ hợp với phép có phép ngược (tổng, XOR); min/max trên đoạn bất kỳ thì dùng segment tree. Ngoại lệ hay gặp: BIT vẫn làm được **max tiền tố** nếu mỗi vị trí chỉ được cập nhật tăng (ví dụ DP dãy con tăng dài nhất `O(n log n)`: `upd(i, v)` gán `t[j] = max(t[j], v)` dọc đường đi lên).',
+          text: 'BIT phải **đánh số từ 1**: lời gọi `add(0, v)` làm vòng lặp chạy mãi vì `lowbit(0) = 0`. Khi rời rạc hóa, các giá trị bằng nhau phải nhận cùng một hạng. Nếu không, cặp bằng nhau sẽ bị đếm nhầm là nghịch thế.',
         },
       ],
     },
   ],
   code: [
     {
-      title: 'Đếm nghịch thế bằng BIT + rời rạc hóa',
+      title: 'Đếm nghịch thế bằng BIT và rời rạc hóa',
       source: `#include <bits/stdc++.h>
 using namespace std;
 
@@ -127,7 +131,7 @@ int main() {
 }
 `,
       explain:
-        'Thời gian `O(n log n)` cho cả rời rạc hóa và BIT, bộ nhớ `O(n)`. Biến `inv` phải là `long long` vì số nghịch thế có thể vượt `2^31`.',
+        'Cả rời rạc hóa và BIT chạy trong $O(n \\log n)$, bộ nhớ $O(n)$. Biến `inv` phải là `long long` vì số nghịch thế có thể vượt $2^{31}$.',
     },
     {
       title: 'BIT đủ bộ: dựng O(n), tìm vị trí thứ k, cộng đoạn và tổng đoạn',
@@ -199,7 +203,7 @@ int main() {
 }
 `,
       explain:
-        '`init` dựng BIT trong `O(n)` thay vì gọi `add` `n` lần. `kth` đi xuống theo lũy thừa của 2 trong `O(log n)`, chỉ đúng khi mọi phần tử không âm (dùng cho List Removals: mỗi vị trí còn lại mang giá trị 1, xóa thì `add(p, -1)`). Cộng đoạn, tổng đoạn dùng hai BIT theo công thức `S(p) = sum1(p)·p - sum2(p)`: cộng `v` trên `[l, r]` là `B1: +v tại l, -v tại r+1` và `B2: +v·(l-1) tại l, -v·r tại r+1`. Mỗi thao tác `O(log n)`.',
+        'Hàm `init` dựng BIT trong $O(n)$, nhanh hơn gọi `add` $n$ lần, còn hàm `kth` đi xuống theo lũy thừa của 2 trong $O(\\log n)$. Hàm `kth` chỉ đúng khi mọi phần tử không âm, như ở bài List Removals: mỗi vị trí còn lại mang giá trị 1, xóa thì gọi `add(p, -1)`. Ở bài cộng đoạn, tổng đoạn, hàm `prefix(p)` trả về tổng $a[1..p]$ bằng $S_1(p) \\cdot p - S_2(p)$, với $S_1$, $S_2$ là tổng tiền tố của `B1`, `B2`; mỗi thao tác $O(\\log n)$. Cộng $v$ trên $[l, r]$ nghĩa là `B1` nhận $+v$ tại $l$ và $-v$ tại $r + 1$, còn `B2` nhận $v \\cdot (l - 1)$ tại $l$ và $-v \\cdot r$ tại $r + 1$.',
     },
   ],
 };

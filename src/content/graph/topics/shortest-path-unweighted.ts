@@ -8,11 +8,15 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Khi mọi cạnh có cùng độ dài (hoặc chỉ đếm số bước), đường đi ngắn nhất chính là đường **ít cạnh nhất**. BFS giải đúng bài này vì nó thăm đỉnh theo từng lớp khoảng cách tăng dần.',
+          text: 'Khi mọi cạnh dài như nhau, hoặc đề chỉ đếm số bước, đường đi ngắn nhất là đường đi qua ít cạnh nhất. BFS giải đúng bài này vì nó thăm các đỉnh theo từng lớp, khoảng cách tăng dần.',
         },
         {
           type: 'p',
-          text: 'Ngoài độ dài, đề thường yêu cầu **in ra đường đi**. Ta lưu `par[v]` là đỉnh đứng ngay trước `v` trên đường ngắn nhất, rồi truy ngược từ đích về nguồn và đảo lại. Muốn khoảng cách từ nhiều nguồn cùng lúc (ví dụ: ô gần lối thoát nhất), đẩy tất cả nguồn vào queue với `dist = 0` (BFS đa nguồn).',
+          text: 'Ngoài độ dài, đề thường yêu cầu in ra đường đi. Gọi $\\mathit{par}[v]$ là đỉnh đứng ngay trước $v$ trên đường ngắn nhất. Ta truy ngược theo $\\mathit{par}$ từ đích về nguồn, rồi đảo lại thứ tự.',
+        },
+        {
+          type: 'p',
+          text: 'Có bài có nhiều nguồn và cần khoảng cách tới nguồn gần nhất, ví dụ tìm ô gần lối thoát nhất. Khi đó ta đẩy mọi nguồn vào hàng đợi với khoảng cách 0. Cách này gọi là **BFS đa nguồn**.',
         },
       ],
     },
@@ -22,19 +26,23 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'BFS từ `s`, khi gán `dist[v] = dist[u] + 1` thì ghi `par[v] = u`.',
-            'Nếu `dist[t] == -1` thì không có đường đi.',
-            'Ngược lại, đi `v = t, par[t], par[par[t]], ...` tới `s`, lưu vào mảng.',
-            'Đảo ngược mảng để được đường đi từ `s` tới `t`. Độ phức tạp `O(V + E)`.',
+            'Chạy BFS từ $s$. Mỗi khi gán `dist[v] = dist[u] + 1` thì ghi luôn `par[v] = u`.',
+            'Nếu `dist[t] == -1` thì không có đường đi từ $s$ tới $t$.',
+            'Ngược lại, đi lần lượt qua $t, \\mathit{par}[t], \\mathit{par}[\\mathit{par}[t]], \\dots$ cho tới $s$ và lưu các đỉnh vào một mảng.',
+            'Đảo ngược mảng để được đường đi từ $s$ tới $t$. Độ phức tạp là $O(n + m)$, với $n$ là số đỉnh, $m$ là số cạnh.',
           ],
+        },
+        {
+          type: 'p',
+          text: 'Bảng dưới cho biết nên dùng thuật toán nào theo loại trọng số. Cột thứ hai tính $\\log n$ theo cơ số 2, nên với $n = 10^5$ thì $\\log n$ chỉ khoảng 17.',
         },
         {
           type: 'table',
           headers: ['Loại trọng số', 'Thuật toán phù hợp'],
           rows: [
-            ['Mọi cạnh bằng nhau', 'BFS, `O(V + E)`'],
-            ['Chỉ có 0 và 1', 'BFS 0-1 với deque, `O(V + E)`'],
-            ['Không âm, tùy ý', 'Dijkstra, `O((V + E) log V)`'],
+            ['Mọi cạnh dài bằng nhau', 'BFS, $O(n + m)$'],
+            ['Chỉ có 0 và 1', 'BFS 0-1 với deque, $O(n + m)$'],
+            ['Không âm bất kỳ', 'Dijkstra, $O((n + m) \\log n)$'],
           ],
         },
       ],
@@ -46,13 +54,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Nếu đề muốn đường đi có thứ tự từ điển nhỏ nhất, sắp xếp `adj[u]` tăng dần trước khi BFS từ đích ngược về hoặc xử lý từng lớp.',
+          text: 'Nếu đề cần đường đi có thứ tự từ điển nhỏ nhất, sắp xếp danh sách kề của mỗi đỉnh tăng dần. Sau đó chạy BFS từ đích ngược về, hoặc xử lý theo từng lớp.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Không dùng DFS để tìm đường ngắn nhất: DFS tìm được **một** đường, không chắc là ngắn nhất. Nhớ xử lý trường hợp `s == t` và trường hợp không tới được.',
+          text: 'Không dùng DFS để tìm đường ngắn nhất, vì đường DFS tìm được chưa chắc ngắn nhất. Nhớ xử lý trường hợp $s = t$ và trường hợp không tới được $t$.',
         },
       ],
     },
@@ -103,7 +111,7 @@ int main() {
 }
 `,
       explain:
-        'BFS chạy `O(V + E)`, truy vết mất thêm `O(V)`. Dùng `par[s] = 0` làm điểm dừng vì đỉnh đánh số từ 1.',
+        'BFS chạy trong $O(n + m)$, truy vết mất thêm $O(n)$. Câu lệnh `par[s] = 0` tạo điểm dừng cho vòng truy ngược, vì đỉnh được đánh số từ 1.',
     },
   ],
 };

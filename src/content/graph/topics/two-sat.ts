@@ -8,15 +8,19 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài toán 2-SAT: có `n` biến đúng/sai `x1..xn` và `m` điều kiện, mỗi điều kiện có dạng `(a ∨ b)` với `a, b` là một biến hoặc phủ định của biến. Hỏi có cách gán làm mọi điều kiện đúng không, và chỉ ra một cách.',
+          text: 'Bài toán 2-SAT cho $n$ biến $x_1, x_2, \\dots, x_n$, mỗi biến nhận giá trị đúng hoặc sai, cùng $m$ điều kiện. Mỗi điều kiện có dạng $(a \\lor b)$, nghĩa là ít nhất một trong hai $a$, $b$ đúng. Ở đây $a$, $b$ là các literal, tức một biến hoặc phủ định của một biến; phủ định của $x$ viết là $\\lnot x$. Cần cho biết có cách gán làm mọi điều kiện đúng hay không, và chỉ ra một cách nếu có.',
         },
         {
           type: 'p',
-          text: 'Mấu chốt: `(a ∨ b)` tương đương hai phép suy diễn `¬a → b` và `¬b → a` ("nếu `a` sai thì `b` buộc phải đúng"). Dựng **đồ thị suy diễn** có `2n` đỉnh (mỗi biến một đỉnh `x`, một đỉnh `¬x`) và thêm hai cạnh cho mỗi điều kiện. Nếu từ `x` đi tới được `¬x` và từ `¬x` đi tới được `x` thì gán gì cũng mâu thuẫn. Điều này đúng khi và chỉ khi `x` và `¬x` nằm trong **cùng một thành phần liên thông mạnh** (SCC).',
+          text: 'Điều kiện $(a \\lor b)$ tương đương hai phép suy ra $\\lnot a \\Rightarrow b$ và $\\lnot b \\Rightarrow a$, nghĩa là nếu $a$ sai thì $b$ buộc phải đúng và ngược lại. Ta dựng **đồ thị suy diễn** có $2n$ đỉnh: mỗi biến $x$ có một đỉnh $x$ và một đỉnh $\\lnot x$. Mỗi điều kiện cho hai cạnh có hướng $\\lnot a \\to b$ và $\\lnot b \\to a$.',
         },
         {
           type: 'p',
-          text: 'Ví dụ: `(x1 ∨ x2)`, `(¬x1 ∨ x2)`, `(¬x1 ∨ ¬x2)`. Hai điều kiện đầu ép `x2` đúng, điều kiện ba khi đó ép `x1` sai. Nghiệm: `x1 = 0, x2 = 1`.',
+          text: 'Nếu từ $x$ đi tới được $\\lnot x$ và từ $\\lnot x$ đi tới được $x$ thì gán $x$ thế nào cũng mâu thuẫn. Điều này xảy ra khi và chỉ khi $x$ và $\\lnot x$ nằm trong cùng một thành phần liên thông mạnh (SCC).',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ: ba điều kiện $(x_1 \\lor x_2)$, $(\\lnot x_1 \\lor x_2)$ và $(\\lnot x_1 \\lor \\lnot x_2)$. Hai điều kiện đầu ép $x_2$ đúng; khi đó điều kiện thứ ba ép $x_1$ sai. Nghiệm là $x_1$ sai, $x_2$ đúng.',
         },
       ],
     },
@@ -26,27 +30,27 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Đánh số đỉnh: `x_i` là `2i`, `¬x_i` là `2i + 1`; phủ định của đỉnh `k` là `k ^ 1`.',
-            'Với mỗi điều kiện `(a ∨ b)`: thêm cạnh `¬a → b` và `¬b → a`.',
-            'Tìm SCC bằng Tarjan. Nếu tồn tại `i` mà `comp[2i] == comp[2i+1]` thì vô nghiệm.',
-            'Tarjan đánh số SCC theo **thứ tự topo ngược** (SCC xong trước có số nhỏ, nằm "cuối" đồ thị). Gán `x_i = 1` nếu `comp[2i] < comp[2i+1]`, ngược lại `x_i = 0`: luôn chọn literal nằm **sau** trong thứ tự topo.',
+            'Đánh số đỉnh như code mẫu: biến thứ $i$ (đếm từ 0) ứng với đỉnh $2i$, phủ định của nó ứng với đỉnh $2i + 1$. Khi đó phủ định của đỉnh $k$ là đỉnh `k ^ 1`.',
+            'Với mỗi điều kiện $(a \\lor b)$, thêm hai cạnh $\\lnot a \\to b$ và $\\lnot b \\to a$.',
+            'Tìm SCC bằng Tarjan. Nếu có $i$ mà $\\mathit{comp}[2i] = \\mathit{comp}[2i + 1]$ thì bài toán vô nghiệm.',
+            'Tarjan đánh số SCC theo thứ tự tô-pô ngược: SCC xong trước có số nhỏ hơn và nằm ở cuối đồ thị nén. Gán biến thứ $i$ là đúng nếu $\\mathit{comp}[2i] < \\mathit{comp}[2i + 1]$, ngược lại gán sai. Như vậy ta luôn chọn literal nằm sau trong thứ tự tô-pô.',
           ],
         },
         {
           type: 'table',
           headers: ['Ràng buộc đề cho', 'Mệnh đề 2-SAT'],
           rows: [
-            ['Ít nhất một trong `a`, `b`', '`(a ∨ b)`'],
-            ['Không được cả `a` lẫn `b`', '`(¬a ∨ ¬b)`'],
-            ['`a` bắt buộc đúng', '`(a ∨ a)`, tức cạnh `¬a → a`'],
-            ['`a` kéo theo `b`', '`(¬a ∨ b)`'],
-            ['`a` và `b` khác nhau (XOR)', '`(a ∨ b)` và `(¬a ∨ ¬b)`'],
-            ['`a` và `b` bằng nhau', '`(¬a ∨ b)` và `(a ∨ ¬b)`'],
+            ['Ít nhất một trong $a$, $b$', '$(a \\lor b)$'],
+            ['Không được cả $a$ lẫn $b$', '$(\\lnot a \\lor \\lnot b)$'],
+            ['$a$ bắt buộc đúng', '$(a \\lor a)$, tức cạnh $\\lnot a \\to a$'],
+            ['$a$ kéo theo $b$', '$(\\lnot a \\lor b)$'],
+            ['$a$ và $b$ khác nhau (XOR)', '$(a \\lor b)$ và $(\\lnot a \\lor \\lnot b)$'],
+            ['$a$ và $b$ bằng nhau', '$(\\lnot a \\lor b)$ và $(a \\lor \\lnot b)$'],
           ],
         },
         {
           type: 'p',
-          text: 'Vì sao chọn literal nằm sau? Nếu chọn `x` đúng mà `x` đứng trước `¬x` theo topo, có thể có đường `x → ... → ¬x`, tức `x` đúng buộc `¬x` đúng: mâu thuẫn. Chọn literal đứng sau thì không có đường nào từ nó dẫn về phủ định của nó.',
+          text: 'Vì sao chọn literal nằm sau? Giả sử chọn $x$ đúng trong khi $x$ đứng trước $\\lnot x$ theo thứ tự tô-pô. Khi đó có thể có đường đi từ $x$ tới $\\lnot x$, tức $x$ đúng buộc $\\lnot x$ đúng, mâu thuẫn. Chọn literal đứng sau thì không có đường nào từ nó dẫn về phủ định của nó.',
         },
       ],
     },
@@ -57,13 +61,13 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Nhận dạng bài',
-          text: 'Dấu hiệu 2-SAT: mỗi đối tượng chỉ có **hai lựa chọn** và mọi ràng buộc chỉ liên quan **tối đa hai** đối tượng. Ràng buộc ba biến trở lên là 3-SAT, không giải nhanh được.',
+          text: 'Dấu hiệu của 2-SAT: mỗi đối tượng chỉ có hai lựa chọn, và mỗi ràng buộc chỉ liên quan tới tối đa hai đối tượng. Ràng buộc từ ba biến trở lên là bài 3-SAT, không giải nhanh được.',
         },
         {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Nhớ thêm **cả hai** cạnh cho mỗi điều kiện. Với Kosaraju, thứ tự SCC là topo xuôi nên điều kiện chọn đảo lại thành `comp[2i] > comp[2i+1]`; trộn lẫn hai quy ước là sai nghiệm.',
+          text: 'Nhớ thêm cả hai cạnh cho mỗi điều kiện. Kosaraju đánh số SCC theo thứ tự tô-pô xuôi, nên điều kiện chọn đảo thành $\\mathit{comp}[2i] > \\mathit{comp}[2i + 1]$. Trộn hai quy ước sẽ cho nghiệm sai.',
         },
       ],
     },
@@ -131,7 +135,7 @@ int main() {
 }
 `,
       explain:
-        'Đồ thị có `2n` đỉnh và `2m` cạnh, Tarjan chạy `O(n + m)`. Với `n` lớn nên tăng giới hạn stack hoặc viết Tarjan không đệ quy để tránh tràn stack.',
+        'Đồ thị có $2n$ đỉnh và $2m$ cạnh, nên Tarjan chạy trong $O(n + m)$. Khi $n$ lớn, nên tăng giới hạn stack hoặc viết Tarjan không đệ quy để tránh tràn stack.',
     },
   ],
 };
