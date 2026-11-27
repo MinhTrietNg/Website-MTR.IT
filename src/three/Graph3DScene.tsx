@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { VizGraph } from '@/visualizer/types';
 import { bfsLayers, layoutGraph, type Vec3 } from './graphLayout';
 import LoopKick from './LoopKick';
-import type { ScenePalette } from './sceneEnv';
+import { SCENE_DPR, type ScenePalette } from './sceneEnv';
 
 /** Thời lượng một lớp BFS và thời gian giữ trạng thái cuối, giây. */
 export const LAYER_SECONDS = 1.0;
@@ -14,7 +14,7 @@ const NODE_R = 0.34;
 const ARROW_LEN = 0.38;
 const ARROW_R = 0.16;
 /** Tỉ lệ khung mà đồ thị chiếm khi khớp camera. */
-const FIT_RATIO = 0.8;
+const FIT_RATIO = 0.86;
 const FOV = 45;
 
 export interface Graph3DSceneProps {
@@ -28,6 +28,10 @@ export interface Graph3DSceneProps {
   resetKey: number;
   /** Báo bước hiện tại: 0..maxLayer là lớp đang lan, maxLayer+1 là xong. */
   onStep: (step: number, maxLayer: number) => void;
+  /** Kênh lệnh camera (zoom, đặt lại) từ thanh công cụ. */
+  cameraApi?: { current: CameraApi | null };
+  /** false: cảnh tĩnh, không tô màu lan BFS. */
+  animateBfs?: boolean;
 }
 
 interface Timeline {
@@ -56,7 +60,7 @@ interface LabelProps {
  * Nhãn vẽ bằng CanvasTexture ngay trong cảnh WebGL (không tạo React root
  * riêng như drei Html), luôn nằm trên cùng nhờ depthTest = false.
  */
-function LabelSprite({ text, color, halo, size, position }: LabelProps) {
+export function LabelSprite({ text, color, halo, size, position }: LabelProps) {
   const { texture, aspect } = useMemo(() => {
     const canvas = document.createElement('canvas');
     const h = 64;
@@ -315,9 +319,165 @@ function EdgeLine({
   );
 }
 
-/* ---------- Camera tự khớp khung bao ---------- */
+/* ---------- Camera: khớp khung, zoom có kiểm soát, đặt lại, dao động nhẹ ---------- */
 
-function CameraFit({ positions }: { positions: Map<string, Vec3> }) {
+/** Giới hạn góc nhìn: đồ thị phẳng không bao giờ bị nhìn từ cạnh. */
+export const AZIMUTH_LIMIT = THREE.MathUtils.degToRad(35);
+export const POLAR_MIN = THREE.MathUtils.degToRad(70);
+export const POLAR_MAX = THREE.MathUtils.degToRad(110);
+export const ZOOM_MIN = 0.6;
+export const ZOOM_MAX = 1.6;
+const SWAY = THREE.MathUtils.degToRad(16);
+const SWAY_PERIOD = 14;
+const IDLE_RESUME = 5;
+
+/** Lệnh điều khiển camera từ thanh công cụ DOM. */
+export interface CameraApi {
+  zoom: (factor: number) => void;
+  reset: () => void;
+  /** Báo người dùng vừa tương tác: tạm dừng dao động. */
+  touch: () => void;
+}
+
+interface OrbitLike {
+  target: THREE.Vector3;
+  update: () => void;
+  minDistance: number;
+  maxDistance: number;
+  getAzimuthalAngle: () => number;
+  getPolarAngle: () => number;
+}
+
+function isOrbit(c: unknown): c is OrbitLike {
+  return typeof c === 'object' && c !== null && 'target' in c && 'update' in c;
+}
+
+export function CameraRig({
+  positions,
+  apiRef,
+  sway,
+  reduced,
+}: {
+  positions: Map<string, Vec3>;
+  apiRef: { current: CameraApi | null };
+  sway: boolean;
+  reduced: boolean;
+}) {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const controls = useThree((s) => s.controls);
+  const invalidate = useThree((s) => s.invalidate);
+  const fit = useRef(10);
+  const anim = useRef<{ dist: number; az: number | null; pol: number | null } | null>(null);
+  const idle = useRef(0);
+  const swayT = useRef(0);
+  const swayAmp = useRef(0);
+
+  // Khớp khoảng cách theo khung; giữ nguyên hướng nhìn hiện tại khi resize.
+  useLayoutEffect(() => {
+    if (!(camera instanceof THREE.PerspectiveCamera) || positions.size === 0) return;
+    let hw = 0;
+    let hh = 0;
+    let hz = 0;
+    for (const [x, y, z] of positions.values()) {
+      hw = Math.max(hw, Math.abs(x));
+      hh = Math.max(hh, Math.abs(y));
+      hz = Math.max(hz, Math.abs(z));
+    }
+    hw += NODE_R * 1.6;
+    hh += NODE_R * 1.6;
+    const aspect = size.width / Math.max(size.height, 1);
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const d = Math.max(hh / (tan * FIT_RATIO), hw / (tan * aspect * FIT_RATIO)) + hz * 0.5;
+    const prevFit = fit.current;
+    fit.current = d;
+    const len = camera.position.length();
+    const ratio = len > 0 && prevFit > 0 ? len / prevFit : 1;
+    const dir = len > 0 ? camera.position.clone().normalize() : new THREE.Vector3(0, 0, 1);
+    camera.position.copy(dir.multiplyScalar(d * THREE.MathUtils.clamp(ratio, ZOOM_MIN, ZOOM_MAX)));
+    camera.near = 0.1;
+    camera.far = d * 6 + 20;
+    camera.updateProjectionMatrix();
+    if (isOrbit(controls)) {
+      controls.target.set(0, 0, 0);
+      controls.minDistance = d * ZOOM_MIN;
+      controls.maxDistance = d * ZOOM_MAX;
+      controls.update();
+    }
+    invalidate();
+  }, [camera, size.width, size.height, positions, controls, invalidate]);
+
+  useEffect(() => {
+    apiRef.current = {
+      zoom: (factor) => {
+        idle.current = 0;
+        const cur = anim.current?.dist ?? camera.position.length();
+        const dist = THREE.MathUtils.clamp(cur * factor, fit.current * ZOOM_MIN, fit.current * ZOOM_MAX);
+        anim.current = { dist, az: null, pol: null };
+        invalidate();
+      },
+      reset: () => {
+        idle.current = 0;
+        swayT.current = 0;
+        anim.current = { dist: fit.current, az: 0, pol: Math.PI / 2 };
+        invalidate();
+      },
+      touch: () => {
+        idle.current = 0;
+        swayAmp.current = 0;
+      },
+    };
+    return () => {
+      apiRef.current = null;
+    };
+  }, [apiRef, camera, invalidate]);
+
+  useFrame((_, delta) => {
+    if (!isOrbit(controls)) return;
+    const dt = Math.min(delta, 0.1);
+    const a = anim.current;
+    const sph = new THREE.Spherical().setFromVector3(camera.position);
+    let moved = false;
+    if (a) {
+      const k = reduced ? 1 : 1 - Math.exp(-dt * 10);
+      sph.radius += (a.dist - sph.radius) * k;
+      if (a.az !== null) sph.theta += (a.az - sph.theta) * k;
+      if (a.pol !== null) sph.phi += (a.pol - sph.phi) * k;
+      const doneR = Math.abs(a.dist - sph.radius) < 0.01;
+      const doneA = a.az === null || Math.abs(a.az - sph.theta) < 0.002;
+      const doneP = a.pol === null || Math.abs(a.pol - sph.phi) < 0.002;
+      if (doneR && doneA && doneP) anim.current = null;
+      moved = true;
+    } else if (sway && !reduced) {
+      // Dao động nhẹ quanh góc hiện tại, bắt đầu lại sau vài giây rảnh tay.
+      idle.current += dt;
+      if (idle.current > IDLE_RESUME) {
+        swayAmp.current = Math.min(1, swayAmp.current + dt / 0.6);
+        const prev = Math.sin((swayT.current / SWAY_PERIOD) * Math.PI * 2);
+        swayT.current += dt;
+        const cur = Math.sin((swayT.current / SWAY_PERIOD) * Math.PI * 2);
+        sph.theta = THREE.MathUtils.clamp(
+          sph.theta + (cur - prev) * SWAY * swayAmp.current,
+          -AZIMUTH_LIMIT,
+          AZIMUTH_LIMIT,
+        );
+        moved = true;
+      }
+    }
+    if (moved) {
+      camera.position.setFromSpherical(sph);
+      camera.lookAt(controls.target);
+      controls.update();
+      invalidate();
+    }
+  });
+
+  return null;
+}
+
+/* ---------- Camera tự khớp khung bao (giữ cho tương thích) ---------- */
+
+export function CameraFit({ positions }: { positions: Map<string, Vec3> }) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const controls = useThree((s) => s.controls);
@@ -391,6 +551,8 @@ export default function Graph3DScene({
   frameloop,
   resetKey,
   onStep,
+  cameraApi,
+  animateBfs = true,
 }: Graph3DSceneProps) {
   const positions = useMemo(() => layoutGraph(graph), [graph]);
   const source = graph.nodes[0]?.id ?? '';
@@ -431,7 +593,8 @@ export default function Graph3DScene({
   return (
     <Canvas
       frameloop={frameloop}
-      dpr={[1, 2]}
+      dpr={SCENE_DPR}
+      resize={{ debounce: { scroll: 50, resize: 0 } }}
       camera={{ position: [0, 0, 12.5], fov: FOV, near: 0.1, far: 100 }}
       gl={{ antialias: true, powerPreference: 'low-power' }}
       onCreated={onCreated}
@@ -448,7 +611,7 @@ export default function Graph3DScene({
         const a = positions.get(e.from);
         const b = positions.get(e.to);
         if (!a || !b) return null;
-        const t = bfs.tree.get(e.id);
+        const t = animateBfs ? bfs.tree.get(e.id) : undefined;
         const reversed = t !== undefined && t[0] === e.to;
         const treeFrom = t ? bfs.dist.get(t[0]) : undefined;
         return (
@@ -477,7 +640,7 @@ export default function Graph3DScene({
             id={n.id}
             label={n.label ?? n.id}
             pos={p}
-            dist={bfs.dist.get(n.id)}
+            dist={animateBfs ? bfs.dist.get(n.id) : undefined}
             maxLayer={bfs.maxLayer}
             timeline={timeline}
             smooth={playing}
@@ -490,14 +653,22 @@ export default function Graph3DScene({
       <OrbitControls
         makeDefault
         enablePan={false}
-        enableZoom={false}
+        enableZoom
+        zoomSpeed={0.6}
         enableDamping
-        dampingFactor={0.08}
-        rotateSpeed={0.6}
-        autoRotate={playing && !reduced}
-        autoRotateSpeed={0.5}
+        dampingFactor={0.1}
+        rotateSpeed={0.5}
+        minAzimuthAngle={-AZIMUTH_LIMIT}
+        maxAzimuthAngle={AZIMUTH_LIMIT}
+        minPolarAngle={POLAR_MIN}
+        maxPolarAngle={POLAR_MAX}
+        onStart={() => cameraApi?.current?.touch()}
       />
-      <CameraFit positions={positions} />
+      {cameraApi ? (
+        <CameraRig positions={positions} apiRef={cameraApi} sway={playing} reduced={reduced} />
+      ) : (
+        <CameraFit positions={positions} />
+      )}
       <LoopKick frameloop={frameloop} />
     </Canvas>
   );

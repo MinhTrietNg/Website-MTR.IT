@@ -1,5 +1,6 @@
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { VizGraph } from '@/visualizer/types';
+import type { CameraApi } from './Graph3DScene';
 import { SAMPLE_GRAPH } from './graphLayout';
 import SceneBoundary from './SceneBoundary';
 import {
@@ -18,6 +19,10 @@ export interface Graph3DProps {
   graph?: VizGraph;
   /** Chiều cao khung, px. */
   height?: number;
+  /** 'bfs': phát minh hoạ lan theo lớp từ đỉnh đầu; 'none' (mặc định): cảnh tĩnh. */
+  animate?: 'bfs' | 'none';
+  /** Dòng trạng thái dưới cảnh; bỏ trống thì ghi trung tính. */
+  caption?: string;
 }
 
 /** Phương án dự phòng khi không có WebGL: vẽ phẳng bằng SVG. */
@@ -89,22 +94,65 @@ function ReplayIcon() {
   );
 }
 
+export function PlusIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function MinusIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3 8h10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function ResetViewIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8" cy="8" r="1.7" fill="currentColor" />
+    </svg>
+  );
+}
+
 /**
  * Mô hình 3D của một đồ thị: xoay bằng chuột, tự phát đoạn minh hoạ BFS
  * từ đỉnh đầu tiên theo từng lớp và lặp lại.
  */
-export default function Graph3D({ graph, height = 320 }: Graph3DProps) {
+export default function Graph3D({ graph, height = 320, caption, animate = 'none' }: Graph3DProps) {
   const g = graph ?? SAMPLE_GRAPH;
+  const bfs = animate === 'bfs';
   const reduced = usePrefersReducedMotion();
   const [webgl] = useState(() => hasWebGL());
-  const [playing, setPlaying] = useState(() => !reduced);
+  const [playing, setPlaying] = useState(() => bfs && !reduced);
   const [resetKey, setResetKey] = useState(0);
   const [step, setStep] = useState<{ step: number; max: number }>({
     step: 0,
     max: 0,
   });
   const frameRef = useRef<HTMLDivElement>(null);
+  const cameraApi = useRef<CameraApi | null>(null);
   const inView = useInView(frameRef);
+
+  // Cuộn chuột thường để trang cuộn; chỉ Ctrl/⌘ + cuộn (hoặc chụm trackpad) mới zoom.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        cameraApi.current?.touch();
+      } else {
+        e.stopPropagation();
+      }
+    };
+    el.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    return () => el.removeEventListener('wheel', onWheel, { capture: true });
+  }, []);
   const palette = useMemo(() => (webgl ? readScenePalette() : null), [webgl]);
 
   const onStep = useCallback((s: number, max: number) => {
@@ -114,12 +162,9 @@ export default function Graph3D({ graph, height = 320 }: Graph3DProps) {
   }, []);
 
   const frameloop = !inView ? 'never' : playing ? 'always' : 'demand';
-  const done = step.step > step.max;
-  const src = g.nodes[0];
-  const srcLabel = src ? (src.label ?? src.id) : '';
-  const status = done
-    ? `Đã lan hết từ đỉnh ${srcLabel}`
-    : `Lan theo lớp từ đỉnh ${srcLabel} · ${step.step} / ${step.max}`;
+  // Trạng thái trung tính; trang có thể truyền caption đúng nội dung bài.
+  const status = caption ?? 'Đồ thị dùng trong mô phỏng — kéo để xoay';
+  void step;
   const flat = (
     <div className="g3d-fallback">
       <FlatGraph graph={g} />
@@ -130,8 +175,18 @@ export default function Graph3D({ graph, height = 320 }: Graph3DProps) {
   );
 
   return (
-    <figure className="g3d-root" style={{ height }}>
-      <div ref={frameRef} className="g3d-stage">
+    <figure
+      className="g3d-root"
+      style={{ height }}
+      data-kind="graph"
+      data-frameloop={webgl ? frameloop : 'never'}
+    >
+      <div
+        ref={frameRef}
+        className="g3d-stage"
+        onDoubleClick={() => cameraApi.current?.reset()}
+        onPointerDown={() => cameraApi.current?.touch()}
+      >
         {webgl && palette ? (
           <SceneBoundary fallback={flat}>
             <Suspense
@@ -149,6 +204,8 @@ export default function Graph3D({ graph, height = 320 }: Graph3DProps) {
                 frameloop={frameloop}
                 resetKey={resetKey}
                 onStep={onStep}
+                cameraApi={cameraApi}
+                animateBfs={bfs}
               />
             </Suspense>
           </SceneBoundary>
@@ -160,6 +217,8 @@ export default function Graph3D({ graph, height = 320 }: Graph3DProps) {
       {webgl && (
         <figcaption className="g3d-bar">
           <div className="g3d-controls">
+            {bfs && (
+              <>
             <button
               type="button"
               className="g3d-btn"
@@ -182,27 +241,60 @@ export default function Graph3D({ graph, height = 320 }: Graph3DProps) {
             >
               <ReplayIcon />
             </button>
+              </>
+            )}
             <span className="g3d-status" aria-live="polite">
               {status}
+              <span className="g3d-hint"> · Kéo để xoay, Ctrl + cuộn để phóng to</span>
             </span>
           </div>
-          <ul className="g3d-legend" aria-label="Chú giải">
-            <li>
-              <i className="g3d-dot g3d-dot--active" />
-              Đang xét
-            </li>
-            <li>
-              <i className="g3d-dot g3d-dot--visited" />
-              Đã thăm
-            </li>
-            <li>
-              <i className="g3d-dot g3d-dot--done" />
-              Xong
-            </li>
-          </ul>
+          <div className="g3d-controls g3d-view" role="group" aria-label="Góc nhìn">
+            <button
+              type="button"
+              className="g3d-btn"
+              onClick={() => cameraApi.current?.zoom(1 / 1.2)}
+              aria-label="Phóng to"
+              title="Phóng to (hoặc Ctrl + cuộn)"
+            >
+              <PlusIcon />
+            </button>
+            <button
+              type="button"
+              className="g3d-btn"
+              onClick={() => cameraApi.current?.zoom(1.2)}
+              aria-label="Thu nhỏ"
+              title="Thu nhỏ (hoặc Ctrl + cuộn)"
+            >
+              <MinusIcon />
+            </button>
+            <button
+              type="button"
+              className="g3d-btn"
+              onClick={() => cameraApi.current?.reset()}
+              aria-label="Đặt lại góc nhìn"
+              title="Đặt lại góc nhìn (nhấp đúp vào cảnh)"
+            >
+              <ResetViewIcon />
+            </button>
+          </div>
+          {bfs && (
+            <ul className="g3d-legend" aria-label="Chú giải">
+              <li>
+                <i className="g3d-dot g3d-dot--active" />
+                Đang xét
+              </li>
+              <li>
+                <i className="g3d-dot g3d-dot--visited" />
+                Đã thăm
+              </li>
+              <li>
+                <i className="g3d-dot g3d-dot--done" />
+                Xong
+              </li>
+            </ul>
+          )}
         </figcaption>
       )}
-      {webgl && <span className="g3d-hint">Kéo để xoay</span>}
     </figure>
   );
 }

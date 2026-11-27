@@ -168,21 +168,41 @@
   background: var(--viz-done);
 }
 
+/* Gợi ý thao tác nằm trong thanh dưới, không phủ lên cảnh. */
 .g3d-hint {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
   color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  pointer-events: none;
 }
 
-@media (max-width: 767px) {
+.g3d-root {
+  container: g3d / inline-size;
+}
+
+.g3d-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.g3d-view {
+  flex: none;
+  gap: var(--space-1);
+}
+
+/* Khung hẹp: bớt chú giải và gợi ý để thanh dưới không chồng chữ. */
+@container g3d (max-width: 560px) {
   .g3d-legend {
     display: none;
+  }
+}
+
+@container g3d (max-width: 640px) {
+  .g3d-hint {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .g3d-btn {
+    width: 44px;
+    height: 44px;
   }
 }

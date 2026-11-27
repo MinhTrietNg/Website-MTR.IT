@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { hashUnit } from './graphLayout';
 import LoopKick from './LoopKick';
-import type { ScenePalette } from './sceneEnv';
+import { SCENE_DPR, type ScenePalette } from './sceneEnv';
 
 /** Thời gian sóng BFS đi qua một lớp và thời gian nghỉ cuối chu kỳ, giây. */
 const WAVE_STEP = 0.7;
@@ -260,7 +260,7 @@ export default function HeroCanvas({ palette, reduced, frameloop, pointer }: Her
   return (
     <Canvas
       frameloop={frameloop}
-      dpr={[1, 2]}
+      dpr={SCENE_DPR}
       camera={{ position: [0, 0, 10], fov: 42, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
     >

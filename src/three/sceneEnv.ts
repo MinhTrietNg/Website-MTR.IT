@@ -5,6 +5,9 @@ import { useEffect, useState, type RefObject } from 'react';
  * có thể dùng ở bundle chính mà không kéo theo thư viện 3D.
  */
 
+/** Giới hạn mật độ điểm ảnh dùng chung cho mọi canvas 3D (≤ 1.75 để nhẹ GPU). */
+export const SCENE_DPR: [number, number] = [1, 1.75];
+
 let webglCache: boolean | null = null;
 
 /** Kiểm tra trình duyệt có tạo được ngữ cảnh WebGL hay không (có cache). */
