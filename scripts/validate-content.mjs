@@ -43,6 +43,45 @@ export function validateSubject(subject) {
   return printReport(subject, result);
 }
 
+/**
+ * Id chủ đề phải duy nhất trên mọi chuyên đề vì mô phỏng tra theo id chủ đề.
+ * Đồng thời báo mô phỏng không gắn với chủ đề nào.
+ */
+function checkGlobalIds(subjects) {
+  const owner = new Map();
+  let ok = true;
+  for (const s of subjects) {
+    let topics = [];
+    try {
+      const doc = JSON.parse(
+        readFileSync(path.join(CONTENT_DIR, s, 'roadmap.json'), 'utf8'),
+      );
+      topics = Array.isArray(doc.topics) ? doc.topics : [];
+    } catch {
+      continue; // lỗi đọc file đã được báo ở bước kiểm tra từng chuyên đề
+    }
+    for (const t of topics) {
+      if (owner.has(t.id)) {
+        console.log(`  LỖI: id "${t.id}" trùng giữa "${owner.get(t.id)}" và "${s}".`);
+        ok = false;
+      } else owner.set(t.id, s);
+    }
+  }
+  const vizDir = path.join(CONTENT_DIR, '..', 'visualizer', 'algorithms');
+  if (existsSync(vizDir)) {
+    for (const f of readdirSync(vizDir)) {
+      const id = f.replace(/\.ts$/, '');
+      if (f.endsWith('.ts') && !owner.has(id))
+        console.log(`  CẢNH BÁO: mô phỏng "${f}" không khớp id chủ đề nào.`);
+    }
+  }
+  console.log(
+    `[toàn bộ] ${subjects.length} chuyên đề, ${owner.size} chủ đề: ` +
+      (ok ? 'id duy nhất.' : 'CÓ ID TRÙNG.'),
+  );
+  return ok;
+}
+
 function main(argv) {
   const i = argv.indexOf('--subject');
   const subjects =
@@ -59,6 +98,7 @@ function main(argv) {
   }
   let ok = true;
   for (const s of subjects) ok = validateSubject(s) && ok;
+  if (subjects.length > 1) ok = checkGlobalIds(subjects) && ok;
   return ok ? 0 : 1;
 }
 

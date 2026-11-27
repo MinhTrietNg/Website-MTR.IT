@@ -1,0 +1,182 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Băm xâu và trie",
+      "goal": "So sánh xâu con nhanh bằng băm và quản lý tập xâu/tập số bằng trie.",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "So khớp và đối xứng",
+      "goal": "Tìm mẫu trong O(n + m) bằng KMP, hàm Z và tìm mọi xâu con đối xứng bằng Manacher.",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Xâu nâng cao (VOI)",
+      "goal": "So khớp nhiều mẫu và xử lý mọi hậu tố bằng Aho-Corasick, mảng hậu tố.",
+      "order": 3
+    }
+  ],
+  "topics": [
+    {
+      "id": "string-hashing",
+      "title": "Băm xâu (hash)",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Hash đa thức trên tiền tố, lấy hash đoạn con O(1), chọn cơ số và modulo, xác suất đụng độ và hash kép; so sánh xâu con, tìm mẫu, đếm xâu con phân biệt kết hợp chặt nhị phân.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "trie",
+      "title": "Trie (cây tiền tố) và trie nhị phân",
+      "stage": "stage-1",
+      "order": 2,
+      "prerequisites": [],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Cài trie bằng mảng con, chèn/tìm/đếm tiền tố, sắp xếp từ điển, trie nhị phân cho bài XOR lớn nhất của cặp và của đoạn con.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Chèn lần lượt các từ vào trie, tô đường đi khi tìm kiếm tiền tố; chế độ trie nhị phân tìm cặp XOR lớn nhất.",
+      "references": []
+    },
+    {
+      "id": "kmp",
+      "title": "Hàm tiền tố và thuật toán KMP",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [
+        "string-hashing"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Hàm tiền tố pi, tìm mọi lần xuất hiện của mẫu trong O(n + m), chu kỳ nhỏ nhất của xâu, đếm số lần xuất hiện của mỗi tiền tố.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Tính mảng pi trên mẫu ABABCABAB rồi so khớp với văn bản, tô vị trí nhảy về pi[j-1] khi không khớp.",
+      "references": []
+    },
+    {
+      "id": "z-function",
+      "title": "Hàm Z (Z-function)",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [
+        "kmp"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Mảng z với cửa sổ [l, r], tìm mẫu bằng nối P + # + T, so sánh và chuyển đổi giữa Z và hàm tiền tố.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "manacher",
+      "title": "Xâu đối xứng và thuật toán Manacher",
+      "stage": "stage-2",
+      "order": 3,
+      "prerequisites": [
+        "string-hashing"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Tìm bán kính đối xứng tại mọi tâm trong O(n), xử lý độ dài chẵn lẻ, xâu con đối xứng dài nhất, đếm xâu con đối xứng; so với cách dùng hash.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "aho-corasick",
+      "title": "Aho-Corasick (so khớp nhiều mẫu)",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [
+        "trie",
+        "kmp"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Liên kết hậu tố (failure link) trên trie, tìm mọi lần xuất hiện của nhiều mẫu, kết hợp quy hoạch động trên automaton.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "suffix-array",
+      "title": "Mảng hậu tố và mảng LCP",
+      "stage": "stage-3",
+      "order": 2,
+      "prerequisites": [
+        "string-hashing"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Dựng mảng hậu tố O(n log n) bằng nhân đôi, mảng LCP bằng Kasai, đếm xâu con phân biệt, xâu con chung dài nhất của hai xâu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    }
+  ]
+}

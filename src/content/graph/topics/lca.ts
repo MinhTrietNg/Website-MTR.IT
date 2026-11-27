@@ -32,6 +32,33 @@ const content: TopicContent = {
       ],
     },
     {
+      heading: 'Nâng cao: LCA O(1) mỗi truy vấn và cộng trên đường đi',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Khi số truy vấn rất lớn (cỡ `10^6` tới `10^7`), `O(log n)` mỗi truy vấn kèm truy cập bộ nhớ ngẫu nhiên trên bảng `up` dễ quá thời gian. Cách khắc phục: đưa LCA về **RMQ (min trên đoạn)** rồi trả lời bằng sparse table trong `O(1)`.',
+        },
+        {
+          type: 'steps',
+          items: [
+            'DFS (viết bằng stack) đánh số thứ tự thăm `tin[u]` từ 0 và đặt `ord[tin[u]] = u`.',
+            'Với `u != v` và `tin[u] < tin[v]`: trong các đỉnh có thứ tự thuộc `(tin[u], tin[v]]`, lấy đỉnh `w` có độ sâu nhỏ nhất. Khi đó `lca(u, v) = par[w]`.',
+            'Dựng sparse table trên mảng `ord` (so sánh theo độ sâu `d[]`): tiền xử lý `O(n log n)`, mỗi truy vấn `O(1)`.',
+          ],
+        },
+        {
+          type: 'callout',
+          tone: 'info',
+          title: 'Vì sao đúng',
+          text: 'Nếu `u` là tổ tiên của `v` thì mọi đỉnh trong `(tin[u], tin[v]]` nằm trong cây con của `u`; đỉnh nông nhất là con của `u` trên đường xuống `v`, cha của nó là `u`. Ngược lại, gọi `c` là con của `lca` chứa `v`: `tin[c]` nằm trong đoạn, và đoạn không chứa `lca` hay tổ tiên của nó, nên đỉnh nông nhất có độ sâu `d[lca] + 1` và cha là `lca`.',
+        },
+        {
+          type: 'p',
+          text: '**Cộng trên đường đi (mảng hiệu trên cây).** Cần cộng `x` cho mọi đỉnh trên đường `u`–`v` và chỉ hỏi kết quả ở cuối: đặt `w = lca(u, v)`, làm `cnt[u] += x`, `cnt[v] += x`, `cnt[w] -= x`, `cnt[par[w]] -= x` (bỏ bước cuối nếu `w` là gốc). Sau đó cộng dồn từ lá lên gốc (duyệt ngược thứ tự BFS, `cnt[par[u]] += cnt[u]`): giá trị của mỗi đỉnh là tổng `cnt` trong cây con của nó. Đây là cách giải bài Counting Paths.',
+        },
+      ],
+    },
+    {
       heading: 'Ghi nhớ khi thi',
       blocks: [
         {
@@ -106,6 +133,67 @@ int main() {
 `,
       explain:
         'Tiền xử lý `O(n log n)`, mỗi truy vấn `O(log n)`. Nhớ gán cha của gốc là chính nó.',
+    },
+    {
+      title: 'LCA O(1) mỗi truy vấn: thứ tự DFS + sparse table',
+      source: `// Input: n q, n-1 dòng "u v" (cây, gốc là 1), rồi q dòng "u v"
+// Output: lca(u, v) cho mỗi truy vấn. Tiền xử lý O(n log n), truy vấn O(1)
+#include <bits/stdc++.h>
+using namespace std;
+
+const int N = 200005, LOG = 18;
+int n, q, timer_ = 0;
+vector<int> adj[N];
+int par[N], d[N], tin[N], ord_[N], lg[N];
+int st[LOG][N]; // st[k][i]: đỉnh nông nhất trong ord_[i .. i + 2^k - 1]
+
+int shallower(int a, int b) { return d[a] < d[b] ? a : b; }
+
+int lca(int u, int v) {
+    if (u == v) return u;
+    int l = tin[u], r = tin[v];
+    if (l > r) swap(l, r);
+    l++;                                  // xét đoạn (tin[u], tin[v]]
+    int k = lg[r - l + 1];
+    return par[shallower(st[k][l], st[k][r - (1 << k) + 1])];
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n >> q;
+    for (int i = 0; i < n - 1; i++) {
+        int u, v;
+        cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    vector<int> stk = {1};                // DFS bằng stack: không tràn stack
+    par[1] = 0; d[1] = 0;
+    while (!stk.empty()) {
+        int u = stk.back(); stk.pop_back();
+        tin[u] = timer_; ord_[timer_++] = u;
+        for (int v : adj[u]) if (v != par[u]) {
+            par[v] = u; d[v] = d[u] + 1;
+            stk.push_back(v);
+        }
+    }
+    lg[1] = 0;
+    for (int i = 2; i <= n; i++) lg[i] = lg[i / 2] + 1;
+    for (int i = 0; i < n; i++) st[0][i] = ord_[i];
+    for (int k = 1; (1 << k) <= n; k++)
+        for (int i = 0; i + (1 << k) <= n; i++)
+            st[k][i] = shallower(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);
+    while (q--) {
+        int u, v;
+        cin >> u >> v;
+        cout << lca(u, v) << "\\n";
+    }
+    return 0;
+}
+`,
+      explain:
+        'Thứ tự thăm bằng stack vẫn là thứ tự DFS hợp lệ: khi lấy `u` ra, cả cây con của `u` được thăm xong trước các đỉnh còn nằm dưới trong stack, nên mỗi cây con là một đoạn `tin` liên tiếp. Tiền xử lý `O(n log n)`, mỗi truy vấn `O(1)` và không có vòng nhảy nào, phù hợp khi số truy vấn lên tới `10^7` (khi đó cần đọc dữ liệu thật nhanh, hoặc đề sinh truy vấn bằng công thức).',
     },
   ],
 };

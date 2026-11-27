@@ -1,0 +1,432 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Độ phức tạp, vét cạn và đệ quy",
+      "goal": "Ước lượng thời gian chạy từ giới hạn đề, viết lời giải vét cạn/mô phỏng đúng làm mốc và hiểu cơ chế đệ quy.",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "Sắp xếp và mảng cộng dồn",
+      "goal": "Hiểu các thuật toán sắp xếp, dùng sort tùy biến và trả lời truy vấn tổng đoạn, cập nhật đoạn bằng mảng cộng dồn và mảng hiệu.",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Tìm kiếm nhị phân và hai con trỏ",
+      "goal": "Tìm kiếm nhị phân trên dãy đã sắp, xử lý đoạn con bằng hai con trỏ, nén giá trị lớn, chặt nhị phân trên đáp án và quét sự kiện một chiều khi tọa độ lớn (bài quét sự kiện ở mức THPT).",
+      "order": 3
+    },
+    {
+      "id": "stage-4",
+      "title": "Duyệt cấu hình: quay lui và bitmask",
+      "goal": "Sinh và liệt kê cấu hình (dãy nhị phân, tổ hợp, hoán vị) bằng quay lui có nhánh cận, và duyệt tập con bằng bitmask thay cho quay lui khi n ≤ 20.",
+      "order": 4
+    },
+    {
+      "id": "stage-5",
+      "title": "Tham lam, tư duy ad-hoc và chiến thuật làm bài",
+      "goal": "Giải bài tối ưu bằng tham lam có chứng minh, tìm quy luật/bất biến cho bài không theo khuôn mẫu và lên chiến thuật lấy điểm khi làm đề HSG.",
+      "order": 5
+    }
+  ],
+  "topics": [
+    {
+      "id": "complexity",
+      "title": "Độ phức tạp: chương trình chạy nhanh đến đâu?",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Ký hiệu O lớn, đếm số phép tính, bảng quy đổi n tối đa theo O(n), O(n log n), O(n^2), O(2^n) trong 1 giây; độ phức tạp bộ nhớ.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "brute-force",
+      "title": "Vét cạn và mô phỏng: thử mọi khả năng",
+      "stage": "stage-1",
+      "order": 2,
+      "prerequisites": [
+        "complexity"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Duyệt mọi cặp, bộ ba, mọi đoạn con; mô phỏng đúng theo đề (đếm bước, lịch/ngày tháng, xử lý biên); giảm số vòng lặp bằng nhận xét toán học; dùng vét cạn lấy điểm subtask. Phần cuối bài: stress test với code đầy đủ (bộ sinh test ngẫu nhiên, lời giải trâu, lời giải chính và vòng lặp so sánh kết quả).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "recursion",
+      "title": "Đệ quy",
+      "stage": "stage-1",
+      "order": 3,
+      "prerequisites": [
+        "complexity"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Cơ chế đệ quy: điểm dừng và công thức đệ quy, call stack, giai thừa/Fibonacci/tổng chữ số, đệ quy trên mảng, chia đôi kiểu tính lũy thừa và tháp Hà Nội, chi phí của đệ quy trùng lặp (dẫn tới quy hoạch động); sinh dãy nhị phân làm cầu nối sang quay lui.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Vẽ cây lời gọi đệ quy của fib(5) và sinh dãy nhị phân độ dài 3, tô sáng lời gọi đang chạy trên call stack.",
+      "references": []
+    },
+    {
+      "id": "sorting-algorithms",
+      "title": "Các thuật toán sắp xếp cơ bản",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [
+        "complexity",
+        "recursion"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Ý tưởng sắp xếp chọn, chèn, nổi bọt; merge sort (dùng đệ quy) và quicksort ở mức ý tưởng; counting sort khi giá trị nhỏ; tính ổn định (stable). Đếm nghịch thế chỉ nêu như bài tập, bài dạy chính ở Fenwick tree.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng merge sort chia đôi rồi trộn trên dãy 8 số, so sánh song song với insertion sort trên cùng dãy.",
+      "references": []
+    },
+    {
+      "id": "custom-sort",
+      "title": "Sắp xếp với std::sort và hàm so sánh",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [
+        "sorting-algorithms"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "sort với lambda/comparator, sắp theo nhiều khóa, stable_sort, sắp chỉ số thay vì giá trị, quy tắc strict weak ordering để tránh lỗi.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "prefix-sums",
+      "title": "Mảng cộng dồn (prefix sum) một và hai chiều",
+      "stage": "stage-2",
+      "order": 3,
+      "prerequisites": [
+        "complexity"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Tổng đoạn O(1) sau tiền xử lý O(n); cộng dồn 2D; đếm đoạn con có tổng bằng k bằng prefix + map; prefix cho đếm, xor.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng xây bảng cộng dồn 2D và truy vấn hình chữ nhật bằng 4 ô cộng trừ trên lưới 6x6.",
+      "references": []
+    },
+    {
+      "id": "difference-array",
+      "title": "Mảng hiệu và cập nhật đoạn",
+      "stage": "stage-2",
+      "order": 4,
+      "prerequisites": [
+        "prefix-sums"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Cộng một giá trị vào cả đoạn [l, r] trong O(1) rồi khôi phục bằng cộng dồn; mảng hiệu 2D; đếm số đoạn phủ mỗi điểm khi tọa độ nhỏ (tọa độ lớn chuyển sang quét sự kiện).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "binary-search",
+      "title": "Tìm kiếm nhị phân",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [
+        "custom-sort"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Tìm kiếm nhị phân trên mảng đã sắp, bất biến vòng lặp, lower_bound/upper_bound, đếm số phần tử trong khoảng, tránh vòng lặp vô hạn.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng con trỏ lo, hi, mid thu hẹp dần khi tìm lower_bound của x trên mảng đã sắp 16 phần tử.",
+      "references": []
+    },
+    {
+      "id": "two-pointers",
+      "title": "Hai con trỏ và cửa sổ trượt",
+      "stage": "stage-3",
+      "order": 2,
+      "prerequisites": [
+        "prefix-sums",
+        "custom-sort"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Hai con trỏ cùng chiều (cửa sổ trượt, đoạn con thỏa điều kiện đơn điệu) và ngược chiều (tìm cặp tổng trên mảng đã sắp); chứng minh O(n).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng hai con trỏ l, r tìm đoạn con dài nhất có tổng không vượt S trên dãy số dương, kèm tổng cửa sổ hiện tại.",
+      "references": []
+    },
+    {
+      "id": "coordinate-compression",
+      "title": "Rời rạc hóa (nén tọa độ)",
+      "stage": "stage-3",
+      "order": 3,
+      "prerequisites": [
+        "binary-search"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "important",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Sắp xếp, unique rồi lower_bound để ánh xạ giá trị lớn về 0..k-1; dùng làm bước chuẩn bị cho mảng đếm, BIT và quét đoạn.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "binary-search-answer",
+      "title": "Tìm kiếm nhị phân trên đáp án",
+      "stage": "stage-3",
+      "order": 4,
+      "prerequisites": [
+        "binary-search"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Nhận ra hàm kiểm tra đơn điệu, chặt nhị phân đáp án nguyên và số thực (lặp cố định số lần), các bài min-max/max-min; nhắc tìm kiếm tam phân trên hàm lồi.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "event-sweep",
+      "title": "Sắp xếp sự kiện và quét một chiều",
+      "stage": "stage-3",
+      "order": 5,
+      "prerequisites": [
+        "coordinate-compression",
+        "difference-array"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Biến mỗi đoạn [l, r] thành hai sự kiện vào/ra, sắp xếp với quy tắc phá hòa đúng, quét để tìm điểm được phủ nhiều nhất, tổng độ dài hợp các đoạn, số người có mặt cùng lúc; thay mảng hiệu khi tọa độ đến 1e9. Quét trên mặt phẳng để ở Hình học.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "backtracking",
+      "title": "Quay lui và nhánh cận",
+      "stage": "stage-4",
+      "order": 1,
+      "prerequisites": [
+        "recursion"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Sinh dãy nhị phân, tổ hợp, hoán vị và hoán vị theo thứ tự từ điển bằng next_permutation; khuôn mẫu quay lui thử - đánh dấu - gỡ đánh dấu, liệt kê cấu hình thỏa điều kiện, cắt nhánh bằng cận để tăng tốc; ước lượng số trạng thái.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng đặt và gỡ quân trên bàn cờ 6x6 của bài N quân hậu, tô các ô bị khống chế và các nhánh bị cắt.",
+      "references": []
+    },
+    {
+      "id": "bit-manipulation",
+      "title": "Thao tác bit và duyệt tập con bằng bitmask",
+      "stage": "stage-4",
+      "order": 2,
+      "prerequisites": [
+        "brute-force"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Biểu diễn nhị phân, các toán tử bit, bật/tắt/kiểm tra bit, __builtin_popcount, tính chất XOR; duyệt tập con bằng mask là cách thay cho quay lui khi n ≤ 20; duyệt tập con của mask.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "greedy",
+      "title": "Thuật toán tham lam",
+      "stage": "stage-5",
+      "order": 1,
+      "prerequisites": [
+        "custom-sort"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Chọn đoạn không giao nhau, đổi tiền, ghép cặp sau sắp xếp; cách chứng minh hoặc tìm phản ví dụ cho một chiến lược tham lam; tham lam kết hợp priority_queue: xếp lịch theo hạn chót để lợi nhuận lớn nhất. Mở rộng THPT: tham lam có hoàn tác (regret greedy) ở mức giới thiệu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "constructive-adhoc",
+      "title": "Tư duy ad-hoc và bài xây dựng (constructive)",
+      "stage": "stage-5",
+      "order": 2,
+      "prerequisites": [
+        "greedy",
+        "brute-force"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Tìm quy luật bằng thử tay và vét cạn n nhỏ, tìm bất biến và đại lượng đơn điệu, xây dựng cấu hình thỏa điều kiện, chứng minh không tồn tại; luyện qua câu khó đề HSG THCS/THPT và bài ad-hoc Codeforces/AtCoder mức dễ.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "contest-strategy",
+      "title": "Chiến thuật làm một đề HSG: subtask, lời giải trâu và phân bổ thời gian",
+      "stage": "stage-5",
+      "order": 3,
+      "prerequisites": [
+        "greedy",
+        "backtracking",
+        "binary-search-answer",
+        "brute-force"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Chiến thuật làm bài, không dạy kỹ thuật mới: đọc subtask, đoán kỹ thuật từ giới hạn, viết trâu lấy điểm, phân bổ thời gian, checklist nộp bài (tên file .INP/.OUT, long long, test biên). Luyện bằng câu 1–3 của đề HSG THCS, chỉ chọn câu giải được bằng vét cạn, sắp xếp, cộng dồn, chặt nhị phân hoặc tham lam; làm lại một đề trọn vẹn sau khi xong mốc THCS của Số học, Quy hoạch động, Cấu trúc dữ liệu và Đồ thị.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    }
+  ]
+}

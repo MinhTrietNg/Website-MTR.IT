@@ -1,0 +1,373 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Số học cơ bản",
+      "goal": "Xử lý ước, bội, số nguyên tố, ƯCLN, số lớn, hình học tọa độ bằng công thức và các công thức giảm vòng lặp thường gặp trong đề HSG THCS.",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "Đồng dư, lũy thừa nhanh và tổ hợp cơ bản",
+      "goal": "Tính toán an toàn dưới modulo, lũy thừa nhanh và đếm bằng quy tắc cộng/nhân, tam giác Pascal (mốc THCS dừng ở chặng này).",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Nghịch đảo modulo và kỹ thuật đếm",
+      "goal": "Chia dưới modulo, tính C(n, k) với n lớn và đếm bằng chia kẹo, Catalan, bao hàm loại trừ.",
+      "order": 3
+    },
+    {
+      "id": "stage-4",
+      "title": "Số học nâng cao",
+      "goal": "Phân tích thừa số nhanh, hàm phi Euler, Euclid mở rộng (kèm CRT) và lũy thừa ma trận.",
+      "order": 4
+    }
+  ],
+  "topics": [
+    {
+      "id": "divisors-primes",
+      "title": "Ước, bội và kiểm tra số nguyên tố",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Duyệt ước đến căn n, kiểm tra nguyên tố O(căn n), phân tích thừa số bằng chia thử; công thức số ước và tổng ước từ phân tích thừa số; công thức Legendre (số mũ của p trong n!, số chữ số 0 tận cùng của n!); mẹo giảm vòng lặp: đếm số chia hết cho k trong [a, b] bằng b/k - (a-1)/k, tổng cấp số cộng, kiểm tra số chính phương.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "gcd-lcm",
+      "title": "ƯCLN, BCNN và thuật toán Euclid",
+      "stage": "stage-1",
+      "order": 2,
+      "prerequisites": [
+        "divisors-primes"
+      ],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Thuật toán Euclid và chứng minh ngắn, __gcd/std::gcd, BCNN tránh tràn số, ƯCLN của cả dãy và ƯCLN trên đoạn. Bao hàm loại trừ 2–3 tập: đếm số trong [a, b] chia hết cho x hoặc y bằng BCNN.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "sieve",
+      "title": "Sàng Eratosthenes",
+      "stage": "stage-1",
+      "order": 3,
+      "prerequisites": [
+        "divisors-primes"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Sàng số nguyên tố đến 1e7 trong O(n log log n), sàng đếm ước/tổng ước bằng duyệt bội, tiền xử lý để trả lời nhiều truy vấn.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng gạch bội của từng số nguyên tố trên bảng 1..100, bắt đầu từ p*p, đếm số nguyên tố còn lại.",
+      "references": []
+    },
+    {
+      "id": "big-numbers",
+      "title": "Số nguyên lớn: cộng, trừ, nhân, chia cho số nhỏ",
+      "stage": "stage-1",
+      "order": 4,
+      "prerequisites": [],
+      "difficulty": 2,
+      "hsgRelevance": "important",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Lưu số lớn bằng xâu hoặc mảng chữ số, cài cộng, trừ, nhân với số nhỏ và nhân hai số lớn, chia và lấy dư cho số nhỏ; so sánh hai số lớn.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "coordinate-geometry",
+      "title": "Hình học trên tọa độ: tam giác và hình chữ nhật",
+      "stage": "stage-1",
+      "order": 5,
+      "prerequisites": [],
+      "difficulty": 2,
+      "hsgRelevance": "important",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Chỉ dùng công thức, chưa dùng vector: khoảng cách hai điểm, diện tích tam giác theo tọa độ giữ số nguyên (nhân đôi diện tích), ba điểm thẳng hàng, điểm trong hình chữ nhật, giao và hợp hai hình chữ nhật song song trục.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "modular-arithmetic",
+      "title": "Phép chia lấy dư (modulo) khi kết quả quá lớn",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [
+        "gcd-lcm"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Tính chất cộng, trừ, nhân dưới modulo, xử lý số âm, tránh tràn khi nhân (long long, __int128), lấy dư số lớn cho theo từng chữ số.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "fast-power",
+      "title": "Lũy thừa nhanh (binary exponentiation)",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [
+        "modular-arithmetic"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Tính a^b mod m trong O(log b) bằng đệ quy và vòng lặp theo bit của b; nhân hai số lớn modulo bằng nhân Ấn Độ khi cần.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "combinatorics",
+      "title": "Tổ hợp, chỉnh hợp và tam giác Pascal",
+      "stage": "stage-2",
+      "order": 3,
+      "prerequisites": [
+        "modular-arithmetic"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Quy tắc cộng, quy tắc nhân; hoán vị, chỉnh hợp, tổ hợp và ý nghĩa đếm; tính C(n, k) bằng tam giác Pascal (có lấy modulo) với n ≤ 5000; cách tính C(n, k) O(1) với n lớn để ở bài nghịch đảo modulo.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "modular-inverse",
+      "title": "Nghịch đảo modulo và định lý Fermat nhỏ",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [
+        "fast-power",
+        "combinatorics"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Nghịch đảo a^(p-2) mod p với p nguyên tố, phép chia dưới modulo, điều kiện tồn tại nghịch đảo, nghịch đảo của 1..n trong O(n); tiền xử lý giai thừa và nghịch đảo giai thừa để tính C(n, k) mod p trong O(1).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "counting-techniques",
+      "title": "Kỹ thuật đếm: chia kẹo, Catalan, Dirichlet",
+      "stage": "stage-3",
+      "order": 2,
+      "prerequisites": [
+        "combinatorics",
+        "modular-inverse"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Bài chia kẹo Euler (stars and bars), số Catalan và các bài toán dẫn tới nó, nguyên lý Dirichlet, đếm bằng song ánh và phần bù; mở rộng: định lý Lucas khi modulo nguyên tố nhỏ.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "inclusion-exclusion",
+      "title": "Nguyên lý bao hàm loại trừ",
+      "stage": "stage-3",
+      "order": 3,
+      "prerequisites": [
+        "combinatorics",
+        "divisors-primes"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Công thức bao hàm loại trừ, duyệt tập con các điều kiện bằng bitmask, đếm số không chia hết cho tập số nguyên tố, đếm toàn ánh, hoán vị không có điểm bất động.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "spf-sieve",
+      "title": "Sàng ước nguyên tố nhỏ nhất và sàng trên đoạn",
+      "stage": "stage-4",
+      "order": 1,
+      "prerequisites": [
+        "sieve"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Mảng spf để phân tích thừa số mọi số đến 1e7 trong O(log n), sàng tuyến tính, sàng số nguyên tố trên đoạn [L, R] với R đến 1e12.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "euler-phi",
+      "title": "Hàm phi Euler và định lý Euler",
+      "stage": "stage-4",
+      "order": 2,
+      "prerequisites": [
+        "spf-sieve",
+        "modular-inverse"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Công thức phi(n) từ phân tích thừa số, sàng phi cho 1..n, định lý Euler để rút gọn số mũ lớn, đếm cặp có ƯCLN bằng 1; mở rộng VOI cuối bài: hàm Mobius và nghịch đảo Mobius ở mức giới thiệu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "extended-euclid-crt",
+      "title": "Euclid mở rộng, phương trình Diophantine và định lý thặng dư Trung Hoa",
+      "stage": "stage-4",
+      "order": 3,
+      "prerequisites": [
+        "modular-inverse"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Tìm x, y với ax + by = gcd, giải phương trình Diophantine tuyến tính và đồng dư tuyến tính, nghịch đảo khi modulo không nguyên tố; phần mở rộng cuối bài (mức VOI): ghép hệ đồng dư bằng định lý thặng dư Trung Hoa (CRT).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "matrix-exponentiation",
+      "title": "Nhân ma trận và lũy thừa ma trận",
+      "stage": "stage-4",
+      "order": 4,
+      "prerequisites": [
+        "fast-power"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Biểu diễn công thức truy hồi tuyến tính bằng ma trận, lũy thừa ma trận để tính số hạng thứ n với n đến 1e18, đếm đường đi độ dài k trên đồ thị nhỏ.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    }
+  ]
+}

@@ -452,6 +452,17 @@
       "verified": true
     },
     {
+      "id": "codeforces-1473E",
+      "title": "Minimum Path",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/contest/1473/problem/E",
+      "topic": "shortest-path-modeling",
+      "difficulty": "hard",
+      "summaryVi": "Tìm đường đi ngắn nhất trong đồ thị vô hướng có trọng số với cách tính chi phí được bớt đi cạnh dài nhất và cộng thêm cạnh ngắn nhất trên đường đi.",
+      "hintVi": "Mở rộng đỉnh thành 4 trạng thái (chưa chọn, đã bỏ một cạnh, đã nhân đôi một cạnh, cả hai) rồi chạy Dijkstra.",
+      "verified": false
+    },
+    {
       "id": "cses-1679",
       "title": "Course Schedule",
       "source": "CSES",
@@ -694,6 +705,50 @@
       "verified": true
     },
     {
+      "id": "vnoj-dsu_p",
+      "title": "DSU Rollback",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/dsu_p",
+      "topic": "dsu-advanced",
+      "difficulty": "easy",
+      "summaryVi": "Hợp nhất các tập, có thể lưu mốc và hoàn tác mọi phép hợp từ mốc gần nhất, sau mỗi thao tác in số tập hiện có.",
+      "hintVi": "DSU không nén đường, hợp theo kích thước, lưu ngăn xếp các thay đổi để hoàn tác.",
+      "verified": true
+    },
+    {
+      "id": "atcoder-arc090_b",
+      "title": "People on a Line",
+      "source": "AtCoder",
+      "url": "https://atcoder.jp/contests/abc087/tasks/arc090_b",
+      "topic": "dsu-advanced",
+      "difficulty": "medium",
+      "summaryVi": "Cho các ràng buộc dạng người R cách người L về bên phải đúng D đơn vị, kiểm tra xem có tồn tại cách đặt vị trí thỏa mọi ràng buộc không.",
+      "hintVi": "DSU lưu độ lệch tới gốc; khi hai đỉnh đã cùng tập thì so sánh độ lệch có khớp không.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-dsu_r",
+      "title": "Dynamic Connectivity Offline",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/dsu_r",
+      "topic": "dsu-advanced",
+      "difficulty": "medium",
+      "summaryVi": "Đồ thị ban đầu rỗng, nhận chuỗi thêm cạnh, xóa cạnh và truy vấn số thành phần liên thông.",
+      "hintVi": "Mỗi cạnh tồn tại trên một đoạn thời gian; chia để trị trên trục thời gian (segment tree) và dùng DSU có rollback.",
+      "verified": true
+    },
+    {
+      "id": "cses-2133",
+      "title": "Dynamic Connectivity",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2133",
+      "topic": "dsu-advanced",
+      "difficulty": "hard",
+      "summaryVi": "Sau mỗi lần thêm hoặc xóa một cạnh của đồ thị vô hướng, in số thành phần liên thông.",
+      "hintVi": "Xử lý offline: gán mỗi cạnh vào các nút của segment tree theo đoạn thời gian tồn tại, DFS cây thời gian với DSU rollback.",
+      "verified": true
+    },
+    {
       "id": "cf-118E",
       "title": "Bertown roads",
       "source": "Codeforces",
@@ -802,6 +857,39 @@
       "summaryVi": "Mỗi người chọn hai loại topping muốn có hoặc không muốn có; chọn pizza thỏa ít nhất một mong muốn của mỗi người.",
       "hintVi": "Đây là bài 2-SAT: dựng đồ thị kéo theo (mỗi biến có hai đỉnh x, không x) và kiểm tra x, không x có cùng SCC không.",
       "verified": true
+    },
+    {
+      "id": "vnoj-twosat",
+      "title": "Du lịch",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/twosat",
+      "topic": "two-sat",
+      "difficulty": "easy",
+      "summaryVi": "Mỗi du khách có hai mong muốn về việc chọn hoặc không chọn thành phố và cần ít nhất một mong muốn được thỏa; chọn tập thành phố thỏa mọi người hoặc báo NO.",
+      "hintVi": "Mỗi mong muốn (a hoặc b) tạo hai cạnh suy diễn not a -> b và not b -> a; kiểm tra x và not x không cùng SCC.",
+      "verified": true
+    },
+    {
+      "id": "atcoder-practice2_h",
+      "title": "Two SAT",
+      "source": "AtCoder",
+      "url": "https://atcoder.jp/contests/practice2/tasks/practice2_h",
+      "topic": "two-sat",
+      "difficulty": "medium",
+      "summaryVi": "Mỗi lá cờ có hai vị trí khả dĩ, chọn một vị trí cho mỗi lá sao cho mọi cặp cách nhau ít nhất D, in phương án hoặc No.",
+      "hintVi": "Với mỗi cặp lá cờ và mỗi cặp lựa chọn vi phạm khoảng cách, thêm mệnh đề cấm; n nhỏ nên dựng cạnh O(n^2) là đủ.",
+      "verified": true
+    },
+    {
+      "id": "codeforces-776D",
+      "title": "The Door Problem",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/contest/776/problem/D",
+      "topic": "two-sat",
+      "difficulty": "medium",
+      "summaryVi": "Mỗi cửa mở bằng công tắc nối với đúng hai cửa nên cần cấu hình công tắc đưa mọi cửa về trạng thái mở.",
+      "hintVi": "Mỗi công tắc là một biến boolean; mỗi cửa cho một ràng buộc XOR hai biến, đổi thành hai cặp mệnh đề.",
+      "verified": false
     },
     {
       "id": "cf-1689C",
@@ -1024,6 +1112,50 @@
       "verified": true
     },
     {
+      "id": "atcoder-abc167_d",
+      "title": "Teleporter",
+      "source": "AtCoder",
+      "url": "https://atcoder.jp/contests/abc167/tasks/abc167_d",
+      "topic": "functional-graph",
+      "difficulty": "easy",
+      "summaryVi": "Xuất phát từ thị trấn 1 và đi theo máy dịch chuyển đúng K lần với K tới 10^18, tìm thị trấn kết thúc.",
+      "hintVi": "Phát hiện chu trình rồi lấy phần dư K theo độ dài chu trình, hoặc nhảy nhị phân.",
+      "verified": true
+    },
+    {
+      "id": "cses-1160",
+      "title": "Planets Queries II",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/1160",
+      "topic": "functional-graph",
+      "difficulty": "hard",
+      "summaryVi": "Mỗi hành tinh có đúng một cổng ra, trả lời số lần dịch chuyển ít nhất từ a tới b hoặc -1 nếu không tới được.",
+      "hintVi": "Phân loại theo đỉnh trên chu trình hay trên đuôi; dùng độ sâu tới chu trình, vị trí trong chu trình và binary lifting.",
+      "verified": true
+    },
+    {
+      "id": "atcoder-abc222_f",
+      "title": "Expensive Expense",
+      "source": "AtCoder",
+      "url": "https://atcoder.jp/contests/abc222/tasks/abc222_f",
+      "topic": "rerooting-dp",
+      "difficulty": "medium",
+      "summaryVi": "Cây các thị trấn có phí trên cạnh và giá trị D ở mỗi đỉnh, với mỗi thị trấn i tìm max trên j khác i của (phí đường i tới j cộng D_j).",
+      "hintVi": "Rerooting: lưu giá trị lớn nhất và nhì từ các con, khi đẩy xuống con loại trừ đúng phần con đó.",
+      "verified": true
+    },
+    {
+      "id": "atcoder-dp_v",
+      "title": "Subtree",
+      "source": "AtCoder",
+      "url": "https://atcoder.jp/contests/dp/tasks/dp_v",
+      "topic": "rerooting-dp",
+      "difficulty": "hard",
+      "summaryVi": "Với mỗi đỉnh v bắt buộc tô đen, đếm cách tô đen hoặc trắng các đỉnh sao cho các đỉnh đen liên thông, lấy modulo M cho trước.",
+      "hintVi": "M không nguyên tố nên không chia được; dùng prefix và suffix tích của các (dp[con]+1) để loại trừ một con.",
+      "verified": true
+    },
+    {
       "id": "cses-1691",
       "title": "Mail Delivery",
       "source": "CSES",
@@ -1153,6 +1285,116 @@
       "difficulty": "hard",
       "summaryVi": "Tìm số con đường tối thiểu cần chặn để không còn đường từ 1 đến n và in danh sách các con đường đó.",
       "hintVi": "Lát cắt nhỏ nhất bằng luồng cực đại: sau khi chạy luồng, duyệt từ nguồn trong đồ thị thặng dư rồi lấy các cạnh nối vùng với được duyệt sang chưa duyệt.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-cf_edu2e",
+      "title": "Codeforces Educational 2E - Lomsat gelral",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/cf_edu2e",
+      "topic": "small-to-large",
+      "difficulty": "medium",
+      "summaryVi": "Với mỗi đỉnh của cây có màu, tính tổng các màu xuất hiện nhiều nhất trong cây con.",
+      "hintVi": "DSU on tree (Sack): giữ cnt của con nặng, thêm phần con nhẹ và duy trì tần suất lớn nhất cùng tổng.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-vr_makontree_knapsackontree1",
+      "title": "Knapsack On Tree 1",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/vr_makontree_knapsackontree1",
+      "topic": "small-to-large",
+      "difficulty": "medium",
+      "summaryVi": "Cho cây có trọng số tối đa 5000 đỉnh, với mỗi k tìm tổng trọng số lớn nhất của một tập con liên thông đúng k đỉnh.",
+      "hintVi": "dp[v][k] gộp từng con, chặn k theo kích thước cây con để tổng độ phức tạp là O(n^2).",
+      "verified": true
+    },
+    {
+      "id": "codeforces-1923E",
+      "title": "Count Paths",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/contest/1923/problem/E",
+      "topic": "small-to-large",
+      "difficulty": "hard",
+      "summaryVi": "Cây có màu ở mỗi đỉnh, đếm số cặp đỉnh cùng màu mà trên đường đi giữa chúng không có đỉnh nào khác cùng màu đó.",
+      "hintVi": "Duy trì map màu sang số đỉnh nhìn thấy được, gộp nhỏ vào lớn, khi vào đỉnh có màu c thì đặt lại bộ đếm của c.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-qtree3",
+      "title": "VM 08 Bài 15 - Truy vấn trên cây",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/qtree3",
+      "topic": "heavy-light-decomposition",
+      "difficulty": "medium",
+      "summaryVi": "Cây ban đầu toàn đỉnh trắng, xử lý các truy vấn đổi màu một đỉnh hoặc tìm đỉnh đen đầu tiên trên đường từ đỉnh 1 tới một đỉnh cho trước.",
+      "hintVi": "Mỗi chuỗi nặng giữ một cấu trúc cho đỉnh đen nhỏ nhất theo vị trí; duyệt các chuỗi trên đường từ dưới lên và lấy đỉnh đen gần gốc nhất.",
+      "verified": true
+    },
+    {
+      "id": "cses-2134",
+      "title": "Path Queries II",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2134",
+      "topic": "heavy-light-decomposition",
+      "difficulty": "medium",
+      "summaryVi": "Cây có giá trị trên đỉnh, hỗ trợ cập nhật giá trị một đỉnh và truy vấn giá trị lớn nhất trên đường đi giữa hai đỉnh.",
+      "hintVi": "Đánh số theo HLD, segment tree max; mỗi truy vấn nhảy qua O(log n) chuỗi, mỗi chuỗi là một đoạn.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-qtreex",
+      "title": "Truy vấn trên cây",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/qtreex",
+      "topic": "heavy-light-decomposition",
+      "difficulty": "hard",
+      "summaryVi": "Cây có trọng số trên cạnh, xử lý cập nhật trọng số một cạnh, đảo dấu mọi cạnh trên một đường và truy vấn cạnh có trọng số lớn nhất trên đường.",
+      "hintVi": "Gán trọng số cạnh cho đỉnh con; segment tree lazy lưu cả max lẫn min để đảo dấu một đoạn.",
+      "verified": true
+    },
+    {
+      "id": "codeforces-321C",
+      "title": "Ciel the Commander",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/contest/321/problem/C",
+      "topic": "centroid-decomposition",
+      "difficulty": "easy",
+      "summaryVi": "Gán cấp bậc A..Z cho các đỉnh của cây sao cho hai đỉnh cùng cấp luôn có đỉnh cấp cao hơn nằm trên đường đi giữa chúng.",
+      "hintVi": "Dựng cây trọng tâm; độ sâu trong cây trọng tâm chính là cấp bậc.",
+      "verified": true
+    },
+    {
+      "id": "cses-2080",
+      "title": "Fixed-Length Paths I",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2080",
+      "topic": "centroid-decomposition",
+      "difficulty": "medium",
+      "summaryVi": "Đếm số đường đi trong cây có độ dài đúng k cạnh.",
+      "hintVi": "Với mỗi trọng tâm, đếm đường đi qua nó bằng mảng đếm theo độ sâu rồi trừ trùng giữa các nhánh.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-centroid_c",
+      "title": "Xenia and Tree",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/centroid_c",
+      "topic": "centroid-decomposition",
+      "difficulty": "medium",
+      "summaryVi": "Cây ban đầu chỉ đỉnh 1 màu đỏ, xử lý truy vấn tô đỏ một đỉnh và hỏi khoảng cách từ một đỉnh tới đỉnh đỏ gần nhất.",
+      "hintVi": "Mỗi trọng tâm lưu khoảng cách nhỏ nhất tới đỉnh đỏ trong thành phần; truy vấn duyệt O(log n) tổ tiên trên cây trọng tâm.",
+      "verified": true
+    },
+    {
+      "id": "cses-2081",
+      "title": "Fixed-Length Paths II",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2081",
+      "topic": "centroid-decomposition",
+      "difficulty": "hard",
+      "summaryVi": "Đếm số đường đi trong cây có độ dài trong đoạn [a, b].",
+      "hintVi": "Dùng cây trọng tâm với mảng đếm theo độ sâu và tổng tiền tố, cần gộp các nhánh theo độ sâu tối đa để giữ O(n log n).",
       "verified": true
     }
   ]

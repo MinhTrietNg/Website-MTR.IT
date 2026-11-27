@@ -1,0 +1,235 @@
+{
+  "problems": [
+    {
+      "id": "vnoj-geo_e",
+      "title": "Khoảng cách từ điểm đến đường thẳng",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/geo_e",
+      "topic": "geometry-basics",
+      "difficulty": "easy",
+      "summaryVi": "Cho một điểm nguyên và đường thẳng dạng Ax+By+C=0, tính khoảng cách từ điểm tới đường thẳng.",
+      "hintVi": "Dùng công thức |Ax0+By0+C| / sqrt(A^2+B^2); phần tử trên tử số tính hoàn toàn bằng số nguyên.",
+      "verified": true
+    },
+    {
+      "id": "cses-2189",
+      "title": "Point Location Test",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2189",
+      "topic": "geometry-basics",
+      "difficulty": "easy",
+      "summaryVi": "Với mỗi truy vấn gồm ba điểm, xác định điểm thứ ba nằm bên trái, bên phải hay thẳng hàng với đường đi từ điểm thứ nhất tới điểm thứ hai.",
+      "hintVi": "Chỉ cần dấu của tích có hướng (p2-p1) x (p3-p1); dùng long long để tránh tràn.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-geo_b",
+      "title": "Góc giữa hai vector",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/geo_b",
+      "topic": "geometry-basics",
+      "difficulty": "easy",
+      "summaryVi": "Cho hai vector, tính góc giữa chúng.",
+      "hintVi": "Kết hợp tích vô hướng (cosin) và tích có hướng (sin) rồi dùng atan2 thay vì acos để ổn định số.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-geo_h",
+      "title": "Khoảng cách từ điểm đến một đoạn thẳng",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/geo_h",
+      "topic": "geometry-basics",
+      "difficulty": "medium",
+      "summaryVi": "Tính khoảng cách ngắn nhất từ một điểm tới một đoạn thẳng cho trước.",
+      "hintVi": "Xét hình chiếu của điểm lên đường thẳng bằng tích vô hướng: nếu rơi ngoài đoạn thì lấy khoảng cách tới đầu mút gần nhất.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-geo_q",
+      "title": "Kiểm tra điểm thuộc đoạn thẳng",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/geo_q",
+      "topic": "segment-intersection",
+      "difficulty": "easy",
+      "summaryVi": "Cho điểm P và đoạn AB, in YES nếu P nằm trên đoạn AB, ngược lại NO.",
+      "hintVi": "P thuộc AB khi thẳng hàng với A, B (tích có hướng bằng 0) và nằm trong hộp bao của đoạn.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-geo_j",
+      "title": "Giao điểm hai đường thẳng",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/geo_j",
+      "topic": "segment-intersection",
+      "difficulty": "easy",
+      "summaryVi": "Cho hai đường thẳng không song song dạng ax+by+c=0, tìm tọa độ giao điểm.",
+      "hintVi": "Giải hệ hai phương trình bậc nhất hai ẩn bằng định thức (quy tắc Cramer).",
+      "verified": true
+    },
+    {
+      "id": "cses-2190",
+      "title": "Line Segment Intersection",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2190",
+      "topic": "segment-intersection",
+      "difficulty": "medium",
+      "summaryVi": "Với mỗi truy vấn gồm hai đoạn thẳng, kiểm tra hai đoạn có điểm chung hay không.",
+      "hintVi": "Xử lý riêng trường hợp thẳng hàng: khi đó so sánh khoảng chiếu của hai đoạn trên một trục; còn lại dùng dấu của các tích có hướng.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-geo_i",
+      "title": "Khoảng cách giữa hai đoạn thẳng",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/geo_i",
+      "topic": "segment-intersection",
+      "difficulty": "hard",
+      "summaryVi": "Tính khoảng cách nhỏ nhất giữa hai đoạn thẳng trong mặt phẳng.",
+      "hintVi": "Nếu hai đoạn cắt nhau thì đáp án bằng 0; nếu không, đáp án là nhỏ nhất của bốn khoảng cách từ đầu mút đoạn này tới đoạn kia.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-geo_c",
+      "title": "Diện tích đa giác",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/geo_c",
+      "topic": "polygon-area",
+      "difficulty": "easy",
+      "summaryVi": "Cho các đỉnh của một đa giác lồi theo chiều ngược kim đồng hồ, tính diện tích.",
+      "hintVi": "Cộng các tích có hướng liên tiếp (công thức shoelace); lưu ý tổng có thể lớn, dùng long long.",
+      "verified": true
+    },
+    {
+      "id": "cses-2191",
+      "title": "Polygon Area",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2191",
+      "topic": "polygon-area",
+      "difficulty": "easy",
+      "summaryVi": "Cho một đa giác đơn, in ra hai lần diện tích của nó.",
+      "hintVi": "Công thức shoelace cho ra số nguyên khi nhân đôi; lấy trị tuyệt đối ở cuối vì chiều đỉnh không được đảm bảo.",
+      "verified": true
+    },
+    {
+      "id": "cses-2193",
+      "title": "Polygon Lattice Points",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2193",
+      "topic": "polygon-area",
+      "difficulty": "medium",
+      "summaryVi": "Đếm số điểm nguyên nằm bên trong và nằm trên biên của một đa giác đơn.",
+      "hintVi": "Dùng định lý Pick: A = I + B/2 - 1; số điểm nguyên trên mỗi cạnh liên quan tới gcd của hiệu tọa độ.",
+      "verified": true
+    },
+    {
+      "id": "cses-2192",
+      "title": "Point in Polygon",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2192",
+      "topic": "polygon-area",
+      "difficulty": "medium",
+      "summaryVi": "Với mỗi điểm truy vấn, cho biết nó nằm trong, ngoài hay trên biên của một đa giác.",
+      "hintVi": "Kiểm tra điểm thuộc cạnh trước, sau đó bắn tia ngang và đếm số lần cắt cạnh với quy ước nửa mở để tránh đếm trùng đỉnh.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-geo_p2_a",
+      "title": "InPoly",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/geo_p2_a",
+      "topic": "convex-hull",
+      "difficulty": "easy",
+      "summaryVi": "Cho đa giác lồi theo chiều ngược kim đồng hồ và nhiều điểm truy vấn, cho biết mỗi điểm có nằm trong đa giác hay không.",
+      "hintVi": "Với đa giác lồi, điểm nằm trong khi nó ở bên trái (hoặc trên) mọi cạnh; với n, m nhỏ có thể duyệt thẳng.",
+      "verified": true
+    },
+    {
+      "id": "cses-2195",
+      "title": "Convex Hull",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2195",
+      "topic": "convex-hull",
+      "difficulty": "medium",
+      "summaryVi": "Cho tập điểm, dựng bao lồi và in ra các đỉnh nằm trên biên của nó.",
+      "hintVi": "Sắp xếp điểm rồi dựng nửa bao trên, nửa bao dưới bằng monotone chain; chú ý các điểm thẳng hàng trên biên cũng phải được in.",
+      "verified": true
+    },
+    {
+      "id": "atcoder-abc296_g",
+      "title": "Polygon and Points",
+      "source": "AtCoder",
+      "url": "https://atcoder.jp/contests/abc296/tasks/abc296_g",
+      "topic": "convex-hull",
+      "difficulty": "medium",
+      "summaryVi": "Cho đa giác lồi chặt với N đỉnh và Q điểm truy vấn, phân loại mỗi điểm là trong, ngoài hay trên biên.",
+      "hintVi": "Cố định một đỉnh làm gốc, chia đa giác thành các tam giác quạt và chặt nhị phân theo góc để mỗi truy vấn tốn O(log N).",
+      "verified": true
+    },
+    {
+      "id": "vnoj-tst18_f",
+      "title": "Diện tích bao lồi",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/tst18_f",
+      "topic": "convex-hull",
+      "difficulty": "hard",
+      "summaryVi": "Duy trì tập điểm với thao tác thêm điểm có hoành độ lớn nhất và xóa các điểm có hoành độ lớn nhất, sau mỗi thao tác in hai lần diện tích bao lồi.",
+      "hintVi": "Duy trì bao lồi dưới dạng ngăn xếp và cần cách hoàn tác thao tác thêm điểm, ví dụ lưu lại phần bị loại ở mỗi bước.",
+      "verified": true
+    },
+    {
+      "id": "cses-1619",
+      "title": "Restaurant Customers",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/1619",
+      "topic": "sweep-line",
+      "difficulty": "easy",
+      "summaryVi": "Cho thời điểm đến và rời đi của từng khách, tìm số khách có mặt đồng thời nhiều nhất.",
+      "hintVi": "Biến mỗi khách thành hai sự kiện (+1, -1), sắp xếp theo thời gian rồi quét một lần.",
+      "verified": true
+    },
+    {
+      "id": "vnoj-area",
+      "title": "Diện tích hình chữ nhật",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/area",
+      "topic": "sweep-line",
+      "difficulty": "medium",
+      "summaryVi": "Cho N hình chữ nhật song song các trục, tính diện tích phần mặt phẳng được phủ bởi ít nhất một hình.",
+      "hintVi": "Với tọa độ nhỏ có thể quét theo x và duy trì độ dài phần phủ trên trục y; mở rộng bằng segment tree khi tọa độ lớn.",
+      "verified": true
+    },
+    {
+      "id": "cses-2194",
+      "title": "Minimum Euclidean Distance",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2194",
+      "topic": "sweep-line",
+      "difficulty": "medium",
+      "summaryVi": "Cho tập điểm, tìm khoảng cách Euclid nhỏ nhất giữa hai điểm bất kỳ.",
+      "hintVi": "Quét theo x và giữ một tập các điểm theo y trong cửa sổ chiều rộng bằng đáp án hiện tại; mỗi điểm chỉ phải so với rất ít điểm.",
+      "verified": true
+    },
+    {
+      "id": "cses-1740",
+      "title": "Intersection Points",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/1740",
+      "topic": "sweep-line",
+      "difficulty": "medium",
+      "summaryVi": "Cho các đoạn thẳng ngang hoặc dọc, đếm số giao điểm của chúng.",
+      "hintVi": "Quét theo x, khi gặp đoạn ngang thì thêm hoặc bỏ tọa độ y vào BIT, khi gặp đoạn dọc thì truy vấn tổng trên khoảng y.",
+      "verified": true
+    },
+    {
+      "id": "cses-1741",
+      "title": "Area of Rectangles",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/1741",
+      "topic": "sweep-line",
+      "difficulty": "hard",
+      "summaryVi": "Cho các hình chữ nhật song song các trục với tọa độ lớn, tính diện tích hợp của chúng.",
+      "hintVi": "Quét theo x, dùng segment tree trên tọa độ y đã nén lưu số lần phủ và tổng độ dài được phủ.",
+      "verified": true
+    }
+  ]
+}

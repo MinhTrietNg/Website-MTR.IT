@@ -1,0 +1,420 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Làm quen C++",
+      "goal": "Viết, biên dịch và chạy chương trình đầu tiên; dùng biến, phép toán, đọc/ghi file .INP/.OUT và nộp bài A+B lên trang chấm.",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "Điều kiện, vòng lặp và gỡ lỗi",
+      "goal": "Điều khiển luồng chương trình bằng if/else và vòng lặp, đồng thời biết tự kiểm thử và gỡ lỗi từ những bài đầu tiên.",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Mảng, xâu và hàm",
+      "goal": "Lưu trữ dãy, bảng, xâu ký tự, giải các dạng bài xâu thường gặp và chia chương trình thành các hàm.",
+      "order": 3
+    },
+    {
+      "id": "stage-4",
+      "title": "STL và nhập xuất nhanh",
+      "goal": "Dùng struct, vector, các cấu trúc có sẵn của STL và nhập xuất nhanh khi dữ liệu lớn.",
+      "order": 4
+    }
+  ],
+  "topics": [
+    {
+      "id": "hello-cpp",
+      "title": "Chương trình C++ đầu tiên và môi trường lập trình",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Cấu trúc một chương trình C++ (#include, main, return), cài đặt IDE/trình biên dịch, biên dịch và chạy, in bằng cout, đọc thông báo lỗi biên dịch thường gặp.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "variables-io",
+      "title": "Biến, kiểu dữ liệu và nhập xuất",
+      "stage": "stage-1",
+      "order": 2,
+      "prerequisites": [
+        "hello-cpp"
+      ],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Khai báo biến; các kiểu int, long long, double, char, bool và giới hạn giá trị; cin/cout; in số thực bằng fixed << setprecision(k) và làm tròn; giới thiệu hiện tượng tràn số (ví dụ thực tế để ở bài mẫu vòng lặp).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "online-judge",
+      "title": "Nộp bài lên trang chấm, đọc/ghi file và đọc kết quả (AC, WA, TLE...)",
+      "stage": "stage-1",
+      "order": 3,
+      "prerequisites": [
+        "variables-io"
+      ],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Tạo tài khoản VNOJ/LQDOJ, đọc mục Input/Output và ví dụ, in đúng định dạng (dấu cách, xuống dòng, không in lời nhắc thừa), đọc/ghi file .INP/.OUT bằng freopen theo quy chế thi HSG, ý nghĩa các kết quả AC, WA, TLE, RE, CE, MLE và việc cần làm với mỗi loại; minh họa trọn vẹn bằng bài A+B.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "operators-expressions",
+      "title": "Phép toán và biểu thức",
+      "stage": "stage-1",
+      "order": 4,
+      "prerequisites": [
+        "variables-io"
+      ],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Phép toán số học, chia nguyên và chia lấy dư (cả số âm), so sánh, logic, thứ tự ưu tiên, ép kiểu, các hàm cmath (sqrt, abs, pow); tràn số: giới hạn int khoảng 2.1e9 và long long khoảng 9.2e18, lỗi a*b khi a, b đến 1e9 và mẫu 1LL * a * b.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "conditionals",
+      "title": "Câu lệnh điều kiện: if, else, switch",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [
+        "operators-expressions"
+      ],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Rẽ nhánh với if/else if/else, điều kiện lồng nhau, toán tử ba ngôi, switch; các bài phân loại, xét trường hợp và so sánh nhiều giá trị.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "loops",
+      "title": "Vòng lặp for, while và do-while",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [
+        "conditionals"
+      ],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Cú pháp ba loại vòng lặp, break/continue, vòng lặp lồng nhau, cách tránh vòng lặp vô hạn; bài nhiều test trong một lần chạy (đọc T rồi lặp T lần) và đọc dữ liệu đến hết file bằng while (cin >> x).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "loop-patterns",
+      "title": "Các mẫu bài vòng lặp cơ bản",
+      "stage": "stage-2",
+      "order": 3,
+      "prerequisites": [
+        "loops"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Các khuôn mẫu hay gặp ở đề THCS: tính tổng/tích, đếm, tìm max/min, tách chữ số và đổi hệ cơ số (2, 16), kiểm tra tính chất của số, in hình bằng ký tự; ví dụ tràn int khi cộng 1e5 số đến 1e9 và cách sửa bằng long long.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "debugging-testing",
+      "title": "Đọc đề, tự kiểm thử và gỡ lỗi",
+      "stage": "stage-2",
+      "order": 4,
+      "prerequisites": [
+        "loop-patterns"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Đọc đề và giới hạn, xác định dạng vào/ra, tự tạo test biên (nhỏ nhất, lớn nhất, giá trị bằng nhau, số âm), in giá trị trung gian để tìm lỗi; lỗi thường gặp: chia cho 0, quên khởi tạo, nhầm = với ==, sai cận vòng lặp, tràn int, so sánh số thực bằng == (dùng epsilon). Stress test để ở bài vét cạn.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "arrays",
+      "title": "Mảng một chiều",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [
+        "loop-patterns"
+      ],
+      "difficulty": 1,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Khai báo và duyệt mảng tĩnh, chỉ số 0 và 1, mảng toàn cục so với cục bộ, chèn/xóa phần tử, đảo mảng, dịch vòng, kiểm tra dãy đối xứng, đếm tần suất bằng mảng đánh dấu, lỗi truy cập ngoài mảng.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "arrays-2d",
+      "title": "Mảng hai chiều và bảng ô vuông",
+      "stage": "stage-3",
+      "order": 2,
+      "prerequisites": [
+        "arrays"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Mảng hai chiều, duyệt theo hàng/cột/đường chéo, lưới ký tự, ô kề theo mảng hướng dx/dy, xoay và chuyển vị bảng.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "strings-basic",
+      "title": "Xâu ký tự (string) và ký tự (char)",
+      "stage": "stage-3",
+      "order": 3,
+      "prerequisites": [
+        "arrays"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Kiểu char và mã ASCII, std::string, cin và getline (kèm lỗi trôi dòng), các hàm size/substr/find/erase/insert, chuyển chữ hoa thường, chuyển đổi số và xâu (stoi, to_string); các dạng bài áp dụng để ở bài kế tiếp.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "string-problems",
+      "title": "Các dạng bài xâu thường gặp",
+      "stage": "stage-3",
+      "order": 4,
+      "prerequisites": [
+        "strings-basic"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Chuẩn hóa xâu và họ tên (bỏ dấu cách thừa, viết hoa chữ đầu), tách từ và tách số trong xâu, đếm tần suất ký tự, kiểm tra xâu đối xứng, nén xâu (aaabb thành a3b2), so khớp mẫu trực tiếp O(n*m); là bước đệm trước chuyên đề Xử lý xâu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "functions",
+      "title": "Hàm, tham số, tham chiếu và phạm vi biến",
+      "stage": "stage-3",
+      "order": 5,
+      "prerequisites": [
+        "arrays"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Định nghĩa hàm, giá trị trả về, truyền tham trị và tham chiếu, truyền mảng/vector vào hàm, biến toàn cục và cục bộ; chưa đi sâu vào đệ quy.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "struct-pair",
+      "title": "Gom dữ liệu: struct và pair (kèm tuple)",
+      "stage": "stage-4",
+      "order": 1,
+      "prerequisites": [
+        "functions"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Gom dữ liệu bằng struct, pair, tuple; so sánh pair theo thứ tự từ điển; định nghĩa toán tử < cho struct để chuẩn bị cho sắp xếp.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "stl-vector-algorithms",
+      "title": "Mảng động vector và các hàm có sẵn (sort, reverse...)",
+      "stage": "stage-4",
+      "order": 2,
+      "prerequisites": [
+        "struct-pair",
+        "strings-basic"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "vector (push_back, resize, vector 2 chiều), iterator, range-for, các hàm sort, reverse, min/max_element, accumulate, unique, lower_bound ở mức sử dụng.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "stl-containers",
+      "title": "Các cấu trúc có sẵn của STL: stack, queue, set, map",
+      "stage": "stage-4",
+      "order": 3,
+      "prerequisites": [
+        "stl-vector-algorithms"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Khai báo và thao tác cơ bản với stack, queue, deque, priority_queue, set, map; cảm nhận trực giác thao tác nào nhanh, thao tác nào chậm để chọn cấu trúc phù hợp. Ứng dụng sâu để ở chuyên đề Cấu trúc dữ liệu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "fast-io",
+      "title": "Nhập xuất nhanh",
+      "stage": "stage-4",
+      "order": 4,
+      "prerequisites": [
+        "stl-vector-algorithms"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "ios::sync_with_stdio(false), cin.tie(nullptr), dùng '\\n' thay endl, đo thời gian đọc 1e6 số; không trộn cin/cout với scanf/printf sau khi tắt đồng bộ.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    }
+  ]
+}

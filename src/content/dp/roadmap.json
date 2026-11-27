@@ -1,0 +1,351 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Nhập môn quy hoạch động",
+      "goal": "Biết xác định trạng thái, công thức chuyển và thứ tự tính cho các bài một chiều và trên lưới.",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "Bài toán kinh điển",
+      "goal": "Thành thạo cái túi, dãy con tăng dài nhất, xâu con chung kèm truy vết (mốc THCS dừng ở chặng này).",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Mở rộng trạng thái, cấu hình thứ k và trò chơi",
+      "goal": "Thiết kế trạng thái chia đoạn, trên đoạn, trên tập con, theo chữ số; dựng cấu hình thứ k bằng đếm và xác định thắng/thua của trò chơi.",
+      "order": 3
+    },
+    {
+      "id": "stage-4",
+      "title": "Quy hoạch động nâng cao",
+      "goal": "Giải các dạng VOI: kỳ vọng/xác suất và trạng thái hồ sơ trên lưới.",
+      "order": 4
+    }
+  ],
+  "topics": [
+    {
+      "id": "dp-intro",
+      "title": "Nhập môn quy hoạch động: trạng thái, công thức, đệ quy có nhớ",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Từ đệ quy Fibonacci chậm tới ghi nhớ (memoization) và tính từ dưới lên (bottom-up); bốn bước: trạng thái, công thức, cơ sở, thứ tự tính; bài leo cầu thang.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "dp-1d",
+      "title": "Quy hoạch động một chiều: đổi tiền, dãy con tổng lớn nhất",
+      "stage": "stage-1",
+      "order": 2,
+      "prerequisites": [
+        "dp-intro"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Đếm số cách và tìm số đồng xu ít nhất để đổi tiền, đoạn con có tổng lớn nhất (Kadane), chọn phần tử không kề nhau; phân biệt đếm cách theo thứ tự và không theo thứ tự.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "dp-grid",
+      "title": "Quy hoạch động trên lưới",
+      "stage": "stage-1",
+      "order": 3,
+      "prerequisites": [
+        "dp-intro"
+      ],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Đếm đường đi và tìm đường đi tổng lớn nhất trên lưới chỉ đi phải/xuống, xử lý vật cản, truy vết đường đi tối ưu, giảm bộ nhớ về một hàng.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "knapsack",
+      "title": "Bài toán cái túi (0/1 và không giới hạn)",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [
+        "dp-1d"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Cái túi 0/1, cái túi không giới hạn, tổng con (subset sum), mảng một chiều với vòng lặp ngược/xuôi và lý do, truy vết tập đồ vật. Mở rộng THPT cuối bài: đổi vai trò trọng lượng và giá trị khi trọng lượng lớn nhưng giá trị nhỏ, cái túi số lượng giới hạn bằng tách nhị phân.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Điền bảng dp[i][w] từng hàng cho 4 đồ vật và sức chứa 7, tô ô được lấy từ phương án chọn hoặc không chọn, rồi truy vết các đồ vật được chọn.",
+      "references": []
+    },
+    {
+      "id": "lis",
+      "title": "Dãy con tăng dài nhất (LIS): O(n^2) và O(n log n)",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [
+        "dp-1d"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "LIS bằng dp O(n^2), bằng tails + lower_bound O(n log n), biến thể không giảm, truy vết một dãy con, ứng dụng xếp hộp/xếp cặp sau sắp xếp.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng mảng tails được cập nhật bằng lower_bound khi duyệt từng phần tử của dãy 10 số, song song với bảng dp O(n^2).",
+      "references": []
+    },
+    {
+      "id": "lcs-edit-distance",
+      "title": "Xâu con chung dài nhất (LCS) và khoảng cách sửa xâu",
+      "stage": "stage-2",
+      "order": 3,
+      "prerequisites": [
+        "dp-grid"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "QHĐ hai chiều trên hai xâu: LCS, khoảng cách sửa xâu (thêm, xóa, thay), truy vết kết quả, giảm bộ nhớ về hai hàng.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Điền bảng LCS của ABCBDAB và BDCABA, tô ô chéo khi hai ký tự khớp và ô lấy max khi không khớp, rồi truy vết ngược để in xâu chung.",
+      "references": []
+    },
+    {
+      "id": "dp-partition",
+      "title": "Quy hoạch động chia dãy thành đoạn",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [
+        "dp-1d"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Dạng dp[i] = tối ưu qua j < i của dp[j] + cost(j+1, i) trong O(n^2), kết hợp mảng cộng dồn để tính cost nhanh (mức THCS); mở rộng THPT: chia thành đúng k nhóm.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "interval-dp",
+      "title": "Quy hoạch động trên đoạn",
+      "stage": "stage-3",
+      "order": 2,
+      "prerequisites": [
+        "dp-partition"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Trạng thái dp[l][r] tính theo độ dài tăng dần: gộp đá, nhân chuỗi ma trận, xâu đối xứng dài nhất/ít thao tác nhất, xóa dãy. Liên hệ (không phải tiên quyết): bảng hai chiều giống LCS nhưng chuyển trạng thái theo điểm chia.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Điền bảng dp[l][r] của bài gộp đá trên 5 đống theo đường chéo độ dài tăng dần, tô điểm chia k đang xét và hai ô dp[l][k], dp[k+1][r] được dùng.",
+      "references": []
+    },
+    {
+      "id": "bitmask-dp",
+      "title": "Quy hoạch động trạng thái bitmask",
+      "stage": "stage-3",
+      "order": 3,
+      "prerequisites": [
+        "dp-1d"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Trạng thái là tập con mã hóa bằng bitmask: phân công việc, người du lịch (TSP) với n đến 20, đếm cách sắp xếp thỏa điều kiện; ước lượng 2^n * n; mở rộng: tổng trên tập con (SOS DP).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "digit-dp",
+      "title": "Quy hoạch động chữ số",
+      "stage": "stage-3",
+      "order": 4,
+      "prerequisites": [
+        "dp-1d"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Đếm số trong [L, R] thỏa tính chất về chữ số bằng trạng thái (vị trí, cờ chặn trên, cờ đã bắt đầu, thông tin cần nhớ); cài bằng đệ quy có nhớ.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "kth-configuration",
+      "title": "Cấu hình thứ k và thứ tự từ điển",
+      "stage": "stage-3",
+      "order": 5,
+      "prerequisites": [
+        "dp-1d",
+        "digit-dp"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Tính thứ tự của một hoán vị, một xâu nhị phân và dựng ngược cấu hình thứ k bằng cách đếm số cách hoàn thiện ở từng vị trí (tổ hợp từ Số học chặng 2 hoặc QHĐ đếm), kể cả cấu hình có ràng buộc như dãy ngoặc đúng thứ k; liên hệ next_permutation khi k nhỏ.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "game-theory",
+      "title": "Lý thuyết trò chơi: thắng/thua, Nim và Sprague-Grundy",
+      "stage": "stage-3",
+      "order": 6,
+      "prerequisites": [
+        "dp-1d"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Trạng thái thắng/thua bằng quy hoạch động, trò chơi Nim và tổng XOR (dùng thao tác bit ở Nền tảng thuật toán), số Grundy và định lý Sprague-Grundy cho tổng các trò chơi độc lập.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "dp-expected-value",
+      "title": "Quy hoạch động xác suất và kỳ vọng",
+      "stage": "stage-4",
+      "order": 1,
+      "prerequisites": [
+        "dp-1d"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Xác suất và kỳ vọng rời rạc, tuyến tính của kỳ vọng, dp xác suất tiến và dp kỳ vọng lùi, kết quả dạng phân số modulo (cần nghịch đảo modulo ở Số học chặng 3).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "profile-dp",
+      "title": "Quy hoạch động trạng thái hồ sơ (lát gạch trên lưới)",
+      "stage": "stage-4",
+      "order": 2,
+      "prerequisites": [
+        "bitmask-dp"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Duyệt lưới theo cột/ô với mặt nạ biên giới (broken profile): đếm cách lát domino, đặt quân không tấn công nhau trên lưới hẹp.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    }
+  ]
+}

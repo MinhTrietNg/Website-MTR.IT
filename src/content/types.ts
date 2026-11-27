@@ -7,6 +7,10 @@ export interface Subject {
   status: 'available' | 'coming-soon';
   /** Ký hiệu ngắn hiển thị trên thẻ, ví dụ "G", "DP". */
   glyph: string;
+  /** Nhóm trên trang chủ: nền tảng, cốt lõi, nâng cao. */
+  track?: 'foundation' | 'core' | 'advanced';
+  /** Thứ tự học đề xuất giữa các chuyên đề. */
+  order?: number;
 }
 
 export interface Stage {
@@ -30,6 +34,8 @@ export interface TopicMeta {
   prerequisites: string[];
   difficulty: 1 | 2 | 3 | 4 | 5;
   hsgRelevance: 'core' | 'important' | 'advanced';
+  /** Kỳ thi mục tiêu thấp nhất cần tới chủ đề này. */
+  level?: 'thcs' | 'thpt' | 'voi';
   estimatedHours: number;
   summary: string;
   intuition: string;

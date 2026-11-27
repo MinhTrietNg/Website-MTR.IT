@@ -1,0 +1,288 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Ngăn xếp, heap và tập hợp động",
+      "goal": "Dùng stack, ngăn xếp đơn điệu, hàng đợi ưu tiên và set/map để xử lý dãy nhanh (mốc THCS gồm chặng 1 và bài hàng đợi đơn điệu).",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "Cửa sổ trượt và truy vấn đoạn cơ bản",
+      "goal": "Trả lời min/max cửa sổ trượt bằng deque đơn điệu, truy vấn đoạn tĩnh bằng sparse table và truy vấn có cập nhật điểm bằng BIT, segment tree.",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Truy vấn đoạn nâng cao",
+      "goal": "Cập nhật đoạn với lazy, kỹ thuật nút phức hợp, chia căn và thuật toán Mo, cấu trúc bền vững cho đề VOI.",
+      "order": 3
+    }
+  ],
+  "topics": [
+    {
+      "id": "stack-queue-apps",
+      "title": "Ngăn xếp, hàng đợi và ứng dụng",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 2,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Không dạy lại cú pháp (xem Lập trình C++ cơ bản, bài STL): nguyên lý LIFO/FIFO, cài bằng mảng, kiểm tra dãy ngoặc đúng, tính giá trị biểu thức hậu tố, mô phỏng hàng đợi xử lý theo lượt.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "monotonic-stack",
+      "title": "Ngăn xếp đơn điệu",
+      "stage": "stage-1",
+      "order": 2,
+      "prerequisites": [
+        "stack-queue-apps"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Tìm phần tử lớn/nhỏ hơn gần nhất hai phía, hình chữ nhật lớn nhất trong biểu đồ cột và trong ma trận 0/1, đếm đoạn con nhận a[i] làm max.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng duyệt dãy 10 số, đẩy/bật phần tử khỏi stack đơn điệu và ghi phần tử lớn hơn gần nhất bên phải cho từng vị trí.",
+      "references": []
+    },
+    {
+      "id": "heap",
+      "title": "Hàng đợi ưu tiên (priority_queue) và heap",
+      "stage": "stage-1",
+      "order": 3,
+      "prerequisites": [
+        "stack-queue-apps"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Cấu trúc heap trên mảng, sift-up/sift-down, priority_queue với greater và cặp giá trị, bài gộp dãy chi phí nhỏ nhất, trung vị động bằng hai heap, k phần tử lớn nhất.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Hiển thị heap dạng cây nhị phân song song với mảng, mô phỏng push (sift-up) và pop (sift-down) từng bước.",
+      "references": []
+    },
+    {
+      "id": "ordered-sets",
+      "title": "set, multiset, map trong giải bài",
+      "stage": "stage-1",
+      "order": 4,
+      "prerequisites": [],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Đếm tần suất bằng map khi giá trị đến 1e9, tìm phần tử gần nhất bằng lower_bound/upper_bound trên set, xóa một bản sao trong multiset, quản lý tập đoạn rời nhau. Mở rộng THPT cuối bài: unordered_map và cách chống test anti-hash (hàm băm tự viết), ordered_set của pb_ds.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "monotonic-queue",
+      "title": "Hàng đợi hai đầu đơn điệu (min/max cửa sổ trượt)",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [
+        "monotonic-stack"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thcs",
+      "estimatedHours": 2,
+      "summary": "Duy trì min/max của cửa sổ trượt độ dài k trong O(n) bằng deque lưu chỉ số; chuẩn bị cho tối ưu quy hoạch động bằng hàng đợi đơn điệu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng deque chỉ số khi trượt cửa sổ độ dài k = 3 trên dãy 10 số, tô phần tử bị bật ở cuối (kém hơn phần tử mới) và ở đầu (đã ra khỏi cửa sổ).",
+      "references": []
+    },
+    {
+      "id": "sparse-table",
+      "title": "Sparse table (truy vấn min/max đoạn tĩnh)",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Tiền xử lý O(n log n) bảng st[k][i], trả lời min/max/gcd đoạn O(1) nhờ hai đoạn chồng nhau, giới hạn: không hỗ trợ cập nhật.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "fenwick-tree",
+      "title": "Cây chỉ số nhị phân (Fenwick tree / BIT)",
+      "stage": "stage-2",
+      "order": 3,
+      "prerequisites": [],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "lowbit, cập nhật điểm và tổng tiền tố O(log n), cập nhật đoạn - truy vấn điểm, bài dạy chính về đếm nghịch thế kết hợp rời rạc hóa, tìm vị trí thứ k trên BIT; mở rộng: cập nhật đoạn - truy vấn đoạn bằng hai BIT và BIT 2D.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Hiển thị mảng 16 phần tử cùng đoạn mà mỗi ô BIT phụ trách theo lowbit, tô các ô được thăm khi cập nhật và khi tính tổng tiền tố.",
+      "references": []
+    },
+    {
+      "id": "segment-tree",
+      "title": "Cây phân đoạn (segment tree) cơ bản",
+      "stage": "stage-2",
+      "order": 4,
+      "prerequisites": [],
+      "difficulty": 3,
+      "hsgRelevance": "core",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Xây cây đệ quy trên mảng 4n, cập nhật điểm, truy vấn đoạn cho tổng/min/max/gcd, phép kết hợp có tính kết hợp; học độc lập được, có mục so sánh với BIT cho người đã học BIT.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Vẽ segment tree trên mảng 8 phần tử, tô các nút được thăm khi truy vấn tổng đoạn [2, 6] và khi cập nhật một điểm.",
+      "references": []
+    },
+    {
+      "id": "segment-tree-lazy",
+      "title": "Segment tree với lan truyền lười (lazy propagation)",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [
+        "segment-tree"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Cập nhật đoạn và truy vấn đoạn O(log n) bằng mảng lazy, hàm push down, kết hợp hai loại cập nhật (gán và cộng) và thứ tự áp dụng nhãn.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Mô phỏng cập nhật cộng đoạn trên segment tree 8 lá: gắn nhãn lazy ở nút phủ trọn đoạn và đẩy nhãn xuống khi truy vấn đi qua.",
+      "references": []
+    },
+    {
+      "id": "segment-tree-techniques",
+      "title": "Kỹ thuật segment tree: nút phức hợp và tìm kiếm trên cây",
+      "stage": "stage-3",
+      "order": 2,
+      "prerequisites": [
+        "segment-tree-lazy"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Nút lưu nhiều thông tin (đoạn con tổng lớn nhất, ngoặc đúng dài nhất), đi xuống cây để tìm vị trí đầu tiên thỏa điều kiện, segment tree trên giá trị đã rời rạc hóa.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "sqrt-decomposition",
+      "title": "Chia căn (sqrt decomposition) và thuật toán Mo",
+      "stage": "stage-3",
+      "order": 3,
+      "prerequisites": [],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Chia mảng thành khối kích thước căn n, cập nhật/truy vấn theo khối; Mo xử lý truy vấn đoạn offline bằng sắp xếp theo khối và di chuyển hai đầu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "persistent-segment-tree",
+      "title": "Segment tree bền vững (persistent)",
+      "stage": "stage-3",
+      "order": 4,
+      "prerequisites": [
+        "segment-tree-techniques"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Tạo phiên bản mới chỉ với O(log n) nút khi cập nhật, truy vấn trên phiên bản cũ, tìm phần tử nhỏ thứ k trên đoạn bằng hiệu hai phiên bản.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Tọa độ, vector và tích có hướng",
+      "goal": "Tính toán trên tọa độ nguyên (mức THCS), rồi biểu diễn điểm/vector để xác định hướng và giao nhau bằng số nguyên, tránh sai số.",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "Đa giác và bao lồi",
+      "goal": "Tính diện tích, kiểm tra điểm trong đa giác, dựng bao lồi và tìm cặp điểm xa nhất trên bao lồi.",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Đường quét",
+      "goal": "Giải bài nhiều điểm, đoạn, hình chữ nhật bằng sắp xếp sự kiện và quét kết hợp cấu trúc dữ liệu.",
+      "order": 3
+    }
+  ],
+  "topics": [
+    {
+      "id": "geometry-basics",
+      "title": "Điểm, vector, tích vô hướng và tích có hướng",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 2,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "struct Point với phép toán vector, tích vô hướng, tích có hướng và hướng quay (CCW), khoảng cách điểm tới đường thẳng, ưu tiên số nguyên, chỉ dùng epsilon khi bắt buộc.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "segment-intersection",
+      "title": "Giao của hai đoạn thẳng và điểm trên đoạn",
+      "stage": "stage-1",
+      "order": 2,
+      "prerequisites": [
+        "geometry-basics"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Kiểm tra điểm nằm trên đoạn, hai đoạn có cắt nhau không (kể cả trường hợp thẳng hàng), tìm giao điểm hai đường thẳng.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "polygon-area",
+      "title": "Diện tích đa giác và điểm trong đa giác",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [
+        "segment-intersection"
+      ],
+      "difficulty": 3,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Công thức shoelace, định lý Pick đếm điểm nguyên, kiểm tra điểm trong/trên/ngoài đa giác bằng tia và bằng số vòng (winding).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "convex-hull",
+      "title": "Bao lồi (monotone chain)",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [
+        "polygon-area"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Dựng bao lồi O(n log n) bằng monotone chain, xử lý điểm trùng và thẳng hàng, chu vi/diện tích bao lồi, kiểm tra điểm trong đa giác lồi O(log n); mở rộng cuối bài: hai con trỏ trên bao lồi (rotating calipers) tìm cặp điểm xa nhất.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "Đặt 12 điểm theo tọa độ, mô phỏng monotone chain duyệt điểm đã sắp, thêm điểm vào chuỗi và bật điểm khi tạo hướng quay sai, dựng nửa dưới rồi nửa trên.",
+      "references": []
+    },
+    {
+      "id": "sweep-line",
+      "title": "Kỹ thuật đường quét (sweep line)",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [
+        "segment-intersection"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Mở rộng quét sự kiện một chiều lên mặt phẳng: cặp điểm gần nhất, đếm giao điểm đoạn ngang - dọc kết hợp BIT, diện tích hợp các hình chữ nhật bằng segment tree.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    }
+  ]
+}

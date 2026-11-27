@@ -47,6 +47,12 @@
       "title": "Chủ đề mở rộng",
       "goal": "Đường đi Euler (hay gặp trong đề), cùng phần giới thiệu cặp ghép hai phía và luồng cực đại (nâng cao, ngoài phạm vi HSG TP).",
       "order": 8
+    },
+    {
+      "id": "stage-9",
+      "title": "Kỹ thuật cây nâng cao (VOI)",
+      "goal": "Xử lý truy vấn trên cây lớn bằng gộp nhỏ vào lớn, phân rã nặng nhẹ và phân rã trọng tâm.",
+      "order": 9
     }
   ],
   "topics": [
@@ -90,7 +96,8 @@
           "label": "USACO Guide - Graph Traversal",
           "url": "https://usaco.guide/silver/graph-traversal"
         }
-      ]
+      ],
+      "level": "thcs"
     },
     {
       "id": "dfs",
@@ -132,7 +139,8 @@
           "label": "USACO Guide - Graph Traversal",
           "url": "https://usaco.guide/silver/graph-traversal"
         }
-      ]
+      ],
+      "level": "thcs"
     },
     {
       "id": "bfs",
@@ -177,7 +185,8 @@
           "label": "USACO Guide - Graph Traversal",
           "url": "https://usaco.guide/silver/graph-traversal"
         }
-      ]
+      ],
+      "level": "thcs"
     },
     {
       "id": "connected-components",
@@ -219,7 +228,8 @@
           "label": "CSES - Building Roads",
           "url": "https://cses.fi/problemset/task/1666"
         }
-      ]
+      ],
+      "level": "thcs"
     },
     {
       "id": "flood-fill",
@@ -262,7 +272,8 @@
           "label": "CSES - Counting Rooms",
           "url": "https://cses.fi/problemset/task/1192"
         }
-      ]
+      ],
+      "level": "thcs"
     },
     {
       "id": "shortest-path-unweighted",
@@ -307,7 +318,8 @@
           "label": "CSES - Labyrinth",
           "url": "https://cses.fi/problemset/task/1193"
         }
-      ]
+      ],
+      "level": "thcs"
     },
     {
       "id": "bipartite",
@@ -349,7 +361,8 @@
           "label": "CSES - Building Teams",
           "url": "https://cses.fi/problemset/task/1668"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "cycle-detection",
@@ -395,7 +408,8 @@
           "label": "CSES - Round Trip II",
           "url": "https://cses.fi/problemset/task/1678"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "bfs-01",
@@ -432,7 +446,8 @@
           "label": "cp-algorithms - 0-1 BFS",
           "url": "https://cp-algorithms.com/graph/01_bfs.html"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "dijkstra",
@@ -487,7 +502,8 @@
           "label": "CSES - Shortest Routes I",
           "url": "https://cses.fi/problemset/task/1671"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "bellman-ford",
@@ -537,7 +553,8 @@
           "label": "CSES - Cycle Finding",
           "url": "https://cses.fi/problemset/task/1197"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "floyd-warshall",
@@ -583,7 +600,32 @@
           "label": "CSES - Shortest Routes II",
           "url": "https://cses.fi/problemset/task/1672"
         }
-      ]
+      ],
+      "level": "thpt"
+    },
+    {
+      "id": "shortest-path-modeling",
+      "title": "Mô hình hóa đường đi ngắn nhất: đồ thị trạng thái và đếm đường đi",
+      "stage": "stage-3",
+      "order": 5,
+      "prerequisites": [
+        "dijkstra",
+        "bfs-01"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "BFS/Dijkstra trên đồ thị trạng thái mở rộng (đỉnh kèm số lần dùng phép đặc biệt, hướng đi, mask nhỏ), đếm số đường đi ngắn nhất, xác định đỉnh/cạnh nằm trên mọi đường ngắn nhất bằng dist từ s và dist tới t, Dijkstra nhiều nguồn và Dijkstra trên đồ thị ngược.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
     },
     {
       "id": "topological-sort",
@@ -635,7 +677,8 @@
           "label": "CSES - Course Schedule",
           "url": "https://cses.fi/problemset/task/1679"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "dag-dp",
@@ -677,7 +720,8 @@
           "label": "VNOI Wiki - Sắp xếp Tô-pô (Topological Sort)",
           "url": "https://wiki.vnoi.info/algo/graph-theory/topological-sort"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "dsu",
@@ -727,7 +771,8 @@
           "label": "CSES - Road Construction",
           "url": "https://cses.fi/problemset/task/1676"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "mst-kruskal",
@@ -777,7 +822,8 @@
           "label": "CSES - Road Reparation",
           "url": "https://cses.fi/problemset/task/1675"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "mst-prim",
@@ -819,7 +865,31 @@
           "label": "VNOI Wiki - Bài toán tìm cây khung nhỏ nhất trong đồ thị",
           "url": "https://wiki.vnoi.info/algo/graph-theory/minimum-spanning-tree"
         }
-      ]
+      ],
+      "level": "thpt"
+    },
+    {
+      "id": "dsu-advanced",
+      "title": "DSU nâng cao: có trọng số và quay lui (rollback)",
+      "stage": "stage-5",
+      "order": 4,
+      "prerequisites": [
+        "dsu"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "DSU lưu độ lệch tới gốc (quan hệ chẵn lẻ, hiệu giá trị), DSU không nén đường để rollback, xử lý xóa cạnh offline theo thời gian ở mức giới thiệu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
     },
     {
       "id": "dfs-tree",
@@ -857,7 +927,8 @@
           "label": "VNOI Wiki - Cây DFS (Depth-First Search Tree) và ứng dụng",
           "url": "https://wiki.vnoi.info/algo/graph-theory/Depth-First-Search-Tree"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "bridges-articulation",
@@ -904,7 +975,8 @@
           "label": "VNOI Wiki - Cây DFS (Depth-First Search Tree) và ứng dụng",
           "url": "https://wiki.vnoi.info/algo/graph-theory/Depth-First-Search-Tree"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "scc",
@@ -955,7 +1027,31 @@
           "label": "CSES - Coin Collector",
           "url": "https://cses.fi/problemset/task/1686"
         }
-      ]
+      ],
+      "level": "thpt"
+    },
+    {
+      "id": "two-sat",
+      "title": "2-SAT",
+      "stage": "stage-6",
+      "order": 4,
+      "prerequisites": [
+        "scc"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Mô hình hóa ràng buộc hai biến boolean thành đồ thị suy diễn, giải bằng SCC và dựng nghiệm theo thứ tự topo của các thành phần.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
     },
     {
       "id": "tree-basics",
@@ -997,7 +1093,8 @@
           "label": "USACO Guide - DP on Trees - Introduction",
           "url": "https://usaco.guide/gold/dp-trees"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "tree-diameter",
@@ -1040,7 +1137,8 @@
           "label": "CSES - Tree Distances I",
           "url": "https://cses.fi/problemset/task/1132"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "tree-dp",
@@ -1082,7 +1180,8 @@
           "label": "CSES - Tree Matching",
           "url": "https://cses.fi/problemset/task/1130"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "euler-tour",
@@ -1123,7 +1222,8 @@
           "label": "CSES - Subtree Queries",
           "url": "https://cses.fi/problemset/task/1137"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "lca",
@@ -1175,7 +1275,55 @@
           "label": "CSES - Distance Queries",
           "url": "https://cses.fi/problemset/task/1135"
         }
-      ]
+      ],
+      "level": "thpt"
+    },
+    {
+      "id": "functional-graph",
+      "title": "Đồ thị hàm (mỗi đỉnh một cạnh ra)",
+      "stage": "stage-7",
+      "order": 6,
+      "prerequisites": [
+        "cycle-detection",
+        "lca"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Cấu trúc rho của đồ thị hàm, tìm chu trình và độ dài đuôi, nhảy k bước bằng binary lifting, thuật toán Floyd tìm chu trình (rùa và thỏ).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "rerooting-dp",
+      "title": "Quy hoạch động đổi gốc (rerooting)",
+      "stage": "stage-7",
+      "order": 7,
+      "prerequisites": [
+        "tree-dp"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Tính dp xuôi (con lên cha) rồi dp ngược (cha xuống con), xử lý loại trừ một con bằng prefix/suffix max; bài tổng khoảng cách tới mọi đỉnh và đỉnh xa nhất cho mọi gốc.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
     },
     {
       "id": "euler-path",
@@ -1222,7 +1370,8 @@
           "label": "CSES - Teleporters Path",
           "url": "https://cses.fi/problemset/task/1693"
         }
-      ]
+      ],
+      "level": "thpt"
     },
     {
       "id": "bipartite-matching",
@@ -1265,7 +1414,8 @@
           "label": "CSES - School Dance",
           "url": "https://cses.fi/problemset/task/1696"
         }
-      ]
+      ],
+      "level": "voi"
     },
     {
       "id": "max-flow",
@@ -1320,7 +1470,79 @@
           "label": "CSES - Download Speed",
           "url": "https://cses.fi/problemset/task/1694"
         }
-      ]
+      ],
+      "level": "voi"
+    },
+    {
+      "id": "small-to-large",
+      "title": "Gộp nhỏ vào lớn (small-to-large) trên cây",
+      "stage": "stage-9",
+      "order": 1,
+      "prerequisites": [
+        "tree-basics",
+        "euler-tour"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Gộp tập/map của cây con nhỏ vào cây con lớn với tổng O(n log n), DSU on tree (Sack) để trả lời truy vấn về mọi cây con; cùng lập luận gộp theo kích thước: cái túi trên cây gộp con với chứng minh tổng O(n^2).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "heavy-light-decomposition",
+      "title": "Phân rã nặng nhẹ (Heavy-Light Decomposition)",
+      "stage": "stage-9",
+      "order": 2,
+      "prerequisites": [
+        "lca",
+        "euler-tour"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Chia cây thành chuỗi nặng, đánh số để mỗi chuỗi là một đoạn liên tiếp, trả lời truy vấn/cập nhật trên đường đi bằng segment tree (học trước ở Cấu trúc dữ liệu).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "centroid-decomposition",
+      "title": "Phân rã trọng tâm (Centroid Decomposition)",
+      "stage": "stage-9",
+      "order": 3,
+      "prerequisites": [
+        "tree-basics"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Tìm trọng tâm, dựng cây trọng tâm độ sâu O(log n), đếm cặp đỉnh có khoảng cách thỏa điều kiện, truy vấn đỉnh gần nhất được tô màu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
     }
   ]
 }

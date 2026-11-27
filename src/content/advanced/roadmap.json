@@ -1,0 +1,201 @@
+{
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Chia để trị, chia đôi tập và bitset",
+      "goal": "Chia bài toán qua điểm giữa, ghép hai nửa tập và tăng tốc bằng bitset khi độ phức tạp sát giới hạn.",
+      "order": 1
+    },
+    {
+      "id": "stage-2",
+      "title": "Xử lý truy vấn offline",
+      "goal": "Sắp xếp lại truy vấn và tìm kiếm nhị phân song song để giảm độ khó cấu trúc dữ liệu.",
+      "order": 2
+    },
+    {
+      "id": "stage-3",
+      "title": "Tối ưu quy hoạch động",
+      "goal": "Đưa quy hoạch động O(n^2) về O(n) hoặc O(n log n) bằng hàng đợi đơn điệu, chia để trị và bao lồi đường thẳng.",
+      "order": 3
+    }
+  ],
+  "topics": [
+    {
+      "id": "divide-and-conquer",
+      "title": "Chia để trị trên dãy",
+      "stage": "stage-1",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Khuôn mẫu chia đôi - giải hai nửa - xử lý phần đi qua điểm giữa: đoạn con tốt nhất đi qua điểm giữa, đếm cặp (i, j) nằm ở hai nửa thỏa điều kiện, phân tích O(n log n); đếm nghịch thế bằng merge sort chỉ nhắc lại như bài tập.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "meet-in-the-middle",
+      "title": "Chia đôi tập (meet in the middle)",
+      "stage": "stage-1",
+      "order": 2,
+      "prerequisites": [
+        "divide-and-conquer"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Chia n đến 40 phần tử thành hai nửa, liệt kê 2^(n/2) tổng mỗi nửa rồi ghép bằng sắp xếp + hai con trỏ/chặt nhị phân hoặc hash.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "bitset-optimization",
+      "title": "Tối ưu bằng bitset",
+      "stage": "stage-1",
+      "order": 3,
+      "prerequisites": [],
+      "difficulty": 4,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "std::bitset và chi phí n/64, tăng tốc subset sum, bao đóng bắc cầu, đếm tam giác trong đồ thị; nhận biết khi nào bitset giúp lọt thời gian.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "offline-queries",
+      "title": "Xử lý truy vấn offline",
+      "stage": "stage-2",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Sắp xếp truy vấn theo đầu mút/giá trị kết hợp BIT hoặc DSU, đảo ngược thời gian để biến xóa thành thêm, đếm số phân biệt trên đoạn offline. Mở rộng cuối bài: CDQ, cập nhật nửa trái ảnh hưởng truy vấn nửa phải, đếm điểm trội 3 chiều.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "parallel-binary-search",
+      "title": "Tìm kiếm nhị phân song song",
+      "stage": "stage-2",
+      "order": 2,
+      "prerequisites": [
+        "offline-queries"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Chặt nhị phân đáp án cho nhiều truy vấn cùng lúc, mỗi vòng mô phỏng các cập nhật một lần bằng BIT/DSU; tổng O((n + q) log n log C).",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "dp-monotonic-queue-opt",
+      "title": "Tối ưu QHĐ bằng hàng đợi đơn điệu và cấu trúc dữ liệu",
+      "stage": "stage-3",
+      "order": 1,
+      "prerequisites": [],
+      "difficulty": 4,
+      "hsgRelevance": "important",
+      "level": "thpt",
+      "estimatedHours": 2,
+      "summary": "Nhận dạng dp[i] = min trong cửa sổ trượt của dp[j] + f(j): tối ưu bằng deque đơn điệu, max tiền tố, hoặc segment tree khi điều kiện j phức tạp.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "dp-divide-conquer-opt",
+      "title": "Tối ưu QHĐ chia để trị và Knuth",
+      "stage": "stage-3",
+      "order": 2,
+      "prerequisites": [
+        "dp-monotonic-queue-opt",
+        "divide-and-conquer"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Điều kiện điểm chia tối ưu đơn điệu (opt), tối ưu dp chia k nhóm từ O(k n^2) xuống O(k n log n); tối ưu Knuth cho QHĐ trên đoạn và Aliens trick (WQS binary search) để bỏ chiều số nhóm, cả hai ở mức giới thiệu.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    },
+    {
+      "id": "convex-hull-trick",
+      "title": "Convex Hull Trick và Li Chao tree",
+      "stage": "stage-3",
+      "order": 3,
+      "prerequisites": [
+        "dp-monotonic-queue-opt"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 2,
+      "summary": "Viết chuyển trạng thái dạng min của các đường thẳng, duy trì bao lồi với hệ số góc đơn điệu bằng deque, Li Chao tree cho trường hợp tổng quát.",
+      "intuition": "",
+      "keyIdeas": [],
+      "complexity": {
+        "time": "",
+        "space": ""
+      },
+      "pitfalls": [],
+      "visualizationIdea": "",
+      "references": []
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+import type { TopicContent } from '../../types';
+
+const content: TopicContent = {
+  id: 'sqrt-decomposition',
+  sections: [
+    {
+      heading: 'Ý tưởng',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Chia căn giải các bài **truy vấn đoạn** (tính tổng, đếm, tìm min trên đoạn `[l, r]`) có xen kẽ cập nhật. Ý tưởng: cắt mảng `n` phần tử thành các **khối** liên tiếp, mỗi khối dài khoảng `B = √n`, và lưu sẵn đáp án của từng khối.',
+        },
+        {
+          type: 'p',
+          text: 'Một đoạn `[l, r]` bất kỳ gồm: một phần lẻ ở khối đầu, một số khối **nằm trọn**, một phần lẻ ở khối cuối. Phần lẻ duyệt từng phần tử (không quá `2B`), khối trọn lấy đáp án có sẵn (không quá `n / B`). Chọn `B ≈ √n` thì mỗi truy vấn chỉ tốn `O(√n)`.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ: `a = [2, 4, 1 | 5, 3, 6 | 2, 1, 4]`, `B = 3`, tổng các khối là `7, 14, 7`. Tổng đoạn `[2, 8]` (đánh số từ 1) = phần lẻ `4 + 1` + khối giữa `14` + phần lẻ `2 + 1` = **22**.',
+        },
+        {
+          type: 'p',
+          text: '**Thuật toán Mo** dùng khi các truy vấn được cho trước hết (offline) và không có cập nhật. Ta sắp xếp truy vấn theo **khối chứa `l`**, cùng khối thì theo `r` tăng dần, rồi trượt hai đầu `L`, `R` từ đáp án truy vấn trước sang truy vấn sau, mỗi bước thêm hoặc bớt đúng một phần tử.',
+        },
+      ],
+    },
+    {
+      heading: 'Thuật toán',
+      blocks: [
+        {
+          type: 'steps',
+          items: [
+            '**Chia căn.** Chọn `B = √n`; phần tử `i` (đánh số từ 0) thuộc khối `i / B`. Tính `sum[k]` = tổng khối `k`.',
+            '**Cập nhật điểm** `a[i] = x`: sửa `sum[i / B] += x - a[i]` rồi gán `a[i] = x`, tốn `O(1)`.',
+            '**Truy vấn** `[l, r]`: nếu `l` và `r` cùng khối thì cộng tay; ngược lại cộng phần lẻ đầu, các `sum[k]` ở giữa, phần lẻ cuối. Tốn `O(√n)`.',
+            '**Mo.** Sắp xếp truy vấn theo cặp `(l / B, r)`. Bắt đầu với đoạn rỗng `L = 0, R = -1`.',
+            'Với mỗi truy vấn: mở rộng `R` sang phải và `L` sang trái trước (hàm `add`), sau đó mới thu hẹp (hàm `remove`), rồi ghi đáp án vào đúng vị trí ban đầu của truy vấn.',
+            'Tổng số bước trượt là `O((n + q)√n)`: trong một khối `R` chỉ tăng (tối đa `n` bước), còn `L` mỗi truy vấn chỉ dịch trong phạm vi một khối (tối đa `B` bước).',
+          ],
+        },
+        {
+          type: 'table',
+          headers: ['Cách làm', 'Cập nhật', 'Truy vấn', 'Khi nào dùng'],
+          rows: [
+            ['Duyệt trâu', '`O(1)`', '`O(n)`', 'n, q nhỏ'],
+            ['Chia căn', '`O(1)` hoặc `O(√n)`', '`O(√n)`', 'Phép gộp khó cài bằng segment tree, cần code nhanh'],
+            ['Mo (offline)', 'Không hỗ trợ', 'Tổng `O((n + q)√n)`', 'Đếm số giá trị phân biệt, tần suất trên đoạn'],
+            ['Segment tree', '`O(log n)`', '`O(log n)`', 'Phép gộp có tính kết hợp, cần chạy nhanh'],
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Ghi nhớ khi thi',
+      blocks: [
+        {
+          type: 'callout',
+          tone: 'tip',
+          title: 'Mẹo cài đặt',
+          text: 'Với Mo, chỉ cần viết đúng hai hàm `add(i)` và `remove(i)` cập nhật đáp án hiện tại trong `O(1)`; phần sắp xếp và trượt luôn giống nhau. Muốn nhanh hơn, cho khối lẻ sắp `r` tăng, khối chẵn sắp `r` giảm.',
+        },
+        {
+          type: 'callout',
+          tone: 'warn',
+          title: 'Bẫy hay gặp',
+          text: 'Trong Mo phải **mở rộng trước, thu hẹp sau**; làm ngược có lúc `L > R + 1` và mảng đếm bị âm. Nhớ lưu chỉ số gốc của truy vấn để in đáp án đúng thứ tự. Giá trị lớn (tới `10^9`) phải nén trước khi dùng làm chỉ số mảng đếm.',
+        },
+      ],
+    },
+  ],
+  code: [
+    {
+      title: 'Chia căn: gán một phần tử, tính tổng đoạn',
+      source: `// Input: n q, dãy a[1..n], q dòng: "1 i x" (gán a[i] = x) hoặc "2 l r" (in tổng a[l..r])
+// Output: mỗi truy vấn loại 2 in một dòng
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, q;
+    cin >> n >> q;
+    int B = max(1, (int)sqrt(n));          // kích thước khối
+    vector<long long> a(n), sum(n / B + 1, 0);
+    for (int i = 0; i < n; i++) {
+        cin >> a[i];
+        sum[i / B] += a[i];                // phần tử i thuộc khối i / B
+    }
+    while (q--) {
+        int type;
+        cin >> type;
+        if (type == 1) {
+            int i; long long x;
+            cin >> i >> x;
+            i--;
+            sum[i / B] += x - a[i];        // sửa tổng của khối chứa i
+            a[i] = x;
+        } else {
+            int l, r;
+            cin >> l >> r;
+            l--; r--;
+            long long res = 0;
+            int bl = l / B, br = r / B;
+            if (bl == br) {
+                for (int i = l; i <= r; i++) res += a[i];
+            } else {
+                for (int i = l; i < (bl + 1) * B; i++) res += a[i];  // lẻ đầu
+                for (int k = bl + 1; k < br; k++) res += sum[k];     // khối trọn
+                for (int i = br * B; i <= r; i++) res += a[i];       // lẻ cuối
+            }
+            cout << res << '\\n';
+        }
+    }
+    return 0;
+}
+`,
+      explain:
+        'Cập nhật `O(1)`, truy vấn `O(√n)`, tổng `O(n + q√n)`. Dùng `long long` cho tổng; chú ý khối cuối có thể ngắn hơn `B`.',
+    },
+    {
+      title: 'Thuật toán Mo: đếm số giá trị phân biệt trên đoạn',
+      source: `// Input: n q, dãy a[1..n] (a[i] <= 1e9), q dòng "l r"
+// Output: với mỗi truy vấn, số giá trị khác nhau trong a[l..r]
+#include <bits/stdc++.h>
+using namespace std;
+
+int n, q, B, cur = 0;
+vector<int> a, cnt;
+
+void add(int i) { if (cnt[a[i]]++ == 0) cur++; }     // giá trị mới xuất hiện
+void removeAt(int i) { if (--cnt[a[i]] == 0) cur--; } // giá trị biến mất
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    cin >> n >> q;
+    a.resize(n);
+    for (auto &x : a) cin >> x;
+    vector<int> vals(a);                       // nén giá trị về 0..n-1
+    sort(vals.begin(), vals.end());
+    vals.erase(unique(vals.begin(), vals.end()), vals.end());
+    for (auto &x : a) x = lower_bound(vals.begin(), vals.end(), x) - vals.begin();
+    cnt.assign(vals.size(), 0);
+
+    B = max(1, (int)sqrt(n));
+    vector<array<int, 3>> qs(q);               // {l, r, chỉ số gốc}
+    for (int i = 0; i < q; i++) {
+        cin >> qs[i][0] >> qs[i][1];
+        qs[i][0]--; qs[i][1]--;
+        qs[i][2] = i;
+    }
+    sort(qs.begin(), qs.end(), [](const array<int, 3> &x, const array<int, 3> &y) {
+        if (x[0] / B != y[0] / B) return x[0] / B < y[0] / B;
+        return x[1] < y[1];
+    });
+
+    vector<int> ans(q);
+    int L = 0, R = -1;                         // đoạn hiện tại đang rỗng
+    for (auto &[l, r, id] : qs) {
+        while (R < r) add(++R);                // mở rộng trước
+        while (L > l) add(--L);
+        while (R > r) removeAt(R--);           // thu hẹp sau
+        while (L < l) removeAt(L++);
+        ans[id] = cur;
+    }
+    for (int i = 0; i < q; i++) cout << ans[i] << '\\n';
+    return 0;
+}
+`,
+      explain:
+        'Độ phức tạp `O(n log n + q log q + (n + q)√n)`. Chỉ dùng được khi biết hết truy vấn từ đầu và `add`/`remove` chạy `O(1)`.',
+    },
+  ],
+};
+
+export default content;
