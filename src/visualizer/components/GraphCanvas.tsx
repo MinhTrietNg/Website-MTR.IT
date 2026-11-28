@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { EdgeState, NodeState, VizEdge, VizGraph } from '../types';
+import { GRAPH } from '../constants';
 
 export interface GraphCanvasProps {
   graph: VizGraph;
@@ -8,14 +9,17 @@ export interface GraphCanvasProps {
   badges?: Record<string, string>;
 }
 
-const R = 4.4; // bán kính đỉnh trong hệ viewBox
-const W_FS = 2.9; // cỡ chữ trọng số
-const B_FS = 2.5; // cỡ chữ nhãn phụ
-const B_H = 3.8; // chiều cao nhãn phụ
-const CH = 0.62; // bề ngang một ký tự mono theo em
-const MARGIN = 7; // lề quanh đồ thị để chừa chỗ cho nhãn phụ
-const CURVE = 5; // độ cong của cặp cạnh ngược chiều
-const LABEL_MIN = 3.0; // cỡ chữ đỉnh nhỏ nhất (≈ 11px ở khung 1366)
+// Số đo hệ viewBox dùng chung (constants.ts).
+const {
+  nodeR: R,
+  weightFs: W_FS,
+  badgeFs: B_FS,
+  badgeH: B_H,
+  charEm: CH,
+  margin: MARGIN,
+  curve: CURVE,
+  labelMin: LABEL_MIN,
+} = GRAPH;
 
 const NODE_TEXT: Record<NodeState, string> = {
   default: 'chưa xét',

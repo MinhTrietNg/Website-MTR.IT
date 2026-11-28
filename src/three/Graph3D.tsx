@@ -3,6 +3,7 @@ import type { VizGraph } from '@/visualizer/types';
 import type { CameraApi } from './Graph3DScene';
 import { SAMPLE_GRAPH } from './graphLayout';
 import SceneBoundary from './SceneBoundary';
+import GraphPoster from './GraphPoster';
 import {
   hasWebGL,
   readScenePalette,
@@ -25,40 +26,12 @@ export interface Graph3DProps {
   caption?: string;
 }
 
-/** Phương án dự phòng khi không có WebGL: vẽ phẳng bằng SVG. */
+/** Ảnh tĩnh của đồ thị: khung giữ chỗ khi đang nạp và phương án khi không có WebGL. */
 function FlatGraph({ graph }: { graph: VizGraph }) {
-  const pos = new Map(graph.nodes.map((n) => [n.id, n]));
   return (
-    <svg
-      className="g3d-flat"
-      viewBox="-6 -6 112 82"
-      role="img"
-      aria-label="Sơ đồ đồ thị (bản phẳng)"
-    >
-      {graph.edges.map((e) => {
-        const a = pos.get(e.from);
-        const b = pos.get(e.to);
-        if (!a || !b) return null;
-        return (
-          <line
-            key={e.id}
-            x1={a.x}
-            y1={a.y}
-            x2={b.x}
-            y2={b.y}
-            className="g3d-flat-edge"
-          />
-        );
-      })}
-      {graph.nodes.map((n) => (
-        <g key={n.id} transform={`translate(${n.x} ${n.y})`}>
-          <circle r={4.2} className="g3d-flat-node" />
-          <text className="g3d-flat-label" dy="0.35em">
-            {n.label ?? n.id}
-          </text>
-        </g>
-      ))}
-    </svg>
+    <div className="g3d-flat">
+      <GraphPoster graph={graph} />
+    </div>
   );
 }
 
@@ -192,7 +165,8 @@ export default function Graph3D({ graph, height = 320, caption, animate = 'none'
             <Suspense
               fallback={
                 <div className="g3d-loading" role="status">
-                  Đang tải mô hình 3D…
+                  <FlatGraph graph={g} />
+                  <span>Đang tải mô hình 3D…</span>
                 </div>
               }
             >

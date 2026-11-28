@@ -39,6 +39,8 @@ const COL_W = 0.8;
 const COL_GAP = 0.25;
 const MAX_H = 3.2;
 const FLAT_H = 1.0;
+/** Cột giá trị 0 vẫn cao đủ để thấy khối và nhãn (trạng thái đầu không "phẳng"). */
+const MIN_H = 0.35;
 
 function numeric(v: string): number | null {
   const t = v.trim();
@@ -155,7 +157,7 @@ export default function Board3DScene({
       f.values.map((v) => {
         const k = numeric(v);
         if (k === null || max === 0) return v.trim() === '' ? 0.05 : FLAT_H;
-        return Math.max(0.08, (Math.abs(k) / max) * MAX_H);
+        return MIN_H + (Math.abs(k) / max) * (MAX_H - MIN_H);
       }),
     );
     const width = n * COL_W + (n - 1) * COL_GAP;

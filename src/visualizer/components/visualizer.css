@@ -277,6 +277,40 @@
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
+/* Bản sao ẩn để đo khối Biến với giá trị dài nhất (cao 0, không tạo vùng cuộn). */
+.viz-player__rail {
+  position: relative;
+}
+.viz-rail-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Dải dưới cảnh bảng: tiêu đề "Biến" nằm cùng hàng với chip để dải thấp lại. */
+@container viz (min-width: 640px) {
+  .viz-player--board .viz-struct--vars {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .viz-player--board .viz-struct--vars .viz-struct__title {
+    flex: none;
+    margin: 0;
+    line-height: 24px;
+  }
+  .viz-player--board .viz-vars {
+    flex: 1;
+    min-width: 0;
+  }
+  .viz-player--nostrip .viz-player__rail {
+    display: none;
+  }
+}
 .viz-player__rail:focus-visible,
 .viz-code__scroll:focus-visible,
 .viz-board__scroll:focus-visible {

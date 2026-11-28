@@ -14,6 +14,75 @@ export const VIZ_LIMITS = {
 /** Thời lượng một bước khi tự chạy ở tốc độ 1× (ms). */
 export const STEP_MS = 1100;
 
+/** Số đo (px) bố cục player tính bằng JS. */
+export const PLAYER = {
+  /** Thẻ mô tả bước: cao theo câu dài nhất, trong khoảng này. */
+  descMin: 64,
+  descMax: 150,
+  /** Dải biến/cấu trúc dưới cảnh bảng: cao theo nội dung trong khoảng này
+   *  (trần khớp --viz-strip-h gọn: 112; vượt trần thì giữ số đo của CSS). */
+  stripMin: 52,
+  stripMax: 112,
+} as const;
+
+/** Số đo của cảnh đồ thị SVG, theo đơn vị hệ viewBox. */
+export const GRAPH = {
+  /** Bán kính đỉnh. */
+  nodeR: 4.4,
+  /** Cỡ chữ trọng số cạnh. */
+  weightFs: 2.9,
+  /** Cỡ chữ và chiều cao nhãn phụ. */
+  badgeFs: 2.5,
+  badgeH: 3.8,
+  /** Bề ngang một ký tự mono theo em. */
+  charEm: 0.62,
+  /** Lề quanh đồ thị để chừa chỗ cho nhãn phụ. */
+  margin: 7,
+  /** Độ cong của cặp cạnh ngược chiều. */
+  curve: 5,
+  /** Cỡ chữ đỉnh nhỏ nhất (≈ 11px ở khung 1366). */
+  labelMin: 3.0,
+} as const;
+
+/** Dữ liệu tối thiểu để kiểm tra giới hạn (tránh phụ thuộc vòng với types.ts). */
+interface LimitStep {
+  description: string;
+  board?: { rows: { cells: unknown[] }[] };
+}
+
+/**
+ * Cảnh báo console (chỉ ở DEV) khi trace vượt giới hạn khuyến nghị.
+ *
+ * Parameters
+ * ----------
+ * id : mã bài mô phỏng, in kèm cảnh báo.
+ * steps : các bước của trace.
+ */
+export function checkVizLimits(id: string, steps: readonly LimitStep[]): void {
+  if (!import.meta.env.DEV) return;
+  const issues: string[] = [];
+  let longest = 0;
+  let maxRows = 0;
+  let maxCols = 0;
+  for (const s of steps) {
+    longest = Math.max(longest, [...s.description].length);
+    const rows = s.board?.rows ?? [];
+    maxRows = Math.max(maxRows, rows.length);
+    for (const r of rows) maxCols = Math.max(maxCols, r.cells.length);
+  }
+  // Mức khuyến nghị của mô tả chỉ là hướng dẫn soạn bài; cảnh báo khi vượt Max.
+  if (longest > VIZ_LIMITS.stepDescMax) {
+    issues.push(`mô tả bước dài ${longest} ký tự (Max ${VIZ_LIMITS.stepDescMax})`);
+  }
+  if (maxRows > VIZ_LIMITS.boardRowsMax) {
+    issues.push(`bảng ${maxRows} hàng (khuyến nghị ≤ ${VIZ_LIMITS.boardRowsMax})`);
+  }
+  if (maxCols > VIZ_LIMITS.boardColsMax) {
+    issues.push(`bảng ${maxCols} cột (khuyến nghị ≤ ${VIZ_LIMITS.boardColsMax})`);
+  }
+  if (issues.length > 0) console.warn(`[VIZ_LIMITS] ${id}: ${issues.join('; ')}`);
+}
+
 /** Số đo (px) của cảnh bảng — khớp với biến trong visualizer.css. */
 export const BOARD = {
   gap: 4,

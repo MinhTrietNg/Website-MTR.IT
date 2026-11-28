@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { loadVisualization } from './registry';
-import type { AlgorithmVisualization, CellState, TraceStep } from './types';
+import type { AlgorithmVisualization, CellState, StructureView, TraceStep } from './types';
 import CodePanel from './components/CodePanel';
 import GraphCanvas from './components/GraphCanvas';
 import BoardCanvas from './components/BoardCanvas';
@@ -10,7 +10,10 @@ import Controls from './components/Controls';
 import type { Speed } from './components/Controls';
 import Legend from './components/Legend';
 import { useElementSize, usePrefersReducedMotion } from './hooks';
+import { PLAYER, STEP_MS, checkVizLimits } from './constants';
 import './components/visualizer.css';
+
+const { stripMin: STRIP_MIN, stripMax: STRIP_MAX } = PLAYER;
 
 export interface CodeTracePlayerProps {
   /** Topic id; phải có file tương ứng trong `algorithms/`. */
@@ -25,9 +28,6 @@ type LoadState =
 
 /** Player đang giữ phím tắt mức trang (chỉ một player nhận phím). */
 let keyOwner: symbol | null = null;
-
-/** Thời gian mỗi bước ở tốc độ 1× (ms). */
-const BASE_DELAY = 1100;
 
 const CELL_ORDER: CellState[] = [
   'default',
@@ -94,6 +94,10 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       return err instanceof Error ? err : new Error(String(err));
     }
   }, [viz]);
+  // DEV: cảnh báo khi mô tả bước hoặc bảng vượt giới hạn khuyến nghị.
+  useEffect(() => {
+    if (Array.isArray(trace)) checkVizLimits(viz.id, trace);
+  }, [viz.id, trace]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
@@ -141,7 +145,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     }
     const cs = getComputedStyle(d);
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-    const h = Math.min(150, Math.max(64, Math.ceil(max + pad)));
+    const h = Math.min(PLAYER.descMax, Math.max(PLAYER.descMin, Math.ceil(max + pad)));
     setStepH((prev) => (prev === h ? prev : h));
   }, [longest, descSize.width, trace]);
 
@@ -169,12 +173,21 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     const seenVar = new Set<string>();
     const badgeChars: Record<string, number> = {};
     const cellSeen = new Set<CellState>();
+    // Giá trị dài nhất của từng biến, để đo dải biến một lần cho cả trace.
+    const varLongest: Record<string, string> = {};
+    // Mỗi cấu trúc (theo tiêu đề) lấy bản có nhiều phần tử nhất trong trace.
+    const fullest = new Map<string, StructureView>();
     for (const s of steps) {
-      for (const k of Object.keys(s.variables ?? {})) {
+      for (const v of s.structures) {
+        const cur = fullest.get(v.title);
+        if (!cur || v.items.length > cur.items.length) fullest.set(v.title, v);
+      }
+      for (const [k, v] of Object.entries(s.variables ?? {})) {
         if (!seenVar.has(k)) {
           seenVar.add(k);
           varNames.push(k);
         }
+        if (v.length > (varLongest[k] ?? '').length) varLongest[k] = v;
       }
       for (const [id, b] of Object.entries(s.badges ?? {})) {
         badgeChars[id] = Math.max(badgeChars[id] ?? 0, [...b].length);
@@ -186,8 +199,32 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     const cellStates = CELL_ORDER.filter((c) => cellSeen.has(c));
     const boards = steps.map((s) => s.board);
     const hasBoard = boards.some((b) => b !== undefined);
-    return { isBoard, hasBoard, varNames, badgeChars, cellStates, boards };
+    const structsMax = [...fullest.values()];
+    return { isBoard, hasBoard, varNames, varLongest, structsMax, badgeChars, cellStates, boards };
   }, [viz, steps]);
+
+  // Cảnh bảng: dải dưới chỉ cao vừa nội dung nhiều nhất của cả trace (đo một lần
+  // bằng bản sao ẩn: giá trị biến dài nhất, mỗi cấu trúc ở lúc nhiều phần tử nhất),
+  // phần dư nhường cho cảnh. Không có biến lẫn cấu trúc thì dải thu về 0. Số đo cố
+  // định suốt trace nên không vùng nào xê dịch giữa các bước.
+  const fitStrip = derived.isBoard;
+  const stripEmpty = derived.varNames.length === 0 && derived.structsMax.length === 0;
+  const railRef = useRef<HTMLElement>(null);
+  const railMeasureRef = useRef<HTMLDivElement>(null);
+  const railSize = useElementSize(railRef);
+  const [stripH, setStripH] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!fitStrip) return;
+    if (stripEmpty) {
+      setStripH(0);
+      return;
+    }
+    const m = railMeasureRef.current;
+    if (!m || railSize.width === 0) return;
+    const h = Math.ceil(m.offsetHeight);
+    const next = h > STRIP_MAX ? null : Math.max(STRIP_MIN, h);
+    setStripH((prev) => (prev === next ? prev : next));
+  }, [fitStrip, stripEmpty, railSize.width]);
 
   // Tự chạy bước tiếp theo khi đang phát; dừng ở bước cuối.
   useEffect(() => {
@@ -196,7 +233,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       setPlaying(false);
       return;
     }
-    const t = window.setTimeout(() => setIndex((i) => Math.min(i + 1, last)), BASE_DELAY / speed);
+    const t = window.setTimeout(() => setIndex((i) => Math.min(i + 1, last)), STEP_MS / speed);
     return () => window.clearTimeout(t);
   }, [playing, index, last, speed]);
 
@@ -338,6 +375,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     focused ? 'viz-player--focus' : '',
     legendOpen ? '' : 'viz-player--nolegend',
     `viz-player--panel-${panel}`,
+    fitStrip && stripH === 0 ? 'viz-player--nostrip' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -356,7 +394,12 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       <h2 className="viz-sr">{viz.title}</h2>
       <div
         className="viz-player__grid"
-        style={stepH ? ({ '--viz-step-h': `${stepH}px` } as CSSProperties) : undefined}
+        style={
+          {
+            ...(stepH ? { '--viz-step-h': `${stepH}px` } : {}),
+            ...(fitStrip && stripH !== null ? { '--viz-strip-h': `${stripH}px` } : {}),
+          } as CSSProperties
+        }
       >
         <div className="viz-player__code">
           <CodePanel code={viz.code} line={step.line} reducedMotion={reducedMotion} />
@@ -446,12 +489,23 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
           </span>
         </div>
 
-        <aside className="viz-player__rail" aria-label="Biến và cấu trúc dữ liệu" tabIndex={0}>
+        <aside ref={railRef} className="viz-player__rail" aria-label="Biến và cấu trúc dữ liệu" tabIndex={0}>
           <StructurePanel
             structures={step.structures}
             variables={step.variables}
             varNames={derived.varNames}
           />
+          {fitStrip && !stripEmpty && (
+            <div className="viz-rail-measure" aria-hidden="true">
+              <div ref={railMeasureRef}>
+                <StructurePanel
+                  structures={derived.structsMax}
+                  variables={derived.varLongest}
+                  varNames={derived.varNames}
+                />
+              </div>
+            </div>
+          )}
         </aside>
 
         <div className="viz-player__dock">
