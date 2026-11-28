@@ -20,29 +20,27 @@ export interface Size {
   height: number;
 }
 
-/** Kích thước nội dung của phần tử, cập nhật qua ResizeObserver (gộp theo khung hình). */
+/**
+ * Kích thước khung (clientWidth/clientHeight) của phần tử, cập nhật qua ResizeObserver.
+ *
+ * Đo ngay trong callback của ResizeObserver (trình duyệt đã gộp theo khung hình),
+ * không chờ requestAnimationFrame: tab bị hạn chế vòng vẽ vẫn nhận số đo mới.
+ */
 export function useElementSize(ref: RefObject<HTMLElement | null>): Size {
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let raf = 0;
     const measure = () => {
-      raf = 0;
       const w = el.clientWidth;
       const h = el.clientHeight;
       setSize((s) => (s.width === w && s.height === h ? s : { width: w, height: h }));
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => {
-      if (!raf) raf = requestAnimationFrame(measure);
-    });
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => {
-      ro.disconnect();
-      if (raf) cancelAnimationFrame(raf);
-    };
+    return () => ro.disconnect();
   }, [ref]);
   return size;
 }

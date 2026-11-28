@@ -226,6 +226,30 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     setStripH((prev) => (prev === next ? prev : next));
   }, [fitStrip, stripEmpty, railSize.width]);
 
+  // Dải/panel dữ liệu tự cuộn (chỉ trong khung của nó, không cuộn trang) tới phần tử
+  // đang xét hoặc vừa thêm, để trên điện thoại không phải tự tìm trong danh sách dài.
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail || rail.offsetParent === null) return;
+    const live = [...rail.querySelectorAll<HTMLElement>(
+      '.viz-item--active, .viz-item--new, .viz-cell--active, .viz-cell--new',
+    )].filter((e) => !e.closest('.viz-rail-measure'));
+    const target = live[0];
+    if (!target) return;
+    // Đi từ phần tử lên tới rail, chỉnh scrollTop của từng khung cuộn trên đường đi.
+    let box = target.parentElement;
+    while (box && rail.contains(box)) {
+      if (box.scrollHeight > box.clientHeight + 1) {
+        const b = box.getBoundingClientRect();
+        const r = target.getBoundingClientRect();
+        if (r.top < b.top) box.scrollTop -= b.top - r.top + 4;
+        else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 4;
+      }
+      if (box === rail) break;
+      box = box.parentElement;
+    }
+  }, [index, panel]);
+
   // Tự chạy bước tiếp theo khi đang phát; dừng ở bước cuối.
   useEffect(() => {
     if (!playing) return;
@@ -274,6 +298,10 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     setPlaying(false);
     setIndex(0);
   }, []);
+  const toEnd = useCallback(() => {
+    setPlaying(false);
+    setIndex(last);
+  }, [last]);
   const seek = useCallback((i: number) => {
     setPlaying(false);
     setIndex(i);
@@ -284,6 +312,8 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   /** Xử lý phím tắt; trả về true nếu đã dùng phím. */
   const handleKey = (e: { key: string; target: EventTarget | null; ctrlKey: boolean; altKey: boolean; metaKey: boolean }, global: boolean): boolean => {
     if (e.ctrlKey || e.altKey || e.metaKey) return false;
+    // Menu chủ đề đang mở: phím thuộc về menu, player không nhận.
+    if (document.documentElement.classList.contains('is-menu-open')) return false;
     const el = e.target instanceof HTMLElement ? e.target : null;
     if (el) {
       const tag = el.tagName;
@@ -306,6 +336,9 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
         return true;
       case 'Home':
         reset();
+        return true;
+      case 'End':
+        toEnd();
         return true;
       case 'f':
       case 'F':
@@ -389,7 +422,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       role="region"
       data-step={Math.min(index, last)}
       data-total={total}
-      aria-label={`Mô phỏng ${viz.title}. Phím cách: chạy hoặc dừng; mũi tên trái, phải: lùi, tới; Home: về đầu; F: tập trung.`}
+      aria-label={`Mô phỏng ${viz.title}. Phím cách: chạy hoặc dừng; mũi tên trái, phải: lùi, tới; Home, End: về đầu, về cuối; F: tập trung.`}
     >
       <h2 className="viz-sr">{viz.title}</h2>
       <div
@@ -470,19 +503,19 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
         <div className="viz-player__tabs" role="group" aria-label="Chọn bảng hiển thị">
           <button
             type="button"
-            className={`viz-tab${panel === 'code' ? ' viz-tab--on' : ''}`}
-            aria-pressed={panel === 'code'}
-            onClick={() => setPanel('code')}
-          >
-            Code
-          </button>
-          <button
-            type="button"
             className={`viz-tab${panel === 'data' ? ' viz-tab--on' : ''}`}
             aria-pressed={panel === 'data'}
             onClick={() => setPanel('data')}
           >
             Dữ liệu
+          </button>
+          <button
+            type="button"
+            className={`viz-tab${panel === 'code' ? ' viz-tab--on' : ''}`}
+            aria-pressed={panel === 'code'}
+            onClick={() => setPanel('code')}
+          >
+            Code
           </button>
           <span className="viz-runline" aria-hidden="true" title={runLine.text}>
             <b>{runLine.no}</b> {runLine.text}

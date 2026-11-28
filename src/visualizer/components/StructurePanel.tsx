@@ -93,7 +93,7 @@ export default function StructurePanel({ structures, variables, varNames }: Stru
             {varNames.map((k) => (
               <div key={k} className="viz-var">
                 <dt>{k}</dt>
-                <dd>{variables?.[k] ?? '—'}</dd>
+                <dd title={variables?.[k]}>{variables?.[k] ?? '—'}</dd>
               </div>
             ))}
           </dl>
