@@ -705,13 +705,14 @@
 .viz-board__cols,
 .viz-board__row {
   display: grid;
-  grid-template-columns: repeat(var(--cols), var(--cell-size));
+  /* --col-tpl: bề rộng riêng từng cột khi có giá trị dài (mặc định ô vuông đều). */
+  grid-template-columns: var(--col-tpl, repeat(var(--cols), var(--cell-size)));
   gap: var(--cell-gap);
   align-items: end;
 }
 .viz-board__cols:has(.viz-board__corner),
 .viz-board__row:has(.viz-board__rowlabel) {
-  grid-template-columns: var(--label-w) repeat(var(--cols), var(--cell-size));
+  grid-template-columns: var(--label-w) var(--col-tpl, repeat(var(--cols), var(--cell-size)));
 }
 .viz-board__cols {
   position: sticky;
@@ -758,7 +759,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--cell-size);
+  width: 100%;
+  min-width: var(--cell-size);
   height: var(--cell-size);
   border-radius: var(--radius-sm);
   background: var(--viz-cell-bg);
@@ -911,6 +913,18 @@
   align-items: center;
   transition: transform var(--dur-slow) var(--ease);
   will-change: transform;
+}
+/* Con trỏ gộp vào nhãn hàng (bảng có nhiều hàng mang con trỏ). */
+.viz-ptr-inline {
+  --ptr: var(--text-muted);
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--ptr);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ptr);
+  font-weight: 700;
+  line-height: 14px;
 }
 .viz-ptr--lo {
   --ptr: var(--viz-frontier);

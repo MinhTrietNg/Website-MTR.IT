@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import type { BoardPointer, BoardRow, BoardView, CellState } from '../types';
 import { useElementSize } from '../hooks';
+import { BOARD } from '../constants';
 
 export interface BoardCanvasProps {
   /** Bảng của mọi bước, để giữ bố cục (số cột, làn con trỏ, thang cột) ổn định. */
@@ -24,15 +25,27 @@ export const CELL_TEXT: Record<CellState, string> = {
   muted: 'Đã loại',
 };
 
-/* Số đo (px) — khớp với biến trong visualizer.css. */
-const GAP = 4;
-const CELL_MIN = 22;
-const CELL_MAX = 56;
-const LABEL_W = 56;
-const COL_LABEL_H = 20;
-const LANE_H = 22;
-const LANE_STEP = 18;
-const PAD = 12;
+const {
+  gap: GAP,
+  cellMin: CELL_MIN,
+  cellMax: CELL_MAX,
+  labelW: LABEL_W,
+  colLabelH: COL_LABEL_H,
+  laneH: LANE_H,
+  laneStep: LANE_STEP,
+  pad: PAD,
+} = BOARD;
+
+/** Toạ độ tâm cột theo chỉ số (px, tính từ mép trái vùng ô). */
+type ColX = (index: number) => number;
+
+/** Hệ số bề ngang một ký tự mono so với cỡ chữ. */
+const MONO_RATIO = 0.62;
+
+/** Chữ hiển thị của con trỏ khi gộp vào nhãn hàng, ví dụ "j=3". */
+function inlinePointerText(p: BoardPointer, colLabels?: string[]): string {
+  return `${p.label}=${colLabels?.[p.index] ?? p.index}`;
+}
 
 /** Ước lượng bề ngang chip con trỏ (mono 12px). */
 function chipWidth(label: string): number {
@@ -43,12 +56,12 @@ function chipWidth(label: string): number {
  * Xếp con trỏ vào các tầng để chip không chồng nhau: tầng 0 sát hàng,
  * con trỏ trùng/kề nhau mà chip rộng hơn ô thì xuống tầng dưới.
  */
-function layoutPointers(pointers: BoardPointer[], cell: number): Map<string, number> {
+function layoutPointers(pointers: BoardPointer[], colX: ColX): Map<string, number> {
   const sorted = [...pointers].sort((a, b) => a.index - b.index || a.label.localeCompare(b.label));
   const levelEnds: number[] = [];
   const out = new Map<string, number>();
   for (const p of sorted) {
-    const cx = p.index * (cell + GAP) + cell / 2;
+    const cx = colX(p.index);
     const w = chipWidth(p.label);
     const left = cx - w / 2;
     let lv = levelEnds.findIndex((end) => end + 2 <= left);
@@ -115,41 +128,74 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
     // Độ dài nhãn hàng và giá trị ô dài nhất (để đặt bề rộng nhãn và cỡ chữ ô).
     let labelChars = 0;
     let valueChars = 1;
+    // Giá trị dài nhất của từng cột; số ký tự con trỏ khi gộp vào nhãn hàng.
+    const colChars: number[] = [];
+    const ptrRows = new Set<number>();
+    let ptrChars = 0;
     for (const b of boards) {
-      for (const r of b?.rows ?? []) {
+      b?.rows.forEach((r, ri) => {
         labelChars = Math.max(labelChars, [...(r.label ?? '')].length);
         if (r.display !== 'bars') {
-          for (const c of r.cells) valueChars = Math.max(valueChars, [...c.value].length);
+          r.cells.forEach((c, ci) => {
+            const len = [...c.value].length;
+            valueChars = Math.max(valueChars, len);
+            colChars[ci] = Math.max(colChars[ci] ?? 0, len);
+          });
         }
-      }
+        if (r.pointers && r.pointers.length > 0) {
+          ptrRows.add(ri);
+          const t = r.pointers.map((p) => inlinePointerText(p, b.colLabels)).join(' ');
+          ptrChars = Math.max(ptrChars, [...t].length + 1);
+        }
+      });
     }
-    return { cols, rows, hasLabel, hasColLabels, hasCaption, barsMax, isBars, labelChars, valueChars };
+    return {
+      cols,
+      rows,
+      hasLabel,
+      hasColLabels,
+      hasCaption,
+      barsMax,
+      isBars,
+      labelChars,
+      valueChars,
+      colChars,
+      ptrRowCount: ptrRows.size,
+      ptrChars,
+    };
   }, [boards]);
 
+  // Bảng có nhiều hàng mang con trỏ (DP, quay lui, sàng): gộp con trỏ vào nhãn hàng
+  // thay vì dành một làn riêng cho mỗi hàng, để bảng vừa khung với ô đủ lớn.
+  const inlinePtrs = !compact && shape.ptrRowCount >= BOARD.inlinePointerRows;
+  const labelChars = shape.labelChars + (inlinePtrs ? shape.ptrChars : 0);
   // Nhãn hàng rộng theo nhãn dài nhất (mono 12px ≈ 7.3px/ký tự), trong khoảng 56–150px.
-  const labelW = shape.hasLabel
-    ? Math.min(150, Math.max(LABEL_W, Math.ceil(shape.labelChars * 7.3) + 16))
-    : 0;
+  const labelW =
+    shape.hasLabel || inlinePtrs
+      ? Math.min(BOARD.labelWMax, Math.max(LABEL_W, Math.ceil(labelChars * 7.3) + 16))
+      : 0;
   const n = Math.max(1, shape.cols);
   const avail = Math.max(0, size.width - 2 * PAD - labelW);
-  const cellMax = compact ? 40 : CELL_MAX;
+  const cellMax = compact ? BOARD.cellMaxCompact : CELL_MAX;
   const cellW = Math.floor((avail + GAP) / n) - GAP;
 
   // Số tầng con trỏ lớn nhất của mỗi hàng qua mọi bước (giữ chiều cao làn ổn định).
   // Tính với cỡ ô theo bề ngang; chênh lệch nhỏ khi ô co theo chiều cao là chấp nhận được.
   const laneLevels = useMemo(() => {
     const levels: number[] = [];
+    if (inlinePtrs) return levels;
     const c = Math.max(CELL_MIN, Math.min(cellMax, cellW));
+    const colX: ColX = (i) => i * (c + GAP) + c / 2;
     for (const b of boards) {
       b?.rows.forEach((r, ri) => {
         if (!r.pointers || r.pointers.length === 0) return;
-        const lv = layoutPointers(r.pointers, c);
+        const lv = layoutPointers(r.pointers, colX);
         const max = Math.max(...lv.values()) + 1;
         levels[ri] = Math.max(levels[ri] ?? 0, max);
       });
     }
     return levels;
-  }, [boards, cellW, cellMax]);
+  }, [boards, cellW, cellMax, inlinePtrs]);
 
   // Co ô theo cả chiều cao: toàn bảng vừa khung nếu có thể (tối thiểu CELL_MIN).
   let cellH = Infinity;
@@ -166,6 +212,27 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
     if (cellRows > 0) cellH = Math.floor((size.height - fixed) / cellRows);
   }
   const cell = Math.max(CELL_MIN, Math.min(cellMax, cellW, cellH));
+
+  // Chữ trong ô co theo giá trị dài nhất (tối thiểu 9px); cột nào vẫn không đủ chỗ
+  // thì rộng ra theo giá trị dài nhất của cột (cảnh cuộn ngang) thay vì cắt chữ.
+  const cellFs = Math.max(9, Math.min(14, Math.floor((cell - 6) / (shape.valueChars * MONO_RATIO))));
+  const colW = useMemo(
+    () =>
+      Array.from({ length: n }, (_, ci) =>
+        Math.max(cell, Math.ceil((shape.colChars[ci] ?? 0) * cellFs * MONO_RATIO) + 6),
+      ),
+    [n, cell, cellFs, shape.colChars],
+  );
+  const wide = colW.some((w) => w > cell);
+  const colX = useMemo<ColX>(() => {
+    const left: number[] = [];
+    let x = 0;
+    for (const w of colW) {
+      left.push(x);
+      x += w + GAP;
+    }
+    return (i) => (left[i] ?? i * (cell + GAP)) + (colW[i] ?? cell) / 2;
+  }, [colW, cell]);
 
   // Chiều cao vùng cột (bars) lấp phần còn lại của khung.
   const barsCount = shape.isBars.filter(Boolean).length;
@@ -232,8 +299,8 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
     '--cell-gap': `${GAP}px`,
     '--label-w': `${labelW}px`,
     '--cols': n,
-    // Chữ trong ô co theo giá trị dài nhất để không bị cắt giữa chừng (tối thiểu 9px).
-    '--cell-fs': `${Math.max(9, Math.min(14, Math.floor((cell - 6) / (shape.valueChars * 0.62))))}px`,
+    '--cell-fs': `${cellFs}px`,
+    ...(wide ? { '--col-tpl': colW.map((w) => `${w}px`).join(' ') } : {}),
   } as CSSProperties;
 
   const fontSmall = cell < 34;
@@ -268,8 +335,9 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
               key={ri}
               row={board?.rows[ri]}
               cols={n}
-              cell={cell}
+              colX={colX}
               labelW={labelW}
+              inlinePtrs={inlinePtrs}
               lanes={laneLevels[ri] ?? 0}
               bars={shape.isBars[ri] === true}
               barMax={shape.barsMax[ri] ?? 0}
@@ -286,8 +354,9 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
 interface RowViewProps {
   row: BoardRow | undefined;
   cols: number;
-  cell: number;
+  colX: ColX;
   labelW: number;
+  inlinePtrs: boolean;
   lanes: number;
   bars: boolean;
   barMax: number;
@@ -295,11 +364,12 @@ interface RowViewProps {
   colLabels?: string[];
 }
 
-function RowView({ row, cols, cell, labelW, lanes, bars, barMax, barArea, colLabels }: RowViewProps) {
+function RowView(props: RowViewProps) {
+  const { row, cols, colX, labelW, inlinePtrs, lanes, bars, barMax, barArea, colLabels } = props;
   const name = row?.label ?? '';
   const levels = useMemo(
-    () => (row?.pointers ? layoutPointers(row.pointers, cell) : new Map<string, number>()),
-    [row?.pointers, cell],
+    () => (row?.pointers && !inlinePtrs ? layoutPointers(row.pointers, colX) : new Map<string, number>()),
+    [row?.pointers, colX, inlinePtrs],
   );
   const laneH = lanes > 0 ? LANE_H + (lanes - 1) * LANE_STEP : 0;
 
@@ -309,6 +379,16 @@ function RowView({ row, cols, cell, labelW, lanes, bars, barMax, barArea, colLab
         {labelW > 0 && (
           <span className="viz-board__rowlabel" title={name}>
             {name}
+            {inlinePtrs &&
+              (row?.pointers ?? []).map((p) => (
+                <span
+                  key={p.label}
+                  className={`viz-ptr-inline viz-ptr--${pointerTone(p.label)}`}
+                  aria-label={`Con trỏ ${p.label} ở chỉ số ${p.index}`}
+                >
+                  {inlinePointerText(p, colLabels)}
+                </span>
+              ))}
           </span>
         )}
         {Array.from({ length: cols }, (_, ci) => {
@@ -339,7 +419,7 @@ function RowView({ row, cols, cell, labelW, lanes, bars, barMax, barArea, colLab
         <div className="viz-board__lane" style={{ height: laneH, marginLeft: labelW > 0 ? labelW + GAP : 0 }} aria-label="Con trỏ">
           {(row?.pointers ?? []).map((p) => {
             const lv = levels.get(p.label) ?? 0;
-            const x = p.index * (cell + GAP) + cell / 2;
+            const x = colX(p.index);
             return (
               <span
                 key={p.label}
