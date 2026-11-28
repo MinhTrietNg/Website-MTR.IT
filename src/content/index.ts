@@ -6,16 +6,18 @@ import type { Problem, Roadmap, TopicContent, TopicMeta } from './types';
  * Quy ước thư mục: `src/content/<subjectId>/roadmap.json`,
  * `src/content/<subjectId>/problems.json` và mỗi chủ đề một file
  * `src/content/<subjectId>/topics/<topicId>.ts` (export default TopicContent).
- * Roadmap và bài tập nạp sẵn (nhỏ); nội dung chủ đề nạp lười theo trang.
+ * Roadmap nạp sẵn; bài tập và nội dung chủ đề nạp lười theo trang.
  */
 const roadmapModules = import.meta.glob<Roadmap>('./*/roadmap.json', {
   eager: true,
   import: 'default',
 });
+// Bài tập nạp lười theo chuyên đề (khá nặng), có cache để lần sau trả ngay.
 const problemModules = import.meta.glob<{ problems: Problem[] }>(
   './*/problems.json',
-  { eager: true, import: 'default' },
+  { import: 'default' },
 );
+const problemCache = new Map<string, Problem[]>();
 const topicModules = import.meta.glob<TopicContent>('./*/topics/*.ts', {
   import: 'default',
 });
@@ -33,9 +35,31 @@ export function getTopicMeta(
   return getRoadmap(subjectId).topics.find((t) => t.id === topicId);
 }
 
-export function getProblems(subjectId: string, topicId?: string): Problem[] {
-  const all = problemModules[`./${subjectId}/problems.json`]?.problems ?? [];
+function pick(all: Problem[], topicId?: string): Problem[] {
   return topicId ? all.filter((p) => p.topic === topicId) : all;
+}
+
+/** Bài tập đã nạp sẵn trong cache; `undefined` nếu chuyên đề chưa được nạp. */
+export function getCachedProblems(
+  subjectId: string,
+  topicId?: string,
+): Problem[] | undefined {
+  const all = problemCache.get(subjectId);
+  return all && pick(all, topicId);
+}
+
+/** Nạp bài tập của một chuyên đề (lọc theo chủ đề nếu có). */
+export async function loadProblems(
+  subjectId: string,
+  topicId?: string,
+): Promise<Problem[]> {
+  let all = problemCache.get(subjectId);
+  if (!all) {
+    const loader = problemModules[`./${subjectId}/problems.json`];
+    all = loader ? ((await loader()).problems ?? []) : [];
+    problemCache.set(subjectId, all);
+  }
+  return pick(all, topicId);
 }
 
 /** Trả về `null` nếu chủ đề chưa có nội dung chi tiết. */

@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useGoToRoadmap } from '@/lib/navigation';
 import { useResumeTarget } from '@/lib/resume';
+import { useScrollManager } from '@/lib/scroll';
 import { groupByTrack, orderedSubjects } from '@/lib/taxonomy';
 import SubjectMenu from './SubjectMenu';
 import './AppLayout.css';
@@ -16,6 +17,7 @@ function PlayIcon() {
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const year = new Date().getFullYear();
+  useScrollManager();
   const goToRoadmap = useGoToRoadmap();
   const resume = useResumeTarget();
   const resumeLabel = resume?.kind === 'resume' ? 'Học tiếp' : 'Bắt đầu';

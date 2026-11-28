@@ -8,12 +8,19 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { getOrderedTopics, getProblems, getRoadmap, loadTopicContent } from '@/content';
+import { Link, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
+import {
+  getCachedProblems,
+  getOrderedTopics,
+  getRoadmap,
+  loadProblems,
+  loadTopicContent,
+} from '@/content';
 import { getSubject } from '@/content/subjects';
-import type { TopicContent, TopicMeta } from '@/content/types';
+import type { Problem, TopicContent, TopicMeta } from '@/content/types';
 import { recordVisit, useProgress } from '@/lib/progress';
 import { useMediaQuery } from '@/lib/media';
+import { jumpTo, keepBelowHeader } from '@/lib/scroll';
 import { hasVisualization } from '@/visualizer/registry';
 import { groupByStage } from '@/components/roadmap/model';
 import CodeBlock from '@/components/topic/CodeBlock';
@@ -136,7 +143,23 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const idx = ordered.findIndex((t) => t.id === topicId);
   const prev = idx > 0 ? ordered[idx - 1] : undefined;
   const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : undefined;
-  const problems = useMemo(() => getProblems(subjectId, topicId), [subjectId, topicId]);
+  // Bài tập nạp lười theo chuyên đề; nạp song song với nội dung nên nhãn tab có số sớm.
+  const [loaded, setLoaded] = useState<{ key: string; list: Problem[] } | null>(null);
+  const problemKey = `${subjectId}/${topicId}`;
+  const cached = getCachedProblems(subjectId, topicId);
+  const hasCache = cached !== undefined;
+  const problemsReady = hasCache || loaded?.key === problemKey;
+  useEffect(() => {
+    if (hasCache) return;
+    let alive = true;
+    loadProblems(subjectId, topicId)
+      .then((list) => alive && setLoaded({ key: problemKey, list }))
+      .catch(() => alive && setLoaded({ key: problemKey, list: [] }));
+    return () => {
+      alive = false;
+    };
+  }, [hasCache, subjectId, topicId, problemKey]);
+  const problems: Problem[] = cached ?? (loaded?.key === problemKey ? loaded.list : []);
   const stage = useMemo(
     () => groupByStage(roadmap).find((s) => s.topics.some((t) => t.id === topicId)),
     [roadmap, topicId],
@@ -211,25 +234,22 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
     return () => root.classList.remove('is-app-mode');
   }, [simMode]);
 
-  // Vào bài mới: lên đầu trang. Đổi tab khi đã cuộn qua header: đưa thanh tab về sát header.
+  // Vào bài mới / Back-Forward do useScrollManager lo. Ở đây chỉ xử lý đổi tab bằng
+  // thao tác (không phải POP): đã cuộn qua header thì đưa thanh tab về sát header.
+  const navType = useNavigationType();
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const firstRun = useRef(true);
+  const prevTab = useRef(active);
   useLayoutEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
-      window.scrollTo(0, 0);
-      return;
-    }
+    if (prevTab.current === active) return;
+    prevTab.current = active;
+    if (navType === 'POP') return;
     if (simMode) {
-      window.scrollTo(0, 0);
+      jumpTo(0);
       return;
     }
     const el = sentinelRef.current;
-    if (!el) return;
-    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0;
-    const top = el.getBoundingClientRect().top + window.scrollY - headerH;
-    if (window.scrollY > top) window.scrollTo(0, top);
-  }, [active, simMode]);
+    if (el) keepBelowHeader(el);
+  }, [active, simMode, navType]);
 
   /* ---------- Thanh tab ---------- */
   const doneCount = ordered.reduce((n, t) => n + (done.has(t.id) ? 1 : 0), 0);
@@ -527,6 +547,8 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
     <div className="container topic-prose-panel">
       {problems.length > 0 ? (
         <ProblemList problems={problems} />
+      ) : !problemsReady ? (
+        <p className="topic-note">Đang tải bài tập…</p>
       ) : (
         <p className="topic-note">Bài tập của chủ đề đang được tuyển chọn.</p>
       )}
