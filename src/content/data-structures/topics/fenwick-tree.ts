@@ -134,15 +134,67 @@ int main() {
         'Cả rời rạc hóa và BIT chạy trong $O(n \\log n)$, bộ nhớ $O(n)$. Biến `inv` phải là `long long` vì số nghịch thế có thể vượt $2^{31}$.',
     },
     {
-      title: 'BIT đủ bộ: dựng O(n), tìm vị trí thứ k, cộng đoạn và tổng đoạn',
-      source: `// Input: n q; a[1..n] (a[i] >= 0); q truy vấn:
-// "1 l r v": cộng v vào a[l..r] (v >= 0 để kth luôn đúng)      "2 l r": in tổng a[l..r]
-// "3 k":     in vị trí p nhỏ nhất có a[1] + ... + a[p] >= k (n + 1 nếu không có)
+      title: 'Cộng đoạn và tổng đoạn bằng hai BIT',
+      source: `// Input: n q; a[1..n]; q truy vấn:
+// "1 l r v": cộng v vào a[l..r]      "2 l r": in tổng a[l..r]
 #include <bits/stdc++.h>
 using namespace std;
 
 struct BIT {
     int n;
+    vector<long long> t;
+    void init(int size) { n = size; t.assign(n + 1, 0); }
+    void add(int i, long long v) { for (; i <= n; i += i & -i) t[i] += v; }
+    long long sum(int i) { long long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }
+};
+
+BIT B1, B2; // prefix(p) = B1.sum(p) * p - B2.sum(p) = a[1] + ... + a[p]
+
+void rangeAdd(int l, int r, long long v) {
+    B1.add(l, v);           B1.add(r + 1, -v);
+    B2.add(l, v * (l - 1)); B2.add(r + 1, -v * r);
+}
+
+long long prefix(int p) { return B1.sum(p) * p - B2.sum(p); }
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, q;
+    cin >> n >> q;
+    B1.init(n); B2.init(n);
+    for (int i = 1; i <= n; i++) {
+        long long x;
+        cin >> x;
+        rangeAdd(i, i, x);
+    }
+    while (q--) {
+        int type, l, r;
+        cin >> type >> l >> r;
+        if (type == 1) {
+            long long v;
+            cin >> v;
+            rangeAdd(l, r, v);
+        } else {
+            cout << prefix(r) - prefix(l - 1) << "\\n";
+        }
+    }
+    return 0;
+}
+`,
+      explain:
+        'Mỗi lần cộng đoạn hay hỏi tổng đoạn tốn $O(\\log n)$. Hàm `prefix(p)` trả về tổng $a[1] + \\cdots + a[p]$ bằng $S_1(p) \\cdot p - S_2(p)$, với $S_1$, $S_2$ là tổng tiền tố của `B1`, `B2`. Cộng $v$ trên $[l, r]$ nghĩa là `B1` nhận $+v$ tại $l$ và $-v$ tại $r + 1$, còn `B2` nhận $v \\cdot (l - 1)$ tại $l$ và $-v \\cdot r$ tại $r + 1$. Khi $r = n$, lời gọi `add(n + 1, ...)` không làm gì, và như vậy là đúng vì không truy vấn nào hỏi tới vị trí $n + 1$.',
+    },
+    {
+      title: 'Dựng BIT trong O(n), cập nhật điểm và tìm vị trí thứ k',
+      source: `// Input: n q; a[1..n] (a[i] >= 0); q truy vấn:
+// "1 i v": cộng v vào a[i] (sau khi cộng vẫn có a[i] >= 0)   "2 l r": in tổng a[l..r]
+// "3 k" (k >= 1): in vị trí p nhỏ nhất có a[1] + ... + a[p] >= k, in n + 1 nếu không có
+#include <bits/stdc++.h>
+using namespace std;
+
+struct BIT {
+    int n, top; // top: lũy thừa của 2 lớn nhất không vượt quá n
     vector<long long> t;
     void init(const vector<long long>& a) { // dựng O(n), a đánh số từ 1
         n = (int)a.size() - 1;
@@ -152,58 +204,53 @@ struct BIT {
             int j = i + (i & -i);
             if (j <= n) t[j] += t[i];         // đẩy lên nút cha một lần
         }
+        top = 1;
+        while (top * 2 <= n) top *= 2;
     }
     void add(int i, long long v) { for (; i <= n; i += i & -i) t[i] += v; }
     long long sum(int i) { long long s = 0; for (; i > 0; i -= i & -i) s += t[i]; return s; }
     int kth(long long k) { // cần mọi phần tử >= 0 để tổng tiền tố không giảm
         int pos = 0;
-        for (int s = 1 << __lg(max(n, 1)); s; s >>= 1)
-            if (pos + s <= n && t[pos + s] < k) { pos += s; k -= t[pos]; }
+        for (int step = top; step > 0; step /= 2)
+            if (pos + step <= n && t[pos + step] < k) {
+                pos += step;
+                k -= t[pos];
+            }
         return pos + 1;
     }
 };
 
-int n, q;
-BIT B1, B2; // tổng tiền tố S(p) = sum1(p) * p - sum2(p)
-
-void rangeAdd(int l, int r, long long v) {
-    B1.add(l, v);     B1.add(r + 1, -v);
-    B2.add(l, v * (l - 1)); B2.add(r + 1, -v * r);
-}
-long long prefix(int p) { return B1.sum(p) * p - B2.sum(p); }
-
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
+    int n, q;
     cin >> n >> q;
-    vector<long long> a(n + 1, 0), zero(n + 2, 0);
+    vector<long long> a(n + 1, 0);
     for (int i = 1; i <= n; i++) cin >> a[i];
-    B1.init(zero); B2.init(zero);             // kích thước n + 1 để add(r + 1) an toàn
-    BIT P; P.init(a);                         // BIT thường cho truy vấn kth
-    for (int i = 1; i <= n; i++) rangeAdd(i, i, a[i]);
+    BIT bit;
+    bit.init(a);
     while (q--) {
-        int t;
-        cin >> t;
-        if (t == 1) {
-            int l, r; long long v;
-            cin >> l >> r >> v;
-            rangeAdd(l, r, v);
-            for (int i = l; i <= r; i++) P.add(i, v); // chỉ để minh họa kth, O(len log n)
-        } else if (t == 2) {
+        int type;
+        cin >> type;
+        if (type == 1) {
+            int i; long long v;
+            cin >> i >> v;
+            bit.add(i, v);
+        } else if (type == 2) {
             int l, r;
             cin >> l >> r;
-            cout << prefix(r) - prefix(l - 1) << "\\n";
+            cout << bit.sum(r) - bit.sum(l - 1) << "\\n";
         } else {
             long long k;
             cin >> k;
-            cout << P.kth(k) << "\\n";
+            cout << bit.kth(k) << "\\n";
         }
     }
     return 0;
 }
 `,
       explain:
-        'Hàm `init` dựng BIT trong $O(n)$, nhanh hơn gọi `add` $n$ lần, còn hàm `kth` đi xuống theo lũy thừa của 2 trong $O(\\log n)$. Hàm `kth` chỉ đúng khi mọi phần tử luôn không âm, như ở bài List Removals: mỗi vị trí còn lại mang 1, xóa thì gọi `add(p, -1)`. Vì gộp hai bài, truy vấn loại 1 cập nhật `P` từng phần tử nên tốn $O((r - l + 1) \\log n)$. Ở bài cộng đoạn, tổng đoạn, hàm `prefix(p)` trả về tổng $a[1..p]$ bằng $S_1(p) \\cdot p - S_2(p)$, với $S_1$, $S_2$ là tổng tiền tố của `B1`, `B2`; mỗi thao tác $O(\\log n)$. Cộng $v$ trên $[l, r]$ nghĩa là `B1` nhận $+v$ tại $l$ và $-v$ tại $r + 1$, còn `B2` nhận $v \\cdot (l - 1)$ tại $l$ và $-v \\cdot r$ tại $r + 1$.',
+        'Hàm `init` dựng BIT trong $O(n)$: mỗi ô cộng tổng của mình vào đúng một ô cha $i + \\operatorname{lowbit}(i)$. Hàm `kth` đi xuống theo các bước nhảy là lũy thừa của 2, tốn $O(\\log n)$ thay vì $O(\\log^2 n)$ khi tìm kiếm nhị phân rồi gọi `sum`. Hàm này chỉ đúng khi mọi phần tử luôn không âm, vì khi đó tổng tiền tố không giảm. Bài List Removals là ví dụ: mỗi vị trí còn lại mang 1, xóa thì gọi `add(p, -1)` rồi hỏi `kth`.',
     },
   ],
 };

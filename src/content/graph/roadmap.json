@@ -1721,6 +1721,92 @@
           "url": "https://usaco.guide/"
         }
       ]
+    },
+    {
+      "id": "min-cost-flow",
+      "title": "Luồng chi phí nhỏ nhất (Min-cost Flow)",
+      "stage": "stage-9",
+      "order": 4,
+      "prerequisites": [
+        "max-flow",
+        "bellman-ford"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 6,
+      "summary": "Mỗi cạnh của mạng luồng có thêm chi phí cho một đơn vị luồng. Luồng chi phí nhỏ nhất đẩy $k$ đơn vị (hoặc luồng cực đại) từ $s$ tới $t$ với tổng chi phí nhỏ nhất, bằng cách lặp lại việc tìm đường tăng luồng ngắn nhất theo chi phí. Dạng này giải được bài phân công và bài ghép cặp có trọng số.",
+      "intuition": "Mỗi lượt chọn đường rẻ nhất còn đẩy được để gửi thêm hàng. Cạnh ngược có chi phí âm cho phép rút lại một quyết định cũ và được hoàn tiền, nên chọn tham lam từng đường vẫn cho đáp án tối ưu. Giống điều xe giao hàng: chuyến sau có thể đổi tuyến của chuyến trước nếu tổng tiền rẻ hơn.",
+      "keyIdeas": [
+        "Cạnh $u \\to v$ có sức chứa $c$, chi phí $w$ đi kèm cạnh ngược sức chứa 0, chi phí $-w$.",
+        "Đường tăng luồng ngắn nhất: mỗi lượt tìm đường từ $s$ tới $t$ có tổng chi phí nhỏ nhất trên đồ thị thặng dư rồi đẩy luồng theo nó.",
+        "Đồ thị thặng dư có cạnh âm, nên tìm đường bằng SPFA, hoặc bằng Dijkstra với chi phí rút gọn $w + h[u] - h[v] \\ge 0$ theo thế năng $h$.",
+        "Sau mỗi lượt Dijkstra, cộng khoảng cách $d[v]$ vào $h[v]$ cho mọi đỉnh tới được thì chi phí rút gọn vẫn không âm.",
+        "Bài phân công: nguồn nối người, người nối việc với chi phí $c_{i,j}$, việc nối đích, mọi cạnh sức chứa 1."
+      ],
+      "complexity": {
+        "time": "$O(n m + F m \\log n)$ với Dijkstra và thế năng; $O(F n m)$ với SPFA ($F$ là giá trị luồng)",
+        "space": "$O(n + m)$"
+      },
+      "pitfalls": [
+        "Dùng Dijkstra trực tiếp trên đồ thị thặng dư có cạnh ngược chi phí âm.",
+        "Quên đặt chi phí của cạnh ngược là $-w$.",
+        "Cộng $d[v] = \\infty$ vào thế năng của đỉnh không tới được, gây tràn số.",
+        "Bài tìm lợi nhuận lớn nhất mà không đổi dấu chi phí, hoặc không dừng khi đường ngắn nhất có chi phí không âm.",
+        "Tổng chi phí vượt giới hạn `int`; dùng `long long`."
+      ],
+      "visualizationIdea": "Mạng nhỏ với nhãn luồng/sức chứa và chi phí trên từng cạnh; mỗi lượt tô sáng đường ngắn nhất theo chi phí, hiện bảng thế năng h và khoảng cách d, rồi cập nhật luồng; lượt dùng cạnh ngược chi phí âm được tô màu riêng.",
+      "references": [
+        {
+          "label": "cp-algorithms - Minimum-cost flow",
+          "url": "https://cp-algorithms.com/graph/min_cost_flow.html"
+        },
+        {
+          "label": "CSES - Task Assignment",
+          "url": "https://cses.fi/problemset/task/2129"
+        }
+      ]
+    },
+    {
+      "id": "virtual-tree",
+      "title": "Cây ảo (Virtual Tree)",
+      "stage": "stage-9",
+      "order": 5,
+      "prerequisites": [
+        "lca",
+        "euler-tour"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 5,
+      "summary": "Khi mỗi truy vấn chỉ nêu $k$ đỉnh quan trọng và tổng các $k$ bị chặn, ta dựng cây ảo gồm các đỉnh đó, LCA của chúng và gốc. Cây ảo có không quá $2k$ đỉnh, dựng trong $O(k \\log n)$ bằng sắp xếp theo $\\mathit{tin}$ và một ngăn xếp, rồi chạy quy hoạch động trên cây nhỏ này thay vì trên cả cây.",
+      "intuition": "Các đỉnh không quan trọng nằm trên một đoạn đường thẳng chỉ làm nhiệm vụ nối, nên có thể nén cả đoạn thành một cạnh. Chỉ những chỗ rẽ nhánh giữa các đỉnh quan trọng, tức LCA của chúng, mới cần giữ lại. Giống vẽ sơ đồ tuyến xe buýt: chỉ giữ các bến cần dừng và các ngã ba, bỏ hết đoạn đường thẳng ở giữa.",
+      "keyIdeas": [
+        "Sắp $k$ đỉnh theo $\\mathit{tin}$; LCA của mọi cặp đều nằm trong tập LCA của các cặp kề nhau, nên cây ảo có không quá $2k - 1$ đỉnh, cộng thêm gốc.",
+        "Đỉnh $u$ là tổ tiên của $v$ khi và chỉ khi $\\mathit{tin}[u] \\le \\mathit{tin}[v]$ và $\\mathit{tout}[v] \\le \\mathit{tout}[u]$.",
+        "Duyệt danh sách đã sắp với một ngăn xếp: rút đỉnh trên cùng tới khi nó là tổ tiên của đỉnh mới, đỉnh còn lại trên cùng là cha trong cây ảo.",
+        "Duyệt ngược danh sách theo $\\mathit{tin}$ là đi từ lá lên gốc, đủ để chạy quy hoạch động trên cây ảo.",
+        "Thông tin của cạnh ảo lấy từ giá trị tính sẵn trên đường từ gốc, như $\\mathit{dep}[v] - \\mathit{dep}[u]$ hay cạnh nhẹ nhất từ gốc xuống."
+      ],
+      "complexity": {
+        "time": "$O((n + S) \\log n)$ với $S$ là tổng các $k$",
+        "space": "$O(n \\log n)$"
+      },
+      "pitfalls": [
+        "Xóa cả mảng sau mỗi truy vấn làm tổng thời gian thành $O(n q)$; chỉ xóa các đỉnh trong danh sách.",
+        "Quên bỏ đỉnh trùng sau khi thêm LCA, làm một đỉnh bị xử lý hai lần.",
+        "Coi đỉnh LCA thêm vào là đỉnh quan trọng; cần mảng đánh dấu riêng.",
+        "DFS đệ quy trên cây đường thẳng lớn bị tràn stack.",
+        "Tràn số khi cộng trọng số; cần `long long`."
+      ],
+      "visualizationIdea": "Cây gốc tô mờ, các đỉnh quan trọng tô đậm. Lần lượt thêm LCA của từng cặp kề nhau theo thứ tự tin, rồi chạy ngăn xếp từng bước: hiện đỉnh đang xét, các đỉnh bị rút ra và cạnh ảo vừa nối. Cuối cùng vẽ cây ảo bên cạnh và điền giá trị quy hoạch động từ lá lên gốc.",
+      "references": [
+        {
+          "label": "OI Wiki (tiếng Trung)",
+          "url": "https://oi-wiki.org/graph/virtual-tree/"
+        }
+      ]
     }
   ]
 }

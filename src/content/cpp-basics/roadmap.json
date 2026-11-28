@@ -37,7 +37,7 @@
       "level": "thcs",
       "estimatedHours": 2,
       "summary": "Một chương trình C++ gồm phần `#include`, hàm `main`, các lệnh như `cout` và dòng `return 0`. Sau bài này, em cài được IDE, biên dịch, chạy chương trình và đọc được lỗi biên dịch đầu tiên.",
-      "intuition": "Máy tính không chạy thẳng code C++, nên trình biên dịch dịch code sang một chương trình chạy được. Gặp câu sai ngữ pháp, trình biên dịch dừng lại và chỉ ra dòng sai. Giống người phiên dịch trả lại bản công thức nấu ăn có câu viết sai, kèm vị trí câu đó.",
+      "intuition": "Máy tính không chạy thẳng code C++, nên trình biên dịch dịch code sang một chương trình chạy được. Gặp câu sai ngữ pháp, trình biên dịch dừng lại và chỉ ra dòng sai. Giống thầy cô chấm bài: gặp câu sai thì khoanh đỏ và ghi số dòng.",
       "keyIdeas": [
         "Chương trình bắt đầu chạy từ hàm `main`.",
         "`#include` nạp thư viện; thư viện `iostream` cho phép dùng `cout`.",

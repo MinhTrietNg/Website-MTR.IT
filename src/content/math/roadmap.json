@@ -375,7 +375,7 @@
       "hsgRelevance": "core",
       "level": "thpt",
       "estimatedHours": 3,
-      "summary": "Phép chia theo modulo được thay bằng phép nhân với nghịch đảo modulo. Với $p$ nguyên tố, nghịch đảo của $a$ là $a^{p-2}$ lấy dư cho $p$, theo định lý Fermat nhỏ. Từ đó tiền xử lý giai thừa và nghịch đảo giai thừa để tính mỗi số tổ hợp theo modulo $p$ trong $O(1)$.",
+      "summary": "Phép chia theo modulo được thay bằng phép nhân với nghịch đảo modulo. Với $p$ nguyên tố và $a$ không chia hết cho $p$, nghịch đảo của $a$ là $a^{p-2}$ lấy dư cho $p$, theo định lý Fermat nhỏ. Từ đó tiền xử lý giai thừa và nghịch đảo giai thừa để tính mỗi số tổ hợp theo modulo $p$ trong $O(1)$.",
       "intuition": "Chia cho 4 cũng là nhân với $0{,}25$, vì $4 \\cdot 0{,}25 = 1$. Khi tính theo modulo $p$, mỗi số $a$ nguyên tố cùng nhau với $p$ có một số $a^{-1}$ để $a \\cdot a^{-1}$ chia $p$ dư 1. Vì vậy chia cho $a$ được thay bằng nhân với $a^{-1}$.",
       "keyIdeas": [
         "Số $a$ có nghịch đảo modulo $m$ khi và chỉ khi $\\gcd(a, m) = 1$.",
@@ -664,6 +664,98 @@
         {
           "label": "CSES Problem Set",
           "url": "https://cses.fi/problemset/"
+        }
+      ]
+    },
+    {
+      "id": "fft-ntt",
+      "title": "Nhân đa thức nhanh bằng FFT và NTT",
+      "stage": "stage-4",
+      "order": 5,
+      "prerequisites": [
+        "fast-power",
+        "modular-inverse"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 6,
+      "summary": "Nhân hai đa thức có $n$ và $m$ hệ số trong $O(N \\log N)$ thay cho $O(n m)$, với $N$ là lũy thừa của 2 không nhỏ hơn $n + m - 1$. NTT làm mọi phép tính theo modulo $998\\,244\\,353$ nên không có sai số làm tròn; FFT dùng số phức và phải làm tròn kết quả. Kỹ thuật này đếm được số cách tạo mỗi tổng và nhân số lớn có hàng triệu chữ số.",
+      "intuition": "Một đa thức bậc nhỏ hơn $N$ được xác định bởi giá trị tại $N$ điểm, và nhân hai đa thức chỉ là nhân giá trị tại từng điểm. Chọn các điểm là lũy thừa của một căn bậc $N$ của 1 thì việc tính giá trị và dựng lại hệ số chia đôi được mỗi tầng.",
+      "keyIdeas": [
+        "Hệ số $c[k]$ của tích là tổng các tích $a[i] \\cdot b[j]$ với $i + j = k$; tính thẳng mất $O(n m)$.",
+        "Biến đổi thuận tính giá trị tại $1, \\omega, \\dots, \\omega^{N-1}$; nhân từng điểm; biến đổi ngược dùng $\\omega^{-1}$ rồi nhân $N^{-1}$.",
+        "Cánh bướm: $A(\\omega^k)$ và $A(\\omega^{k + N/2})$ cùng tính từ hai nửa chẵn, lẻ vì $\\omega^{N/2} = -1$.",
+        "Đảo bit đưa phần tử về đúng chỗ để chạy vòng lặp từ khối độ dài 2 lên $N$, không cần đệ quy.",
+        "Với $p = 998\\,244\\,353 = 119 \\cdot 2^{23} + 1$ và $g = 3$, số $g^{(p-1)/N} \\bmod p$ là căn bậc $N$ của đơn vị khi $N \\le 2^{23}$.",
+        "Ứng dụng: đếm số cặp có tổng cho trước, nhân số lớn theo chữ số, tổng tích theo từng độ lệch."
+      ],
+      "complexity": {
+        "time": "$O(N \\log N)$, với $N < 2(n + m)$ là cỡ biến đổi",
+        "space": "$O(N)$"
+      },
+      "pitfalls": [
+        "Hệ số thật vượt $p$ (đếm cặp tới $4 \\cdot 10^{10}$) mà chỉ chạy NTT một modulo.",
+        "Chọn $N < n + m - 1$ nên hệ số cao cộng vòng vào hệ số thấp.",
+        "Quên nhân $N^{-1}$ hoặc quên đổi $\\omega$ thành $\\omega^{-1}$ ở biến đổi ngược.",
+        "Viết `u - v` mà không cộng thêm `MOD` nên ra số âm.",
+        "Dùng FFT số thực khi hệ số tích lớn hơn cỡ $10^{14}$, sai số làm tròn làm lệch kết quả."
+      ],
+      "visualizationIdea": "Lưới cánh bướm 8 cột: hàng đầu xếp chỉ số theo thứ tự đảo bit 0, 4, 2, 6, 1, 5, 3, 7; mỗi tầng nối các cặp cách nhau 1, 2, 4 và tô sáng cặp đang tính u + v×w, u − v×w.",
+      "references": [
+        {
+          "label": "CP-Algorithms: Fast Fourier transform",
+          "url": "https://cp-algorithms.com/algebra/fft.html"
+        },
+        {
+          "label": "CSES Problem Set",
+          "url": "https://cses.fi/problemset/"
+        }
+      ]
+    },
+    {
+      "id": "miller-rabin",
+      "title": "Miller-Rabin và Pollard rho",
+      "stage": "stage-4",
+      "order": 6,
+      "prerequisites": [
+        "fast-power",
+        "gcd-lcm",
+        "spf-sieve"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 5,
+      "summary": "Kiểm tra một số tới $10^{18}$ có nguyên tố không bằng Miller-Rabin với 12 cơ số cố định, kết luận luôn đúng với mọi $n < 2^{64}$. Phân tích thừa số bằng Pollard rho: dãy bình phương số trước rồi cộng một hằng số, lấy dư cho số cần phân tích, chu trình Floyd và $\\gcd$ cho một ước sau khoảng $n^{1/4}$ bước. Dùng khi số quá lớn cho sàng và chia thử.",
+      "intuition": "Với $n$ nguyên tố, chỉ $\\pm 1$ có bình phương bằng 1 theo modulo $n$. Miller-Rabin bình phương liên tiếp $a^d$ và bắt quả tang một căn bậc hai lạ của 1, như 67 với $n = 561$. Pollard rho thả một dãy giả ngẫu nhiên; theo modulo ước nhỏ nhất $p$, dãy lặp lại sau khoảng $\\sqrt{p}$ bước, và $\\gcd$ của hiệu hai phần tử với $n$ lộ ra ước đó.",
+      "keyIdeas": [
+        "Viết $n - 1 = 2^s \\cdot d$ với $d$ lẻ; $n$ qua cơ số $a$ khi $a^d \\equiv 1$ hoặc $a^{2^r d} \\equiv -1 \\pmod{n}$ với một $r$ trong đoạn $[0, s - 1]$.",
+        "12 cơ số nguyên tố từ 2 tới 37 cho kết luận đúng với mọi $n < 2^{64}$, đủ cho $10^{18}$.",
+        "Tích hai số dưới $10^{18}$ tới $10^{36}$, nên nhân modulo qua `__int128`.",
+        "Pollard rho: rùa đi 1 bước, thỏ đi 2 bước theo $f(x) = (x^2 + c) \\bmod n$; $\\gcd(\\lvert x - y \\rvert, n)$ khác 1 và khác $n$ là một ước.",
+        "Chia thử các số nhỏ trước, kiểm tra nguyên tố trước khi gọi Pollard rho, rồi đệ quy trên hai phần."
+      ],
+      "complexity": {
+        "time": "$O(k \\log n)$ phép nhân modulo cho Miller-Rabin với $k = 12$ cơ số; Pollard rho khoảng $O(n^{1/4})$ bước cho mỗi lần tách, theo ước lượng xác suất",
+        "space": "$O(\\log n)$"
+      },
+      "pitfalls": [
+        "Nhân `a * b % n` bằng `long long` bị tràn khi $n$ cỡ $10^{18}$.",
+        "Dùng bộ 4 cơ số 2, 3, 5, 7: sai ở hợp số $3\\,215\\,031\\,751$.",
+        "Không xét $n$ chia hết cho cơ số, nên $n = 2$ hay $n = 3$ bị báo là hợp số.",
+        "Gọi Pollard rho với $n$ nguyên tố hay $n$ chẵn khiến vòng lặp không dừng.",
+        "Gặp $g = n$ mà không đổi hằng số $c$ thì lặp mãi trên cùng một dãy."
+      ],
+      "visualizationIdea": "Dãy x theo modulo p vẽ thành hình chữ rho: đuôi dẫn vào một vòng tròn, rùa đi 1 ô và thỏ đi 2 ô mỗi lượt, ô gcd sáng lên khi hai con gặp nhau theo modulo p.",
+      "references": [
+        {
+          "label": "CP-Algorithms: Primality tests",
+          "url": "https://cp-algorithms.com/algebra/primality_tests.html"
+        },
+        {
+          "label": "CP-Algorithms: Integer factorization",
+          "url": "https://cp-algorithms.com/algebra/factorization.html"
         }
       ]
     }

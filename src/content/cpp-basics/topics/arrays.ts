@@ -110,7 +110,7 @@ int main() {
 }
 `,
       explain:
-        'Đảo mảng, kiểm tra đối xứng và dịch vòng đều chạy trong $O(n)$. Đếm tần suất tốn $O(n + V)$ cả thời gian lẫn bộ nhớ, với $V$ là giới hạn giá trị, tức hằng `MAXV` trong chương trình. Nhớ lấy `k % n` trước khi dịch, và chỉ dùng mảng đánh dấu khi giá trị đủ nhỏ.',
+        'Đảo mảng, kiểm tra đối xứng và dịch vòng đều chạy trong $O(n)$, nghĩa là số bước tỉ lệ với số phần tử $n$. Đếm tần suất tốn $O(n + V)$ cả thời gian lẫn bộ nhớ, với $V$ là giới hạn giá trị, tức hằng `MAXV` trong chương trình. Nhớ lấy `k % n` trước khi dịch, và chỉ dùng mảng đánh dấu khi giá trị đủ nhỏ.',
     },
   ],
 };

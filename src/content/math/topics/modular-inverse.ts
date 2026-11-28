@@ -42,7 +42,7 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Nghịch đảo của mọi số từ 1 đến $n$ tính được trong $O(n)$. Viết $p = \\lfloor p/i \\rfloor \\cdot i + (p \\bmod i)$, với $\\lfloor x \\rfloor$ là phần nguyên của $x$, tức làm tròn xuống; trong C++ là `p / i` với số nguyên dương.',
+          text: 'Nghịch đảo của mọi số từ 1 đến $n$, với $n < p$ và $p$ nguyên tố, tính được trong $O(n)$. Điều kiện $i < p$ bảo đảm $i$ không chia hết cho $p$ và $p \\bmod i \\ne 0$ khi $i \\ge 2$. Viết $p = \\lfloor p/i \\rfloor \\cdot i + (p \\bmod i)$, với $\\lfloor x \\rfloor$ là phần nguyên của $x$, tức làm tròn xuống; trong C++ là `p / i` với số nguyên dương.',
         },
         {
           type: 'p',
@@ -115,7 +115,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Định lý Fermat chỉ dùng được khi modulo là số nguyên tố. Với $m$ không nguyên tố, ví dụ $m = 10^9$, phải dùng Euclid mở rộng và kiểm tra $\\gcd(a, m) = 1$. Khi $n \\ge p$, $\\mathit{fact}[n]$ chứa thừa số $p$ nên bằng 0 và công thức sai, cần định lý Lucas. Số chia hết cho $p$ không có nghịch đảo.',
+          text: 'Định lý Fermat chỉ dùng được khi modulo là số nguyên tố. Với $m$ không nguyên tố, ví dụ $m = 10^9$, phải dùng Euclid mở rộng và kiểm tra $\\gcd(a, m) = 1$. Khi $n \\ge p$, $\\mathit{fact}[n]$ bằng 0 vì chứa thừa số $p$; dùng định lý Lucas ở mục Nâng cao của bài Tổ hợp, chỉnh hợp và tam giác Pascal. Số chia hết cho $p$ không có nghịch đảo.',
         },
       ],
     },
@@ -157,7 +157,8 @@ int main() {
     invFact[N] = power(fact[N], MOD - 2);  // Fermat: a^(p-2) là nghịch đảo
     for (int i = N; i >= 1; i--) invFact[i - 1] = invFact[i] * i % MOD;
 
-    // Nghịch đảo của 1..N trong O(N), không cần lũy thừa (chỉ đúng khi MOD nguyên tố)
+    // Nghịch đảo của 1..N trong O(N), không cần lũy thừa (cần MOD nguyên tố, N < MOD).
+    // Mảng inv chỉ để minh họa và kiểm tra chéo; bài thật có thể bỏ để tiết kiệm 8 MB.
     inv[1] = 1;
     for (int i = 2; i <= N; i++) inv[i] = (MOD - MOD / i) * inv[MOD % i] % MOD;
     // Kiểm tra chéo: 1/i = (i-1)! / i!

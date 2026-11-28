@@ -81,22 +81,20 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Tab Mô phỏng dùng đúng bộ vật ở bảng trên: $W = 7$, khối lượng 1, 3, 4, 5 và giá trị 1, 4, 5, 7. Mô phỏng lưu bảng hai chiều `dp[i][w]`, trong đó chỉ số thứ hai là sức chứa chứ không phải khối lượng vật. Mỗi hàng `dp[i]` của mô phỏng trùng với hàng Vật $i$ của bảng trên.',
+          text: 'Tab Mô phỏng dùng đúng bộ vật ở bảng trên: $W = 7$, khối lượng 1, 3, 4, 5 và giá trị 1, 4, 5, 7. Mô phỏng dùng cùng tên biến với bài: sức chứa $c$, khối lượng $w[i]$, giá trị $v[i]$. Khác biệt duy nhất là mô phỏng giữ cả bảng hai chiều `dp[i][c]` để thấy rõ từng hàng. Mỗi hàng `dp[i]` của mô phỏng trùng với hàng Vật $i$ của bảng trên.',
         },
         {
           type: 'table',
           headers: ['Lý thuyết', 'Mô phỏng', 'Ý nghĩa'],
           rows: [
-            ['`c`', '`w`', 'sức chứa đang xét; trong mô phỏng, `w` không phải khối lượng vật'],
-            ['`w[i]`, `v[i]`', '`wt[i]`, `val[i]`', 'khối lượng và giá trị của vật $i$'],
-            ['`dp[c]` trước khi xét vật $i$', '`dp[i - 1][w]`', 'kết quả khi chưa dùng vật $i$'],
-            ['`dp[c]` sau khi xét vật $i$', '`dp[i][w]`', 'kết quả khi được dùng thêm vật $i$'],
-            ['`take[i][c]`', '`dp[i][w] != dp[i - 1][w]`', 'cách nhận ra vật $i$ được chọn khi truy vết'],
+            ['`dp[c]` trước khi xét vật $i$', '`dp[i - 1][c]`', 'kết quả khi chưa dùng vật $i$'],
+            ['`dp[c]` sau khi xét vật $i$', '`dp[i][c]`', 'kết quả khi được dùng thêm vật $i$'],
+            ['`take[i][c]`', '`dp[i][c] != dp[i - 1][c]`', 'cách nhận ra vật $i$ được chọn khi truy vết'],
           ],
         },
         {
           type: 'p',
-          text: 'Bản một chiều là bản hai chiều được ghi đè lên cùng một mảng. Ô `dp[i][w]` chỉ đọc hai ô của hàng trên: ô cùng cột và ô `dp[i - 1][w - wt[i]]` nằm bên trái. Vì vậy khi dùng một mảng, $c$ phải chạy ngược để ô bên trái vẫn giữ giá trị của hàng cũ. Nếu chạy xuôi, ô bên trái đã có giá trị mới dùng vật $i$, nên một vật bị lấy nhiều lần như bản không giới hạn.',
+          text: 'Bản một chiều là bản hai chiều được nén còn một hàng: các hàng ghi đè lên cùng một mảng. Ô `dp[i][c]` chỉ đọc hai ô của hàng trên: ô cùng cột và ô `dp[i - 1][c - w[i]]` nằm bên trái. Vì vậy khi dùng một mảng, $c$ phải chạy ngược để ô bên trái vẫn giữ giá trị của hàng cũ. Nếu chạy xuôi, ô bên trái đã có giá trị mới dùng vật $i$, nên một vật bị lấy nhiều lần như bản không giới hạn.',
         },
       ],
     },

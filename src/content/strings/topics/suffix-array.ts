@@ -42,10 +42,10 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Thuật toán nhân đôi bắt đầu bằng việc thêm ký tự canh nhỏ nhất, ví dụ mã 0, vào cuối $s$. Sắp xếp các đoạn độ dài 1 và gán **lớp** $c[i]$: hai đoạn bằng nhau thì cùng lớp, đoạn nhỏ hơn thì lớp nhỏ hơn.',
+            'Thuật toán nhân đôi bắt đầu bằng việc thêm ký tự canh nhỏ nhất, ví dụ mã 0, vào cuối $s$. Xâu mới dài $n + 1$; trong hàm `buildSA`, biến `n` là độ dài mới này. Sắp xếp các đoạn độ dài 1 và gán **lớp** $c[i]$: hai đoạn bằng nhau thì cùng lớp, đoạn nhỏ hơn thì lớp nhỏ hơn.',
             'Giả sử đã biết thứ tự các đoạn độ dài $k$. Đoạn độ dài $2k$ bắt đầu ở $i$ được mô tả bởi cặp $(c[i], c[i+k])$. Sắp xếp theo cặp này được thứ tự các đoạn độ dài $2k$, rồi tính lại lớp. Bước sắp xếp dùng đếm phân phối, và nửa sau đã có thứ tự sẵn.',
-            'Lặp đến khi $k \\ge n$. Có khoảng $\\log n$ vòng, với $\\log n$ (cơ số 2) là số lần nhân đôi từ 1 cho tới khi đạt $n$. Mỗi vòng $O(n)$, nên tổng là $O(n \\log n)$. Bỏ hậu tố chỉ gồm ký tự canh là được $\\mathit{sa}$.',
-            'Thuật toán Kasai tính $\\mathit{lcp}$, với $\\mathit{rk}[i]$ là vị trí của hậu tố $i$ trong $\\mathit{sa}$. Duyệt $i$ từ 0 đến $n - 1$ và so hậu tố $i$ với hậu tố đứng ngay sau nó trong $\\mathit{sa}$. Nếu LCP ở bước $i$ là $k$ thì ở bước $i + 1$ nó ít nhất là $k - 1$, nên chỉ cần giảm $k$ đi 1 rồi so tiếp. Tổng thời gian $O(n)$.',
+            'Lặp đến khi $k \\ge n + 1$, tức đoạn đã phủ hết xâu có ký tự canh. Có khoảng $\\log n$ vòng, với $\\log n$ (cơ số 2) là số lần nhân đôi từ 1 cho tới khi đạt $n$. Mỗi vòng $O(n)$, nên tổng là $O(n \\log n)$. Bỏ hậu tố chỉ gồm ký tự canh là được $\\mathit{sa}$.',
+            'Thuật toán Kasai tính $\\mathit{lcp}$, với $\\mathit{rk}[i]$ là vị trí của hậu tố $i$ trong $\\mathit{sa}$. Duyệt $i$ từ 0 đến $n - 1$ và so hậu tố $i$ với hậu tố đứng ngay sau nó trong $\\mathit{sa}$. Gọi $h$ là LCP tìm được ở bước $i$. Ở bước $i + 1$, LCP ít nhất là $h - 1$, nên chỉ cần giảm $h$ đi 1 rồi so tiếp. Tổng thời gian $O(n)$.',
             'Xâu con chung dài nhất của $A$ và $B$: dựng $\\mathit{sa}$ và $\\mathit{lcp}$ cho xâu nối `A#B`, với `\'#\'` không có trong hai xâu. Đáp án là $\\mathit{lcp}[i]$ lớn nhất trên các cặp kề nhau mà một hậu tố bắt đầu trong $A$, hậu tố kia bắt đầu trong $B$.',
           ],
         },
@@ -122,15 +122,15 @@ vector<int> buildSA(string s) {
 
 // lcp[i] = LCP của hậu tố sa[i] và sa[i+1] (Kasai)
 vector<int> buildLCP(const string& s, const vector<int>& sa) {
-    int n = s.size(), k = 0;
+    int n = s.size(), h = 0; // h: LCP đang có ở bước hiện tại
     vector<int> rk(n), lcp(max(n - 1, 0));
     for (int i = 0; i < n; i++) rk[sa[i]] = i;
     for (int i = 0; i < n; i++) {
-        if (rk[i] == n - 1) { k = 0; continue; }
+        if (rk[i] == n - 1) { h = 0; continue; }
         int j = sa[rk[i] + 1];
-        while (i + k < n && j + k < n && s[i + k] == s[j + k]) k++;
-        lcp[rk[i]] = k;
-        if (k > 0) k--; // bước sau LCP giảm tối đa 1
+        while (i + h < n && j + h < n && s[i + h] == s[j + h]) h++;
+        lcp[rk[i]] = h;
+        if (h > 0) h--; // bước sau LCP giảm tối đa 1
     }
     return lcp;
 }

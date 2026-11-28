@@ -8,7 +8,7 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Bài mẫu: chia dãy $n$ số dương thành các đoạn liên tiếp. Đoạn có tổng $s$ thì tốn $s^2 + C$. Cần tìm tổng chi phí nhỏ nhất.',
+          text: 'Bài mẫu: chia dãy $n$ số dương thành các đoạn liên tiếp. Đoạn có tổng $w$ thì tốn $w^2 + C$. Cần tìm tổng chi phí nhỏ nhất.',
         },
         {
           type: 'p',
@@ -48,7 +48,7 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Trường hợp đơn điệu: hệ số góc của đường thêm vào giảm dần và $x$ truy vấn tăng dần. Giữ các đường trên bao dưới trong một deque.',
+            'Trường hợp đơn điệu: hệ số góc của đường thêm vào giảm ngặt và $x$ truy vấn tăng dần. Giữ các đường trên bao dưới trong một deque. Nếu có thể có hai đường cùng hệ số góc, chỉ giữ đường có $b$ nhỏ hơn rồi mới xét bước 2, như hàm `add` của chương trình 2.',
             'Thêm đường mới $l_3$: xét hai đường cuối deque là $l_1$ và $l_2$. Nếu hoành độ giao điểm của $l_1$ với $l_3$ không lớn hơn hoành độ giao điểm của $l_1$ với $l_2$ thì $l_2$ thừa. Bỏ $l_2$ và xét lại, cuối cùng đẩy $l_3$ vào cuối deque.',
             'Truy vấn tại $x$: khi đường thứ hai cho giá trị không lớn hơn đường đầu thì bỏ đường đầu. Vì $x$ chỉ tăng nên đường đầu không bao giờ tốt trở lại. Đáp án là giá trị của đường đầu tại $x$.',
             'Mỗi lần thêm đường hay truy vấn tốn $O(1)$ khấu hao. Khấu hao nghĩa là tính trung bình trên cả dãy thao tác: mỗi đường vào và ra deque một lần, nên tổng thời gian là $O(n)$. Nếu $x$ không đơn điệu thì tìm kiếm nhị phân trên deque, mất $O(\\log n)$ mỗi truy vấn. Mỗi bước tìm loại được một nửa số đường, nên với $n = 10^5$ chỉ cần khoảng 17 bước.',
@@ -57,11 +57,42 @@ const content: TopicContent = {
         },
         {
           type: 'p',
+          text: 'Hàm `bad` trong code so sánh hai hoành độ giao điểm ở bước 2 bằng nhân chéo:',
+        },
+        {
+          type: 'math',
+          tex: '\\frac{b_3 - b_1}{m_1 - m_3} \\le \\frac{b_2 - b_1}{m_1 - m_2} \\iff (b_3 - b_1)(m_1 - m_2) \\le (b_2 - b_1)(m_1 - m_3)',
+          caption: 'Điều kiện bỏ đường giữa, đúng khi m₁ > m₂ > m₃',
+        },
+        {
+          type: 'p',
+          text: 'Phép nhân chéo giữ chiều bất đẳng thức chỉ khi hai mẫu đều dương, tức $m_1 > m_2 > m_3$. Nếu $m_1 = m_2$ thì một mẫu bằng 0 và phép so sánh vô nghĩa, nên cần bước gộp đường cùng hệ số góc ở trên.',
+        },
+        {
+          type: 'p',
           text: 'Vì sao tìm kiếm nhị phân được: các đường trên bao dưới xếp theo hệ số góc giảm dần. Tại một $x$ cố định, giá trị của chúng giảm dần tới đường tốt nhất rồi tăng dần. So đường giữa với đường kề sau là biết đáy nằm bên nào. Khi đó không bỏ đường ở đầu nữa, nên dùng `vector` thay cho deque.',
         },
         {
           type: 'p',
-          text: 'Bài lấy max: thay mỗi đường $y = m x + b$ bằng $y = -m x - b$, tìm min như trên rồi đổi dấu kết quả.',
+          text: 'Bài lấy max: thay mỗi đường $y = m x + b$ bằng $y = -m x - b$, tìm min như trên rồi đổi dấu kết quả. Hệ số góc mới là $-m$, nên **hướng đơn điệu của hệ số góc đảo ngược**, còn $x$ giữ nguyên. Bài max có hệ số góc tăng ngặt và $x$ tăng thì sau khi đổi dấu rơi đúng vào trường hợp deque ở trên.',
+        },
+        {
+          type: 'p',
+          text: 'Ví dụ: tìm max của ba đường $y = x$, $y = 2x - 3$, $y = 3x - 8$ (hệ số góc $1, 2, 3$ tăng) tại $x = 1, 4, 6$. Đổi dấu được $y = -x$, $y = -2x + 3$, $y = -3x + 8$, hệ số góc $-1, -2, -3$ giảm ngặt. Tại $x = 1$ ba giá trị là $-1, 1, 5$, min là $-1$ nên max là $1$. Tại $x = 4$ được $-4, -5, -4$, max là $5$. Tại $x = 6$ được $-6, -9, -10$, max là $10$. Thử lại với ba đường ban đầu: tại $x = 6$ chúng cho $6, 9, 10$.',
+        },
+        {
+          type: 'p',
+          text: 'Nếu hệ số góc tăng và $x$ giảm (bài min), đặt $m\' = -m$ và $x\' = -x$. Vì $m x = m\' x\'$ nên giá trị mỗi đường không đổi, còn $m\'$ giảm và $x\'$ tăng: lại về trường hợp deque. Nếu hệ số góc và $x$ cùng tăng hoặc cùng giảm thì phép đổi này không giúp được. Khi đó dùng tìm kiếm nhị phân như chương trình 2, hoặc Li Chao tree. Chương trình 2 cần hệ số góc không tăng, nên nếu hệ số góc tăng thì đổi $m\' = -m$, $x\' = -x$ trước.',
+        },
+        {
+          type: 'table',
+          headers: ['Bài', 'Hệ số góc', '$x$ truy vấn', 'Cách đưa về chương trình 1'],
+          rows: [
+            ['min', 'giảm ngặt', 'tăng', 'Dùng ngay'],
+            ['min', 'tăng ngặt', 'giảm', 'Đổi $m\' = -m$, $x\' = -x$'],
+            ['max', 'tăng ngặt', 'tăng', 'Đổi dấu đường: $-m$, $-b$'],
+            ['max', 'giảm ngặt', 'giảm', 'Đổi dấu đường, rồi làm như dòng thứ hai'],
+          ],
         },
         {
           type: 'table',
@@ -88,7 +119,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Phép so sánh giao điểm nhân chéo hai số, tích có thể cỡ $10^{17} \\cdot 10^9$ nên tràn `long long`. Dùng `__int128` hoặc `long double`. Nhớ đổi dấu khi bài hỏi max chứ không phải min, và kiểm tra hướng đơn điệu (tăng hay giảm) của cả hệ số góc lẫn $x$.',
+          text: 'Phép so sánh giao điểm nhân chéo hai số, tích có thể cỡ $10^{17} \\cdot 10^9 = 10^{26}$ nên tràn `long long`. Dùng `__int128` để so sánh chính xác. Không dùng `long double` cho phép so sánh này: phần định trị của nó chỉ có 64 bit (trên MSVC chỉ 53 bit vì `long double` trùng `double`), còn $10^{26}$ cần khoảng 87 bit. Khi hai vế gần bằng nhau, phép làm tròn có thể đổi kết quả của `<=` và làm bỏ nhầm một đường của bao. Nhớ đổi dấu khi bài hỏi max chứ không phải min, và kiểm tra hướng đơn điệu (tăng hay giảm) của cả hệ số góc lẫn $x$.',
         },
       ],
     },
@@ -104,7 +135,8 @@ typedef long long ll;
 
 struct Line { ll m, b; ll at(ll x) const { return m * x + b; } };
 
-// l2 thừa nếu giao điểm (l1, l3) nằm không xa hơn giao điểm (l1, l2); cần m1 > m2 > m3
+// l2 thừa nếu hoành độ giao điểm (l1, l3) không lớn hơn hoành độ giao điểm (l1, l2)
+// cần m1 > m2 > m3 (giảm ngặt) để nhân chéo không đổi chiều bất đẳng thức
 bool bad(const Line& l1, const Line& l2, const Line& l3) {
     return (__int128)(l3.b - l1.b) * (l1.m - l2.m) <= (__int128)(l2.b - l1.b) * (l1.m - l3.m);
 }
@@ -115,7 +147,7 @@ int main() {
     int n; ll C;
     cin >> n >> C;
     vector<ll> S(n + 1, 0), dp(n + 1, 0);
-    for (int i = 1; i <= n; i++) { ll x; cin >> x; S[i] = S[i - 1] + x; }
+    for (int i = 1; i <= n; i++) { ll v; cin >> v; S[i] = S[i - 1] + v; }
 
     deque<Line> dq;
     dq.push_back({0, 0}); // j = 0: m = -2*S[0], b = dp[0] + S[0]^2
@@ -124,7 +156,7 @@ int main() {
         // x tăng dần: đường đầu thua đường thứ hai thì bỏ hẳn
         while (dq.size() >= 2 && dq[1].at(x) <= dq[0].at(x)) dq.pop_front();
         dp[i] = dq[0].at(x) + x * x + C;
-        Line nw = {-2 * S[i], dp[i] + S[i] * S[i]}; // hệ số góc giảm dần
+        Line nw = {-2 * S[i], dp[i] + S[i] * S[i]}; // a[i] >= 1 nên m giảm ngặt
         while (dq.size() >= 2 && bad(dq[dq.size() - 2], dq.back(), nw)) dq.pop_back();
         dq.push_back(nw);
     }
@@ -138,6 +170,7 @@ int main() {
     {
       title: 'Bao dưới và tìm kiếm nhị phân (x truy vấn bất kỳ)',
       source: `// Input: q, rồi q dòng "1 m b" (thêm đường, m không tăng) hoặc "2 x" (hỏi min)
+// Giới hạn: |m|, |x| <= 1e9 và |b| <= 1e18, nên |m*x + b| <= 2e18 không tràn long long
 // Output: với mỗi truy vấn loại 2, in min (m*x + b) trên các đường đã thêm
 #include <bits/stdc++.h>
 using namespace std;
@@ -145,7 +178,8 @@ typedef long long ll;
 
 struct Line { ll m, b; ll at(ll x) const { return m * x + b; } };
 
-// l2 thừa nếu giao điểm (l1, l3) nằm không xa hơn giao điểm (l1, l2); cần m1 > m2 > m3
+// l2 thừa nếu hoành độ giao điểm (l1, l3) không lớn hơn hoành độ giao điểm (l1, l2)
+// cần m1 > m2 > m3 (giảm ngặt) để nhân chéo không đổi chiều bất đẳng thức
 bool bad(const Line& l1, const Line& l2, const Line& l3) {
     return (__int128)(l3.b - l1.b) * (l1.m - l2.m) <= (__int128)(l2.b - l1.b) * (l1.m - l3.m);
 }
@@ -190,8 +224,9 @@ int main() {
         'Thêm đường vẫn là $O(1)$ khấu hao, mỗi truy vấn mất $O(\\log n)$. Hai đường cùng hệ số góc được xử lý riêng trước khi gọi `bad`, vì `bad` cần hệ số góc giảm ngặt. Chương trình giả sử có ít nhất một đường trước truy vấn đầu tiên.',
     },
     {
-      title: 'Cùng bài toán, dùng Li Chao tree trên tọa độ đã nén',
-      source: `// Input/Output giống chương trình trên; Li Chao tree không cần hệ số góc đơn điệu
+      title: 'Bài chia đoạn của chương trình 1, dùng Li Chao tree trên các x truy vấn',
+      source: `// Input/Output giống chương trình 1 (bài chia đoạn): n C, rồi n số a[i]
+// Li Chao tree không cần hệ số góc đơn điệu; cây dựng trên chỉ số của mảng xs
 #include <bits/stdc++.h>
 using namespace std;
 typedef long long ll;
@@ -226,8 +261,10 @@ int main() {
     int n; ll C;
     cin >> n >> C;
     vector<ll> S(n + 1, 0), dp(n + 1, 0);
-    for (int i = 1; i <= n; i++) { ll x; cin >> x; S[i] = S[i - 1] + x; }
-    xs = S; // S tăng ngặt vì a[i] >= 1, chỉ số i ứng với x = S[i]
+    for (int i = 1; i <= n; i++) { ll v; cin >> v; S[i] = S[i - 1] + v; }
+    // các x truy vấn là S[0..n], đã tăng ngặt vì a[i] >= 1 nên không cần sort, unique;
+    // chỉ số i trên cây ứng với x = S[i]
+    xs = S;
     sz = n + 1;
     tr.assign(4 * sz, Line{0, (ll)4e18}); // đường "vô cùng" ban đầu
     add({0, 0}, 1, 0, n);

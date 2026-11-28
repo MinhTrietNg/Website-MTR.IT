@@ -133,7 +133,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi hàm duyệt vector một lần nên tốn $O(n)$. Nhờ có `&`, hàm không mất thêm thời gian chép vector. Hàm `lonNhat` giả sử $n \\ge 1$, vì nó lấy `a[0]` làm giá trị ban đầu.',
+        'Mỗi hàm duyệt vector một lần nên tốn $O(n)$, tức số bước tỉ lệ với số phần tử $n$. Nhờ có `&`, hàm không mất thêm thời gian chép vector. Hàm `lonNhat` giả sử $n \\ge 1$, vì nó lấy `a[0]` làm giá trị ban đầu.',
     },
   ],
 };

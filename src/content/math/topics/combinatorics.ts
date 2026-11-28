@@ -79,6 +79,39 @@ const content: TopicContent = {
       ],
     },
     {
+      heading: 'Nâng cao: định lý Lucas',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Khi modulo là số nguyên tố nhỏ $p$ còn $n$ rất lớn, ví dụ $p \\le 1000$ và $n \\le 10^{18}$, cả hai cách trên đều không dùng được. Bảng Pascal cỡ $n \\times n$ quá lớn. Cách dùng giai thừa cũng hỏng, vì $n!$ chia hết cho $p$ khi $n \\ge p$ nên không có nghịch đảo. **Định lý Lucas** đưa bài về các tổ hợp có hai số đều nhỏ hơn $p$.',
+        },
+        {
+          type: 'p',
+          text: 'Viết $n$ và $k$ trong hệ cơ số $p$, gọi $n_i$, $k_i$ là chữ số ở vị trí $i$, thêm chữ số 0 ở đầu nếu cần. Khi đó:',
+        },
+        {
+          type: 'math',
+          tex: '\\binom{n}{k} \\equiv \\prod_{i} \\binom{n_i}{k_i} \\pmod{p}',
+          caption: 'Định lý Lucas',
+        },
+        {
+          type: 'p',
+          text: 'Ký hiệu $u \\equiv v \\pmod{p}$ nghĩa là $u$ và $v$ có cùng số dư khi chia cho $p$. Quy ước $\\binom{n_i}{k_i} = 0$ khi $k_i > n_i$, nên chỉ cần một chữ số như vậy là kết quả bằng 0. Mọi $n_i$, $k_i$ đều nhỏ hơn $p$, nên chỉ cần tam giác Pascal modulo $p$ cỡ $p \\times p$.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Tính $\\binom{7}{2} \\bmod 5$: $7 = 12_5$ và $2 = 02_5$, nên kết quả là $\\binom{1}{0} \\cdot \\binom{2}{2} = 1$. Kiểm tra: $\\binom{7}{2} = 21 = 4 \\cdot 5 + 1$.',
+            'Tính $\\binom{10}{3} \\bmod 3$: $10 = 101_3$ và $3 = 010_3$. Chữ số ở giữa có $k_1 = 1 > n_1 = 0$, nên kết quả là 0. Kiểm tra: $\\binom{10}{3} = 120 = 3 \\cdot 40$.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Chỉ cần Lucas khi $p$ nhỏ và $n \\ge p$. Với $p = 10^9 + 7$ và $n \\le 10^6$ thì $n < p$, cách dùng giai thừa ở bài nghịch đảo modulo đã đủ. Khi $p$ tới cỡ $10^6$, bảng $p \\times p$ quá lớn; thay bảng bằng giai thừa và nghịch đảo giai thừa theo modulo $p$, dùng được vì mọi $n_i < p$.',
+        },
+      ],
+    },
+    {
       heading: 'Ghi nhớ khi thi',
       blocks: [
         {
@@ -131,6 +164,45 @@ int main() {
 `,
       explain:
         'Tiền xử lý mất $O(N^2)$ với $N$ là cỡ bảng, sau đó mỗi truy vấn chạy trong $O(1)$. Tổng hai số nhỏ hơn $10^9 + 7$ vẫn vừa kiểu `int`, vì nhỏ hơn $2{,}1 \\cdot 10^9$. Nếu đổi sang modulo lớn hơn thì phải dùng `long long`.',
+    },
+    {
+      title: 'Định lý Lucas: tổ hợp modulo số nguyên tố nhỏ',
+      source: `// Input: n k p (0 <= n, k <= 1e18; p nguyên tố, p <= 1000)
+// Output: C(n, k) mod p (bằng 0 nếu k > n)
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+int p;
+vector<vector<int>> C; // tam giác Pascal modulo p, cỡ p x p
+
+ll lucas(ll n, ll k) {
+    ll res = 1;
+    while (n > 0 || k > 0) {
+        int ni = n % p, ki = k % p; // chữ số thấp nhất trong cơ số p
+        if (ki > ni) return 0;      // C(ni, ki) = 0
+        res = res * C[ni][ki] % p;
+        n /= p;
+        k /= p;
+    }
+    return res;
+}
+
+int main() {
+    ll n, k;
+    cin >> n >> k >> p;
+    C.assign(p, vector<int>(p, 0));
+    for (int i = 0; i < p; i++) {
+        C[i][0] = 1;
+        for (int j = 1; j <= i; j++)
+            C[i][j] = (C[i - 1][j - 1] + C[i - 1][j]) % p;
+    }
+    cout << lucas(n, k) << "\\n";
+    return 0;
+}
+`,
+      explain:
+        'Dựng bảng mất $O(p^2)$, mỗi lần gọi `lucas` mất $O(\\log_p n)$ vì mỗi vòng bỏ đi một chữ số cơ số $p$. Khi $k > n$, luôn có một chữ số mà $k_i > n_i$, nên hàm tự trả về 0.',
     },
   ],
 };

@@ -33,7 +33,7 @@ const content: TopicContent = {
             ['Đếm tần suất', 'Dùng mảng `cnt[256]`; với mỗi ký tự `c`, làm `cnt[(unsigned char)c]++`', '`"abaa"` có `\'a\'` 3 lần, `\'b\'` 1 lần'],
             ['Xâu đối xứng', 'So `s[i]` với `s[n - 1 - i]` cho `i` từ 0 đến `n / 2 - 1`', '`"abba"` đối xứng, `"abca"` không'],
             ['Nén xâu', 'Đi qua xâu, đếm độ dài từng đoạn ký tự giống nhau liên tiếp', '`"aaabb"` thành `"a3b2"`'],
-            ['Đếm số lần mẫu `p` xuất hiện', 'Thử mọi vị trí `i`, so `s.substr(i, m) == p`; độ phức tạp $O(n m)$', 'Mẫu `"aba"` trong `"ababa"`: 2 lần'],
+            ['Đếm số lần mẫu `p` xuất hiện', 'Thử mọi vị trí `i`, so `s.substr(i, m) == p`; số phép so tỉ lệ với tích hai độ dài, viết $O(n m)$','Mẫu `"aba"` trong `"ababa"`: 2 lần'],
           ],
         },
         {

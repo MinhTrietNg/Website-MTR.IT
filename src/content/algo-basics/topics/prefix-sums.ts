@@ -21,7 +21,19 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Ví dụ, với mảng $a$ gồm 3, 1, 4, 1, 5 thì mảng $\\mathit{pre}$ gồm 0, 3, 4, 8, 9, 14. Tổng đoạn $a[2..4]$ là $\\mathit{pre}[4] - \\mathit{pre}[1] = 9 - 3 = 6$, đúng bằng $1 + 4 + 1$.',
+          text: 'Chạy tay với mảng $a$ gồm 3, 1, 4, 1, 5. Mỗi ô $\\mathit{pre}[i]$ lấy ô ngay bên trái cộng thêm $a[i]$, ví dụ $\\mathit{pre}[3] = 4 + 4 = 8$:',
+        },
+        {
+          type: 'table',
+          headers: ['Mảng', '$i = 0$', '1', '2', '3', '4', '5'],
+          rows: [
+            ['$a[i]$', '—', '3', '1', '4', '1', '5'],
+            ['$\\mathit{pre}[i]$', '0', '3', '4', '8', '9', '14'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Tổng đoạn $a[2..4]$ là $\\mathit{pre}[4] - \\mathit{pre}[1] = 9 - 3 = 6$, đúng bằng $1 + 4 + 1$.',
         },
       ],
     },

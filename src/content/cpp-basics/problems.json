@@ -71,10 +71,10 @@
       "title": "Find Multiple",
       "source": "AtCoder",
       "url": "https://atcoder.jp/contests/abc220/tasks/abc220_a",
-      "topic": "operators-expressions",
+      "topic": "conditionals",
       "difficulty": "easy",
       "summaryVi": "Cho ba số $A$, $B$, $C$ ($1 \\le A \\le B \\le 1000$, $1 \\le C \\le 1000$). Tìm một số chia hết cho $C$ nằm trong đoạn từ $A$ đến $B$; nếu không có thì in `-1`.",
-      "hintVi": "Số nhỏ nhất chia hết cho $C$ và không nhỏ hơn $A$ là `(A + C - 1) / C * C`, chỉ dùng phép chia nguyên. Bài cần thêm lệnh `if` để so số đó với $B$, sẽ học ở bài Câu lệnh điều kiện ngay sau bài này.",
+      "hintVi": "Số nhỏ nhất chia hết cho $C$ và không nhỏ hơn $A$ là `(A + C - 1) / C * C`, chỉ dùng phép chia nguyên. Dùng `if` so số đó với $B$: không vượt $B$ thì in số đó, ngược lại in `-1`.",
       "verified": true
     },
     {
@@ -238,8 +238,8 @@
       "url": "https://cses.fi/problemset/task/1617",
       "topic": "loop-patterns",
       "difficulty": "easy",
-      "summaryVi": "Đếm số xâu nhị phân độ dài $n$, in kết quả modulo $10^9 + 7$ ($1 \\le n \\le 10^6$).",
-      "hintVi": "Nhân dần với 2 và lấy dư sau mỗi bước để không tràn số.",
+      "summaryVi": "Đếm số xâu nhị phân (chỉ gồm 0 và 1) độ dài $n$ ($1 \\le n \\le 10^6$). Đáp án rất lớn nên đề yêu cầu in số dư khi chia đáp án cho $10^9 + 7$, gọi là in kết quả modulo $10^9 + 7$.",
+      "hintVi": "Mỗi vị trí có 2 cách chọn nên đáp án là $2^n$, quá lớn để lưu. Bắt đầu từ `ans = 1`, lặp $n$ lần `ans = ans * 2 % 1000000007;` với `ans` kiểu `long long`. Lấy dư sau mỗi bước vẫn cho đúng số dư cuối cùng, vì số dư của một tích chỉ phụ thuộc số dư của các thừa số.",
       "verified": true
     },
     {
@@ -259,9 +259,9 @@
       "source": "CSES",
       "url": "https://cses.fi/problemset/task/1618",
       "topic": "loop-patterns",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "summaryVi": "Đếm số chữ số 0 tận cùng của $n$ giai thừa, tức tích $1 \\cdot 2 \\cdots n$ ($1 \\le n \\le 10^9$).",
-      "hintVi": "Số chữ số 0 tận cùng bằng số thừa số 5 trong tích; đếm bằng vòng lặp chia dần cho 5.",
+      "hintVi": "Bài thử thách: cần một mẹo đếm thừa số, có thể để sau. Mỗi chữ số 0 tận cùng ứng với một cặp thừa số 2 và 5 trong tích. Mà thừa số 2 luôn nhiều hơn, nên chỉ cần đếm thừa số 5. Các số chia hết cho 5 góp 1 thừa số, chia hết cho 25 góp thêm 1, chia hết cho 125 góp thêm 1 nữa. Vì vậy đáp án là `n / 5 + n / 25 + n / 125 + ...`, tính bằng vòng `while (n > 0) { n /= 5; ans += n; }`. Ví dụ $n = 30$ cho $6 + 1 = 7$.",
       "verified": true
     },
     {
@@ -316,7 +316,7 @@
       "topic": "arrays",
       "difficulty": "easy",
       "summaryVi": "Có $N$ lá bài ghi số $a_1, a_2, \\dots, a_N$ ($1 \\le N \\le 100$, $1 \\le a_i \\le 100$). Hai người lần lượt lấy lá lớn nhất còn lại; tính tổng điểm người đi trước trừ tổng điểm người đi sau.",
-      "hintVi": "Sắp xếp mảng giảm dần rồi cộng xen kẽ theo chỉ số chẵn, lẻ.",
+      "hintVi": "Chưa cần sắp xếp, vì giá trị không quá 100. Đếm số lá mỗi giá trị bằng mảng đánh dấu. Sau đó duyệt giá trị từ 100 về 1; mỗi lá gặp được thì cộng cho người đến lượt rồi đổi lượt.",
       "verified": true
     },
     {
@@ -326,8 +326,8 @@
       "url": "https://atcoder.jp/contests/abc280/tasks/abc280_b",
       "topic": "arrays",
       "difficulty": "easy",
-      "summaryVi": "Cho dãy $S_1, S_2, \\dots, S_N$ là tổng tiền tố của một dãy $A$ ($1 \\le N \\le 10$, $\\lvert S_i \\rvert \\le 10^9$). Khôi phục dãy $A$.",
-      "hintVi": "Mỗi phần tử gốc là hiệu của hai phần tử liên tiếp trong dãy cho trước; phần tử đầu tiên giữ nguyên.",
+      "summaryVi": "Có một dãy $A_1, A_2, \\dots, A_N$ chưa biết. Đề cho dãy $S_1, S_2, \\dots, S_N$, trong đó $S_i$ là tổng $i$ số đầu của $A$, tức $S_i = A_1 + A_2 + \\cdots + A_i$ ($1 \\le N \\le 10$, $\\lvert S_i \\rvert \\le 10^9$). Khôi phục dãy $A$.",
+      "hintVi": "So hai tổng liền nhau: $S_i$ chỉ hơn $S_{i-1}$ đúng số $A_i$, nên $A_i = S_i - S_{i-1}$; riêng $A_1 = S_1$. Lưu $S$ vào mảng rồi tính từng hiệu.",
       "verified": true
     },
     {
@@ -468,9 +468,9 @@
       "source": "CSES",
       "url": "https://cses.fi/problemset/task/1072",
       "topic": "functions",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "summaryVi": "Với mỗi $k$ từ 1 đến $n$ ($1 \\le n \\le 10^4$), đếm số cách đặt hai quân mã trên bàn cờ $k \\times k$ sao cho chúng không tấn công nhau.",
-      "hintVi": "Lấy tổng số cặp ô trừ số cặp ô mà hai quân mã tấn công nhau; viết thành hàm theo $k$ và dùng `long long`.",
+      "hintVi": "Bài thử thách: viết hàm `long long dem(long long k)` theo một công thức đếm, có thể để sau. Số cách chọn 2 ô khác nhau trong $k^2$ ô là $k^2 (k^2 - 1) / 2$. Hai quân mã tấn công nhau khi nằm ở hai góc đối của một hình chữ nhật $2 \\times 3$ hoặc $3 \\times 2$. Mỗi loại có $(k-1)(k-2)$ hình và mỗi hình cho 2 cặp, nên trừ đi $4 (k-1)(k-2)$; ví dụ $k = 3$ cho $36 - 8 = 28$.",
       "verified": true
     },
     {

@@ -109,7 +109,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi ô chỉ xét 4 ô kề nên phần đếm tường chạy trong $O(n m)$; xoay bảng cũng mất $O(n m)$. Nhớ kiểm tra biên trước khi đọc ô kề, và nhớ bảng sau khi xoay có kích thước $m \\times n$.',
+        'Mỗi ô chỉ xét 4 ô kề nên phần đếm tường chạy trong $O(n m)$, nghĩa là số bước tỉ lệ với số ô của bảng $n \\times m$. Xoay bảng cũng mất $O(n m)$. Nhớ kiểm tra biên trước khi đọc ô kề, và nhớ bảng sau khi xoay có kích thước $m \\times n$.',
     },
   ],
 };

@@ -104,7 +104,7 @@ int main() {
 }
 `,
       explain:
-        'Độ phức tạp là $O(n)$. Hai dòng đầu `main` cùng với việc dùng `\'\\n\'` thay cho `endl` là đủ để đọc ghi cỡ $10^6$ số trong thời gian cho phép.',
+        'Độ phức tạp là $O(n)$, tức thời gian tỉ lệ với số lượng số $n$ cần đọc. Hai dòng đầu `main` cùng với việc dùng `\'\\n\'` thay cho `endl` là đủ để đọc ghi cỡ $10^6$ số trong thời gian cho phép.',
     },
     {
       title: 'Thí nghiệm: đo thời gian đọc 1 triệu số',

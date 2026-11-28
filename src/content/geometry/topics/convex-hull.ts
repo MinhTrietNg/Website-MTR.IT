@@ -41,10 +41,10 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Sắp xếp các điểm theo cặp $(x, y)$ và xóa điểm trùng bằng `unique`. Nếu còn ít hơn 3 điểm thì xử lý riêng.',
-            'Nửa dưới: duyệt $i$ tăng dần. Khi ngăn xếp còn ít nhất 2 điểm và `cross(h[k - 2], h[k - 1], p[i]) <= 0` thì bỏ đỉnh cuối; sau đó đẩy `p[i]` vào.',
+            'Gọi mảng điểm đầu vào là `p[0..n-1]`. Sắp xếp `p` theo cặp $(x, y)$ và xóa điểm trùng bằng `unique`. Nếu còn ít hơn 3 điểm thì xử lý riêng.',
+            'Mảng `h` vừa là ngăn xếp khi dựng vừa là kết quả, `k` là số điểm đang có trong `h`. Nửa dưới: duyệt $i$ tăng dần. Khi ngăn xếp còn ít nhất 2 điểm và `cross(h[k - 2], h[k - 1], p[i]) <= 0` thì bỏ đỉnh cuối; sau đó đẩy `p[i]` vào.',
             'Nửa trên: duyệt $i$ giảm dần với cùng điều kiện, nhưng không bỏ các đỉnh của nửa dưới đã dựng (biến `lo` trong code mẫu).',
-            'Bỏ điểm cuối vì nó trùng điểm đầu. Kết quả là các đỉnh xếp ngược chiều kim đồng hồ, dùng ngay được công thức diện tích Gauss (shoelace) để tính diện tích.',
+            'Bỏ điểm cuối vì nó trùng điểm đầu. Kết quả là $m$ đỉnh $h[0], h[1], \\dots, h[m-1]$ xếp ngược chiều kim đồng hồ, mỗi đỉnh là một điểm của `p`, dùng ngay được công thức diện tích Gauss (shoelace) để tính diện tích.',
             'Muốn giữ các điểm thẳng hàng trên cạnh thì đổi `<= 0` thành `< 0`, và cẩn thận với trường hợp mọi điểm thẳng hàng.',
           ],
         },
@@ -55,8 +55,8 @@ const content: TopicContent = {
         {
           type: 'list',
           items: [
-            '**Điểm trong đa giác lồi**: gọi $m$ đỉnh của bao là $P[0], P[1], \\dots, P[m-1]$ và lấy $P[0]$ làm gốc. Các tia từ $P[0]$ tới những đỉnh còn lại chia đa giác thành các tam giác hình quạt. Tìm kiếm nhị phân ra tam giác $P[0] P[i] P[i+1]$ chứa hướng của $Q$, rồi kiểm tra $Q$ có nằm bên trái cạnh $P[i] P[i+1]$ không. Mỗi truy vấn tốn $O(\\log m)$.',
-            '**Cặp điểm xa nhất** (rotating calipers): xét lần lượt từng cạnh $P[i] P[i+1]$ của bao. Con trỏ $j$ tiến lên khi tam giác $P[i] P[i+1] P[j+1]$ còn có diện tích lớn hơn tam giác $P[i] P[i+1] P[j]$. Con trỏ $j$ chỉ đi một vòng, nên tổng là $O(m)$.',
+            '**Điểm trong đa giác lồi**: dùng các đỉnh $h[0], h[1], \\dots, h[m-1]$ của bao, lấy $h[0]$ làm gốc. Các tia từ $h[0]$ tới những đỉnh còn lại chia đa giác thành các tam giác hình quạt. Với điểm cần kiểm tra $Q$, tìm kiếm nhị phân ra tam giác có ba đỉnh $h[0]$, $h[i]$, $h[i+1]$ chứa hướng của $Q$, rồi kiểm tra $Q$ có nằm bên trái cạnh từ $h[i]$ tới $h[i+1]$ không. Mỗi truy vấn tốn $O(\\log m)$.',
+            '**Cặp điểm xa nhất** (rotating calipers): xét lần lượt từng cạnh từ $h[i]$ tới $h[i+1]$ của bao (chỉ số lấy theo modulo $m$). Con trỏ $j$ tiến lên khi tam giác $h[i]$, $h[i+1]$, $h[j+1]$ còn có diện tích lớn hơn tam giác $h[i]$, $h[i+1]$, $h[j]$. Con trỏ $j$ chỉ đi một vòng, nên tổng là $O(m)$.',
           ],
         },
         {
@@ -65,7 +65,7 @@ const content: TopicContent = {
           rows: [
             ['Dựng bao lồi', '$O(n \\log n)$', 'Phần tốn nhất là bước sắp xếp'],
             ['Chu vi, diện tích bao', '$O(m)$', '$m$ là số đỉnh của bao'],
-            ['Điểm trong đa giác lồi', '$O(\\log m)$ mỗi truy vấn', 'Tìm kiếm nhị phân theo góc quanh $P[0]$'],
+            ['Điểm trong đa giác lồi', '$O(\\log m)$ mỗi truy vấn', 'Tìm kiếm nhị phân theo góc quanh $h[0]$'],
             ['Cặp điểm xa nhất', '$O(m)$', 'Hai con trỏ chạy quanh bao'],
           ],
         },
@@ -92,7 +92,8 @@ const content: TopicContent = {
   code: [
     {
       title: 'Monotone chain kèm chu vi, diện tích và cặp điểm xa nhất',
-      source: `// Input: n, sau đó n điểm nguyên (có thể trùng nhau)
+      source: `// Input: n, sau đó n điểm nguyên (có thể trùng nhau), |x|, |y| <= 1e9
+// cross và dist2 tới 8e18, vẫn dưới giới hạn ~9.2e18 của long long
 // Output: số đỉnh bao lồi, chu vi, diện tích, bình phương khoảng cách xa nhất
 #include <bits/stdc++.h>
 using namespace std;
@@ -132,7 +133,7 @@ int main() {
     int n;
     cin >> n;
     vector<Point> p(n);
-    for (auto& q : p) cin >> q.x >> q.y;
+    for (auto& pt : p) cin >> pt.x >> pt.y;
     vector<Point> h = convexHull(p);
     int m = h.size();
 
@@ -156,7 +157,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Dựng bao tốn $O(n \\log n)$ do sắp xếp, calipers tốn $O(m)$ với $m$ là số đỉnh của bao (biến `m` trong code, còn `h` là mảng chứa các đỉnh). Điều kiện `<= 0` loại cả điểm thẳng hàng trên cạnh. Mọi phép so sánh dùng `long long` nên không có sai số.',
+      explain: 'Dựng bao tốn $O(n \\log n)$ do sắp xếp, calipers tốn $O(m)$ với $m$ là số đỉnh của bao (biến `m` trong code, còn `h` là mảng chứa các đỉnh). Điều kiện `<= 0` loại cả điểm thẳng hàng trên cạnh. Mọi phép so sánh dùng `long long` nên không có sai số làm tròn. Với $|x|, |y| \\le 10^9$, `cross` và `dist2` đạt tới khoảng $8 \\cdot 10^{18}$, sát giới hạn $\\approx 9{,}2 \\cdot 10^{18}$ của `long long`; tọa độ lớn hơn thì phải tính các tích này bằng `__int128`. Phần điểm trong đa giác lồi chỉ được mô tả ở lý thuyết, chương trình này chưa cài.',
     },
   ],
 };

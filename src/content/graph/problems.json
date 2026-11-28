@@ -1396,6 +1396,61 @@
       "summaryVi": "Cho cây $n$ đỉnh và hai số $a$, $b$ ($1 \\le a \\le b \\le n \\le 2 \\cdot 10^5$). Đếm số đường đi có số cạnh nằm trong đoạn $[a, b]$.",
       "hintVi": "Dùng cây trọng tâm với mảng đếm theo độ sâu và tổng tiền tố; gộp các nhánh theo độ sâu lớn nhất tăng dần để giữ $O(n \\log n)$.",
       "verified": true
+    },
+    {
+      "id": "cses-2121",
+      "title": "Parcel Delivery",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2121",
+      "topic": "min-cost-flow",
+      "difficulty": "medium",
+      "summaryVi": "Có $n$ thành phố và $m$ tuyến một chiều ($2 \\le n \\le 500$, $1 \\le m \\le 1000$); tuyến chở tối đa $r$ kiện, mỗi kiện tốn $c$. Tìm chi phí nhỏ nhất để gửi $k$ kiện ($k \\le 100$) từ thành phố 1 tới $n$, in $-1$ nếu không gửi đủ.",
+      "hintVi": "Mỗi tuyến là một cạnh sức chứa $r$, chi phí $c$. Chạy luồng chi phí nhỏ nhất với giới hạn $k$ đơn vị; nếu luồng đẩy được nhỏ hơn $k$ thì in $-1$.",
+      "verified": true
+    },
+    {
+      "id": "cses-2129",
+      "title": "Task Assignment",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2129",
+      "topic": "min-cost-flow",
+      "difficulty": "hard",
+      "summaryVi": "Có $n$ nhân viên và $n$ công việc ($1 \\le n \\le 200$); nhân viên $i$ làm việc $j$ tốn $c_{i,j}$. Giao mỗi người đúng một việc sao cho tổng chi phí nhỏ nhất, in tổng và cách giao.",
+      "hintVi": "Nguồn nối mỗi nhân viên, nhân viên $i$ nối việc $j$ với chi phí $c_{i,j}$, mỗi việc nối đích, mọi cạnh sức chứa 1. Cách giao đọc từ các cạnh nhân viên tới việc đã có luồng.",
+      "verified": true
+    },
+    {
+      "id": "cses-2130",
+      "title": "Distinct Routes II",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2130",
+      "topic": "min-cost-flow",
+      "difficulty": "hard",
+      "summaryVi": "Có $n$ phòng và $m$ cổng dịch chuyển một chiều ($2 \\le n \\le 500$, $1 \\le m \\le 1000$), mỗi cổng dùng tối đa một lần và mỗi lần tốn một đồng. Đi từ phòng 1 tới $n$ đúng $k$ ngày, tìm số đồng nhỏ nhất và in các đường đi, hoặc $-1$ nếu không thể.",
+      "hintVi": "Mỗi cổng là cạnh sức chứa 1, chi phí 1; đẩy $k$ đơn vị luồng chi phí nhỏ nhất. Truy vết mỗi đường bằng cách đi từ 1 theo các cạnh có luồng và xóa luồng đã dùng.",
+      "verified": true
+    },
+    {
+      "id": "cf-613D",
+      "title": "Kingdom and its Cities",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/contest/613/problem/D",
+      "topic": "virtual-tree",
+      "difficulty": "hard",
+      "summaryVi": "Cây $n$ thành phố ($n \\le 10^5$) và $q$ kế hoạch, mỗi kế hoạch nêu $k$ thành phố quan trọng, tổng các $k$ không quá $10^5$. Tìm số thành phố không quan trọng ít nhất cần chiếm để mọi cặp thành phố quan trọng bị tách rời, in $-1$ nếu không làm được.",
+      "hintVi": "In $-1$ khi có hai thành phố quan trọng kề nhau. Ngược lại dựng cây ảo và quy hoạch động tham lam: đỉnh quan trọng cần chặn mọi con còn đường lên; đỉnh không quan trọng có từ hai con còn đường lên thì chiếm chính nó.",
+      "verified": true
+    },
+    {
+      "id": "cf-1320E",
+      "title": "Treeland and Viruses",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/contest/1320/problem/E",
+      "topic": "virtual-tree",
+      "difficulty": "hard",
+      "summaryVi": "Cây $n$ đỉnh ($n \\le 2 \\cdot 10^5$). Mỗi kịch bản có $k$ virus, virus thứ $j$ xuất phát ở một đỉnh và lan tối đa $s_j$ cạnh mỗi lượt, các virus lan lần lượt theo chỉ số. Với $m$ đỉnh quan trọng, cho biết virus nào nhiễm vào mỗi đỉnh; tổng các $k$ và tổng các $m$ bị chặn.",
+      "hintVi": "Dựng cây ảo trên đỉnh xuất phát của virus và đỉnh quan trọng, độ dài cạnh ảo là hiệu độ sâu. Chạy Dijkstra nhiều nguồn trên cây ảo, so sánh theo cặp (số lượt cần, chỉ số virus).",
+      "verified": true
     }
   ]
 }

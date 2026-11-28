@@ -20,7 +20,11 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Ví dụ: gốc 1 có con 2 (cây con gồm ba đỉnh 2, 4, 5) và con 3 (một đỉnh). Con nặng của 1 là 2, con nặng của 2 là 4. Chuỗi nặng gồm các đỉnh 1, 2, 4, còn 3 và 5 là hai chuỗi một đỉnh. Đánh số DFS đi con nặng trước cho $\\mathit{pos}[1] = 0$, $\\mathit{pos}[2] = 1$, $\\mathit{pos}[4] = 2$, $\\mathit{pos}[5] = 3$, $\\mathit{pos}[3] = 4$, nên chuỗi 1, 2, 4 thành đoạn liên tiếp $[0, 2]$ trên segment tree.',
+          text: 'Ví dụ: gốc 1 có con 2 (cây con gồm ba đỉnh 2, 4, 5) và con 3 (một đỉnh), các cạnh nhập theo thứ tự $(1, 2)$, $(1, 3)$, $(2, 4)$, $(2, 5)$. Con nặng của 1 là 2. Hai con 4 và 5 của đỉnh 2 cùng kích thước 1. Code mẫu chỉ đổi con nặng khi gặp con lớn hơn hẳn, nên giữ con gặp trước trong danh sách kề là 4.',
+        },
+        {
+          type: 'p',
+          text: 'Chuỗi nặng gồm các đỉnh 1, 2, 4, còn 3 và 5 là hai chuỗi một đỉnh. Đánh số DFS đi con nặng trước cho $\\mathit{pos}[1] = 0$, $\\mathit{pos}[2] = 1$, $\\mathit{pos}[4] = 2$, $\\mathit{pos}[5] = 3$, $\\mathit{pos}[3] = 4$, nên chuỗi 1, 2, 4 thành đoạn liên tiếp $[0, 2]$ trên segment tree.',
         },
       ],
     },
@@ -30,7 +34,7 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'DFS lần 1 tính $\\mathit{par}$, $\\mathit{dep}$, $\\mathit{sz}$ và $\\mathit{heavy}[u]$, tức con có $\\mathit{sz}$ lớn nhất của $u$.',
+            'DFS lần 1 tính $\\mathit{par}$, $\\mathit{dep}$, $\\mathit{sz}$ và $\\mathit{heavy}[u]$, tức con có $\\mathit{sz}$ lớn nhất của $u$. Nếu nhiều con cùng lớn nhất, chọn con nào cũng đúng; code mẫu giữ con gặp trước.',
             'DFS lần 2 gán $\\mathit{head}[u]$ là đỉnh đầu của chuỗi chứa $u$ và $\\mathit{pos}[u]$ là số thứ tự của $u$. Luôn đi vào $\\mathit{heavy}[u]$ trước để nó cùng $\\mathit{head}$ với $u$; mỗi con nhẹ $v$ mở một chuỗi mới với $\\mathit{head}[v] = v$.',
             'Dựng segment tree trên mảng giá trị xếp theo thứ tự $\\mathit{pos}$. Sửa đỉnh $u$ là sửa điểm tại vị trí $\\mathit{pos}[u]$.',
             'Truy vấn đường từ $u$ tới $v$: khi $\\mathit{head}[u] \\ne \\mathit{head}[v]$, chọn đỉnh có $\\mathit{head}$ sâu hơn, giả sử là $u$. Lấy đoạn $[\\mathit{pos}[\\mathit{head}[u]], \\mathit{pos}[u]]$ rồi nhảy lên bằng câu lệnh `u = par[head[u]]`.',
@@ -41,9 +45,9 @@ const content: TopicContent = {
           type: 'table',
           headers: ['Bước', '$u$', '$v$', 'Đoạn lấy', 'Ghi chú'],
           rows: [
-            ['1', '5', '3', '$[\\mathit{pos}[5], \\mathit{pos}[5]] = [3, 3]$', 'Đỉnh $\\mathit{head}[5] = 5$ có độ sâu 2, sâu hơn $\\mathit{head}[3] = 3$ có độ sâu 1, nên xử lý 5 rồi nhảy $u$ lên $\\mathit{par}[5] = 2$'],
-            ['2', '2', '3', '$[\\mathit{pos}[3], \\mathit{pos}[3]] = [4, 4]$', 'Đỉnh $\\mathit{head}[2] = 1$ nông hơn $\\mathit{head}[3] = 3$, nên xử lý 3 rồi nhảy lên $\\mathit{par}[3] = 1$'],
-            ['3', '1', '2', '$[\\mathit{pos}[1], \\mathit{pos}[2]] = [0, 1]$', 'Hai đỉnh cùng chuỗi có $\\mathit{head} = 1$, lấy đoạn cuối rồi dừng'],
+            ['1', '5', '3', '$[3, 3]$', 'Đỉnh $\\mathit{head}[5] = 5$ sâu hơn $\\mathit{head}[3] = 3$, nên lấy $[\\mathit{pos}[5], \\mathit{pos}[5]]$ rồi nhảy $u$ lên $\\mathit{par}[5] = 2$'],
+            ['2', '2', '3', '$[4, 4]$', 'Đỉnh $\\mathit{head}[2] = 1$ nông hơn $\\mathit{head}[3] = 3$, nên lấy $[\\mathit{pos}[3], \\mathit{pos}[3]]$ rồi nhảy lên $\\mathit{par}[3] = 1$'],
+            ['3', '1', '2', '$[0, 1]$', 'Cùng chuỗi có $\\mathit{head} = 1$, lấy $[\\mathit{pos}[1], \\mathit{pos}[2]]$ rồi dừng'],
           ],
         },
         {
@@ -63,6 +67,10 @@ const content: TopicContent = {
     {
       heading: 'Ghi nhớ khi thi',
       blocks: [
+        {
+          type: 'p',
+          text: 'Muốn tính max thay cho tổng, chỉ cần sửa cách gộp. Mọi phép cộng hai giá trị của `seg` đổi thành `max`, còn `s = 0` trong `query` và `pathSum` đổi thành `s = LLONG_MIN`. Phần HLD giữ nguyên, vì nó chỉ cắt đường đi thành các đoạn $\\mathit{pos}$ liên tiếp.',
+        },
         {
           type: 'callout',
           tone: 'tip',
@@ -159,11 +167,17 @@ int main() {
     for (int i = 1; i <= n; i++) seg[pos[i] + n] = a[i]; // dựng cây O(n)
     for (int i = n - 1; i >= 1; i--) seg[i] = seg[2 * i] + seg[2 * i + 1];
     while (q--) {
-        int t, u;
-        long long x;
-        cin >> t >> u >> x;
-        if (t == 1) update(pos[u], x);
-        else cout << pathSum(u, (int)x) << "\\n";
+        int type;
+        cin >> type;
+        if (type == 1) {
+            int u; long long x;
+            cin >> u >> x;
+            update(pos[u], x);
+        } else {
+            int u, v;
+            cin >> u >> v;
+            cout << pathSum(u, v) << "\\n";
+        }
     }
     return 0;
 }

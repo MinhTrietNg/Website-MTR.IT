@@ -338,6 +338,41 @@
           "url": "https://cp-algorithms.com/geometry/convex_hull_trick.html"
         }
       ]
+    },
+    {
+      "id": "aliens-trick",
+      "title": "Tối ưu Aliens (tìm kiếm nhị phân theo mức phạt)",
+      "stage": "stage-3",
+      "order": 4,
+      "prerequisites": [
+        "dp-divide-conquer-opt",
+        "convex-hull-trick"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 6,
+      "summary": "Dùng khi bài bắt chia thành đúng một số nhóm cho trước và đáp án lồi theo số nhóm. Ta phạt mỗi nhóm một hằng số rồi bỏ ràng buộc số nhóm. Tìm kiếm nhị phân mức phạt cho tới khi số nhóm tối ưu đúng bằng số nhóm đề yêu cầu.",
+      "intuition": "Mỗi nhóm thêm vào giúp giảm chi phí, nhưng phần giảm nhỏ dần. Đặt một mức phí $\\lambda$ cho mỗi nhóm: nhóm nào giúp giảm nhiều hơn $\\lambda$ thì đáng mở. Tăng dần mức phí cho tới khi số nhóm đáng mở đúng bằng $k$.",
+      "keyIdeas": [
+        "Đặt $g(\\lambda) = \\min_c \\bigl(f(c) + \\lambda c\\bigr)$; bài có phạt không còn chiều số nhóm.",
+        "Nếu $f$ lồi thì $k$ tối ưu khi $f(k) - f(k+1) \\le \\lambda \\le f(k-1) - f(k)$, và $f(k) = g(\\lambda) - \\lambda k$.",
+        "Khi $f$ nhận giá trị nguyên, chỉ cần tìm kiếm nhị phân trên $\\lambda$ nguyên.",
+        "Khi hòa, đếm số nhóm ít nhất và tìm $\\lambda$ nhỏ nhất có số nhóm $\\le k$; đáp án trừ $\\lambda k$, không trừ $\\lambda$ nhân số nhóm trả về.",
+        "Chi phí thỏa bất đẳng thức tứ giác thì $f$ lồi; với bài lạ, kiểm tra tính lồi bằng vét cạn."
+      ],
+      "complexity": {
+        "time": "$O(T \\log V)$, trong đó $T$ là thời gian giải bài có phạt và $V$ là miền giá trị của $\\lambda$",
+        "space": "Như bài có phạt, thường $O(n)$"
+      },
+      "pitfalls": [
+        "Quy ước hòa không khớp hướng tìm kiếm nhị phân, sai trên test có nhiều số nhóm cùng tối ưu.",
+        "Trừ $\\lambda$ nhân số nhóm mà hàm trả về thay vì $\\lambda k$.",
+        "Dùng khi $f$ không lồi: có những $k$ không $\\lambda$ nào chọn được.",
+        "Khoảng tìm $\\lambda$ quá hẹp, hoặc tràn `long long` khi $\\lambda$ lớn."
+      ],
+      "visualizationIdea": "Vẽ các điểm ứng với từng số nhóm nối thành đường gấp khúc lồi; một đường thẳng có hệ số góc bằng trừ mức phạt đẩy từ dưới lên, điểm chạm đầu tiên là số nhóm tối ưu.",
+      "references": []
     }
   ]
 }

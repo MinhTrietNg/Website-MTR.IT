@@ -582,6 +582,50 @@
       "summaryVi": "Tính số hạng thứ $k$ của một truy hồi tuyến tính bậc $n$ có cộng thêm $p + q i + r i^2$ phụ thuộc vào chỉ số $i$, modulo $10^9 + 7$ ($1 \\le n \\le 10$, $1 \\le k \\le 10^{18}$).",
       "hintVi": "Mở rộng vector trạng thái thêm các thành phần $i^2$, $i$ và 1 rồi dựng ma trận chuyển.",
       "verified": true
+    },
+    {
+      "id": "cses-2111",
+      "title": "Apples and Bananas",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2111",
+      "topic": "fft-ntt",
+      "difficulty": "medium",
+      "summaryVi": "Có $n$ quả táo và $m$ quả chuối, mỗi quả nặng từ 1 đến $k$ ($1 \\le k, n, m \\le 2 \\cdot 10^5$). Với mỗi tổng $w$ từ 2 đến $2k$, đếm số cặp gồm một quả táo và một quả chuối có tổng khối lượng bằng $w$.",
+      "hintVi": "Gọi $f[v]$, $h[v]$ là số quả táo, số quả chuối nặng $v$; đáp án với tổng $w$ là hệ số của $x^w$ trong tích hai đa thức. Đáp án có thể tới $4 \\cdot 10^{10}$, lớn hơn $998\\,244\\,353$, nên dùng FFT số thực rồi làm tròn, hoặc NTT với hai modulo.",
+      "verified": true
+    },
+    {
+      "id": "cses-2112",
+      "title": "One Bit Positions",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2112",
+      "topic": "fft-ntt",
+      "difficulty": "medium",
+      "summaryVi": "Cho xâu nhị phân độ dài $n$ ($2 \\le n \\le 2 \\cdot 10^5$). Với mỗi $k$ từ 1 đến $n - 1$, đếm số cặp vị trí $i$, $j$ có $i - j = k$ và cả hai vị trí đều là chữ số 1.",
+      "hintVi": "Nhân đa thức có hệ số $s[i]$ với đa thức có dãy hệ số đảo ngược; hệ số ở vị trí $n - 1 + k$ là đáp án cho độ lệch $k$. Đáp án không quá $n$, nhỏ hơn $998\\,244\\,353$, nên một lần NTT là đủ.",
+      "verified": true
+    },
+    {
+      "id": "cses-2113",
+      "title": "Signal Processing",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2113",
+      "topic": "fft-ntt",
+      "difficulty": "hard",
+      "summaryVi": "Cho tín hiệu $a_1, \\dots, a_n$ và mặt nạ $b_1, \\dots, b_m$ ($1 \\le n, m \\le 2 \\cdot 10^5$, $1 \\le a_i, b_i \\le 100$). Trượt mặt nạ từ trái sang phải qua tín hiệu; ở mỗi vị trí tính tổng tích các cặp phần tử chồng lên nhau và in đủ $n + m - 1$ giá trị.",
+      "hintVi": "Đảo ngược mặt nạ rồi nhân hai đa thức, các hệ số của tích là đúng $n + m - 1$ giá trị cần in. Mỗi giá trị có thể tới $2 \\cdot 10^9$, lớn hơn $998\\,244\\,353$, nên dùng FFT số thực hoặc NTT với hai modulo.",
+      "verified": true
+    },
+    {
+      "id": "cf-1033D",
+      "title": "Divisors",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/contest/1033/problem/D",
+      "topic": "miller-rabin",
+      "difficulty": "hard",
+      "summaryVi": "Cho $n$ số $a_1, a_2, \\dots, a_n$ ($n \\le 500$, $a_i \\le 2 \\cdot 10^{18}$), mỗi số có từ 3 đến 5 ước. Đếm số ước của tích các $a_i$, in kết quả modulo $998\\,244\\,353$.",
+      "hintVi": "Số có 3 đến 5 ước chỉ có dạng $p^2$, $p^3$, $p^4$ hoặc $p q$. Thử khai căn nguyên bậc 4, 3, 2 trước. Số dạng $p q$ có thể tách bằng Pollard rho, hoặc bằng $\\gcd$ với các số còn lại; cặp không tách được thì chỉ cần đếm số lần xuất hiện.",
+      "verified": true
     }
   ]
 }

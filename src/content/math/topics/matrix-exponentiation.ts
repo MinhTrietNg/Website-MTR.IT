@@ -52,14 +52,14 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Bảng dưới tính $M^{10}$ theo các bit của $10 = 1010_2$. Mỗi ô ghi hai hàng của ma trận.',
+          text: 'Bảng dưới tính $M^{10}$ theo các bit của $10 = 1010_2$. Bit đánh số từ 0, bit 0 là bit thấp nhất, ứng với $M^1$; bit $i$ ứng với $M^{2^i}$. Mỗi ô ghi hai hàng của ma trận.',
         },
         {
           type: 'table',
           headers: ['Lũy thừa', 'Ma trận', 'Ghi chú'],
           rows: [
-            ['$M^1$', 'Hàng $(1, 1)$ và $(1, 0)$', 'Ma trận gốc'],
-            ['$M^2$', 'Hàng $(2, 1)$ và $(1, 1)$', 'Bit 1 của 10 bật: nhân vào kết quả'],
+            ['$M^1$', 'Hàng $(1, 1)$ và $(1, 0)$', 'Ma trận gốc. Bit 0 của 10 tắt: bỏ qua'],
+            ['$M^2$', 'Hàng $(2, 1)$ và $(1, 1)$', 'Bit 1 bật: nhân vào kết quả'],
             ['$M^4$', 'Hàng $(5, 3)$ và $(3, 2)$', 'Bit 2 tắt: bỏ qua'],
             ['$M^8$', 'Hàng $(34, 21)$ và $(21, 13)$', 'Bit 3 bật: nhân vào kết quả'],
             ['$M^{10} = M^8 \\cdot M^2$', 'Hàng $(89, 55)$ và $(55, 34)$', '$F_{11} = 89$, $F_{10} = 55$'],
@@ -67,7 +67,7 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Cách làm này còn dùng để đếm đường đi. Với $A$ là ma trận kề của đồ thị, phần tử $(A^L)[u][v]$ là số đường đi dài đúng $L$ cạnh từ $u$ tới $v$, được phép đi lại đỉnh.',
+          text: 'Cách làm này còn dùng để đếm đường đi. Gọi $A$ là ma trận kề của đồ thị $V$ đỉnh. Phần tử $(A^L)[u][v]$ là số đường đi dài đúng $L$ cạnh từ $u$ tới $v$, được phép đi lại đỉnh. Đây là trường hợp cỡ ma trận $k = V$ và số mũ $n = L$, nên mất $O(V^3 \\log L)$.',
         },
       ],
     },
@@ -84,7 +84,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Mỗi tích $A[i][t] \\cdot B[t][j]$ có thể tới $10^{18}$, nên phải lấy modulo ngay sau mỗi phép nhân. Cộng dồn nhiều tích rồi mới lấy modulo sẽ tràn `long long`. Số $n$ tới $10^{18}$ cũng phải đọc bằng `long long`. Ma trận cỡ $k > 100$ với $\\log n \\approx 60$ đã quá chậm, vì độ phức tạp là $O(k^3 \\log n)$.',
+          text: 'Mỗi tích $A[i][t] \\cdot B[t][j]$ có thể tới $10^{18}$, nên phải lấy modulo ngay sau mỗi phép nhân; cộng dồn nhiều tích rồi mới lấy modulo sẽ tràn `long long`. Số $n$ tới $10^{18}$ cũng phải đọc bằng `long long`. Với $\\log n \\approx 60$ có khoảng 120 lần nhân ma trận, mỗi lần $k^3$ phép nhân modulo. Khi $k = 100$, tổng khoảng $1{,}2 \\cdot 10^8$, vẫn chạy được; khi $k$ cỡ vài trăm trở lên thì quá chậm, ví dụ $k = 300$ cần khoảng $3 \\cdot 10^9$.',
         },
       ],
     },
@@ -133,45 +133,45 @@ int main() {
         'Độ phức tạp $O(k^3 \\log n)$ với $k = 2$. Khi $n = 10^{18}$, vòng lặp chạy khoảng 60 lần. Mỗi lần có một phép bình phương $M$ và có thể thêm một phép nhân vào `res`, nên tổng cộng tối đa khoảng 120 lần nhân ma trận $2 \\times 2$. Khi $n = 0$, hàm `power` trả về ma trận đơn vị nên vẫn in đúng $F_0 = 0$.',
     },
     {
-      title: 'Đếm đường đi dài đúng k cạnh',
-      source: `// Input: n k (n <= 100, k <= 1e18), sau đó ma trận kề n x n (0/1)
-// Output: số đường đi dài đúng k cạnh từ đỉnh 1 tới đỉnh n, mod 1e9+7
+      title: 'Đếm đường đi dài đúng L cạnh',
+      source: `// Input: V L (V <= 100, L <= 1e18), sau đó ma trận kề V x V (0/1)
+// Output: số đường đi dài đúng L cạnh từ đỉnh 1 tới đỉnh V, mod 1e9+7
 #include <bits/stdc++.h>
 using namespace std;
 typedef vector<vector<long long>> Mat;
 const long long MOD = 1000000007;
 
 Mat mul(const Mat &A, const Mat &B) {
-    int n = A.size();
-    Mat C(n, vector<long long>(n, 0));
-    for (int i = 0; i < n; i++)
-        for (int t = 0; t < n; t++) {
+    int k = A.size(); // cỡ ma trận, ở đây k = V
+    Mat C(k, vector<long long>(k, 0));
+    for (int i = 0; i < k; i++)
+        for (int t = 0; t < k; t++) {
             if (A[i][t] == 0) continue;
-            for (int j = 0; j < n; j++)
+            for (int j = 0; j < k; j++)
                 C[i][j] = (C[i][j] + A[i][t] * B[t][j]) % MOD;
         }
     return C;
 }
 
 int main() {
-    int n;
-    long long k;
-    cin >> n >> k;
-    Mat A(n, vector<long long>(n));
+    int V;
+    long long L;
+    cin >> V >> L;
+    Mat A(V, vector<long long>(V));
     for (auto &row : A)
         for (auto &v : row) cin >> v;
-    Mat res(n, vector<long long>(n, 0));
-    for (int i = 0; i < n; i++) res[i][i] = 1;
-    while (k > 0) { // lũy thừa nhanh A^k
-        if (k & 1) res = mul(res, A);
+    Mat res(V, vector<long long>(V, 0));
+    for (int i = 0; i < V; i++) res[i][i] = 1;
+    while (L > 0) { // lũy thừa nhanh A^L
+        if (L & 1) res = mul(res, A);
         A = mul(A, A);
-        k >>= 1;
+        L >>= 1;
     }
-    cout << res[0][n - 1] << "\\n"; // A^k[u][v] = số đường đi dài k từ u tới v
+    cout << res[0][V - 1] << "\\n"; // A^L[u][v] = số đường đi dài L từ u tới v
     return 0;
 }`,
       explain:
-        'Gọi $L$ là độ dài đường đi, đọc vào biến `k`. Độ phức tạp $O(n^3 \\log L)$ với $n$ là số đỉnh. Đường đi ở đây được phép đi lại đỉnh và cạnh, nên phần tử $(A^L)[u][v]$ đếm đúng các dãy $L$ cạnh nối $u$ tới $v$.',
+        'Độ phức tạp $O(V^3 \\log L)$, tức $O(k^3 \\log n)$ với cỡ ma trận $k = V$ là số đỉnh và số mũ $n = L$ là độ dài đường đi. Đường đi ở đây được phép đi lại đỉnh và cạnh, nên phần tử $(A^L)[u][v]$ đếm đúng các dãy $L$ cạnh nối $u$ tới $v$.',
     },
   ],
 };

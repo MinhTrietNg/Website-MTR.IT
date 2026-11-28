@@ -39,7 +39,7 @@ const content: TopicContent = {
             'Viết hàm đệ quy `go(pos, prev, tight, started)`. Chữ số $c$ chọn ở vị trí `pos` chạy từ 0 đến `tight ? d[pos] : 9`.',
             'Chuyển trạng thái: `tight` mới là `tight && c == d[pos]`, `started` mới là `started || c != 0`. Khi chưa bắt đầu, chữ số 0 chỉ là số 0 ở đầu, không tính và không xét điều kiện.',
             'Loại các lựa chọn vi phạm tính chất (ở ví dụ là khi `started` đúng và `c == prev`). Khi `pos == len`, hàm trả về 1 vì đã tạo xong một số hợp lệ.',
-            'Ghi nhớ kết quả vào `memo[pos][prev][tight][started]`. Số $X \\le 10^{18}$ có tối đa 19 chữ số, `prev` có 11 giá trị, hai cờ cho 4 tổ hợp. Vậy chỉ có khoảng $19 \\cdot 11 \\cdot 4$ trạng thái, mỗi trạng thái thử 10 chữ số.',
+            'Ghi nhớ kết quả vào `memo[pos][prev][tight][started]`. Số $X \\le 10^{18}$ có tối đa 19 chữ số, `prev` có 11 giá trị, hai cờ cho 4 tổ hợp. Vậy chỉ có khoảng $19 \\cdot 11 \\cdot 4$ trạng thái, mỗi trạng thái thử 10 chữ số. Riêng bài mẫu, `started` đúng khi và chỉ khi `prev` khác 10, nên có thể bỏ cờ này. Ta vẫn giữ để mẫu dùng lại được cho bài khác, ví dụ đếm chữ số 0, khi `prev` không còn cho biết số đã bắt đầu hay chưa.',
           ],
         },
         {

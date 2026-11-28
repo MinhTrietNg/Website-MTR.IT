@@ -326,7 +326,7 @@
       "url": "https://cses.fi/problemset/task/2084",
       "topic": "convex-hull-trick",
       "difficulty": "easy",
-      "summaryVi": "Trò chơi có $n$ màn ($n \\le 2 \\cdot 10^5$), mỗi màn một quái. Ở màn 1 đến $n - 1$ được giết hoặc bỏ qua quái, quái màn $n$ bắt buộc giết. Giết quái sức mạnh $s_i$ tốn $s_i \\cdot f$ thời gian với $f$ là hệ số hiện tại, sau đó hệ số đổi thành $f_i$. Dãy $s_i$ không giảm, dãy $f_i$ không tăng; tìm tổng thời gian nhỏ nhất.",
+      "summaryVi": "Trò chơi có $n$ màn ($n \\le 2 \\cdot 10^5$), mỗi màn một quái. Ở màn 1 đến $n - 1$ được giết hoặc bỏ qua quái, quái màn $n$ bắt buộc giết. Giết quái sức mạnh $s_i$ tốn $s_i \\cdot f$ thời gian với $f$ là hệ số hiện tại, sau đó hệ số đổi thành $f_i$. Hệ số ban đầu $f_0$ cho trong input. Dãy $s_i$ không giảm, dãy $f_i$ không tăng; tìm tổng thời gian nhỏ nhất.",
       "hintVi": "Gọi $\\mathit{dp}[i]$ là thời gian nhỏ nhất khi giết quái màn $i$, thì $\\mathit{dp}[i]$ là min của $\\mathit{dp}[j] + s[i] \\cdot f[j]$. Mỗi $j$ là một đường thẳng, truy vấn min tại $x = s[i]$. Dãy $s$ không giảm nên điểm truy vấn chỉ đi một chiều.",
       "verified": true
     },
@@ -359,8 +359,41 @@
       "url": "https://dmoj.ca/problem/apio10p1",
       "topic": "convex-hull-trick",
       "difficulty": "hard",
-      "summaryVi": "Bài APIO 2010: chia dãy $n$ số ($n \\le 10^6$) thành các nhóm liên tiếp. Nhóm có tổng $x$ được $a x^2 + b x + c$ điểm, với $a < 0$; tìm tổng điểm lớn nhất.",
-      "hintVi": "Với tổng tiền tố $S$ và $t = S[i] - S[j]$, ta có $\\mathit{dp}[i]$ là max của $\\mathit{dp}[j] + a t^2 + b t + c$ trên mọi $j < i$. Khai triển về dạng đường thẳng theo $S[i]$ rồi dùng bao lồi với hệ số góc đơn điệu.",
+      "summaryVi": "Bài APIO 2010: chia dãy $n$ số ($n \\le 10^6$) thành các nhóm liên tiếp. Nhóm có tổng $t$ được $a t^2 + b t + c$ điểm, với $a < 0$; tìm tổng điểm lớn nhất.",
+      "hintVi": "Với tổng tiền tố $S$ và $t = S[i] - S[j]$, ta có $\\mathit{dp}[i]$ là max của $\\mathit{dp}[j] + a t^2 + b t + c$ trên mọi $j < i$. Khai triển về dạng đường thẳng theo $S[i]$: hệ số góc $m = -2a S[j]$ tăng (vì $a < 0$) và $x = S[i]$ tăng. Đổi dấu để chuyển sang bài min thì hệ số góc giảm, đúng trường hợp deque.",
+      "verified": true
+    },
+    {
+      "id": "cf-958E2",
+      "title": "Guard Duty (medium)",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/problemset/problem/958/E2",
+      "topic": "aliens-trick",
+      "difficulty": "medium",
+      "summaryVi": "Cho $n$ thời điểm phân biệt. Chọn đúng $k$ cuộc họp, mỗi cuộc bắt đầu và kết thúc tại hai thời điểm đã cho, hai cuộc không chung thời điểm nào. Tìm tổng thời lượng nhỏ nhất.",
+      "hintVi": "Sắp xếp thời điểm; mỗi cuộc họp tối ưu nối hai thời điểm kề nhau. Bài thành chọn đúng $k$ khoảng cách kề không liền nhau có tổng nhỏ nhất. Phạt mỗi khoảng chọn thêm $\\lambda$, quy hoạch động hai trạng thái trên mỗi vị trí, rồi tìm kiếm nhị phân $\\lambda$.",
+      "verified": true
+    },
+    {
+      "id": "cf-1279F",
+      "title": "New Year and Handle Change",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/problemset/problem/1279/F",
+      "topic": "aliens-trick",
+      "difficulty": "hard",
+      "summaryVi": "Cho xâu gồm chữ hoa và chữ thường. Được làm tối đa $k$ lần: chọn đoạn độ dài $l$ và đổi cả đoạn thành chữ thường (hoặc cả đoạn thành chữ hoa). Tìm giá trị nhỏ nhất của giá trị nhỏ hơn giữa số chữ hoa và số chữ thường sau khi đổi.",
+      "hintVi": "Xét riêng hai hướng đổi. Với một hướng, cần phủ nhiều chữ cần đổi nhất bằng $k$ đoạn độ dài $l$. Trừ $\\lambda$ cho mỗi đoạn dùng, quy hoạch động $O(n)$ đếm số đoạn khi hòa, rồi tìm kiếm nhị phân $\\lambda$.",
+      "verified": true
+    },
+    {
+      "id": "cf-739E",
+      "title": "Gosha is hunting",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/problemset/problem/739/E",
+      "topic": "aliens-trick",
+      "difficulty": "hard",
+      "summaryVi": "Có $n$ con Pokemon, $a$ quả Poke Ball và $b$ quả Ultra Ball. Ném Poke Ball vào con thứ $i$ bắt được với xác suất $p_i$, Ultra Ball với xác suất $u_i$; mỗi con nhận tối đa một quả mỗi loại. Tìm kỳ vọng số con bắt được lớn nhất.",
+      "hintVi": "Quy hoạch động $\\mathit{dp}[i][j]$ theo số Poke Ball đã dùng, còn Ultra Ball thì trừ $\\lambda$ cho mỗi quả và tìm kiếm nhị phân $\\lambda$ trên số thực. Có thể phạt cả hai loại bóng để đạt $O(n \\log^2)$.",
       "verified": true
     }
   ]
