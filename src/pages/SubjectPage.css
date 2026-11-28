@@ -192,25 +192,18 @@
   font-size: var(--fs-xs);
 }
 
-/* Chú giải một hàng 24px; hẹp thì cuộn ngang, không xuống dòng */
+/* Chú giải; hẹp thì xuống dòng, từng mục giữ nguyên một dòng */
 .roadmap-legend {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
-  height: 24px;
+  gap: 8px 12px;
   margin: 0 0 var(--space-3);
   padding: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
   list-style: none;
   color: var(--text-muted);
   font-size: var(--fs-xs);
   line-height: 24px;
-  white-space: nowrap;
-}
-
-.roadmap-legend::-webkit-scrollbar {
-  display: none;
 }
 
 .roadmap-legend li {

@@ -34,7 +34,11 @@ export default function TopicHeader({
     <header className="topic-head">
       <div className="topic-head__top">
         <Breadcrumb
-          items={[{ label: subjectTitle, to: `/hoc/${subjectId}` }, { label: meta.title }]}
+          items={[
+            { label: 'Trang chủ', to: '/' },
+            { label: subjectTitle, to: `/hoc/${subjectId}` },
+            { label: meta.title },
+          ]}
         />
         <ul className="topic-head__meta" aria-label="Thông tin chủ đề">
           <li title="Kỳ thi thấp nhất cần chủ đề này">

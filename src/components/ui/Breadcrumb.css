@@ -18,9 +18,14 @@
   white-space: nowrap;
 }
 
-/* Mục trước giữ nguyên độ rộng; chỉ mục cuối co lại và cắt "…", không đè dấu › */
-.ui-crumb li:not(:last-child) {
+/* "Trang chủ" giữ nguyên; mục giữa và mục cuối co lại, cắt "…", không tràn */
+.ui-crumb li:first-child {
   flex: none;
+}
+
+.ui-crumb li:not(:first-child) {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ui-crumb li + li::before {

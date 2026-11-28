@@ -11,6 +11,15 @@ const RESTORE_STABLE_MS = 300;
 /** Chu kỳ kiểm tra (ms); dùng hẹn giờ thay rAF để vẫn chạy khi khung chưa vẽ. */
 const RESTORE_TICK_MS = 16;
 
+/**
+ * Khoá lưu vị trí của một mục lịch sử. Mục do router tạo có `key` riêng; mục tạo ngoài
+ * router (trang nạp đầu, gõ/sửa hash) đều mang chung `key` "default", nên ghép thêm
+ * đường dẫn để mục hash mới không nhận nhầm vị trí của trang đầu.
+ */
+function entryKey(key: string, pathname: string): string {
+  return key === 'default' ? `default:${pathname}` : key;
+}
+
 /** Cuộn tức thì, bỏ qua `scroll-behavior: smooth` của trang. */
 export function jumpTo(top: number): void {
   window.scrollTo({ top, left: 0, behavior: 'instant' as ScrollBehavior });
@@ -40,7 +49,7 @@ export function useScrollManager(): void {
   const prevPath = useRef(location.pathname);
   // Khoá của mục lịch sử đang hiển thị, đổi ngay trong layout effect để sự kiện cuộn
   // (luôn đến sau lần commit) không ghi nhầm vào mục cũ.
-  const keyRef = useRef(location.key);
+  const keyRef = useRef(entryKey(location.key, location.pathname));
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
@@ -55,13 +64,13 @@ export function useScrollManager(): void {
   }, []);
 
   useLayoutEffect(() => {
-    keyRef.current = location.key;
+    keyRef.current = entryKey(location.key, location.pathname);
     const pathChanged = prevPath.current !== location.pathname;
     prevPath.current = location.pathname;
 
     // Chế độ một màn hình (useAppMode, chạy trước ở component con) đã ghim về 0.
     const locked = document.documentElement.classList.contains('is-app-mode');
-    const target = navType === 'POP' && !locked ? positions.get(location.key) : undefined;
+    const target = navType === 'POP' && !locked ? positions.get(keyRef.current) : undefined;
     // POP chưa có vị trí lưu (gõ URL, sửa hash) được xử lý như điều hướng mới.
     if (target !== undefined) {
       // Trang lazy có thể chưa đủ cao, và nội dung nạp muộn phía trên làm trình duyệt
