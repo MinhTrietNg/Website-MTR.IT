@@ -66,9 +66,10 @@ function buildTrace(): TraceStep[] {
         },
         {
           label: 'mã',
+          // Luôn hiện mã của mọi ký tự; ô đang xét nổi bật, ô khác làm mờ.
           cells: s.map((c, k) => ({
-            value: k === i ? String(c.charCodeAt(0)) : '',
-            state: (k === i ? cur : 'default') as CellState,
+            value: String(c.charCodeAt(0)),
+            state: (k === i ? cur : i >= 0 && i < n ? 'muted' : 'default') as CellState,
           })),
         },
       ],
@@ -96,7 +97,9 @@ function buildTrace(): TraceStep[] {
   snap(
     [L('string s = '), L('int dem = 0;')],
     `Xâu s = "${S0}" có s.size() = ${n} ký tự, kể cả 2 dấu cách. ` +
-      `Chỉ số chạy từ 0 đến ${n - 1}. Biến dem = 0 để đếm chữ hoa.`,
+      `Chỉ số chạy từ 0 đến ${n - 1}. Biến dem = 0 để đếm chữ hoa. ` +
+      `Hàng "mã" là số máy dùng để lưu mỗi ký tự, ví dụ '${S0[0]}' có mã ` +
+      `${S0.charCodeAt(0)}.`,
     'default',
   );
 

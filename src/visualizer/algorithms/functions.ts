@@ -20,13 +20,26 @@ int ucln(int a, int b) {
     return a;
 }
 
+void doiTri(int a, int b) {       // tham trị: a, b là bản sao
+    int t = a; a = b; b = t;      // chỉ đổi bản sao
+}
+
+void hoanDoi(int &a, int &b) {    // tham chiếu: a, b là tên khác của x, y
+    int t = a;                    // t = giá trị của x
+    a = b;                        // ghi vào x
+    b = t;                        // ghi vào y
+}
+
 int main() {
     int x = 84, y = 36;
     int g = ucln(x, y);
     cout << "UCLN(" << x << ", " << y << ") = " << g << "\\n";
     int h = ucln(15, 28);
     cout << "UCLN(15, 28) = " << h << "\\n";
-    cout << "x = " << x << ", y = " << y << "\\n";
+    doiTri(x, y);
+    cout << "Sau doiTri: " << x << " " << y << "\\n";
+    hoanDoi(x, y);
+    cout << "Sau hoanDoi: " << x << " " << y << "\\n";
     return 0;
 }`;
 
@@ -43,16 +56,33 @@ interface Frame {
   r: number | null;
 }
 
+/** Khung của doiTri (bản sao) hoặc hoanDoi (tham chiếu tới x, y của main). */
+interface SwapFrame {
+  call: string;
+  ref: boolean;
+  /** Chỉ dùng khi ref = false: giá trị bản sao. */
+  a: number;
+  b: number;
+  t: number | null;
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
-    const k = lines.findIndex((l) => l.includes(needle));
-    if (k < 0) throw new Error(needle);
-    return k + 1;
+    const found = lines.flatMap((l, k) => (l.includes(needle) ? [k + 1] : []));
+    if (found.length !== 1) throw new Error(needle);
+    return found[0];
+  };
+  /** Dòng có nội dung (bỏ khoảng trắng hai đầu) đúng bằng `exact`. */
+  const LE = (exact: string): number => {
+    const found = lines.flatMap((l, k) => (l.trim() === exact ? [k + 1] : []));
+    if (found.length !== 1) throw new Error(exact);
+    return found[0];
   };
   const steps: TraceStep[] = [];
   const main: Record<string, number | null> = { x: X, y: Y, g: null, h: null };
   let frame: Frame | null = null;
+  let sw: SwapFrame | null = null;
 
   const cell = (name: string, v: number | null, state: CellState): BoardCell => ({
     value: `${name} = ${v === null ? '?' : v}`,
@@ -69,7 +99,7 @@ function buildTrace(): TraceStep[] {
     // Ngăn xếp lời gọi: khung mới nhất nằm trên cùng.
     if (frame) {
       rows.push({
-        label: frame.call,
+        label: 'ucln',
         cells: [
           cell('a', frame.a, mark.a ?? 'window'),
           cell('b', frame.b, mark.b ?? 'window'),
@@ -77,21 +107,48 @@ function buildTrace(): TraceStep[] {
         ],
       });
     }
+    if (sw) {
+      rows.push({
+        label: sw.call.split('(')[0],
+        cells: sw.ref
+          ? [
+              { value: 'a là x', state: mark.a ?? 'highlight' },
+              { value: 'b là y', state: mark.b ?? 'highlight' },
+              cell('t', sw.t, mark.t ?? 'window'),
+            ]
+          : [
+              cell('a', sw.a, mark.a ?? 'window'),
+              cell('b', sw.b, mark.b ?? 'window'),
+              cell('t', sw.t, mark.t ?? 'window'),
+            ],
+      });
+    }
+    const busy = frame !== null || sw !== null;
     rows.push({
       label: 'main',
       cells: ['x', 'y', 'g', 'h'].map((k) =>
-        cell(k, main[k], mark[k] ?? (frame ? 'default' : 'sorted')),
+        cell(k, main[k], mark[k] ?? (busy ? 'default' : 'sorted')),
       ),
     });
+    const running = frame ?? sw;
     const board: BoardView = {
       rows,
       caption:
         caption ||
-        (frame
-          ? `Đang chạy ${frame.call}; main đứng chờ bên dưới`
+        (running
+          ? `Đang chạy ${running.call}; main đứng chờ bên dưới`
           : 'Chỉ có main đang chạy'),
     };
     const show = (v: number | null): string => (v === null ? '—' : String(v));
+    let a = '—';
+    let b = '—';
+    if (frame) {
+      a = String(frame.a);
+      b = String(frame.b);
+    } else if (sw) {
+      a = sw.ref ? `x (${show(main.x)})` : String(sw.a);
+      b = sw.ref ? `y (${show(main.y)})` : String(sw.b);
+    }
     steps.push({
       line,
       description,
@@ -103,9 +160,10 @@ function buildTrace(): TraceStep[] {
         y: show(main.y),
         g: show(main.g),
         h: show(main.h),
-        a: frame ? String(frame.a) : '—',
-        b: frame ? String(frame.b) : '—',
+        a,
+        b,
         r: frame ? show(frame.r) : '—',
+        t: sw ? show(sw.t) : '—',
       },
       board: JSON.parse(JSON.stringify(board)) as BoardView,
     });
@@ -130,7 +188,7 @@ function buildTrace(): TraceStep[] {
       f.a = ob;
       f.b = f.r;
       snap(
-        [L('while (b != 0)'), L('int r = a % b;'), L('a = b;'), L('b = r;')],
+        [L('while (b != 0)'), L('int r = a % b;'), LE('a = b;'), LE('b = r;')],
         `Vòng ${round}: b = ${ob} ≠ 0 nên chạy thân while. r = ${oa} % ${ob} = ${f.r}. ` +
           `Rồi a = ${f.a}, b = ${f.b}.` +
           (oa < ob ? ` Vì ${oa} < ${ob} nên vòng này chỉ đổi chỗ a và b.` : ''),
@@ -159,14 +217,11 @@ function buildTrace(): TraceStep[] {
   main.g = runCall(main.x ?? X, main.y ?? Y, gLine);
   snap(
     gLine,
-    `Hàng ucln biến mất cùng a, b, r. main nhận giá trị trả về: g = ${main.g}. ` +
-      `x vẫn là ${X}, y vẫn là ${Y}: hàm chỉ sửa bản sao a, b.`,
+    `Hàng ucln biến mất cùng a, b, r: đó là biến cục bộ, chỉ sống trong hàm. ` +
+      `main nhận giá trị trả về: g = ${main.g}. x vẫn là ${X}, y vẫn là ${Y}.`,
     { g: 'swap', x: 'highlight', y: 'highlight' },
   );
-  snap(
-    L('cout << "UCLN(" << x'),
-    `In "UCLN(${X}, ${Y}) = ${main.g}".`,
-  );
+  snap(L('cout << "UCLN(" << x'), `In "UCLN(${X}, ${Y}) = ${main.g}".`);
 
   const hLine = L('int h = ucln(15, 28);');
   main.h = runCall(P, Q, hLine);
@@ -176,11 +231,71 @@ function buildTrace(): TraceStep[] {
       'Viết hàm một lần, gọi được nhiều lần.',
     { h: 'swap' },
   );
+  snap(L('cout << "UCLN(15, 28)'), `In "UCLN(${P}, ${Q}) = ${main.h}".`);
+
+  // ---------- Tham trị: doiTri(x, y) ----------
+  const x0 = main.x ?? X;
+  const y0 = main.y ?? Y;
+  sw = { call: `doiTri(${x0}, ${y0})`, ref: false, a: x0, b: y0, t: null };
+  const s1: SwapFrame = sw;
   snap(
-    [L('cout << "UCLN(15, 28)'), L('cout << "x = "')],
-    `In "UCLN(${P}, ${Q}) = ${main.h}" rồi in "x = ${main.x}, y = ${main.y}". ` +
-      'Đây là tham trị: truyền x, y vào hàm không làm x, y đổi.',
+    [L('doiTri(x, y);'), L('void doiTri(int a, int b)')],
+    `Gọi doiTri(x, y). Tham số int a, int b là tham trị: máy chép a = ${x0}, ` +
+      `b = ${y0} vào hai ô nhớ mới, tách khỏi x và y.`,
+    { a: 'swap', b: 'swap' },
+  );
+  s1.t = s1.a;
+  s1.a = s1.b;
+  s1.b = s1.t;
+  snap(
+    L('// chỉ đổi bản sao'),
+    `t = ${s1.t}, a = ${s1.a}, b = ${s1.b}: bản sao đã đổi chỗ. ` +
+      `Hàng main không đổi: x = ${main.x}, y = ${main.y}.`,
+    { a: 'swap', b: 'swap', t: 'swap', x: 'highlight', y: 'highlight' },
+  );
+  sw = null;
+  snap(
+    [L('cout << "Sau doiTri: "')],
+    `Hàm xong, bản sao a, b, t biến mất. In "Sau doiTri: ${main.x} ${main.y}": ` +
+      'x, y vẫn như cũ, việc đổi chỗ bị mất.',
     { x: 'highlight', y: 'highlight' },
+  );
+
+  // ---------- Tham chiếu: hoanDoi(x, y) ----------
+  sw = { call: 'hoanDoi(x, y)', ref: true, a: 0, b: 0, t: null };
+  const s2: SwapFrame = sw;
+  snap(
+    [L('hoanDoi(x, y);'), L('void hoanDoi(int &a, int &b)')],
+    'Gọi hoanDoi(x, y). Dấu & làm a, b thành tham chiếu: không có ô nhớ mới, ' +
+      'a chính là x, b chính là y, chỉ là tên khác.',
+    { x: 'compare', y: 'compare' },
+  );
+  s2.t = main.x;
+  snap(
+    L('// t = giá trị của x'),
+    `t = a, mà a là x, nên t = ${s2.t}. t là biến cục bộ, có ô nhớ riêng.`,
+    { t: 'swap', x: 'compare' },
+  );
+  const oldX = main.x;
+  main.x = main.y;
+  snap(
+    L('// ghi vào x'),
+    `a = b nghĩa là x = y. Ô x của main đổi từ ${oldX} thành ${main.x}.`,
+    { x: 'swap', y: 'compare' },
+  );
+  const oldY = main.y;
+  main.y = s2.t;
+  snap(
+    L('// ghi vào y'),
+    `b = t nghĩa là y = ${s2.t}. Ô y của main đổi từ ${oldY} thành ${main.y}.`,
+    { y: 'swap', t: 'compare' },
+  );
+  sw = null;
+  snap(
+    L('cout << "Sau hoanDoi: "'),
+    `Hàm xong, chỉ t biến mất. In "Sau hoanDoi: ${main.x} ${main.y}": x và y ` +
+      'đã đổi chỗ thật. Muốn hàm sửa biến của nơi gọi thì dùng tham chiếu &.',
+    { x: 'selected', y: 'selected' },
   );
   snap(L('return 0;'), 'main trả về 0, chương trình kết thúc.');
   return steps;
@@ -188,7 +303,7 @@ function buildTrace(): TraceStep[] {
 
 const viz: AlgorithmVisualization = {
   id: 'functions',
-  title: 'Hàm: ngăn xếp lời gọi, tham trị và giá trị trả về',
+  title: 'Hàm: ngăn xếp lời gọi, tham trị và tham chiếu',
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,

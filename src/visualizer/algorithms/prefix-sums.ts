@@ -1,6 +1,7 @@
 import type {
   AlgorithmVisualization,
   BoardCell,
+  BoardPointer,
   BoardView,
   CellState,
   TraceStep,
@@ -8,23 +9,28 @@ import type {
 import { EMPTY_GRAPH } from '../types';
 
 const code = `const int N = 1005;
-int n, m, a[N][N];
-long long P[N][N];  // P[i][j] = tổng các ô (1,1)..(i,j); hàng 0, cột 0 bằng 0
+int n, m;
+long long a[N], pre[N];   // một chiều: pre[0] = 0
+int g[N][N];              // hai chiều: lưới g[i][j] (bài viết là a[i][j])
+long long P[N][N];        // P[i][j] = tổng các ô (1,1)..(i,j); hàng 0, cột 0 bằng 0
 
-// Một chiều: pre[i] = pre[i - 1] + a[i]; tổng [l, r] = pre[r] - pre[l - 1]
+// ===== Một chiều =====
+void build1() {
+    for (int i = 1; i <= n; i++) pre[i] = pre[i - 1] + a[i];
+}
+long long sum1(int l, int r) {     // tổng a[l..r], O(1)
+    return pre[r] - pre[l - 1];
+}
 
-void build() {
-    for (int i = 1; i <= n; i++) {
-        for (int j = 1; j <= m; j++) {
-            P[i][j] = a[i][j]
+// ===== Hai chiều =====
+void build2() {
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            P[i][j] = g[i][j]
                     + P[i - 1][j]        // phần phía trên
                     + P[i][j - 1]        // phần bên trái
                     - P[i - 1][j - 1];   // phần chung bị cộng hai lần
-        }
-    }
 }
-
-// Tổng hình chữ nhật từ góc (x1, y1) đến góc (x2, y2), O(1)
 long long query(int x1, int y1, int x2, int y2) {
     long long s = P[x2][y2];       // cả hình (1,1)..(x2,y2)
     s -= P[x1 - 1][y2];            // bỏ dải phía trên hàng x1
@@ -32,6 +38,14 @@ long long query(int x1, int y1, int x2, int y2) {
     s += P[x1 - 1][y1 - 1];        // góc trên trái bị trừ hai lần
     return s;
 }`;
+
+/** Mảng một chiều (đánh số từ 1), mở rộng ví dụ 3 1 4 1 5 của bài. */
+const ARR = [3, 1, 4, 1, 5, 9, 2];
+/** Truy vấn một chiều [l, r]; truy vấn 2 có l = 1 nên dùng tới pre[0]. */
+const QUERIES_1D: [number, number][] = [
+  [2, 4],
+  [1, 5],
+];
 
 /** Lưới 6x6 (đánh số từ 1 khi tính toán). */
 const GRID = [
@@ -56,7 +70,131 @@ function buildTrace(): TraceStep[] {
     if (k < 0) throw new Error(needle);
     return k + 1;
   };
-  const a = (i: number, j: number): number => GRID[i - 1][j - 1];
+  const steps: TraceStep[] = [];
+  const push = (
+    line: number | number[],
+    description: string,
+    board: BoardView,
+    variables: Record<string, string>,
+  ): void => {
+    steps.push({
+      line,
+      description,
+      nodes: {},
+      edges: {},
+      structures: [],
+      variables,
+      board,
+    });
+  };
+
+  // ================= Phần một chiều =================
+  const n1 = ARR.length;
+  const pre: (number | null)[] = new Array<number | null>(n1 + 1).fill(null);
+  pre[0] = 0;
+  const board1 = (
+    aSt: Record<number, CellState>,
+    pSt: Record<number, CellState>,
+    aPtr: BoardPointer[],
+    pPtr: BoardPointer[],
+  ): BoardView => {
+    const aCells: BoardCell[] = [{ value: '', state: 'muted' }];
+    for (let i = 1; i <= n1; i++) {
+      aCells.push({ value: String(ARR[i - 1]), state: aSt[i] ?? 'default' });
+    }
+    const pCells: BoardCell[] = [];
+    for (let i = 0; i <= n1; i++) {
+      const v = pre[i];
+      pCells.push({
+        value: v === null ? '·' : String(v),
+        state: pSt[i] ?? (v === null ? 'muted' : 'default'),
+      });
+    }
+    return {
+      rows: [
+        { label: 'a', cells: aCells, pointers: aPtr },
+        { label: 'pre', cells: pCells, pointers: pPtr },
+      ],
+      colLabels: Array.from({ length: n1 + 1 }, (_, k) => String(k)),
+      caption:
+        'Phần một chiều. Hàng trên là mảng a (đánh số từ 1), hàng dưới là ' +
+        'pre[i] = a[1] + ... + a[i], với pre[0] = 0.',
+    };
+  };
+
+  push(
+    L('long long a[N], pre[N];'),
+    `Phần một chiều trước: mảng a có ${n1} phần tử ${ARR.join(', ')}. Ta dựng ` +
+      'pre[i] là tổng a[1] đến a[i]. Đặt pre[0] = 0 (tổng của 0 phần tử) để ' +
+      'công thức dùng được cả ở đầu mảng.',
+    board1({}, { 0: 'swap' }, [], []),
+    { n: String(n1) },
+  );
+
+  const lineBuild1 = L('pre[i] = pre[i - 1] + a[i]');
+  for (let i = 1; i <= n1; i++) {
+    const prev = pre[i - 1] as number;
+    pre[i] = prev + ARR[i - 1];
+    const tail =
+      i === 1
+        ? ' Nhờ pre[0] = 0 nên ô đầu không cần xét riêng.'
+        : ` Đó là tổng ${i} phần tử đầu.`;
+    push(
+      lineBuild1,
+      `pre[${i}] = pre[${i - 1}] + a[${i}] = ${prev} + ${ARR[i - 1]} = ${pre[i]}.${tail}`,
+      board1(
+        { [i]: 'active' },
+        { [i - 1]: 'compare', [i]: 'swap' },
+        [{ index: i, label: 'i' }],
+        [{ index: i, label: 'i' }],
+      ),
+      { i: String(i), 'pre[i]': String(pre[i]) },
+    );
+  }
+
+  const lineSum1 = L('long long sum1(');
+  const lineRet1 = L('return pre[r] - pre[l - 1]');
+  QUERIES_1D.forEach(([l, r], qi) => {
+    const win: Record<number, CellState> = {};
+    for (let k = l; k <= r; k++) win[k] = 'window';
+    const parts = ARR.slice(l - 1, r);
+    const direct = parts.reduce((s, x) => s + x, 0);
+    push(
+      lineSum1,
+      `Truy vấn ${qi + 1}: tổng đoạn a[${l}..${r}] = ${parts.join(' + ')}. ` +
+        `Cộng trực tiếp phải cộng ${r - l + 1} số, dùng pre chỉ cần một phép trừ.`,
+      board1(win, {}, [
+        { index: l, label: 'l' },
+        { index: r, label: 'r' },
+      ], []),
+      { l: String(l), r: String(r) },
+    );
+    const pr = pre[r] as number;
+    const pl = pre[l - 1] as number;
+    const res = pr - pl;
+    if (res !== direct) throw new Error(`truy vấn một chiều ${qi + 1} sai`);
+    const why =
+      l === 1
+        ? ` Ở đây l = 1 nên dùng pre[0] = 0, không cần if riêng.`
+        : ` pre[${r}] chứa a[1..${r}], pre[${l - 1}] chứa ${l === 2 ? 'a[1]' : `a[1..${l - 1}]`}; ` +
+          `trừ đi còn đúng a[${l}..${r}].`;
+    push(
+      lineRet1,
+      `Tổng = pre[${r}] - pre[${l - 1}] = ${pr} - ${pl} = ${res}, ` +
+        `khớp với cộng trực tiếp.${why}`,
+      board1(win, { [r]: 'selected', [l - 1]: 'highlight' }, [
+        { index: l, label: 'l' },
+        { index: r, label: 'r' },
+      ], [
+        { index: l - 1, label: 'l-1' },
+        { index: r, label: 'r' },
+      ]),
+      { l: String(l), r: String(r), 'tổng': String(res) },
+    );
+  });
+
+  // ================= Phần hai chiều =================
+  const g = (i: number, j: number): number => GRID[i - 1][j - 1];
   // P có hàng 0 và cột 0 bằng 0
   const P: number[][] = Array.from({ length: N + 1 }, () =>
     new Array<number>(N + 1).fill(0),
@@ -64,10 +202,9 @@ function buildTrace(): TraceStep[] {
   const done: boolean[][] = Array.from({ length: N + 1 }, () =>
     new Array<boolean>(N + 1).fill(false),
   );
-  const steps: TraceStep[] = [];
   const key = (i: number, j: number): string => `${i},${j}`;
 
-  const board = (
+  const board2 = (
     aSt: Record<string, CellState>,
     pSt: Record<string, CellState>,
   ): BoardView => {
@@ -75,7 +212,7 @@ function buildTrace(): TraceStep[] {
     for (let i = 1; i <= N; i++) {
       const cells: BoardCell[] = [];
       for (let j = 1; j <= N; j++) {
-        cells.push({ value: String(a(i, j)), state: aSt[key(i, j)] ?? 'default' });
+        cells.push({ value: String(g(i, j)), state: aSt[key(i, j)] ?? 'default' });
       }
       for (let j = 1; j <= N; j++) {
         const ok = done[i][j];
@@ -87,14 +224,14 @@ function buildTrace(): TraceStep[] {
       rows.push({ label: `i=${i}`, cells });
     }
     const colLabels: string[] = [];
-    for (let j = 1; j <= N; j++) colLabels.push(`a·${j}`);
+    for (let j = 1; j <= N; j++) colLabels.push(`g·${j}`);
     for (let j = 1; j <= N; j++) colLabels.push(`P·${j}`);
     return {
       rows,
       colLabels,
       caption:
-        'Sáu cột trái là lưới a[i][j], sáu cột phải là bảng P[i][j]. ' +
-        'Hàng 0 và cột 0 của P bằng 0 nên không vẽ.',
+        'Phần hai chiều. Sáu cột trái là lưới g[i][j], sáu cột phải là bảng ' +
+        'P[i][j]. Hàng 0 và cột 0 của P bằng 0 nên không vẽ.',
     };
   };
 
@@ -105,19 +242,11 @@ function buildTrace(): TraceStep[] {
     pSt: Record<string, CellState>,
     variables: Record<string, string>,
   ): void => {
-    steps.push({
-      line,
-      description,
-      nodes: {},
-      edges: {},
-      structures: [],
-      variables,
-      board: board(aSt, pSt),
-    });
+    push(line, description, board2(aSt, pSt), variables);
   };
 
   const formula = [
-    L('P[i][j] = a[i][j]'),
+    L('P[i][j] = g[i][j]'),
     L('+ P[i - 1][j]'),
     L('+ P[i][j - 1]'),
     L('- P[i - 1][j - 1]'),
@@ -125,41 +254,44 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('long long P[N][N];'),
-    'Lưới a có 6 × 6 ô. Để trả lời nhanh nhiều truy vấn tổng trên một hình chữ nhật, ' +
-      'ta tính trước P[i][j] là tổng mọi ô từ góc (1, 1) đến góc (i, j). Hàng 0 và cột 0 ' +
-      'của P bằng 0 để công thức không phải xét riêng ô ở biên.',
+    'Sang hai chiều: lưới g có 6 × 6 ô (bài viết là a[i][j]). Để trả lời nhanh ' +
+      'tổng trên một hình chữ nhật, ta tính trước P[i][j] là tổng mọi ô từ góc ' +
+      '(1, 1) đến góc (i, j). Hàng 0 và cột 0 của P bằng 0, đóng vai trò như pre[0].',
     {},
     {},
     {},
   );
 
-  // Xây P: hai hàng đầu chi tiết từng ô, các hàng sau mỗi bước một hàng
+  // Xây P: hàng 1 gộp một bước, hàng 2 chi tiết từng ô, các hàng sau mỗi bước một hàng
+  const rowStep = (i: number, description: string): void => {
+    const aSt: Record<string, CellState> = {};
+    const pSt: Record<string, CellState> = {};
+    for (let j = 1; j <= N; j++) {
+      aSt[key(i, j)] = 'active';
+      pSt[key(i, j)] = 'swap';
+    }
+    snap(formula, description, aSt, pSt, { i: String(i), j: '1..6' });
+  };
   for (let i = 1; i <= N; i++) {
     for (let j = 1; j <= N; j++) {
-      P[i][j] = a(i, j) + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1];
+      P[i][j] = g(i, j) + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1];
       done[i][j] = true;
-      if (i > 2) continue;
+      if (i !== 2) continue;
       const aSt: Record<string, CellState> = { [key(i, j)]: 'active' };
       const pSt: Record<string, CellState> = { [key(i, j)]: 'swap' };
-      if (i > 1) pSt[key(i - 1, j)] = 'compare';
+      pSt[key(i - 1, j)] = 'compare';
       if (j > 1) pSt[key(i, j - 1)] = 'compare';
-      if (i > 1 && j > 1) pSt[key(i - 1, j - 1)] = 'highlight';
+      if (j > 1) pSt[key(i - 1, j - 1)] = 'highlight';
       const up = P[i - 1][j];
       const left = P[i][j - 1];
       const diag = P[i - 1][j - 1];
       const calc =
-        `P[${i}][${j}] = ${a(i, j)} + ${up} + ${left} - ${diag} = ${P[i][j]}`;
+        `P[${i}][${j}] = ${g(i, j)} + ${up} + ${left} - ${diag} = ${P[i][j]}`;
       let why: string;
-      if (i === 1 && j === 1) {
-        why = 'Ô đầu tiên: P[0][1], P[1][0], P[0][0] đều bằng 0 nên P[1][1] = a[1][1].';
-      } else if (i === 1) {
-        why =
-          'Ở hàng 1, phần phía trên (hàng 0) bằng 0 nên công thức chỉ còn cộng dồn một ' +
-          `chiều. Lấy tổng bên trái P[1][${j - 1}] = ${left} cộng thêm a[1][${j}].`;
-      } else if (j === 1) {
+      if (j === 1) {
         why =
           'Ở cột 1, phần bên trái (cột 0) bằng 0 nên chỉ cần lấy tổng phía trên ' +
-          `P[1][1] = ${up} cộng thêm a[2][1].`;
+          `P[1][1] = ${up} cộng thêm g[2][1].`;
       } else if (j === 2) {
         why =
           `P[1][2] (phía trên) và P[2][1] (bên trái) cùng chứa ô (1, 1), nên ô đó bị ` +
@@ -175,21 +307,18 @@ function buildTrace(): TraceStep[] {
         'P[i][j]': String(P[i][j]),
       });
     }
-    if (i > 2) {
-      const aSt: Record<string, CellState> = {};
-      const pSt: Record<string, CellState> = {};
-      for (let j = 1; j <= N; j++) {
-        aSt[key(i, j)] = 'active';
-        pSt[key(i, j)] = 'swap';
-      }
-      const vals = P[i].slice(1).join(', ');
-      snap(
-        formula,
+    const vals = P[i].slice(1).join(', ');
+    if (i === 1) {
+      rowStep(
+        1,
+        'Hàng 1: phía trên là hàng 0 toàn số 0, nên công thức chỉ còn cộng dồn dọc ' +
+          `theo hàng, giống hệt pre ở phần một chiều. P[1][1..6] = ${vals}.`,
+      );
+    } else if (i > 2) {
+      rowStep(
+        i,
         `Tính tương tự từng ô của hàng ${i}, mỗi ô mất O(1): P[${i}][1..6] = ${vals}. ` +
           `Ô cuối P[${i}][6] = ${P[i][N]} là tổng của cả ${i} hàng đầu.`,
-        aSt,
-        pSt,
-        { i: String(i), j: '1..6' },
       );
     }
   }
@@ -202,8 +331,8 @@ function buildTrace(): TraceStep[] {
     for (let j = 1; j <= N; j++) allA[key(i, j)] = 'window';
   }
   snap(
-    L('void build()'),
-    `Xong bảng P sau 36 bước, mỗi bước O(1). Kiểm tra: P[6][6] = ${P[N][N]} đúng bằng ` +
+    L('void build2()'),
+    `Xong bảng P gồm 36 ô, mỗi ô O(1). Kiểm tra: P[6][6] = ${P[N][N]} đúng bằng ` +
       'tổng cả lưới. Từ giờ mỗi truy vấn hình chữ nhật chỉ cần 4 ô của P.',
     allA,
     { [key(N, N)]: 'selected' },
@@ -244,7 +373,7 @@ function buildTrace(): TraceStep[] {
     // Khoảng chỉ số trong lời mô tả: "1" hoặc "1 đến 4".
     const span = (lo: number, hi: number): string => (lo === hi ? `${lo}` : `${lo} đến ${hi}`);
     let direct = 0;
-    for (let i = x1; i <= x2; i++) for (let j = y1; j <= y2; j++) direct += a(i, j);
+    for (let i = x1; i <= x2; i++) for (let j = y1; j <= y2; j++) direct += g(i, j);
     const vars = (s: string): Record<string, string> => ({
       x1: String(x1),
       y1: String(y1),
@@ -258,9 +387,9 @@ function buildTrace(): TraceStep[] {
     }
     snap(
       L('long long query('),
-      `Truy vấn ${qi + 1}: tổng hình chữ nhật từ hàng ${x1} đến ${x2}, từ cột ${y1} đến ${y2} ` +
-        `(${cells} ô được đánh dấu). Cộng trực tiếp tốn ${cells} phép cộng, còn dùng P chỉ ` +
-        'cần cộng trừ 4 ô.',
+      `Truy vấn hai chiều ${qi + 1}: tổng hình chữ nhật từ hàng ${x1} đến ${x2}, từ cột ` +
+        `${y1} đến ${y2} (${cells} ô được đánh dấu). Cộng trực tiếp tốn ${cells} phép ` +
+        'cộng, còn dùng P chỉ cần cộng trừ 4 ô.',
       rectA,
       {},
       vars('–'),
@@ -333,8 +462,8 @@ function buildTrace(): TraceStep[] {
     if (s !== direct) throw new Error(`truy vấn ${qi + 1} sai`);
     snap(
       L('return s;'),
-      `Kết quả truy vấn ${qi + 1} là ${s}. Cộng trực tiếp ${cells} ô cũng được ` +
-        `${direct}.` +
+      `Kết quả truy vấn hai chiều ${qi + 1} là ${s}. Cộng trực tiếp ${cells} ô cũng ` +
+        `được ${direct}.` +
         (qi === QUERIES.length - 1
           ? ' Tiền xử lý tốn O(n × m) một lần, sau đó mỗi truy vấn chỉ mất O(1) nhờ công ' +
             'thức P[x2][y2] - P[x1 - 1][y2] - P[x2][y1 - 1] + P[x1 - 1][y1 - 1].'

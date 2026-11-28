@@ -105,27 +105,27 @@ function buildTrace() {
   pq.push(first);
   rec.snap(L('pq.push({0, s})'), `Đẩy cặp (0, ${s}) vào priority_queue.`, view(undefined, { entry: first, state: 'new' }), { s });
 
+  // Mỗi lượt lấy phần tử nhỏ nhất (top, pop, kiểm tra lỗi thời) là một bước;
+  // mỗi cạnh (xét, nới, cập nhật dist, đẩy vào pq) là một bước.
+  const popLines = [L('auto [d, u] = pq.top()'), L('pq.pop()'), L('if (d > dist[u]) continue')];
   while (pq.length > 0) {
-    rec.snap(L('while (!pq.empty())'), `priority_queue còn ${pq.length} phần tử.`, view(), {});
     const top = pq[0];
     const { d, u } = top;
-    rec.snap(L('auto [d, u] = pq.top()'), `Đọc phần tử nhỏ nhất ở đầu: d = ${d}, u = ${u}.`, view(undefined, { entry: top, state: 'active' }), { d: String(d), u });
-    rec.snap(L('pq.pop()'), `Xóa (${d}, ${u}) khỏi priority_queue.`, view(undefined, { entry: top, state: 'removed' }), { d: String(d), u });
-    pq.shift();
     if (d > dist[u]) {
-      rec.snap(L('if (d > dist[u]) continue'), `d = ${d} > dist[${u}] = ${dist[u]} nên phần tử này đã lỗi thời: đỉnh ${u} đã có đường ngắn hơn. Bỏ qua.`, view(u), { d: String(d), u });
+      rec.snap(popLines, `Phần tử lỗi thời: lấy (${d}, ${u}) nhỏ nhất ra khỏi priority_queue, nhưng d = ${d} > dist[${u}] = ${dist[u]}. Đỉnh ${u} đã được chốt bằng đường ngắn hơn, nên bỏ qua (continue). Không xóa được phần tử cũ khi nới nên cặp này vẫn nằm lại trong hàng đợi.`, view(u, { entry: top, state: 'removed' }), { d: String(d), u });
+      pq.shift();
       continue;
     }
+    rec.snap(popLines.slice(0, 2), `Lấy (${d}, ${u}) nhỏ nhất ra khỏi priority_queue.`, view(undefined, { entry: top, state: 'removed' }), { d: String(d), u });
+    pq.shift();
     rec.nodes[u] = 'active';
-    rec.snap(L('if (d > dist[u]) continue'), `d = dist[${u}] = ${d} nên khoảng cách tới ${u} đã chốt. Xét các cạnh ra khỏi ${u}.`, view(u), { d: String(d), u });
+    rec.snap(popLines[2], `d = dist[${u}] = ${d}, phần tử còn hợp lệ. Khoảng cách tới ${u} đã chốt, vì mọi phần tử còn lại trong hàng đợi đều ≥ ${d} và trọng số dương. Xét các cạnh ra khỏi ${u}.`, view(u), { d: String(d), u });
     for (const { to: v, edgeId, weight: w } of adj.get(u) ?? []) {
       const prev = rec.edges[edgeId];
-      if (prev !== 'tree') rec.edges[edgeId] = 'active';
       const vars = { d: String(d), u, v, w: String(w) };
-      rec.snap(L('for (auto [v, w] : adj[u])'), `Xét cạnh (${u}, ${v}) trọng số ${w}.`, view(), vars);
       const cand = dist[u] + w;
       if (cand < dist[v]) {
-        rec.snap(L('if (dist[u] + w < dist[v])'), `Nới (relax) được cạnh: ${dist[u]} + ${w} = ${cand} < dist[${v}] = ${fmt(dist[v])}.`, view(v), vars);
+        const before = fmt(dist[v]);
         const old = parentEdge[v];
         if (old && old !== edgeId) rec.edges[old] = 'rejected';
         parentEdge[v] = edgeId;
@@ -133,18 +133,40 @@ function buildTrace() {
         dist[v] = cand;
         setBadge(v);
         if (rec.nodes[v] !== 'done') rec.nodes[v] = 'frontier';
-        rec.snap(L('dist[v] = dist[u] + w'), `Cập nhật dist[${v}] = ${cand}. Đường tốt nhất tới ${v} hiện đi qua ${u}.`, view(v), vars);
         const entry = { d: cand, u: v };
         pq.push(entry);
         sortPq();
-        rec.snap(L('pq.push({dist[v], v})'), `Đẩy (${cand}, ${v}) vào priority_queue.`, view(undefined, { entry, state: 'new' }), vars);
+        const replaced = old ? ` Đường cũ tới ${v} bị thay thế.` : '';
+        rec.snap(
+          [L('for (auto [v, w] : adj[u])'), L('if (dist[u] + w < dist[v])'), L('dist[v] = dist[u] + w'), L('pq.push({dist[v], v})')],
+          `Cạnh (${u}, ${v}) trọng số ${w}: ${dist[u]} + ${w} = ${cand} < dist[${v}] = ${before} nên nới được. Gán dist[${v}] = ${cand} và đẩy (${cand}, ${v}) vào priority_queue.${replaced}`,
+          view(v, { entry, state: 'new' }),
+          vars,
+        );
       } else {
-        rec.snap(L('if (dist[u] + w < dist[v])'), `Không nới được: ${dist[u]} + ${w} = ${cand} ≥ dist[${v}] = ${fmt(dist[v])}, dist[${v}] giữ nguyên.`, view(v), vars);
+        if (prev !== 'tree') rec.edges[edgeId] = 'active';
+        const why = rec.nodes[v] === 'done' ? ` Đỉnh ${v} đã chốt từ trước.` : '';
+        rec.snap(
+          [L('for (auto [v, w] : adj[u])'), L('if (dist[u] + w < dist[v])')],
+          `Cạnh (${u}, ${v}) trọng số ${w}: ${dist[u]} + ${w} = ${cand} ≥ dist[${v}] = ${fmt(dist[v])} nên không nới được, dist[${v}] giữ nguyên.${why}`,
+          view(v),
+          vars,
+        );
         if (prev !== 'tree') rec.edges[edgeId] = prev === 'rejected' ? 'rejected' : 'muted';
       }
     }
     rec.nodes[u] = 'done';
-    rec.snap(L('while (!pq.empty())'), `Đã xét hết cạnh ra khỏi ${u}, đỉnh ${u} xử lý xong.`, view(), { u });
+    const left = pq.map((e) => `(${e.d}, ${e.u})`).join(', ');
+    const stale = pq.filter((e) => e.d > dist[e.u]).map((e) => `(${e.d}, ${e.u})`);
+    const staleText = stale.length > 0 ? ` Trong đó ${stale.join(', ')} đã lỗi thời vì đỉnh đó có dist nhỏ hơn.` : '';
+    rec.snap(
+      L('while (!pq.empty())'),
+      pq.length > 0
+        ? `Xét xong mọi cạnh của ${u}, đỉnh ${u} hoàn tất. priority_queue còn ${left}.${staleText}`
+        : `Xét xong mọi cạnh của ${u}, đỉnh ${u} hoàn tất. priority_queue đã rỗng.`,
+      view(),
+      { u },
+    );
   }
   const summary = ids.map((id) => `dist[${id}] = ${fmt(dist[id])}`).join(', ');
   rec.snap(L('while (!pq.empty())'), `priority_queue rỗng, thuật toán kết thúc. Khoảng cách ngắn nhất từ đỉnh ${s}: ${summary}. Các cạnh trên đường tốt nhất tạo thành cây đường đi ngắn nhất gốc ${s}.`, view(), {});

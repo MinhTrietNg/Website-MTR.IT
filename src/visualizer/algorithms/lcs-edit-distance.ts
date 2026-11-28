@@ -121,7 +121,8 @@ function buildTrace(): TraceStep[] {
   snap(
     [L('dp[i][0] = 0'), L('dp[0][j] = 0')],
     `So "${SA}" (${n} ký tự) với "${SB}" (${m} ký tự). Hàng 0 và cột 0 bằng 0, ` +
-      'vì xâu rỗng không có ký tự chung nào với xâu khác.',
+      'vì xâu rỗng không có ký tự chung nào với xâu khác. Mô phỏng này chỉ chạy LCS; ' +
+      'khoảng cách sửa xâu điền cùng kiểu bảng, chỉ khác công thức ở hai dòng chú thích cuối code.',
     { n: String(n), m: String(m) },
   );
 
@@ -240,7 +241,7 @@ function buildTrace(): TraceStep[] {
 
 const lcsEditDistance: AlgorithmVisualization = {
   id: 'lcs-edit-distance',
-  title: 'Xâu con chung dài nhất (LCS) và khoảng cách sửa xâu',
+  title: 'Xâu con chung dài nhất: chỉ minh hoạ LCS',
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,

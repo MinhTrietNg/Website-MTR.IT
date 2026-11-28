@@ -55,12 +55,17 @@ function buildTrace(): TraceStep[] {
   let hangMax = -1;
   // rowSum[k]: tổng hàng k đã tính xong (null nếu chưa).
   const rowSum: (number | null)[] = [null, null, null];
+  // Các dòng chương trình đã in; printed = số dòng vừa in ở bước hiện tại.
+  const screen: string[] = [];
+  let printed = 0;
 
   const snap = (
     line: number | number[],
     description: string,
     justAdded = false,
   ): void => {
+    const fresh = printed;
+    printed = 0;
     const rows: BoardRow[] = A.map((row, r) => {
       const done = rowSum[r] !== null && r !== i;
       const cells = row.map((v, c): BoardCell => {
@@ -99,7 +104,16 @@ function buildTrace(): TraceStep[] {
       description,
       nodes: {},
       edges: {},
-      structures: [],
+      structures: [
+        {
+          kind: 'list',
+          title: 'Màn hình',
+          items: screen.map((text, k) => ({
+            label: text,
+            state: k >= screen.length - fresh ? 'new' : 'default',
+          })),
+        },
+      ],
       variables: {
         i: i >= 0 ? String(i) : '—',
         j: j >= 0 ? String(j) : '—',
@@ -109,6 +123,11 @@ function buildTrace(): TraceStep[] {
       },
       board: JSON.parse(JSON.stringify(board)) as BoardView,
     });
+  };
+
+  const print = (text: string): void => {
+    screen.push(text);
+    printed++;
   };
 
   snap(
@@ -139,6 +158,7 @@ function buildTrace(): TraceStep[] {
     }
     rowSum[i] = tong;
     const t = tong;
+    print(`Hang ${i}: ${t}`);
     if (t > best) {
       const old = best;
       snap(
@@ -169,6 +189,7 @@ function buildTrace(): TraceStep[] {
       `Hai vòng lồng nhau đã thăm đủ ${N} × ${M} = ${N * M} ô.`,
   );
   i = -1;
+  print(`Hang lon nhat: ${hangMax}`);
   snap(
     [L('cout << "Hang lon nhat: "'), L('return 0;')],
     `In "Hang lon nhat: ${hangMax}". Tổng ba hàng là ${rowSum.join(', ')}, ` +

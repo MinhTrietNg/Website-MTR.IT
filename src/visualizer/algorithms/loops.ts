@@ -122,8 +122,10 @@ function buildTrace(): TraceStep[] {
     sHist[i - 1] = s;
     push(
       L('s += i;'),
-      `s += i nghĩa là s = s + i. Lúc này s = ${old} + ${i} = ${s}. ` +
-        `Ô "s" ở vòng ${i} ghi giá trị mới.`,
+      i === 1
+        ? `s += i nghĩa là s = s + i. Lúc này s = ${old} + ${i} = ${s}. ` +
+            `Ô "s" ở vòng ${i} ghi giá trị mới.`
+        : `s = ${old} + ${i} = ${s}.`,
       board1('active', i - 1),
       vars1(),
     );
@@ -132,8 +134,10 @@ function buildTrace(): TraceStep[] {
     if (i <= N1) {
       push(
         L('for (int i = 1;'),
-        `Hết thân vòng, chạy i++ (nghĩa là i = i + 1): i từ ${oldI} thành ${i}. ` +
-          `Kiểm lại i <= n: ${i} <= ${N1} đúng, nên chạy thân vòng thêm lần nữa.`,
+        oldI === 1
+          ? `Hết thân vòng, chạy i++ (nghĩa là i = i + 1): i từ ${oldI} thành ${i}. ` +
+              `Kiểm lại i <= n: ${i} <= ${N1} đúng, nên chạy thân vòng thêm lần nữa.`
+          : `i++: i = ${i}. ${i} <= ${N1} đúng, chạy tiếp.`,
         board1('active'),
         vars1(),
       );
@@ -141,9 +145,7 @@ function buildTrace(): TraceStep[] {
       push(
         L('for (int i = 1;'),
         `Chạy i++: i từ ${oldI} thành ${i}. Kiểm i <= n: ${i} <= ${N1} sai, ` +
-          `nên vòng for dừng. Thân vòng đã chạy đúng ${N1} lần (i lần lượt từ 1 đến ${N1}). ` +
-          'Vì i được khai báo ngay trong for, ra khỏi vòng lặp thì biến i không còn ' +
-          'tồn tại nữa (từ bước sau, ô của biến i chỉ còn một gạch ngang).',
+          `nên vòng for dừng. Thân vòng đã chạy đúng ${N1} lần.`,
         board1('default', -1, `i = ${i} > n = ${N1}: thoát vòng for · s = ${s}`),
         vars1(),
       );
@@ -152,8 +154,9 @@ function buildTrace(): TraceStep[] {
   loopEnded = true;
   push(
     L('cout << "Tong = "'),
-    `In ra "Tong = ${s}". Kiểm lại bằng tay: 1 + 2 + 3 + 4 + 5 = ${s}. ` +
-      'Hàng "s" cho thấy tổng tăng dần qua từng vòng: 1, 3, 6, 10, 15.',
+    `In ra "Tong = ${s}". Hàng "s" cho thấy tổng tăng dần: ` +
+      `${sHist.join(', ')}. Biến i khai báo trong for nên ra khỏi vòng thì ` +
+      'không còn tồn tại, ô i chỉ còn gạch ngang.',
     board1('default', -1, `Kết quả phần 1: s = ${s}`),
     vars1(),
   );
@@ -219,8 +222,10 @@ function buildTrace(): TraceStep[] {
     if (n > 0) {
       push(
         L('while (n > 0)'),
-        `Kiểm điều kiện n > 0: ${n} > 0 đúng, nên chạy thân vòng while. ` +
-          'Khác với for, while chỉ có điều kiện, còn việc thay đổi n nằm trong thân vòng.',
+        round === 0
+          ? `Kiểm điều kiện n > 0: ${n} > 0 đúng, nên chạy thân vòng while. ` +
+              'Khác với for, while chỉ có điều kiện; việc thay đổi n nằm trong thân vòng.'
+          : `n > 0: ${n} > 0 đúng, chạy tiếp vòng ${round + 1}.`,
         board2('cond'),
         vars2(),
       );
@@ -241,9 +246,11 @@ function buildTrace(): TraceStep[] {
     cHist[round] = cnt;
     push(
       L('n /= 10;'),
-      `n /= 10 nghĩa là n = n / 10. Chia hai số nguyên thì C++ bỏ phần lẻ: ` +
-        `${old} / 10 = ${n} (không phải ${(old / 10).toFixed(1).replace('.', ',')}). ` +
-        `Chữ số cuối ${old % 10} bị bỏ đi.`,
+      round === 1
+        ? `n /= 10 nghĩa là n = n / 10. Chia hai số nguyên thì C++ bỏ phần lẻ: ` +
+            `${old} / 10 = ${n} (không phải ${(old / 10).toFixed(1).replace('.', ',')}). ` +
+            `Chữ số cuối ${old % 10} bị bỏ đi.`
+        : `n = ${old} / 10 = ${n}, bỏ chữ số cuối ${old % 10}.`,
       board2('n'),
       vars2(),
     );
@@ -252,8 +259,10 @@ function buildTrace(): TraceStep[] {
     cHist[round] = cnt;
     push(
       L('cnt++;'),
-      `cnt++ nghĩa là cnt = cnt + 1: cnt từ ${oc} thành ${cnt}, ` +
-        `đã đếm được ${cnt} chữ số.`,
+      round === 1
+        ? `cnt++ nghĩa là cnt = cnt + 1: cnt từ ${oc} thành ${cnt}, ` +
+            `đã đếm được ${cnt} chữ số.`
+        : `cnt từ ${oc} lên ${cnt}.`,
       board2('cnt'),
       vars2(),
     );

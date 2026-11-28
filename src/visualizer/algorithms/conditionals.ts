@@ -75,7 +75,8 @@ function buildTrace(): TraceStep[] {
           })),
         },
       ],
-      colLabels: ['nhánh 1', 'nhánh 2', 'nhánh 3', 'nhánh cuối'],
+      // Nhãn cột trùng từ khoá trong code để học sinh dò ngay nhánh tương ứng.
+      colLabels: ['if', 'else if', 'else if', 'else'],
       caption:
         d === null
           ? 'Chương trình sẽ được chạy 3 lần với d = 9, 6, 3'
