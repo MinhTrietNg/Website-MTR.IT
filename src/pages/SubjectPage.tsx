@@ -2,13 +2,24 @@ import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getOrderedTopics, getRoadmap } from '@/content';
 import { getSubject } from '@/content/subjects';
+import type { Subject } from '@/content/types';
 import { useProgress } from '@/lib/progress';
 import { inferLevel, LEVEL_LABEL, LEVEL_TITLE, type LevelId } from '@/lib/taxonomy';
 import RoadmapStages from '@/components/roadmap/RoadmapStages';
+import Breadcrumb from '@/components/ui/Breadcrumb';
 import './SubjectPage.css';
 
 const LEVELS: LevelId[] = ['thcs', 'thpt', 'voi'];
 const LEVEL_PARAM = 'muc';
+
+/**
+ * Phần chuyên đề chưa dạy, nếu dữ liệu có. Trường tuỳ chọn, chưa khai báo trong
+ * `Subject` nên đọc qua kiểu mở rộng và chỉ nhận chuỗi khác rỗng.
+ */
+function outOfScopeOf(subject: Subject): string | undefined {
+  const v = (subject as Subject & { outOfScope?: unknown }).outOfScope;
+  return typeof v === 'string' && v.trim() ? v.trim() : undefined;
+}
 
 function RoadmapEmpty({ title, text }: { title: string; text: string }) {
   return (
@@ -69,6 +80,7 @@ export default function SubjectPage() {
   const doneCount = roadmap.topics.filter((t) => done.has(t.id)).length;
   const pct = Math.round((doneCount / total) * 100);
   const shown = level ? counts[level] : total;
+  const outOfScope = outOfScopeOf(subject);
 
   const setLevel = (l: LevelId | null) => {
     setParams(
@@ -84,11 +96,7 @@ export default function SubjectPage() {
   return (
     <div className="container roadmap-page">
       <header className="roadmap-page__header">
-        <nav className="roadmap-page__crumb" aria-label="Đường dẫn">
-          <Link to="/">Trang chủ</Link>
-          <span aria-hidden="true">›</span>
-          <span aria-current="page">{subject.title}</span>
-        </nav>
+        <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: subject.title }]} />
         <h1 className="roadmap-page__title">{subject.title}</h1>
         {subject.tagline && <p className="roadmap-page__tagline">{subject.tagline}</p>}
         {subject.description && (
@@ -109,6 +117,11 @@ export default function SubjectPage() {
               {descOpen ? 'Thu gọn' : 'Xem thêm'}
             </button>
           </div>
+        )}
+        {outOfScope && (
+          <p className="roadmap-page__scope">
+            <span className="roadmap-page__scope-k">Ngoài phạm vi hiện tại:</span> {outOfScope}
+          </p>
         )}
 
         <div className="roadmap-page__progress-row">

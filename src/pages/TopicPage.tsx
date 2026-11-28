@@ -22,6 +22,7 @@ import { recordVisit, useProgress } from '@/lib/progress';
 import { useMediaQuery } from '@/lib/media';
 import { jumpTo, keepBelowHeader } from '@/lib/scroll';
 import { useAppMode } from '@/lib/appMode';
+import { inferLevel } from '@/lib/taxonomy';
 import { hasVisualization } from '@/visualizer/registry';
 import { groupByStage } from '@/components/roadmap/model';
 import CodeBlock from '@/components/topic/CodeBlock';
@@ -42,6 +43,8 @@ type TabKey = 'tong-quan' | 'mo-phong' | 'code' | 'bai-tap';
 const DEFAULT_TAB: TabKey = 'tong-quan';
 const TAB_PARAM = 'tab';
 const ID_PREFIX = 'chu-de';
+/** Bài giải thích ký hiệu O lớn, dẫn tới từ chú giải độ phức tạp ở bài mức THCS. */
+const COMPLEXITY_TOPIC = { subject: 'algo-basics', topic: 'complexity' } as const;
 
 type LoadState =
   | { key: string; status: 'loading' }
@@ -188,13 +191,10 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const raw = params.get(TAB_PARAM);
   const active: TabKey = tabs.find((t) => t.id === raw)?.id ?? DEFAULT_TAB;
 
-  // Link tới tab Mô phỏng của bài chưa có mô phỏng: báo nhẹ thay vì im lặng chuyển tab.
-  const [noSimNotice, setNoSimNotice] = useState(raw === 'mo-phong' && !viz);
-
-  // Tab sai hoặc không có ở bài này: thay URL về tab mặc định, không thêm lịch sử.
+  // Tab sai hoặc không có ở bài này (kể cả ?tab=mo-phong ở bài chưa có mô phỏng: header
+  // đã ghi nhãn "Chưa có mô phỏng"): thay URL về tab mặc định, không thêm lịch sử.
   useEffect(() => {
     if (raw !== null && raw !== active) {
-      if (raw === 'mo-phong') setNoSimNotice(true);
       setParams(
         (p) => {
           p.delete(TAB_PARAM);
@@ -207,7 +207,6 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
 
   const select = (id: TabKey, mode: 'push' | 'replace') => {
     if (id === active) return;
-    setNoSimNotice(false);
     setParams(
       (p) => {
         if (id === DEFAULT_TAB) p.delete(TAB_PARAM);
@@ -360,7 +359,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
     <TopicModel3D
       topicId={topicId}
       height={modelH}
-      caption={`Đồ thị dùng trong mô phỏng ${meta.title}`}
+      caption="Đồ thị mà mô phỏng của bài dùng"
     />
   );
   const inlineModel = !wide && viz && <div className="topic-model-inline">{model}</div>;
@@ -384,6 +383,22 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
         </li>
       )}
     </ul>
+  );
+
+  // Bài mức THCS: học sinh có thể chưa học ký hiệu O lớn, thêm một dòng cách đọc.
+  const showComplexityNote =
+    inferLevel(meta) === 'thcs' &&
+    topicId !== COMPLEXITY_TOPIC.topic &&
+    getRoadmap(COMPLEXITY_TOPIC.subject).topics.some((t) => t.id === COMPLEXITY_TOPIC.topic);
+  const complexityNote = showComplexityNote && (
+    <p className="topic-complexity-note">
+      Cách đọc: <InlineText text="$O(n)$" /> là số bước tăng tỉ lệ với <InlineText text="$n$" />{' '}
+      (dữ liệu gấp đôi thì chạy lâu gấp đôi); <InlineText text="$O(1)$" /> là số bước không
+      đổi dù dữ liệu lớn.{' '}
+      <Link to={`/hoc/${COMPLEXITY_TOPIC.subject}/${COMPLEXITY_TOPIC.topic}`}>
+        Đọc bài Độ phức tạp
+      </Link>
+    </p>
   );
 
   const intro = meta.intuition && (
@@ -442,6 +457,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
         {complexity && (
           <Section id="do-phuc-tap" title="Độ phức tạp">
             {complexity}
+            {complexityNote}
           </Section>
         )}
         {pitfalls.length > 0 && (
@@ -595,13 +611,6 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
         trail={trail}
         wide={simMode}
       />
-      <div className="container" role="status">
-        {noSimNotice && (
-          <p className="topic-notice">
-            Bài này chưa có mô phỏng từng bước. Bạn đang xem phần Tổng quan.
-          </p>
-        )}
-      </div>
       {tabs.map((t) =>
         visited.has(t.id) ? (
           <div

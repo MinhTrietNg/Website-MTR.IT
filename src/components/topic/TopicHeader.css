@@ -17,47 +17,6 @@
   line-height: 20px;
 }
 
-.topic-head__crumb {
-  min-width: 0;
-}
-
-.topic-head__crumb ol {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.topic-head__crumb li {
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.topic-head__crumb li + li::before {
-  content: '›';
-  padding: 0 var(--space-2);
-  color: var(--text-faint);
-}
-
-.topic-head__crumb a {
-  color: var(--text-muted);
-  border-radius: var(--radius-sm);
-  transition: color var(--dur-fast) var(--ease);
-}
-
-.topic-head__crumb a:hover {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.topic-head__crumb [aria-current='page'] {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text-faint);
-}
-
 .topic-head__meta {
   display: flex;
   align-items: center;
@@ -87,6 +46,18 @@
 .topic-head__v {
   color: var(--text-muted);
   font-family: var(--font-mono);
+}
+
+/* Nhãn "Chưa có mô phỏng": viền đứt, cùng cỡ với nhãn mức thi */
+.topic-head__nosim {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 var(--space-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .topic-head__meta li + li::before {

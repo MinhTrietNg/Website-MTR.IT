@@ -1,0 +1,47 @@
+.ui-crumb {
+  min-width: 0;
+  font-size: var(--fs-xs);
+  line-height: 20px;
+}
+
+.ui-crumb ol {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-crumb li {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* Mục trước giữ nguyên độ rộng; chỉ mục cuối co lại và cắt "…", không đè dấu › */
+.ui-crumb li:not(:last-child) {
+  flex: none;
+}
+
+.ui-crumb li + li::before {
+  content: '›';
+  padding: 0 var(--space-2);
+  color: var(--text-faint);
+}
+
+.ui-crumb a {
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.ui-crumb a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.ui-crumb [aria-current='page'] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-faint);
+}

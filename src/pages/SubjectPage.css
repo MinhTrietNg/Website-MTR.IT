@@ -10,32 +10,6 @@
   padding-bottom: var(--space-5);
 }
 
-.roadmap-page__crumb {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  color: var(--text-faint);
-  font-size: var(--fs-xs);
-  line-height: 20px;
-}
-
-.roadmap-page__crumb a {
-  color: var(--text-muted);
-  border-radius: var(--radius-sm);
-}
-
-.roadmap-page__crumb a:hover {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.roadmap-page__crumb [aria-current='page'] {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .roadmap-page__title {
   font-size: var(--fs-2xl);
   line-height: var(--lh-tight);
@@ -54,6 +28,19 @@
   font-size: var(--fs-sm);
   line-height: var(--lh-body);
   color: var(--text-muted);
+}
+
+/* Một dòng nêu phần chuyên đề chưa dạy (Subject.outOfScope, tuỳ chọn) */
+.roadmap-page__scope {
+  max-width: 68ch;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
+}
+
+.roadmap-page__scope-k {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .roadmap-page__progress-row {

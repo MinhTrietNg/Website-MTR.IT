@@ -176,17 +176,6 @@ a.topic-bar-nav__btn:hover {
   color: var(--accent);
 }
 
-/* Thông báo nhẹ (ví dụ link tới mô phỏng của bài chưa có) */
-.topic-notice {
-  margin-top: var(--space-4);
-  padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--warning);
-  border-radius: var(--radius-sm);
-  background: var(--warning-soft);
-  color: var(--text);
-  font-size: var(--fs-sm);
-}
-
 /* Danh sách tự kiểm tra thu gọn */
 .topic-check {
   border: 1px solid var(--border);
@@ -408,6 +397,15 @@ a.topic-bar-nav__btn:hover {
   font-size: var(--fs-sm);
   line-height: var(--lh-body);
   color: var(--text);
+}
+
+/* Một dòng cách đọc ký hiệu O lớn cho bài mức THCS */
+.topic-complexity-note {
+  max-width: var(--topic-prose-w);
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
 }
 
 .topic-pitfalls {

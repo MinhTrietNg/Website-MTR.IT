@@ -28,3 +28,21 @@
     animation: none;
   }
 }
+
+/*
+ * Dòng trạng thái dưới cảnh 3D ở trang chủ đề: cột phải chỉ rộng ~400px nên chữ
+ * mono 12px bị cắt "…" và khó đọc. Ở đây cho xuống dòng, dùng phông chữ thường và
+ * màu chữ chính để học sinh đọc được trọn câu.
+ */
+.topic-model .g3d-status {
+  overflow: visible;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.topic-model .g3d-hint {
+  color: var(--text-muted);
+}

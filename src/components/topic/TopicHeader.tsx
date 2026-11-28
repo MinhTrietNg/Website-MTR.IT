@@ -3,7 +3,8 @@ import type { TopicMeta } from '@/content/types';
 import DifficultyDots from '@/components/roadmap/DifficultyDots';
 import StatusIcon from '@/components/roadmap/StatusIcon';
 import InlineText from '@/components/topic/InlineText';
-import LevelBadge from '@/components/topic/LevelBadge';
+import Breadcrumb from '@/components/ui/Breadcrumb';
+import LevelBadge from '@/components/ui/LevelBadge';
 import { RELEVANCE_LABEL } from '@/lib/taxonomy';
 import './TopicHeader.css';
 
@@ -32,14 +33,9 @@ export default function TopicHeader({
   return (
     <header className="topic-head">
       <div className="topic-head__top">
-        <nav className="topic-head__crumb" aria-label="Đường dẫn">
-          <ol>
-            <li>
-              <Link to={`/hoc/${subjectId}`}>{subjectTitle}</Link>
-            </li>
-            <li aria-current="page">{meta.title}</li>
-          </ol>
-        </nav>
+        <Breadcrumb
+          items={[{ label: subjectTitle, to: `/hoc/${subjectId}` }, { label: meta.title }]}
+        />
         <ul className="topic-head__meta" aria-label="Thông tin chủ đề">
           <li title="Kỳ thi thấp nhất cần chủ đề này">
             <span className="topic-head__k">Mức thi</span>
@@ -61,6 +57,12 @@ export default function TopicHeader({
           {meta.estimatedHours > 0 && (
             <li title="Thời gian học ước tính">
               <span className="topic-head__k">Thời lượng</span>~{meta.estimatedHours} giờ
+            </li>
+          )}
+          {!simHref && (
+            // Ghi rõ ngay từ đầu, không đợi học sinh mở link ?tab=mo-phong mới biết.
+            <li title="Bài này chỉ có lý thuyết, code mẫu và bài tập">
+              <span className="topic-head__nosim">Chưa có mô phỏng</span>
             </li>
           )}
         </ul>

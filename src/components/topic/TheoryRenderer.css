@@ -186,6 +186,15 @@
 }
 
 /*
+ * Công thức nội dòng trong ô bảng không gãy giữa hai vế (ví dụ "[pos[5], pos[5]] ="
+ * rồi "[3, 3]" ở dòng sau): ô nới rộng theo công thức, thiếu chỗ thì bảng cuộn ngang.
+ */
+.topic-table__table td .katex,
+.topic-table__table td .katex-html {
+  white-space: nowrap;
+}
+
+/*
  * Bảng chữ ở màn hẹp (342px): cột nhiều chữ nhất (lớp `is-prose`, chọn lúc dựng
  * theo tổng độ dài ô) giữ tối thiểu khoảng 147px để mỗi ô không quá 4 dòng; các
  * cột khác, thường là tên hay ghi chú ngắn, được hẹp tới 70px. Code ngắn trong ô

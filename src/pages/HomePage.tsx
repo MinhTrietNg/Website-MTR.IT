@@ -371,10 +371,11 @@ export default function HomePage() {
       topics += list.length;
       sims += list.filter((t) => hasVisualization(t.id)).length;
     }
+    // Ghi số có mô phỏng trên tổng số chủ đề để không hiểu nhầm là bài nào cũng có.
     return [
       { value: open.length, label: 'chuyên đề đang mở' },
       { value: topics, label: 'chủ đề' },
-      { value: sims, label: 'chủ đề có mô phỏng code' },
+      { value: sims, label: `trên ${topics} chủ đề có mô phỏng code` },
     ].filter((s) => s.value > 0);
   }, []);
 
