@@ -438,7 +438,7 @@
       "difficulty": "hard",
       "summaryVi": "Đếm số nguyên trong đoạn $[l, r]$ ($1 \\le l \\le r \\le 9 \\cdot 10^{18}$, tối đa 10 truy vấn) chia hết cho mọi chữ số khác 0 của chính nó.",
       "hintVi": "Chỉ cần nhớ số dư khi chia cho bội chung nhỏ nhất của các chữ số từ 1 đến 9, cùng tập chữ số đã dùng.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "vnoj-qbhv",

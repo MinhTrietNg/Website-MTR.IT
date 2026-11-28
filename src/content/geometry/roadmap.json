@@ -156,14 +156,14 @@
       "hsgRelevance": "important",
       "level": "thpt",
       "estimatedHours": 5,
-      "summary": "Bao lồi được dựng bằng monotone chain trong $O(n \\log n)$: sắp xếp điểm, dựng nửa dưới rồi nửa trên, bỏ đỉnh khi đường đi rẽ sai chiều. Trên bao lồi, ta tính chu vi, diện tích và tìm cặp điểm xa nhất bằng rotating calipers. Kiểm tra một điểm có nằm trong đa giác lồi hay không tốn $O(\\log h)$, với $h$ là số đỉnh của bao.",
+      "summary": "Bao lồi được dựng bằng monotone chain trong $O(n \\log n)$: sắp xếp điểm, dựng nửa dưới rồi nửa trên, bỏ đỉnh khi đường đi rẽ sai chiều. Trên bao lồi, ta tính chu vi, diện tích và tìm cặp điểm xa nhất bằng rotating calipers. Kiểm tra một điểm có nằm trong đa giác lồi hay không tốn $O(\\log m)$, với $m$ là số đỉnh của bao.",
       "intuition": "Bao lồi là đa giác lồi nhỏ nhất chứa mọi điểm, các đỉnh của nó là những điểm ngoài cùng. Đóng một cây đinh tại mỗi điểm rồi thả dây chun bao quanh cũng vậy: dây co lại và ôm sát các đinh ngoài cùng.",
       "keyIdeas": [
         "Sắp xếp điểm theo $x$, cùng $x$ thì theo $y$, rồi xóa điểm trùng.",
         "Nửa dưới đi từ trái sang phải, nửa trên đi từ phải sang trái. Đỉnh cuối bị bỏ khi ba điểm cuối không rẽ trái, tức khi `cross(h[k - 2], h[k - 1], p[i]) <= 0`.",
         "Điều kiện `<= 0` loại các điểm thẳng hàng trên cạnh; đổi thành `< 0` thì giữ lại.",
         "Kiểm tra điểm trong đa giác lồi bằng tìm kiếm nhị phân trên các tam giác hình quạt chung đỉnh $P[0]$.",
-        "Rotating calipers: con trỏ $j$ chỉ đi hết một vòng, nên cặp điểm xa nhất tìm được trong $O(h)$, với $h$ là số đỉnh của bao lồi."
+        "Rotating calipers: con trỏ $j$ chỉ đi hết một vòng, nên cặp điểm xa nhất tìm được trong $O(m)$, với $m$ là số đỉnh của bao lồi."
       ],
       "complexity": {
         "time": "$O(n \\log n)$",

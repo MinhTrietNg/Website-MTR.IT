@@ -43,12 +43,20 @@ const content: TopicContent = {
           rows: [
             ['1', '5', '3', '$[\\mathit{pos}[5], \\mathit{pos}[5]] = [3, 3]$', 'Đỉnh $\\mathit{head}[5] = 5$ có độ sâu 2, sâu hơn $\\mathit{head}[3] = 3$ có độ sâu 1, nên xử lý 5 rồi nhảy $u$ lên $\\mathit{par}[5] = 2$'],
             ['2', '2', '3', '$[\\mathit{pos}[3], \\mathit{pos}[3]] = [4, 4]$', 'Đỉnh $\\mathit{head}[2] = 1$ nông hơn $\\mathit{head}[3] = 3$, nên xử lý 3 rồi nhảy lên $\\mathit{par}[3] = 1$'],
-            ['3', '2', '1', '$[\\mathit{pos}[1], \\mathit{pos}[2]] = [0, 1]$', 'Hai đỉnh cùng chuỗi có $\\mathit{head} = 1$, lấy đoạn cuối rồi dừng'],
+            ['3', '1', '2', '$[\\mathit{pos}[1], \\mathit{pos}[2]] = [0, 1]$', 'Hai đỉnh cùng chuỗi có $\\mathit{head} = 1$, lấy đoạn cuối rồi dừng'],
           ],
         },
         {
           type: 'p',
           text: 'Bảng trên chạy tay truy vấn đường từ 5 tới 3 trên cây ví dụ. Ba đoạn $\\{5\\}$, $\\{3\\}$, $\\{1, 2\\}$ ghép lại đúng bằng các đỉnh trên đường 5, 2, 1, 3.',
+        },
+        {
+          type: 'p',
+          text: 'Cột $u$, $v$ ghi giá trị hai biến ở đầu mỗi bước, theo đúng code. Lệnh `swap(u, v)` có thể đổi chỗ hai biến: ở bước 2, code đổi để $u = 3$ rồi nhảy $u$ lên 1, nên bước 3 bắt đầu với $u = 1$, $v = 2$. Đổi chỗ không ảnh hưởng đáp án vì đường đi từ $u$ tới $v$ cũng là đường từ $v$ tới $u$.',
+        },
+        {
+          type: 'p',
+          text: 'Code mẫu đánh số bằng stack thay cho DFS đệ quy mà cây con của $u$ vẫn là một đoạn liên tiếp. Các con nhẹ treo ở $u$ và ở các đỉnh dưới $u$ trong chuỗi được đẩy vào stack sau mọi phần tử đã có khi tới $u$. Stack lấy phần tử vào sau ra trước, nên cả cây con của $u$ được đánh số xong rồi mới quay lại phần tử cũ.',
         },
       ],
     },

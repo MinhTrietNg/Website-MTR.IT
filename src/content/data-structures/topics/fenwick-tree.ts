@@ -136,7 +136,7 @@ int main() {
     {
       title: 'BIT đủ bộ: dựng O(n), tìm vị trí thứ k, cộng đoạn và tổng đoạn',
       source: `// Input: n q; a[1..n] (a[i] >= 0); q truy vấn:
-// "1 l r v": cộng v vào a[l..r]      "2 l r": in tổng a[l..r]
+// "1 l r v": cộng v vào a[l..r] (v >= 0 để kth luôn đúng)      "2 l r": in tổng a[l..r]
 // "3 k":     in vị trí p nhỏ nhất có a[1] + ... + a[p] >= k (n + 1 nếu không có)
 #include <bits/stdc++.h>
 using namespace std;
@@ -203,7 +203,7 @@ int main() {
 }
 `,
       explain:
-        'Hàm `init` dựng BIT trong $O(n)$, nhanh hơn gọi `add` $n$ lần, còn hàm `kth` đi xuống theo lũy thừa của 2 trong $O(\\log n)$. Hàm `kth` chỉ đúng khi mọi phần tử không âm, như ở bài List Removals: mỗi vị trí còn lại mang giá trị 1, xóa thì gọi `add(p, -1)`. Ở bài cộng đoạn, tổng đoạn, hàm `prefix(p)` trả về tổng $a[1..p]$ bằng $S_1(p) \\cdot p - S_2(p)$, với $S_1$, $S_2$ là tổng tiền tố của `B1`, `B2`; mỗi thao tác $O(\\log n)$. Cộng $v$ trên $[l, r]$ nghĩa là `B1` nhận $+v$ tại $l$ và $-v$ tại $r + 1$, còn `B2` nhận $v \\cdot (l - 1)$ tại $l$ và $-v \\cdot r$ tại $r + 1$.',
+        'Hàm `init` dựng BIT trong $O(n)$, nhanh hơn gọi `add` $n$ lần, còn hàm `kth` đi xuống theo lũy thừa của 2 trong $O(\\log n)$. Hàm `kth` chỉ đúng khi mọi phần tử luôn không âm, như ở bài List Removals: mỗi vị trí còn lại mang 1, xóa thì gọi `add(p, -1)`. Vì gộp hai bài, truy vấn loại 1 cập nhật `P` từng phần tử nên tốn $O((r - l + 1) \\log n)$. Ở bài cộng đoạn, tổng đoạn, hàm `prefix(p)` trả về tổng $a[1..p]$ bằng $S_1(p) \\cdot p - S_2(p)$, với $S_1$, $S_2$ là tổng tiền tố của `B1`, `B2`; mỗi thao tác $O(\\log n)$. Cộng $v$ trên $[l, r]$ nghĩa là `B1` nhận $+v$ tại $l$ và $-v$ tại $r + 1$, còn `B2` nhận $v \\cdot (l - 1)$ tại $l$ và $-v \\cdot r$ tại $r + 1$.',
     },
   ],
 };

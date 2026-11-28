@@ -20,7 +20,7 @@
       "difficulty": "medium",
       "summaryVi": "Cho xâu ngoặc độ dài không quá $10^6$. Tìm độ dài đoạn con dài nhất là dãy ngoặc đúng và đếm số đoạn có độ dài đó.",
       "hintVi": "Dùng ngăn xếp lưu chỉ số của các ngoặc mở chưa khớp; khi một ngoặc đóng khớp được thì tính độ dài đoạn vừa tạo.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "vnoj-mbracket",

@@ -56,6 +56,14 @@ const content: TopicContent = {
           ],
         },
         {
+          type: 'p',
+          text: 'Vì sao tìm kiếm nhị phân được: các đường trên bao dưới xếp theo hệ số góc giảm dần. Tại một $x$ cố định, giá trị của chúng giảm dần tới đường tốt nhất rồi tăng dần. So đường giữa với đường kề sau là biết đáy nằm bên nào. Khi đó không bỏ đường ở đầu nữa, nên dùng `vector` thay cho deque.',
+        },
+        {
+          type: 'p',
+          text: 'Bài lấy max: thay mỗi đường $y = m x + b$ bằng $y = -m x - b$, tìm min như trên rồi đổi dấu kết quả.',
+        },
+        {
           type: 'table',
           headers: ['Cách', 'Điều kiện', 'Thêm đường', 'Truy vấn'],
           rows: [
@@ -74,7 +82,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Chọn cách cài',
-          text: 'Li Chao tree ngắn, khó sai và không cần điều kiện đơn điệu nên là lựa chọn an toàn khi thi. Nếu miền của $x$ lớn, nén tọa độ các giá trị $x$ sẽ truy vấn rồi dựng cây trên chỉ số.',
+          text: 'Li Chao tree ngắn, khó sai và không cần điều kiện đơn điệu nên là lựa chọn an toàn khi thi. Nếu miền của $x$ lớn, nén tọa độ các giá trị $x$ sẽ truy vấn rồi dựng cây trên chỉ số. Nếu các $x$ có thể trùng nhau, phải `sort` rồi `unique` mảng `xs` trước khi dựng cây, và đổi $x$ sang chỉ số bằng `lower_bound`. Chương trình Li Chao bên dưới gán thẳng `xs = S` chỉ vì $S$ tăng ngặt.',
         },
         {
           type: 'callout',
@@ -126,6 +134,60 @@ int main() {
 `,
       explain:
         'Mỗi đường vào và ra deque tối đa một lần nên tổng thời gian là $O(n)$. Phép nhân chéo trong `bad` dùng `__int128` để tránh tràn số.',
+    },
+    {
+      title: 'Bao dưới và tìm kiếm nhị phân (x truy vấn bất kỳ)',
+      source: `// Input: q, rồi q dòng "1 m b" (thêm đường, m không tăng) hoặc "2 x" (hỏi min)
+// Output: với mỗi truy vấn loại 2, in min (m*x + b) trên các đường đã thêm
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+
+struct Line { ll m, b; ll at(ll x) const { return m * x + b; } };
+
+// l2 thừa nếu giao điểm (l1, l3) nằm không xa hơn giao điểm (l1, l2); cần m1 > m2 > m3
+bool bad(const Line& l1, const Line& l2, const Line& l3) {
+    return (__int128)(l3.b - l1.b) * (l1.m - l2.m) <= (__int128)(l2.b - l1.b) * (l1.m - l3.m);
+}
+
+vector<Line> hull; // không xoá đầu nên vector là đủ
+
+void add(Line nw) {
+    if (!hull.empty() && hull.back().m == nw.m) { // cùng hệ số góc: giữ đường thấp hơn
+        if (hull.back().b <= nw.b) return;
+        hull.pop_back();
+    }
+    while (hull.size() >= 2 && bad(hull[hull.size() - 2], hull.back(), nw)) hull.pop_back();
+    hull.push_back(nw);
+}
+
+ll query(ll x) {
+    // giá trị các đường trên bao tại x giảm rồi tăng: tìm đáy
+    int lo = 0, hi = (int)hull.size() - 1;
+    while (lo < hi) {
+        int mid = (lo + hi) / 2;
+        if (hull[mid].at(x) >= hull[mid + 1].at(x)) lo = mid + 1;
+        else hi = mid;
+    }
+    return hull[lo].at(x);
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int q;
+    cin >> q;
+    while (q--) {
+        int t;
+        cin >> t;
+        if (t == 1) { ll m, b; cin >> m >> b; add({m, b}); }
+        else { ll x; cin >> x; cout << query(x) << "\\n"; }
+    }
+    return 0;
+}
+`,
+      explain:
+        'Thêm đường vẫn là $O(1)$ khấu hao, mỗi truy vấn mất $O(\\log n)$. Hai đường cùng hệ số góc được xử lý riêng trước khi gọi `bad`, vì `bad` cần hệ số góc giảm ngặt. Chương trình giả sử có ít nhất một đường trước truy vấn đầu tiên.',
     },
     {
       title: 'Cùng bài toán, dùng Li Chao tree trên tọa độ đã nén',

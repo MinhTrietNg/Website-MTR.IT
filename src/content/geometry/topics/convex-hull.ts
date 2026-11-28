@@ -16,6 +16,10 @@ const content: TopicContent = {
         },
         {
           type: 'p',
+          text: 'Với ba điểm $A$, $B$, $C$, tích có hướng của $\\vec{u} = \\overrightarrow{A B}$ và $\\vec{v} = \\overrightarrow{A C}$ là $\\vec{u} \\times \\vec{v} = x_u y_v - x_v y_u$, với $(x_u, y_u)$ và $(x_v, y_v)$ là tọa độ của hai vector. Số này dương khi đi $A$, $B$, $C$ rẽ trái, âm khi rẽ phải và bằng 0 khi ba điểm thẳng hàng. Hàm `cross(a, b, c)` trong code tính đúng đại lượng này.',
+        },
+        {
+          type: 'p',
           text: 'Ví dụ với sáu điểm $(0, 0)$, $(2, 0)$, $(4, 0)$, $(4, 4)$, $(0, 4)$, $(2, 2)$. Sau khi sắp xếp, thứ tự là $(0, 0)$, $(0, 4)$, $(2, 0)$, $(2, 2)$, $(4, 0)$, $(4, 4)$.',
         },
         {
@@ -51,8 +55,8 @@ const content: TopicContent = {
         {
           type: 'list',
           items: [
-            '**Điểm trong đa giác lồi**: gọi $h$ đỉnh của bao là $P[0], P[1], \\dots, P[h-1]$ và lấy $P[0]$ làm gốc. Các tia từ $P[0]$ tới những đỉnh còn lại chia đa giác thành các tam giác hình quạt. Tìm kiếm nhị phân ra tam giác $P[0] P[i] P[i+1]$ chứa hướng của $Q$, rồi kiểm tra $Q$ có nằm bên trái cạnh $P[i] P[i+1]$ không. Mỗi truy vấn tốn $O(\\log h)$.',
-            '**Cặp điểm xa nhất** (rotating calipers): xét lần lượt từng cạnh $P[i] P[i+1]$ của bao. Con trỏ $j$ tiến lên khi tam giác $P[i] P[i+1] P[j+1]$ còn có diện tích lớn hơn tam giác $P[i] P[i+1] P[j]$. Con trỏ $j$ chỉ đi một vòng, nên tổng là $O(h)$.',
+            '**Điểm trong đa giác lồi**: gọi $m$ đỉnh của bao là $P[0], P[1], \\dots, P[m-1]$ và lấy $P[0]$ làm gốc. Các tia từ $P[0]$ tới những đỉnh còn lại chia đa giác thành các tam giác hình quạt. Tìm kiếm nhị phân ra tam giác $P[0] P[i] P[i+1]$ chứa hướng của $Q$, rồi kiểm tra $Q$ có nằm bên trái cạnh $P[i] P[i+1]$ không. Mỗi truy vấn tốn $O(\\log m)$.',
+            '**Cặp điểm xa nhất** (rotating calipers): xét lần lượt từng cạnh $P[i] P[i+1]$ của bao. Con trỏ $j$ tiến lên khi tam giác $P[i] P[i+1] P[j+1]$ còn có diện tích lớn hơn tam giác $P[i] P[i+1] P[j]$. Con trỏ $j$ chỉ đi một vòng, nên tổng là $O(m)$.',
           ],
         },
         {
@@ -60,9 +64,9 @@ const content: TopicContent = {
           headers: ['Việc', 'Độ phức tạp', 'Ghi chú'],
           rows: [
             ['Dựng bao lồi', '$O(n \\log n)$', 'Phần tốn nhất là bước sắp xếp'],
-            ['Chu vi, diện tích bao', '$O(h)$', '$h$ là số đỉnh của bao'],
-            ['Điểm trong đa giác lồi', '$O(\\log h)$ mỗi truy vấn', 'Tìm kiếm nhị phân theo góc quanh $P[0]$'],
-            ['Cặp điểm xa nhất', '$O(h)$', 'Hai con trỏ chạy quanh bao'],
+            ['Chu vi, diện tích bao', '$O(m)$', '$m$ là số đỉnh của bao'],
+            ['Điểm trong đa giác lồi', '$O(\\log m)$ mỗi truy vấn', 'Tìm kiếm nhị phân theo góc quanh $P[0]$'],
+            ['Cặp điểm xa nhất', '$O(m)$', 'Hai con trỏ chạy quanh bao'],
           ],
         },
       ],
@@ -152,7 +156,7 @@ int main() {
     return 0;
 }
 `,
-      explain: 'Dựng bao tốn $O(n \\log n)$ do sắp xếp, calipers tốn $O(h)$ với $h$ là số đỉnh của bao. Điều kiện `<= 0` loại cả điểm thẳng hàng trên cạnh. Mọi phép so sánh dùng `long long` nên không có sai số.',
+      explain: 'Dựng bao tốn $O(n \\log n)$ do sắp xếp, calipers tốn $O(m)$ với $m$ là số đỉnh của bao (biến `m` trong code, còn `h` là mảng chứa các đỉnh). Điều kiện `<= 0` loại cả điểm thẳng hàng trên cạnh. Mọi phép so sánh dùng `long long` nên không có sai số.',
     },
   ],
 };

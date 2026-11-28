@@ -317,7 +317,7 @@
       "difficulty": "medium",
       "summaryVi": "Mê cung lưới $n \\times m$ ($1 \\le n, m \\le 2000$); số bước sang trái không quá $x$, số bước sang phải không quá $y$. Đếm số ô tới được từ ô xuất phát.",
       "hintVi": "Số bước lên, xuống không bị giới hạn. Số bước sang phải suy ra được từ số bước sang trái, nên chỉ cần làm nhỏ nhất số bước sang trái bằng 0-1 BFS với deque.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "cf-173B",
@@ -328,7 +328,7 @@
       "difficulty": "medium",
       "summaryVi": "Trên lưới $n \\times m$ ($2 \\le n, m \\le 1000$) có các ô chứa tia laser hoặc gương. Tìm cách đưa tia từ cạnh này sang cạnh kia với số lần đổi hướng ít nhất.",
       "hintVi": "Mô hình hóa bằng đồ thị có hai loại đỉnh là hàng và cột, cạnh có trọng số 0 hoặc 1, rồi chạy 0-1 BFS. Cần xác nhận lại đề trước khi đăng.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "cses-1671",
@@ -359,7 +359,7 @@
       "url": "https://oj.vnoi.info/problem/vr_dijkstra_sgraph",
       "topic": "dijkstra",
       "difficulty": "medium",
-      "summaryVi": "Cho đồ thị có hướng có trọng số. Với mỗi đỉnh từ 2 tới $n$, tìm chu trình ngắn nhất xuất phát từ đỉnh 1, đi qua đỉnh đó rồi quay về 1, hoặc in `-1`.",
+      "summaryVi": "Cho đồ thị có hướng $n$ đỉnh, $m$ cạnh, $n, m \\le 2 \\cdot 10^5$, trọng số mỗi cạnh từ 1 tới $10^9$. Với mỗi đỉnh từ 2 tới $n$, tìm độ dài đường ngắn nhất từ đỉnh 1 qua đỉnh đó rồi về 1, không có thì in `-1`. Đáp án có thể vượt $2^{31}$ nên cần `long long`.",
       "hintVi": "Đáp án cho đỉnh $v$ là $d(1, v) + d(v, 1)$. Chạy Dijkstra trên đồ thị gốc và trên đồ thị đảo chiều cạnh.",
       "verified": true
     },
@@ -460,7 +460,7 @@
       "difficulty": "hard",
       "summaryVi": "Cho đồ thị vô hướng có trọng số $n$ đỉnh, $m$ cạnh ($2 \\le n \\le 2 \\cdot 10^5$, $1 \\le m \\le 2 \\cdot 10^5$). Chi phí một đường đi bằng tổng trọng số trừ cạnh lớn nhất rồi cộng cạnh nhỏ nhất. Tìm chi phí nhỏ nhất từ đỉnh 1 tới mọi đỉnh.",
       "hintVi": "Mở rộng mỗi đỉnh thành 4 trạng thái (chưa dùng gì, đã bỏ một cạnh, đã nhân đôi một cạnh, đã làm cả hai) rồi chạy Dijkstra.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "cses-1679",
@@ -757,7 +757,7 @@
       "difficulty": "medium",
       "summaryVi": "Bản đồ gồm $n$ thành phố và $m$ con đường hai chiều ($2 \\le n \\le 10^5$, $1 \\le m \\le 3 \\cdot 10^5$). Định hướng mọi con đường thành một chiều sao cho từ mọi thành phố vẫn đi được tới mọi thành phố khác, hoặc báo không thể.",
       "hintVi": "DFS: cạnh cây hướng xuống, cạnh ngược hướng lên; nếu có cầu thì không thể. Cần xác nhận lại tên đề trước khi đăng.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "cf-1325F",
@@ -768,7 +768,7 @@
       "difficulty": "hard",
       "summaryVi": "Trong đồ thị liên thông $n$ đỉnh ($5 \\le n \\le 10^5$), hoặc tìm một tập độc lập đủ lớn, hoặc tìm một chu trình đủ dài.",
       "hintVi": "Dùng cây DFS: nếu có cạnh ngược tạo chu trình đủ dài thì lấy chu trình đó; ngược lại tô màu theo độ sâu để chọn tập độc lập. Cần xác nhận lại đề trước khi đăng.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "cf-1391E",
@@ -779,7 +779,7 @@
       "difficulty": "hard",
       "summaryVi": "Trong đồ thị liên thông $n$ đỉnh, $m$ cạnh ($2 \\le n \\le 5 \\cdot 10^5$, $1 \\le m \\le 10^6$), hoặc tìm một đường đi đủ dài, hoặc ghép các đỉnh thành các cặp thỏa điều kiện cho trước.",
       "hintVi": "Dựng cây DFS: nếu có đỉnh đủ sâu thì lấy đường đi từ gốc xuống đỉnh đó; ngược lại ghép các đỉnh cùng độ sâu. Cần xác nhận lại đề trước khi đăng.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "vnoj-graph_",
@@ -889,7 +889,7 @@
       "difficulty": "medium",
       "summaryVi": "Tòa nhà có $n$ cửa và $m$ công tắc ($2 \\le n, m \\le 10^5$). Mỗi cửa nối với đúng hai công tắc, bật một công tắc thì đổi trạng thái mọi cửa nối với nó. Cho trạng thái ban đầu, hỏi có cách bật công tắc để mọi cửa cùng mở không.",
       "hintVi": "Mỗi công tắc là một biến đúng sai. Mỗi cửa cho một ràng buộc XOR giữa hai biến, đổi thành hai cặp mệnh đề.",
-      "verified": false
+      "verified": true
     },
     {
       "id": "cf-1689C",
