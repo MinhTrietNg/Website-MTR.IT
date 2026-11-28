@@ -20,6 +20,39 @@ function indentOf(raw: string): number {
   return n;
 }
 
+/** Thời gian cuộn mượt (ms), đủ ngắn để kết thúc trước lần đo 250ms. */
+const SCROLL_MS = 160;
+
+/**
+ * Đo vị trí thật của các dòng sáng trong khung. `ok` khi đã nằm trọn trong khung với
+ * lề; `target` là scrollTop cần đặt. Trả về null nếu khung chưa có layout.
+ */
+function measureLine(box: HTMLElement, key: string): { ok: boolean; target: number } | null {
+  const h = box.clientHeight;
+  if (h <= 0) return null;
+  const els = key
+    .split(',')
+    .map((k) => box.querySelector<HTMLElement>(`[data-line="${k}"]`))
+    .filter((e): e is HTMLElement => e !== null);
+  if (els.length === 0) return null;
+  const viewTop = box.getBoundingClientRect().top + box.clientTop;
+  const rects = els.map((e) => e.getBoundingClientRect());
+  const top = Math.min(...rects.map((r) => r.top)) - viewTop;
+  const firstBottom = rects[0].bottom - viewTop;
+  const spanBottom = Math.max(...rects.map((r) => r.bottom)) - viewTop;
+  // Nhiều dòng sáng: giữ cả cụm trong khung nếu vừa, không thì ưu tiên dòng đầu.
+  const span = spanBottom - top;
+  const fits = span <= h - 8;
+  const bottom = fits ? spanBottom : firstBottom;
+  const margin = Math.max(4, Math.min(40, h / 5));
+  const m = fits ? Math.min(margin, (h - span) / 2) : 4;
+  const ok = top >= m && bottom <= h - m;
+  const lead = fits ? Math.min((h - span) / 2, Math.max(8, (h - span) / 3)) : h / 3;
+  const want = box.scrollTop + top - lead;
+  const max = box.scrollHeight - h;
+  return { ok, target: Math.max(0, Math.min(max, Math.round(want))) };
+}
+
 /**
  * Khung code C++ có số dòng, dòng đang chạy phát sáng. Dòng dài tự xuống
  * dòng với thụt treo nên không bao giờ phải cuộn ngang.
@@ -55,62 +88,78 @@ export default function CodePanel({ code, line, reducedMotion }: CodePanelProps)
   const scrollRef = useRef<HTMLDivElement>(null);
   const lineKey = (Array.isArray(line) ? [...line].sort((a, b) => a - b) : [line]).join(',');
 
-  // Đích cuộn đã đặt gần nhất: so sánh với đích chứ không với scrollTop đang trượt dở.
-  const goal = useRef<number | null>(null);
-  const settle = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(settle.current), []);
+  // Dòng đang sáng hiện tại (cho ResizeObserver và hẹn giờ chốt đọc).
+  const keyRef = useRef(lineKey);
+  const anim = useRef(0);
+  const placed = useRef(false);
 
-  // Đưa dòng đang chạy về khoảng 1/3 trên của khung. Chỉ đặt scrollTop của chính khung
-  // code (không scrollIntoView nên không kéo trang theo); vị trí tính bằng rect nên
-  // đúng cả khi đang trượt dở hoặc bấm nhanh liên tiếp.
+  // Cuộn ngay (không hiệu ứng) để dòng sáng nằm trọn trong khung; trả về false nếu khung
+  // chưa có layout. Mọi phép so đều dùng rect thật, không dùng đích đã lưu.
+  const placeNow = (box: HTMLElement): boolean => {
+    const m = measureLine(box, keyRef.current);
+    if (!m) return false;
+    cancelAnimationFrame(anim.current);
+    anim.current = 0;
+    if (!m.ok) box.scrollTop = m.target;
+    placed.current = true;
+    return true;
+  };
+
+  // Đổi bước: huỷ hoạt ảnh/hẹn giờ cũ, tính lại theo dòng hiện tại.
   useLayoutEffect(() => {
+    keyRef.current = lineKey;
     const box = scrollRef.current;
     if (!box) return;
-    const nums = lineKey.split(',').map(Number);
-    const els = nums
-      .map((k) => box.querySelector<HTMLElement>(`[data-line="${k}"]`))
-      .filter((e): e is HTMLElement => e !== null);
-    if (els.length === 0) return;
-    const br = box.getBoundingClientRect();
-    const rects = els.map((e) => e.getBoundingClientRect());
-    const top = Math.min(...rects.map((r) => r.top)) - br.top + box.scrollTop;
-    const firstBottom = rects[0].bottom - br.top + box.scrollTop;
-    const spanBottom = Math.max(...rects.map((r) => r.bottom)) - br.top + box.scrollTop;
-    const h = box.clientHeight;
-    const margin = Math.min(40, h / 5);
-    // Nhiều dòng sáng: giữ cả cụm trong khung nếu vừa, không thì ưu tiên dòng đầu.
-    const span = spanBottom - top;
-    const fits = span <= h - 16;
-    const bottom = fits ? spanBottom : firstBottom;
-    const m = fits ? Math.min(margin, (h - span) / 2) : margin;
-    const viewTop = goal.current ?? box.scrollTop;
-    if (top >= viewTop + m && bottom <= viewTop + h - m) return;
-    // Lần cuộn trước còn đang trượt (bấm dồn): nhảy thẳng để không lệch đích.
-    const busy = goal.current !== null && Math.abs(box.scrollTop - goal.current) > 1;
-    const max = box.scrollHeight - h;
-    const want = fits ? top - Math.max(8, (h - span) / 3) : top - h / 3;
-    const target = Math.max(0, Math.min(max, Math.round(want)));
-    goal.current = target;
-    const smooth = !reducedMotion && !busy && document.visibilityState === 'visible';
-    window.clearTimeout(settle.current);
-    if (smooth) {
-      box.scrollTo({ top: target, behavior: 'smooth' });
-      // Bảo đảm trạng thái cuối đúng nếu cuộn mượt bị bóp (tab nền, bấm dồn). Hẹn giờ giữ
-      // qua các bước sau (không bị huỷ khi bước kế tiếp thấy dòng đã nằm trong đích).
-      settle.current = window.setTimeout(() => {
-        if (goal.current === target && Math.abs(box.scrollTop - target) > 1) box.scrollTop = target;
-      }, 400);
+    const m = measureLine(box, lineKey);
+    if (!m) return;
+    const first = !placed.current;
+    placed.current = true;
+    if (m.ok) return;
+    const instant = first || reducedMotion || document.visibilityState !== 'visible';
+    if (instant) {
+      box.scrollTop = m.target;
       return;
     }
-    box.scrollTop = target;
+    const from = box.scrollTop;
+    const d = m.target - from;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / SCROLL_MS);
+      box.scrollTop = from + d * (1 - (1 - p) ** 3);
+      anim.current = p < 1 ? requestAnimationFrame(tick) : 0;
+    };
+    anim.current = requestAnimationFrame(tick);
+    // Chốt: nếu rAF bị bóp thì đặt thẳng theo dòng HIỆN TẠI.
+    const settle = window.setTimeout(() => placeNow(box), SCROLL_MS + 40);
+    return () => {
+      window.clearTimeout(settle);
+      cancelAnimationFrame(anim.current);
+      anim.current = 0;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lineKey, reducedMotion]);
 
-  // Người dùng tự cuộn khung code thì bỏ đích cũ.
+  // Khung vừa có layout (mount khi ẩn, đổi cỡ, font tải xong): đặt lại ngay.
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (anim.current === 0) placeNow(box);
+    });
+    ro.observe(box);
+    const pre = box.firstElementChild;
+    if (pre) ro.observe(pre);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Người dùng tự cuộn khung code thì dừng hoạt ảnh.
   useEffect(() => {
     const box = scrollRef.current;
     if (!box) return;
     const onUser = () => {
-      goal.current = null;
+      cancelAnimationFrame(anim.current);
+      anim.current = 0;
     };
     box.addEventListener('wheel', onUser, { passive: true });
     box.addEventListener('touchstart', onUser, { passive: true });

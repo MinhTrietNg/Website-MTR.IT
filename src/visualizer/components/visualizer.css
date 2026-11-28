@@ -633,7 +633,7 @@
   fill: var(--viz-muted);
 }
 .viz-node--muted .viz-node__label {
-  fill: var(--text-faint);
+  fill: var(--text);
 }
 .viz-node--active .viz-node__label,
 .viz-node--frontier .viz-node__label,
@@ -726,7 +726,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   outline: none;
-  padding: 12px;
+  padding: var(--board-pad-y, 12px) 12px;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -750,7 +750,7 @@
 }
 .viz-board__cols {
   position: sticky;
-  top: -12px;
+  top: calc(-1 * var(--board-pad-y, 12px));
   z-index: 2;
   /* Một dòng 20px; nhãn cột quá dài thì BoardCanvas đặt 32px cho hai dòng. */
   height: var(--col-head-h, 20px);
@@ -798,6 +798,12 @@
   /* Nhãn dài hơn cột nhãn thì xuống hai dòng ở khoảng trắng, không cắt giữa chữ. */
   white-space: normal;
   overflow: hidden;
+  /* Nhãn kèm con trỏ xuống hai dòng không được làm hàng cao hơn ô. */
+  row-gap: 0;
+  max-height: max(var(--cell-size), 28px);
+}
+.viz-board__inner--small .viz-ptr-inline {
+  line-height: 12px;
 }
 .viz-bcell {
   position: relative;

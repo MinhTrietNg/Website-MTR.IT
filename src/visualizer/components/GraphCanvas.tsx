@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EdgeState, NodeState, VizEdge, VizGraph } from '../types';
 import { GRAPH } from '../constants';
 
@@ -20,6 +20,10 @@ const {
   curve: CURVE,
   labelMin: LABEL_MIN,
 } = GRAPH;
+
+/** Cỡ chữ tối thiểu trong đỉnh theo px thật, và trần theo đơn vị viewBox. */
+const LABEL_PX_MIN = 11;
+const LABEL_UNIT_MAX = 4.8;
 
 const NODE_TEXT: Record<NodeState, string> = {
   default: 'chưa xét',
@@ -232,9 +236,23 @@ export default function GraphCanvas({
   badgeChars: Record<string, number>;
 }) {
   const { geoms, badgeBoxes, viewBox } = useLayout(graph, badgeChars);
+  // Tỉ lệ px thật / đơn vị viewBox, để chữ trong đỉnh không nhỏ hơn LABEL_PX_MIN.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [scale, setScale] = useState(0);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setScale(svg.getScreenCTM()?.a ?? 0);
+    const ro = new ResizeObserver(measure);
+    ro.observe(svg);
+    measure();
+    return () => ro.disconnect();
+  }, [viewBox]);
+  const minFs = scale > 0 ? Math.min(LABEL_UNIT_MAX, LABEL_PX_MIN / scale) : 0;
 
   return (
     <svg
+      ref={svgRef}
       className="viz-graph"
       viewBox={viewBox}
       preserveAspectRatio="xMidYMid meet"
@@ -279,9 +297,10 @@ export default function GraphCanvas({
           const badge = badges?.[n.id];
           // Chữ vừa hình tròn thì giữ tròn; nhãn dài thì đỉnh thành viên thuốc, chữ không nhỏ hơn 3.0.
           const fit = (2 * R - 1.6) / (label.length * CH);
-          const pill = fit < LABEL_MIN;
-          const labelSize = pill ? LABEL_MIN : Math.min(3.6, fit);
-          const pw = pill ? label.length * LABEL_MIN * CH + 2.4 : 0;
+          const want = Math.max(Math.min(3.6, fit), minFs);
+          const pill = fit < Math.max(LABEL_MIN, want);
+          const labelSize = pill ? Math.max(LABEL_MIN, want) : want;
+          const pw = pill ? label.length * labelSize * CH + 2.4 : 0;
           return (
             <g
               key={n.id}
