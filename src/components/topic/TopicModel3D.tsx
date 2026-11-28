@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import GraphPoster from '@/three/GraphPoster';
 import { loadVisualization } from '@/visualizer/registry';
 import type { VizGraph } from '@/visualizer/types';
 import './TopicModel3D.css';
@@ -64,10 +65,17 @@ export default function TopicModel3D({ topicId, height, caption }: TopicModel3DP
   const current = model?.key === topicId ? model : undefined;
   if (current?.kind === 'none') return null;
 
+  // Khung giữ chỗ cùng chiều cao; bài đồ thị hiện ảnh tĩnh (không cần three) trong lúc chờ.
+  const placeholder = (
+    <div className="topic-model__loading" style={{ height }}>
+      {current?.kind === 'graph' && <GraphPoster graph={current.graph} />}
+    </div>
+  );
+
   return (
     <figure ref={figRef} className="topic-model" style={{ minHeight: height }}>
       {current && near ? (
-        <Suspense fallback={<div className="topic-model__loading" style={{ height }} />}>
+        <Suspense fallback={placeholder}>
           {current.kind === 'graph' ? (
             <Graph3D
               key={topicId}
@@ -81,7 +89,7 @@ export default function TopicModel3D({ topicId, height, caption }: TopicModel3DP
           )}
         </Suspense>
       ) : (
-        <div className="topic-model__loading" style={{ height }} />
+        placeholder
       )}
       <figcaption className="visually-hidden">Mô hình 3D của chủ đề, kéo để xoay</figcaption>
     </figure>

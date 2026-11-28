@@ -11,6 +11,12 @@
   animation: topic-model-pulse 1.2s ease-in-out infinite;
 }
 
+/* Có ảnh tĩnh của đồ thị thì không nhấp nháy */
+.topic-model__loading:has(.graph-poster) {
+  padding: var(--space-3);
+  animation: none;
+}
+
 @keyframes topic-model-pulse {
   50% {
     opacity: 0.6;

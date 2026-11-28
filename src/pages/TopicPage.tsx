@@ -21,6 +21,7 @@ import type { Problem, TopicContent, TopicMeta } from '@/content/types';
 import { recordVisit, useProgress } from '@/lib/progress';
 import { useMediaQuery } from '@/lib/media';
 import { jumpTo, keepBelowHeader } from '@/lib/scroll';
+import { useAppMode } from '@/lib/appMode';
 import { hasVisualization } from '@/visualizer/registry';
 import { groupByStage } from '@/components/roadmap/model';
 import CodeBlock from '@/components/topic/CodeBlock';
@@ -225,14 +226,9 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
     recordVisit(subjectId, topicId, active === DEFAULT_TAB ? undefined : active);
   }, [subjectId, topicId, active]);
 
-  // Tab Mô phỏng: một màn hình, ẩn footer.
+  // Tab Mô phỏng: một màn hình (khoá cuộn, ẩn footer) khi cửa sổ đủ cao.
   const simMode = active === 'mo-phong';
-  useEffect(() => {
-    if (!simMode) return;
-    const root = document.documentElement;
-    root.classList.add('is-app-mode');
-    return () => root.classList.remove('is-app-mode');
-  }, [simMode]);
+  useAppMode(simMode && viz);
 
   // Vào bài mới / Back-Forward do useScrollManager lo. Ở đây chỉ xử lý đổi tab bằng
   // thao tác (không phải POP): đã cuộn qua header thì đưa thanh tab về sát header.
@@ -597,6 +593,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
         isMounted={(id) => visited.has(id)}
         lead={lead}
         trail={trail}
+        wide={simMode}
       />
       <div className="container" role="status">
         {noSimNotice && (

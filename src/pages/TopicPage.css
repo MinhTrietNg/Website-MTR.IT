@@ -7,6 +7,17 @@
   padding-bottom: 0;
 }
 
+/*
+ * Cửa sổ thấp hơn ngưỡng APP_MODE_QUERY (lib/appMode.ts) không khoá cuộn: thanh tab
+ * thôi dính để khung 440 nằm trọn dưới header khi cuộn tới.
+ */
+@media (min-width: 768px) and (max-height: 563.98px),
+  (max-width: 767.98px) and (max-height: 599.98px) {
+  .topic-page.is-sim .topic-tabs {
+    position: static;
+  }
+}
+
 .topic-panel:focus-visible {
   outline-offset: -2px;
 }

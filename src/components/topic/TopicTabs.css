@@ -132,6 +132,33 @@
   flex: none;
 }
 
+/*
+ * ≥768: lưới 1fr auto 1fr, nhóm tab luôn ở cột giữa nên không nhảy vị trí giữa
+ * các tab (dù tab Mô phỏng có thêm tên bài bên trái và khung trong rộng hơn).
+ */
+@media (min-width: 768px) {
+  .topic-tabs__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .topic-tabs__lead {
+    grid-column: 1;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .topic-tabs__list {
+    grid-column: 2;
+  }
+
+  .topic-tabs__trail {
+    grid-column: 3;
+    justify-self: end;
+    min-width: 0;
+  }
+}
+
 /* Dưới 1200px không đủ chỗ cho tên bài: ưu tiên các tab */
 @media (max-width: 1199px) {
   .topic-tabs__lead {

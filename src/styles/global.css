@@ -99,16 +99,16 @@ canvas {
   padding-inline: var(--space-4);
 }
 
-/* Trang chủ đề ở tab Mô phỏng: một màn hình, không footer */
-html.is-app-mode .layout-footer {
-  display: none;
-}
-
 /*
- * Khoá cuộn tài liệu ở tab Mô phỏng chỉ khi đủ chỗ cho khung 440px
- * (564 = 60 + 48 + 2 x 8 + 440); cửa sổ thấp hơn vẫn cuộn được.
+ * Tab Mô phỏng: một màn hình, không footer, khoá cuộn tài liệu, chỉ khi đủ chỗ cho
+ * khung 440px (564 = 60 + 48 + 2 x 8 + 440; cùng ngưỡng APP_MODE_QUERY trong
+ * lib/appMode.ts). Cửa sổ thấp hơn vẫn cuộn được và có footer.
  */
 @media (min-width: 768px) and (min-height: 564px), (max-width: 767.98px) and (min-height: 600px) {
+  html.is-app-mode .layout-footer {
+    display: none;
+  }
+
   html.is-app-mode,
   html.is-app-mode body {
     overflow: hidden;

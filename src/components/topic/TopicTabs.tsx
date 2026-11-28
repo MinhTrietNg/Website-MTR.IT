@@ -22,6 +22,8 @@ interface TopicTabsProps<T extends string> {
   lead?: ReactNode;
   /** Vùng bên phải thanh tab (tiến độ, bài trước/tiếp). */
   trail?: ReactNode;
+  /** Khung trong rộng như không gian làm việc (tab Mô phỏng). */
+  wide?: boolean;
 }
 
 export function tabId(prefix: string, id: string): string {
@@ -45,6 +47,7 @@ export default function TopicTabs<T extends string>({
   isMounted,
   lead,
   trail,
+  wide = false,
 }: TopicTabsProps<T>) {
   const listRef = useRef<HTMLDivElement>(null);
   const [bar, setBar] = useState<{ x: number; w: number } | null>(null);
@@ -100,7 +103,7 @@ export default function TopicTabs<T extends string>({
 
   return (
     <div className="topic-tabs">
-      <div className="container topic-tabs__inner">
+      <div className={`container${wide ? ' container--wide' : ''} topic-tabs__inner`}>
         {lead && <div className="topic-tabs__lead">{lead}</div>}
         <div
           ref={listRef}

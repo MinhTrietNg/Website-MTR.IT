@@ -4,8 +4,12 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 /** Vị trí cuộn đã lưu theo `location.key` (sống trong phiên làm việc). */
 const positions = new Map<string, number>();
 
-/** Số khung hình tối đa chờ trang (lazy) đủ cao để khôi phục vị trí. */
-const RESTORE_FRAMES = 60;
+/** Thời gian tối đa (ms) giữ vị trí khi khôi phục, chờ trang nạp lười. */
+const RESTORE_MS = 1000;
+/** Đứng đúng đích, chiều cao không đổi trong chừng này ms thì coi như xong. */
+const RESTORE_STABLE_MS = 300;
+/** Chu kỳ kiểm tra (ms); dùng hẹn giờ thay rAF để vẫn chạy khi khung chưa vẽ. */
+const RESTORE_TICK_MS = 16;
 
 /** Cuộn tức thì, bỏ qua `scroll-behavior: smooth` của trang. */
 export function jumpTo(top: number): void {
@@ -55,21 +59,39 @@ export function useScrollManager(): void {
     const pathChanged = prevPath.current !== location.pathname;
     prevPath.current = location.pathname;
 
-    const target = navType === 'POP' ? positions.get(location.key) : undefined;
+    // Chế độ một màn hình (useAppMode, chạy trước ở component con) đã ghim về 0.
+    const locked = document.documentElement.classList.contains('is-app-mode');
+    const target = navType === 'POP' && !locked ? positions.get(location.key) : undefined;
     // POP chưa có vị trí lưu (gõ URL, sửa hash) được xử lý như điều hướng mới.
     if (target !== undefined) {
-      // Trang lazy có thể chưa đủ cao: thử lại tới khi cuộn được tới đích.
-      let frame = 0;
-      let tries = 0;
-      const restore = () => {
-        jumpTo(target);
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        if (Math.abs(window.scrollY - target) > 1 && max < target && ++tries < RESTORE_FRAMES) {
-          frame = requestAnimationFrame(restore);
-        }
+      // Trang lazy có thể chưa đủ cao, và nội dung nạp muộn phía trên làm trình duyệt
+      // dời vị trí (scroll anchoring): giữ đích tới khi đứng yên vài khung hình liền.
+      // Người dùng tự cuộn/bấm phím thì dừng ngay.
+      let timer = 0;
+      const start = performance.now();
+      let stableSince = start;
+      let lastHeight = -1;
+      const stop = () => {
+        window.clearTimeout(timer);
+        window.removeEventListener('wheel', stop);
+        window.removeEventListener('touchstart', stop);
+        window.removeEventListener('keydown', stop);
       };
+      const restore = () => {
+        if (Math.abs(window.scrollY - target) > 1) jumpTo(target);
+        const now = performance.now();
+        const height = document.documentElement.scrollHeight;
+        if (Math.abs(window.scrollY - target) > 1 || height !== lastHeight) stableSince = now;
+        lastHeight = height;
+        if (now - stableSince < RESTORE_STABLE_MS && now - start < RESTORE_MS) {
+          timer = window.setTimeout(restore, RESTORE_TICK_MS);
+        } else stop();
+      };
+      window.addEventListener('wheel', stop, { passive: true });
+      window.addEventListener('touchstart', stop, { passive: true });
+      window.addEventListener('keydown', stop);
       restore();
-      return () => cancelAnimationFrame(frame);
+      return stop;
     }
     if (pathChanged) jumpTo(0);
   }, [location.key, location.pathname, navType]);

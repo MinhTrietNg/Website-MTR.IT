@@ -135,9 +135,19 @@
   list-style: none;
 }
 
+/*
+ * Thẻ nằm TRÊN lớp đường nối (z-index 1): đường nối bezier đi qua thẻ khác thì
+ * chui dưới thẻ thay vì đè lên chữ; thẻ đầu mút được nâng thêm một bậc.
+ */
 .rm-stage__cards > li {
+  position: relative;
+  z-index: 2;
   display: flex;
   min-width: 0;
+}
+
+.rm-stage__cards > li:has(> .is-active, > .is-prev, > .is-next) {
+  z-index: 3;
 }
 
 .rm-card {
