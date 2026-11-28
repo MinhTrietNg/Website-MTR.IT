@@ -15,7 +15,7 @@
     {
       "id": "stage-3",
       "title": "Truy vấn đoạn nâng cao",
-      "goal": "Cập nhật đoạn bằng lan truyền lười, ghép nút phức hợp, chia căn và thuật toán Mo. Phần cấu trúc bền vững dành cho đề VOI.",
+      "goal": "Cập nhật đoạn bằng lan truyền lười, ghép nút phức hợp, chia căn và thuật toán Mo. Ba bài cuối dành cho đề thi quốc gia: segment tree bền vững, cây sắp xếp trộn và treap ẩn khóa.",
       "order": 3
     }
   ],
@@ -534,6 +534,85 @@
         {
           "label": "VNOI Wiki",
           "url": "https://wiki.vnoi.info"
+        }
+      ]
+    },
+    {
+      "id": "merge-sort-tree",
+      "title": "Cây sắp xếp trộn (merge sort tree)",
+      "stage": "stage-3",
+      "order": 5,
+      "prerequisites": [
+        "segment-tree"
+      ],
+      "difficulty": 4,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 4,
+      "summary": "Cây sắp xếp trộn là segment tree mà mỗi nút lưu các phần tử của đoạn nó quản lý, đã sắp tăng dần. Truy vấn đếm số phần tử không vượt quá $k$ trên đoạn $[l, r]$ tìm kiếm nhị phân trên $O(\\log n)$ nút, tốn $O(\\log^2 n)$ mỗi truy vấn và $O(n \\log n)$ bộ nhớ.",
+      "intuition": "Đoạn hỏi được ghép từ vài nút nằm trọn bên trong, và dãy ở mỗi nút đã sắp sẵn. Ở từng nút chỉ cần một lần tìm kiếm nhị phân để biết có bao nhiêu phần tử không vượt quá $k$, rồi cộng các kết quả lại.",
+      "keyIdeas": [
+        "Mỗi nút lưu dãy đã sắp của đoạn nó quản lý; nút trong là kết quả trộn dãy của hai con như bước trộn của sắp xếp trộn.",
+        "Mỗi tầng chứa đúng $n$ phần tử và cây có khoảng $\\log n + 1$ tầng, nên dựng cây tốn $O(n \\log n)$ thời gian và bộ nhớ.",
+        "Đoạn $[l, r]$ được chia thành $O(\\log n)$ nút nằm trọn; ở mỗi nút, `upper_bound` cho số phần tử $\\le k$.",
+        "Trả lời được trực tuyến, kể cả khi truy vấn được mã hóa bằng đáp án trước; nếu đọc được mọi truy vấn trước thì cây Fenwick offline nhẹ hơn.",
+        "Bản lưu `vector` không hỗ trợ cập nhật phần tử."
+      ],
+      "complexity": {
+        "time": "$O(n \\log n)$ dựng cây, $O(\\log^2 n)$ mỗi truy vấn",
+        "space": "$O(n \\log n)$"
+      },
+      "pitfalls": [
+        "Dùng `lower_bound` thay cho `upper_bound` làm thiếu các phần tử bằng $k$.",
+        "Tìm kiếm nhị phân trên nút cắt dở đếm cả phần tử nằm ngoài $[l, r]$.",
+        "Khai báo mảng `vector` nhỏ hơn $4n$ gây tràn mảng.",
+        "Dùng cấu trúc này cho bài có cập nhật điểm, trong khi mỗi lần sửa tốn tới $O(n)$."
+      ],
+      "visualizationIdea": "Vẽ cây của a = [5, 2, 6, 1, 4, 3, 2, 7] với dãy đã sắp ở từng nút, tô các nút nằm trọn trong đoạn [2, 7] và đánh dấu vị trí upper_bound của k = 3 trong dãy của từng nút.",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/data_structures/segment_tree.html"
+        }
+      ]
+    },
+    {
+      "id": "treap",
+      "title": "Treap ẩn khóa",
+      "stage": "stage-3",
+      "order": 6,
+      "prerequisites": [
+        "segment-tree-lazy"
+      ],
+      "difficulty": 5,
+      "hsgRelevance": "advanced",
+      "level": "voi",
+      "estimatedHours": 6,
+      "summary": "Treap ẩn khóa lưu một dãy trong cây nhị phân theo thứ tự vị trí. Cây đồng thời là heap theo độ ưu tiên ngẫu nhiên nên độ cao kỳ vọng là $O(\\log n)$. Hai phép tách theo số phần tử và nối hai cây đủ để chèn, xóa, cắt dán, đảo đoạn và hỏi tổng đoạn trong $O(\\log n)$ kỳ vọng.",
+      "intuition": "Mỗi nút biết cây con của nó có bao nhiêu phần tử, nên đi từ gốc xuống là tìm được vị trí thứ $k$ mà không cần lưu chỉ số. Muốn sửa đoạn $[l, r]$ thì cắt dãy thành ba khúc, sửa khúc giữa rồi nối lại. Độ ưu tiên bốc thăm ngẫu nhiên quyết định nút nào làm gốc, nên cây gần như cân bằng.",
+      "keyIdeas": [
+        "Duyệt trung thứ tự cho lại đúng dãy; vị trí của nút suy ra từ kích thước $\\mathit{sz}$ của các cây con trái trên đường đi.",
+        "Độ ưu tiên ngẫu nhiên làm cây là heap, nên độ cao kỳ vọng là $O(\\log n)$ với mọi thứ tự chèn.",
+        "Phép tách lấy $k$ phần tử đầu và phép nối hai cây là hai phép cốt lõi, mỗi phép tốn $O(\\log n)$ kỳ vọng.",
+        "Thao tác trên đoạn $[l, r]$: tách thành ba cây $A$, $B$, $C$, xử lý gốc của $B$, nối lại; cắt dán thì nối theo thứ tự khác.",
+        "Đảo đoạn dùng cờ lười ở gốc của $B$; cờ được đẩy xuống bằng cách đổi chỗ hai con trước khi đi xuống."
+      ],
+      "complexity": {
+        "time": "$O((n + q) \\log n)$ kỳ vọng",
+        "space": "$O(n)$"
+      },
+      "pitfalls": [
+        "Quên đẩy cờ đảo trước khi đọc kích thước con trái trong phép tách làm tách sai vị trí.",
+        "Quên tính lại kích thước và tổng sau khi đổi con.",
+        "Dùng `rand()` trên Windows chỉ cho số tới $32\\,767$, nhiều nút trùng độ ưu tiên; dùng `mt19937`.",
+        "Tách lần hai theo $r$ thay vì theo độ dài $r - l + 1$ của đoạn.",
+        "Tổng đoạn tràn `int`; dùng `long long`."
+      ],
+      "visualizationIdea": "Vẽ treap của dãy [5, 3, 8, 1] với độ ưu tiên ghi trên mỗi nút, tô ba màu cho ba cây A, B, C sau hai lần tách, rồi cho cờ đảo đi xuống và các cây nối lại thành [5, 8, 3, 1].",
+      "references": [
+        {
+          "label": "CP-Algorithms",
+          "url": "https://cp-algorithms.com/data_structures/treap.html"
         }
       ]
     }

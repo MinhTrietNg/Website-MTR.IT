@@ -571,6 +571,50 @@
       "summaryVi": "Cây có $N$ đỉnh, mỗi đỉnh mang một giá trị, và $M$ truy vấn ($1 \\le N, M \\le 10^5$). Mỗi truy vấn hỏi giá trị nhỏ thứ $k$ trên đường đi giữa hai đỉnh.",
       "hintVi": "Mỗi đỉnh kế thừa phiên bản của cha; kết hợp LCA và hiệu các phiên bản.",
       "verified": true
+    },
+    {
+      "id": "vnoj-kquery",
+      "title": "K-query",
+      "source": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/kquery",
+      "topic": "merge-sort-tree",
+      "difficulty": "medium",
+      "summaryVi": "Cho dãy $a_1, a_2, \\dots, a_n$ ($1 \\le n \\le 3 \\cdot 10^4$, $1 \\le a_i \\le 10^9$) và $q$ truy vấn ($1 \\le q \\le 2 \\cdot 10^5$). Mỗi truy vấn gồm ba số $i$, $j$, $k$: đếm số phần tử trong đoạn từ vị trí $i$ đến $j$ lớn hơn hẳn $k$.",
+      "hintVi": "Số phần tử lớn hơn $k$ bằng $j - i + 1$ trừ số phần tử không vượt quá $k$, đếm bằng cây sắp xếp trộn trong $O(\\log^2 n)$. Vì đọc được mọi truy vấn trước, cũng có thể sắp truy vấn theo $k$ giảm dần và thêm dần phần tử vào cây Fenwick.",
+      "verified": true
+    },
+    {
+      "id": "cses-2072",
+      "title": "Cut and Paste",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2072",
+      "topic": "treap",
+      "difficulty": "medium",
+      "summaryVi": "Cho xâu độ dài $n$ và $m$ thao tác ($1 \\le n, m \\le 2 \\cdot 10^5$). Mỗi thao tác cắt xâu con từ vị trí $a$ đến $b$ rồi dán xuống cuối xâu. In xâu sau mọi thao tác.",
+      "hintVi": "Tách thành ba cây $A$, $B$, $C$ với $B$ là đoạn $[a, b]$, rồi nối theo thứ tự $A$, $C$, $B$; không cần cờ lười.",
+      "verified": true
+    },
+    {
+      "id": "cses-2073",
+      "title": "Substring Reversals",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2073",
+      "topic": "treap",
+      "difficulty": "medium",
+      "summaryVi": "Cho xâu độ dài $n$ và $m$ thao tác ($1 \\le n, m \\le 2 \\cdot 10^5$). Mỗi thao tác đảo ngược xâu con từ vị trí $a$ đến $b$. In xâu sau mọi thao tác.",
+      "hintVi": "Lật cờ đảo ở gốc của cây giữa; cuối cùng đẩy hết cờ khi duyệt trung thứ tự để in xâu.",
+      "verified": true
+    },
+    {
+      "id": "cses-2074",
+      "title": "Reversals and Sums",
+      "source": "CSES",
+      "url": "https://cses.fi/problemset/task/2074",
+      "topic": "treap",
+      "difficulty": "hard",
+      "summaryVi": "Cho dãy $x_1, x_2, \\dots, x_n$ ($1 \\le n \\le 2 \\cdot 10^5$, $0 \\le x_i \\le 10^9$) và $m$ thao tác ($1 \\le m \\le 10^5$): đảo ngược đoạn từ $a$ đến $b$, hoặc hỏi tổng đoạn từ $a$ đến $b$.",
+      "hintVi": "Mỗi nút giữ thêm tổng các giá trị trong cây con; phép đảo không làm đổi tổng, nên cờ đảo chỉ cần đổi chỗ hai con.",
+      "verified": true
     }
   ]
 }
