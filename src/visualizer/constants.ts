@@ -19,8 +19,8 @@ export const PLAYER = {
   /** Thẻ mô tả bước: cao theo câu dài nhất, trong khoảng này. */
   descMin: 64,
   descMax: 150,
-  /** Dải biến/cấu trúc dưới cảnh bảng: cao theo nội dung trong khoảng này
-   *  (trần khớp --viz-strip-h gọn: 112; vượt trần thì giữ số đo của CSS). */
+  /** Dải biến/cấu trúc dưới cảnh: cao theo nội dung, từ stripMin tới trần là
+   *  --viz-strip-h của CSS; stripMax chỉ dùng khi không đọc được biến đó. */
   stripMin: 52,
   stripMax: 112,
 } as const;

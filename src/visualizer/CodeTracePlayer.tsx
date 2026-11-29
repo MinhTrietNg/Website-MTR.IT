@@ -207,28 +207,30 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     return { isBoard, hasBoard, varNames, varLongest, structsMax, badgeChars, cellStates, boards };
   }, [viz, steps]);
 
-  // Cảnh bảng: dải dưới chỉ cao vừa nội dung nhiều nhất của cả trace (đo một lần
-  // bằng bản sao ẩn: giá trị biến dài nhất, mỗi cấu trúc ở lúc nhiều phần tử nhất),
-  // phần dư nhường cho cảnh. Không có biến lẫn cấu trúc thì dải thu về 0. Số đo cố
-  // định suốt trace nên không vùng nào xê dịch giữa các bước.
-  const fitStrip = derived.isBoard;
+  // Dải dưới cảnh chỉ cao vừa nội dung nhiều nhất của cả trace (đo một lần bằng bản
+  // sao ẩn: giá trị biến dài nhất, mỗi cấu trúc ở lúc nhiều phần tử nhất), phần dư
+  // nhường cho cảnh. Trần là --viz-strip-h của CSS; vượt trần thì giữ số đo của CSS
+  // và nội dung cuộn trong dải. Cảnh bảng không có biến lẫn cấu trúc thì dải thu về 0.
+  // Số đo cố định suốt trace nên không vùng nào xê dịch giữa các bước. Cảnh đồ thị
+  // chỉ dùng dải này ở bề ngang trung bình (bề ngang rộng xếp thành cột riêng).
   const stripEmpty = derived.varNames.length === 0 && derived.structsMax.length === 0;
   const railRef = useRef<HTMLElement>(null);
   const railMeasureRef = useRef<HTMLDivElement>(null);
   const railSize = useElementSize(railRef);
   const [stripH, setStripH] = useState<number | null>(null);
   useLayoutEffect(() => {
-    if (!fitStrip) return;
     if (stripEmpty) {
-      setStripH(0);
+      setStripH(derived.isBoard ? 0 : null);
       return;
     }
     const m = railMeasureRef.current;
-    if (!m || railSize.width === 0) return;
+    const root = rootRef.current;
+    if (!m || !root || railSize.width === 0) return;
+    const cap = parseFloat(getComputedStyle(root).getPropertyValue('--viz-strip-h')) || STRIP_MAX;
     const h = Math.ceil(m.offsetHeight);
-    const next = h > STRIP_MAX ? null : Math.max(STRIP_MIN, h);
+    const next = h > cap ? null : Math.max(STRIP_MIN, h);
     setStripH((prev) => (prev === next ? prev : next));
-  }, [fitStrip, stripEmpty, railSize.width]);
+  }, [derived.isBoard, stripEmpty, railSize.width]);
 
   // Dải/panel dữ liệu tự cuộn (chỉ trong khung của nó, không cuộn trang) tới phần tử
   // đang xét hoặc vừa thêm, để trên điện thoại không phải tự tìm trong danh sách dài.
@@ -413,7 +415,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     focused ? 'viz-player--focus' : '',
     legendOpen ? '' : 'viz-player--nolegend',
     `viz-player--panel-${panel}`,
-    fitStrip && stripH === 0 ? 'viz-player--nostrip' : '',
+    stripH === 0 ? 'viz-player--nostrip' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -435,7 +437,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
         style={
           {
             ...(stepH ? { '--viz-step-h': `${stepH}px` } : {}),
-            ...(fitStrip && stripH !== null ? { '--viz-strip-h': `${stripH}px` } : {}),
+            ...(stripH !== null ? { '--viz-strip-h': `${stripH}px` } : {}),
           } as CSSProperties
         }
       >
@@ -533,7 +535,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
             variables={step.variables}
             varNames={derived.varNames}
           />
-          {fitStrip && !stripEmpty && (
+          {!stripEmpty && (
             <div className="viz-rail-measure" aria-hidden="true">
               <div ref={railMeasureRef}>
                 <StructurePanel

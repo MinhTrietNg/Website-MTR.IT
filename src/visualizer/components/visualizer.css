@@ -65,6 +65,13 @@
   }
 }
 
+/* Màn hình cao (máy tính bảng dựng dọc, màn hình lớn): dải dữ liệu được cao hơn. */
+@media (min-width: 768px) and (min-height: 900px) {
+  .viz-player {
+    --viz-strip-h: 200px;
+  }
+}
+
 /* Mép mờ báo khung cuộn còn nội dung khuất (data-more do useScrollHints ghi). */
 .viz-player [data-more] {
   --more-fade: 20px;
@@ -1107,8 +1114,10 @@
 }
 .viz-struct__title {
   display: flex;
+  /* Thẻ hẹp: gợi ý thứ tự xuống dòng riêng thay vì ép tiêu đề gãy từng chữ. */
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
   margin: 0 0 var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
