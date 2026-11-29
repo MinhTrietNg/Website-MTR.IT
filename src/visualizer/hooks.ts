@@ -15,6 +15,55 @@ export function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
+/**
+ * Đánh dấu khung cuộn còn nội dung khuất ở mép nào bằng thuộc tính `data-more`
+ * ("t": trên, "b": dưới, "l": trái, "r": phải) để CSS làm mờ mép đó.
+ *
+ * Ghi thẳng vào DOM nên không gây render lại. Tính lại khi khung cuộn, khi đổi
+ * kích thước và khi nội dung bên trong thay đổi (đổi bước, đổi cỡ ô).
+ *
+ * Parameters
+ * ----------
+ * ref : phần tử gốc chứa các khung cuộn.
+ * selector : bộ chọn CSS của các khung cuộn cần theo dõi.
+ */
+export function useScrollHints(ref: RefObject<HTMLElement | null>, selector: string): void {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const mark = () => {
+      for (const el of root.querySelectorAll<HTMLElement>(selector)) {
+        const more: string[] = [];
+        if (el.scrollTop > 2) more.push('t');
+        if (el.scrollHeight - el.clientHeight - el.scrollTop > 2) more.push('b');
+        if (el.scrollLeft > 2) more.push('l');
+        if (el.scrollWidth - el.clientWidth - el.scrollLeft > 2) more.push('r');
+        const value = more.join(' ');
+        if ((el.dataset.more ?? '') === value) continue;
+        if (value) el.dataset.more = value;
+        else delete el.dataset.more;
+      }
+    };
+    mark();
+    root.addEventListener('scroll', mark, { capture: true, passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(mark);
+    ro?.observe(root);
+    const mo = new MutationObserver(mark);
+    mo.observe(root, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['class', 'style'],
+    });
+    return () => {
+      root.removeEventListener('scroll', mark, { capture: true });
+      ro?.disconnect();
+      mo.disconnect();
+    };
+  }, [ref, selector]);
+}
+
 export interface Size {
   width: number;
   height: number;

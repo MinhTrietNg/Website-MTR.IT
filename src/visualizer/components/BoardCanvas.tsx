@@ -349,12 +349,15 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
       left = toX(first.left);
       right = toX(first.right);
     }
+    // Mép dưới và mép phải mờ đi khi còn nội dung khuất: chừa FADE để ô đang xử lý
+    // không nằm trong vùng mờ.
+    const FADE = 24;
     let st = box.scrollTop;
     if (top < st + stickyT) st = top - stickyT - 4;
-    else if (bottom > st + box.clientHeight) st = bottom - box.clientHeight + 4;
+    else if (bottom > st + box.clientHeight - FADE) st = bottom - box.clientHeight + FADE;
     let sl = box.scrollLeft;
     if (left < sl + stickyL) sl = left - stickyL - 4;
-    else if (right > sl + box.clientWidth) sl = right - box.clientWidth + 4;
+    else if (right > sl + box.clientWidth - FADE) sl = right - box.clientWidth + FADE;
     box.scrollTop = Math.max(0, st);
     box.scrollLeft = Math.max(0, sl);
   }, [index, labelW, shape.hasColLabels, colHeadH, reducedMotion, cell, padY]);

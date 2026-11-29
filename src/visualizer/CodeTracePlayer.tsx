@@ -9,11 +9,14 @@ import StructurePanel from './components/StructurePanel';
 import Controls from './components/Controls';
 import type { Speed } from './components/Controls';
 import Legend from './components/Legend';
-import { useElementSize, usePrefersReducedMotion } from './hooks';
+import { useElementSize, usePrefersReducedMotion, useScrollHints } from './hooks';
 import { PLAYER, STEP_MS, checkVizLimits } from './constants';
 import './components/visualizer.css';
 
 const { stripMin: STRIP_MIN, stripMax: STRIP_MAX } = PLAYER;
+
+/** Các khung tự cuộn trong player; mép còn nội dung khuất sẽ được làm mờ. */
+const SCROLLERS = '.viz-player__legend, .viz-board__scroll, .viz-player__rail, .viz-struct';
 
 export interface CodeTracePlayerProps {
   /** Topic id; phải có file tương ứng trong `algorithms/`. */
@@ -109,6 +112,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   );
   const reducedMotion = usePrefersReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
+  useScrollHints(rootRef, SCROLLERS);
   const descRef = useRef<HTMLDivElement>(null);
   const [descMore, setDescMore] = useState(false);
 
@@ -242,8 +246,9 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       if (box.scrollHeight > box.clientHeight + 1) {
         const b = box.getBoundingClientRect();
         const r = target.getBoundingClientRect();
-        if (r.top < b.top) box.scrollTop -= b.top - r.top + 4;
-        else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 4;
+        // Chừa 24px để phần tử không nằm trong mép mờ báo còn nội dung.
+        if (r.top < b.top + 24) box.scrollTop -= b.top + 24 - r.top;
+        else if (r.bottom > b.bottom - 24) box.scrollTop += r.bottom - (b.bottom - 24);
       }
       if (box === rail) break;
       box = box.parentElement;

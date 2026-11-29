@@ -53,6 +53,7 @@
   .viz-player {
     --viz-gap: var(--space-2);
     --viz-legend-h: 28px;
+    --viz-legend-lines: 3;
     --viz-step-h: 64px;
     --sim-step-h-wide: 82px;
     --viz-dock-h: 48px;
@@ -62,6 +63,44 @@
     --viz-step-fs: 13px;
     --viz-step-lh: 18px;
   }
+}
+
+/* Mép mờ báo khung cuộn còn nội dung khuất (data-more do useScrollHints ghi). */
+.viz-player [data-more] {
+  --more-fade: 20px;
+  --more-t: 0px;
+  --more-b: 0px;
+  --more-l: 0px;
+  --more-r: 0px;
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent, #000 var(--more-t), #000 calc(100% - var(--more-b)), transparent),
+    linear-gradient(90deg, transparent, #000 var(--more-l), #000 calc(100% - var(--more-r)), transparent);
+  mask-image:
+    linear-gradient(180deg, transparent, #000 var(--more-t), #000 calc(100% - var(--more-b)), transparent),
+    linear-gradient(90deg, transparent, #000 var(--more-l), #000 calc(100% - var(--more-r)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.viz-player [data-more~='t'] {
+  --more-t: var(--more-fade);
+}
+.viz-player [data-more~='b'] {
+  --more-b: var(--more-fade);
+}
+.viz-player [data-more~='l'] {
+  --more-l: var(--more-fade);
+}
+.viz-player [data-more~='r'] {
+  --more-r: var(--more-fade);
+}
+/* Bảng có hàng nhãn cột dính ở trên và cột nhãn hàng dính bên trái: không làm mờ
+   hai mép đó, kẻo mờ luôn nhãn. */
+.viz-player .viz-board__scroll[data-more] {
+  --more-t: 0px;
+  --more-l: 0px;
+}
+.viz-player .viz-player__legend[data-more] {
+  --more-fade: 12px;
 }
 
 .viz-player--state {
@@ -174,11 +213,11 @@
 .viz-player__legend {
   grid-area: legend;
   display: flex;
-  align-items: center;
   min-width: 0;
   min-height: 0;
-  /* Tối đa 3 dòng (3 × 16 + 2 × 2 khoảng cách), không cắt nửa dòng. */
-  max-height: 56px;
+  /* Hiện trọn tối đa số dòng này (mỗi dòng 16px, cách nhau 2px). Nhiều hơn thì ló
+     10px của dòng kế, mờ dần, báo còn mục và cuộn được trong khung. */
+  max-height: calc(var(--viz-legend-lines, 5) * 18px + 8px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -333,6 +372,7 @@
   .viz-player__grid {
     --viz-step-h: 88px;
     --viz-legend-h: 28px;
+    --viz-legend-lines: 3;
     --viz-btn: 44px;
     /* Nút 44 + đệm trên dưới 4 + viền 1. */
     --viz-dock-h: 54px;
@@ -1432,7 +1472,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px var(--space-3);
-  margin: 0;
+  /* Lề tự động: căn giữa khi còn chỗ, sát mép trên khi tràn (căn giữa bằng
+     align-items sẽ đẩy dòng đầu ra ngoài vùng cuộn được). */
+  margin: auto 0;
   padding: 0 var(--space-4) 0 var(--space-1);
   list-style: none;
   font-size: var(--fs-xs);
