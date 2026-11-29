@@ -1444,9 +1444,14 @@
   border-top-style: dashed;
 }
 .viz-legend__swatch--cell {
+  flex: none;
   width: 14px;
   height: 14px;
   border-radius: 3px;
+}
+/* Nền và viền mặc định để ở :where (độ ưu tiên 0), nếu không sẽ đè mất màu và
+   kiểu viền của từng trạng thái .viz-bcell--*. */
+:where(.viz-legend__swatch--cell) {
   background: var(--viz-cell-bg);
   border: 1px solid var(--border-strong);
 }
