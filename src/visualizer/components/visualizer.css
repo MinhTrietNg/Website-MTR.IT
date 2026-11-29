@@ -221,13 +221,16 @@
 .viz-player__desc {
   position: relative;
 }
-/* Bản sao ẩn để đo chiều cao câu mô tả dài nhất. */
+/* Bản sao ẩn để đo chiều cao câu mô tả dài nhất (cao 0 để không tạo vùng cuộn
+   trong ô mô tả; số đo lấy từ scrollHeight). */
 .viz-desc-measure {
   position: absolute;
   top: 0;
   left: var(--space-3);
   right: var(--space-3);
   display: flow-root;
+  height: 0;
+  overflow: hidden;
   visibility: hidden;
   pointer-events: none;
 }
@@ -331,30 +334,39 @@
     --viz-step-h: 88px;
     --viz-legend-h: 28px;
     --viz-btn: 44px;
+    /* Nút 44 + đệm trên dưới 4 + viền 1. */
+    --viz-dock-h: 54px;
     --viz-step-fs: 13px;
     --viz-step-lh: 18px;
+    /* Cảnh và ô dữ liệu chia nhau phần còn lại; các hàng khác cao cố định. */
+    --viz-stage-row: minmax(170px, 1.8fr);
+    --viz-panel-row: minmax(72px, 1fr);
+    /* Mô tả tối đa 4 dòng; câu dài hơn thì cuộn trong ô. */
+    --viz-desc-row: min(var(--viz-step-h), 92px);
+    /* Hàng điều khiển cao cố định: để auto thì khi thiếu chỗ nó bị ép dẹp và nút
+       tràn lên ô dữ liệu. */
+    --viz-dock-row: calc(var(--viz-dock-h) + env(safe-area-inset-bottom, 0px));
   }
-  .viz-player__grid,
+  /* Cảnh kép (cây + mảng) cần cao hơn để chữ trong đỉnh không quá nhỏ. */
+  .viz-player__grid:has(.viz-scene--dual) {
+    --viz-stage-row: minmax(220px, 3.2fr);
+  }
+  .viz-player__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      minmax(var(--viz-legend-h), auto) var(--viz-stage-row) var(--viz-desc-row)
+      var(--viz-tabs-h) var(--viz-panel-row) var(--viz-dock-row);
+    grid-template-areas: 'legend' 'stage' 'desc' 'tabs' 'panel' 'dock';
+  }
   .viz-player--nolegend .viz-player__grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows:
-      minmax(var(--viz-legend-h), auto) clamp(160px, 30dvh, 320px) var(--viz-step-h)
-      var(--viz-tabs-h) minmax(96px, 1fr) auto;
+      0 var(--viz-stage-row) var(--viz-desc-row) var(--viz-tabs-h)
+      var(--viz-panel-row) var(--viz-dock-row);
     grid-template-areas: 'legend' 'stage' 'desc' 'tabs' 'panel' 'dock';
   }
   .viz-player--nolegend .viz-player__stage {
     margin-top: 0;
-  }
-  /* Cảnh kép (cây + mảng) cần cao hơn để chữ trong đỉnh không quá nhỏ. */
-  .viz-player__grid:has(.viz-scene--dual) {
-    grid-template-rows:
-      minmax(var(--viz-legend-h), auto) clamp(200px, 38dvh, 380px) var(--viz-step-h)
-      var(--viz-tabs-h) minmax(96px, 1fr) auto;
-  }
-  .viz-player--nolegend .viz-player__grid {
-    grid-template-rows:
-      0 clamp(160px, 34dvh, 360px) var(--viz-step-h) var(--viz-tabs-h)
-      minmax(96px, 1fr) auto;
   }
   .viz-player__code,
   .viz-player__rail {
@@ -380,9 +392,14 @@
   .viz-player {
     /* Mặc định khi trang không đặt --viz-h: trừ header, thanh tab (44) và lề. */
     --viz-h-auto: calc(var(--app-h, 100vh - var(--header-h)) - var(--topic-bar-h, 44px) - var(--space-4));
-    --viz-min-h: 480px;
+    /* Đủ cho mức tối thiểu của mọi hàng cộng lại (xem lưới hẹp ở trên). Máy thấp
+       hơn mức này thì trang cuộn thêm một chút, không ép dẹp cảnh hay nút. */
+    --viz-min-h: 560px;
     --viz-gap: var(--space-2);
     border-radius: var(--radius);
+  }
+  .viz-player:has(.viz-scene--dual) {
+    --viz-min-h: 610px;
   }
 }
 .viz-tab {
@@ -1541,6 +1558,6 @@
     font-weight: 600;
   }
   .viz-player__dock {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }

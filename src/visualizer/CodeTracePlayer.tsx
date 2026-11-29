@@ -135,13 +135,13 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     if (hint) hint.style.display = 'none';
     for (const text of longest) {
       p.textContent = text;
-      max = Math.max(max, m.offsetHeight);
+      max = Math.max(max, m.scrollHeight);
     }
     // Bước 0 có thêm dòng gợi ý phím: đo cả mô tả bước 0 lẫn dòng gợi ý.
     if (hint && Array.isArray(trace) && trace.length > 0) {
       hint.style.display = '';
       p.textContent = trace[0].description;
-      max = Math.max(max, m.offsetHeight);
+      max = Math.max(max, m.scrollHeight);
     }
     const cs = getComputedStyle(d);
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
