@@ -245,7 +245,8 @@
 
 /* Đường nối chỉ vẽ ở màn hình rộng có chuột, nên gợi ý này ẩn ở chỗ khác. */
 @media (hover: none), (max-width: 767px) {
-  .roadmap-legend__hover {
+  /* Phải nặng hơn `.roadmap-legend li` thì mới ẩn được. */
+  .roadmap-legend li.roadmap-legend__hover {
     display: none;
   }
 }
