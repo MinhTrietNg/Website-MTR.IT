@@ -1,0 +1,228 @@
+{
+  "id": "hsg-hcm-v2-25-thaotac",
+  "title": "Thao tác dãy số",
+  "contest": {
+    "kind": "hsg12",
+    "region": "TP. Hồ Chí Minh",
+    "year": 2025
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_hcm_v2_25_thaotac",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Minh có dãy gồm $N$ số nguyên dương $a_1, a_2, \\ldots, a_N$ và cần trả lời $Q$ truy vấn. Mỗi truy vấn cho hai chỉ số $L \\le R$ và hỏi tổng của $a_i \\bmod a_j$ trên mọi cặp chỉ số $(i, j)$ thỏa $L \\le i \\le R$ và $L \\le j \\le R$. Ở đây $a_i \\bmod a_j$ là phần dư của phép chia $a_i$ cho $a_j$."
+    },
+    {
+      "type": "p",
+      "text": "Cặp $(i, j)$ là cặp **có thứ tự**: $(i, j)$ và $(j, i)$ được tính riêng, mỗi cặp có thể cho kết quả khác nhau. Cặp có $i = j$ cũng thuộc tổng nhưng cho 0. Hai chỉ số khác nhau mà cùng giá trị vẫn là hai cặp khác nhau; các cặp được đếm theo chỉ số chứ không theo giá trị."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc đọc dữ liệu từ file `thaotac.inp` và ghi ra `thaotac.out`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn. Đề gốc không ghi ràng buộc chung mà chỉ ghi ràng buộc theo từng subtask, nên giới hạn ở mỗi subtask dưới đây là giới hạn của riêng subtask đó."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa hai số nguyên $N$ và $Q$. Dòng thứ hai chứa $N$ số nguyên dương $a_1, \\ldots, a_N$. $Q$ dòng sau, mỗi dòng chứa hai số $L, R$ với $1 \\le L \\le R \\le N$.",
+        "**Output:** $Q$ dòng, dòng thứ $k$ là đáp án của truy vấn thứ $k$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** với $N = 3$, $Q = 2$ và $a = (1, 2, 4)$, hai truy vấn $(1, 3)$ và $(2, 2)$ cho đáp án `4` và `0`."
+    },
+    {
+      "type": "p",
+      "text": "Truy vấn $(1, 3)$ xét chín cặp có thứ tự. Các cặp cho kết quả khác 0 là $1 \\bmod 2 = 1$, $1 \\bmod 4 = 1$ và $2 \\bmod 4 = 2$, tổng bằng 4. Mọi cặp còn lại cho 0, chẳng hạn $2 \\bmod 1 = 0$, $4 \\bmod 2 = 0$. Truy vấn $(2, 2)$ chỉ có cặp $(2, 2)$ nên đáp án là 0."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 1024
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_hcm_v2_25_thaotac"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "prefix-sums",
+    "arrays-2d"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 10,
+      "constraints": "$N, Q \\le 100$ và $a_i \\le 10^5$",
+      "targetComplexity": "O(Q \\cdot N^2)",
+      "ladder": {
+        "hints": [
+          "Với $N, Q \\le 100$ thì mỗi truy vấn chỉ xét tối đa 10000 cặp. Em cần hai chỉ số chạy trên đoạn nào của mảng, và tính bằng một phép gì?",
+          "Đề đọc $L, R$ tính từ 1 còn mảng trong code tính từ 0. Hai vòng lặp phải chạy qua đúng những phần tử nào, và cặp nào đóng góp 0?",
+          "Mỗi đáp án có thể lớn tới cỡ $10^9$. Kiểu số nào đủ chứa tổng mà không cần tính toán thêm?"
+        ],
+        "predict": {
+          "prompt": "Với dãy $(3, 2)$ và truy vấn $(1, 2)$, đáp án là bao nhiêu?",
+          "choices": [
+            "1",
+            "3",
+            "5",
+            "6"
+          ],
+          "answer": 1,
+          "explain": "Có bốn cặp có thứ tự: $3 \\bmod 3 = 0$, $3 \\bmod 2 = 1$, $2 \\bmod 3 = 2$, $2 \\bmod 2 = 0$. Tổng là 3. Nếu chỉ xét cặp có $i < j$ thì chỉ được 1, thiếu mất chiều chia ngược lại."
+        },
+        "keyIdea": "Làm đúng theo định nghĩa. Với mỗi truy vấn $(L, R)$, duyệt mọi $i$ và mọi $j$ trong đoạn từ $L$ đến $R$ rồi cộng `a[i] % a[j]` vào tổng. Mỗi truy vấn tốn $O(N^2)$, cả bài tốn $O(Q \\cdot N^2)$, cỡ $10^6$ phép với $N, Q \\le 100$. Cặp $i = j$ cho 0 nên không cần loại ra. Đoạn $L..R$ tính từ 1 nên trong mảng tính từ 0 là các chỉ số $L - 1$ đến $R - 1$. Mỗi số hạng nhỏ hơn $10^5$ và có tối đa 10000 số hạng, nên tổng không quá $10^9$ và vẫn dùng `long long` cho thống nhất với các subtask sau. Đây cũng là bản trâu để đối chiếu mọi lời giải nhanh hơn.",
+        "pitfalls": [
+          "Phải xét cả hai chiều $(i, j)$ và $(j, i)$. Nếu chỉ lặp $j > i$ thì ví dụ của đề vẫn ra 4, nhưng $a = (3, 2)$ với truy vấn $(1, 2)$ in 1 thay vì 3.",
+          "Đổi từ chỉ số 1 sang chỉ số 0 cho đúng. Lặp từ $L$ thay vì $L - 1$ làm bỏ mất phần tử đầu của đoạn: $a = (5, 3)$ với truy vấn $(1, 2)$ in 0 thay vì 5."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n    while (q--) {\n        int l, r;\n        cin >> l >> r;                    // l, r tính từ 1, mảng a tính từ 0\n        long long sum = 0;\n        for (int i = l - 1; i < r; i++)\n            for (int j = l - 1; j < r; j++)   // mọi cặp có thứ tự (i, j), kể cả i = j\n                sum += a[i] % a[j];\n        cout << sum << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(Q \\cdot N^2)"
+      },
+      "patterns": [
+        "trâu"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 25,
+      "constraints": "$N \\le 5 \\cdot 10^4$, $Q \\le 10^5$ và $a_i \\le 10$",
+      "targetComplexity": "O(N \\cdot A + Q \\cdot A^2)",
+      "ladder": {
+        "hints": [
+          "Với $a_i \\le 10$ thì nhiều phần tử trong một đoạn phải trùng giá trị. Có bao nhiêu cặp giá trị khác nhau $(u, v)$ có thể xuất hiện?",
+          "Biết một đoạn có bao nhiêu phần tử bằng $u$ và bao nhiêu bằng $v$, cặp giá trị $(u, v)$ đóng góp tổng cộng bao nhiêu? Làm sao lấy các số đếm này cho một đoạn bất kỳ trong $O(1)$ mỗi giá trị?",
+          "Đáp án có thể vượt $2 \\cdot 10^9$. Tích nào trong công thức có thể vượt giới hạn của `int`, và nên ép kiểu ở bước nào?"
+        ],
+        "predict": {
+          "prompt": "Đoạn có hai phần tử bằng 7 và ba phần tử bằng 3. Các cặp chỉ số có thứ tự mà số bị chia là 7, số chia là 3 cho tổng bao nhiêu?",
+          "choices": [
+            "6",
+            "3",
+            "1",
+            "12"
+          ],
+          "answer": 0,
+          "explain": "Có $2 \\cdot 3 = 6$ cặp chỉ số, mỗi cặp cho $7 \\bmod 3 = 1$, tổng là 6. Mọi cặp cùng giá trị bị chia và cùng giá trị chia cho cùng một kết quả, nên chỉ cần nhân số cặp với kết quả đó."
+        },
+        "keyIdea": "Giá trị chỉ có 10 loại nên gom các cặp chỉ số theo cặp giá trị $(u, v)$. Gọi $c_u$ là số phần tử bằng $u$ trong đoạn. Có $c_u \\cdot c_v$ cặp chỉ số với số bị chia bằng $u$ và số chia bằng $v$, mỗi cặp cho cùng kết quả $u \\bmod v$. Vậy đáp án là tổng của $c_u \\cdot c_v \\cdot (u \\bmod v)$ trên mọi cặp $(u, v)$ có thứ tự, tối đa 100 cặp. Để lấy $c_u$ của đoạn $L..R$ trong $O(1)$ dùng mảng đếm tiền tố. `pre[p][v]` là số phần tử bằng $v$ trong $p$ phần tử đầu, và $c_v$ là `pre[R][v] - pre[L-1][v]`. Cách này giống tổng tiền tố thường, nhưng mỗi giá trị có một dãy riêng. Dựng bảng tốn $O(N \\cdot A)$, mỗi truy vấn tốn $O(A^2)$ với $A = 10$, tổng khoảng $10^7$ phép. Đáp án có thể tới cỡ $10^{10}$ nên mọi số đếm và tổng đều dùng `long long`.",
+        "pitfalls": [
+          "Phải cộng cả hai chiều $(u, v)$ và $(v, u)$. Chỉ cộng các cặp $u < v$ (khi đó $u \\bmod v = u$) vẫn cho 4 ở ví dụ của đề, nhưng dãy $(3, 2)$ với truy vấn $(1, 2)$ in 2 thay vì 3.",
+          "Số đếm tiền tố lấy `pre[R] - pre[L-1]`. Dùng `pre[L]` làm bỏ mất phần tử đầu của đoạn: dãy $(1, 3)$ với truy vấn $(1, 2)$ in 0 thay vì 1.",
+          "Tích $c_u \\cdot c_v \\cdot (u \\bmod v)$ có thể vượt `int`: một đoạn gồm 25000 số 9 và 25000 số 10 cho tích $25000 \\cdot 25000 \\cdot 9$, cỡ $5{,}6 \\cdot 10^9$. Khai báo $c_u$, $c_v$ kiểu `int` thì tích bị tràn."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int A = 10;                         // giá trị lớn nhất theo đề\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    // pre[p][v]: số phần tử bằng v trong p phần tử đầu của dãy\n    vector<array<int, A + 1>> pre(n + 1);\n    pre[0].fill(0);\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        pre[i + 1] = pre[i];\n        pre[i + 1][x]++;\n    }\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        long long sum = 0;\n        for (int u = 1; u <= A; u++) {            // giá trị làm số bị chia\n            long long cu = pre[r][u] - pre[l - 1][u];\n            if (cu == 0) continue;\n            for (int v = 1; v <= A; v++) {        // giá trị làm số chia\n                long long cv = pre[r][v] - pre[l - 1][v];\n                sum += cu * cv * (u % v);         // cu * cv cặp chỉ số cho cùng kết quả u % v\n            }\n        }\n        cout << sum << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(N \\cdot A + Q \\cdot A^2)"
+      },
+      "patterns": [
+        "gia-tri-nho-mang-dem",
+        "tổng tiền tố"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 25,
+      "constraints": "$N \\le 10^3$, $Q \\le 10^5$ và $a_i \\le 10^5$",
+      "targetComplexity": "O(N^2 + Q)",
+      "ladder": {
+        "hints": [
+          "Lời giải trực tiếp tốn $Q \\cdot N^2$ nên không kịp với $Q = 10^5$. Giá trị tới $10^5$ nên cũng không đếm theo giá trị được. Nhưng $N$ chỉ tới 1000: có bao nhiêu cặp chỉ số $(i, j)$ trên toàn dãy?",
+          "Gọi $M[i][j] = a_i \\bmod a_j$. Một truy vấn cần tổng của $M$ trên các cặp có cả hai chỉ số nằm trong cùng một đoạn. Hình dạng của vùng này trong bảng $M$ là gì?",
+          "Khi biết tổng trên mọi hình chữ nhật có một góc ở ô $(1, 1)$, tổng trên một hình chữ nhật bất kỳ lấy ra thế nào? Cẩn thận phần bị trừ hai lần."
+        ],
+        "predict": {
+          "prompt": "Cho bảng tổng tiền tố hai chiều $S$ với `S[i][j]` là tổng các ô $M[x][y]$ có $x \\le i$ và $y \\le j$. Tổng các ô có $L \\le x \\le R$ và $L \\le y \\le R$ bằng biểu thức nào?",
+          "choices": [
+            "`S[R][R] - S[L][R] - S[R][L] + S[L][L]`",
+            "`S[R][R] - S[L-1][R] - S[R][L-1]`",
+            "`S[R][R] - S[L-1][R] - S[R][L-1] + S[L-1][L-1]`",
+            "`S[R][R] - S[L-1][L-1]`"
+          ],
+          "answer": 2,
+          "explain": "Lấy cả khối đến $(R, R)$, trừ phần các hàng trên $L$ và phần các cột trái $L$. Góc trên trái $(L-1, L-1)$ nằm trong cả hai phần bị trừ nên bị trừ hai lần, phải cộng lại một lần. Đáp án đầu dùng `L` thay cho `L-1` nên bỏ mất hàng và cột $L$."
+        },
+        "keyIdea": "Với $N \\le 1000$ chỉ có $N^2 = 10^6$ cặp chỉ số trên toàn dãy, nên tính trước tất cả. Đặt $M[i][j] = a_i \\bmod a_j$. Tổng cần tính của truy vấn $(L, R)$ là tổng của $M$ trên hình vuông hàng $L..R$, cột $L..R$. Tổng tiền tố hai chiều: `S[i][j]` là tổng các $M[x][y]$ với $x \\le i$ và $y \\le j$, tính bằng `S[i][j] = S[i-1][j] + S[i][j-1] - S[i-1][j-1] + M[i][j]`. Trừ `S[i-1][j-1]` vì phần chung của hai tổng đầu bị cộng hai lần. Tổng trên hình vuông là `S[R][R] - S[L-1][R] - S[R][L-1] + S[L-1][L-1]`. Dựng bảng tốn $O(N^2)$, mỗi truy vấn tốn $O(1)$. Tổng toàn bảng có thể vượt $4 \\cdot 10^{10}$ nên bảng $S$ dùng `long long`; bảng này chiếm 8 MB.",
+        "pitfalls": [
+          "Bảng $S$ phải kiểu `long long`. Tổng trên toàn dãy với $N = 1000$ và $a_i$ ngẫu nhiên tới $10^5$ cỡ $2 \\cdot 10^{10}$, vượt `int`; khai báo `int` cho đáp án sai ở các truy vấn dài.",
+          "Công thức lấy hình chữ nhật phải cộng lại góc `S[L-1][L-1]`. Quên số hạng này thì dãy $(1, 2, 3)$ với truy vấn $(3, 3)$ in $-1$ thay vì 0. Khi $L = 1$ góc này bằng 0 nên các truy vấn bắt đầu từ 1, kể cả ví dụ của đề, không lộ lỗi."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n    // S[i][j]: tổng của a[x] % a[y] với mọi x < i và y < j (tổng tiền tố hai chiều)\n    vector<vector<long long>> S(n + 1, vector<long long>(n + 1, 0));\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            S[i + 1][j + 1] = S[i][j + 1] + S[i + 1][j] - S[i][j] + a[i] % a[j];\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        // hình vuông hàng l..r, cột l..r (tính từ 1)\n        cout << S[r][r] - S[l - 1][r] - S[r][l - 1] + S[l - 1][l - 1] << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(N^2 + Q)"
+      },
+      "patterns": [
+        "n-vua-binh-phuong",
+        "tổng tiền tố 2D"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 40,
+      "constraints": "$N, Q \\le 10^4$ và $a_i \\le 10^3$",
+      "targetComplexity": "O((N + Q) \\cdot A)",
+      "ladder": {
+        "hints": [
+          "Bảng $N \\times N$ của lời giải trước có $10^8$ ô, gấp 100 lần bảng của subtask 3. Giá trị chỉ tới 1000. Còn cách duyệt theo cặp giá trị của subtask 2 thì tốn bao nhiêu phép cho một truy vấn?",
+          "Hãy tách tổng theo số chia: cố định một giá trị $v$ làm số chia. Tổng của $a_i \\bmod v$ trên các $i$ nằm trong đoạn có thể tính trước theo vị trí được không?",
+          "Số chia $v$ xuất hiện nhiều lần trong đoạn thì mỗi bản sao tạo thêm một nhóm cặp mới. Mỗi truy vấn cần ghép các số liệu của $v$ lại với nhau thế nào để ra đáp án?"
+        ],
+        "predict": {
+          "prompt": "Đoạn có phần tử 3, 2, 2. Với số chia $v = 2$, tổng của $a_i \\bmod 2$ trên cả ba phần tử là 1. Phần đóng góp của số chia 2 vào đáp án là bao nhiêu?",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "answer": 1,
+          "explain": "Có hai phần tử bằng 2, mỗi phần tử làm số chia cho cả ba phần tử trong đoạn. Mỗi lần như vậy tổng các dư là 1, nên đóng góp là $2 \\cdot 1 = 2$. Nếu chỉ tính một lần cho giá trị 2 thì được 1, thiếu một bản sao."
+        },
+        "keyIdea": "Cách của subtask 2 mỗi truy vấn tốn $A^2 = 10^6$ phép, nhân $Q = 10^4$ truy vấn là $10^{10}$: không kịp. Bảng hai chiều theo vị trí cũng cần $10^8$ ô. Thay vào đó, tách tổng theo giá trị làm số chia $v$. Nếu $v$ xuất hiện $c_v$ lần trong đoạn thì mỗi bản sao là một số chia riêng và cho cùng tổng $T_v = $ tổng các `a[i] % v` với $i$ trong đoạn. Đáp án là tổng của $c_v \\cdot T_v$ trên mọi giá trị $v$ có mặt. Cả $c_v$ lẫn $T_v$ đều là tổng trên một đoạn, nên dùng tổng tiền tố theo vị trí: `cnt[p][v]` là số phần tử bằng $v$ trong $p$ phần tử đầu và `mod[p][v]` là tổng `a[i] % v` trên $p$ phần tử đầu. Dựng hai bảng tốn $N \\cdot A = 10^7$ phép chia. Mỗi truy vấn lấy hiệu hai hàng $R$ và $L - 1$ rồi chạy $v$ từ 1 đến $A$, tốn $O(A)$. Tổng $O((N + Q) \\cdot A)$, cỡ $2 \\cdot 10^7$ phép. Mỗi bảng có khoảng $10^7$ số `int` (40 MB). Giá trị `mod` không quá $10^4 \\cdot 10^3 = 10^7$ nên vừa `int`, nhưng đáp án có thể vượt $4 \\cdot 10^{10}$ nên tổng và tích phải dùng `long long`.",
+        "pitfalls": [
+          "Mỗi bản sao của số chia $v$ phải được tính riêng, tức là nhân với số lần xuất hiện $c_v$. Nếu chỉ cộng $T_v$ một lần cho mỗi giá trị có mặt thì dãy $(3, 2, 2)$ với truy vấn $(1, 3)$ in 5 thay vì 6.",
+          "Biến tổng phải là `long long`. Trên một đoạn dài 10000 phần tử với giá trị ngẫu nhiên tới 1000, đáp án cỡ $2 \\cdot 10^{10}$ và biến `int` bị tràn.",
+          "Chỉ số giá trị chạy từ 1 đến $A$ và mảng có $A + 1$ cột. Cho $v$ chạy từ 0 thì `a[p] % 0` gây lỗi chia cho 0."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int A = 1000;                       // giá trị lớn nhất theo đề\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n    const int W = A + 1;\n    // cnt[p * W + v]: số phần tử bằng v trong p phần tử đầu\n    // mod[p * W + v]: tổng của a[i] % v trên p phần tử đầu\n    vector<int> cnt((n + 1) * W, 0), mod((n + 1) * W, 0);\n    for (int p = 0; p < n; p++)\n        for (int v = 1; v <= A; v++) {\n            cnt[(p + 1) * W + v] = cnt[p * W + v] + (a[p] == v);\n            mod[(p + 1) * W + v] = mod[p * W + v] + a[p] % v;\n        }\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        long long sum = 0;\n        for (int v = 1; v <= A; v++) {\n            long long c = cnt[r * W + v] - cnt[(l - 1) * W + v];   // số bản sao của v làm số chia\n            if (c == 0) continue;\n            sum += c * (mod[r * W + v] - mod[(l - 1) * W + v]);    // mỗi bản sao chia cả đoạn\n        }\n        cout << sum << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O((N + Q) \\cdot A)"
+      },
+      "patterns": [
+        "gia-tri-nho-mang-dem",
+        "tổng tiền tố"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 10
+      },
+      {
+        "subtask": "st2",
+        "minutes": 20
+      },
+      {
+        "subtask": "st3",
+        "minutes": 20
+      }
+    ],
+    "expectedPoints": 60,
+    "note": "Rủi ro mất điểm lớn nhất là hiểu sai tổng. Cặp $(i, j)$ có thứ tự nên phải tính cả hai chiều. Ví dụ của đề vẫn ra đúng khi chỉ tính một chiều, nên phải tự thử dãy hai phần tử như $(3, 2)$. Rủi ro thứ hai là tràn `int` ở st2 và st3: dùng `long long` cho mọi biến tổng và tích. 60 điểm của ba subtask đầu là mục tiêu chính. Subtask st4 là phần thưởng thêm 40 điểm: cần tách tổng theo số chia và dựng tổng tiền tố theo từng giá trị. Làm theo cách của st3 cho st4 cần bảng $10^8$ ô, khoảng 800 MB, sát giới hạn 1 GB và phải thực hiện $10^8$ phép chia, nên không nên thử. Hết thời gian mà chưa đúng thì giữ các bản đã đúng."
+  }
+}
