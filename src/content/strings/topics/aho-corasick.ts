@@ -55,6 +55,18 @@ const content: TopicContent = {
         },
         {
           type: 'p',
+          text: '**Liên kết đầu ra** (output link, còn gọi là dictionary suffix link) của nút $u$ ký hiệu là $\\mathit{out}[u]$. Nó trỏ tới nút gần nhất trên dãy $\\mathit{link}[u], \\mathit{link}[\\mathit{link}[u]], \\ldots$ mà là nút kết thúc của một mẫu, bằng 0 nếu không có. Tính trong BFS: nếu $\\mathit{link}[u]$ là nút kết thúc thì $\\mathit{out}[u] = \\mathit{link}[u]$, ngược lại $\\mathit{out}[u] = \\mathit{out}[\\mathit{link}[u]]$. Trong bảng trên, $\\mathit{out}$ của nút `she` là nút `he`, còn $\\mathit{out}$ của `hers` là 0.',
+        },
+        {
+          type: 'p',
+          text: 'Cần liên kết đầu ra khi phải **liệt kê từng lần xuất hiện** (vị trí, mẫu nào) ngay lúc quét. Tại vị trí $i$ của văn bản, đứng ở nút $u$, ta báo mẫu kết thúc tại $u$ (nếu có) rồi nhảy $u \\to \\mathit{out}[u] \\to \\ldots$. Mỗi bước nhảy cho đúng một lần xuất hiện, nên tổng thời gian là $O(\\lvert T \\rvert + \\mathit{occ})$, với $\\mathit{occ}$ là tổng số lần xuất hiện. Nhảy theo $\\mathit{link}$ thì phải đi qua cả những nút không phải mẫu, có thể tốn $O(L \\lvert T \\rvert)$ với $L$ là độ dài mẫu dài nhất.',
+        },
+        {
+          type: 'p',
+          text: 'Nếu chỉ cần số lần xuất hiện của từng mẫu thì cách cộng $\\mathit{hit}$ ngược theo BFS ở trên nhanh hơn, vì $\\mathit{occ}$ có thể rất lớn.',
+        },
+        {
+          type: 'p',
           text: '**Quy hoạch động trên automaton**: ví dụ đếm số xâu độ dài $L$ không chứa mẫu nào. Đánh dấu $\\mathit{bad}[u]$ là đúng nếu xâu của nút $u$ có một hậu tố là mẫu. Mảng này tính bằng `bad[u] |= bad[lnk[u]]` theo thứ tự BFS.',
         },
         {

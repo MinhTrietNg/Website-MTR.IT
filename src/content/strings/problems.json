@@ -281,9 +281,9 @@
       "source": "Codeforces",
       "url": "https://codeforces.com/contest/963/problem/D",
       "topic": "aho-corasick",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "summaryVi": "Cho xâu $s$ và $n$ truy vấn ($1 \\le \\lvert s \\rvert, n \\le 10^5$, các mẫu đôi một khác nhau, tổng độ dài các mẫu không quá $10^5$). Mỗi truy vấn gồm số $k$ và một mẫu; tìm độ dài đoạn con ngắn nhất của $s$ chứa mẫu đó ít nhất $k$ lần.",
-      "hintVi": "Tổng độ dài mẫu bị chặn nên số độ dài mẫu khác nhau nhỏ. Dùng automaton Aho-Corasick để liệt kê mọi vị trí xuất hiện, rồi quét cửa sổ trượt.",
+      "hintVi": "Tổng độ dài mẫu bị chặn nên số độ dài mẫu khác nhau nhỏ. Dùng automaton Aho-Corasick và liên kết đầu ra để liệt kê mọi vị trí xuất hiện, rồi quét cửa sổ trượt.",
       "verified": true
     },
     {
