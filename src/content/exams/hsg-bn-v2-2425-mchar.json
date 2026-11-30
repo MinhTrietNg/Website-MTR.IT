@@ -1,0 +1,255 @@
+{
+  "id": "hsg-bn-v2-2425-mchar",
+  "title": "Chữ M",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Bắc Ninh",
+    "year": 2025
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_bn_v2_2425_mchar",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Dịp Trung thu, Bờm trang trí khu du lịch bằng đèn lồng đỏ. Trước cổng có một hàng $N$ cây, đánh số $1, 2, \\ldots, N$ từ trái sang phải; cây thứ $i$ cao $h_i$. Bờm chọn một số cây, mỗi cây treo một đèn lồng trên ngọn, sao cho nhìn từ ngoài vào, các ngọn đèn xếp thành hình chữ M."
+    },
+    {
+      "type": "p",
+      "text": "Gọi $v_1, v_2, \\ldots, v_m$ là độ cao của các cây được chọn, đọc từ trái sang phải. Dãy này tạo thành chữ M nếu có ba chỉ số $2 \\le a < b < c < m$ sao cho bốn đoạn sau đều **nghiêm ngặt**: $v_1 < v_2 < \\ldots < v_a$ (đi lên), $v_a > v_{a+1} > \\ldots > v_b$ (đi xuống), $v_b < v_{b+1} < \\ldots < v_c$ (đi lên), $v_c > v_{c+1} > \\ldots > v_m$ (đi xuống). Ba cây $v_a$ (đỉnh thứ nhất), $v_b$ (đáy) và $v_c$ (đỉnh thứ hai) là chỗ đổi chiều. Mỗi cây này thuộc cả hai đoạn kề nó nhưng chỉ được đếm một lần. Độ hoành tráng của chữ M là số cây được chọn $m$."
+    },
+    {
+      "type": "p",
+      "text": "Vì $2 \\le a < b < c < m$ nên **mỗi đoạn có ít nhất hai cây, tính cả cây đổi chiều ở đầu mút**: đoạn nào cũng phải đi lên hoặc đi xuống ít nhất một bước. Chữ M nhỏ nhất có 5 cây, chẳng hạn độ cao $1, 2, 1, 2, 1$. Dãy $1, 2, 1, 2$ chỉ có ba đoạn nên chưa phải chữ M."
+    },
+    {
+      "type": "p",
+      "text": "Hãy cho biết độ hoành tráng lớn nhất của một chữ M mà Bờm có thể tạo được."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc mô tả bằng các nhóm chỉ số rời nhau và viết 'chia thành 3 phần' dù liệt kê bốn đoạn; bản này hiểu là bốn đoạn. Điều kiện chỉ số của đề gốc là đoạn đầu có ít nhất 2 cây và mỗi đoạn sau có thêm ít nhất 1 cây ngoài cây chung, đúng với cách phát biểu ở trên. Chỉ số $a_0$ trong đề gốc không thuộc đoạn nào và không được đếm: ví dụ của đề cho 12, đúng bằng tổng số cây của bốn đoạn. Đề gốc cũng không nói rõ khi không chọn nổi chữ M nào, chẳng hạn mọi cây cao bằng nhau; lời giải trong bài này in `0` cho trường hợp đó, chưa có xác nhận từ test chính thức."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu là số nguyên dương $N$. Dòng sau chứa $N$ số nguyên dương $h_1, h_2, \\ldots, h_N$.",
+        "**Output:** một số nguyên, độ hoành tráng lớn nhất.",
+        "**Ràng buộc:** $1 \\le N \\le 50000$ và $1 \\le h_i \\le 10^9$ (đề gốc ghi nhầm chiều cao là $a_i$)."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 1:** với $N = 15$ và dãy độ cao sau, đáp án là `12`."
+    },
+    {
+      "type": "math",
+      "tex": "h = (1, 20, 15, 30, 25, 20, 15, 40, 30, 20, 10, 5, 4, 6, 8)"
+    },
+    {
+      "type": "p",
+      "text": "Bỏ cây số 3, 14 và 15. Các cây còn lại tạo bốn đoạn: đi lên $1, 20, 30$ (3 cây), đi xuống $30, 25, 20, 15$ (4 cây), đi lên $15, 40$ (2 cây), đi xuống $40, 30, 20, 10, 5, 4$ (6 cây). Ba cây đổi chiều 30, 15 và 40 mỗi cây nằm trong hai đoạn nên bị đếm hai lần, vậy số cây là $3 + 4 + 2 + 6 - 3 = 12$."
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 2:** với $N = 6$ và $h = (1, 1, 2, 1, 2, 1)$, đáp án là `5`. Hai cây đầu cùng cao 1 không thể nằm chung một đoạn đi lên, nên chỉ chọn một trong hai. Chẳng hạn chọn cây số 2, 3, 4, 5, 6, có độ cao $1, 2, 1, 2, 1$."
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 3:** với $N = 4$ và $h = (1, 2, 1, 2)$, đáp án là `0`. Dãy này chỉ đi lên, đi xuống rồi đi lên; đoạn đi xuống cuối không có cây nào sau đỉnh thứ hai nên không có chữ M."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 256
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_bn_v2_2425_mchar"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "dp-1d",
+    "lis",
+    "coordinate-compression",
+    "fenwick-tree"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 20,
+      "constraints": "$N \\le 50$",
+      "targetComplexity": "O(N^3)",
+      "ladder": {
+        "hints": [
+          "Trong ví dụ của đề, hãy chỉ ra ba cây tại đó chữ M đổi chiều. Nếu cả ba cây này đã được cho trước thì phần còn lại của bài biến thành việc gì?",
+          "Với $N \\le 50$, em có thể thử mọi bộ ba vị trí đổi chiều. Cho hai cây $a < b$, số cây nhiều nhất của một dãy tăng nghiêm ngặt đi từ cây $a$ đến cây $b$ tính thế nào từ các cặp ngắn hơn?",
+          "Đoạn đi lên đầu tiên kết thúc ở đỉnh nhưng bắt đầu ở đâu cũng được. Làm sao có số cây nhiều nhất của đoạn đó mà không cố định điểm bắt đầu?"
+        ],
+        "predict": {
+          "prompt": "Đã cố định ba cây làm đỉnh thứ nhất, đáy và đỉnh thứ hai, ở các vị trí $p < v < q$. Nếu một cây ở vị trí $x$ với $p < x < v$ được chọn thì nó thuộc đoạn nào của chữ M?",
+          "choices": [
+            "Đoạn đi lên đầu hoặc đoạn đi xuống đầu, tùy độ cao của nó",
+            "Chỉ đoạn đi xuống nối đỉnh thứ nhất với đáy",
+            "Bất kỳ đoạn nào, vì thứ tự chọn cây là tự do",
+            "Chỉ đoạn đi lên nối đáy với đỉnh thứ hai"
+          ],
+          "answer": 1,
+          "explain": "Các cây được chọn giữ nguyên thứ tự vị trí, nên bốn đoạn chiếm bốn khoảng vị trí nối tiếp nhau. Khoảng từ $p$ đến $v$ chỉ có thể chứa đoạn đi xuống. Vì vậy bốn đoạn không tranh nhau cây nào và mỗi đoạn được tối ưu riêng; đây là chỗ bài này tách được thành các phần độc lập."
+        },
+        "keyIdea": "Chọn trước ba cây đổi chiều: đỉnh thứ nhất ở vị trí $p$, đáy ở vị trí $v$, đỉnh thứ hai ở vị trí $q$, với $p < v < q$. Bốn đoạn của chữ M khi đó nằm trong bốn khoảng vị trí nối tiếp nhau, nên mỗi đoạn được chọn độc lập. Đặt `up[a][b]` là số cây nhiều nhất của dãy tăng nghiêm ngặt bắt đầu ở cây $a$ và kết thúc ở cây $b$ (bằng 0 nếu không có), `dn[a][b]` tương tự cho dãy giảm. Hai bảng tính như bài dãy con tăng dài nhất: với mọi cây $c$ nằm giữa mà $h_c < h_b$ thì `up[a][b] = max(up[a][b], up[a][c] + 1)`, tốn $O(N^3)$. Đoạn đi lên đầu kết thúc ở $p$ nhưng bắt đầu ở đâu cũng được, nên lấy `pre[p]` là max của `up[a][p]` theo mọi $a$. Đề đòi đoạn này có ít nhất 2 cây, vậy chỉ nhận $p$ khi `pre[p] >= 2`. Đoạn đi xuống cuối làm đối xứng: `suf[q]` là max của `dn[q][b]` theo mọi $b$, cũng cần `suf[q] >= 2`. Mỗi bộ ba $(p, v, q)$ có `dn[p][v]` và `up[v][q]` khác 0 cho độ hoành tráng `pre[p] + (dn[p][v] - 1) + (up[v][q] - 1) + (suf[q] - 1)`. Cây đổi chiều thuộc cả hai đoạn kề nhau nên mỗi đoạn sau trừ đi 1 để không đếm hai lần. Đáp án là max trên mọi bộ ba, hoặc 0 nếu không có bộ nào hợp lệ. Có $O(N^3)$ bộ ba, mỗi bộ xử lý trong $O(1)$, đủ cho $N \\le 50$.",
+        "pitfalls": [
+          "Phải trừ 1 cho cây dùng chung giữa hai đoạn kề nhau. Nếu cộng thẳng `pre[p] + dn[p][v] + up[v][q] + suf[q]` thì ba cây đổi chiều bị đếm dư: với $N = 5$, $h = (2, 5, 3, 4, 1)$ đáp án đúng là 5 nhưng cách cộng sai in 8.",
+          "Đề đòi đoạn đi lên đầu có ít nhất 2 cây và đoạn đi xuống cuối có ít nhất một cây sau đỉnh. `pre[p] = 1` nghĩa là $p$ chỉ có thể là cây đầu tiên của dãy, không hợp lệ làm đỉnh; tương tự với `suf[q] = 1`. Quên kiểm tra thì nhận cả dãy bắt đầu bằng đoạn đi xuống.",
+          "Giá trị 0 trong `up` và `dn` đánh dấu không tồn tại dãy nào. Nếu không kiểm tra `dn[p][v] == 0` hay `up[v][q] == 0` mà vẫn trừ 1 rồi cộng, sẽ tạo ra ứng viên không hợp lệ, chẳng hạn ghép hai cây không đi xuống được từ $p$ tới $v$."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    // up[a][b]: số cây nhiều nhất của dãy tăng nghiêm ngặt bắt đầu ở cây a, kết thúc ở cây b\n    // dn[a][b]: tương tự cho dãy giảm nghiêm ngặt; bằng 0 nếu không có dãy nào\n    vector<vector<int>> up(n, vector<int>(n, 0)), dn(n, vector<int>(n, 0));\n    for (int a = 0; a < n; a++) {\n        up[a][a] = dn[a][a] = 1;\n        for (int b = a + 1; b < n; b++)\n            for (int c = a; c < b; c++) {\n                if (up[a][c] > 0 && h[c] < h[b]) up[a][b] = max(up[a][b], up[a][c] + 1);\n                if (dn[a][c] > 0 && h[c] > h[b]) dn[a][b] = max(dn[a][b], dn[a][c] + 1);\n            }\n    }\n    vector<int> pre(n, 0), suf(n, 0);     // dãy tăng dài nhất kết thúc ở p, dãy giảm dài nhất bắt đầu ở q\n    for (int p = 0; p < n; p++)\n        for (int a = 0; a <= p; a++) pre[p] = max(pre[p], up[a][p]);\n    for (int q = 0; q < n; q++)\n        for (int b = q; b < n; b++) suf[q] = max(suf[q], dn[q][b]);\n    int ans = 0;\n    for (int p = 0; p < n; p++)           // p: đỉnh thứ nhất\n        for (int v = p + 1; v < n; v++)   // v: đáy\n            for (int q = v + 1; q < n; q++) {   // q: đỉnh thứ hai\n                if (pre[p] < 2 || dn[p][v] == 0 || up[v][q] == 0 || suf[q] < 2) continue;\n                ans = max(ans, pre[p] + (dn[p][v] - 1) + (up[v][q] - 1) + (suf[q] - 1));\n            }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(N^3)"
+      },
+      "patterns": [
+        "trâu",
+        "LIS"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 50,
+      "constraints": "$N \\le 1000$",
+      "targetComplexity": "O(N^2)",
+      "ladder": {
+        "hints": [
+          "Khi thêm một cây vào cuối dãy đang chọn, điều kiện hợp lệ phụ thuộc vào những gì của dãy đã chọn: toàn bộ dãy, hay chỉ một vài thông tin ngắn gọn?",
+          "Gọi $f$ là độ dài lớn nhất của một dãy kết thúc ở cây $i$ và đang nằm trong một đoạn nhất định của chữ M. Mỗi đoạn có thể nối tiếp từ những đoạn nào, và so sánh độ cao theo chiều nào?",
+          "Vẽ sơ đồ chuyển từ đoạn này sang đoạn khác và các lần ở lại cùng một đoạn. Điều kiện đoạn đi lên đầu có ít nhất 2 cây ảnh hưởng đến bước chuyển nào?"
+        ],
+        "predict": {
+          "prompt": "Cây $i$ đang ở đoạn đi xuống đầu của chữ M (đã qua đỉnh thứ nhất, chưa tới đáy). Cây $k$ đứng sau $i$ và thấp hơn $i$. Cây $k$ có thể nối vào cuối dãy này để đi vào đoạn nào?",
+          "choices": [
+            "Đoạn đi lên sau, vì sau đáy phải đi lên",
+            "Đoạn đi xuống cuối, vì $k$ thấp hơn $i$",
+            "Chỉ đoạn đi xuống đầu, tức là đi tiếp xuống",
+            "Không nối được, vì chữ M chỉ có một đoạn đi xuống sau đỉnh thứ nhất"
+          ],
+          "answer": 2,
+          "explain": "Từ đoạn đi xuống đầu, cây thấp hơn chỉ có thể nối tiếp đoạn đang đi xuống. Muốn sang đoạn đi lên sau cần một cây cao hơn, và đoạn đi xuống cuối chỉ đến sau khi đã qua đỉnh thứ hai. Mỗi trạng thái chỉ nhận cây theo một chiều so sánh cố định, nên xét từng cặp $(j, i)$ là đủ."
+        },
+        "keyIdea": "Điều kiện thêm một cây vào cuối dãy chỉ cần biết độ cao của cây cuối và dãy đang ở đoạn nào trong bốn đoạn, không cần biết các cây trước. Với mỗi cây $i$ giữ bốn giá trị: `A[i]` là số cây nhiều nhất của dãy kết thúc ở $i$ khi $i$ đang ở đoạn đi lên đầu. `D1[i]`, `U2[i]`, `D2[i]` tương tự cho đoạn đi xuống đầu, đoạn đi lên sau và đoạn đi xuống cuối; giá trị 0 nghĩa là không có dãy như vậy. `A[i]` khởi tạo bằng 1, dãy chỉ gồm cây $i$. Xét mỗi cây $j$ đứng trước $i$. Nếu $h_j < h_i$ thì dãy đang đi lên: `A[i] = max(A[i], A[j] + 1)`, và `U2[i]` lấy từ `max(D1[j], U2[j])` cộng 1 nếu giá trị đó khác 0, vì đáy là cây cuối của đoạn đi xuống đầu. Nếu $h_j > h_i$ thì dãy đang đi xuống. `D1[i]` lấy từ `D1[j]` hoặc từ `A[j]` khi `A[j] >= 2`, vì đỉnh thứ nhất phải có ít nhất một bước đi lên trước nó. `D2[i]` lấy từ `U2[j]` hoặc `D2[j]`. Cả hai đều cộng 1 khi giá trị lấy ra khác 0. Hai cây cùng độ cao không bao giờ nối với nhau vì cả bốn đoạn đều nghiêm ngặt. Đáp án là max của `D2[i]`, vì dãy chỉ thành chữ M khi đã vào đoạn đi xuống cuối. Mỗi cây duyệt $i - 1$ cây trước nên tổng là $O(N^2)$, đủ cho $N \\le 1000$.",
+        "pitfalls": [
+          "Chuyển từ `A[j]` sang `D1[i]` chỉ khi `A[j] >= 2`. Bỏ điều kiện này sẽ chấp nhận dãy bắt đầu bằng một đoạn đi xuống: với $h = (3, 2, 1, 2, 1, 3, 1)$ đáp án đúng là 5 nhưng bản bỏ điều kiện in 6 (chọn $3, 2, 1, 2, 3, 1$).",
+          "Dùng `<=` thay cho `<` hoặc `>=` thay cho `>` cho phép nối hai cây cùng độ cao. Với $h = (1, 1, 2, 1, 2, 1)$ đáp án đúng là 5 nhưng bản sai in 6. Ví dụ của đề vẫn ra 12 với cả hai lỗi trên, nên chạy thử mỗi ví dụ đề là chưa đủ.",
+          "Giá trị 0 nghĩa là không có dãy, nên phải kiểm tra giá trị lấy ra khác 0 rồi mới cộng 1. Cộng 1 vào 0 tạo ra một dãy chưa từng có, chẳng hạn `U2[i] = 1` cho cây chưa có đáy nào ở trước.",
+          "Đáp án là max của `D2[i]` chứ không phải max của mọi trạng thái: dãy chưa tới đoạn đi xuống cuối chưa phải chữ M."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    // Bốn đoạn của chữ M; mỗi mảng là số cây nhiều nhất của dãy kết thúc ở cây i\n    // và cây i đang thuộc đoạn đó (0 nếu không có dãy nào như vậy):\n    //   A: đoạn tăng đầu    D1: đoạn giảm đầu    U2: đoạn tăng sau    D2: đoạn giảm cuối\n    vector<int> A(n, 1), D1(n, 0), U2(n, 0), D2(n, 0);\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < i; j++) {\n            if (h[j] < h[i]) {\n                A[i] = max(A[i], A[j] + 1);\n                int m = max(D1[j], U2[j]);               // đang ở đáy hoặc đang đi lên lần hai\n                if (m > 0) U2[i] = max(U2[i], m + 1);\n            } else if (h[j] > h[i]) {\n                // j làm đỉnh thứ nhất chỉ khi đoạn đi lên tới j có ít nhất 2 cây;\n                // nếu A[j] = 1 thì coi như không có dãy (giá trị 0)\n                int m = max(A[j] >= 2 ? A[j] : 0, D1[j]);\n                if (m > 0) D1[i] = max(D1[i], m + 1);\n                m = max(U2[j], D2[j]);\n                if (m > 0) D2[i] = max(D2[i], m + 1);\n            }\n        }\n        ans = max(ans, D2[i]);\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(N^2)"
+      },
+      "patterns": [
+        "n-vua-binh-phuong",
+        "QHĐ",
+        "LIS"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 15,
+      "constraints": "$h_i \\le 1000$ (và $N \\le 50000$)",
+      "targetComplexity": "O(N \\cdot H)",
+      "ladder": {
+        "hints": [
+          "Với $N = 50000$, lời giải trước tốn cỡ $2{,}5 \\cdot 10^9$ phép nên không kịp. Nhưng độ cao chỉ nhận tối đa 1000 giá trị. Điều đó nói gì về các cây đã xét mà cùng độ cao?",
+          "Với mọi cây đứng sau, hai cây cùng độ cao và cùng trạng thái chỉ khác nhau ở độ dài dãy kết thúc tại chúng. Em chỉ cần lưu gì cho mỗi độ cao và mỗi trạng thái? Khi xét cây mới thì cần duyệt những gì?",
+          "Nhìn lại công thức của st2: `D1[i]` lấy max của `A[j]` (khi `A[j] >= 2`) và `D1[j]` với cùng một điều kiện $h_j > h_i$. Hai trạng thái luôn được hỏi cùng nhau như vậy thì nên lưu riêng hay gộp vào một mảng? Làm tương tự cho `U2[i]` và `D2[i]`."
+        ],
+        "predict": {
+          "prompt": "Hai cây $j_1 < j_2$ cùng độ cao 7 và cùng đang ở đoạn đi lên đầu, với dãy dài nhất kết thúc ở chúng lần lượt là 3 và 5. Cây $i$ đứng sau cả hai và có $h_i = 9$. Để tính `A[i]`, cây nào trong hai cây trên có ích?",
+          "choices": [
+            "Cả hai đều phải xét, vì chúng đứng ở hai vị trí khác nhau",
+            "Chỉ cây $j_1$, vì đứng trước thì chắc chắn không bị lấn",
+            "Chỉ cây $j_2$: cùng độ cao nhưng dãy dài hơn, nên $j_1$ không bao giờ tốt hơn",
+            "Phải so sánh thêm khoảng cách từ $j_1$, $j_2$ đến $i$"
+          ],
+          "answer": 2,
+          "explain": "Điều kiện nối vào $i$ chỉ phụ thuộc độ cao ($7 < 9$), không phụ thuộc vị trí. Hai cây cùng độ cao thì cây có dãy dài hơn thay thế được cây kia ở mọi lần nối sau này. Vì vậy mỗi độ cao chỉ cần lưu giá trị lớn nhất của từng trạng thái, và cây mới hỏi tối đa 1000 ô thay vì $i - 1$ cây."
+        },
+        "keyIdea": "Hai cây cùng độ cao và cùng trạng thái thì cây có dãy dài hơn luôn không kém cây kia với mọi cây đứng sau, nên mỗi độ cao chỉ cần lưu giá trị tốt nhất. Dùng bốn mảng chỉ số theo độ cao, kích thước $1001$. `bA[v]` là độ dài lớn nhất của dãy kết thúc ở cây cao $v$ đang ở đoạn đi lên đầu. `bP[v]` là độ dài lớn nhất của dãy kết thúc ở cây cao $v$ mà cây kế tiếp được phép thấp hơn. Nó gồm dãy đang đi xuống ở đoạn đầu, và dãy đang đi lên đầu có ít nhất 2 cây. `bQ[v]` gộp dãy ở đoạn đi xuống đầu (cây $v$ là đáy) với dãy ở đoạn đi lên sau. `bR[v]` gộp dãy ở đoạn đi lên sau (cây $v$ là đỉnh thứ hai) với dãy ở đoạn đi xuống cuối. Đọc cây có độ cao $h$: `A = 1 + max(bA[v])` với $v < h$, `D1 = 1 + max(bP[v])` với $v > h$, `U2 = 1 + max(bQ[v])` với $v < h$, `D2 = 1 + max(bR[v])` với $v > h$. Riêng `D1`, `U2`, `D2` bằng 0 nếu max lấy ra là 0. Sau đó cập nhật các mảng tại chỉ số $h$ bằng max với các giá trị vừa tính, và đáp án là max của `D2`. Mỗi cây quét 999 độ cao khác nó (một vòng cho phía thấp, một vòng cho phía cao) nên tổng là $O(N \\cdot H)$ với $H = 1000$, khoảng $5 \\cdot 10^7$ lượt lặp, kịp trong 1 giây.",
+        "pitfalls": [
+          "Quét độ cao thấp hơn là $v < h$ chứ không phải $v \\le h$ (và độ cao cao hơn là $v > h$). Gộp cả $v = h$ thì hai cây cùng độ cao nối được với nhau: $h = (1, 1, 2, 1, 2, 1)$ cho 6 thay vì 5.",
+          "Mảng phải có $H + 1 = 1001$ phần tử vì độ cao 1000 dùng chỉ số 1000. Mảng 1000 phần tử làm ghi ra ngoài biên khi gặp cây cao 1000.",
+          "Độ cao được dùng thẳng làm chỉ số mảng nên lời giải này chỉ đúng khi $h_i \\le 1000$. Nộp nó cho subtask không giới hạn độ cao sẽ ghi ra ngoài biên mảng và báo lỗi chạy.",
+          "`bQ` và `bR` phải gộp hai trạng thái liền nhau. Nếu `bQ` chỉ chứa `U2`, thì không có cây nào làm đáy để bắt đầu đoạn đi lên sau, và đáp án luôn là 0."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int H = 1000;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    // Bốn mảng chỉ số theo độ cao v, giá trị là độ dài tốt nhất của dãy đã xét xong kết thúc ở cây cao v:\n    //   bA: đang ở đoạn tăng đầu        bP: có thể giảm tiếp ở đoạn giảm đầu (đỉnh đã đi lên ít nhất một bước, hoặc đang giảm)\n    //   bQ: có thể tăng tiếp ở đoạn tăng sau (đang ở đáy hoặc đang tăng)\n    //   bR: có thể giảm tiếp ở đoạn giảm cuối (đang ở đỉnh thứ hai hoặc đang giảm)\n    vector<int> bA(H + 1, 0), bP(H + 1, 0), bQ(H + 1, 0), bR(H + 1, 0);\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        int h;\n        cin >> h;\n        int ma = 0, mq = 0, mp = 0, mr = 0;\n        for (int v = 1; v < h; v++) {         // các cây thấp hơn h\n            ma = max(ma, bA[v]);\n            mq = max(mq, bQ[v]);\n        }\n        for (int v = h + 1; v <= H; v++) {    // các cây cao hơn h\n            mp = max(mp, bP[v]);\n            mr = max(mr, bR[v]);\n        }\n        int a = ma + 1;\n        int d1 = mp > 0 ? mp + 1 : 0;\n        int u2 = mq > 0 ? mq + 1 : 0;\n        int d2 = mr > 0 ? mr + 1 : 0;\n        bA[h] = max(bA[h], a);\n        if (a >= 2) bP[h] = max(bP[h], a);\n        bP[h] = max(bP[h], d1);\n        bQ[h] = max(bQ[h], max(d1, u2));\n        bR[h] = max(bR[h], max(u2, d2));\n        ans = max(ans, d2);\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(N \\cdot H)"
+      },
+      "patterns": [
+        "gia-tri-nho-mang-dem",
+        "QHĐ"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 15,
+      "constraints": "Không có ràng buộc thêm: $N \\le 50000$, $h_i \\le 10^9$",
+      "targetComplexity": "O(N \\log N)",
+      "ladder": {
+        "hints": [
+          "Viết ra thành lời hai việc mỗi cây làm với các mảng theo độ cao ở lời giải trước: nó hỏi gì, trên những ô nào, và ghi gì vào đâu. Phần nào làm lời giải chậm hoặc hỏng khi độ cao lên tới $10^9$?",
+          "Kết quả so sánh hai cây chỉ phụ thuộc cây nào cao hơn, không phụ thuộc cao hơn bao nhiêu. Có thể đổi độ cao thành số nào nhỏ hơn mà không làm thay đổi đáp án? Sau đó, thao tác hỏi ở gợi ý trước có dạng gì, và có cách nào làm nó nhanh hơn duyệt từng ô?",
+          "Truy vấn 'các cây cao hơn' là phần cuối của trục chứ không phải phần đầu. Làm sao dùng chung một loại truy vấn cho cả hai hướng?"
+        ],
+        "predict": {
+          "prompt": "Sau khi thay độ cao bằng hạng $1, \\ldots, m$ trong các độ cao khác nhau, cây có hạng $r$. Cấu trúc chỉ hỏi được max tiền tố, nên dùng hạng đảo $m + 1 - r$. Để lấy max trên mọi cây cao hơn (hạng gốc lớn hơn $r$), cần hỏi tiền tố nào của hạng đảo?",
+          "choices": [
+            "Tiền tố $1, \\ldots, m + 1 - r$",
+            "Tiền tố $1, \\ldots, m - r$",
+            "Tiền tố $1, \\ldots, r - 1$",
+            "Tiền tố $1, \\ldots, r$"
+          ],
+          "answer": 1,
+          "explain": "Cây cao hơn có hạng gốc lớn hơn $r$, nên hạng đảo nhỏ hơn $m + 1 - r$, tức là từ 1 đến $m - r$. Tiền tố đến $m + 1 - r$ gồm cả hạng đảo của chính cây này, làm cho hai cây cùng độ cao nối được với nhau. Hai đáp án còn lại là tiền tố của hạng gốc, tức các cây thấp hơn."
+        },
+        "keyIdea": "Ở lời giải trước mỗi truy vấn là max trên một đoạn đầu của trục độ cao: tiền tố cho các cây thấp hơn, hậu tố cho các cây cao hơn. Trục dài tới $10^9$ nhưng chỉ có tối đa $N$ giá trị xuất hiện, và phép so sánh chỉ phụ thuộc thứ tự giữa chúng. Vậy thay mỗi độ cao bằng hạng $1, \\ldots, m$ trong các độ cao khác nhau: sắp xếp, bỏ trùng rồi dùng `lower_bound`. Max trên tiền tố với cập nhật một điểm mà giá trị chỉ tăng làm được bằng cây Fenwick lấy max, mỗi thao tác $O(\\log N)$. Đặt `lowbit(i) = i & -i`, ô `t[i]` giữ max của các hạng từ `i - lowbit(i) + 1` đến `i`. Cập nhật hạng $i$ thì đi `i += i & -i` và lấy max ở mọi ô đi qua. Hỏi tiền tố $1, \\ldots, i$ thì đi `i -= i & -i` và lấy max các ô đi qua. Fenwick lấy max chỉ đúng khi giá trị tại một hạng không bao giờ giảm và chỉ hỏi tiền tố. Bài này thỏa cả hai: độ dài tốt nhất chỉ tăng, còn truy vấn hậu tố đổi thành tiền tố bằng cách đảo hạng. Giữ bốn cây Fenwick thay cho bốn mảng. Mỗi cây ứng với một kiểu nối tiếp nên có một chiều cố định. `bA` và `bQ` chờ cây sau cao hơn nên được hỏi từ phía thấp. `bP` và `bR` chờ cây sau thấp hơn nên được hỏi từ phía cao. Một cây có thể ghi vào nhiều cây Fenwick, chẳng hạn giá trị `D1` vừa ghi vào `bP` (đi xuống tiếp) vừa ghi vào `bQ` (làm đáy). `bA` và `bQ` tra theo hạng $r$ và hỏi tiền tố $1, \\ldots, r - 1$ cho các cây thấp hơn. `bP` và `bR` tra theo hạng đảo $m + 1 - r$, nên các cây cao hơn thành tiền tố $1, \\ldots, m - r$. Phần còn lại giống lời giải trước: quét độ cao thành một truy vấn, gán mảng thành một cập nhật. Tổng thời gian là $O(N \\log N)$.",
+        "pitfalls": [
+          "Truy vấn cho cây thấp hơn là `query(r - 1)`, không phải `query(r)`. Dùng `query(r)` cho phép nối hai cây cùng độ cao và cho đáp án lớn hơn thật, như $h = (1, 1, 2, 1, 2, 1)$ ra 6 thay vì 5.",
+          "Phải giữ điều kiện đoạn đi lên đầu có ít nhất 2 cây: chỉ cập nhật `bP` bằng độ dài đoạn đi lên đầu khi độ dài đó từ 2 trở lên. Quên điều này thì $h = (3, 2, 1, 2, 1, 3, 1)$ ra 6 thay vì 5.",
+          "Cập nhật Fenwick lấy max phải viết `t[i] = max(t[i], v)`, không gán `t[i] = v`. Một nút của cây Fenwick phụ trách nhiều hạng, gán thẳng sẽ ghi đè một giá trị tốt hơn đã lưu."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct MaxBit {                           // Fenwick lấy max trên tiền tố\n    vector<int> t;\n    explicit MaxBit(int m) : t(m + 1, 0) {}\n    void update(int i, int v) {\n        for (; i < (int)t.size(); i += i & -i) t[i] = max(t[i], v);\n    }\n    int query(int i) {                    // max của các vị trí 1..i, bằng 0 nếu i = 0\n        int r = 0;\n        for (; i > 0; i -= i & -i) r = max(r, t[i]);\n        return r;\n    }\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    vector<int> vals = h;                 // nén độ cao thành hạng 1..m\n    sort(vals.begin(), vals.end());\n    vals.erase(unique(vals.begin(), vals.end()), vals.end());\n    int m = vals.size();\n    // bA, bQ tra theo hạng (hỏi các cây thấp hơn); bP, bR tra theo hạng đảo (hỏi các cây cao hơn)\n    MaxBit bA(m), bP(m), bQ(m), bR(m);\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        int r = lower_bound(vals.begin(), vals.end(), h[i]) - vals.begin() + 1;\n        int rr = m + 1 - r;               // hạng đảo: cây cao hơn có hạng đảo nhỏ hơn\n        int a = bA.query(r - 1) + 1;\n        int mp = bP.query(rr - 1), mq = bQ.query(r - 1), mr = bR.query(rr - 1);\n        int d1 = mp > 0 ? mp + 1 : 0;\n        int u2 = mq > 0 ? mq + 1 : 0;\n        int d2 = mr > 0 ? mr + 1 : 0;\n        bA.update(r, a);\n        if (a >= 2) bP.update(rr, a);\n        bP.update(rr, d1);\n        bQ.update(r, max(d1, u2));\n        bR.update(rr, max(u2, d2));\n        ans = max(ans, d2);\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+        "diffFrom": "st3",
+        "complexity": "O(N \\log N)"
+      },
+      "patterns": [
+        "gia-tri-lon-n-nho",
+        "BIT",
+        "QHĐ"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 15
+      },
+      {
+        "subtask": "st2",
+        "minutes": 25
+      }
+    ],
+    "expectedPoints": 70,
+    "note": "Rủi ro mất điểm lớn nhất là đọc sai đề: mỗi đoạn có ít nhất hai cây tính cả cây đổi chiều, và mọi so sánh đều nghiêm ngặt. Sai một trong hai, ví dụ của đề vẫn ra 12 nên chạy thử không phát hiện được; phải tự dựng ví dụ nhỏ như hai ví dụ trong phần bẫy. Ai thạo dãy con tăng dài nhất có thể bỏ st1, viết thẳng st2 và lấy 70 điểm trong khoảng 30 phút. 70 điểm này là mục tiêu chính. Subtask st3 là phần thưởng thêm, dành khoảng 15 phút. Ngoài việc đổi chỉ số theo cây thành chỉ số theo độ cao, cần nhận ra trạng thái nào luôn được hỏi cùng nhau để gộp thành các mảng `bP`, `bQ`, `bR`. Subtask st4 cần thêm nén số và cây Fenwick lấy max, khoảng 20 phút nữa. Hết thời gian mà chưa đúng thì giữ bản đã đúng và chuyển bài khác. Bản st2 chạy quá 1 giây với $N = 50000$ nên không ăn được st3 và st4."
+  }
+}
