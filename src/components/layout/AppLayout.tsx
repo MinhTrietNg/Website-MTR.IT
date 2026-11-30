@@ -113,6 +113,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <Link to="/tien-do">Tiến độ của tôi</Link>
             <Link to="/de-thi">Kho đề</Link>
             <Link to="/so-tay">Sổ tay ăn điểm</Link>
+            <Link to="/lo-trinh">Lộ trình của em</Link>
             {subjects.map((o) => (
               <Link key={o.subject.id} to={`/hoc/${o.subject.id}`}>
                 {o.subject.title}

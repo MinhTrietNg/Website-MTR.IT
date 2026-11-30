@@ -11,6 +11,7 @@ const ExamListPage = lazy(() => import('./pages/ExamListPage'));
 const ExamProblemPage = lazy(() => import('./pages/ExamProblemPage'));
 const PlaybookPage = lazy(() => import('./pages/PlaybookPage'));
 const PlaybookPatternPage = lazy(() => import('./pages/PlaybookPatternPage'));
+const PathPage = lazy(() => import('./pages/PathPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/de-thi/:examId" element={<ExamProblemPage />} />
           <Route path="/so-tay" element={<PlaybookPage />} />
           <Route path="/so-tay/:patternId" element={<PlaybookPatternPage />} />
+          <Route path="/lo-trinh" element={<PathPage />} />
           <Route path="*"element={<NotFoundPage />} />
         </Routes>
       </Suspense>

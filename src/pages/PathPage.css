@@ -1,0 +1,743 @@
+/* Trang "Lộ trình của em": một cột như trang sổ tay và trang bài thi, chỉ dùng
+   token màu nên tự theo chế độ sáng/tối. */
+.lp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  /* Cùng bề rộng cột với trang kỳ thi để mép trái thẳng hàng. */
+  max-width: calc(52rem + 2 * var(--container-pad));
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+
+.lp *,
+.lp *::before,
+.lp *::after {
+  min-width: 0;
+}
+
+.lp a {
+  color: var(--accent);
+}
+
+.lp-head,
+.lp-section,
+.lp-result,
+.lp-diag,
+.lp-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lp-head {
+  gap: var(--space-3);
+}
+
+.lp-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.lp-lead {
+  max-width: 65ch;
+  color: var(--text-muted);
+}
+
+.lp-h2 {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+}
+
+.lp-h3 {
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+}
+
+.lp-h2:focus,
+.lp-h2:focus-visible {
+  outline: none;
+}
+
+.lp-muted {
+  color: var(--text-muted);
+}
+
+.lp-hint {
+  max-width: 65ch;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+.lp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* ---------- Chỉ báo tiến trình ---------- */
+.lp-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-progress__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.lp-progress__item.is-current {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.lp-progress__no {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-progress__item.is-current .lp-progress__no {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.lp-progress__item.is-done .lp-progress__no {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* ---------- Biểu mẫu ---------- */
+.lp-field {
+  min-inline-size: 0;
+}
+
+.lp-q {
+  padding: 0;
+  color: var(--text);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+}
+
+/* legend trong fieldset có card: đẩy xuống trong khung, không đè lên viền. */
+fieldset.lp-card > legend.lp-q {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-1);
+}
+
+fieldset.lp-card > legend.lp-q + * {
+  clear: both;
+}
+
+.lp-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lp-option,
+.lp-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  cursor: pointer;
+  line-height: var(--lh-tight);
+}
+
+.lp-option input,
+.lp-check input,
+.lp-choice input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.lp-input {
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.lp-input--short {
+  max-width: 12rem;
+}
+
+.lp-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.lp-error {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+/* Tóm tắt lỗi: danh sách liên kết tới từng ô, không chỉ dựa vào màu. */
+.lp-error-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--text);
+}
+
+.lp-error-summary__title {
+  font-weight: 700;
+}
+
+.lp-error-summary ul {
+  margin: 0;
+  padding-left: var(--space-5);
+  line-height: var(--lh-body);
+}
+
+.lp-error-summary a {
+  font-weight: 600;
+}
+
+/* Thẻ câu có lỗi: viền trái đỏ, kèm lời báo lỗi bằng chữ ngay trong thẻ. */
+.lp-card.has-error {
+  border-left: 3px solid var(--danger);
+}
+
+/* Ô đã học: mỗi chuyên đề một khối, mỗi chặng một nhóm có "chọn cả nhóm". */
+.lp-known {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lp-known__subject {
+  color: var(--text);
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+
+.lp-known__subject:focus {
+  outline: none;
+}
+
+/* Mỗi chặng là một <details> đóng sẵn; summary gồm tên, số đã chọn và nút. */
+.lp-stage,
+.lp-group {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.lp-stage__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  list-style: none;
+}
+
+.lp-stage__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Mũi tên đóng/mở tự vẽ để căn hàng với nội dung flex. */
+.lp-stage__summary::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.lp-stage[open] > .lp-stage__summary::before {
+  transform: rotate(45deg);
+}
+
+.lp-stage__title {
+  flex: 1 1 12rem;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.lp-stage__count {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-mini-btn {
+  /* Đẩy sát phải để vùng giữa dòng vẫn là chỗ bấm mở nhóm. */
+  margin-left: auto;
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lp-mini-btn:hover {
+  border-color: var(--accent);
+}
+
+.lp-stage > .lp-stage__topics {
+  padding: 0 var(--space-3) var(--space-2);
+}
+
+.lp-group {
+  padding: var(--space-2) var(--space-3);
+}
+
+.lp-group__title {
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-1);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+summary.lp-group__title {
+  display: list-item;
+  cursor: pointer;
+}
+
+.lp-stage__topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0 var(--space-4);
+}
+
+.lp-stage__topics .lp-check {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Nút ---------- */
+.lp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lp a.lp-btn {
+  color: var(--accent-contrast);
+}
+
+.lp .lp-btn--ghost,
+.lp a.lp-btn--ghost {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.lp .lp-btn--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--accent-contrast);
+}
+
+.lp-btn--fit {
+  align-self: flex-start;
+}
+
+.lp-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+}
+
+.lp-confirm > p:focus {
+  outline: none;
+}
+
+.lp-btn:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+}
+
+.lp-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.lp-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lp-skip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.lp-btn:focus-visible,
+.lp-link-btn:focus-visible,
+.lp-mini-btn:focus-visible,
+.lp summary:focus-visible,
+.lp-code:focus-visible,
+.lp-input:focus-visible,
+.lp-option input:focus-visible,
+.lp-check input:focus-visible,
+.lp-choice input:focus-visible,
+.lp a:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+/* ---------- Bài chẩn đoán ---------- */
+.lp-question__prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
+/* legend nằm trong khung thẻ, không đè lên viền. */
+.lp-question__no {
+  float: left;
+  width: 100%;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.lp-question__no + * {
+  clear: both;
+}
+
+/* Code nhiều lệnh trong đề: khối riêng, cuộn ngang trong khung. */
+.lp-code {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: var(--lh-body);
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.lp-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lp-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.lp-choice:hover {
+  border-color: var(--accent);
+}
+
+/* Đáp án đang chọn: viền dày, chữ đậm và dấu ✓, không chỉ khác màu. Bớt 1px
+   padding để bù viền dày, bố cục không nhảy. */
+.lp-choice.is-picked {
+  padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px);
+  border-width: 2px;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.lp-choice__text {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.lp-choice__mark {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---------- Kết quả ---------- */
+.lp-score__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.lp-score__big {
+  color: var(--text);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-score__unit {
+  color: var(--text-muted);
+}
+
+.lp-score__level {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.lp-score__label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lp-known-h {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.lp-known-sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+.lp-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lp-review-box__summary {
+  display: list-item;
+  min-height: var(--hit-min);
+  padding: var(--space-2) 0;
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lp-review-box[open] > .lp-review-box__summary {
+  margin-bottom: var(--space-2);
+}
+
+.lp-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-review__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.lp-review__item.is-correct {
+  border-left-color: var(--success);
+}
+
+.lp-review__item.is-wrong {
+  border-left-color: var(--danger);
+}
+
+.lp-review__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.lp-review__mark {
+  flex: 0 0 1.25em;
+  font-weight: 700;
+}
+
+.is-correct .lp-review__mark {
+  color: var(--success);
+}
+
+.is-wrong .lp-review__mark {
+  color: var(--danger);
+}
+
+.lp-review__line {
+  font-size: var(--fs-sm);
+}
+
+.lp-review__explain {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+/* ---------- Hồ sơ đã lưu ---------- */
+.lp-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3) var(--space-5);
+}
+
+.lp-summary dt {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.lp-summary dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lp-bullets {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+@media (max-width: 767px) {
+  .lp {
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  .lp-card {
+    padding: var(--space-4);
+  }
+
+  .lp-stage {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .lp-input--short {
+    max-width: none;
+  }
+
+  /* Màn hẹp: nút trải hết bề ngang để dễ bấm và không tràn. */
+  .lp-row > .lp-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Rất hẹp: thanh bước chỉ hiện nhãn của bước đang làm, các bước khác chỉ có số
+   (trình đọc màn hình vẫn đọc đủ nhãn). */
+@media (max-width: 399px) {
+  .lp-progress__item:not(.is-current) .lp-progress__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

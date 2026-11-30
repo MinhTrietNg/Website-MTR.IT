@@ -132,6 +132,16 @@ export default function SubjectMenu() {
           Sổ tay ăn điểm
           <span aria-hidden="true">→</span>
         </Link>
+        {/* Mobile: "Lộ trình của em" cũng chỉ có ở chân trang trên desktop. */}
+        <Link
+          to="/lo-trinh"
+          className="subject-menu__roadmap"
+          aria-current={pathname === '/lo-trinh' ? 'page' : undefined}
+          onClick={() => setOpen(false)}
+        >
+          Lộ trình của em
+          <span aria-hidden="true">→</span>
+        </Link>
         <div className="subject-menu__groups">
           {groups.map(({ track, items }) => (
             <section key={track.id} className="subject-menu__group" aria-labelledby={`${panelId}-${track.id}`}>
