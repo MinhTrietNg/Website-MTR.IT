@@ -208,6 +208,7 @@ function buildTrace(): TraceStep[] {
   const nHist: (number | null)[] = [N2, null, null, null, null];
   const cHist: (number | null)[] = [0, null, null, null, null];
   let round = 0; // số vòng while đã chạy xong
+  let askedZero = false;
   const digits = String(N2).split('');
   const board2 = (mark: 'n' | 'cnt' | 'cond' | 'none', caption = ''): BoardView => {
     const removed = round; // số chữ số cuối đã bị bỏ
@@ -270,6 +271,20 @@ function buildTrace(): TraceStep[] {
         board2('cond'),
         vars2(),
       );
+      // Điểm dừng: lần đầu n còn chữ số cuối là 0 (nhiễu: tưởng gặp 0 là dừng).
+      if (round > 0 && n % 10 === 0 && !askedZero) {
+        askedZero = true;
+        askNext(
+          steps[steps.length - 1],
+          `\`n = ${n}\` có chữ số cuối là 0. Máy kiểm \`while (n > 0)\`. ` +
+            'Chuyện gì xảy ra?',
+          `Chạy tiếp vòng ${round + 1}`,
+          ['Vòng while dừng vì gặp chữ số 0'],
+          0,
+          `Điều kiện so cả số n với 0, không xét chữ số cuối: ${n} > 0 đúng. ` +
+            'Vòng chỉ dừng khi n đúng bằng 0.',
+        );
+      }
     } else {
       push(
         L('while (n > 0)'),
@@ -333,16 +348,6 @@ function buildTrace(): TraceStep[] {
       board2('cnt'),
       vars2(),
     );
-    if (round === 2) {
-      askNext(
-        steps[steps.length - 1],
-        `Lệnh \`cnt++\` sắp chạy với \`cnt = ${oc}\`. Sau lệnh này \`cnt\` bằng mấy?`,
-        String(cnt),
-        [String(oc), String(oc + 2), '1'],
-        3,
-        `cnt++ nghĩa là cnt = cnt + 1, nên cnt tăng đúng 1: từ ${oc} lên ${cnt}.`,
-      );
-    }
   }
   push(
     [L('cout << "So chu so = "'), L('return 0;')],

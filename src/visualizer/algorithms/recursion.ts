@@ -336,20 +336,6 @@ function buildTrace(): TraceStep[] {
         `gen(${i}): i = ${i} > n = ${BITS}, cả ${BITS} bit đã được chọn nên dừng. ` +
           `In dãy ${s} (dãy thứ ${printed.length}) rồi quay lui về gen(${i - 1}).`,
       );
-      // Điểm dừng: dãy thứ 5 (nhiễu: đọc ngược, đổi bit cuối, thiếu bit).
-      if (printed.length === 5) {
-        const rev = s.split('').reverse().join('');
-        const flip = s.slice(0, -1) + (s.endsWith('0') ? '1' : '0');
-        askNext(
-          steps[steps.length - 1],
-          `Bước kế \`gen(${i})\` chạy. Dãy nào được in ra?`,
-          s,
-          [rev, flip, s.slice(0, -1)],
-          0,
-          `i = ${i} > n nên in x[1..${BITS}] theo thứ tự từ x[1]; x[${BITS}] vừa ` +
-            'được gán ở bước trước.',
-        );
-      }
       genStack.pop();
       return;
     }
@@ -374,19 +360,21 @@ function buildTrace(): TraceStep[] {
         [L('x[i] = c;'), L('gen(i + 1);')],
         `gen(${i}): ${why} Tiền tố hiện tại là ${prefix}, gọi gen(${i + 1}) để điền tiếp.`,
       );
-      // Điểm dừng: lần quay lui đầu tiên ở một tầng thấp hơn tầng lá.
+      // Điểm dừng: hai lần quay lui đầu tiên ở tầng thấp hơn tầng lá (lùi một
+      // tầng sau 001, lùi hai tầng sau 011).
       if (c === 1 && i < BITS) {
         backtracks += 1;
-        if (backtracks === 1) {
+        if (backtracks <= 2) {
           askNext(
             steps[steps.length - 1],
             `Vừa in \`${printed[printed.length - 1]}\`. Bước kế, lời gọi nào ` +
               'gán bit mới?',
             `gen(${i}) gán x[${i}] = 1`,
             [
-              `gen(${BITS}) gán x[${BITS}] = 2`,
-              `gen(${i + 1}) gán x[${i + 1}] = 1`,
+              `gen(${BITS}) gán x[${BITS}] = 1`,
               `gen(1) gán x[1] = 1`,
+              `gen(2) gán x[2] = 1`,
+              `gen(1) gán x[1] = 0`,
             ],
             2,
             `Các lời gọi từ gen(${i + 1}) trở xuống đã thử đủ 0 và 1 nên kết thúc; ` +

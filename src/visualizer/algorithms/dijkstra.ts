@@ -142,9 +142,10 @@ function buildTrace() {
   while (pq.length > 0) {
     const top = pq[0];
     const { d, u } = top;
-    // Câu hỏi lần lấy thứ 2 và 5: nhiễu là đỉnh nhãn nhỏ nhất, phần tử thứ hai
+    // Câu hỏi lần lấy thứ 5 (lần 2 quá hiển nhiên vì pq hiện sắp sẵn).
+    // Nhiễu là đỉnh nhãn nhỏ nhất, phần tử thứ hai
     pops++;
-    const askPop = pops === 2 || pops === 5;
+    const askPop = pops === 5;
     const pair = (e: PqEntry) => `(${e.d}, ${e.u})`;
     const byLabel = [...pq].sort((a, b) => Number(a.u) - Number(b.u))[0];
     const popWrong = [byLabel, pq[1], pq[pq.length - 1]]
@@ -167,9 +168,11 @@ function buildTrace() {
       const prev = rec.edges[edgeId];
       const vars = { d: String(d), u, v, w: String(w) };
       const cand = dist[u] + w;
-      // Câu hỏi ở lần xét cạnh thứ 3, 6, 9: dist[v] sau bước này bằng mấy?
-      relaxes++;
-      const askRelax = relaxes % 3 === 0 && relaxes <= 9;
+      // Câu hỏi ở lần xét cạnh thứ 3, 6, 9 tới đỉnh CHƯA chốt: dist[v] sau bước
+      // này bằng mấy? Bỏ qua đỉnh đã chốt vì đáp án luôn là "giữ nguyên".
+      const settled = rec.nodes[v] === 'done';
+      if (!settled) relaxes++;
+      const askRelax = !settled && relaxes % 3 === 0 && relaxes <= 9;
       const oldDist = dist[v];
       const relaxQ = () => {
         if (!askRelax) return;

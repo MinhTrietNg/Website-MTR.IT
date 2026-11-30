@@ -143,6 +143,25 @@ function buildTrace(): TraceStep[] {
               : 'Không còn else if nào nữa nên chuyển xuống else.'),
         k,
       );
+      // Điểm dừng: lần chạy 3, điều kiện kiểm đầu tiên (nhiễu: nhảy thẳng tới
+      // nhánh "nhìn là biết đúng").
+      if (run === 2 && k === 0) {
+        const lastTrue = LIMITS.findIndex((x) => d !== null && d >= x);
+        askNext(
+          steps[steps.length - 1],
+          `Lần chạy ${run + 1}: \`d = ${d}\`. Máy kiểm điều kiện nào trước tiên?`,
+          `\`${CONDS[0]}\` (dòng \`if\` đầu tiên)`,
+          [
+            lastTrue < 0
+              ? 'Nhảy thẳng xuống `else`'
+              : `\`${CONDS[lastTrue]}\` (vì nó đúng)`,
+            `\`${CONDS[2]}\` (gần ${d} nhất)`,
+          ],
+          0,
+          'Máy luôn kiểm từ điều kiện trên cùng trở xuống, kể cả khi ta nhìn qua ' +
+            'đã biết nó sai. Không có lệnh nào nhảy thẳng tới nhánh đúng.',
+        );
+      }
       // Điểm dừng: lần chạy 2, điều kiện else if thứ nhất.
       if (run === 1 && k === 1) {
         const yes = `Đúng: in "${OUTS[k]}"`;
@@ -225,19 +244,6 @@ function buildTrace(): TraceStep[] {
             'điểm 9 không bị xếp thành "Kha".'
           : ''),
     );
-    if (run === 1) {
-      const checked = Math.min(hit + 1, 3);
-      askNext(
-        steps[steps.length - 1],
-        `Lần chạy với \`d = ${d}\` sắp kết thúc. Máy đã kiểm bao nhiêu điều kiện?`,
-        String(checked),
-        ['1', '4', String(hit)],
-        2,
-        'Máy kiểm từ trên xuống và dừng ở điều kiện đúng đầu tiên' +
-          (hit < 3 ? ` (\`${CONDS[hit]}\`)` : '') +
-          '; else không có điều kiện để kiểm.',
-      );
-    }
   }
   return steps;
 }

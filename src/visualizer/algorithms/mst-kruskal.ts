@@ -163,17 +163,9 @@ function buildTrace(): TraceStep[] {
         (a === b ? ': cùng gốc.' : ': khác gốc, tức hai đỉnh đang ở hai thành phần khác nhau.'),
       changed,
     );
-    // Câu hỏi: i = 1, 5, 9 hỏi gốc; i = 3, 6, 9... hỏi nhận hay loại cạnh.
-    if (i % 4 === 1) {
-      attachPredict(
-        steps,
-        `\`find(${u})\` trả về bao nhiêu? (nhìn \`par[]\` hiện tại)`,
-        String(a),
-        [String(u), String(before[u]), String(b), String(v)],
-        i % 3,
-        `Đi theo par[] từ ${u} cho tới đỉnh x có par[x] = x; đó là gốc ${a}. par[${u}] chỉ là cha trực tiếp, chưa chắc là gốc.`,
-      );
-    } else if (i > 0 && i % 3 === 0) {
+    // Câu hỏi nhận hay loại cạnh ở i = 3, 5, 6 (i = 5 là cạnh bị loại). Câu hỏi
+    // gốc cũ chỉ hỏi tại đỉnh tự là gốc nên quá hiển nhiên, đã tắt.
+    if (i === 3 || i === 5 || i === 6) {
       const keep = `Nhận cạnh (${u}, ${v})`;
       const drop = `Loại cạnh (${u}, ${v})`;
       attachPredict(
@@ -181,7 +173,7 @@ function buildTrace(): TraceStep[] {
         `Cạnh (${u}, ${v}) w = ${w} có được nhận vào cây khung không?`,
         a === b ? drop : keep,
         [a === b ? keep : drop],
-        i % 3 === 0 ? 0 : 1,
+        i === 6 ? 1 : 0,
         a === b
           ? `${u} và ${v} cùng gốc ${a} nên đã liên thông; thêm cạnh sẽ tạo chu trình dù trọng số nhỏ.`
           : `Gốc của ${u} là ${a}, của ${v} là ${b}: khác thành phần nên cạnh không tạo chu trình và được nhận.`,

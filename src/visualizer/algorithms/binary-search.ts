@@ -157,8 +157,9 @@ function buildTrace(): TraceStep[] {
     while (lo <= hi) {
       iter++;
       mid = lo + Math.floor((hi - lo) / 2);
-      // Hỏi mid ở hai vòng đầu của lần gọi thứ nhất và vòng 2 của lần gọi sau.
-      if ((firstCall && iter <= 2) || (!firstCall && iter === 2)) {
+      // Hỏi mid ở vòng 3 của mỗi lần gọi: đoạn còn 2 phần tử nên thấy rõ phép chia
+      // làm tròn xuống, và không đứng sát câu hỏi nhánh rẽ ở vòng 1.
+      if (iter === 3) {
         ask(
           buildPrediction(
             `Đoạn còn xét là [${lo}, ${hi}]. \`mid\` sẽ bằng mấy?`,

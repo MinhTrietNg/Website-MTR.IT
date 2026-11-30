@@ -251,13 +251,23 @@ function buildTrace(): TraceStep[] {
         L('if (a == b) return false;'),
         `Hai gốc trùng nhau (đều là ${ra}), tức ${a} và ${b} đã cùng một tập, nên unite trả về false.`,
       );
+      // Câu hỏi khi hai đỉnh đã cùng tập: tránh để mọi câu gộp đều rơi vào sz bằng nhau.
+      attachPredict(
+        steps,
+        `\`find(${a})\` = ${ra} và \`find(${b})\` = ${rb}. \`unite(${a}, ${b})\` làm gì tiếp?`,
+        'Trả về false, không gộp gì',
+        [`Gán par[${rb}] = ${ra} rồi cộng sz[${ra}]`, `Gắn gốc ${ra} vào ${b}`],
+        1,
+        `Cùng gốc nghĩa là ${a} và ${b} đã chung một tập. Nếu không dừng, sz[${ra}] bị cộng gấp đôi.`,
+      );
       continue;
     }
     let x = ra;
     let y = rb;
-    // Câu hỏi ở lần gộp thật thứ 3, 5, 7: gốc nào làm cha?
+    // Câu hỏi ở lần gộp thật thứ 3: gốc nào làm cha? Mọi phép gộp của dữ liệu
+    // này đều có sz bằng nhau, nên chỉ hỏi một lần để không lặp cùng đáp án.
     merges++;
-    const askMerge = merges === 3 || merges === 5 || merges === 7;
+    const askMerge = merges === 3;
     const big = sz[ra] < sz[rb] ? rb : ra;
     const small = big === ra ? rb : ra;
     const mergeQ = () => {

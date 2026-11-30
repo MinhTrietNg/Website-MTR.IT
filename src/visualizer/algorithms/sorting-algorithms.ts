@@ -81,6 +81,7 @@ function buildTrace(): TraceStep[] {
   let cmpMerge = 0;
   let cmpIns = 0;
   let detailCmp = 0; // số lần so sánh trộn có chụp bước
+  let leftAsked = false; // đã hỏi một lần so sánh mà nửa trái thắng
 
   // Trạng thái hiển thị, đặt lại trước mỗi snapshot.
   let aSt: CellState[] = [];
@@ -212,9 +213,12 @@ function buildTrace(): TraceStep[] {
       cmpMerge += 1;
       const ai = a[i];
       const aj = a[j];
-      // Câu hỏi ở lần so sánh trộn (có chụp) thứ 2, 6, 10: lấy số nào vào tmp?
+      // Câu hỏi ở lần so sánh trộn (có chụp) thứ 2, 10 và lần đầu sau đó mà nửa
+      // trái thắng, để đáp án không lần nào cũng là nửa phải.
       if (detail) detailCmp += 1;
-      const askMerge = detail && (detailCmp === 2 || detailCmp === 6 || detailCmp === 10);
+      const askLeft = detail && !leftAsked && detailCmp > 3 && ai <= aj;
+      if (askLeft) leftAsked = true;
+      const askMerge = detail && (detailCmp === 2 || detailCmp === 10 || askLeft);
       const leftText = `${ai} (a[${i}], nửa trái)`;
       const rightText = `${aj} (a[${j}], nửa phải)`;
       const prompt =
@@ -227,7 +231,7 @@ function buildTrace(): TraceStep[] {
           prompt,
           ai <= aj ? leftText : rightText,
           [ai <= aj ? rightText : leftText],
-          detailCmp === 6 ? 1 : 0,
+          askLeft ? 1 : 0,
           ai <= aj
             ? `Điều kiện \`a[i] <= a[j]\` đúng (${ai} ≤ ${aj}) nên lấy số của nửa trái; khi bằng nhau cũng lấy nửa trái để giữ ổn định.`
             : `${ai} > ${aj} nên điều kiện sai, rơi vào nhánh \`else\`: lấy số nhỏ hơn ở nửa phải.`,
@@ -363,8 +367,8 @@ function buildTrace(): TraceStep[] {
       [L('while (j >= 0 && b[j] > key)'), L('b[j + 1] = key;')],
       `${moved}. Đặt ${key} vào b[${j + 1}]. Lượt này tốn ${used} phép so sánh.`,
     );
-    // Câu hỏi ở lượt i = 3 và 6: key được đặt vào ô nào?
-    if (i === 3 || i === 6) {
+    // Câu hỏi ở lượt i = 3 và 7: key được đặt vào ô nào? (hai đáp án khác nhau)
+    if (i === 3 || i === 7) {
       attachPredict(
         steps,
         `Chèn key = ${key} vào đoạn đã tăng b[0..${i - 1}]. key sẽ nằm ở ô nào?`,

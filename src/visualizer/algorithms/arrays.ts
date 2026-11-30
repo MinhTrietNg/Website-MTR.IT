@@ -126,9 +126,13 @@ function buildTrace(): TraceStep[] {
       'Không đặt best = 0, vì nếu mảng toàn số âm thì đáp án sẽ sai.',
     'default',
   );
-  // Điểm dừng ở bước so sánh: chỉ hỏi tại i = 3 và i = 7 (có ca bằng nhau).
+  // Điểm dừng ở bước so sánh: chỉ hỏi ở lần đầu gặp ca bằng nhau (a[i] == best).
+  let askedTie = false;
+  // Số lần vào if; hỏi hai lệnh gán ở lần cập nhật thứ hai (lần đầu là i = 1).
+  let updates = 0;
   const askCompare = (v: number, b: number, p: number): void => {
-    if (i !== 3 && i !== 7) return;
+    if (v !== b || askedTie) return;
+    askedTie = true;
     const yes = `Đúng: vào if, best = ${v}, pos = ${i}`;
     const no = `Sai: bỏ qua, giữ best = ${b}, pos = ${p}`;
     askNext(
@@ -156,9 +160,23 @@ function buildTrace(): TraceStep[] {
         `i = ${i}: so sánh a[${i}] = ${v} với best = ${old}. ${v} > ${old} là ĐÚNG ` +
           'nên vào trong if.',
       );
+      // Điểm dừng: ô đầu tiên vòng for đem so (nhiễu: so lại a[0] với chính nó).
+      if (i === 1) {
+        askNext(
+          steps[steps.length - 1],
+          `Đang có \`best = a[0] = ${old}\`. Vòng \`for\` bắt đầu: lần so sánh ` +
+            '`a[i] > best` đầu tiên dùng ô nào?',
+          `a[1] = ${A[1]}`,
+          [`a[0] = ${A[0]}`, `a[${n - 1}] = ${A[n - 1]}`],
+          1,
+          'Vòng for bắt đầu từ i = 1, vì a[0] đã nằm sẵn trong best; so a[0] với ' +
+            'chính nó là thừa.',
+        );
+      }
       askCompare(v, old, oldPos);
       best = v;
       pos = i;
+      updates++;
       bestHist[i] = best;
       snap(
         [L('best = a[i];'), L('pos = i;')],
@@ -167,8 +185,8 @@ function buildTrace(): TraceStep[] {
         'swap',
         true,
       );
-      // Điểm dừng: hai lệnh gán trong if ở i = 5 (nhiễu: quên gán pos, đảo chỗ).
-      if (i === 5) {
+      // Điểm dừng: hai lệnh gán ở lần vào if thứ hai (nhiễu: quên gán pos, đảo chỗ).
+      if (updates === 2) {
         askNext(
           steps[steps.length - 1],
           `\`a[${i}] = ${v}\` > \`best = ${old}\` nên vào trong if. ` +
