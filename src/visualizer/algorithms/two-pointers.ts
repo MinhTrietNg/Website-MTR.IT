@@ -3,8 +3,11 @@ import type {
   BoardView,
   CellState,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt, inputList } from '../customInput';
 
 const code = `// Đoạn con dài nhất có tổng <= S, mọi a[i] > 0
 int longestWindow(const vector<int>& a, long long S) {
@@ -28,8 +31,53 @@ int longestWindow(const vector<int>& a, long long S) {
     return best;
 }`;
 
-const A = [2, 1, 3, 2, 4, 1, 1, 3, 2, 1];
-const S = 7;
+const SAMPLE_A = [2, 1, 3, 2, 4, 1, 1, 3, 2, 1];
+const SAMPLE_S = 7;
+
+/** Ô nhập "Dữ liệu của em": dãy số dương và ngưỡng S. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Dãy a (số dương)',
+      kind: 'int-list',
+      default: SAMPLE_A,
+      min: 1,
+      max: 50,
+      rangeWhy: 'vì hai con trỏ chỉ đúng khi mọi a[i] > 0 (thêm số thì tổng luôn tăng)',
+      minLength: 2,
+      maxLength: 16,
+      hint: '2 đến 16 số từ 1 đến 50, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+    {
+      id: 'S',
+      label: 'Ngưỡng tổng S',
+      kind: 'int',
+      default: SAMPLE_S,
+      min: 1,
+      max: 200,
+      hint: 'Một số nguyên từ 1 đến 200, không nhỏ hơn số lớn nhất của a.',
+    },
+  ],
+  check: (v) => {
+    const a = v.a;
+    const S = v.S;
+    if (!Array.isArray(a) || typeof S !== 'number') return [];
+    const k = a.findIndex((x) => x > S);
+    if (k < 0) return [];
+    const why = 'nếu không, cửa sổ chứa số đó luôn vượt S và phải co tới rỗng';
+    return [
+      {
+        field: 'S',
+        message: `S phải ≥ mọi số của a, ${why}; số thứ ${k + 1} của a (${a[k]}) lớn hơn S = ${S}.`,
+      },
+      {
+        field: 'a',
+        message: `Mỗi số phải ≤ S = ${S}, ${why}; số thứ ${k + 1} (${a[k]}) lớn hơn S.`,
+      },
+    ];
+  },
+};
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -54,7 +102,9 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputList(data, 'a', SAMPLE_A);
+  const S = inputInt(data, 'S', SAMPLE_S);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -213,6 +263,7 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

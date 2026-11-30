@@ -25,6 +25,15 @@ export interface ControlsProps {
     answered: number;
     onToggle: () => void;
   };
+  /** Nút "Dữ liệu của em"; bỏ trống khi mô phỏng không cho nhập dữ liệu. */
+  input?: {
+    open: boolean;
+    /** Đang chạy với dữ liệu riêng (không phải dữ liệu mẫu). */
+    custom: boolean;
+    onToggle: () => void;
+    /** id của bảng nhập, cho `aria-controls`. */
+    panelId: string;
+  };
 }
 
 function Icon({ children }: { children: ReactNode }) {
@@ -107,6 +116,18 @@ const I = {
         strokeLinejoin="round"
       />
       <circle cx="8" cy="13" r="1.1" fill="currentColor" />
+    </Icon>
+  ),
+  data: (
+    <Icon>
+      <path
+        d="M2.8 4.2h10.4M2.8 8h6.4M2.8 11.8h4.4M11.4 9.4l2 2-3.4 3.4H8v-2z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Icon>
   ),
   collapse: (
@@ -206,6 +227,20 @@ export default function Controls(p: ControlsProps) {
       </div>
 
       <div className="viz-controls__tools">
+        {p.input && (
+          <button
+            type="button"
+            className={`viz-btn viz-controls__input${p.input.custom ? ' viz-controls__input--custom' : ''}`}
+            onClick={p.input.onToggle}
+            aria-expanded={p.input.open}
+            aria-controls={p.input.panelId}
+            aria-label={p.input.custom ? 'Dữ liệu của em (đang chạy dữ liệu riêng)' : 'Dữ liệu của em'}
+            title={p.input.custom ? 'Dữ liệu của em: đang chạy dữ liệu riêng' : 'Nhập dữ liệu của em'}
+          >
+            {I.data}
+            <span className="viz-hide-sm">Dữ liệu của em</span>
+          </button>
+        )}
         {p.predict && (
           <button
             type="button"

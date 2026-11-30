@@ -5,8 +5,12 @@ import type {
   BoardView,
   CellState,
   TraceStep,
+  VizInputIssue,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt, inputList } from '../customInput';
 
 const code = `const int N = 1005;
 int n, m;
@@ -40,12 +44,66 @@ long long query(int x1, int y1, int x2, int y2) {
 }`;
 
 /** Mảng một chiều (đánh số từ 1), mở rộng ví dụ 3 1 4 1 5 của bài. */
-const ARR = [3, 1, 4, 1, 5, 9, 2];
+const SAMPLE_ARR = [3, 1, 4, 1, 5, 9, 2];
 /** Truy vấn một chiều [l, r]; truy vấn 2 có l = 1 nên dùng tới pre[0]. */
-const QUERIES_1D: [number, number][] = [
+const SAMPLE_QUERIES_1D: [number, number][] = [
   [2, 4],
   [1, 5],
 ];
+
+/** Ô nhập "Dữ liệu của em": mảng một chiều và một truy vấn [l, r]; lưới 2D giữ mẫu. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Mảng a (a[1] đến a[n])',
+      kind: 'int-list',
+      default: SAMPLE_ARR,
+      min: -99,
+      max: 99,
+      minLength: 3,
+      maxLength: 12,
+      hint: '3 đến 12 số từ -99 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+    {
+      id: 'l',
+      label: 'Truy vấn: l',
+      kind: 'int',
+      default: SAMPLE_QUERIES_1D[0][0],
+      min: 1,
+      max: 12,
+      rangeWhy: 'vì mảng a đánh số từ 1',
+      hint: 'Đầu đoạn, 1 ≤ l ≤ r.',
+    },
+    {
+      id: 'r',
+      label: 'Truy vấn: r',
+      kind: 'int',
+      default: SAMPLE_QUERIES_1D[0][1],
+      min: 1,
+      max: 12,
+      rangeWhy: 'vì mảng a có tối đa 12 phần tử',
+      hint: 'Cuối đoạn, r ≤ n (số phần tử của a).',
+    },
+  ],
+  check: (v) => {
+    const issues: VizInputIssue[] = [];
+    const { a, l, r } = v;
+    if (Array.isArray(a) && typeof r === 'number' && r > a.length) {
+      issues.push({
+        field: 'r',
+        message: `r phải ≤ n = ${a.length} vì a chỉ có ${a.length} phần tử, không có a[${r}].`,
+      });
+    }
+    if (typeof l === 'number' && typeof r === 'number' && l > r) {
+      issues.push({
+        field: 'l',
+        message: `l phải ≤ r để đoạn a[l..r] có ít nhất một phần tử; đang có l = ${l} > r = ${r}.`,
+      });
+    }
+    return issues;
+  },
+};
 
 /** Lưới 6x6 (đánh số từ 1 khi tính toán). */
 const GRID = [
@@ -86,7 +144,15 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const ARR = inputList(data, 'a', SAMPLE_ARR);
+  // Dữ liệu riêng: truy vấn của em, thêm [1, r] khi l > 1 để vẫn thấy vai trò pre[0].
+  let QUERIES_1D = SAMPLE_QUERIES_1D;
+  if (data) {
+    const l = inputInt(data, 'l', 1);
+    const r = inputInt(data, 'r', ARR.length);
+    QUERIES_1D = l > 1 ? [[l, r], [1, r]] : [[l, r]];
+  }
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -551,6 +617,7 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

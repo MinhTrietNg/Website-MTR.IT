@@ -4,8 +4,12 @@ import type {
   BoardRow,
   CellState,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputList } from '../customInput';
+import { VIZ_LIMITS } from '../constants';
 
 const code = [
   'int a[N], b[N], tmp[N];',
@@ -36,7 +40,7 @@ const code = [
   '    }',
   '}',
   '',
-  '// main: a = b = {7, 3, 8, 5, 1, 6, 2, 4};',
+  '// main: a = b = dãy đầu vào (hàng a và b trên cảnh);',
   '//       mergeSort(0, n - 1); insertionSort(n);',
 ].join('\n');
 
@@ -47,8 +51,25 @@ const L = (needle: string): number => {
   return k + 1;
 };
 
-const DATA = [7, 3, 8, 5, 1, 6, 2, 4];
-const N = DATA.length;
+const SAMPLE_DATA = [7, 3, 8, 5, 1, 6, 2, 4];
+
+/** Ô nhập "Dữ liệu của em": dãy cần sắp. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Dãy cần sắp',
+      kind: 'int-list',
+      default: SAMPLE_DATA,
+      min: 1,
+      max: 99,
+      rangeWhy: 'vì mỗi số được vẽ thành một cột cao theo giá trị',
+      minLength: 2,
+      maxLength: 12,
+      hint: '2 đến 12 số từ 1 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+  ],
+};
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -73,7 +94,9 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const DATA = inputList(data, 'a', SAMPLE_DATA);
+  const N = DATA.length;
   const steps: TraceStep[] = [];
   const a = DATA.slice();
   const b = DATA.slice();
@@ -306,7 +329,7 @@ function buildTrace(): TraceStep[] {
     ];
     tPtr = [];
     vars = { l: String(l), r: String(r) };
-    const how = detail
+    const how = detail || len !== 2
       ? `Trộn xong ${len} phần tử`
       : `Trộn hai phần tử ${before.replace(', ', ' và ')} (${leftOver ? 'đổi chỗ' : 'giữ nguyên'})`;
     snap(
@@ -384,11 +407,15 @@ function buildTrace(): TraceStep[] {
   for (let k = 0; k < N; k++) bSt[k] = 'sorted';
   vars = {};
   caption = 'Cả hai hàng đều đã tăng dần.';
+  const tail =
+    ` Merge sort dùng ${cmpMerge} phép so sánh, insertion sort ` +
+    `dùng ${cmpIns}. Insertion sort phải đẩy từng số qua mọi số lớn hơn đứng trước (O(n²) khi dãy lộn xộn), ` +
+    'còn merge sort luôn O(n log n) nhưng cần thêm mảng tmp.';
+  const full = `Cả hai cách đều cho {${a.join(', ')}}.${tail}`;
+  // Dãy dài (dữ liệu của em) thì bỏ phần liệt kê để lời dẫn không quá dài.
   snap(
     L('// main'),
-    `Cả hai cách đều cho {${a.join(', ')}}. Merge sort dùng ${cmpMerge} phép so sánh, insertion sort ` +
-      `dùng ${cmpIns}. Insertion sort phải đẩy từng số qua mọi số lớn hơn đứng trước (O(n²) khi dãy lộn xộn), ` +
-      'còn merge sort luôn O(n log n) nhưng cần thêm mảng tmp.',
+    [...full].length <= VIZ_LIMITS.stepDescMax ? full : `Cả hai cách đều cho cùng một dãy tăng dần.${tail}`,
   );
   return steps;
 }
@@ -399,6 +426,7 @@ const sortingAlgorithms: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

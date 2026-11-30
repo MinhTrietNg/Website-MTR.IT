@@ -7,8 +7,12 @@ import type {
   StructureItem,
   StructureView,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt, inputList } from '../customInput';
+import { VIZ_LIMITS } from '../constants';
 
 const code = `const int MAXN = 105, MAXW = 1005;
 int n, W;                  // số vật, sức chứa túi
@@ -43,10 +47,65 @@ vector<int> traceItems() {
 }`;
 
 /** 4 vật, sức chứa 7. Tham lam theo v/w lấy vật 4 rồi vật 1 (= 8), sai. */
-const WT = [0, 1, 3, 4, 5];
-const VAL = [0, 1, 4, 5, 7];
-const NI = 4;
-const CAP = 7;
+const SAMPLE_W = [1, 3, 4, 5];
+const SAMPLE_V = [1, 4, 5, 7];
+const SAMPLE_CAP = 7;
+
+/** Ô nhập "Dữ liệu của em": khối lượng, giá trị từng vật và sức chứa túi. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'w',
+      label: 'Khối lượng w[1..n]',
+      kind: 'int-list',
+      default: SAMPLE_W,
+      min: 1,
+      max: 12,
+      minLength: 1,
+      maxLength: 6,
+      rangeWhy: 'vì bảng chỉ có các cột sức chứa từ 0 đến 12',
+      hint: '1 đến 6 vật, mỗi khối lượng từ 1 đến 12.',
+    },
+    {
+      id: 'v',
+      label: 'Giá trị v[1..n]',
+      kind: 'int-list',
+      default: SAMPLE_V,
+      min: 0,
+      max: 99,
+      minLength: 1,
+      maxLength: 6,
+      hint: 'Cùng số lượng với w, mỗi giá trị từ 0 đến 99.',
+    },
+    {
+      id: 'W',
+      label: 'Sức chứa túi W',
+      kind: 'int',
+      default: SAMPLE_CAP,
+      min: 1,
+      max: 12,
+      rangeWhy: 'vì mỗi sức chứa từ 0 đến W là một cột của bảng',
+      hint: 'Một số nguyên từ 1 đến 12.',
+    },
+  ],
+  check: (d) => {
+    if (!Array.isArray(d.w) || !Array.isArray(d.v)) return [];
+    const nw = d.w.length;
+    const nv = d.v.length;
+    if (nw === nv) return [];
+    const why = `Mỗi vật cần đúng một cặp (w, v) nên hai ô phải có cùng số lượng; `;
+    return [
+      { field: 'w', message: `${why}ô này có ${nw} khối lượng, ô giá trị có ${nv} số.` },
+      { field: 'v', message: `${why}ô này có ${nv} giá trị, ô khối lượng có ${nw} số.` },
+    ];
+  },
+};
+
+/** "2", "2 và 3", "1, 2 và 3". */
+function joinVi(xs: readonly (number | string)[]): string {
+  if (xs.length <= 1) return xs.join('');
+  return `${xs.slice(0, -1).join(', ')} và ${xs[xs.length - 1]}`;
+}
 
 type Key = string; // "i,c"
 const key = (i: number, c: number): Key => `${i},${c}`;
@@ -74,7 +133,12 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  // Vật đánh số từ 1: ô 0 của WT, VAL bỏ trống.
+  const WT = [0, ...inputList(data, 'w', SAMPLE_W)];
+  const VAL = [0, ...inputList(data, 'v', SAMPLE_V)];
+  const NI = WT.length - 1;
+  const CAP = inputInt(data, 'W', SAMPLE_CAP);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -334,12 +398,40 @@ function buildTrace(): TraceStep[] {
   chosen.reverse();
   const tw = chosen.reduce((s, x) => s + WT[x], 0);
   const tv = chosen.reduce((s, x) => s + VAL[x], 0);
+  // Tham lam theo tỉ lệ v/w (bằng nhau thì vật số nhỏ trước) để so với quy hoạch động.
+  const order = Array.from({ length: NI }, (_, k) => k + 1).sort(
+    (p, q) => VAL[q] * WT[p] - VAL[p] * WT[q] || p - q,
+  );
+  const picks: number[] = [];
+  let room = CAP;
+  let greedy = 0;
+  for (const i of order) {
+    if (WT[i] > room) continue;
+    picks.push(i);
+    room -= WT[i];
+    greedy += VAL[i];
+  }
+  const pickText =
+    picks.length === 0
+      ? 'không lấy được vật nào'
+      : picks.length <= 2
+        ? `lấy ${picks.map((x) => `vật ${x}`).join(' rồi ')}`
+        : `lấy các vật ${joinVi(picks)}`;
+  const greedyText =
+    greedy < ans
+      ? `Tham lam theo tỉ lệ v/w sẽ ${pickText} chỉ được ${greedy}, nên cần quy hoạch động.`
+      : `Tham lam theo v/w cũng được ${greedy} ở dữ liệu này, nhưng có dữ liệu làm nó sai.`;
+  const result =
+    (chosen.length > 0
+      ? `Kết quả: lấy vật ${joinVi(chosen)}, tổng khối lượng ${tw} ≤ ${CAP}, `
+      : 'Kết quả: không lấy vật nào, ') +
+    `tổng giá trị ${tv} = dp[${NI}][${CAP}]. ${greedyText}`;
+  const tip =
+    ' Khi nén còn mảng một chiều dp[c], cho c chạy từ W về w[i] để mỗi vật chỉ dùng một lần.';
   snap(
     L('return chosen'),
-    `Kết quả: lấy vật ${chosen.join(' và ')}, tổng khối lượng ${tw} ≤ ${CAP}, ` +
-      `tổng giá trị ${tv} = dp[${NI}][${CAP}]. Tham lam theo tỉ lệ v/w sẽ ` +
-      'lấy vật 4 rồi vật 1 chỉ được 8, nên cần quy hoạch động. Khi nén còn ' +
-      'mảng một chiều dp[c], cho c chạy từ W về w[i] để mỗi vật chỉ dùng một lần.',
+    // Lời dẫn quá dài (dữ liệu của em) thì bỏ câu mẹo nén bảng.
+    [...result + tip].length <= VIZ_LIMITS.stepDescMax ? result + tip : result,
     noMarks,
     noPtrs,
     { 'dp[n][W]': String(ans) },
@@ -353,6 +445,7 @@ const knapsack: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

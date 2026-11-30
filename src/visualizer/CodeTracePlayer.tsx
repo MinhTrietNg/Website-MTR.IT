@@ -1,7 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { loadVisualization } from './registry';
-import type { AlgorithmVisualization, CellState, StructureView, TraceStep } from './types';
+import type {
+  AlgorithmVisualization,
+  CellState,
+  StructureView,
+  TraceStep,
+  VizInputValues,
+} from './types';
+import InputPanel from './components/InputPanel';
 import CodePanel from './components/CodePanel';
 import GraphCanvas from './components/GraphCanvas';
 import BoardCanvas from './components/BoardCanvas';
@@ -101,13 +108,17 @@ export default function CodeTracePlayer({ topicId }: CodeTracePlayerProps) {
 }
 
 function Player({ viz }: { viz: AlgorithmVisualization }) {
+  // "Dữ liệu của em": null là dữ liệu mẫu; đổi dữ liệu thì dựng lại cả trace.
+  const [custom, setCustom] = useState<VizInputValues | null>(null);
+  const [inputOpen, setInputOpen] = useState(false);
+  const inputPanelId = useId();
   const trace = useMemo<TraceStep[] | Error>(() => {
     try {
-      return viz.buildTrace();
+      return custom ? viz.buildTrace(custom) : viz.buildTrace();
     } catch (err) {
       return err instanceof Error ? err : new Error(String(err));
     }
-  }, [viz]);
+  }, [viz, custom]);
   // DEV: cảnh báo khi mô tả bước hoặc bảng vượt giới hạn khuyến nghị.
   useEffect(() => {
     if (Array.isArray(trace)) checkVizLimits(viz.id, trace);
@@ -251,7 +262,8 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     const h = Math.ceil(m.offsetHeight);
     const next = h > cap ? null : Math.max(STRIP_MIN, h);
     setStripH((prev) => (prev === next ? prev : next));
-  }, [derived.isBoard, stripEmpty, railSize.width]);
+    // derived: dữ liệu của em đổi thì đo lại dải theo trace mới.
+  }, [derived, stripEmpty, railSize.width]);
 
   // Dải/panel dữ liệu tự cuộn (chỉ trong khung của nó, không cuộn trang) tới phần tử
   // đang xét hoặc vừa thêm, để trên điện thoại không phải tự tìm trong danh sách dài.
@@ -398,6 +410,32 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     if (to !== null) setIndex(to);
     rootRef.current?.focus({ preventScroll: true });
   }, [pState.pending]);
+  /** Chạy với dữ liệu mới (null: dữ liệu mẫu): lượt xem mới từ bước 0. */
+  const runWith = useCallback((values: VizInputValues | null) => {
+    setPlaying(false);
+    dispatchPredict({ type: 'restart' });
+    setIndex(0);
+    setCustom(values);
+  }, []);
+  const focusInputButton = () =>
+    rootRef.current?.querySelector<HTMLElement>('.viz-controls__input')?.focus({ preventScroll: true });
+  const applyInput = useCallback(
+    (values: VizInputValues) => {
+      runWith(values);
+      setInputOpen(false);
+      focusInputButton();
+    },
+    [runWith],
+  );
+  const resetInput = useCallback(() => runWith(null), [runWith]);
+  const closeInput = useCallback(() => {
+    setInputOpen(false);
+    focusInputButton();
+  }, []);
+  const toggleInput = useCallback(() => {
+    setPlaying(false);
+    setInputOpen((o) => !o);
+  }, []);
   const toggleFocus = useCallback(() => setFocused((f) => !f), []);
   const toggleLegend = useCallback(() => setLegendOpen((o) => !o), []);
 
@@ -478,6 +516,11 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     return (
       <div className="viz-player viz-player--state" role="alert">
         Lỗi khi sinh các bước mô phỏng: {trace.message}
+        {custom && (
+          <button type="button" className="viz-btn" onClick={resetInput}>
+            Về dữ liệu mẫu
+          </button>
+        )}
       </div>
     );
   }
@@ -588,6 +631,23 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
             <span className="viz-player__step">
               Bước {index + 1}/{total}
             </span>
+            {custom && (
+              <span className="viz-custom-chip">
+                Dữ liệu của em
+                <button
+                  type="button"
+                  className="viz-custom-chip__reset"
+                  onClick={() => {
+                    resetInput();
+                    // Chip biến mất cùng nút: giữ focus trong player.
+                    rootRef.current?.focus({ preventScroll: true });
+                  }}
+                  aria-label="Về dữ liệu mẫu"
+                >
+                  Về mẫu
+                </button>
+              </span>
+            )}
             {/* Đang hỏi thì điểm đã hiện trong thẻ câu hỏi; không lặp lại ở đây. */}
             {predictActive && !asking && pState.answered > 0 && (
               <span className="viz-predict__tally">
@@ -606,6 +666,11 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
             <span className="viz-player__step">
               Bước {total}/{total}
             </span>
+            {custom && (
+              <span className="viz-custom-chip">
+                Dữ liệu của em <span className="viz-custom-chip__reset">Về mẫu</span>
+              </span>
+            )}
             <p />
             <p className="viz-player__hint">
               <span className="viz-hide-sm">Bấm ▶| Bước sau hoặc phím → để chạy từng dòng.</span>
@@ -676,9 +741,25 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
                 ? { on: predictOn, correct: pState.correct, answered: pState.answered, onToggle: togglePredict }
                 : undefined
             }
+            input={
+              viz.input
+                ? { open: inputOpen, custom: custom !== null, onToggle: toggleInput, panelId: inputPanelId }
+                : undefined
+            }
           />
         </div>
       </div>
+      {viz.input && inputOpen && (
+        <div id={inputPanelId} className="viz-input-layer">
+          <InputPanel
+            spec={viz.input}
+            applied={custom}
+            onApply={applyInput}
+            onReset={resetInput}
+            onClose={closeInput}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -6,8 +6,11 @@ import type {
   CellState,
   StructureView,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputList } from '../customInput';
 
 const code = `int n, a[N], dp[N], par[N];
 
@@ -45,7 +48,31 @@ void trace(int i) {
 }`;
 
 /** Dãy ví dụ: có số 6 lặp lại và số 4 "đè" vào tails để thấy tails không phải LIS. */
-const A = [5, 2, 8, 6, 3, 6, 9, 7, 4, 10];
+const SAMPLE_A = [5, 2, 8, 6, 3, 6, 9, 7, 4, 10];
+
+/** Ô nhập "Dữ liệu của em": dãy cần tìm LIS. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Dãy a',
+      kind: 'int-list',
+      default: SAMPLE_A,
+      min: 0,
+      max: 99,
+      minLength: 2,
+      maxLength: 10,
+      hint: '2 đến 10 số từ 0 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+  ],
+};
+
+/** `sub` có là dãy con (giữ thứ tự, không cần liền nhau) của `arr` không. */
+function isSubsequence(sub: readonly number[], arr: readonly number[]): boolean {
+  let k = 0;
+  for (const x of arr) if (k < sub.length && x === sub[k]) k++;
+  return k === sub.length;
+}
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -70,7 +97,8 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputList(data, 'a', SAMPLE_A);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -310,7 +338,7 @@ function buildTrace(): TraceStep[] {
       : `Ghi đè tails[${pos}] từ ${oldVal} thành ${A[i]}. Dãy tăng dài ${pos + 1} giờ có thể kết ` +
         `thúc bằng số nhỏ hơn, dễ nối thêm về sau. tails = ${listTails()}.`;
     desc += ` Để ý: vị trí ${pos} + 1 = ${pos + 1} đúng bằng dp[${i}] = ${dp[i]}.`;
-    if (i === 8) {
+    if (i === 8 && !isSubsequence(tails, A)) {
       desc += ' Nhưng tails = ' + listTails() + ' không phải một dãy con của a.';
     }
     snap(pushed ? L('tails.push_back') : L('*it = a[i]'), desc, {
@@ -413,6 +441,7 @@ const lis: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

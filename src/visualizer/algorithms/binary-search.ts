@@ -5,9 +5,12 @@ import type {
   CellState,
   StepPrediction,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
 import { buildPrediction } from '../predict';
+import { inputInt, inputList } from '../customInput';
 
 const code = `// a[0..n-1] đã sắp xếp tăng dần
 int n, a[N];
@@ -35,10 +38,39 @@ int countEqual(int x) {
 }`;
 
 /** Mảng ví dụ đã sắp, có giá trị lặp để thấy vì sao cần lower_bound. */
-const A = [1, 3, 3, 4, 7, 7, 7, 9, 12, 15, 15, 20];
-const X = 7;
+const SAMPLE_A = [1, 3, 3, 4, 7, 7, 7, 9, 12, 15, 15, 20];
+const SAMPLE_X = 7;
 
-function buildTrace(): TraceStep[] {
+/** Ô nhập "Dữ liệu của em": mảng đã sắp và số cần đếm. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Mảng a (sắp tăng dần)',
+      kind: 'int-list',
+      default: SAMPLE_A,
+      min: -99,
+      max: 99,
+      minLength: 2,
+      maxLength: 16,
+      sorted: { why: 'tìm kiếm nhị phân chỉ đúng trên dãy đã sắp' },
+      hint: '2 đến 16 số từ -99 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+    {
+      id: 'x',
+      label: 'Số cần đếm x',
+      kind: 'int',
+      default: SAMPLE_X,
+      min: -99,
+      max: 99,
+      hint: 'Một số nguyên từ -99 đến 99.',
+    },
+  ],
+};
+
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputList(data, 'a', SAMPLE_A);
+  const X = inputInt(data, 'x', SAMPLE_X);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -255,8 +287,11 @@ function buildTrace(): TraceStep[] {
   if (cnt !== direct) throw new Error('countEqual sai');
   snap(
     L('return last - first;'),
-    `Các ô từ first = ${first} đến last - 1 = ${last - 1} đều bằng ${X}, nên ${X} xuất ` +
-      `hiện last - first = ${last} - ${first} = ${cnt} lần. Hai lần tìm kiếm tốn khoảng ` +
+    (cnt > 0
+      ? `Các ô từ first = ${first} đến last - 1 = ${last - 1} đều bằng ${X}, nên ${X} xuất ` +
+        `hiện last - first = ${last} - ${first} = ${cnt} lần. `
+      : `first = last = ${first} nên ${X} không có trong mảng: last - first = 0. `) +
+      `Hai lần tìm kiếm tốn khoảng ` +
       `2 × log₂ n phép so sánh, còn duyệt cả mảng cần ${n}. Số phần tử có giá trị trong ` +
       `[u, v] là lowerBound(v + 1) - lowerBound(u).`,
   );
@@ -269,6 +304,7 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

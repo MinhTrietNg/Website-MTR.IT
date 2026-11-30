@@ -1976,3 +1976,216 @@
   margin-left: auto;
   padding: 0 var(--space-3);
 }
+
+/* ---------- "Dữ liệu của em": nhập dữ liệu riêng ---------- */
+/* Nút trong dock: có chữ ở màn rộng, chỉ còn biểu tượng ở màn hẹp. Chấm nhỏ báo
+   đang chạy dữ liệu riêng (không phải dữ liệu mẫu). */
+.viz-controls__input {
+  position: relative;
+}
+.viz-controls__input[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.viz-controls__input--custom::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+/* Bảng nhập nổi trên lưới, ngay trên dock, không chiếm hàng nào của lưới nên bố cục
+   player giữ nguyên. Màn rộng: neo bên trái, phủ lên khung code để cảnh, chú giải và
+   ô biến vẫn thấy trong lúc nhập. Cao quá chỗ trống thì cuộn trong bảng. */
+.viz-input-layer {
+  position: absolute;
+  z-index: 5;
+  left: var(--viz-gap);
+  bottom: calc(var(--viz-dock-h) + 2 * var(--viz-gap));
+  width: min(440px, calc(100% - 2 * var(--viz-gap)));
+  max-height: calc(100% - var(--viz-dock-h) - 3 * var(--viz-gap));
+  display: flex;
+  flex-direction: column;
+}
+.viz-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+.viz-input__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.viz-input__title {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+}
+.viz-input__close {
+  flex: none;
+  min-width: 40px;
+  min-height: 40px;
+}
+.viz-input__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.viz-input__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 100%;
+  min-width: 0;
+}
+/* Ô một số đứng cạnh nhau khi đủ chỗ. */
+.viz-input__field--int {
+  flex: 1 1 140px;
+}
+.viz-input__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.viz-input__box {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.viz-input__box:focus-visible {
+  outline: var(--focus-outline, 2px solid var(--accent));
+  outline-offset: 1px;
+}
+.viz-input__box[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.viz-input__hint,
+.viz-input__error {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+.viz-input__hint {
+  color: var(--text-muted);
+}
+.viz-input__error {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.viz-input__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.viz-input__actions .viz-btn {
+  flex: 1 1 auto;
+  min-height: 40px;
+  height: auto;
+  padding: var(--space-1) var(--space-3);
+}
+.viz-input__actions .viz-btn--primary {
+  width: auto;
+}
+/* Màn hẹp: tấm đáy trải hết bề ngang, phủ cả dock. Player có container nên `fixed`
+   bám theo khung player; --viz-kb (đặt bằng JS) đẩy tấm lên trên phần đáy bị bàn
+   phím ảo hoặc mép dưới khung nhìn che. Hàng nút dính đáy tấm nên không bao giờ bị
+   cắt; phần ô nhập cuộn phía trên nó. */
+@container viz (max-width: 639px) {
+  .viz-input-layer {
+    position: fixed;
+    inset: auto 0 var(--viz-kb, 0px) 0;
+    width: auto;
+    max-height: min(70dvh, calc(100% - var(--viz-kb, 0px)));
+  }
+  .viz-input {
+    padding-bottom: 0;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow);
+  }
+  .viz-input__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg-elevated);
+  }
+  .viz-input__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    padding: var(--space-2) 0 calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border);
+  }
+  .viz-input__actions .viz-btn {
+    min-height: 44px;
+  }
+}
+
+/* Chip báo đang chạy dữ liệu riêng, cạnh huy hiệu "Bước k/n" (không chỉ dựa vào màu). */
+.viz-custom-chip {
+  float: left;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: var(--space-2);
+  padding-left: var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.viz-custom-chip__reset {
+  min-height: 20px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-left: 1px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.viz-custom-chip__reset:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.viz-custom-chip__reset:focus-visible {
+  outline: var(--focus-outline, 2px solid var(--accent));
+  outline-offset: 2px;
+}
+
+/* Màn hẹp: nút "Về mẫu" trên chip đủ vùng bấm 40px. */
+@container viz (max-width: 639px) {
+  .viz-custom-chip__reset {
+    min-height: 40px;
+  }
+}

@@ -9,6 +9,8 @@ export const VIZ_LIMITS = {
   boardColsMax: 23,
   boardRowsMax: 8,
   structItemsMax: 24,
+  /** Trần số bước khi chạy với dữ liệu học sinh nhập (giới hạn ô nhập giữ dưới mức này). */
+  inputStepsMax: 160,
 } as const;
 
 /** Thời lượng một bước khi tự chạy ở tốc độ 1× (ms). */

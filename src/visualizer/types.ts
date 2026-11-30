@@ -164,6 +164,58 @@ export interface AlgorithmVisualization {
   stage?: 'graph' | 'board';
   graph: VizGraph;
   legend?: LegendItem[];
-  /** Sinh toàn bộ các bước; phải thuần (không phụ thuộc trạng thái ngoài). */
-  buildTrace: () => TraceStep[];
+  /**
+   * Cho học sinh nhập dữ liệu riêng (chỉ mô phỏng dạng mảng/bảng). Bỏ trống thì
+   * player không hiện nút "Dữ liệu của em".
+   */
+  input?: VizInputSpec;
+  /**
+   * Sinh toàn bộ các bước; phải thuần (không phụ thuộc trạng thái ngoài).
+   * Không truyền `input` thì dùng dữ liệu mẫu và trace giữ nguyên như cũ; có
+   * `input` thì đó là giá trị đã qua `validateInput` (đúng mọi ràng buộc của `input`).
+   */
+  buildTrace: (input?: VizInputValues) => TraceStep[];
+}
+
+/** Giá trị của một ô nhập: một số nguyên hoặc một dãy số nguyên. */
+export type VizInputValue = number | number[];
+/** Dữ liệu học sinh nhập, theo `VizInputField.id`. */
+export type VizInputValues = Record<string, VizInputValue>;
+
+/** Một ô nhập dữ liệu của mô phỏng. */
+export interface VizInputField {
+  id: string;
+  /** Nhãn hiển thị cạnh ô, ví dụ "Mảng a (đã sắp tăng dần)". */
+  label: string;
+  kind: 'int' | 'int-list';
+  /** Dữ liệu mẫu đang dùng khi không nhập gì (khớp hằng số trong file mô phỏng). */
+  default: VizInputValue;
+  /** Khoảng giá trị cho phép của mỗi số (gồm cả hai đầu). */
+  min: number;
+  max: number;
+  /** Lý do của khoảng giá trị, nối sau lời báo lỗi, ví dụ "vì code chỉ đúng khi mọi a[i] > 0". */
+  rangeWhy?: string;
+  /** Độ dài cho phép của dãy (chỉ với `int-list`); giữ cảnh không vỡ. */
+  minLength?: number;
+  maxLength?: number;
+  /** Dãy phải sắp không giảm; `why` giải thích vì sao, nối vào lời báo lỗi. */
+  sorted?: { why: string };
+  /** Gợi ý ngắn dưới ô, ví dụ "3 đến 12 số, cách nhau bằng dấu cách hoặc dấu phẩy". */
+  hint?: string;
+}
+
+/** Lỗi gắn với một ô nhập. */
+export interface VizInputIssue {
+  field: string;
+  message: string;
+}
+
+export interface VizInputSpec {
+  fields: VizInputField[];
+  /**
+   * Ràng buộc giữa nhiều ô, ví dụ "l ≤ r ≤ n". Chỉ nhận các ô đã đọc được (ô
+   * lỗi vắng mặt), nên phải tự bỏ qua khi thiếu ô cần dùng. Trả về mọi lỗi tìm
+   * thấy, mỗi lỗi gắn vào từng ô liên quan; mảng rỗng khi hợp lệ.
+   */
+  check?: (values: Partial<VizInputValues>) => VizInputIssue[];
 }
