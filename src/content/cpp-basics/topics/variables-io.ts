@@ -63,6 +63,14 @@ const content: TopicContent = {
           text: 'Dùng `int` khi đề cho số tới $10^{10}$, hoặc khi tổng hay tích có thể vượt 2 tỉ, thì bị tràn số. Dùng biến chưa gán giá trị (`int s; cout << s;`) sẽ in ra số rác. Số thực phải viết `5.5`, viết `5,5` là sai. Quên `fixed` thì `setprecision(2)` hiểu là 2 chữ số có nghĩa, nên `3.14159` in thành `3.1`.',
         },
         {
+          type: 'p',
+          text: '**Bẫy nhân hai số `int` rồi mới gán vào `long long`.** Cho `int a = 100000, b = 100000;` và viết `long long s = a * b;`. Phép nhân `a * b` của hai số `int` được tính bằng `int` trước, nên đã tràn rồi mới gán vào `s` (máy thường in ra `1410065408` thay vì `10000000000`). Khai báo `long long` ở vế trái không cứu được.',
+        },
+        {
+          type: 'p',
+          text: '**Cách sửa:** viết `long long s = 1LL * a * b;` (`1LL` là số `1` kiểu `long long`, kéo cả phép nhân sang `long long`), hoặc khai báo `a`, `b` là `long long` ngay từ đầu.',
+        },
+        {
           type: 'callout',
           tone: 'tip',
           title: 'Thói quen khi đi thi',

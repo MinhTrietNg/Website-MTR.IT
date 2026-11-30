@@ -12,7 +12,11 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Khai báo `int a[100];` tạo 100 ô từ `a[0]` đến `a[99]`. Trong C++, chỉ số bắt đầu từ 0. Khi thi, nhiều học sinh dùng chỉ số từ 1, tức các ô từ `a[1]` đến `a[n]`, cho khớp với cách đánh số trong đề. Khi đó phải khai báo dư ra vài ô, ví dụ `a[n + 5]`.',
+          text: 'Khai báo `int a[100];` tạo 100 ô từ `a[0]` đến `a[99]`. Trong C++, chỉ số bắt đầu từ 0. Khi thi, nhiều học sinh dùng chỉ số từ 1, tức các ô từ `a[1]` đến `a[n]`, cho khớp với cách đánh số trong đề. Khi đó phải khai báo dư vài ô.',
+        },
+        {
+          type: 'p',
+          text: 'Kích thước mảng phải là hằng số biết trước, nên ta khai báo theo giới hạn của đề, ví dụ `const int N = 100005; int a[N];`. Đừng viết `a[n + 5]` với `n` đọc từ bàn phím, vì C++ chuẩn không cho phép.',
         },
         {
           type: 'list',
@@ -61,7 +65,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo',
-          text: 'Khai báo mảng toàn cục có kích thước bằng giới hạn của đề cộng thêm vài ô, ví dụ `const int N = 100005; int a[N];`. Mảng khi đó có sẵn giá trị 0 và không thiếu ô khi dùng chỉ số từ 1.',
+          text: 'Khai báo mảng toàn cục có kích thước bằng giới hạn của đề cộng thêm vài ô, ví dụ `const int N = 100005; int a[N];`. Mảng khi đó có sẵn giá trị 0 và không thiếu ô khi dùng chỉ số từ 1. Nếu không muốn đoán trước kích thước, dùng `vector<int> a(n + 1);` (xem bài STL), khi đó `n` đọc từ bàn phím được dùng thoải mái.',
         },
       ],
     },
@@ -87,7 +91,11 @@ int main() {
     cin >> k;
 
     // 1) In mảng đảo ngược (không làm thay đổi a)
-    for (int i = n; i >= 1; i--) cout << a[i] << " \\n"[i == 1];
+    for (int i = n; i >= 1; i--) {
+        cout << a[i];
+        if (i > 1) cout << " ";   // giữa hai số có dấu cách, sau số cuối thì không
+    }
+    cout << "\\n";
 
     // 2) Kiểm tra đối xứng: so a[i] với phần tử đối diện a[n + 1 - i]
     bool sym = true;
@@ -98,7 +106,11 @@ int main() {
     // 3) Dịch vòng trái k bước: k lớn thì chỉ cần k % n
     int s = k % n;
     for (int i = 1; i <= n; i++) b[i] = a[(i - 1 + s) % n + 1];
-    for (int i = 1; i <= n; i++) cout << b[i] << " \\n"[i == n];
+    for (int i = 1; i <= n; i++) {
+        cout << b[i];
+        if (i < n) cout << " ";
+    }
+    cout << "\\n";
 
     // 4) Đếm tần suất bằng mảng đánh dấu
     for (int i = 1; i <= n; i++) cnt[a[i]]++;

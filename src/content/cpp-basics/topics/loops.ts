@@ -119,6 +119,36 @@ int main() {
         'Vòng `for` chạy đúng `n` lần nên thời gian tăng tỉ lệ thuận với `n`, còn `do-while` chạy bằng số chữ số của `n`. Lệnh `s += i` cộng dồn `i` vào tổng, `x /= 10` bỏ chữ số cuối, `digits++` tăng biến đếm thêm 1. Chú ý dùng `long long` cho tổng và `do-while` để xử lý đúng `n = 0`. Ví dụ chạy: Input gồm 3 dòng `2`, `5`, `0` (`T = 2`, hai test là 5 và 0) cho Output hai dòng `15 1` và `0 1`.',
     },
     {
+      title: 'Vòng lặp lồng nhau: tam giác sao và bảng cửu chương',
+      source: `// Input: số nguyên n (1 <= n <= 20)
+// Output: tam giác sao n dòng, rồi bảng cửu chương n dòng, mỗi dòng 9 số
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    for (int i = 1; i <= n; i++) {        // vòng ngoài: dòng thứ i
+        for (int j = 1; j <= i; j++) {    // vòng trong: in i dấu sao
+            cout << "*";
+        }
+        cout << "\\n";                     // in xong một dòng thì xuống dòng
+    }
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= 9; j++) {
+            cout << i * j << " ";
+        }
+        cout << "\\n";
+    }
+    return 0;
+}
+`,
+      explain:
+        'Mỗi lần vòng ngoài chạy một lần (một dòng), vòng trong chạy hết từ đầu đến cuối. Ở tam giác sao, dòng thứ `i` có `i` dấu sao nên vòng trong chạy `j` từ 1 đến `i`. Lệnh xuống dòng `"\\n"` đặt ngoài vòng trong, vì chỉ xuống dòng sau khi in xong cả dòng. Ví dụ chạy: `n = 3` cho Output `*`, `**`, `***`, rồi ba dòng bảng cửu chương `1 2 ... 9`, `2 4 ... 18`, `3 6 ... 27`.',
+    },
+    {
       title: 'Đọc đến hết file với while (cin >> x)',
       source: `// Input: nhiều số nguyên, không biết trước số lượng, đọc đến hết file
 // Output: tổng các số không âm, dừng sớm nếu gặp số 0

@@ -59,7 +59,7 @@ const content: TopicContent = {
           type: 'table',
           headers: ['Thông báo của `g++`', 'Nguyên nhân thường gặp'],
           rows: [
-            ["`expected ';' before ...`", 'Quên dấu `;` ở cuối dòng nằm ngay trên dòng báo lỗi'],
+            ["`expected ';' before ...`", 'Quên dấu `;` ở cuối một lệnh. `g++` đời mới thường chỉ đúng chỗ thiếu, nhưng đôi khi báo ở dòng kế tiếp'],
             ["`'cot' was not declared in this scope`", 'Gõ sai tên (`cot` thay cho `cout`) hoặc quên `#include`'],
             ["`expected '}' at end of input`", 'Mở `{` mà quên đóng `}`'],
             ['`missing terminating " character`', 'Quên nháy kép đóng ở cuối đoạn chữ cần in'],
@@ -69,7 +69,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Đừng hoảng khi thấy nhiều lỗi',
-          text: 'Một lỗi nhỏ có thể sinh ra cả chục dòng báo lỗi. Chỉ cần đọc **lỗi đầu tiên**, xem số dòng (dạng `bai1.cpp:5:`), sửa lỗi đó rồi biên dịch lại. C++ phân biệt chữ hoa và chữ thường, nên `Cout` hay `Main` đều sai.',
+          text: 'Một lỗi nhỏ có thể sinh ra cả chục dòng báo lỗi. Chỉ cần đọc **lỗi đầu tiên**, xem số dòng (dạng `bai1.cpp:5:`), sửa lỗi đó rồi biên dịch lại. Với lỗi thiếu `;`, hãy nhìn cả dòng được báo lẫn dòng ngay trước nó, vì chỗ thiếu có thể nằm ở một trong hai dòng. C++ phân biệt chữ hoa và chữ thường, nên `Cout` hay `Main` đều sai.',
         },
         {
           type: 'callout',
