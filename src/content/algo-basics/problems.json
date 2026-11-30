@@ -327,7 +327,7 @@
       "topic": "binary-search",
       "difficulty": "medium",
       "summaryVi": "Có $n$ vé và $m$ khách đến lần lượt ($1 \\le n, m \\le 2 \\cdot 10^5$, giá không quá $10^9$). Mỗi khách mua vé đắt nhất không vượt mức giá tối đa của mình; in giá vé từng khách mua, hoặc `-1` nếu không mua được.",
-      "hintVi": "Cần tìm phần tử lớn nhất không vượt quá giá trị cho trước trong một tập đang bị xóa dần.",
+      "hintVi": "Bài nâng cao: vé bị xóa sau khi bán nên không tìm nhị phân trên mảng cố định được. Cần `multiset` (tập cho phép trùng, có xóa), chủ đề này chưa dạy. Em học `multiset` rồi quay lại. Dùng `upper_bound`, lùi một bước để lấy vé đắt nhất không vượt mức giá, rồi xóa vé đó.",
       "verified": true
     },
     {
