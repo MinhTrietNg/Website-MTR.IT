@@ -215,8 +215,8 @@ function buildTrace(): TraceStep[] {
     L('return last - first;'),
     `Các ô từ first = ${first} đến last - 1 = ${last - 1} đều bằng ${X}, nên ${X} xuất ` +
       `hiện last - first = ${last} - ${first} = ${cnt} lần. Hai lần tìm kiếm tốn khoảng ` +
-      `2 × log₂ n phép so sánh, còn duyệt cả mảng cần ${n}. Cách này cũng đếm được số ` +
-      `phần tử có giá trị trong đoạn [u, v], bằng lowerBound(v + 1) - lowerBound(u).`,
+      `2 × log₂ n phép so sánh, còn duyệt cả mảng cần ${n}. Số phần tử có giá trị trong ` +
+      `[u, v] là lowerBound(v + 1) - lowerBound(u).`,
   );
   return steps;
 }

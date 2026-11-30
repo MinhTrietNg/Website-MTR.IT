@@ -378,8 +378,8 @@ function buildTrace(): TraceStep[] {
     L('return res;', QX),
     `Kết quả: ${prefixRes.map(([p, r]) => `${r} từ có tiền tố "${p}"`).join(', ')}. ` +
       `Với {${NUMS.join(', ')}}, ` +
-      `mỗi số hỏi maxXor trước rồi mới chèn, nên mọi cặp đều được xét. Cặp lớn nhất là ${bestPair} = ${best}. ` +
-      'Mỗi thao tác trên trie chữ tốn O(L) bước với L là độ dài xâu, trên trie nhị phân tốn O(B) bước, ' +
+      `hỏi maxXor trước rồi mới chèn nên mọi cặp đều được xét; lớn nhất là ${bestPair} = ${best}. ` +
+      'Mỗi thao tác tốn O(L) trên trie chữ và O(B) trên trie nhị phân, ' +
       'không phụ thuộc số phần tử đã chèn.',
   );
   return steps;

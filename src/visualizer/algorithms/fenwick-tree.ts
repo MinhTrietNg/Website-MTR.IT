@@ -107,9 +107,10 @@ function buildTrace(): TraceStep[] {
     range(aP, 9, 12, 'window');
     snap(
       L('int lowbit'),
-      'Mô phỏng gồm bốn phần theo thứ tự: xây BIT bằng n lần update, query(11) lấy tổng tiền tố a[1..11], ' +
-        'update a[5] += 3, rồi tính tổng đoạn [3, 10] = query(10) - query(2). ' +
-        'lowbit(i) = i & (-i) là bit 1 thấp nhất của i. Ví dụ 12 = 1100₂ nên lowbit(12) = 4: ô bit[12] phụ trách 4 phần tử a[9..12]. Hàng "đoạn" ghi đoạn mà từng ô bit phụ trách; ban đầu mọi bit[i] = 0.',
+      'Bốn phần: xây BIT, query(11), update a[5] += 3, rồi tổng đoạn [3, 10]. ' +
+        'lowbit(i) = i & (-i) là bit 1 thấp nhất của i: ' +
+        '12 = 1100₂ nên lowbit(12) = 4, ô bit[12] phụ trách a[9..12]. Hàng "đoạn" ghi ' +
+        'đoạn từng ô bit phụ trách; ban đầu mọi bit[i] = 0.',
       { a: aP, seg: { 12: 'highlight' }, vars: { i: '12', 'lowbit(i)': '4' } },
     );
   }

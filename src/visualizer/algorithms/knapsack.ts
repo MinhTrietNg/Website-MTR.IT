@@ -283,8 +283,7 @@ function buildTrace(): TraceStep[] {
     `Kết quả: lấy vật ${chosen.join(' và ')}, tổng khối lượng ${tw} ≤ ${CAP}, ` +
       `tổng giá trị ${tv} = dp[${NI}][${CAP}]. Tham lam theo tỉ lệ v/w sẽ ` +
       'lấy vật 4 rồi vật 1 chỉ được 8, nên cần quy hoạch động. Khi nén còn ' +
-      'mảng một chiều dp[c], cho c chạy từ W về w[i] để mỗi vật chỉ dùng một lần ' +
-      '(chạy xuôi là cái túi không giới hạn).',
+      'mảng một chiều dp[c], cho c chạy từ W về w[i] để mỗi vật chỉ dùng một lần.',
     noMarks,
     noPtrs,
     { 'dp[n][W]': String(ans) },

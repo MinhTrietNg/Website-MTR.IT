@@ -158,7 +158,7 @@ function buildTrace(): TraceStep[] {
         [L('while (!st.empty() && a[st.top()]'), L('nxt[st.top()] = i'), L('st.pop()')],
         `a[top] = a[${t}] = ${A[t]} < a[${i}] = ${A[i]}: phần tử lớn hơn gần ` +
           `nhất bên phải của vị trí ${t} là ${i}, vì mọi phần tử nằm giữa hai vị trí ` +
-          `này đều không lớn hơn a[${t}] (nếu có phần tử lớn hơn thì ${t} đã bị bật từ trước). Ghi nxt[${t}] = ${i} ` +
+          `này đều không lớn hơn a[${t}] (nếu có thì ${t} đã bị bật từ trước). Ghi nxt[${t}] = ${i} ` +
           `rồi bật ${t} khỏi stack. Stack còn ${stackText()}.`,
         { i, swapA: t, swapNxt: t },
         `i = ${i}: bật ${t}`,

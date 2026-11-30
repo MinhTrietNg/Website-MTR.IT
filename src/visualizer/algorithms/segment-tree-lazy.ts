@@ -222,8 +222,7 @@ function buildTrace(): TraceStep[] {
     L('int a[8]'),
     `Mảng a = [${A0.join(', ')}]. Segment tree có 8 lá, mỗi nút giữ tổng của một đoạn. ` +
       'Nút id có hai con 2 × id và 2 × id + 1. Mảng lz[id] giữ lượng cộng thêm chưa kịp đẩy xuống con. ' +
-      'Bản rút gọn này chỉ có nhãn cộng đoạn, bản kết hợp cả gán đoạn và cộng ' +
-      'đoạn nằm ở tab Code mẫu.',
+      'Bản này chỉ có cộng đoạn; bản có cả gán đoạn nằm ở tab Code mẫu.',
   );
   build(1, 0, N - 1);
   opEdge = {};
