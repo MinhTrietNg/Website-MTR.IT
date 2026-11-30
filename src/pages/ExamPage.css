@@ -1,0 +1,201 @@
+/* Trang "Lộ trình theo kỳ thi": một cột như trang tiến độ, chỉ dùng token màu. */
+.ep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: calc(52rem + 2 * var(--container-pad));
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+
+.ep *,
+.ep *::before,
+.ep *::after {
+  min-width: 0;
+}
+
+.ep-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ep-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.ep-lead,
+.ep-hint,
+.ep-status {
+  color: var(--text-muted);
+  max-width: 65ch;
+}
+
+.ep-total {
+  color: var(--text);
+}
+
+/* ---------- Tab chọn kỳ thi ---------- */
+.ep-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ep-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.ep-tab:hover {
+  background: var(--surface-2);
+}
+
+/* Tab hiện tại: nền nhấn và chữ đậm, không chỉ dựa vào màu. */
+.ep-tab[aria-current='page'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.ep-tab:focus-visible,
+.ep-subject__link:focus-visible,
+.ep-topic__link:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+/* ---------- Nhóm ưu tiên ---------- */
+.ep-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ep-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ep-h2 {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+}
+
+.ep-h2__count {
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+  font-weight: 400;
+}
+
+.ep-h3 {
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+}
+
+.ep-subject {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.ep-subject__link,
+.ep-topic__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ep-topics {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ep-topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.ep-topic__link {
+  font-weight: 500;
+}
+
+.ep-topic__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.ep-topic__hours {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Đã học: luôn có chữ, viền màu chỉ là gợi ý thêm. */
+.ep-done {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .ep {
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  .ep-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .ep-tabs__list li {
+    display: flex;
+    flex: 1 1 auto;
+  }
+
+  .ep-subject {
+    padding-inline: var(--space-3);
+  }
+}

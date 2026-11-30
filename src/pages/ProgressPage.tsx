@@ -54,7 +54,12 @@ export default function ProgressPage() {
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
+    // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.
+    const prev = document.title;
     document.title = 'Tiến độ của tôi · MTR.IT';
+    return () => {
+      document.title = prev;
+    };
   }, []);
 
   // Tab khác ghi vào kho (làm câu hỏi, khôi phục): đọc lại.

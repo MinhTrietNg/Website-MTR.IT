@@ -1,78 +1,68 @@
-import { useMemo } from 'react';
-import { getRoadmap } from '@/content';
 import Button from '@/components/ui/Button';
-import { inferLevel, orderedSubjects, type LevelId, type TrackId } from '@/lib/taxonomy';
+import type { ExamKind } from '@/content/practice-types';
+import { useTopicsForExam } from '@/content/topicExtras';
 import './ExamPaths.css';
 
-interface ExamInfo {
-  level: LevelId;
+export interface ExamInfo {
+  id: ExamKind;
   name: string;
   desc: string;
-  /** Track của chuyên đề nên mở đầu cho kỳ thi này. */
-  track: TrackId;
 }
 
-const EXAMS: ExamInfo[] = [
+/** Ba kỳ thi có lộ trình riêng; thứ tự cũng là thứ tự tab trên trang kỳ thi. */
+export const EXAMS: readonly ExamInfo[] = [
   {
-    level: 'thcs',
+    id: 'hsg9',
     name: 'HSG lớp 9',
     desc: 'C++ cơ bản và các kỹ thuật nền tảng.',
-    track: 'foundation',
   },
   {
-    level: 'thpt',
+    id: 'hsg12',
     name: 'HSG lớp 12',
     desc: 'Cấu trúc dữ liệu, đồ thị và quy hoạch động.',
-    track: 'core',
   },
   {
-    level: 'voi',
+    id: 'voi',
     name: 'Học sinh giỏi Quốc gia',
     desc: 'Các chủ đề khó cho vòng thi Quốc gia.',
-    track: 'advanced',
   },
 ];
 
-/**
- * Lối vào theo kỳ thi. Chưa có trang lộ trình riêng cho từng kỳ thi nên mỗi
- * lối vào dẫn tới chuyên đề mở đầu phù hợp nhất; số chủ đề đếm theo mức thi.
- */
+/** Thông tin kỳ thi theo id; `undefined` nếu id không hợp lệ. */
+export function findExam(id: string | undefined): ExamInfo | undefined {
+  return EXAMS.find((e) => e.id === id);
+}
+
+/** Một lối vào: số chủ đề chỉ hiện khi đã nạp xong dữ liệu kỳ thi. */
+function ExamPathItem({ exam, no }: { exam: ExamInfo; no: number }) {
+  const topics = useTopicsForExam(exam.id);
+  return (
+    <li className="exam-path">
+      <span className="exam-path__no" aria-hidden="true">
+        {no}
+      </span>
+      <div className="exam-path__text">
+        <h3 className="exam-path__name">{exam.name}</h3>
+        <p className="exam-path__desc">
+          {exam.desc}{' '}
+          {topics && topics.length > 0 && <span>{topics.length} chủ đề.</span>}
+        </p>
+      </div>
+      <Button to={`/ky-thi/${exam.id}`} variant="secondary" className="exam-path__go">
+        <span className="exam-path__go-label">
+          Xem lộ trình<span className="visually-hidden"> {exam.name}</span>
+        </span>
+      </Button>
+    </li>
+  );
+}
+
+/** Lối vào theo kỳ thi: mỗi kỳ thi dẫn tới trang lộ trình riêng `/ky-thi/<id>`. */
 export default function ExamPaths() {
-  const rows = useMemo(() => {
-    const open = orderedSubjects().filter((o) => o.open);
-    return EXAMS.map((e) => {
-      const count = open.reduce(
-        (n, o) =>
-          n + getRoadmap(o.subject.id).topics.filter((t) => inferLevel(t) === e.level).length,
-        0,
-      );
-      const start = open.find((o) => o.track === e.track) ?? open[0];
-      return { ...e, count, start };
-    }).filter((r) => r.start);
-  }, []);
-
-  if (rows.length === 0) return null;
-
   return (
     <ol className="exam-paths">
-      {rows.map((r, i) => (
-        <li key={r.level} className="exam-path">
-          <span className="exam-path__no" aria-hidden="true">
-            {i + 1}
-          </span>
-          <div className="exam-path__text">
-            <h3 className="exam-path__name">{r.name}</h3>
-            <p className="exam-path__desc">
-              {r.desc} {r.count > 0 && <span>{r.count} chủ đề ở mức này.</span>}
-            </p>
-          </div>
-          {r.start && (
-            <Button to={`/hoc/${r.start.subject.id}`} variant="secondary"
-              className="exam-path__go">
-              <span className="exam-path__go-label">Bắt đầu: {r.start.subject.title}</span>
-            </Button>
-          )}
-        </li>
+      {EXAMS.map((e, i) => (
+        <ExamPathItem key={e.id} exam={e} no={i + 1} />
       ))}
     </ol>
   );
