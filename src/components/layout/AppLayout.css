@@ -30,7 +30,7 @@
   top: 0;
   z-index: var(--z-header);
   height: var(--header-h);
-  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
   border-bottom: 1px solid var(--border);
   backdrop-filter: saturate(140%) blur(12px);
   -webkit-backdrop-filter: saturate(140%) blur(12px);
@@ -79,7 +79,6 @@
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
 }
 
 .layout-logo-mark span:nth-child(1) {
@@ -91,14 +90,12 @@
   bottom: 1px;
   left: 0;
   background: var(--accent-2);
-  box-shadow: 0 0 8px var(--accent-2);
 }
 
 .layout-logo-mark span:nth-child(3) {
   bottom: 1px;
   right: 0;
   background: var(--viz-frontier);
-  box-shadow: 0 0 8px var(--viz-frontier);
 }
 
 .layout-logo-mark::before {
@@ -147,6 +144,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  /* Co được khi header chật (máy tính bảng): tên bài bị cắt bằng dấu ba chấm. */
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 320px;
   height: 32px;
   padding: 0 var(--space-3);
@@ -327,7 +327,7 @@
 @media (max-width: 767px) {
   /* backdrop-filter tạo khối chứa cho phần tử fixed: bỏ để tấm phủ menu phủ đúng màn hình */
   .layout-header {
-    background: var(--bg-elevated);
+    background: var(--surface-1);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }

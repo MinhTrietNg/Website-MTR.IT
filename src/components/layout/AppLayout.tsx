@@ -5,6 +5,7 @@ import { useResumeTarget } from '@/lib/resume';
 import { useScrollManager } from '@/lib/scroll';
 import { groupByTrack, orderedSubjects } from '@/lib/taxonomy';
 import SubjectMenu from './SubjectMenu';
+import ThemeToggle from './ThemeToggle';
 import './AppLayout.css';
 
 function PlayIcon() {
@@ -60,6 +61,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             </Link>
             <SubjectMenu />
           </nav>
+
+          <ThemeToggle />
 
           {resume && (
             <Link

@@ -55,12 +55,12 @@
 }
 
 .ui-btn--primary {
-  background: var(--accent);
+  background: var(--btn-primary);
   color: var(--accent-contrast);
 }
 
 .ui-btn--primary:hover {
-  background: var(--accent-strong);
+  background: var(--btn-primary-hover);
   color: var(--accent-contrast);
 }
 

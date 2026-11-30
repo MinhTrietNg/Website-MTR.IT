@@ -96,7 +96,7 @@
   height: 36px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-sm);
-  background: var(--accent);
+  background: var(--btn-primary);
   color: var(--accent-contrast);
   font-size: var(--fs-sm);
   font-weight: 700;
@@ -105,7 +105,7 @@
 }
 
 .topic-head__sim:hover {
-  background: var(--accent-strong);
+  background: var(--btn-primary-hover);
   text-decoration: none;
 }
 

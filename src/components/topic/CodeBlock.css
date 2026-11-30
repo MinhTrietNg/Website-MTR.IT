@@ -1,18 +1,18 @@
-/* Màu cú pháp cục bộ, suy ra từ token sẵn có. */
+/* Màu cú pháp lấy từ bảng --code-* (đủ tương phản ở cả hai chế độ), tách khỏi --viz-*. */
 .topic-code {
-  --tok-keyword: var(--accent-2);
-  --tok-type: var(--viz-frontier);
-  --tok-number: var(--viz-active);
-  --tok-string: var(--viz-done);
-  --tok-comment: var(--text-faint);
-  --tok-preprocessor: var(--viz-highlight);
-  --tok-function: var(--accent);
-  --tok-punct: var(--text-muted);
+  --tok-keyword: var(--code-keyword);
+  --tok-type: var(--code-type);
+  --tok-number: var(--code-number);
+  --tok-string: var(--code-string);
+  --tok-comment: var(--code-comment);
+  --tok-preprocessor: var(--code-preproc);
+  --tok-function: var(--code-function);
+  --tok-punct: var(--code-punct);
 
   margin: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--bg-elevated);
+  background: var(--code-bg);
   overflow: hidden;
 }
 
@@ -89,8 +89,9 @@
   margin: 0;
   padding: var(--space-3) 0;
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: var(--fs-code);
+  line-height: 24px;
+  font-variant-ligatures: none;
   tab-size: 4;
   color: var(--text);
 }
@@ -101,7 +102,7 @@
 }
 
 .topic-code__line:hover {
-  background: var(--surface);
+  background: var(--surface-2);
 }
 
 .topic-code__ln {
@@ -112,13 +113,13 @@
   padding-right: var(--space-3);
   text-align: right;
   color: var(--text-faint);
-  background: var(--bg-elevated);
+  background: var(--code-bg);
   user-select: none;
   font-variant-numeric: tabular-nums;
 }
 
 .topic-code__line:hover .topic-code__ln {
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text-muted);
 }
 

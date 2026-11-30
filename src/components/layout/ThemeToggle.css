@@ -1,0 +1,54 @@
+/* Nhóm ba nút Sáng / Tối / Theo máy, cao 36px để header không cao thêm */
+.theme-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.theme-toggle__btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.theme-toggle__btn:hover {
+  color: var(--text);
+}
+
+.theme-toggle__btn[aria-pressed='true'] {
+  background: var(--surface-1);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.theme-toggle__btn:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 1px;
+}
+
+@media (max-width: 767px) {
+  .theme-toggle {
+    order: 1;
+    height: 44px;
+  }
+
+  /* Vùng chạm cao 40px cho ngón tay; hẹp hơn chiều cao để ba nút vừa header 360px. */
+  .theme-toggle__btn {
+    width: 34px;
+    height: 40px;
+  }
+}

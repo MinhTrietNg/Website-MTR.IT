@@ -493,7 +493,7 @@
 .home-sim-vars dd {
   margin: 0;
   min-width: 1ch;
-  color: var(--viz-active);
+  color: var(--viz-active-line);
   font-weight: 700;
 }
 

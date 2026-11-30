@@ -29,13 +29,13 @@
 .topic-theory__steps,
 .topic-callout {
   max-width: var(--topic-prose-w);
-  font-size: var(--fs-base);
+  font-size: var(--topic-prose-fs, var(--fs-base));
   line-height: var(--lh-prose);
 }
 
 .topic-theory__p {
   margin: 0;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .topic-theory__list {
@@ -44,7 +44,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .topic-theory__list li::marker {
@@ -87,29 +87,37 @@
   color: var(--accent);
 }
 
-/* Callout */
+/* Callout: tiêu đề và lời nằm cùng dòng, xuống dòng khi hẹp */
 .topic-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-3);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--viz-frontier);
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
+  border-left: 4px solid var(--accent-2);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-size: var(--fs-base);
 }
 
 .topic-callout--tip {
-  border-left-color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: var(--success-soft);
 }
 
 .topic-callout--warn {
-  border-left-color: var(--warning);
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
 }
 
 .topic-callout__title {
-  margin: 0 0 var(--space-1);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: var(--lh-body);
-  color: var(--viz-frontier);
+  flex: none;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: var(--lh-prose);
+  color: var(--accent-2);
 }
 
 .topic-callout--tip .topic-callout__title {
@@ -121,8 +129,10 @@
 }
 
 .topic-callout__text {
+  flex: 1 1 24em;
+  min-width: 0;
   margin: 0;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 /* Bảng tương tác */
@@ -132,19 +142,20 @@
  * sáng khi đã cuộn tới mép, nên bảng vừa khung không có dải nào.
  */
 .topic-table {
-  --table-hint: color-mix(in srgb, var(--accent) 28%, transparent);
+  /* Pha từ màu chữ để dải báo cuộn trung tính ở cả nền sáng lẫn nền tối. */
+  --table-hint: color-mix(in srgb, var(--text) 16%, transparent);
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background:
-    linear-gradient(to right, var(--bg-elevated) 40%, transparent) left / 32px 100% no-repeat local,
-    linear-gradient(to left, var(--bg-elevated) 40%, transparent) right / 32px 100% no-repeat local,
+    linear-gradient(to right, var(--surface-1) 40%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--surface-1) 40%, transparent) right / 32px 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, var(--table-hint), transparent) left / 12px 100%
       no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, var(--table-hint), transparent) right / 12px 100%
       no-repeat scroll,
-    var(--bg-elevated);
+    var(--surface-1);
 }
 
 .topic-table:focus-visible {

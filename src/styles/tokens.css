@@ -1,43 +1,34 @@
-/* Design tokens của MTR.IT. Mọi component chỉ dùng biến ở đây. */
+/*
+ * Design tokens của MTR.IT. Mọi component chỉ dùng biến ở đây.
+ * Cấu trúc:
+ *   1. :root chung     — kiểu chữ, khoảng cách, bo góc, token dẫn xuất (không có hex)
+ *   2. Bảng màu sáng   — mặc định, và khi :root[data-theme='light']
+ *   3. Bảng màu tối    — :root[data-theme='dark'] và prefers-color-scheme: dark
+ * Màu "soft" dẫn xuất bằng color-mix ở khối 1 nên tự đổi theo chế độ.
+ * Tương phản đã kiểm theo bản thiết kế: chữ >= 4,5:1, đồ họa >= 3:1.
+ */
 :root {
-  color-scheme: dark;
+  /* Tên cũ trỏ sang tên mới của bảng màu (giữ để không phải đổi 1.500+ chỗ dùng) */
+  --bg-elevated: var(--bg);
+  --surface: var(--surface-1);
+  --accent-strong: var(--accent-hover);
+  --accent-contrast: var(--accent-on);
+  --focus-color: var(--focus);
 
-  /* Nền và bề mặt */
-  --bg: #0a0d14;
-  --bg-elevated: #0f1420;
-  --surface: #141a29;
-  --surface-2: #1b2336;
-  --border: #232c43;
-  --border-strong: #34415f;
-
-  /* Chữ */
-  --text: #e6ebf5;
-  --text-muted: #9aa6c0;
-  /* Nâng từ #6f7b98 để đạt >= 4.5:1 trên --surface-2 */
-  --text-faint: #8590ab;
-
-  /* Nhấn */
-  --accent: #4fd1c5;
-  --accent-strong: #2bb5a8;
-  --accent-soft: rgba(79, 209, 197, 0.14);
-  --accent-contrast: #04201d;
-  --accent-2: #8b7cf6;
-  --accent-2-soft: rgba(139, 124, 246, 0.14);
-  --warning-soft: rgba(246, 173, 85, 0.14);
-
-  /* Trạng thái mô phỏng: dùng chung cho đồ thị, chú giải, cấu trúc dữ liệu */
-  --viz-default: #3a4664;
-  --viz-active: #f6ad55;
-  --viz-frontier: #63b3ed;
-  --viz-visited: #4fd1c5;
-  --viz-done: #48bb78;
-  --viz-highlight: #f687b3;
-  --viz-rejected: #fc8181;
-  --viz-muted: #262e44;
-
-  --success: #48bb78;
-  --warning: #f6ad55;
-  --danger: #fc8181;
+  /* Token dẫn xuất */
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-2-soft: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+  --shadow-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent),
+    0 8px 32px color-mix(in srgb, var(--accent) 12%, transparent);
+  --focus-outline: 2px solid var(--focus);
+  /* Nền ô có trạng thái: pha màu trạng thái vào nền ô */
+  --viz-cell-bg: var(--surface-2);
+  --viz-mix: 22%;
+  /* Dòng code đang chạy */
+  --code-line-active: color-mix(in srgb, var(--viz-active) 16%, var(--code-bg));
 
   /* Typography */
   --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
@@ -52,7 +43,7 @@
   --fs-3xl: 48px;
   --fs-display: clamp(36px, 4.2vw, 56px);
   --fs-2xs: 11px;
-  --fs-code: 13px;
+  --fs-code: 14px;
   --lh-tight: 1.2;
   --lh-body: 1.6;
 
@@ -73,26 +64,23 @@
   --space-8: 72px;
   --space-9: 96px;
 
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-  --shadow-glow: 0 0 0 1px rgba(79, 209, 197, 0.25),
-    0 8px 32px rgba(79, 209, 197, 0.12);
   --container: 1200px;
   --container-pad: 32px;
   --section-gap: 96px;
   --container-wide: 1680px;
   --header-h: 60px;
-  /* Focus: một kiểu duy nhất, màu tách khỏi mọi --viz-* (16,3:1 trên --bg) */
-  --focus-color: #e6ebf5;
-  --focus-outline: 2px solid var(--focus-color);
   --delay-intent: 120ms;
   --hit-min: 44px;
 
   /* Khung "một màn hình" bên dưới header */
   --app-h: calc(100vh - var(--header-h));
 
-  /* Trang chủ đề */
+  /* Trang chủ đề: cụm (nội dung + cột phụ) rộng 976px, căn giữa trang */
   --topic-bar-h: 48px;
-  --topic-aside-w: 400px;
+  --topic-cluster-w: 976px;
+  --topic-gap: 48px;
+  --topic-aside-w: 280px;
+  --topic-prose-fs: 18px;
   /* Cột chữ khoảng 65 đến 75 ký tự mỗi dòng ở cỡ thân 16px */
   --topic-prose-w: 33rem;
   /* Cùng mục tiêu ký tự cho chữ cỡ 14px (summary, Tóm tắt nhanh): khoảng 72 ký tự */
@@ -122,7 +110,6 @@
   --hero-scene-w: 576px;
   --track-card-h: 72px;
 
-
   /* Chuyển động */
   --dur-fast: 120ms;
   --dur: 160ms;
@@ -132,15 +119,200 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
-  /* Nền khung 3D */
-  --scene-bg: #070a10;
-
   /* Thang lớp */
   --z-sticky: 40;
   --z-header: 50;
   --z-menu: 60;
   --z-sheet: 70;
   --z-overlay: 80;
+}
+
+/* ---------- Bảng màu sáng (mặc định) ---------- */
+:root {
+  color-scheme: light;
+
+  --bg: #f4f6f8;
+  --surface-1: #ffffff;
+  --surface-2: #eef1f4;
+  --surface-3: #e2e6eb;
+  --border: #d6dbe2;
+  --border-strong: #7f899a;
+
+  --text: #182030;
+  --text-muted: #465063;
+  --text-faint: #576174;
+
+  --accent: #1d6b70;
+  --accent-hover: #155459;
+  --accent-on: #ffffff;
+  --btn-primary: #1d6b70;
+  --btn-primary-hover: #155459;
+  --accent-2: #5850a6;
+
+  --success: #2a6f47;
+  --warning: #8a560b;
+  --danger: #ad3a34;
+  --focus: #1f4f9a;
+
+  --scene-bg: #fbfcfd;
+  --code-bg: #f8f9fb;
+  --warn-bg: #fbf4e6;
+  --warn-border: #e2c58f;
+  --shadow: 0 1px 2px rgba(24, 32, 48, 0.06), 0 6px 20px rgba(24, 32, 48, 0.06);
+
+  /* Trạng thái mô phỏng: --viz-X là màu tô, --viz-X-line là viền nút / ô / cạnh */
+  --viz-default: #7f899a;
+  --viz-muted: #c9cfd8;
+  --viz-active: #b97c2b;
+  --viz-active-line: #7a4c12;
+  --viz-frontier: #3d6eab;
+  --viz-frontier-line: #3d6eab;
+  --viz-visited: #c0d0d2;
+  --viz-visited-line: #4c6e72;
+  --viz-done: #276036;
+  --viz-done-line: #276036;
+  --viz-highlight: #6f3163;
+  --viz-highlight-line: #6f3163;
+  --viz-rejected: #b15d3b;
+  --viz-rejected-line: #a04f30;
+  --viz-on-state: #ffffff;
+  --viz-on-active: #182030;
+  --viz-on-visited: #182030;
+
+  /* Tô màu cú pháp, tách khỏi --viz-* */
+  --code-keyword: #5a3ea6;
+  --code-type: #23609a;
+  --code-number: #93500a;
+  --code-string: #2b6a3d;
+  --code-comment: #5b6475;
+  --code-preproc: #96396c;
+  --code-function: #1d676c;
+  --code-punct: #465063;
+}
+
+/* ---------- Bảng màu tối: chọn tay ---------- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #10141a;
+  --surface-1: #161b23;
+  --surface-2: #1c222c;
+  --surface-3: #252c38;
+  --border: #2a3240;
+  --border-strong: #637084;
+
+  --text: #e3e7ee;
+  --text-muted: #a7b0bf;
+  --text-faint: #939cad;
+
+  --accent: #64b4ac;
+  --accent-hover: #80c4bd;
+  --accent-on: #0b1d1c;
+  --btn-primary: #4f9d95;
+  --btn-primary-hover: #5aaaa2;
+  --accent-2: #a39ce0;
+
+  --success: #6fb987;
+  --warning: #d9ab62;
+  --danger: #e6877f;
+  --focus: #9fc0f0;
+
+  --scene-bg: #0d1116;
+  --code-bg: #12161d;
+  --warn-bg: #261f14;
+  --warn-border: #5e4a28;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+
+  --viz-default: #646f7c;
+  --viz-muted: #2e3644;
+  --viz-active: #ebbc7a;
+  --viz-active-line: #ebbc7a;
+  --viz-frontier: #709aca;
+  --viz-frontier-line: #709aca;
+  --viz-visited: #688c89;
+  --viz-visited-line: #7fa5a1;
+  --viz-done: #7ab887;
+  --viz-done-line: #7ab887;
+  --viz-highlight: #e1a7cd;
+  --viz-highlight-line: #e1a7cd;
+  --viz-rejected: #bb6660;
+  --viz-rejected-line: #d07a72;
+  --viz-on-state: #10141a;
+  --viz-on-active: #10141a;
+  --viz-on-visited: #10141a;
+
+  --code-keyword: #b2a9ee;
+  --code-type: #88b5e6;
+  --code-number: #e2b26e;
+  --code-string: #8ec79e;
+  --code-comment: #959fb0;
+  --code-preproc: #df9fc9;
+  --code-function: #76c1b9;
+  --code-punct: #a7b0bf;
+}
+
+/* ---------- Bảng màu tối: theo hệ điều hành (khi chưa có data-theme) ---------- */
+/* Chép đúng khối ở trên; giữ đồng bộ khi đổi màu. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --bg: #10141a;
+    --surface-1: #161b23;
+    --surface-2: #1c222c;
+    --surface-3: #252c38;
+    --border: #2a3240;
+    --border-strong: #637084;
+
+    --text: #e3e7ee;
+    --text-muted: #a7b0bf;
+    --text-faint: #939cad;
+
+    --accent: #64b4ac;
+    --accent-hover: #80c4bd;
+    --accent-on: #0b1d1c;
+    --btn-primary: #4f9d95;
+    --btn-primary-hover: #5aaaa2;
+    --accent-2: #a39ce0;
+
+    --success: #6fb987;
+    --warning: #d9ab62;
+    --danger: #e6877f;
+    --focus: #9fc0f0;
+
+    --scene-bg: #0d1116;
+    --code-bg: #12161d;
+    --warn-bg: #261f14;
+    --warn-border: #5e4a28;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+
+    --viz-default: #646f7c;
+    --viz-muted: #2e3644;
+    --viz-active: #ebbc7a;
+    --viz-active-line: #ebbc7a;
+    --viz-frontier: #709aca;
+    --viz-frontier-line: #709aca;
+    --viz-visited: #688c89;
+    --viz-visited-line: #7fa5a1;
+    --viz-done: #7ab887;
+    --viz-done-line: #7ab887;
+    --viz-highlight: #e1a7cd;
+    --viz-highlight-line: #e1a7cd;
+    --viz-rejected: #bb6660;
+    --viz-rejected-line: #d07a72;
+    --viz-on-state: #10141a;
+    --viz-on-active: #10141a;
+    --viz-on-visited: #10141a;
+
+    --code-keyword: #b2a9ee;
+    --code-type: #88b5e6;
+    --code-number: #e2b26e;
+    --code-string: #8ec79e;
+    --code-comment: #959fb0;
+    --code-preproc: #df9fc9;
+    --code-function: #76c1b9;
+    --code-punct: #a7b0bf;
+  }
 }
 
 @supports (height: 100svh) {

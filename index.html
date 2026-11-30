@@ -8,8 +8,27 @@
       name="description"
       content="MTR.IT - học thuật toán bằng hình ảnh: lộ trình, mô phỏng code từng bước và bài tập luyện thi HSG Tin học."
     />
-    <meta name="theme-color" content="#0a0d14" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10141a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Đặt chế độ sáng/tối trước khi vẽ để không nháy; khóa và logic khớp src/lib/theme.ts -->
+    <script>
+      (function () {
+        var c = 'system';
+        try {
+          c = localStorage.getItem('mtr.theme') || 'system';
+        } catch (e) {}
+        var dark =
+          c === 'dark' ||
+          (c !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var r = dark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', r);
+        if (c === 'light' || c === 'dark') {
+          var m = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < m.length; i++) m[i].setAttribute('content', dark ? '#10141a' : '#f4f6f8');
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -24,13 +43,18 @@
     />
     <meta name="twitter:card" content="summary" />
 
-    <!-- Nền tối tối thiểu để không chớp trắng trước khi CSS chính tải xong -->
+    <!-- Nền tối thiểu theo chế độ để không chớp trước khi CSS chính tải xong -->
     <style>
       html,
       body {
         margin: 0;
-        background: #0a0d14;
-        color: #e6ebf5;
+        background: #f4f6f8;
+        color: #182030;
+      }
+      html[data-theme='dark'],
+      html[data-theme='dark'] body {
+        background: #10141a;
+        color: #e3e7ee;
       }
       #root:empty::before {
         content: 'MTR.IT';
@@ -40,8 +64,11 @@
         place-items: center;
         font: 700 1.25rem/1 system-ui, 'Segoe UI', Roboto, sans-serif;
         letter-spacing: 0.08em;
-        color: #4fd1c5;
+        color: #1d6b70;
         opacity: 0.6;
+      }
+      html[data-theme='dark'] #root:empty::before {
+        color: #64b4ac;
       }
     </style>
   </head>

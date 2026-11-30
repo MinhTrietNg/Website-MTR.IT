@@ -159,6 +159,11 @@
   }
 }
 
+/* Khung hẹp của cụm nội dung (976px): rút gọn nhãn tiến độ để cột phải không tràn sang tab */
+.topic-tabs__inner:not(.container--wide) .topic-bar-progress__long {
+  display: none;
+}
+
 /* Dưới 1200px không đủ chỗ cho tên bài: ưu tiên các tab */
 @media (max-width: 1199px) {
   .topic-tabs__lead {

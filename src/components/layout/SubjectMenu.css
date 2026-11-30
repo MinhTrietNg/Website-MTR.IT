@@ -35,7 +35,7 @@
   padding: var(--space-4);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  background: var(--bg-elevated);
+  background: var(--surface-1);
   box-shadow: var(--shadow);
   /* Cửa sổ thấp: bảng không vượt khung nhìn, cuộn bên trong */
   max-height: calc(100svh - var(--header-h) - var(--space-4));
