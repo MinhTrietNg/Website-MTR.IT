@@ -27,4 +27,5 @@ jobs:
       - run: npm test
       - run: npm run validate:content
       - run: npm run check:math
+      - run: npm run validate:practice
       - run: npm run build

@@ -1,0 +1,12 @@
+{
+  "topics": [
+    {
+      "topic": "demo-prefix-sum",
+      "estimatedHours": 2,
+      "exams": [
+        { "exam": "hsg9", "priority": "high" },
+        { "exam": "hsg12", "priority": "medium" }
+      ]
+    }
+  ]
+}

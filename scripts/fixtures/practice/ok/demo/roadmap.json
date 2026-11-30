@@ -1,0 +1,7 @@
+{
+  "stages": [{ "id": "s1", "title": "Nền tảng", "goal": "Làm quen", "order": 1 }],
+  "topics": [
+    { "id": "demo-prefix-sum", "title": "Mảng cộng dồn", "stage": "s1", "order": 1, "prerequisites": [] },
+    { "id": "demo-two-pointers", "title": "Hai con trỏ", "stage": "s1", "order": 2, "prerequisites": ["demo-prefix-sum"] }
+  ]
+}

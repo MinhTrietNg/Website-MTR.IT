@@ -1,0 +1,38 @@
+{
+  "id": "demo-sai-ten",
+  "title": "Đề lỗi",
+  "contest": { "kind": "voi", "year": 1890 },
+  "source": { "url": "http://example.org/de", "license": "chi-dan-link" },
+  "statement": [{ "type": "p", "text": "Không được có đề khi chỉ dẫn link." }],
+  "limits": { "timeMs": 1, "memoryMb": 0 },
+  "submit": [{ "oj": "VNOJ", "url": "oj.vnoi.info" }],
+  "verification": "da-nop",
+  "prerequisites": ["demo-prefix-sum", "chu-de-ma"],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 30,
+      "constraints": "$n \\le 1000$",
+      "targetComplexity": "O(n^2)",
+      "ladder": { "hints": [], "keyIdea": "Trâu.", "pitfalls": [] },
+      "solution": { "code": "int f() {}", "diffFrom": "st2", "complexity": "O(n^2)" },
+      "patterns": ["trâu"]
+    },
+    {
+      "id": "st1",
+      "points": 60,
+      "constraints": "Không thêm.",
+      "targetComplexity": "O(n)",
+      "ladder": { "hints": ["Gợi ý"], "keyIdea": "Ý chính.", "pitfalls": [] },
+      "solution": { "code": "int main() {}", "diffFrom": "st9", "complexity": "O(n)" },
+      "patterns": []
+    }
+  ],
+  "strategy": {
+    "steps": [
+      { "subtask": "st1", "minutes": 10 },
+      { "subtask": "st3", "minutes": 0 }
+    ],
+    "expectedPoints": 95
+  }
+}

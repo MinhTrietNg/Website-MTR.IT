@@ -1,0 +1,11 @@
+{
+  "quizzes": [
+    {
+      "topic": "khong-co-chu-de",
+      "questions": [
+        { "prompt": "Câu có $ lẻ", "choices": ["A", "A"], "answer": 2, "explain": "x" },
+        { "prompt": "Câu 2", "choices": ["A", "B"], "answer": 0, "explain": "" }
+      ]
+    }
+  ]
+}

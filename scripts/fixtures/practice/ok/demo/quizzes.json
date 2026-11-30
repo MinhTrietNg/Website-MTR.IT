@@ -1,0 +1,27 @@
+{
+  "quizzes": [
+    {
+      "topic": "demo-prefix-sum",
+      "questions": [
+        {
+          "prompt": "Với `pre[i] = a[1] + ... + a[i]`, tổng đoạn $[l, r]$ bằng?",
+          "choices": ["$pre[r] - pre[l]$", "$pre[r] - pre[l - 1]$", "$pre[r] + pre[l]$"],
+          "answer": 1,
+          "explain": "Bỏ đi phần $a[1..l-1]$, tức là trừ $pre[l - 1]$."
+        },
+        {
+          "prompt": "Dựng mảng cộng dồn cho $n$ phần tử tốn bao lâu?",
+          "choices": ["$O(1)$", "$O(n)$", "$O(n^2)$"],
+          "answer": 1,
+          "explain": "Mỗi `pre[i]` tính từ `pre[i - 1]` trong $O(1)$."
+        },
+        {
+          "prompt": "Khi $a_i \\le 10^9$ và $n \\le 10^5$, kiểu nào đủ cho `pre`?",
+          "choices": ["`int`", "`long long`"],
+          "answer": 1,
+          "explain": "Tổng có thể tới $10^{14}$, vượt giới hạn của `int`."
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "validate:content": "node scripts/validate-content.mjs",
     "check:math": "node scripts/check-math.mjs",
+    "validate:practice": "node scripts/validate-practice.mjs",
     "import:content": "node scripts/import-content.mjs",
     "offline": "node scripts/serve-dist.mjs"
   },

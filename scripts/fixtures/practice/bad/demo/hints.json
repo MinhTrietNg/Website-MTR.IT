@@ -1,0 +1,12 @@
+{
+  "hints": [
+    {
+      "problem": "demo-p404",
+      "recommended": "co",
+      "tiers": [
+        { "kind": "steps", "text": "Bước cụ thể." },
+        { "kind": "direction", "text": "Hướng đi đặt sai thứ tự." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "topics": [
+    {
+      "topic": "demo-prefix-sum",
+      "estimatedHours": 0,
+      "exams": [
+        { "exam": "ioi", "priority": "high" },
+        { "exam": "voi", "priority": "rat-cao" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "problems": [
+    { "id": "demo-p1", "title": "Tổng đoạn", "topic": "demo-prefix-sum" }
+  ]
+}
