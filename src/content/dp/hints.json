@@ -1,0 +1,202 @@
+{
+  "hints": [
+    {
+      "problem": "cses-1633",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Hãy nhìn vào lần tung cuối cùng: có thể ra những mặt nào, và trước đó tổng đã bằng bao nhiêu? Bài toán 'trước đó' nhỏ hơn bài toán gốc ra sao?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $f[s]$ là số cách tung để tổng đúng bằng $s$. Nếu lần cuối ra mặt $d \\in \\{1, \\dots, 6\\}$ thì trước đó tổng là $s - d$, và các giá trị $d$ khác nhau cho các cách khác nhau nên không đếm trùng. Vậy $f[s] = \\sum_{d=1}^{6} f[s - d]$ với $f[0] = 1$."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt $f[0] = 1$, duyệt $s$ từ 1 đến $n$ theo chiều tăng, cộng $f[s - d]$ với mọi $d \\le \\min(6, s)$ và lấy dư $10^9 + 7$. Đáp án là $f[n]$, độ phức tạp $O(6n)$. Bẫy hay gặp: truy cập chỉ số âm khi $s < 6$, và quên lấy dư làm tràn `int` (nên dùng `long long`)."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1636",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Hai cách chỉ khác thứ tự chỉ được tính một lần. Làm thế nào để mỗi bộ đồng xu chỉ được đếm theo đúng một thứ tự cố định?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Xét các mệnh giá lần lượt từng loại một: $f[s]$ là số cách tạo tổng $s$ chỉ dùng các loại đã xét. Khi thêm loại $c$, $f[s] \\mathrel{+}= f[s - c]$ với $s$ tăng dần, nghĩa là được dùng $c$ nhiều lần. Loại xét trước luôn được chốt trước loại xét sau, nên mỗi bộ đồng xu chỉ sinh ra đúng một lần."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt $f[0] = 1$, các ô khác bằng 0. Vòng ngoài duyệt từng mệnh giá $c$; vòng trong duyệt $s$ từ $c$ đến $x$ theo chiều tăng và cập nhật $f[s] = (f[s] + f[s - c]) \\bmod (10^9 + 7)$. In $f[x]$, độ phức tạp $O(nx)$. Bẫy: đảo hai vòng lặp sẽ thành bài Coin Combinations I (đếm cả thứ tự); mệnh giá có thể lớn hơn $x$ nên vòng trong có thể không chạy."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1638",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Để đứng ở ô $(i, j)$ thì bước ngay trước đó chỉ có thể xuất phát từ những ô nào? Một ô bẫy ảnh hưởng thế nào tới số đường đi qua nó?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $f[i][j]$ là số đường đi từ ô $(1, 1)$ tới ô $(i, j)$. Vì chỉ được đi sang phải hoặc xuống dưới, ô $(i, j)$ chỉ đến từ $(i - 1, j)$ hoặc $(i, j - 1)$, và hai nhóm đường này không giao nhau. Vậy $f[i][j] = f[i - 1][j] + f[i][j - 1]$, còn ô bẫy đặt $f = 0$."
+        },
+        {
+          "kind": "steps",
+          "text": "Dùng mảng có viền hàng 0, cột 0 bằng 0 và đặt $f[1][1] = 1$ nếu ô đó không phải bẫy. Duyệt từng hàng từ trên xuống, trong hàng đi từ trái sang phải để hai ô nguồn đã tính xong; ô bẫy gán 0, ô thường cộng hai ô nguồn rồi lấy dư. Độ phức tạp $O(n^2)$. Bẫy: quên lấy dư sau mỗi phép cộng, và quên rằng ô xuất phát hoặc ô đích có thể là bẫy (khi đó đáp án 0)."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1158",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Mỗi cuốn sách chỉ mua được một lần. Nếu đã cân nhắc $i$ cuốn đầu và còn $w$ đồng, số trang nhiều nhất là bao nhiêu? Mua hay không mua cuốn tiếp theo thì khác nhau ra sao?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $f[w]$ là số trang lớn nhất khi tổng giá không vượt $w$, chỉ dùng các cuốn đã xét. Thêm cuốn có giá $h$ và $s$ trang: hoặc bỏ qua nó, hoặc mua nó, nên $f[w] = \\max(f[w], f[w - h] + s)$. Để mỗi cuốn chỉ được dùng một lần, phải cập nhật $w$ theo chiều giảm."
+        },
+        {
+          "kind": "steps",
+          "text": "Khởi tạo $f[0..x] = 0$. Với mỗi cuốn, duyệt $w$ từ $x$ xuống $h$ và cập nhật bằng công thức trên. Đáp án là $f[x]$ (vì $f$ đã cho phép tổng giá không vượt $w$). Độ phức tạp $O(nx)$, khoảng $10^8$ phép đơn giản. Bẫy: duyệt $w$ theo chiều tăng sẽ cho phép mua một cuốn nhiều lần, biến bài thành cái túi không giới hạn."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1145",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Duyệt dãy từ trái sang phải. Với mỗi độ dài $L$, nên giữ lại thông tin gì về các dãy con tăng độ dài $L$ để việc nối thêm phần tử mới dễ nhất?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $t[L]$ là giá trị cuối nhỏ nhất của một dãy con tăng ngặt có độ dài $L$. Mảng $t$ luôn tăng ngặt, nên phần tử mới $x$ chỉ cải thiện được đúng một vị trí: vị trí đầu tiên có $t[L] \\ge x$ (gán $t[L] = x$), hoặc nối vào cuối nếu không có. Đáp án là độ dài của $t$."
+        },
+        {
+          "kind": "steps",
+          "text": "Cho $t$ rỗng. Với mỗi $x$, dùng `lower_bound` tìm phần tử đầu tiên không nhỏ hơn $x$; nếu tới cuối thì `push_back(x)`, ngược lại ghi đè. In `t.size()`. Độ phức tạp $O(n \\log n)$. Bẫy: dãy cần tăng ngặt nên dùng `lower_bound` (`upper_bound` dành cho dãy không giảm); mảng $t$ chỉ đúng về độ dài, không phải một dãy con thật."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1639",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Hãy so sánh hai ký tự cuối của hai tiền tố. Nếu chúng khác nhau, bạn có những cách xử lý nào, và mỗi cách đưa về bài toán với tiền tố ngắn hơn ra sao?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $d[i][j]$ là số phép ít nhất để biến $a[1..i]$ thành $b[1..j]$. Nếu $a_i = b_j$ thì $d[i][j] = d[i - 1][j - 1]$; ngược lại $d[i][j] = 1 + \\min(d[i - 1][j], d[i][j - 1], d[i - 1][j - 1])$, ứng với xóa, thêm, thay. Cơ sở: $d[i][0] = i$ và $d[0][j] = j$."
+        },
+        {
+          "kind": "steps",
+          "text": "Điền hàng 0 và cột 0 theo cơ sở, rồi duyệt $i$ tăng, $j$ tăng và áp dụng công thức. In $d[n][m]$. Độ phức tạp $O(nm) \\approx 2{,}5 \\cdot 10^7$, bộ nhớ có thể rút xuống hai hàng. Bẫy hay gặp: lệch chỉ số giữa xâu đánh số từ 0 và bảng đánh số từ 1 (so sánh `a[i - 1]` với `b[j - 1]`)."
+        }
+      ]
+    },
+    {
+      "problem": "atcoder-dp_l",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Thay vì theo dõi riêng điểm của từng người, hãy chỉ theo dõi hiệu số. Khi còn đoạn $a[l..r]$, người đến lượt có mấy lựa chọn, và sau đó đến lượt ai?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $d[l][r]$ là (điểm mình trừ điểm đối thủ) mà người đến lượt đạt được trên đoạn $a[l..r]$ khi cả hai chơi tối ưu. Nếu lấy $a_l$ thì đối thủ đi trước trên $[l + 1, r]$ và đạt $d[l + 1][r]$, nên mình được $a_l - d[l + 1][r]$; đầu phải tương tự. Vậy $d[l][r] = \\max(a_l - d[l + 1][r], a_r - d[l][r - 1])$ và $d[i][i] = a_i$."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt $d[i][i] = a_i$. Duyệt độ dài đoạn từ 2 đến $N$; với mỗi $l$ đặt $r = l + \\mathit{len} - 1$ rồi áp dụng công thức. Đáp án $d[1][N]$, độ phức tạp $O(N^2)$. Bẫy: phải duyệt theo độ dài tăng dần để hai đoạn con ngắn hơn đã sẵn có; dùng `long long` vì tổng đến $3 \\cdot 10^{12}$."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1690",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Mỗi thành phố chỉ được thăm đúng một lần và $n \\le 20$. Để biết tiếp theo được đi đâu, bạn cần nhớ gì về quãng đường đã qua? Giới hạn $n$ nhỏ gợi ý điều gì?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Chỉ cần nhớ tập thành phố đã thăm (mã hóa bằng bitmask) và thành phố hiện tại: $f[\\mathit{mask}][v]$ là số đường đi xuất phát từ thành phố 1, thăm đúng tập $\\mathit{mask}$ và kết thúc ở $v$. Chuyển: $f[\\mathit{mask} \\cup \\{w\\}][w] \\mathrel{+}= f[\\mathit{mask}][v]$ nếu có chuyến bay $v \\to w$ và $w \\notin \\mathit{mask}$. Đáp án là $f[2^n - 1][n]$."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt $f[1][1] = 1$ (mask chỉ chứa thành phố 1). Duyệt $\\mathit{mask}$ tăng dần, vì mask mới luôn lớn hơn mask cũ; với mỗi $v$ trong mask có $f > 0$, thử mọi $w$ chưa thăm và nhân thêm số chuyến bay $v \\to w$ (đề không loại trừ nhiều chuyến cùng cặp). Độ phức tạp $O(2^n n^2)$, khoảng $4 \\cdot 10^8$ nên cần bỏ qua trạng thái $f = 0$ và dùng mảng `int`. Bẫy: lấy dư sau mỗi lần cộng, và mảng $2^{20} \\times 20$ phần tử nên dùng `int` cho gọn bộ nhớ."
+        }
+      ]
+    },
+    {
+      "problem": "cses-2220",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Đếm trên $[a, b]$ thì khó, còn đếm trên $[0, N]$ thì sao? Khi dựng số từ chữ số cao xuống thấp, cần nhớ gì để không vượt $N$ và để không có hai chữ số liền nhau trùng?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Đáp án là $F(b) - F(a - 1)$ với $F(N)$ là số các số hợp lệ trong $[0, N]$. Dựng từ chữ số cao nhất với trạng thái (vị trí, chữ số trước, cờ 'còn sát cận $N$', cờ 'đã bắt đầu' để các số 0 đứng đầu không bị coi là chữ số). Chỉ khoảng $19 \\cdot 11 \\cdot 2 \\cdot 2$ trạng thái nên ghi nhớ kết quả là đủ nhanh."
+        },
+        {
+          "kind": "steps",
+          "text": "Tách $N$ thành chuỗi chữ số. Viết đệ quy có nhớ `go(pos, prev, tight, started)`: thử chữ số $d$ từ 0 đến (chữ số của $N$ nếu còn sát cận, ngược lại 9); bỏ $d$ nếu `started` và $d$ bằng chữ số trước; khi hết chữ số thì trả về 1. Độ phức tạp cỡ $19 \\cdot 11 \\cdot 4 \\cdot 10$ mỗi lần gọi. Bẫy: với $a = 0$ thì $F(-1) = 0$; số 0 đứng đầu chưa 'bắt đầu' nên không so với chữ số kế tiếp; dùng `long long` cho giá trị đến $10^{18}$."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1729",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Thử tay với vài số que nhỏ: vị trí nào chắc chắn thua? Một vị trí là thắng hay thua được quyết định bởi các vị trí mà ta đi tới được như thế nào?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Vị trí $i$ que là thắng nếu có một nước đi hợp lệ $p \\le i$ dẫn tới vị trí $i - p$ là thua; ngược lại là thua, kể cả khi không đi được (như $i = 0$). Mọi nước đi đều làm giảm số que nên có thể tính tăng dần từ 0."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt `win[0] = false`. Với $i = 1..n$ duyệt các $p$ trong tập, nếu $p \\le i$ và `!win[i - p]` thì `win[i] = true`. Ghép các ký tự `W`/`L` của $i = 1..n$ thành một xâu rồi in một lần. Độ phức tạp $O(nk) \\approx 10^8$ phép đơn giản. Bẫy: không in trạng thái 0, và đừng in từng ký tự kèm `endl` (rất chậm)."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1725",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Tổng nằm trong $[a, b]$ gồm nhiều giá trị. Nếu đã biết phân bố xác suất của tổng sau $n - 1$ lần tung, bạn suy ra phân bố sau $n$ lần tung như thế nào?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $f[i][s]$ là xác suất tổng bằng $s$ sau $i$ lần tung. Lần thứ $i$ ra mặt $d$ với xác suất $1/6$, nên $f[i][s] = \\frac{1}{6} \\sum_{d=1}^{6} f[i - 1][s - d]$ với $f[0][0] = 1$. Đáp án là $\\sum_{s=a}^{b} f[n][s]$; dùng xác suất thay cho số cách vì $6^{100}$ không chứa được trong số nguyên."
+        },
+        {
+          "kind": "steps",
+          "text": "Giữ hai mảng kích thước $6n + 1$ (hàng cũ và hàng mới). Với mỗi lần tung, tạo hàng mới từ hàng cũ bằng công thức trên. Cuối cùng cộng các $s \\in [a, b]$ và in bằng `printf(\"%.6f\")`. Độ phức tạp $O(36 n^2)$ với $n \\le 100$. Bẫy: dùng `double` chứ không `float`, và chia cho 6 ở từng bước thay vì chia cho $6^n$ ở cuối (số đó tràn)."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "hints": [
+    {
+      "problem": "cses-2189",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Điểm $p_3$ ở bên trái hay bên phải đường $p_1 \\to p_2$ tương ứng với chiều quay từ vector $\\overrightarrow{p_1 p_2}$ sang $\\overrightarrow{p_1 p_3}$. Đại lượng nào cho biết chiều quay mà không cần chia hay dùng góc?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Tính tích có hướng $c = (x_2 - x_1)(y_3 - y_1) - (y_2 - y_1)(x_3 - x_1)$. Nếu $c > 0$ thì hai vector quay ngược chiều kim đồng hồ, tức $p_3$ nằm bên TRÁI; $c < 0$ là bên PHẢI; $c = 0$ là ba điểm thẳng hàng (TOUCH). Chỉ dùng nhân và trừ số nguyên nên kết quả chính xác."
+        },
+        {
+          "kind": "steps",
+          "text": "Đọc $t$ truy vấn, tính $c$ bằng `long long` và in `LEFT`, `RIGHT` hoặc `TOUCH` theo dấu của $c$. Mỗi truy vấn $O(1)$. Bẫy: hiệu tọa độ đến $2 \\cdot 10^9$ (vượt `int`), mỗi tích đến $4 \\cdot 10^{18}$ và hiệu hai tích đến $8 \\cdot 10^{18}$, sát giới hạn `long long`, nên không được thêm bất kỳ phép nhân nào; tuyệt đối không dùng số thực."
+        }
+      ]
+    },
+    {
+      "problem": "cses-2190",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Hai đoạn cắt nhau khi hai đầu mút của mỗi đoạn nằm về hai phía (hoặc nằm trên) đường thẳng chứa đoạn kia. Kiểm tra 'hai phía' bằng dấu thế nào, và trường hợp nào phép kiểm tra này không đủ?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Với đoạn $AB$ và $CD$, đặt $s_1 = \\mathrm{sgn}\\,\\mathrm{cross}(A, B, C)$, $s_2 = \\mathrm{sgn}\\,\\mathrm{cross}(A, B, D)$, $s_3 = \\mathrm{sgn}\\,\\mathrm{cross}(C, D, A)$, $s_4 = \\mathrm{sgn}\\,\\mathrm{cross}(C, D, B)$. Nếu không phải cả bốn cùng bằng 0 thì hai đoạn có điểm chung khi và chỉ khi $s_1 s_2 \\le 0$ và $s_3 s_4 \\le 0$. Nếu cả bốn bằng 0 (cùng nằm trên một đường thẳng) thì phải xét riêng: hai đoạn giao nhau khi hình chiếu của chúng lên đường thẳng đó giao nhau."
+        },
+        {
+          "kind": "steps",
+          "text": "Viết `cross` bằng `long long` và `sgn` trả về $-1$, $0$ hoặc $1$. Tính bốn dấu. Nếu cả bốn bằng 0: sắp hai đầu mỗi đoạn theo cặp $(x, y)$ tăng dần rồi kiểm tra $\\max$ của hai đầu trái $\\le \\min$ của hai đầu phải. Ngược lại dùng điều kiện tích dấu. Mỗi truy vấn $O(1)$. Bẫy: nhân hai dấu (không nhân hai giá trị cross, vì dễ tràn); nhánh thẳng hàng mà thiếu thì hai đoạn thẳng hàng nhưng rời nhau sẽ bị in nhầm YES; đoạn suy biến thành một điểm."
+        }
+      ]
+    },
+    {
+      "problem": "cses-2191",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Hãy nghĩ tới diện tích có dấu của các hình thang (hoặc tam giác) dựng trên mỗi cạnh. Khi đi hết một vòng quanh đa giác, phần nào triệt tiêu và phần nào còn lại?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Công thức dây giày: $2S = \\left| \\sum_{i=1}^{n} (x_i y_{i+1} - x_{i+1} y_i) \\right|$ với $(x_{n+1}, y_{n+1}) = (x_1, y_1)$. Mỗi số hạng là hai lần diện tích có dấu của tam giác tạo bởi gốc tọa độ và một cạnh; cộng hết một vòng thì phần nằm ngoài đa giác triệt tiêu. Kết quả nguyên nên đề yêu cầu in hai lần diện tích."
+        },
+        {
+          "kind": "steps",
+          "text": "Đọc các đỉnh, cộng $x_i y_{i+1} - x_{i+1} y_i$ vào một biến `long long`, đỉnh cuối nối về đỉnh đầu, rồi in trị tuyệt đối. Độ phức tạp $O(n)$. Bẫy: đề không cho biết chiều đi của các đỉnh nên dấu của tổng có thể âm, phải lấy trị tuyệt đối ở cuối; mỗi số hạng đến $2 \\cdot 10^{18}$ nên nếu lo tràn trung gian có thể cộng bằng `__int128`."
+        }
+      ]
+    },
+    {
+      "problem": "cses-2195",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Hãy sắp các điểm theo $x$ (rồi theo $y$). Biên bao lồi tách thành phần dưới và phần trên. Đi từ trái sang phải, khi nào một điểm đã giữ lại phải bị bỏ, và nhận ra điều đó nhờ đại lượng nào?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Với biên dưới, duyệt các điểm đã sắp xếp và giữ một ngăn xếp; trước khi thêm điểm mới, bỏ điểm trên đỉnh ngăn xếp chừng nào ba điểm (hai điểm cuối của ngăn xếp và điểm mới) tạo thành góc rẽ phải, tức $\\mathrm{cross} < 0$. Biên trên làm tương tự theo chiều ngược lại. Vì đề yêu cầu in cả những điểm nằm giữa một cạnh, chỉ bỏ khi $\\mathrm{cross} < 0$ chứ không bỏ khi $\\mathrm{cross} = 0$."
+        },
+        {
+          "kind": "steps",
+          "text": "Sắp xếp theo $(x, y)$. Nếu mọi điểm thẳng hàng thì in tất cả. Dựng biên dưới với $i = 0..n-1$ và điều kiện bỏ khi $\\mathrm{cross} < 0$; dựng biên trên với $i = n-2..0$ và điều kiện giống nhau, không được bỏ quá điểm cuối của biên dưới. Bỏ điểm cuối vì trùng điểm đầu, rồi in số điểm và các điểm. Độ phức tạp $O(n \\log n)$. Bẫy: trường hợp thẳng hàng toàn bộ làm hai nửa chồng nhau và in lặp điểm; cross phải dùng `long long`."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1619",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Số khách có mặt chỉ thay đổi tại những thời điểm nào? Nếu liệt kê các thời điểm đó theo thứ tự thời gian, làm sao theo dõi số khách đang có mặt?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Mỗi khách tạo hai sự kiện: $+1$ tại $a_i$ (đến) và $-1$ tại $b_i$ (rời đi). Sắp xếp $2n$ sự kiện theo thời gian và quét một lần, giữ tổng chạy. Số khách chỉ đổi tại các sự kiện nên đáp án là giá trị lớn nhất của tổng chạy."
+        },
+        {
+          "kind": "steps",
+          "text": "Đưa các cặp $(t, \\pm 1)$ vào một mảng, `sort`, rồi duyệt: cộng $\\pm 1$ vào `cur` và cập nhật `best = max(best, cur)`. In `best`. Độ phức tạp $O(n \\log n)$. Bẫy: ở đề này mọi thời điểm đều khác nhau nên thứ tự các sự kiện cùng lúc không phát sinh; với bài tương tự cho phép trùng thời điểm phải quyết định xử lý đến trước hay đi trước. Không cần duyệt từng đơn vị thời gian vì thời gian đến $10^9$."
+        }
+      ]
+    }
+  ]
+}

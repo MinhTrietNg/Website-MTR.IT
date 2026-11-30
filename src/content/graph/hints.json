@@ -1,0 +1,346 @@
+{
+  "hints": [
+    {
+      "problem": "usaco-668",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Con bò $i$ nghe được $j$ chưa chắc ngược lại, nên quan hệ \"truyền tin tới\" có hướng. Hãy coi mỗi con bò là một đỉnh và hỏi: từ một đỉnh, đi theo mũi tên tới được bao nhiêu đỉnh?" },
+        { "kind": "key-idea", "text": "Dựng cạnh có hướng $i \\to j$ khi khoảng cách từ $i$ tới $j$ không vượt công suất của $i$. Thử từng con làm nguồn, đếm số đỉnh tới được, lấy giá trị lớn nhất." },
+        { "kind": "steps", "text": "(1) So sánh bình phương khoảng cách với bình phương công suất, tránh căn bậc hai. (2) Lập danh sách kề có hướng. (3) Với mỗi nguồn, chạy DFS hoặc BFS và đếm đỉnh đã thăm (tính cả nguồn). (4) Lấy max. Độ phức tạp $O(N^3)$, với $N \\le 200$ là dư sức. Bẫy: cạnh $i \\to j$ và $j \\to i$ là hai cạnh khác nhau, đừng thêm đối xứng." }
+      ]
+    },
+    {
+      "problem": "cses-1674",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Cấp dưới của một người gồm các con trực tiếp và toàn bộ cấp dưới của từng người con. Hãy tìm cách suy đáp án của một đỉnh từ đáp án của các đỉnh con." },
+        { "kind": "key-idea", "text": "Gọi $c[v]$ là số cấp dưới của $v$. Khi đó $c[v] = \\sum (c[u] + 1)$ trên mọi con $u$ của $v$. Duyệt DFS rồi cộng dồn từ lá lên gốc." },
+        { "kind": "steps", "text": "(1) Từ mảng \"sếp của nhân viên $i$\" dựng danh sách con của mỗi đỉnh. (2) DFS từ đỉnh 1 để ghi thứ tự duyệt. (3) Đi ngược thứ tự đó, cộng $c[v] + 1$ vào $c[\\text{cha}[v]]$. (4) In $c[1..n]$. Độ phức tạp $O(n)$. Bẫy: $n$ tới $2 \\cdot 10^5$ có thể là một dây chuyền dài, đệ quy sâu dễ tràn bộ nhớ ngăn xếp; hãy duyệt bằng ngăn xếp tự quản." }
+      ]
+    },
+    {
+      "problem": "cf-1365D",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Chặn ô nào chắc chắn có lợi? Hãy nghĩ tới các ô nằm ngay cạnh người xấu: chặn chúng thì người xấu bị nhốt lại, và chặn thêm ô khác chỉ có thể làm khó người tốt." },
+        { "kind": "key-idea", "text": "Chặn mọi ô trống kề người xấu là cách chặn tốt nhất. Sau đó BFS từ lối ra qua các ô không bị chặn: đạt yêu cầu khi mọi người tốt được thăm còn mọi người xấu thì không." },
+        { "kind": "steps", "text": "(1) Nếu có người tốt đứng kề người xấu thì đáp án `No`. (2) Biến mọi ô `.` kề `B` thành `#`. (3) BFS từ ô lối ra `(n, m)` nếu nó chưa bị chặn. (4) Kiểm tra mọi `G` đã được thăm và không `B` nào được thăm. Độ phức tạp $O(nm)$ mỗi bộ test. Bẫy: nếu lối ra bị chặn mà không có người tốt thì vẫn là `Yes`; nhớ làm sạch dữ liệu giữa các bộ test." }
+      ]
+    },
+    {
+      "problem": "cses-1666",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Những thành phố đã đi được tới nhau thì coi như một nhóm. Hỏi: một con đường mới nối hai nhóm khác nhau làm số nhóm giảm đi nhiều nhất là bao nhiêu?" },
+        { "kind": "key-idea", "text": "Mỗi con đường mới giảm số thành phần liên thông tối đa 1, nên cần ít nhất $k - 1$ đường với $k$ là số thành phần. Nối đại diện của các thành phần thành một chuỗi là đủ." },
+        { "kind": "steps", "text": "(1) Tìm các thành phần liên thông bằng DFS/BFS hoặc DSU và lấy một đại diện mỗi thành phần. (2) In $k - 1$. (3) In các cặp (đại diện $i$, đại diện $i+1$) cho $i = 1..k-1$. Độ phức tạp $O(n + m)$. Bẫy: khi đồ thị đã liên thông ($k = 1$) chỉ in `0`; tránh đệ quy sâu với $n$ lớn." }
+      ]
+    },
+    {
+      "problem": "cses-1192",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Hai ô sàn thuộc cùng một phòng khi đi được từ ô này sang ô kia qua các ô sàn kề cạnh. Bài toán quy về đếm số \"khối\" ô sàn rời nhau." },
+        { "kind": "key-idea", "text": "Duyệt mọi ô; gặp ô sàn chưa thăm thì tăng đáp án và loang (BFS hoặc DFS) để đánh dấu toàn bộ phòng chứa nó. Mỗi ô chỉ được đánh dấu một lần." },
+        { "kind": "steps", "text": "(1) Đọc lưới, mảng `vis` cùng cỡ. (2) Với mỗi ô `.` chưa thăm: `ans++`, đẩy ô vào hàng đợi. (3) Lấy ô ra, thăm bốn hướng, ô `.` chưa thăm thì đánh dấu và đẩy vào. Độ phức tạp $O(nm)$. Bẫy: lưới tới $10^6$ ô nên đệ quy DFS dễ tràn ngăn xếp, hãy dùng hàng đợi; chỉ đi bốn hướng, không đi chéo." }
+      ]
+    },
+    {
+      "problem": "cses-1667",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đường đi qua ít máy nhất cũng là đường đi qua ít cạnh nhất vì mọi cạnh đều \"tốn\" như nhau. Hãy nghĩ tới việc duyệt đồ thị theo từng lớp, lớp sau cách lớp trước một cạnh." },
+        { "kind": "key-idea", "text": "BFS từ đỉnh 1 gán cho mỗi đỉnh khoảng cách nhỏ nhất theo số cạnh, vì đỉnh được tìm thấy lần đầu luôn ở lớp gần nhất. Lưu đỉnh cha để dựng lại đường đi." },
+        { "kind": "steps", "text": "(1) BFS từ 1, ghi `par[v]` khi `v` được thăm lần đầu. (2) Nếu `n` chưa được thăm thì in `IMPOSSIBLE`. (3) Ngược lại đi từ `n` về 1 theo `par`, đảo mảng, in số đỉnh rồi các đỉnh. Độ phức tạp $O(n + m)$. Bẫy: đề hỏi số máy trên đường, bằng số cạnh cộng 1." }
+      ]
+    },
+    {
+      "problem": "cses-1668",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi cặp bạn bè buộc hai đầu phải khác đội. Nếu đã biết đội của một học sinh thì đội của mọi người bạn của em đó bị quyết định luôn." },
+        { "kind": "key-idea", "text": "Tô hai màu đồ thị: tô một đỉnh, các đỉnh kề phải tô màu ngược lại, cứ thế lan ra. Gặp một cạnh nối hai đỉnh cùng màu tức là có chu trình độ dài lẻ, không thể chia." },
+        { "kind": "steps", "text": "(1) `color[v] = 0` nghĩa là chưa tô. (2) Với mỗi đỉnh chưa tô, tô 1 rồi BFS: đỉnh kề chưa tô nhận màu đối, đã tô cùng màu thì in `IMPOSSIBLE`. (3) In màu của $1..n$. Độ phức tạp $O(n + m)$. Bẫy: đồ thị có thể không liên thông nên phải chạy từ mọi đỉnh chưa tô; đỉnh cô lập tô màu nào cũng được." }
+      ]
+    },
+    {
+      "problem": "cses-1669",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Khi đang đi, nếu gặp lại một đỉnh đã đi qua mà không phải bằng cách quay lại đúng cạnh vừa tới thì ta vừa khép được một vòng. Hãy ghi nhớ mình đã đến mỗi đỉnh từ đâu." },
+        { "kind": "key-idea", "text": "Chạy DFS có lưu đỉnh cha. Từ $v$ gặp đỉnh $u$ đã thăm và $u \\ne \\text{cha}[v]$ thì $u$ là tổ tiên của $v$, nên đường từ $u$ xuống $v$ trên cây cùng cạnh $v u$ tạo thành một chu trình." },
+        { "kind": "steps", "text": "(1) DFS từ mọi đỉnh chưa thăm, ghi `par`. (2) Khi phát hiện cạnh ngược $v \\to u$, đi từ $v$ theo `par` cho tới $u$, đặt $u$ ở đầu và cuối. (3) In độ dài và các đỉnh, hoặc `IMPOSSIBLE`. Độ phức tạp $O(n + m)$. Bẫy: đồ thị không có cạnh lặp nên bỏ qua đỉnh cha là an toàn và chu trình luôn có ít nhất 3 đỉnh; DFS đệ quy sâu cần cài bằng ngăn xếp." }
+      ]
+    },
+    {
+      "problem": "atcoder-abc176_d",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đi bộ sang ô kề thì miễn phí, chỉ phép dịch chuyển mới tốn một lần. Hãy coi lưới là đồ thị mà cạnh chỉ có hai loại giá: 0 và 1." },
+        { "kind": "key-idea", "text": "Dùng BFS hai đầu: cạnh giá 0 đẩy vào đầu hàng đợi, cạnh giá 1 đẩy vào cuối. Hàng đợi luôn giữ các khoảng cách tăng dần nên ô nào được lấy ra lần đầu đã có khoảng cách tối ưu." },
+        { "kind": "steps", "text": "(1) `dist` khởi tạo vô cùng, `dist[start] = 0`, đẩy start vào `deque`. (2) Lấy ô ra, duyệt 24 ô trong hình vuông $5 \\times 5$ (trừ chính nó). (3) Nếu ô là `.` và kề cạnh thì giá 0, ngược lại giá 1; nếu cải thiện được `dist` thì cập nhật và đẩy vào đầu hoặc cuối tương ứng. (4) In `dist[goal]` hoặc `-1`. Độ phức tạp $O(25HW)$. Bẫy: ô đích nằm trong vùng dịch chuyển chỉ cần 1 lần, nên đừng gán nhầm giá 0 cho mọi ô trong vùng $5 \\times 5$." }
+      ]
+    },
+    {
+      "problem": "cses-1671",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Giá vé dương nhưng khác nhau nên không thể đếm theo số cạnh. Thử xem: trong các thành phố chưa chốt đáp án, thành phố có chi phí tạm thời nhỏ nhất liệu có còn rẻ hơn được nữa không?" },
+        { "kind": "key-idea", "text": "Vì mọi giá đều dương, thành phố có `dist` tạm nhỏ nhất đã là tối ưu và có thể chốt. Chốt lần lượt, mỗi lần dùng nó để thả lỏng các cạnh đi ra, lấy thành phố tạm nhỏ nhất bằng `priority_queue`." },
+        { "kind": "steps", "text": "(1) `dist[1] = 0`, các đỉnh khác là vô cùng, đẩy cặp $(0, 1)$ vào hàng đợi ưu tiên nhỏ nhất trước. (2) Lấy ra $(d, v)$; nếu $d > \\text{dist}[v]$ thì bỏ qua. (3) Với mỗi cạnh $v \\to u$ giá $w$: nếu $d + w < \\text{dist}[u]$ thì cập nhật và đẩy vào. (4) In `dist[1..n]`. Độ phức tạp $O((n + m)\\log m)$. Bẫy: dùng `long long` vì tổng có thể tới $2 \\cdot 10^{14}$; cạnh một chiều nên chỉ thêm một cạnh." }
+      ]
+    },
+    {
+      "problem": "cses-1673",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đổi dấu để thành bài tìm chi phí nhỏ nhất với cạnh âm. Điểm tăng vô hạn khi có vòng lặp có lợi mà ta vừa tới được từ phòng 1, vừa từ đó đi tiếp được tới phòng $n$." },
+        { "kind": "key-idea", "text": "Chạy $n - 1$ vòng thả lỏng mọi cạnh; sau đó nếu còn cạnh thả lỏng được thì đầu mút của nó nằm trên hoặc sau một chu trình có lợi. Chỉ khi đỉnh đó nằm trên đường từ 1 tới $n$ thì mới in `-1`." },
+        { "kind": "steps", "text": "(1) Dùng trọng số $x$ làm \"điểm\" và tìm giá trị lớn nhất, thả lỏng theo chiều tăng. (2) Đánh dấu các đỉnh tới được từ 1 (DFS xuôi) và các đỉnh từ đó tới được $n$ (DFS trên đồ thị đảo). (3) Chạy $n - 1$ vòng chỉ với cạnh mà cả hai đầu mút đều được đánh dấu; vòng thứ $n$ vẫn cải thiện được thì in `-1`, không thì in `dist[n]`. Độ phức tạp $O(nm)$. Bẫy: dùng `long long`; chu trình có lợi nằm ngoài đường $1 \\to n$ không được tính." }
+      ]
+    },
+    {
+      "problem": "cses-1672",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Có tới $10^5$ truy vấn nhưng chỉ tối đa 500 thành phố. Thay vì trả lời từng truy vấn, hãy tính trước khoảng cách của mọi cặp thành phố." },
+        { "kind": "key-idea", "text": "Với $d[i][j]$ là khoảng cách tốt nhất hiện có, xét lần lượt từng thành phố trung gian $k$ và cập nhật $d[i][j] = \\min(d[i][j], d[i][k] + d[k][j])$. Sau khi xét hết $k$, $d$ là khoảng cách ngắn nhất thật sự." },
+        { "kind": "steps", "text": "(1) Khởi tạo $d[i][i] = 0$, còn lại vô cùng, rồi với mỗi cạnh lấy `min` cho cả hai chiều. (2) Ba vòng lặp lồng nhau, vòng ngoài cùng là $k$. (3) Mỗi truy vấn in $d[a][b]$ hoặc `-1` nếu còn là vô cùng. Độ phức tạp $O(n^3 + q)$. Bẫy: cạnh song song phải lấy cạnh nhỏ nhất; chọn vô cùng sao cho phép cộng hai vô cùng không tràn `long long`; vòng $k$ bắt buộc ở ngoài cùng." }
+      ]
+    },
+    {
+      "problem": "codeforces-1473E",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Giá của đường đi bằng tổng trừ cạnh lớn nhất cộng cạnh nhỏ nhất. Thử coi như ta được chọn một cạnh để bỏ và một cạnh để tính hai lần; mỗi đỉnh cần nhớ thêm điều gì về quá trình đi?" },
+        { "kind": "key-idea", "text": "Với một đường đi bất kỳ, chọn cạnh để bỏ và cạnh để nhân đôi tuỳ ý thì tổng không bao giờ nhỏ hơn giá thực của đường đó, và chọn đúng cạnh lớn nhất, nhỏ nhất thì bằng nhau. Nên tối ưu trên mọi lựa chọn chính là đáp án. Mỗi đỉnh có 4 trạng thái (đã bỏ, đã nhân đôi) và chạy Dijkstra." },
+        { "kind": "steps", "text": "(1) Đỉnh mở rộng thành $(v, a, b)$ với $a, b \\in \\{0, 1\\}$. (2) Qua cạnh giá $w$: giữ nguyên trạng thái, giá $w$; nếu $a = 0$ thì sang $a = 1$ giá 0; nếu $b = 0$ thì sang $b = 1$ giá $2w$; nếu $a = b = 0$ thì sang $(1, 1)$ giá $w$. (3) Dijkstra từ $(1, 0, 0)$, đáp án cho đỉnh $v$ là $\\text{dist}[v][1][1]$. Độ phức tạp $O((n + m)\\log)$ với hằng số 4. Bẫy: dùng `long long`; đừng bỏ phép chuyển dùng cùng một cạnh cho cả hai vai trò, nó cần cho đường đi chỉ có một cạnh." }
+      ]
+    },
+    {
+      "problem": "cses-1679",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi điều kiện \"A học trước B\" là một mũi tên. Một môn chỉ học được khi mọi môn đứng trước nó đã học xong. Ngay từ đầu, môn nào học được liền?" },
+        { "kind": "key-idea", "text": "Học trước các môn không còn tiên quyết (bậc vào bằng 0). Học xong một môn thì xoá các mũi tên đi ra của nó, môn nào hết tiên quyết thì đưa vào hàng đợi. Nếu không lấy ra đủ $n$ môn thì còn chu trình và không thể xếp." },
+        { "kind": "steps", "text": "(1) Tính `indeg[v]` và danh sách kề. (2) Đẩy mọi đỉnh có `indeg = 0` vào hàng đợi. (3) Lấy $u$ ra, ghi vào kết quả, giảm `indeg` của các đỉnh kề, đỉnh về 0 thì đẩy vào. (4) Nếu kết quả có ít hơn $n$ đỉnh thì in `IMPOSSIBLE`. Độ phức tạp $O(n + m)$. Bẫy: cạnh lặp được tính vào bậc vào mỗi lần nên vẫn nhất quán; nhiều thứ tự đều đúng, in thứ tự nào cũng được." }
+      ]
+    },
+    {
+      "problem": "cses-1681",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Số cách tới màn $v$ bằng tổng số cách tới các màn đứng ngay trước $v$. Ta cần một thứ tự tính sao cho khi tới $v$, mọi màn trước nó đã có đáp án." },
+        { "kind": "key-idea", "text": "Đồ thị không có chu trình nên có thứ tự tô-pô. Với $\\mathit{dp}[1] = 1$, đi theo thứ tự đó và cộng $\\mathit{dp}[u]$ vào $\\mathit{dp}[v]$ cho mỗi cạnh $u \\to v$. Mỗi đường đi được đếm đúng một lần vì đường đi khác nhau có cạnh cuối khác nhau hoặc phần trước khác nhau." },
+        { "kind": "steps", "text": "(1) Tìm thứ tự tô-pô bằng hàng đợi bậc vào. (2) $\\mathit{dp}$ toàn 0, riêng $\\mathit{dp}[1] = 1$. (3) Với $u$ theo thứ tự, mọi cạnh $u \\to v$: $\\mathit{dp}[v] = (\\mathit{dp}[v] + \\mathit{dp}[u]) \\bmod (10^9 + 7)$. (4) In $\\mathit{dp}[n]$. Độ phức tạp $O(n + m)$. Bẫy: nhớ lấy modulo sau mỗi phép cộng; đỉnh không tới được từ 1 có $\\mathit{dp} = 0$ nên không ảnh hưởng, nhưng vẫn phải đứng trong thứ tự." }
+      ]
+    },
+    {
+      "problem": "cses-1676",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đề chỉ có thao tác thêm đường, không bao giờ xoá. Hãy tìm một cấu trúc cho phép gộp hai nhóm và hỏi hai thành phố có cùng nhóm hay không thật nhanh." },
+        { "kind": "key-idea", "text": "Dùng DSU (cấu trúc hợp nhất tập) có lưu kích thước. Mỗi con đường nối hai thành phố ở hai nhóm khác nhau thì gộp lại, số nhóm giảm 1 và kích thước nhóm mới là tổng hai kích thước." },
+        { "kind": "steps", "text": "(1) `comp = n`, `best = 1`, mỗi đỉnh một tập kích thước 1. (2) Với mỗi cạnh $(a, b)$: tìm gốc của $a$ và $b$; nếu khác nhau thì gộp tập nhỏ vào tập lớn, `comp--`, cập nhật `best` bằng kích thước mới. (3) In `comp` và `best` sau mỗi cạnh. Độ phức tạp gần $O((n + m)\\,\\alpha(n))$. Bẫy: cạnh nối hai đỉnh đã cùng nhóm không đổi gì nhưng vẫn phải in kết quả của bước đó; nén đường đi để tránh chậm." }
+      ]
+    },
+    {
+      "problem": "cses-1675",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Muốn nối mọi thành phố với tổng chi phí nhỏ nhất thì không bao giờ cần tạo chu trình. Trong các con đường còn lại, khi nào một đường rẻ đáng được nhận?" },
+        { "kind": "key-idea", "text": "Sắp cạnh theo chi phí tăng dần và nhận cạnh nào nối hai thành phần liên thông khác nhau. Cạnh nhẹ nhất vượt qua một lát cắt luôn thuộc một cây khung nhỏ nhất, nên lựa chọn tham lam này đúng." },
+        { "kind": "steps", "text": "(1) Sắp xếp các cạnh theo chi phí. (2) DSU: duyệt từng cạnh, nếu hai đầu khác tập thì gộp, cộng chi phí và đếm cạnh. (3) Nhận đủ $n - 1$ cạnh thì in tổng, ngược lại in `IMPOSSIBLE`. Độ phức tạp $O(m \\log m)$. Bẫy: tổng chi phí tới $10^{14}$ nên cần `long long`; đồ thị có thể không liên thông." }
+      ]
+    },
+    {
+      "problem": "vnoj-qbmst",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Thay vì xét cạnh trên toàn đồ thị, hãy cho một cây \"mọc dần\" từ một đỉnh. Ở mỗi bước, trong các cạnh nối cây với phần bên ngoài, cạnh nào chắc chắn nên được chọn?" },
+        { "kind": "key-idea", "text": "Cạnh nhẹ nhất nối tập đỉnh đã chọn với phần còn lại luôn thuộc một cây khung nhỏ nhất. Nên mỗi bước lấy cạnh nhẹ nhất đi ra khỏi cây, kết nạp đỉnh mới, rồi thêm các cạnh của nó vào hàng đợi ưu tiên." },
+        { "kind": "steps", "text": "(1) Danh sách kề, `inTree[]` ban đầu sai. (2) Đẩy $(0, 1)$ vào `priority_queue` nhỏ nhất trước. (3) Lấy $(w, v)$; nếu $v$ đã trong cây thì bỏ qua, ngược lại kết nạp, cộng $w$ vào tổng và đẩy các cạnh $(w', u)$ với $u$ chưa trong cây. (4) In tổng. Độ phức tạp $O(m \\log m)$. Bẫy: bỏ qua phần tử cũ khi lấy ra thay vì cập nhật tại chỗ; trọng số có thể bằng 0." }
+      ]
+    },
+    {
+      "problem": "atcoder-arc090_b",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi lời khai cho biết vị trí tương đối giữa hai người. Hãy gom những người đã biết vị trí tương đối với nhau thành nhóm, và lưu độ lệch của mỗi người so với một đại diện." },
+        { "kind": "key-idea", "text": "Dùng DSU có lưu độ lệch $\\mathit{off}[v]$ = vị trí $v$ trừ vị trí gốc của nhóm. Lời khai mới nối hai người cùng nhóm thì chỉ cần kiểm tra độ lệch có khớp không; khác nhóm thì gộp và tính độ lệch của gốc bị gắn." },
+        { "kind": "steps", "text": "(1) Tìm gốc của $L$ và $R$ kèm độ lệch (nén đường đi phải cộng dồn độ lệch). (2) Nếu cùng gốc: $\\mathit{off}[R] - \\mathit{off}[L]$ phải bằng $D$, không thì in `No`. (3) Khác gốc: gắn gốc $R$ vào gốc $L$ với độ lệch $D - \\mathit{off}[R] + \\mathit{off}[L]$. (4) Xong thì in `Yes`. Độ phức tạp gần $O((N + M)\\,\\alpha(N))$. Bẫy: không cần kiểm tra giới hạn vị trí $[0, 10^9]$ vì độ lệch tối đa nhỏ hơn $10^9$; cập nhật độ lệch khi nén đường đi hay sai." }
+      ]
+    },
+    {
+      "problem": "cf-118E",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nếu có đường mà xoá đi thì bản đồ rời làm hai, chắc chắn không thể định hướng. Còn lại, hãy thử gán hướng cho mỗi đường dựa trên thứ tự mà ta khám phá bản đồ." },
+        { "kind": "key-idea", "text": "Khi DFS, định hướng cạnh cây từ cha xuống con và cạnh ngược từ hậu duệ lên tổ tiên. Nếu không có cầu thì cây con nào cũng có cạnh ngược lên cao, nên mọi đỉnh quay về được gốc và đồ thị mạnh liên thông. Có cầu thì in `-1`." },
+        { "kind": "steps", "text": "(1) DFS tính `tin[v]` và `low[v]`; cạnh cây $v \\to u$ thì in ngay $v\\ u$, rồi đệ quy. (2) Cạnh tới đỉnh đã thăm với `tin[u] < tin[v]` và không phải chính cạnh cha thì in $v\\ u$. (3) Sau khi duyệt con $u$ mà `low[u] > tin[v]` thì in `-1`. Độ phức tạp $O(n + m)$. Bẫy: mỗi cạnh chỉ in một lần, hãy đánh dấu theo chỉ số cạnh; $n$ tới $10^5$ nên đệ quy cần cẩn thận." }
+      ]
+    },
+    {
+      "problem": "vnoj-graph_",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Khi bỏ một đỉnh hay một cạnh, nhánh con của cây DFS có còn đường vòng lên phía trên không? Với mỗi đỉnh hãy ghi lại điểm cao nhất mà cây con của nó chạm tới được." },
+        { "kind": "key-idea", "text": "Dùng `tin[v]` và `low[v]` (thời điểm thăm nhỏ nhất với tới được từ cây con qua tối đa một cạnh ngược). Cạnh cha $v \\to c$ là cầu nếu `low[c] > tin[v]`. Đỉnh $v$ không phải gốc là khớp nếu có con $c$ với `low[c] >= tin[v]`; gốc là khớp nếu có từ 2 con DFS." },
+        { "kind": "steps", "text": "(1) DFS từ mọi đỉnh chưa thăm, ghi `tin`, `low`. (2) Với mỗi cạnh cây $v \\to c$ sau khi đệ quy: cập nhật `low[v]`, đếm cầu nếu `low[c] > tin[v]`, đánh dấu $v$ là khớp nếu `low[c] >= tin[v]` và $v$ không phải gốc; đếm số con của gốc. (3) Gốc có từ 2 con thì đánh dấu. (4) In số đỉnh được đánh dấu và số cầu. Độ phức tạp $O(N + M)$. Bẫy: mỗi khớp chỉ đếm một lần, hãy dùng cờ; đồ thị có thể không liên thông." }
+      ]
+    },
+    {
+      "problem": "cses-1683",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Hai hành tinh cùng vương quốc khi đi được từ cái này sang cái kia theo cả hai chiều. Hãy tìm các nhóm đỉnh \"đi qua đi lại được\" với nhau." },
+        { "kind": "key-idea", "text": "Đó là các thành phần liên thông mạnh. Với Kosaraju: DFS trên đồ thị gốc, ghi thứ tự kết thúc; rồi DFS trên đồ thị đảo theo thứ tự kết thúc giảm dần, mỗi lần DFS lan tới đúng một thành phần liên thông mạnh." },
+        { "kind": "steps", "text": "(1) Dựng đồ thị xuôi và đồ thị đảo. (2) DFS xuôi từ mọi đỉnh chưa thăm, đẩy đỉnh vào danh sách khi kết thúc. (3) Duyệt danh sách từ cuối về đầu, đỉnh nào chưa gán nhãn thì DFS trên đồ thị đảo, gán nhãn mới cho mọi đỉnh gặp. (4) In số nhãn và nhãn từng đỉnh. Độ phức tạp $O(n + m)$. Bẫy: $n$ tới $10^5$ có thể gây đệ quy quá sâu, hãy cài DFS bằng ngăn xếp." }
+      ]
+    },
+    {
+      "problem": "atcoder-practice2_h",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi lá cờ có đúng hai lựa chọn, và lựa chọn của hai lá khác nhau có thể xung đột. Hãy biến mỗi xung đột thành một phép suy ra dạng \"nếu chọn ... thì buộc phải chọn ...\"." },
+        { "kind": "key-idea", "text": "Đặt hai đỉnh cho mỗi lá cờ: chọn $X_i$ hoặc chọn $Y_i$. Hai lựa chọn xung đột $A$, $B$ (cách nhau nhỏ hơn $D$) cho hai cạnh $A \\Rightarrow \\lnot B$ và $B \\Rightarrow \\lnot A$. Có phương án khi không lá cờ nào có hai lựa chọn nằm chung một thành phần liên thông mạnh." },
+        { "kind": "steps", "text": "(1) Với mọi cặp lá cờ $i < j$ và mọi cặp lựa chọn có khoảng cách nhỏ hơn $D$, thêm hai cạnh trên (chừng $4N^2$ cạnh). (2) Chạy Tarjan hoặc Kosaraju để có `comp`. (3) Nếu `comp` của hai lựa chọn của một lá cờ trùng nhau thì in `No`. (4) Ngược lại chọn lựa chọn có `comp` đứng sau trong thứ tự tô-pô (với Tarjan là chỉ số nhỏ hơn). Độ phức tạp $O(N^2)$. Bẫy: hai lựa chọn của cùng một lá cờ không xung đột nhau; $D = 0$ không có xung đột." }
+      ]
+    },
+    {
+      "problem": "cses-2079",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nếu xoá đỉnh $v$, các phần còn lại gồm cây con của từng con $v$ và một phần \"phía trên\". Hãy tính kích thước của từng phần đó." },
+        { "kind": "key-idea", "text": "Gọi $\\mathit{sz}[v]$ là kích thước cây con khi gốc là 1. Các phần còn lại khi xoá $v$ có kích thước $\\mathit{sz}[c]$ với mỗi con $c$ và $n - \\mathit{sz}[v]$. Đỉnh $v$ là trọng tâm khi cả hai loại đều không vượt $\\lfloor n/2 \\rfloor$." },
+        { "kind": "steps", "text": "(1) Tính `sz` bằng DFS (hoặc đi ngược thứ tự BFS). (2) Với mỗi đỉnh $v$ tìm phần lớn nhất $= \\max(n - \\mathit{sz}[v], \\max \\mathit{sz}[c])$. (3) In đỉnh đầu tiên có phần lớn nhất không vượt $\\lfloor n/2 \\rfloor$. Độ phức tạp $O(n)$. Bẫy: kiểm tra bằng $2 \\cdot \\text{phần} \\le n$ để khỏi lệch do chia nguyên; $n = 1$ in `1`; luôn tồn tại trọng tâm; tránh đệ quy sâu." }
+      ]
+    },
+    {
+      "problem": "cses-1131",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Hãy chọn một đỉnh bất kỳ và xem đỉnh xa nhất so với nó. Đỉnh xa nhất đó có liên hệ gì với hai đầu của đường đi dài nhất trong cây?" },
+        { "kind": "key-idea", "text": "Từ một đỉnh bất kỳ, đỉnh xa nhất luôn là một đầu mút của một đường kính. Vì vậy: tìm $u$ xa nhất từ đỉnh bất kỳ, rồi tìm $v$ xa nhất từ $u$; khoảng cách $u$ tới $v$ chính là đường kính." },
+        { "kind": "steps", "text": "(1) BFS (hoặc DFS) từ đỉnh 1, lấy đỉnh $u$ có khoảng cách lớn nhất. (2) BFS từ $u$, lấy khoảng cách lớn nhất $d$. (3) In $d$. Độ phức tạp $O(n)$. Bẫy: $n = 1$ thì đáp án 0; đáp án tính bằng số cạnh; tránh đệ quy sâu trên cây dạng dây chuyền." }
+      ]
+    },
+    {
+      "problem": "atcoder-dp_p",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Số cách tô cây con của $v$ phụ thuộc vào việc $v$ tô trắng hay đen. Hãy xét riêng hai trường hợp đó và nghĩ cách ghép đáp án của các con lại." },
+        { "kind": "key-idea", "text": "Gọi $w[v]$, $b[v]$ là số cách tô cây con của $v$ khi $v$ trắng, đen. Khi $v$ trắng, mỗi con tự do: $w[v] = \\prod (w[c] + b[c])$. Khi $v$ đen, mọi con phải trắng: $b[v] = \\prod w[c]$. Các con độc lập khi biết màu của $v$ nên được nhân với nhau." },
+        { "kind": "steps", "text": "(1) Gốc 1, tìm thứ tự duyệt và cha. (2) Đi ngược thứ tự: khởi tạo $w = b = 1$, nhân từng con vào theo công thức trên. (3) In $(w[1] + b[1]) \\bmod (10^9 + 7)$. Độ phức tạp $O(N)$. Bẫy: lấy modulo sau mỗi phép nhân; $N$ tới $10^5$ nên đệ quy dây chuyền có thể tràn ngăn xếp; $N = 1$ cho đáp án 2." }
+      ]
+    },
+    {
+      "problem": "cses-1137",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Ta không muốn duyệt cả cây con cho mỗi truy vấn. Làm sao đánh số các đỉnh để mọi cây con ứng với một đoạn liên tiếp trong một dãy?" },
+        { "kind": "key-idea", "text": "Đánh số theo thứ tự vào `tin[v]` và ra `tout[v]` của DFS: cây con của $v$ chính là đoạn $[\\mathit{tin}[v], \\mathit{tout}[v]]$. Khi đó bài trở thành cập nhật một phần tử và hỏi tổng một đoạn, giải bằng cây Fenwick hoặc segment tree." },
+        { "kind": "steps", "text": "(1) DFS từ gốc 1, gán `tin`, `tout`. (2) Xếp giá trị lên vị trí `tin` và dựng cây Fenwick. (3) Truy vấn đổi: cộng $x - \\text{giá trị cũ}$ tại `tin[s]`. (4) Truy vấn tổng: in tổng đoạn $[\\mathit{tin}[s], \\mathit{tout}[s]]$. Độ phức tạp $O((n + q)\\log n)$. Bẫy: tổng có thể tới $2 \\cdot 10^{14}$ nên cần `long long`; cần lưu giá trị hiện tại của từng đỉnh để tính chênh lệch; tránh đệ quy sâu." }
+      ]
+    },
+    {
+      "problem": "cses-1688",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Tổ tiên chung của hai đỉnh nằm trên đường đi lên gốc của cả hai. Có $2 \\cdot 10^5$ truy vấn, làm sao nhảy lên cao thật nhanh mà không đi từng bước?" },
+        { "kind": "key-idea", "text": "Lưu $\\mathit{up}[j][v]$ là tổ tiên cách $v$ đúng $2^j$ bước. Đưa hai đỉnh về cùng độ sâu, rồi từ $j$ lớn xuống nhỏ nhảy cả hai nếu hai tổ tiên $2^j$ khác nhau. Sau cùng, cha của một trong hai đỉnh là tổ tiên chung gần nhất." },
+        { "kind": "steps", "text": "(1) Từ mảng \"sếp\" dựng cây, tính `depth` bằng BFS từ gốc 1; đặt $\\mathit{up}[0][1] = 1$. (2) $\\mathit{up}[j][v] = \\mathit{up}[j-1][\\mathit{up}[j-1][v]]$ với $j$ tới 18. (3) Mỗi truy vấn: nâng đỉnh sâu hơn lên cùng độ sâu; nếu trùng nhau thì đó là đáp án; ngược lại nhảy như trên rồi in $\\mathit{up}[0][a]$. Độ phức tạp $O((n + q)\\log n)$. Bẫy: chỉ số sếp không đảm bảo nhỏ hơn chỉ số nhân viên nên không được tính độ sâu theo thứ tự chỉ số." }
+      ]
+    },
+    {
+      "problem": "atcoder-abc167_d",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi thị trấn có đúng một lối ra, nên đi mãi thì chắc chắn sẽ lặp lại thị trấn đã qua. $K$ cực lớn, hãy tìm quy luật lặp của hành trình." },
+        { "kind": "key-idea", "text": "Hành trình gồm một đoạn đầu không lặp rồi đi vào một chu trình. Nếu đoạn đầu có $\\mu$ bước và chu trình dài $\\lambda$ thì với $K \\ge \\mu$, đỉnh sau $K$ bước trùng với đỉnh sau $\\mu + (K - \\mu) \\bmod \\lambda$ bước." },
+        { "kind": "steps", "text": "(1) Đi từ thị trấn 1, ghi `first[v]` là bước đầu tiên tới $v$ và danh sách thứ tự. (2) Khi gặp lại một đỉnh đã có `first`, đặt $\\mu = \\mathit{first}[v]$ và $\\lambda = \\text{bước hiện tại} - \\mu$. (3) Nếu $K$ nhỏ hơn số bước đã đi thì in luôn, không thì in đỉnh ở bước $\\mu + (K - \\mu) \\bmod \\lambda$. Độ phức tạp $O(N)$. Bẫy: $K$ tới $10^{18}$ cần `long long`; đừng mô phỏng $K$ bước." }
+      ]
+    },
+    {
+      "problem": "atcoder-abc222_f",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đáp án của $i$ là giá trị tốt nhất theo các hướng đi ra từ $i$: xuống từng con hoặc lên phía cha. Hãy tính trước hướng xuống, rồi truyền thông tin của hướng lên từ gốc xuống." },
+        { "kind": "key-idea", "text": "Đây là quy hoạch động đổi gốc. $\\mathit{dn}[v] = \\max(D_v, \\max_c (\\mathit{dn}[c] + w))$. Giá trị hướng lên $\\mathit{up}[c] = w + \\max(D_v, \\mathit{up}[v], \\text{giá trị tốt nhất của các anh em của } c)$. Giữ hai giá trị lớn nhất để loại đúng phần của $c$." },
+        { "kind": "steps", "text": "(1) Gốc 1, tính $\\mathit{dn}$ từ lá lên. (2) Tại mỗi $v$, giữ hai giá trị lớn nhất trong các ứng viên $D_v$, $\\mathit{up}[v]$ và $\\mathit{dn}[c] + w$; cho con $c$ dùng giá trị lớn nhất không phải của chính $c$, cộng $w$ để được $\\mathit{up}[c]$. (3) Đáp án của $v$ là $\\max(\\mathit{up}[v], \\max_c(\\mathit{dn}[c] + w))$, không có $D_v$ vì $j \\ne i$. Độ phức tạp $O(N)$. Bẫy: `long long`; đặt $\\mathit{up}[1] = -\\infty$; đừng cộng nhầm $D_i$ vào đáp án của $i$; duyệt không đệ quy." }
+      ]
+    },
+    {
+      "problem": "cses-1691",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đi qua mỗi cạnh đúng một lần rồi về chỗ cũ nghĩa là mỗi lần vào một ngã tư thì phải còn cạnh chưa dùng để đi ra. Điều đó đòi hỏi gì ở bậc của các đỉnh?" },
+        { "kind": "key-idea", "text": "Chu trình Euler tồn tại khi mọi đỉnh có bậc chẵn và mọi cạnh nằm trong cùng một thành phần liên thông. Dựng bằng Hierholzer: đi theo cạnh chưa dùng cho tới khi bí, lùi lại và ghi các đỉnh theo thứ tự thoát; đảo ngược danh sách để có chu trình." },
+        { "kind": "steps", "text": "(1) Nếu có đỉnh bậc lẻ thì in `IMPOSSIBLE`. (2) Chạy Hierholzer bằng ngăn xếp từ đỉnh 1: ở đỉnh trên cùng, bỏ qua các cạnh đã dùng (đánh dấu theo chỉ số cạnh, vì cạnh vô hướng xuất hiện hai lần trong danh sách kề), còn cạnh thì dùng và đẩy đỉnh kia; hết cạnh thì lấy đỉnh ra, ghi vào kết quả. (3) Nếu kết quả không đủ $m + 1$ đỉnh thì đồ thị không liên thông, in `IMPOSSIBLE`; không thì in kết quả. Độ phức tạp $O(n + m)$. Bẫy: dùng con trỏ `ptr[v]` để không quét lại cạnh; không dùng đệ quy." }
+      ]
+    },
+    {
+      "problem": "cses-1696",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi cặp có thể nhảy là một cạnh nối một bạn nam với một bạn nữ, và mỗi bạn chỉ nhảy một cặp. Ta cần chọn nhiều cạnh nhất sao cho không hai cạnh nào chung đỉnh." },
+        { "kind": "key-idea", "text": "Ghép cặp cực đại trên đồ thị hai phía. Với từng bạn nam, tìm đường mở rộng: thử một bạn nữ chưa dùng, hoặc một bạn nữ đang ghép mà người đang ghép với cô ấy đổi được sang bạn nữ khác. Mỗi lần tìm được đường mở rộng thì số cặp tăng 1." },
+        { "kind": "steps", "text": "(1) Danh sách kề từ nam sang nữ, `match[girl] = -1`. (2) Với mỗi bạn nam $u$, xoá mảng `vis`, gọi `try(u)`: duyệt nữ $v$ kề chưa thăm, đánh dấu; nếu $v$ chưa ghép hoặc `try(match[v])` thành công thì `match[v] = u`, trả về đúng. (3) In số cặp và các cặp (nam, nữ). Độ phức tạp $O(n \\cdot k)$. Bẫy: phải xoá `vis` trước mỗi bạn nam; in đúng thứ tự (nam, nữ) theo đề." }
+      ]
+    },
+    {
+      "problem": "cses-1694",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi đường truyền có sức chứa và ta muốn đẩy tối đa dữ liệu từ máy 1 tới máy $n$. Nếu đã có một cách đẩy, làm sao biết còn đẩy thêm được nữa không?" },
+        { "kind": "key-idea", "text": "Đây là luồng cực đại. Trong đồ thị phần dư (cạnh xuôi còn bao nhiêu chỗ, cạnh ngược cho phép rút luồng lại), nếu còn đường từ 1 tới $n$ thì tăng luồng theo đường đó. Hết đường thì luồng đã cực đại." },
+        { "kind": "steps", "text": "(1) Mỗi cạnh có hướng thêm một cạnh ngược với sức chứa 0. (2) Dinic: BFS chia tầng từ 1, rồi DFS chặn tìm các đường tăng chỉ đi từ tầng $i$ sang tầng $i+1$, lặp tới khi BFS không tới được $n$. (3) In tổng luồng. Độ phức tạp tốt hơn Edmonds-Karp nhiều trong thực tế. Bẫy: dùng `long long` vì tổng sức chứa tới $10^{12}$; cạnh song song cứ thêm riêng, không cần gộp; cạnh ngược cập nhật cùng lúc với cạnh xuôi." }
+      ]
+    },
+    {
+      "problem": "vnoj-cf_edu2e",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đáp án của $v$ cần bảng đếm màu của cả cây con, nhưng dựng lại từ đầu cho mỗi đỉnh thì quá chậm. Hãy tìm cách tái sử dụng bảng đếm của một đứa con." },
+        { "kind": "key-idea", "text": "Giữ bảng đếm của con có cây con lớn nhất, rồi thêm từng phần tử của các con còn lại vào. Mỗi phần tử bị chuyển chỉ khi nằm trong nhánh nhỏ hơn nên chuyển tối đa $O(\\log n)$ lần. Đồng thời duy trì tần suất lớn nhất và tổng các màu đạt tần suất đó." },
+        { "kind": "steps", "text": "(1) Với mỗi đỉnh, giữ `map` đếm màu, `mx` và `sum`. (2) Gộp từng con vào đỉnh hiện tại, luôn hoán đổi để gộp bảng nhỏ vào bảng lớn. (3) Mỗi lần tăng tần suất của màu $k$ lên $y$: nếu $y > \\mathit{mx}$ thì đặt $\\mathit{mx} = y$, $\\mathit{sum} = k$; nếu $y = \\mathit{mx}$ thì $\\mathit{sum} \\mathrel{+}= k$. (4) $\\mathit{sum}$ là đáp án của đỉnh. Độ phức tạp $O(n \\log^2 n)$. Bẫy: hoán đổi cả `mx` và `sum` cùng bảng; đáp án cần `long long`; $n$ tới $10^5$ nên tránh đệ quy sâu." }
+      ]
+    },
+    {
+      "problem": "cses-2134",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đường đi giữa hai đỉnh sẽ gồm ít đoạn nếu ta chia cây thành các chuỗi dài. Hãy tìm cách chia sao cho mỗi đường đi cắt qua ít chuỗi và mỗi chuỗi là một đoạn liên tục trên một dãy." },
+        { "kind": "key-idea", "text": "Phân rã nặng-nhẹ: từ mỗi đỉnh chọn con có cây con lớn nhất làm con nặng, nối thành các chuỗi nặng. Đường đi từ đỉnh bất kỳ lên gốc đi qua tối đa $O(\\log n)$ chuỗi. Đánh số DFS ưu tiên con nặng để mỗi chuỗi là một đoạn, rồi dùng segment tree lấy max." },
+        { "kind": "steps", "text": "(1) Tính `sz`, `parent`, `depth`, con nặng. (2) Gán `head` và vị trí `pos` theo DFS ưu tiên con nặng, dựng segment tree max theo `pos`. (3) Truy vấn $(a, b)$: khi `head[a] != head[b]`, lấy chuỗi có `head` sâu hơn, hỏi đoạn $[\\mathit{pos}[\\mathit{head}], \\mathit{pos}[a]]$ rồi nhảy $a$ lên cha của `head`; cuối cùng hỏi đoạn trong cùng một chuỗi. (4) Đổi giá trị là cập nhật điểm. Độ phức tạp $O(\\log^2 n)$ mỗi truy vấn. Bẫy: giá trị nằm trên đỉnh nên đoạn cuối phải gồm cả hai đầu; tránh đệ quy sâu." }
+      ]
+    },
+    {
+      "problem": "cses-2080",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi đường đi đều đi qua một đỉnh nào đó khi ta chia cây ra từng phần. Hãy chọn đỉnh sao cho cây bị chia đều nhất rồi đếm những đường đi qua đỉnh đó." },
+        { "kind": "key-idea", "text": "Phân rã trọng tâm: ở trọng tâm $c$, đếm các đường đi dài $k$ đi qua $c$ bằng mảng đếm số đỉnh theo độ sâu, rồi xoá $c$ và làm tiếp trên từng cây con (mỗi cây con nhỏ hơn một nửa nên chỉ có $O(\\log n)$ tầng)." },
+        { "kind": "steps", "text": "(1) Tìm trọng tâm $c$ của thành phần hiện tại. (2) `cnt[0] = 1`; với từng nhánh con của $c$: với mỗi đỉnh độ sâu $d \\le k$ trong nhánh, cộng `cnt[k - d]` vào đáp án; sau khi đếm xong cả nhánh mới thêm các độ sâu của nhánh vào `cnt`. (3) Đánh dấu $c$ đã xoá và đệ quy trên các nhánh. Độ phức tạp $O(n \\log n)$. Bẫy: đếm nhánh rồi mới thêm vào `cnt` để không ghép hai đỉnh cùng nhánh; kích thước `cnt` bằng kích thước thành phần; đáp án cần `long long`; trọng tâm tìm bằng duyệt không đệ quy sâu." }
+      ]
+    },
+    {
+      "problem": "cses-2121",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Cần gửi $k$ đơn vị hàng qua một mạng có sức chứa, mỗi cạnh có giá. Hãy nghĩ cách gửi lần lượt từng phần mà vẫn có thể \"rút lại\" lựa chọn trước nếu thấy có đường rẻ hơn." },
+        { "kind": "key-idea", "text": "Luồng chi phí nhỏ nhất bằng cách tăng luồng theo đường ngắn nhất: mỗi lần tìm đường rẻ nhất từ 1 tới $n$ trên đồ thị phần dư (cạnh ngược có chi phí $-c$ để rút lại luồng cũ) rồi đẩy lượng lớn nhất có thể, tối đa còn thiếu của $k$." },
+        { "kind": "steps", "text": "(1) Mỗi tuyến thêm cạnh xuôi (sức chứa $r$, giá $c$) và cạnh ngược (sức chứa 0, giá $-c$). (2) Lặp: chạy Bellman-Ford hoặc SPFA từ 1 (có cạnh âm); nếu không tới được $n$ thì dừng. (3) Đẩy $f = \\min(\\text{nút cổ chai}, k - \\text{đã gửi})$, cộng $f \\cdot \\text{dist}[n]$ vào chi phí. (4) Nếu gửi chưa đủ $k$ thì in `-1`, không thì in chi phí. Bẫy: dùng `long long`; cạnh ngược phải cập nhật cùng cạnh xuôi; chỉ có tối đa $k$ lần tăng nên không chậm." }
+      ]
+    },
+    {
+      "problem": "cf-613D",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nếu hai thành phố quan trọng kề nhau thì không thể tách. Còn lại, ở mỗi đỉnh hãy quyết định: có đường nào từ thành phố quan trọng bên dưới còn thông lên trên không, và có nên chặn ngay tại đỉnh này?" },
+        { "kind": "key-idea", "text": "Quy hoạch động tham lam trên cây, gọi $\\mathit{up}[v] \\in \\{0, 1\\}$ là có còn một thành phố quan trọng thông lên $v$ hay không, $s$ là tổng $\\mathit{up}$ của các con. Đỉnh quan trọng phải chặn mọi con còn thông (cộng $s$ vào đáp án) và $\\mathit{up} = 1$. Đỉnh thường có $s \\ge 2$ thì chiếm chính nó (đáp án $+1$, $\\mathit{up} = 0$), ngược lại $\\mathit{up} = s$. Mỗi truy vấn chỉ có $k$ đỉnh quan trọng nên chỉ cần xét cây ảo quanh chúng." },
+        { "kind": "steps", "text": "(1) Tiền xử lý `tin`, độ sâu và LCA bằng binary lifting. (2) Mỗi truy vấn: nếu có đỉnh quan trọng mà cha cũng quan trọng thì in `-1`. (3) Sắp các đỉnh theo `tin`, thêm LCA của mỗi cặp liền kề, sắp xếp rồi khử trùng; dựng cây ảo bằng ngăn xếp theo `tin`/`tout`. (4) Chạy DP ở trên từ lá lên gốc ảo. Độ phức tạp $O(k \\log n)$ mỗi truy vấn. Bẫy: xoá dữ liệu của truy vấn trước; một cạnh của cây ảo có thể thay cho cả đoạn đường, vẫn còn đỉnh thường ở giữa để chiếm nên công thức giữ nguyên; tránh đệ quy sâu." }
+      ]
+    }
+  ]
+}

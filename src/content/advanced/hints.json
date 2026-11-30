@@ -1,0 +1,130 @@
+{
+  "hints": [
+    {
+      "problem": "cses-1643",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Chia dãy làm hai nửa. Đoạn con tốt nhất nằm hẳn ở nửa trái, hẳn ở nửa phải, hoặc vắt qua điểm giữa. Với trường hợp cuối, cần biết gì về từng nửa để ghép nhanh?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Với mỗi đoạn lưu bốn giá trị: tổng $\\mathit{sum}$, tiền tố tốt nhất $\\mathit{pre}$, hậu tố tốt nhất $\\mathit{suf}$ và đoạn tốt nhất $\\mathit{best}$. Ghép nửa trái $L$ và nửa phải $R$: $\\mathit{sum} = L.\\mathit{sum} + R.\\mathit{sum}$, $\\mathit{pre} = \\max(L.\\mathit{pre}, L.\\mathit{sum} + R.\\mathit{pre})$, $\\mathit{suf} = \\max(R.\\mathit{suf}, R.\\mathit{sum} + L.\\mathit{suf})$, $\\mathit{best} = \\max(L.\\mathit{best}, R.\\mathit{best}, L.\\mathit{suf} + R.\\mathit{pre})$. Đoạn vắt qua điểm giữa chính là hậu tố tốt nhất bên trái nối với tiền tố tốt nhất bên phải."
+        },
+        {
+          "kind": "steps",
+          "text": "Viết `solve(l, r)`: nếu đoạn có một phần tử thì cả bốn giá trị bằng $a_l$ (đoạn phải khác rỗng). Ngược lại chia đôi, gọi đệ quy hai nửa rồi ghép bằng bốn công thức. Đáp án là $\\mathit{best}$ của cả dãy. Độ phức tạp $T(n) = 2T(n/2) + O(1) = O(n)$, độ sâu đệ quy $\\log n$. Bẫy: khởi tạo $\\mathit{best} = 0$ sẽ sai khi mọi số đều âm; dùng `long long`. Cách Kadane cũng $O(n)$, nhưng bộ bốn giá trị này chính là nút của cây phân đoạn."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1628",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Với $n \\le 40$, $2^{40}$ tập con là quá nhiều nhưng $2^{20}$ thì chấp nhận được. Có cách nào chia bài thành hai phần độc lập nhỏ hơn rồi ghép kết quả?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Chia dãy thành hai nửa $A$ và $B$ (mỗi nửa không quá 20 phần tử). Mỗi tập con của dãy là hợp của một tập con của $A$ và một tập con của $B$, nên tổng bằng $x$ khi $s_A + s_B = x$. Liệt kê $2^{20}$ tổng cho mỗi nửa, rồi với mỗi $s_A$ đếm số $s_B$ bằng $x - s_A$."
+        },
+        {
+          "kind": "steps",
+          "text": "Sinh mọi tổng tập con của mỗi nửa bằng cách nhân đôi mảng sau mỗi phần tử. Sắp xếp mảng của nửa sau. Với mỗi $s_A$, cộng `upper_bound - lower_bound` của giá trị $x - s_A$ (hoặc dùng hai con trỏ). In tổng đếm. Độ phức tạp $O(2^{n/2} \\cdot n)$. Bẫy: đáp án có thể đến $2^{40}$, cần `long long`; dùng sắp xếp và tìm kiếm nhị phân an toàn hơn bảng băm mặc định, vốn có thể bị chậm trên dữ liệu xấu."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1745",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Tổng lớn nhất là $100 \\cdot 1000 = 10^5$. Tập các tổng tạo được có thể biểu diễn gọn bằng một dãy bit; khi thêm một đồng xu giá $x$ thì tập mới liên hệ thế nào với tập cũ?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Giữ tập $T$ các tổng tạo được (bit $s$ bật nếu tạo được $s$). Thêm đồng xu giá $x$: mọi tổng cũ vẫn tạo được, và mỗi tổng cũ $s$ còn cho thêm $s + x$, nên $T' = T \\cup (T + x)$, tức `T |= T << x`. Phép dịch bit xử lý khoảng 64 tổng trong một lệnh."
+        },
+        {
+          "kind": "steps",
+          "text": "Khai báo `bitset<100001> b` và đặt `b[0] = 1`. Với mỗi đồng xu $x_i$ làm `b |= b << x_i`. Duyệt $s = 1..10^5$, thu các $s$ có `b[s]` bật. In số lượng rồi các giá trị theo thứ tự tăng. Độ phức tạp $O(n \\cdot S / 64)$ với $S = 10^5$. Bẫy: đề không tính tổng 0 (tập rỗng) nên bắt đầu thu từ $s = 1$; kích thước bitset phải lớn hơn tổng tối đa; các bit dịch ra ngoài kích thước tự bị bỏ nên không lo tràn."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1734",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Trong đoạn $[a, b]$, mỗi giá trị chỉ cần được tính một lần: ở lần xuất hiện nào thì tiện nhất? Nếu xử lý các truy vấn theo thứ tự khác với đề cho thì có lợi gì?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Sắp truy vấn theo đầu mút phải $b$ tăng dần, rồi thêm các phần tử vào từng vị trí. Với mỗi giá trị chỉ đánh dấu lần xuất hiện gần nhất, và xóa dấu ở lần xuất hiện trước. Khi đã thêm tới $b$, số dấu trong $[a, b]$ chính là đáp án: mỗi giá trị có mặt trong $[a, b]$ có đúng một dấu (tại vị trí cuối cùng không vượt $b$, vị trí này $\\ge a$), còn giá trị vắng mặt thì dấu nằm ngoài $[a, b]$."
+        },
+        {
+          "kind": "steps",
+          "text": "Lưu mỗi truy vấn dạng $(a, b, \\mathit{id})$ và sắp theo $b$. Dùng cây BIT kích thước $n$ và bảng `last[giá trị]` (nén tọa độ hoặc `map`). Với $i = 1..n$: nếu giá trị $x_i$ đã xuất hiện thì cộng $-1$ tại vị trí cũ; cộng $+1$ tại $i$; cập nhật `last`; rồi trả lời các truy vấn có $b = i$ bằng `sum(b) - sum(a - 1)`. Độ phức tạp $O((n + q) \\log n)$. Bẫy: phải in đáp án theo thứ tự ban đầu của đề (lưu $\\mathit{id}$); giá trị đến $10^9$ nên cần nén; BIT đánh số từ 1."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1644",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Với tổng tiền tố $P$, tổng đoạn $(j, i]$ là $P_i - P_j$. Cố định $i$: những $j$ nào hợp lệ, và ta muốn chọn $j$ có tính chất gì? Khi $i$ tăng thì tập $j$ hợp lệ thay đổi ra sao?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Đoạn kết thúc ở $i$ có độ dài trong $[a, b]$ nên $j \\in [i - b, i - a]$ và tổng là $P_i - P_j$, lớn nhất khi $P_j$ nhỏ nhất. Khi $i$ tăng một đơn vị, cửa sổ $[i - b, i - a]$ trượt sang phải một bước, nên bài thành tìm min trên cửa sổ trượt: dùng deque giữ các chỉ số có $P$ tăng dần."
+        },
+        {
+          "kind": "steps",
+          "text": "Tính $P_0..P_n$. Với $i = a..n$: đưa $j = i - a$ vào cuối deque (bỏ các phần tử cuối có $P \\ge P_j$); bỏ phần tử đầu nếu chỉ số nhỏ hơn $i - b$; cập nhật `ans = max(ans, P[i] - P[front])`. Độ phức tạp $O(n)$ vì mỗi chỉ số vào và ra deque một lần. Bẫy: khởi tạo `ans` bằng `LLONG_MIN` vì đáp án có thể âm; với $i < a$ chưa có $j$ hợp lệ; dùng `long long`."
+        }
+      ]
+    },
+    {
+      "problem": "cses-2086",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Gọi $dp[t][i]$ là chi phí nhỏ nhất khi chia $i$ phần tử đầu thành $t$ đoạn. Tính trực tiếp là $O(k n^2)$, quá lớn. Điểm chia tối ưu $j$ thay đổi thế nào khi $i$ tăng?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Với $S$ là tổng tiền tố, $dp[t][i] = \\min_{j < i} \\big( dp[t - 1][j] + (S_i - S_j)^2 \\big)$. Hàm chi phí $(S_i - S_j)^2$ thỏa bất đẳng thức tứ giác (vì $S$ tăng), nên điểm chia tối ưu $\\mathit{opt}(i)$ không giảm theo $i$. Do đó mỗi tầng $t$ tính được bằng chia để trị: tính $dp[t][m]$ ở giữa bằng cách quét $j$ trong $[\\mathit{optL}, \\mathit{optR}]$, rồi đệ quy hai nửa với miền $\\mathit{opt}$ bị thu hẹp."
+        },
+        {
+          "kind": "steps",
+          "text": "Tính $S$; đặt $dp[0][0] = 0$, các ô khác bằng $\\infty$. Với $t = 1..k$ gọi `solve(t, n, t - 1, n - 1)`, trong đó `solve(l, r, optL, optR)` lấy $m = \\lfloor (l + r)/2 \\rfloor$, quét $j \\in [\\mathit{optL}, \\min(m - 1, \\mathit{optR})]$ tìm giá trị nhỏ nhất và vị trí $\\mathit{opt}$, rồi gọi `solve(l, m - 1, optL, opt)` và `solve(m + 1, r, opt, optR)`. Đáp án $dp[k][n]$, độ phức tạp $O(k n \\log n)$. Bẫy: chỉ cần hai mảng cuộn (tầng trước, tầng hiện tại); chọn $\\infty$ vừa phải (khoảng $10^{18}$) để cộng thêm bình phương không tràn; miền $j$ phải bắt đầu từ $t - 1$ để đủ phần tử cho $t - 1$ đoạn trước."
+        }
+      ]
+    },
+    {
+      "problem": "cses-2084",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Nếu quái giết ngay trước quái $j$ là quái $i$, chi phí thêm là $s_j \\cdot f_i$. Với mỗi $i$, đây là hàm của $s_j$ có dạng gì? Cần cực tiểu nhiều hàm như vậy tại một điểm: hình dung ra sao?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $dp[j]$ là thời gian nhỏ nhất khi vừa giết quái $j$: $dp[j] = \\min_{i < j} (dp[i] + s_j \\cdot f_i)$, với mốc xuất phát $dp[0] = 0$ và $f_0 = x$. Mỗi $i$ là một đường thẳng $y = f_i \\cdot X + dp[i]$ và ta cần giá trị nhỏ nhất của các đường tại $X = s_j$, tức bao dưới của tập đường thẳng (convex hull trick). Hệ số góc $f_i$ giảm dần và điểm hỏi $s_j$ tăng dần nên bao dưới duy trì được bằng deque cùng một con trỏ."
+        },
+        {
+          "kind": "steps",
+          "text": "Thêm đường $(f_0, 0)$. Với $j = 1..n$: dịch con trỏ chừng nào đường kế tiếp cho giá trị không lớn hơn tại $X = s_j$, đặt $dp[j]$ bằng giá trị tại con trỏ; rồi thêm đường $(f_j, dp[j])$ và bỏ các đường cuối đã trở nên thừa (so sánh giao điểm bằng nhân chéo, không chia). Đáp án $dp[n]$, độ phức tạp khấu hao $O(n)$. Bẫy: tích chéo khi kiểm tra đường thừa có thể tới $10^{23}$, vượt `long long`, nên dùng `__int128`; hai đường cùng hệ số góc chỉ giữ đường có hệ số tự do nhỏ hơn; nếu hệ số góc hay điểm hỏi không đơn điệu thì phải dùng nhị phân hoặc Li Chao tree."
+        }
+      ]
+    }
+  ]
+}

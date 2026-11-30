@@ -1,0 +1,139 @@
+{
+  "hints": [
+    {
+      "problem": "vnoj-scratch_t01_avg",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Tính tay với ba số 2, 3, 5: kết quả có còn là số nguyên không? Vậy máy cần kiểu dữ liệu nào để giữ được phần lẻ?" },
+        { "kind": "key-idea", "text": "Trung bình cộng thường không nguyên nên kết quả phải là `double`. Cẩn thận: `(a + b + c) / 3` với các biến `int` là phép chia nguyên và cắt mất phần lẻ. Chỉ cần một vế là số thực, ví dụ chia cho `3.0`, thì phép chia mới giữ phần lẻ." },
+        { "kind": "steps", "text": "1) Đọc ba số bằng `cin` (xuống dòng hay dấu cách đều được). 2) Cộng lại rồi chia cho `3.0`. 3) In bằng `cout << fixed << setprecision(3)` (cần `#include <iomanip>`). Bẫy: thiếu `fixed` thì `setprecision(3)` đếm tổng số chữ số có nghĩa chứ không phải số chữ số sau dấu chấm, nên 10.5 sẽ in sai dạng. Ví dụ 2, 3, 5 phải ra `3.333`." }
+      ]
+    },
+    {
+      "problem": "atcoder-abc200_a",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Năm 1 đến 100 là thế kỷ 1, năm 101 đến 200 là thế kỷ 2. Em lập bảng cho các năm 1, 99, 100, 101, 200, 201 và xem phép chia cho 100 sai ở những năm nào." },
+        { "kind": "key-idea", "text": "`N / 100` sai ở cả hai phía: 99 / 100 = 0 và 101 / 100 = 1, trong khi đáp án đúng là 1 và 2. Lỗi do thế kỷ đếm từ 1 và mỗi thế kỷ kết thúc ở năm tròn trăm. Dịch năm đi 1 để bắt đầu từ 0: thế kỷ của năm $N$ là $\\lfloor (N - 1) / 100 \\rfloor + 1$." },
+        { "kind": "steps", "text": "1) Đọc `N`. 2) In `(N - 1) / 100 + 1` (hoặc `(N + 99) / 100`, cùng giá trị). 3) Thử các năm biên 1, 100, 101, 3000, phải ra 1, 1, 2, 30. Bẫy: phép chia nguyên của C++ ở đây là đúng ý, không cần `double`; nếu dùng `double` thì phải tự làm tròn lên." }
+      ]
+    },
+    {
+      "problem": "atcoder-abc220_a",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nếu trong $[A, B]$ có bội của $C$, số bội nhỏ nhất nằm ở đâu so với $A$? Thử $A = 7$, $C = 5$ rồi $A = 10$, $C = 5$ để thấy cách nhảy tới bội đầu tiên." },
+        { "kind": "key-idea", "text": "Chỉ cần xét bội nhỏ nhất của $C$ không nhỏ hơn $A$: nếu nó đã vượt $B$ thì mọi bội khác còn vượt xa hơn. Bội đó là $\\lceil A / C \\rceil \\cdot C$, tính bằng phép chia nguyên là `(A + C - 1) / C * C`." },
+        { "kind": "steps", "text": "1) Đọc ba số. 2) Tính `m = (A + C - 1) / C * C`. 3) Nếu `m <= B` thì in `m`, ngược lại in `-1`. Bẫy: `A / C * C` cho bội lớn nhất không vượt $A$ (làm tròn xuống, không phải lên). Khi $A$ chia hết cho $C$ hai công thức trùng nhau nên test dễ lọt, hãy thử thêm một ca $A$ không chia hết cho $C$." }
+      ]
+    },
+    {
+      "problem": "cses-1068",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Số bước chưa biết trước nên không thể dùng `for` đếm sẵn. Vòng lặp nào dừng theo một điều kiện? Và giá trị $3n + 1$ có thể lớn cỡ nào so với kiểu `int`?" },
+        { "kind": "key-idea", "text": "Mô phỏng đúng như đề bằng vòng `while`: còn $n \\ne 1$ thì in $n$ rồi biến đổi theo chẵn lẻ, cuối cùng in nốt số 1. Dù $n \\le 10^6$, giá trị giữa chừng vẫn có thể vượt $2^{31}$ nên $n$ phải là `long long`." },
+        { "kind": "steps", "text": "1) Khai báo `long long n` và đọc. 2) Lặp `while (n != 1)`: in `n` kèm dấu cách, rồi `n /= 2` nếu `n % 2 == 0`, ngược lại `n = 3 * n + 1`. 3) Sau vòng lặp in `1`. Bẫy: bỏ sót số 1 cuối. Với $n = 704511$ dãy đạt tới hơn 56 tỉ, vượt xa `int`, nên dùng `int` sẽ in sai." }
+      ]
+    },
+    {
+      "problem": "cses-1094",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Dãy không giảm thì mỗi số phải không nhỏ hơn số đứng trước. Nếu $x_i$ đang thấp hơn mức đó, em có thể làm gì, và nâng tới đâu là vừa đủ?" },
+        { "kind": "key-idea", "text": "Duyệt từ trái sang phải, giữ `mx` là giá trị lớn nhất (sau khi chỉnh) đã gặp. Nếu $x_i < mx$ thì phải nâng $x_i$ lên đúng `mx`: nâng hơn chỉ tốn thêm và còn làm khó các số sau. Chi phí là `mx - x_i`. Ngược lại, cập nhật `mx = x_i`." },
+        { "kind": "steps", "text": "1) Khai báo `long long ans = 0, mx = 0`. 2) Với mỗi số `x` vừa đọc: nếu `x < mx` thì `ans += mx - x`, ngược lại `mx = x`. 3) In `ans`. Bẫy: $n$ tới $2 \\cdot 10^5$ và $x_i$ tới $10^9$ nên đáp án tới cỡ $10^{14}$, phải dùng `long long`. Biến `mx` không bao giờ được giảm khi gặp số nhỏ hơn." }
+      ]
+    },
+    {
+      "problem": "cses-1070",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Thử tay (hoặc viết vét cạn) cho $n = 1, 2, 3, 4, 5$: với $n$ nào không xếp được? Các cách xếp được có điểm chung gì?" },
+        { "kind": "key-idea", "text": "$n = 1$ in `1`; $n = 2$ và $n = 3$ vô nghiệm; $n \\ge 4$ luôn có nghiệm. Hai số cùng tính chẵn lẻ không bao giờ hơn kém nhau đúng 1, nên xếp mọi số chẵn liền nhau, rồi mọi số lẻ liền nhau; chỉ còn phải kiểm tra chỗ nối hai nhóm." },
+        { "kind": "steps", "text": "1) Nếu $n = 1$ in `1`; nếu $n = 2$ hoặc $3$ in `NO SOLUTION`. 2) Ngược lại in $2, 4, 6, \\dots$ rồi $1, 3, 5, \\dots$. Chỗ nối là số chẵn lớn nhất (từ 4 trở lên) và số 1, chênh nhau ít nhất 3. Bẫy: $n = 1$ vẫn có nghiệm vì không có cặp kề nào. Để bắt lỗi biên, viết thêm một đoạn tự kiểm tra các cặp kề cho mọi $n \\le 60$." }
+      ]
+    },
+    {
+      "problem": "atcoder-abc085_b",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Tháp phải có đường kính giảm ngặt từ dưới lên. Hai chiếc bánh cùng đường kính có nằm chung một tháp được không? Vậy muốn tháp cao nhất, em cần đếm gì?" },
+        { "kind": "key-idea", "text": "Mỗi đường kính chỉ dùng được một lần. Và mọi tập đường kính đôi một khác nhau đều xếp được thành tháp (to dưới, nhỏ trên). Vậy đáp án chính là số giá trị đường kính phân biệt." },
+        { "kind": "steps", "text": "1) Khai báo mảng `bool seen[101] = {}` vì $d_i \\le 100$. 2) Đọc từng $d_i$ và đặt `seen[d] = true`. 3) Đếm số ô `true` (hoặc dùng `set<int>` rồi in `size()`). Bẫy: in $N$ thay vì số giá trị khác nhau; mảng phải có ít nhất 101 phần tử vì chỉ số chạy tới 100." }
+      ]
+    },
+    {
+      "problem": "atcoder-abc300_b",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Dịch dọc hay dịch ngang đều cuốn vòng nên dịch $H$ lần dọc là bảng về như cũ. Vậy chỉ có bao nhiêu cặp (độ dịch dọc, độ dịch ngang) khác nhau đáng thử?" },
+        { "kind": "key-idea", "text": "Chỉ có $H \\cdot W$ cặp $(s, t)$ với $0 \\le s < H$, $0 \\le t < W$. Với $H, W \\le 30$ ta thử hết, mỗi cặp so $H \\cdot W$ ô, tổng tối đa khoảng $30^4$ phép so. Dịch vòng là chỉ số lấy dư: ô $(i, j)$ của bảng sau dịch lấy từ ô $((i + s) \\bmod H, (j + t) \\bmod W)$ của $A$." },
+        { "kind": "steps", "text": "1) Đọc $H$, $W$ rồi hai bảng `A`, `B`, mỗi hàng là một `string`. 2) Hai vòng `for` ngoài chọn `s`, `t`; hai vòng trong so `A[(i + s) % H][(j + t) % W]` với `B[i][j]`. 3) Có cặp khớp mọi ô thì in `Yes`, không thì `No`. Bẫy: quên `% H` hoặc `% W` làm truy cập ngoài mảng. Không cần quan tâm thứ tự dịch dọc hay ngang vì hai phép dịch độc lập." }
+      ]
+    },
+    {
+      "problem": "cses-1069",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Khi đọc từng ký tự theo thứ tự, em chỉ cần nhớ điều gì về ký tự ngay trước nó? Khi nào đoạn các ký tự giống nhau đang xét bị đứt?" },
+        { "kind": "key-idea", "text": "Duyệt xâu một lần, giữ `cur` là độ dài đoạn giống nhau đang kết thúc ở vị trí $i$ và `best` là độ dài lớn nhất từng thấy. Nếu `s[i] == s[i - 1]` thì `cur++`, ngược lại `cur = 1`; sau mỗi bước cập nhật `best = max(best, cur)`. Độ phức tạp $O(n)$." },
+        { "kind": "steps", "text": "1) Đọc xâu `s` vào `string`, đặt `cur = best = 1`. 2) Với `i` từ 1 tới `n - 1` cập nhật như trên. 3) In `best`. Bẫy: khi đứt đoạn phải đặt `cur = 1` chứ không phải 0, vì ký tự hiện tại đã bắt đầu một đoạn mới. Nếu chỉ cập nhật `best` lúc đứt đoạn thì sẽ sót đoạn nằm ở cuối xâu." }
+      ]
+    },
+    {
+      "problem": "cses-1755",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Xâu đối xứng đọc xuôi hay ngược như nhau, nên ký tự gần như phải đi theo cặp. Từ đó, điều kiện nào trên số lần xuất hiện của mỗi chữ cái quyết định có xếp được hay không?" },
+        { "kind": "key-idea", "text": "Trong xâu đối xứng, mỗi chữ cái chia đều cho nửa trái và nửa phải, trừ tối đa một chữ cái đứng ở giữa. Vậy xếp được khi và chỉ khi có không quá một chữ cái xuất hiện lẻ lần. Khi dựng: nửa trái gồm `cnt[c] / 2` chữ `c` cho từng chữ cái, chữ lẻ (nếu có) ở giữa, nửa phải là nửa trái đảo ngược." },
+        { "kind": "steps", "text": "1) Đếm `cnt[26]`. 2) Đếm số chữ cái có `cnt` lẻ; nếu hơn 1 thì in `NO SOLUTION`. 3) Dựng `left` bằng cách thêm `cnt[c] / 2` chữ `c` cho mỗi `c` từ `A` đến `Z`, và giữ chữ lẻ làm `mid`. 4) In `left + mid + reverse(left)`. Bẫy: chữ xuất hiện 3 lần vẫn góp 1 cặp vào hai nửa rồi còn 1 chữ ở giữa, đừng bỏ cả chữ khỏi hai nửa." }
+      ]
+    },
+    {
+      "problem": "atcoder-abc220_b",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đổi tay `1011` ở cơ số 2 sang thập phân như thế nào? Việc đó phải làm hai lần (cho $A$ và $B$), vậy có nên tách thành một hàm riêng không?" },
+        { "kind": "key-idea", "text": "Duyệt các chữ số từ trái sang phải với `res = 0`: mỗi chữ số $d$ làm `res = res * K + d`. Viết thành một hàm nhận xâu và cơ số, trả về `long long`; gọi hai lần rồi nhân kết quả. Có hàm thì không phải chép lặp đoạn đổi cơ số." },
+        { "kind": "steps", "text": "1) Đọc `K`, rồi đọc hai số vào hai `string` để lấy từng chữ số bằng `c - '0'`. 2) Viết hàm đổi cơ số như trên. 3) In tích hai giá trị đã đổi. Bẫy: mỗi số đổi ra không quá $10^5$ nhưng tích có thể tới $10^{10}$, vượt `int`; hãy dùng `long long` cho cả `res` lẫn tích." }
+      ]
+    },
+    {
+      "problem": "cses-1629",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nên ưu tiên phim bắt đầu sớm nhất, phim ngắn nhất, hay tiêu chí nào khác? Em thử tìm phản ví dụ nhỏ (3 phim) cho từng tiêu chí em nghĩ ra." },
+        { "kind": "key-idea", "text": "Chọn theo giờ kết thúc: phim kết thúc sớm nhất để lại nhiều chỗ nhất cho phần sau. Sắp các phim theo giờ kết thúc tăng dần, duyệt và nhận phim nào có giờ bắt đầu không sớm hơn giờ kết thúc của phim vừa nhận. Đúng vì mọi lời giải tối ưu đều có thể đổi phim đầu tiên của nó thành phim kết thúc sớm nhất mà không mất phim nào." },
+        { "kind": "steps", "text": "1) Lưu mỗi phim là `pair<int, int>` dạng `{kết thúc, bắt đầu}`, để `sort` mặc định sắp theo giờ kết thúc. 2) Đặt `last = 0`, `cnt = 0`. 3) Duyệt: nếu `bắt đầu >= last` thì `cnt++` và `last = kết thúc`. 4) In `cnt`. Bẫy: lưu `{bắt đầu, kết thúc}` rồi sort mặc định sẽ sắp theo giờ bắt đầu, sai; điều kiện là `>=` vì phim kết thúc lúc 5 và phim bắt đầu lúc 5 không chồng nhau." }
+      ]
+    },
+    {
+      "problem": "cses-1621",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nếu các số bằng nhau đứng cạnh nhau thì đếm giá trị khác nhau trở thành đếm cái gì? Thư viện `<algorithm>` có hàm nào đưa chúng về đứng cạnh nhau?" },
+        { "kind": "key-idea", "text": "Sau khi `sort`, các giá trị bằng nhau tạo thành từng khối liên tiếp, nên số giá trị khác nhau là số khối. Có hai cách: đếm các vị trí $i$ có `a[i] != a[i - 1]` (cộng 1 cho phần tử đầu), hoặc gọi `unique` rồi lấy độ dài đoạn còn lại. Độ phức tạp $O(n \\log n)$." },
+        { "kind": "steps", "text": "1) Đọc vào `vector<int> a(n)`. 2) `sort(a.begin(), a.end())`. 3) `int k = unique(a.begin(), a.end()) - a.begin();` rồi in `k`. Bẫy: `unique` chỉ bỏ các phần tử bằng nhau đứng liền nhau nên bỏ bước `sort` là sai; nó trả về iterator tới cuối đoạn đã gọn chứ không tự đổi `size()`, nên phải trừ `a.begin()` hoặc gọi `erase`." }
+      ]
+    },
+    {
+      "problem": "cses-1091",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi khách cần vé đắt nhất không vượt mức giá của mình, và vé bán xong thì biến mất. Cần cấu trúc STL nào vừa tìm theo giá, vừa xóa được, vừa chứa nhiều vé trùng giá?" },
+        { "kind": "key-idea", "text": "Dùng `multiset<int>` chứa giá vé. Với mức giá $t$ của khách, `upper_bound(t)` trỏ tới vé đầu tiên có giá $> t$; lùi một bước (nếu chưa ở `begin()`) được vé đắt nhất không vượt $t$. In giá đó rồi xóa đúng một vé. Nếu iterator đang ở `begin()` thì không có vé phù hợp, in `-1`. Mỗi truy vấn $O(\\log n)$." },
+        { "kind": "steps", "text": "1) Đọc `n`, `m`, nạp các giá vé vào `multiset<int> s`. 2) Với mỗi khách: `auto it = s.upper_bound(t)`; nếu `it == s.begin()` in `-1`; ngược lại `--it`, in `*it`, rồi `s.erase(it)`. Bẫy: `s.erase(giá_trị)` xóa mọi vé cùng giá, phải xóa bằng iterator; kiểm tra `it == s.begin()` trước khi lùi. Với $2 \\cdot 10^5$ truy vấn, in bằng `'\\n'` thay cho `endl`." }
+      ]
+    },
+    {
+      "problem": "cses-1640",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "$n$ tới $2 \\cdot 10^5$ nên thử mọi cặp (cỡ $2 \\cdot 10^{10}$ phép) là quá chậm. Khi duyệt tới $a_i$, em cần biết điều gì về những số đã đi qua?" },
+        { "kind": "key-idea", "text": "Khi tới $a_i$ ta cần biết đã gặp số $x - a_i$ chưa và ở vị trí nào. Lưu mỗi giá trị cùng vị trí của nó trong `map<int, int>`, tra cứu rồi mới thêm $a_i$ vào. Cách khác: sắp xếp kèm chỉ số gốc rồi dùng hai con trỏ từ hai đầu. Cả hai đều $O(n \\log n)$." },
+        { "kind": "steps", "text": "1) Đầu `main` gọi `ios::sync_with_stdio(false); cin.tie(nullptr);` để `cin` không phải đồng bộ với `stdio`, tốc độ đọc gần bằng `scanf`. 2) Với `i` từ 1 tới `n`: đọc `a`; nếu `mp` có khóa `x - a` thì in `mp[x - a]` và `i` rồi kết thúc, ngược lại `mp[a] = i`. 3) Hết vòng mà chưa in thì in `IMPOSSIBLE`. Bẫy: tra cứu trước khi thêm `a` để không ghép một số với chính nó; hai số bằng nhau ở hai vị trí khác nhau thì vẫn hợp lệ (ví dụ $x = 8$ với `4 4`). Sau khi tắt đồng bộ không trộn `scanf` với `cin`." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "hints": [
+    {
+      "problem": "atcoder-abc141_e",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nếu có xâu con độ dài $L$ xuất hiện hai lần không chồng nhau, thì độ dài $L - 1$ có còn như vậy không? Điều đó giúp tìm độ dài lớn nhất nhanh hơn thử từng $L$ như thế nào?" },
+        { "kind": "key-idea", "text": "Tính chất đó cho phép chặt nhị phân theo $L$. Với mỗi $L$, cần kiểm tra có hai vị trí $i < j$ với $j - i \\ge L$ mà hai xâu con độ dài $L$ giống nhau. Hash đa thức so hai xâu con trong $O(1)$ sau khi tiền xử lý; lưu vị trí xuất hiện sớm nhất của mỗi giá trị hash trong bảng băm." },
+        { "kind": "steps", "text": "1) Tính `h[i]` và `pw[i]`; hash đoạn $[l, r)$ là `h[r] - h[l] * pw[r - l]` theo modulo. 2) Chặt nhị phân $L \\in [0, N / 2]$. 3) `check(L)`: quét $i$, tra hash của $S[i..i+L)$; nếu đã có vị trí sớm nhất `p` và $i - p \\ge L$ thì đúng. Tổng $O(N \\log N)$. Bẫy: điều kiện không chồng nhau là khoảng cách $\\ge L$ (với `ababa` đáp án là 2, không phải 3); nên dùng modulo $2^{61} - 1$ hoặc hai modulo để tránh trùng hash." }
+      ]
+    },
+    {
+      "problem": "cses-1731",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Gọi $f[i]$ là số cách tách phần xâu bắt đầu từ vị trí $i$. Đứng ở $i$, những từ nào của từ điển có thể đặt ở đầu? Làm sao liệt kê chúng mà không đối chiếu với cả $k$ từ?" },
+        { "kind": "key-idea", "text": "Xây trie của từ điển và đánh dấu nút kết thúc từ. Khi đó $f[i] = \\sum f[j + 1]$ trên mọi $j$ mà $s[i..j]$ là một từ. Đi xuống trie theo $s[i], s[i + 1], \\dots$; mỗi lần gặp nút kết thúc thì cộng, hết nhánh thì dừng. Mỗi $i$ đi không quá $n - i$ bước nên tổng nhiều nhất $O(n^2) = 2.5 \\cdot 10^7$." },
+        { "kind": "steps", "text": "1) Chèn các từ vào trie dạng mảng `ch[nút][26]` (tổng độ dài $\\le 10^6$ nên không quá $10^6 + 1$ nút). 2) `dp[n] = 1`, tính $i$ từ $n - 1$ về 0. 3) Từ $i$ đi xuống trie; tại mỗi nút kết thúc ứng với vị trí $j$, cộng `dp[j + 1]` theo modulo $10^9 + 7$. Đáp án `dp[0]`. Bẫy: nhớ lấy modulo mỗi lần cộng; mảng trie khoảng $10^6 \\times 26$ số nguyên nên đừng khai báo thêm bản sao." }
+      ]
+    },
+    {
+      "problem": "cses-1655",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Gọi $p_i$ là XOR của $i$ phần tử đầu. XOR của đoạn $(l, r]$ biểu diễn thế nào qua $p$? Khi đó bài trở thành tìm hai chỉ số nào?" },
+        { "kind": "key-idea", "text": "XOR của đoạn bằng $p_r \\oplus p_l$, nên cần cặp $(p_l, p_r)$ có XOR lớn nhất. Lưu các $p$ đã gặp trong một trie nhị phân 30 bit. Với $p_r$, đi từ bit cao xuống: ở mỗi bit ưu tiên rẽ sang nhánh có bit ngược lại nếu có, vì một bit cao lớn hơn tất cả bit thấp cộng lại. Mỗi lần tìm $O(30)$." },
+        { "kind": "steps", "text": "1) Chèn $p_0 = 0$ vào trie trước. 2) Với mỗi $i = 1..n$: `p ^= x[i]`, truy vấn trie lấy XOR lớn nhất với `p`, cập nhật đáp án, rồi chèn `p`. 3) Trie cần tối đa $31n$ nút, mỗi nút hai con. Tổng $O(30n)$. Bẫy: thiếu $p_0 = 0$ thì bỏ sót các đoạn bắt đầu từ phần tử đầu tiên; $x_i \\le 10^9 < 2^{30}$ nên 30 bit là đủ." }
+      ]
+    },
+    {
+      "problem": "cses-1753",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đã khớp $j$ ký tự của mẫu rồi gặp một ký tự lệch, bạn có cần quay lại so lại từ đầu mẫu không? Phần đã khớp cho biết gì về tiền tố của mẫu có thể khớp tiếp?" },
+        { "kind": "key-idea", "text": "Hàm tiền tố $\\pi[i]$ là độ dài của tiền tố thật dài nhất của mẫu trùng với hậu tố của $p[0..i]$. Khi lệch sau $j$ ký tự khớp, con trỏ mẫu nhảy về $\\pi[j - 1]$ thay vì về 0, còn con trỏ văn bản không bao giờ lùi. Phân tích khấu hao cho tổng $O(|s| + |p|)$." },
+        { "kind": "steps", "text": "1) Tính `pi` của mẫu: `k = pi[i - 1]; while (k && p[i] != p[k]) k = pi[k - 1]; if (p[i] == p[k]) k++;`. 2) Duyệt văn bản với `k`: while `k > 0` và (`k == m` hoặc ký tự lệch) thì `k = pi[k - 1]`; nếu khớp thì `k++`; khi `k == m` đếm thêm một lần. Bẫy: sau khi khớp đủ phải lùi bằng `pi[m - 1]` rồi mới so tiếp; các lần xuất hiện chồng nhau (như `aa` trong `aaa`) đều được đếm." }
+      ]
+    },
+    {
+      "problem": "cses-1732",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Một xâu có thể có nhiều biên (tiền tố đồng thời là hậu tố). Biên dài nhất cho bạn biết gì về các biên ngắn hơn? Hãy tự liệt kê các biên của `abcababcabcab` trên giấy." },
+        { "kind": "key-idea", "text": "Mọi biên thật của xâu độ dài $n$ hoặc là biên dài nhất $\\pi[n - 1]$, hoặc là biên của biên dài nhất đó. Vậy dãy $\\pi[n - 1],\\ \\pi[\\pi[n - 1] - 1],\\ \\dots$ cho tới khi về 0 liệt kê đủ mọi biên theo độ dài giảm dần. Thu vào mảng rồi in ngược để có thứ tự tăng." },
+        { "kind": "steps", "text": "1) Tính `pi` bằng thuật toán KMP. 2) `for (k = pi[n - 1]; k > 0; k = pi[k - 1]) r.push_back(k);`. 3) Đảo `r` rồi in. Tổng $O(n)$. Bẫy: đề chỉ tính biên thật, không tính cả xâu, và `pi[n - 1] < n` nên không phải loại thêm gì; nhớ in theo thứ tự tăng, không in số nào nếu xâu không có biên." }
+      ]
+    },
+    {
+      "problem": "cses-1733",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Xâu có chu kỳ $p$ nếu $s[i] = s[i - p]$ với mọi $i \\ge p$. Điều đó nói gì về phần xâu bắt đầu từ vị trí $p$ so với tiền tố? Có đại lượng nào đo trực tiếp độ dài khớp giữa hậu tố và tiền tố?" },
+        { "kind": "key-idea", "text": "Với $p < n$, $p$ là chu kỳ khi và chỉ khi hậu tố bắt đầu ở $p$ trùng với tiền tố cùng độ dài, tức $z[p] = n - p$. Hàm Z cho mỗi $p$ một phép kiểm tra $O(1)$. Độ dài $p = n$ luôn hợp lệ." },
+        { "kind": "steps", "text": "1) Tính $z$ bằng cửa sổ $[l, r)$: nếu $i < r$ thì khởi tạo `z[i] = min(r - i, z[i - l])`, rồi mở rộng bằng cách so từng ký tự; nếu $i + z[i] > r$ thì cập nhật $l = i$, $r = i + z[i]$. 2) In mọi $p \\in [1, n]$ thỏa $p = n$ hoặc $p + z[p] = n$. $O(n)$. Bẫy: `z[0]` không dùng; đừng quên in cả $p = n$; $n$ tới $10^6$ nên dùng `scanf`/`cin` đã tắt đồng bộ." }
+      ]
+    },
+    {
+      "problem": "cses-1111",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mở rộng quanh từng tâm tốn $O(n^2)$ với xâu như `aaaa...`. Nếu tâm $i$ nằm trong một xâu đối xứng lớn đã biết, kết quả ở điểm đối xứng của $i$ qua tâm đó cho bạn biết gì về $i$?" },
+        { "kind": "key-idea", "text": "Giữ xâu đối xứng $[l, r]$ có $r$ lớn nhất đã tìm được. Với tâm $i \\le r$, bán kính ban đầu lấy từ điểm đối xứng $l + r - i$ (bị cắt tối đa $r - i + 1$), rồi mới mở rộng thêm. Biên phải $r$ chỉ tăng nên tổng $O(n)$. Làm hai lượt: `d1` cho độ dài lẻ và `d2` cho độ dài chẵn." },
+        { "kind": "steps", "text": "1) `d1[i]` là số xâu đối xứng độ dài lẻ có tâm $i$: dài nhất $2 d_1[i] - 1$, bắt đầu ở $i - d_1[i] + 1$. 2) `d2[i]` là số xâu đối xứng độ dài chẵn có tâm giữa $i - 1$ và $i$: dài nhất $2 d_2[i]$, bắt đầu ở $i - d_2[i]$. 3) Lấy giá trị lớn nhất của cả hai, in `s.substr(start, len)`. Bẫy: nhầm chỉ số bắt đầu ở trường hợp chẵn; quên một trong hai dạng lẻ hoặc chẵn." }
+      ]
+    },
+    {
+      "problem": "cses-1112",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Khi xây xâu từng ký tự một, để biết mẫu đã xuất hiện chưa, bạn cần nhớ gì về phần đã xây? Bài toán đếm các xâu không chứa mẫu có dễ hơn bài gốc không?" },
+        { "kind": "key-idea", "text": "Trạng thái là $k$, độ dài hậu tố dài nhất của xâu hiện tại trùng với tiền tố của mẫu ($0 \\le k < m$). Thêm ký tự $c$ thì chuyển sang $\\mathit{go}[k][c]$, tính bằng hàm tiền tố (automaton KMP, trường hợp một mẫu của Aho-Corasick). Quy hoạch động đếm số xâu độ dài $n$ không bao giờ chạm $k = m$; đáp án là $26^n$ trừ số đó." },
+        { "kind": "steps", "text": "1) Tính `pi`, rồi `go[k][c] = k + 1` nếu $p[k] = c$, ngược lại `go[pi[k - 1]][c]` (với $k = 0$ thì về 0). 2) `dp[0] = 1`; lặp $n$ lần: từ mỗi $k < m$ và mỗi chữ cái $c$, nếu `go[k][c] < m` thì cộng `dp[k]` vào trạng thái mới. 3) Đáp án $26^n - \\sum_{k<m} dp[k]$ theo modulo $10^9 + 7$, độ phức tạp $O(26nm) \\approx 2.6 \\cdot 10^6$. Bẫy: cộng thêm modulo khi trừ để không ra số âm; tính `go` theo $k$ tăng dần vì cần `go[pi[k - 1]]` đã có." }
+      ]
+    },
+    {
+      "problem": "cses-2105",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Số xâu con tính cả trùng lặp là $n(n + 1) / 2$. Xâu con trùng bị đếm lặp ở những chỗ nào? Nếu sắp các hậu tố theo thứ tự từ điển, hai hậu tố liền kề có phần đầu chung nói lên điều gì?" },
+        { "kind": "key-idea", "text": "Mỗi xâu con là tiền tố của ít nhất một hậu tố. Duyệt hậu tố theo thứ tự từ điển: hậu tố thứ $i$ có $n - \\mathit{sa}[i]$ tiền tố, trong đó $\\mathit{lcp}[i]$ tiền tố đã xuất hiện ở hậu tố ngay trước, phần còn lại là xâu con mới. Đáp án là $\\frac{n(n+1)}{2} - \\sum \\mathit{lcp}[i]$." },
+        { "kind": "steps", "text": "1) Dựng mảng hậu tố bằng nhân đôi: gán hạng theo từng ký tự, rồi với $k = 1, 2, 4, \\dots$ sắp lại theo cặp (hạng, hạng của vị trí $+ k$); $O(n \\log^2 n)$ với `sort` là đủ cho $n = 10^5$. 2) Tính `lcp` bằng thuật toán Kasai: duyệt theo vị trí, `h` chỉ giảm tối đa 1 mỗi bước (`if (h) h--`). 3) Trừ tổng `lcp` khỏi $n(n+1)/2$. Bẫy: dùng `long long` vì đáp án tới $5 \\cdot 10^9$; hậu tố đã hết xâu coi hạng phụ là $-1$." }
+      ]
+    }
+  ]
+}

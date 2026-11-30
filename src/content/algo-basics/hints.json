@@ -1,0 +1,202 @@
+{
+  "hints": [
+    {
+      "problem": "cses-1643",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "$n$ tới $2 \\cdot 10^5$ nên thử mọi cặp đầu mút ($O(n^2)$) là quá chậm. Khi tới $x_i$, có nên giữ phần phía trước nếu phần đó đóng góp một tổng âm?" },
+        { "kind": "key-idea", "text": "Gọi $f_i$ là tổng lớn nhất của đoạn kết thúc tại $i$. Đoạn đó hoặc chỉ gồm $x_i$, hoặc là đoạn tốt nhất kết thúc ở $i - 1$ nối thêm $x_i$: $f_i = \\max(x_i, f_{i-1} + x_i)$. Đáp án là $\\max_i f_i$. Nếu $f_{i-1} < 0$ thì bỏ phần trước có lợi, nên mỗi phần tử chỉ xét một lần, $O(n)$." },
+        { "kind": "steps", "text": "1) Đọc số đầu và đặt `cur = best = x_1`. 2) Với mỗi $x$ còn lại: `cur = max(x, cur + x)`, rồi `best = max(best, cur)`. 3) In `best`. Bẫy: khởi tạo `best = 0` là sai khi mọi số đều âm, vì đoạn con không được rỗng (đáp án khi đó là số âm lớn nhất). Tổng tới cỡ $2 \\cdot 10^{14}$ nên dùng `long long`." }
+      ]
+    },
+    {
+      "problem": "usaco-568",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Con đường chỉ dài 100 dặm và mọi đoạn có độ dài nguyên. Nếu xét từng dặm một, mỗi dặm cần biết hai thông tin gì để so sánh?" },
+        { "kind": "key-idea", "text": "Chia đường thành 100 dặm đơn vị và lập hai mảng: `limit[d]` là giới hạn tốc độ ở dặm $d$, `speed[d]` là tốc độ của bò ở dặm đó. Điền bằng cách duyệt từng đoạn và ghi lặp theo độ dài đoạn. Mức vượt ở dặm $d$ là `speed[d] - limit[d]`; đáp án là mức vượt lớn nhất, không bao giờ nhỏ hơn 0." },
+        { "kind": "steps", "text": "1) Đặt `pos = 0`; với mỗi đoạn đường (dài $L$, giới hạn $v$) ghi `limit[pos + k] = v` cho $k < L$, rồi `pos += L`. 2) Làm tương tự cho các đoạn của bò vào `speed`. 3) `ans = 0`, với mỗi dặm `ans = max(ans, speed[d] - limit[d])`, rồi in `ans`. Bẫy: khởi tạo `ans = 0` chứ không phải số rất âm, vì bò không vượt thì in 0. Mảng cần đủ 100 phần tử, chỉ số từ 0 tới 99. Xem đề để biết bài đọc từ tệp hay từ bàn phím." }
+      ]
+    },
+    {
+      "problem": "cses-2165",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Muốn dời đĩa to nhất sang cột đích thì mọi đĩa nhỏ hơn phải đang ở đâu lúc đó? Từ đó, bài toán $n$ đĩa gợi ra bài toán nhỏ hơn nào?" },
+        { "kind": "key-idea", "text": "Để dời $n$ đĩa từ cột $a$ sang cột $c$ (cột phụ $b$): dời $n - 1$ đĩa trên cùng từ $a$ sang $b$, dời đĩa to nhất từ $a$ sang $c$, rồi dời $n - 1$ đĩa từ $b$ sang $c$. Số bước thỏa $T(n) = 2T(n - 1) + 1$ nên $T(n) = 2^n - 1$. Đây là tối ưu vì đĩa to nhất chỉ đi được khi $n - 1$ đĩa kia đã dọn khỏi nó và cột đích." },
+        { "kind": "steps", "text": "1) In trước $2^n - 1$, tính bằng `(1 << n) - 1`. 2) Viết hàm `hanoi(n, a, c, b)`: nếu `n == 0` thì thoát; gọi `hanoi(n - 1, a, b, c)`, in một bước `a c`, rồi gọi `hanoi(n - 1, b, c, a)`. 3) Gọi `hanoi(n, 1, 3, 2)`. Bẫy: dễ lẫn thứ tự nguồn, đích, phụ ở hai lời gọi con. Với $n = 16$ có 65535 dòng, nên in bằng `'\\n'` thay cho `endl`." }
+      ]
+    },
+    {
+      "problem": "cses-1095",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Lặp $b$ lần nhân là tới $10^9$ phép cho mỗi truy vấn, mà có tới $2 \\cdot 10^5$ truy vấn. Nếu đã biết $a^{b/2}$ thì tính $a^b$ cần thêm mấy phép?" },
+        { "kind": "key-idea", "text": "Nếu $b$ chẵn thì $a^b = (a^{b/2})^2$; nếu $b$ lẻ thì $a^b = a \\cdot a^{b-1}$. Cứ hai bước thì $b$ giảm ít nhất một nửa, nên chỉ cần $O(\\log b)$ phép nhân mỗi truy vấn. Lấy dư theo $10^9 + 7$ sau mỗi phép nhân để số không phình ra." },
+        { "kind": "steps", "text": "1) Viết hàm đệ quy `power(a, b)`: nếu `b == 0` trả 1; tính `half = power(a, b / 2)`; kết quả là `half * half % MOD`, nhân thêm `a % MOD` nếu `b` lẻ. 2) Với mỗi truy vấn in `power(a, b)`. Bẫy: tích hai số dưới $10^9 + 7$ tới cỡ $10^{18}$, vừa trong `long long` nhưng sẽ tràn `int`. Theo đề $0^0 = 1$, và nhớ lấy dư của `a` trước khi nhân." }
+      ]
+    },
+    {
+      "problem": "cses-1074",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Gọi $t$ là độ dài đích, chi phí là $\\sum |p_i - t|$. Nếu dịch $t$ sang phải một đơn vị thì bao nhiêu que tốn thêm và bao nhiêu que đỡ tốn? Khi nào dịch có lợi?" },
+        { "kind": "key-idea", "text": "Dịch $t$ sang phải một đơn vị làm chi phí tăng thêm 1 cho mỗi que có $p_i \\le t$ và giảm 1 cho mỗi que còn lại. Có lợi khi phía phải đông hơn, nên tối ưu đạt khi mỗi phía có khoảng một nửa số que, tức $t$ là trung vị. Sắp xếp rồi lấy $t = p_{\\lfloor n/2 \\rfloor}$ (đếm từ 0)." },
+        { "kind": "steps", "text": "1) Đọc `p` vào `vector<long long>` và `sort`. 2) Đặt `t = p[n / 2]`. 3) Cộng `abs(p[i] - t)` cho mọi `i` vào `ans` kiểu `long long`, rồi in. Bẫy: tổng tới $2 \\cdot 10^5 \\cdot 10^9$, vượt `int`. Khi $n$ chẵn, lấy phần tử giữa bên trái hay bên phải đều cho cùng chi phí. Không dùng trung bình cộng, vì đó là tối ưu của bình phương chứ không phải của trị tuyệt đối." }
+      ]
+    },
+    {
+      "problem": "cf-632C",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Ghép hai xâu `a` và `b` có hai cách: `a` rồi `b`, hoặc `b` rồi `a`. Làm sao so sánh để quyết định xâu nào đứng trước, khi độ dài hai xâu khác nhau?" },
+        { "kind": "key-idea", "text": "Xâu `a` đứng trước `b` nếu `a + b < b + a` theo thứ tự từ điển. Phép so sánh này có tính bắc cầu nên dùng làm hàm so sánh cho `sort` được; sắp xếp theo nó rồi nối lại cho xâu nhỏ nhất. Ví dụ `b` và `ba`: so từ điển thường cho `b < ba`, nhưng `ba` + `b` = `bab` nhỏ hơn `b` + `ba` = `bba`, nên `ba` phải đứng trước." },
+        { "kind": "steps", "text": "1) Đọc $n$ xâu vào `vector<string>`. 2) Gọi `sort` với hàm so sánh tự viết trả về `a + b < b + a` (nhận tham số kiểu `const string&`). 3) Nối các xâu theo thứ tự rồi in. Bẫy: so sánh thông thường `a < b` sai ở ví dụ trên. Hàm so sánh phải là nhỏ hơn ngặt (đừng dùng `<=`), nếu không `sort` có thể lỗi hoặc treo. Mỗi xâu dài tới 50 nên tạo xâu `a + b` ở mỗi lần so vẫn đủ nhanh." }
+      ]
+    },
+    {
+      "problem": "cses-1646",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Có tới $2 \\cdot 10^5$ truy vấn, mỗi truy vấn cộng một đoạn dài tới $2 \\cdot 10^5$ phần tử: hàng chục tỉ phép. Có đại lượng nào tính một lần ở đầu rồi dùng lại cho mọi truy vấn không?" },
+        { "kind": "key-idea", "text": "Đặt $P_i = x_1 + \\dots + x_i$ với $P_0 = 0$. Tổng đoạn $[a, b]$ là phần từ đầu tới $b$ bỏ đi phần từ đầu tới $a - 1$, tức $P_b - P_{a-1}$. Dựng $P$ mất $O(n)$, mỗi truy vấn chỉ còn $O(1)$." },
+        { "kind": "steps", "text": "1) Mảng `long long P[n + 1]` với `P[0] = 0`. 2) Với `i` từ 1: `P[i] = P[i - 1] + x[i]`. 3) Mỗi truy vấn in `P[b] - P[a - 1]`. Bẫy: tổng tới $2 \\cdot 10^{14}$ nên `P` phải là `long long`. Dùng chỉ số từ 1 và `P[0] = 0` để truy vấn $a = 1$ không đọc `P[-1]`." }
+      ]
+    },
+    {
+      "problem": "cses-1661",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đoạn từ vị trí $l + 1$ tới $r$ có tổng $x$ nghĩa là hai tổng tiền tố $P_r$ và $P_l$ liên hệ thế nào? Phần tử có thể âm thì cửa sổ trượt còn dùng được không?" },
+        { "kind": "key-idea", "text": "Đoạn $(l, r]$ có tổng $x$ khi và chỉ khi $P_r - P_l = x$, tức $P_l = P_r - x$. Duyệt $r$ tăng dần và giữ bảng đếm số lần xuất hiện của mỗi giá trị tổng tiền tố đã gặp (tính cả $P_0 = 0$): số đoạn kết thúc tại $r$ là số lần giá trị $P_r - x$ đã xuất hiện. Vì có số âm nên hai con trỏ không dùng được; `map` cho $O(n \\log n)$." },
+        { "kind": "steps", "text": "1) Khởi tạo bảng đếm `cnt` với `cnt[0] = 1`, `pre = 0`, `ans = 0`. 2) Với mỗi phần tử: cộng vào `pre`, cộng số lần đã thấy `pre - x` vào `ans`, rồi mới tăng `cnt[pre]`. 3) In `ans`. Bẫy: quên `cnt[0] = 1` sẽ sót các đoạn bắt đầu từ vị trí 1. Phải cộng `ans` trước khi thêm `pre` hiện tại, nếu không đoạn rỗng bị đếm nhầm khi $x = 0$. Đáp án có thể tới cỡ $10^{10}$ nên dùng `long long`." }
+      ]
+    },
+    {
+      "problem": "cf-276C",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mảng được sắp xếp lại tùy ý, nên mỗi vị trí chỉ có độ quan trọng riêng: nó nằm trong bao nhiêu truy vấn. Làm sao đếm nhanh điều này cho mọi vị trí khi có $2 \\cdot 10^5$ truy vấn?" },
+        { "kind": "key-idea", "text": "Gọi $c_i$ là số truy vấn phủ vị trí $i$; tổng kết quả là $\\sum a_{\\sigma(i)} c_i$. Muốn lớn nhất thì ghép số lớn nhất với $c$ lớn nhất: sắp cả hai dãy tăng dần rồi nhân từng cặp. Để tính $c$ nhanh, dùng mảng hiệu: mỗi truy vấn $[l, r]$ làm `d[l]++` và `d[r + 1]--`, rồi cộng dồn." },
+        { "kind": "steps", "text": "1) Đọc $a$ và các truy vấn; mỗi truy vấn thực hiện `d[l]++`, `d[r + 1]--` (mảng cỡ $n + 2$). 2) Cộng dồn `d` để được $c_1, \\dots, c_n$. 3) Sắp $a$ và $c$ tăng dần, rồi `ans += a[i] * c[i]` bằng `long long`. Bẫy: mỗi tích tới cỡ $4 \\cdot 10^{10}$ nên tổng cần `long long`. Thiếu phần tử thứ $n + 1$ trong `d` sẽ làm `d[r + 1]` ghi ngoài mảng khi $r = n$." }
+      ]
+    },
+    {
+      "problem": "cf-702C",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Chỉ cần đo với mỗi thành phố một đại lượng: khoảng cách tới trạm gần nhất. Nếu danh sách trạm đã sắp xếp, trạm gần nhất của một điểm chỉ có thể là một trong hai trạm nào?" },
+        { "kind": "key-idea", "text": "Bán kính cần tìm là giá trị lớn nhất, trên các thành phố, của khoảng cách tới trạm gần nhất: nhỏ hơn thế thì thành phố xa nhất chưa được phủ. Sắp xếp trạm; với mỗi thành phố, `lower_bound` cho trạm đầu tiên có tọa độ không nhỏ hơn nó (bên phải), trạm ngay trước đó là bên trái. Gần nhất là một trong hai, mỗi thành phố $O(\\log m)$." },
+        { "kind": "steps", "text": "1) Đọc trạm vào `vector<long long> t`, `sort` nếu chưa có thứ tự. 2) Với mỗi thành phố $x$: `it = lower_bound(t.begin(), t.end(), x)`, đặt `d` là số rất lớn; nếu `it != t.end()` thì `d = min(d, *it - x)`; nếu `it != t.begin()` thì `d = min(d, x - *(it - 1))`. 3) `ans = max(ans, d)` rồi in `ans`. Bẫy: thành phố nằm ngoài hai đầu thì một bên không tồn tại. Tọa độ tới $10^9$ về trị tuyệt đối nên hiệu tới $2 \\cdot 10^9$, vượt `int`." }
+      ]
+    },
+    {
+      "problem": "cses-1660",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mọi số đều dương nên khi mở rộng đoạn sang phải, tổng chỉ tăng; khi bỏ bớt từ trái, tổng chỉ giảm. Tính chất đó giúp em xét mỗi đầu mút bao nhiêu lần?" },
+        { "kind": "key-idea", "text": "Duyệt đầu phải $r$ từ trái sang phải, giữ đầu trái $l$ nhỏ nhất sao cho tổng đoạn $[l, r]$ không vượt $x$: thêm $a_r$ vào tổng, rồi chừng nào tổng $> x$ thì trừ $a_l$ và tăng $l$. Nếu tổng $= x$ thì đếm thêm 1. Với $r$ cố định chỉ có tối đa một $l$ cho tổng đúng $x$, và $l$ không bao giờ lùi nên tổng cộng $O(n)$." },
+        { "kind": "steps", "text": "1) Đặt `l = 0`, `sum = 0`, `cnt = 0`. 2) Với `r` từ 0 tới `n - 1`: `sum += a[r]`; `while (sum > x) sum -= a[l++]`; nếu `sum == x` thì `cnt++`. 3) In `cnt`. Bẫy: `sum` cần `long long` vì tới cỡ $2 \\cdot 10^{14}$. Cách này chỉ đúng khi mọi $a_i > 0$; có số âm thì phải dùng tổng tiền tố." }
+      ]
+    },
+    {
+      "problem": "cses-1640",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Giả sử mảng đã sắp xếp tăng dần và em xét cặp (số nhỏ nhất, số lớn nhất). Nếu tổng của cặp này lớn hơn $x$ thì số lớn nhất còn ghép được với số nào khác không?" },
+        { "kind": "key-idea", "text": "Sắp xếp kèm chỉ số gốc, đặt $l$ ở đầu và $r$ ở cuối. Nếu $a_l + a_r > x$ thì $a_r$ ghép với bất kỳ số nào $\\ge a_l$ cũng quá lớn, nên loại $a_r$ ($r$ giảm 1). Nếu $< x$ thì $a_l$ ghép với bất kỳ số nào $\\le a_r$ cũng quá nhỏ, nên loại $a_l$ ($l$ tăng 1). Mỗi bước loại một phần tử, nên sau khi sắp xếp chỉ mất $O(n)$." },
+        { "kind": "steps", "text": "1) Lưu `vector<pair<int, int>>` gồm (giá trị, vị trí gốc) và `sort`. 2) Đặt `l = 0`, `r = n - 1`; lặp khi `l < r`: tính tổng bằng `long long`; bằng $x$ thì in hai vị trí gốc rồi kết thúc, nhỏ hơn thì `l++`, lớn hơn thì `r--`. 3) Hết vòng mà chưa in thì in `IMPOSSIBLE`. Bẫy: sắp xếp làm mất vị trí gốc nên phải đi kèm theo cặp. Tổng hai số tới $2 \\cdot 10^9$ vượt `int`. Điều kiện `l < r` bảo đảm hai vị trí khác nhau." }
+      ]
+    },
+    {
+      "problem": "cses-3420",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Với mỗi đầu phải, các đầu trái hợp lệ nằm trong khoảng nào, và đếm được bao nhiêu đoạn? Giá trị tới $10^9$ thì làm sao dùng chúng làm chỉ số của mảng đếm?" },
+        { "kind": "key-idea", "text": "Với mỗi đầu phải $r$, các đầu trái hợp lệ là $l \\in [L_r, r]$, và $L_r$ không giảm khi $r$ tăng. Dùng cửa sổ trượt và cộng $r - L_r + 1$ vào đáp án. Để phát hiện trùng cần mảng đếm theo giá trị; vì giá trị tới $10^9$ ta nén tọa độ: sắp xếp các giá trị phân biệt rồi thay mỗi giá trị bằng thứ hạng của nó (0, 1, 2, …)." },
+        { "kind": "steps", "text": "1) Sao chép mảng, `sort` rồi `unique` để có danh sách giá trị phân biệt; thay mỗi `a[i]` bằng vị trí của nó trong danh sách (dùng `lower_bound`). 2) Mảng `cnt` có kích thước bằng số giá trị phân biệt. 3) Với `r` tăng dần: `cnt[a[r]]++`; chừng nào `cnt[a[r]] > 1` thì giảm `cnt[a[l]]` và tăng `l`; sau đó `ans += r - l + 1`. 4) In `ans`. Bẫy: `ans` tới cỡ $2 \\cdot 10^{10}$ nên dùng `long long`. Chỉ cần xử lý trùng với giá trị vừa thêm, vì cửa sổ trước đó đã hợp lệ." }
+      ]
+    },
+    {
+      "problem": "cses-1620",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nếu hỏi 'trong $T$ giây cho trước thì các máy làm được bao nhiêu sản phẩm?' thì em trả lời nhanh được không? Khi $T$ tăng, câu trả lời đó biến đổi thế nào?" },
+        { "kind": "key-idea", "text": "Hàm $f(T) = \\sum_i \\lfloor T / k_i \\rfloor$ là số sản phẩm làm được trong $T$ giây, không giảm khi $T$ tăng. Cần $T$ nhỏ nhất sao cho $f(T) \\ge t$; vì tính đơn điệu nên chặt nhị phân theo $T$. Mỗi lần kiểm tra mất $O(n)$, tổng $O(n \\log(\\text{khoảng } T))$." },
+        { "kind": "steps", "text": "1) Chọn cận $lo = 1$ và $hi = (\\min k_i) \\cdot t$ (chỉ máy nhanh nhất làm hết cũng đủ), tối đa cỡ $10^{18}$. 2) Lặp `while (lo < hi)`: `mid = (lo + hi) / 2`; nếu `f(mid) >= t` thì `hi = mid`, ngược lại `lo = mid + 1`. 3) In `lo`. Bẫy: khi tính $f$ phải dừng ngay khi tổng đã $\\ge t$, nếu không cộng $n$ số cỡ $10^{18}$ sẽ tràn `long long`. Dùng `long long` cho mọi biến thời gian." }
+      ]
+    },
+    {
+      "problem": "cses-1085",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Giả sử em đoán trước 'tổng lớn nhất của một đoạn không vượt $S$'. Có cách nào kiểm tra nhanh xem có chia được thành tối đa $k$ đoạn hay không? Và $S$ nằm trong khoảng nào?" },
+        { "kind": "key-idea", "text": "Với $S$ cho trước, kiểm tra tham lam: duyệt mảng, chỉ mở đoạn mới khi thêm phần tử sẽ làm tổng vượt $S$, rồi đếm số đoạn dùng. Chia được nếu số đoạn $\\le k$ (đoạn ít hơn $k$ có thể tách thêm mà không làm tổng lớn nhất tăng). Điều kiện đơn điệu theo $S$ nên chặt nhị phân $S$ trong khoảng $[\\max a_i, \\sum a_i]$." },
+        { "kind": "steps", "text": "1) Đặt $lo = \\max a_i$ (mỗi phần tử phải nằm trong một đoạn) và $hi = \\sum a_i$, đều kiểu `long long`. 2) Hàm kiểm tra: `parts = 1`, `cur = 0`; với mỗi $a_i$, nếu `cur + a_i > S` thì `parts++`, `cur = 0`; sau đó `cur += a_i`; trả về `parts <= k`. 3) Chặt nhị phân tìm $S$ nhỏ nhất mà kiểm tra thành công. Bẫy: nếu đặt $lo = 1$ thì hàm kiểm tra có thể chấp nhận $S$ nhỏ hơn một phần tử, cho đáp án sai. Tổng tới cỡ $2 \\cdot 10^{14}$." }
+      ]
+    },
+    {
+      "problem": "cses-1619",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Chỉ những thời điểm có người đến hoặc đi mới làm số khách thay đổi. Nếu liệt kê đúng các thời điểm đó theo thứ tự thời gian, em theo dõi số khách trong nhà hàng bằng cách nào?" },
+        { "kind": "key-idea", "text": "Biến mỗi khách thành hai sự kiện: $(a_i, +1)$ và $(b_i, -1)$. Sắp xếp mọi sự kiện theo thời gian, duyệt và cộng dồn giá trị; số khách có mặt tại mỗi thời điểm chính là tổng cộng dồn, và đáp án là giá trị lớn nhất của nó. Mọi mốc giờ đều khác nhau nên không phải lo thứ tự giữa các sự kiện trùng giờ." },
+        { "kind": "steps", "text": "1) Dùng `vector<pair<int, int>> ev`, thêm `{a, 1}` và `{b, -1}` cho mỗi khách ($2n$ sự kiện). 2) `sort(ev.begin(), ev.end())`. 3) Đặt `cur = 0`, `best = 0`; duyệt: `cur += ev[i].second`, `best = max(best, cur)`. 4) In `best`. Bẫy: thời gian phải ở phần tử đầu của `pair` thì `sort` mới sắp theo thời gian. Ở bài khác có thể có sự kiện trùng giờ: khi đó `-1` đứng trước `+1`, tức người đi được tính trước người đến, hãy xem đề muốn quy ước nào." }
+      ]
+    },
+    {
+      "problem": "cses-1624",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Hai quân hậu không được cùng hàng, cột hay đường chéo. Nếu mỗi hàng đặt đúng một hậu thì ở mỗi hàng em còn phải quyết định gì, và biết mình vừa đặt vào ô bị tấn công bằng cách nào?" },
+        { "kind": "key-idea", "text": "Đặt lần lượt từng hàng $r = 0, 1, \\dots, 7$, thử từng cột $c$. Ô $(r, c)$ hợp lệ khi không phải ô cấm và cột $c$, đường chéo $r + c$, đường chéo $r - c$ chưa có hậu. Đánh dấu ba thứ đó, đệ quy sang hàng $r + 1$, rồi gỡ đánh dấu khi quay về. Tới $r = 8$ tức đã đặt đủ 8 hậu thì tăng đáp án." },
+        { "kind": "steps", "text": "1) Đọc 8 xâu của bàn cờ. 2) Dùng ba mảng `bool`: `col[8]`, `d1[15]` (chỉ số `r + c`), `d2[15]` (chỉ số `r - c + 7`). 3) Hàm `dfs(r)`: nếu `r == 8` thì `ans++`; ngược lại với mỗi `c` mà ô không phải `*` và ba mảng đều `false`, đặt `true`, gọi `dfs(r + 1)`, rồi đặt lại `false`. 4) In `ans` (ví dụ mẫu của đề cho 65). Bẫy: quên gỡ đánh dấu; `r - c` âm nên phải cộng 7. Ô `*` chỉ cấm đặt hậu lên đó, không chắn đường tấn công." }
+      ]
+    },
+    {
+      "problem": "cses-1623",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi quả táo thuộc nhóm 1 hoặc nhóm 2, chỉ có hai lựa chọn. Với $n \\le 20$ có tất cả bao nhiêu cách chia? Có thể dùng một số nguyên để ghi lại một cách chia không?" },
+        { "kind": "key-idea", "text": "Có $2^n \\le 2^{20} \\approx 10^6$ cách chia nên thử hết được. Mỗi số nguyên `mask` từ $0$ tới $2^n - 1$ mã hóa một cách chia: bit $i$ bằng 1 nghĩa là quả $i$ ở nhóm 1. Với mỗi `mask`, tính tổng nhóm 1 là $s$ thì nhóm 2 có tổng (tổng tất cả) $- s$, rồi cập nhật hiệu nhỏ nhất. Độ phức tạp $O(2^n \\cdot n)$." },
+        { "kind": "steps", "text": "1) Đọc `p[i]` và tính `total`. 2) Với `mask` từ 0 tới `(1 << n) - 1`: tính `s` là tổng các `p[i]` có `(mask >> i) & 1`. 3) Cập nhật `best = min(best, abs(total - 2 * s))`. 4) In `best`. Bẫy: tổng tới cỡ $2 \\cdot 10^{10}$ nên dùng `long long`. Nên đặt ngoặc `(mask >> i) & 1` cho rõ thứ tự phép toán." }
+      ]
+    },
+    {
+      "problem": "cses-1630",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Điểm của mỗi việc là $d_i - f_i$. Trong tổng điểm, phần nào không phụ thuộc thứ tự làm và phần nào phụ thuộc? Hãy thử đổi chỗ hai việc kề nhau." },
+        { "kind": "key-idea", "text": "Tổng điểm bằng $\\sum d_i - \\sum f_i$, và $\\sum d_i$ cố định, nên cần tổng thời điểm hoàn thành $\\sum f_i$ nhỏ nhất. Với hai việc kề nhau thời gian $a$ và $b$, làm $a$ trước tốn $2a + b$, làm $b$ trước tốn $2b + a$; nên làm việc ngắn trước. Vậy sắp theo thời gian làm tăng dần, còn hạn chót không ảnh hưởng thứ tự." },
+        { "kind": "steps", "text": "1) Đọc các cặp $(a_i, d_i)$ và `sort` theo $a$ tăng dần. 2) Đặt `t = 0`, `score = 0`; với mỗi việc: `t += a`, `score += d - t`. 3) In `score`. Bẫy: điểm có thể âm rất lớn (cỡ $-10^{16}$) nên dùng `long long`. `sort` mặc định theo phần tử đầu của `pair`, nên lưu `{a, d}` chứ không phải `{d, a}`." }
+      ]
+    },
+    {
+      "problem": "cses-1629",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Chọn phim bắt đầu sớm nhất, hay phim ngắn nhất? Em tìm phản ví dụ nhỏ cho từng cách, rồi thử nghĩ xem tiêu chí nào luôn 'để lại nhiều chỗ nhất' cho các phim sau." },
+        { "kind": "key-idea", "text": "Chọn theo giờ kết thúc tăng dần. Chứng minh bằng đổi chỗ: lấy một lời giải tối ưu bất kỳ, đổi phim đầu tiên của nó thành phim kết thúc sớm nhất; phim đó kết thúc không muộn hơn nên mọi phim sau vẫn không chồng, số phim không giảm. Lặp lại cho phần còn lại, ta được thuật toán tham lam." },
+        { "kind": "steps", "text": "1) Lưu mỗi phim là `{kết thúc, bắt đầu}` rồi `sort`. 2) `last = 0`, `cnt = 0`. 3) Duyệt các phim: nếu `bắt đầu >= last` thì nhận phim, `cnt++`, `last = kết thúc`. 4) In `cnt`. Bẫy: dùng `>=` vì phim kết thúc lúc 5 và phim bắt đầu lúc 5 không chồng. Sắp theo giờ bắt đầu hay theo độ dài đều có phản ví dụ." }
+      ]
+    },
+    {
+      "problem": "cses-1092",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Thử tay $n = 3, 4, 7, 8$: mỗi tập phải có tổng bằng nửa tổng $1 + \\dots + n$. Khi nào nửa đó là số nguyên? Khi nó nguyên, chia thế nào cho gọn?" },
+        { "kind": "key-idea", "text": "Tổng $S = n(n + 1) / 2$ phải chẵn, tức $n \\bmod 4 \\in \\{0, 3\\}$. Nếu $n \\bmod 4 = 0$: chia thành các nhóm bốn số liên tiếp $(i, i + 1, i + 2, i + 3)$ và cho $i$, $i + 3$ vào tập 1, $i + 1$, $i + 2$ vào tập 2 (cùng tổng $2i + 3$). Nếu $n \\bmod 4 = 3$: cho $\\{1, 2\\}$ vào tập 1 và $\\{3\\}$ vào tập 2 (cùng tổng 3), rồi áp dụng nhóm bốn cho $4, \\dots, n$." },
+        { "kind": "steps", "text": "1) Nếu `n % 4` là 1 hoặc 2 thì in `NO`, ngược lại in `YES`. 2) Dùng mảng đánh dấu `in1[]`; nếu `n % 4 == 3` đánh dấu 1, 2 và đặt `start = 4`, ngược lại `start = 1`. 3) Với `i = start, start + 4, ...` mà `i + 3 <= n`, đánh dấu `i` và `i + 3`. 4) In kích thước rồi danh sách của tập 1, sau đó của tập 2. Bẫy: tổng $n(n + 1) / 2$ cần `long long` nếu tính ra; $n$ tới $10^6$ nên in bằng `'\\n'`, và định dạng đúng yêu cầu: kích thước một dòng, danh sách một dòng." }
+      ]
+    },
+    {
+      "problem": "cses-1631",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Có hai điều kiện buộc thời gian phải lớn tới một mức nào đó dù có hai người đọc song song. Thử với 3 cuốn dài 2, 8, 3 phút, rồi với 4, 4, 4, và xem điều gì chặn kết quả." },
+        { "kind": "key-idea", "text": "Có hai cận dưới. Mỗi người phải đọc hết mọi cuốn nên cần ít nhất $S = \\sum t_i$ phút. Cuốn dài nhất ($M$ phút) phải được hai người đọc ở hai khung giờ không giao nhau nên cần ít nhất $2M$. Đáp án là $\\max(S, 2M)$; có thể chứng minh luôn xếp được lịch đạt đúng cận lớn hơn." },
+        { "kind": "steps", "text": "1) Đọc các $t_i$, tính `sum` và `mx` bằng `long long`. 2) In `max(sum, 2 * mx)`. 3) Thói quen trong cuộc thi: viết vài ví dụ nhỏ (2, 8, 3 cho 16; 4, 4, 4 cho 12), đoán công thức, kiểm bằng tay trước khi nộp. Bẫy: `sum` tới cỡ $2 \\cdot 10^{14}$ và `2 * mx` tới $2 \\cdot 10^9$, vượt `int`; hàm `max` cần hai đối số cùng kiểu `long long`." }
+      ]
+    }
+  ]
+}

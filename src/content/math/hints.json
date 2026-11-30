@@ -1,0 +1,220 @@
+{
+  "hints": [
+    {
+      "problem": "cses-1618",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Mỗi chữ số 0 ở cuối ứng với một lần chia hết cho $10 = 2 \\cdot 5$. Trong $n!$, thừa số nào khan hiếm hơn, và đếm nó thế nào mà không cần tính $n!$?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Số chữ số 0 ở cuối là $\\min(v_2(n!), v_5(n!)) = v_5(n!)$ vì thừa số 2 luôn nhiều hơn thừa số 5. Mỗi bội của 5 trong $1..n$ cho một thừa số 5, mỗi bội của 25 cho thêm một, và cứ thế: $v_5(n!) = \\lfloor n/5 \\rfloor + \\lfloor n/25 \\rfloor + \\lfloor n/125 \\rfloor + \\cdots$."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt `r = 0`; lặp `n /= 5; r += n` cho tới khi `n = 0`; in `r`. Độ phức tạp $O(\\log_5 n)$. Bẫy: nếu tính các lũy thừa $5^k$ bằng `int` thì $5^{14}$ đã tràn, còn cách chia dần `n /= 5` tránh được việc đó; tuyệt đối không tính $n!$."
+        }
+      ]
+    },
+    {
+      "problem": "atcoder-abc148_c",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Số cần tìm là bội chung nhỏ nhất của hai số. Thử $A = 4$, $B = 6$: tích $A \\cdot B$ thừa ra điều gì so với đáp án, và thừa đó liên quan thế nào tới ước chung?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "$\\mathrm{lcm}(A, B) = \\dfrac{A \\cdot B}{\\gcd(A, B)}$. Trong tích $A \\cdot B$, các thừa số nguyên tố chung của hai số xuất hiện hai lần, còn trong bội chung nhỏ nhất chỉ cần một lần; chia cho ƯCLN loại bỏ đúng phần thừa đó."
+        },
+        {
+          "kind": "steps",
+          "text": "Đọc $A$, $B$, tính `g = gcd(A, B)` bằng thuật toán Euclid (hoặc `std::gcd`), rồi in `A / g * B`. Độ phức tạp $O(\\log \\min(A, B))$. Bẫy: $A \\cdot B$ có thể đạt $10^{10}$, vượt `int`; luôn dùng `long long` và chia trước khi nhân để giá trị trung gian nhỏ nhất."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1662",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Hãy viết tổng một đoạn qua hai tổng tiền tố. Đoạn có tổng chia hết cho $n$ nghĩa là gì với hai tổng tiền tố đó, và làm sao đếm cặp mà không duyệt hết $O(n^2)$ đoạn?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Gọi $P_i$ là tổng tiền tố ($P_0 = 0$). Đoạn $(i, j]$ có tổng chia hết cho $n$ khi và chỉ khi $P_j \\equiv P_i \\pmod n$. Vậy chỉ cần đếm, theo từng số dư $r$, có bao nhiêu tổng tiền tố có dư $r$ (kể cả $P_0$), rồi mỗi tổng tiền tố mới cộng thêm số tổng tiền tố trước đó cùng dư."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt `cnt[0] = 1`, `s = 0`. Với mỗi $a_i$: `s = ((s + a_i) % n + n) % n`, rồi `ans += cnt[s]++`. In `ans`. Độ phức tạp $O(n)$. Bẫy: toán tử `%` của C++ cho kết quả âm với số âm nên phải cộng $n$ rồi lấy dư lần nữa; đáp án đến cỡ $2 \\cdot 10^{10}$ nên cần `long long`; đừng quên tổng tiền tố rỗng $P_0$."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1095",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Nhân $b$ lần là quá chậm khi $b$ lên tới $10^9$. Quan sát $a^{10} = (a^5)^2$: nhờ đó bài toán với số mũ $b$ có thể đưa về bài toán với số mũ cỡ nào?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "$a^b = (a^{b/2})^2$ nếu $b$ chẵn và $a^b = a \\cdot a^{b-1}$ nếu $b$ lẻ; sau hai bước số mũ giảm ít nhất một nửa nên chỉ cần $O(\\log b)$ phép nhân. Dạng lặp: duyệt các bit của $b$ từ thấp lên cao, bit 1 thì nhân kết quả với $a^{2^k}$ hiện tại."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt `r = 1`, `a %= MOD`. Trong khi `b > 0`: nếu `b & 1` thì `r = r * a % MOD`; rồi `a = a * a % MOD`, `b >>= 1`. In `r`. Mỗi truy vấn $O(\\log b)$. Bẫy: phải lấy dư sau MỖI phép nhân (tích hai số dưới $10^9 + 7$ vẫn vừa `long long`); đề quy ước $0^0 = 1$, và cách khởi tạo `r = 1` đã cho đúng kết quả này; đọc nhập nhanh vì có tới $2 \\cdot 10^5$ truy vấn."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1715",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Nếu $n$ ký tự đôi một khác nhau thì có bao nhiêu hoán vị? Khi có ký tự lặp, mỗi xâu bị đếm trùng bao nhiêu lần?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Có $n!$ hoán vị, nhưng hoán đổi các ký tự giống nhau không tạo ra xâu mới. Nếu ký tự $c$ xuất hiện $m_c$ lần thì mỗi xâu bị đếm $m_c!$ lần theo $c$, nên đáp án là $\\dfrac{n!}{\\prod_c m_c!}$. Phép chia modulo thực hiện bằng nghịch đảo $x^{-1} \\equiv x^{p - 2} \\pmod p$ (định lý Fermat, $p = 10^9 + 7$ nguyên tố)."
+        },
+        {
+          "kind": "steps",
+          "text": "Đếm số lần xuất hiện của 26 chữ cái; tính bảng giai thừa tới $n$ theo modulo; đáp án khởi đầu là $n!$, rồi với mỗi chữ cái nhân thêm `power(fact[m], p - 2)`. Độ phức tạp $O(n + 26 \\log p)$. Bẫy: không bao giờ dùng phép chia nguyên thường sau khi đã lấy dư, luôn nhân nghịch đảo; mọi phép nhân đi qua `long long`."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1079",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Có tới $10^5$ truy vấn với $a$ đến $10^6$. Công thức của $\\binom{a}{b}$ gồm những phép nhân và chia nào, và những giá trị nào dùng chung cho mọi truy vấn để tính trước?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "$\\binom{a}{b} = \\dfrac{a!}{b! \\, (a - b)!}$. Tính trước $f[i] = i!$ và $g[i] = (i!)^{-1}$ theo modulo $10^9 + 7$; khi đó mỗi truy vấn là $f[a] \\cdot g[b] \\cdot g[a - b]$ trong $O(1)$. Chỉ cần một lần lũy thừa nhanh cho $g[N]$, rồi lùi dần bằng $g[i - 1] = g[i] \\cdot i$."
+        },
+        {
+          "kind": "steps",
+          "text": "Tính $f[0..N]$ với $N = 10^6$; đặt $g[N] = f[N]^{p - 2}$ bằng lũy thừa nhanh; với $i = N$ xuống 1 đặt $g[i - 1] = g[i] \\cdot i \\bmod p$. Mỗi truy vấn nhân ba số và lấy dư sau từng phép nhân. Tổng $O(N + q)$. Bẫy: gọi lũy thừa nhanh riêng cho từng $i$ sẽ chậm hơn hẳn (thêm hệ số $\\log p$); in nhiều dòng thì dùng ký tự xuống dòng thay vì `endl`."
+        }
+      ]
+    },
+    {
+      "problem": "cses-2064",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Hãy đổi '(' thành bước $+1$ và ')' thành bước $-1$. Dãy ngoặc đúng thỏa điều kiện gì về tổng và về mọi tiền tố? Có thể đếm tất cả dãy rồi loại các dãy sai không?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Nếu $n$ lẻ thì đáp án 0; đặt $m = n/2$. Có $\\binom{2m}{m}$ dãy có đủ $m$ dấu mở và $m$ dấu đóng. Dãy sai là dãy chạm mức $-1$; lật phần đường đi sau lần chạm đầu tiên thì được song ánh với các đường đi kết thúc ở $-2$, tức có $m + 1$ bước xuống, nên có $\\binom{2m}{m+1}$ dãy sai. Đáp án là $\\binom{2m}{m} - \\binom{2m}{m+1}$ (số Catalan)."
+        },
+        {
+          "kind": "steps",
+          "text": "Nếu $n$ lẻ in 0. Tính giai thừa và nghịch đảo giai thừa tới $n$ như bài Binomial Coefficients, rồi tính hai tổ hợp và lấy hiệu theo modulo. Độ phức tạp $O(n)$. Bẫy: sau phép trừ phải cộng thêm $p$ để tránh kết quả âm; hay nhầm $m$ với $n$ khi viết $\\binom{2m}{m}$; $n$ chẵn nhỏ như $n = 2$ nên thử tay (đáp án 1)."
+        }
+      ]
+    },
+    {
+      "problem": "cses-2185",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Đếm riêng cho từng $a_i$ rồi cộng lại sẽ đếm trùng những số chia hết cho nhiều $a_i$. Làm sao sửa sự trùng này, và $k \\le 20$ gợi ý gì về cách duyệt?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Dùng bao hàm–loại trừ: số cần đếm là $\\sum_{S \\ne \\emptyset} (-1)^{|S| + 1} \\left\\lfloor \\dfrac{n}{\\prod_{i \\in S} a_i} \\right\\rfloor$. Vì các $a_i$ là các số nguyên tố khác nhau, một số chia hết cho mọi phần tử của $S$ khi và chỉ khi nó là bội của tích. Có $2^{20} \\approx 10^6$ tập con nên duyệt hết bằng bitmask."
+        },
+        {
+          "kind": "steps",
+          "text": "Với mỗi mask từ 1 đến $2^k - 1$, nhân dần các $a_i$ thuộc mask để được $P$; nếu $P > n$ thì $\\lfloor n/P \\rfloor = 0$, bỏ qua. Cộng $\\lfloor n/P \\rfloor$ nếu mask có số bit lẻ, trừ nếu chẵn. Độ phức tạp $O(2^k k)$. Bẫy: tích có thể vượt $10^{18}$ và tràn, nên kiểm tra `P > n / a[i]` TRƯỚC khi nhân; kết quả dùng `long long` có dấu."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1713",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Có $10^5$ truy vấn với $x \\le 10^6$, thử chia từng truy vấn tốn nhiều công. Số ước của $x$ được quyết định bởi dạng phân tích nào của $x$, và làm sao phân tích nhanh nhiều số?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Nếu $x = \\prod p_i^{e_i}$ thì $x$ có $\\prod (e_i + 1)$ ước, vì mỗi ước chọn số mũ từ $0$ đến $e_i$ độc lập cho từng $p_i$. Để phân tích mỗi $x$ trong $O(\\log x)$, sàng một lần ước nguyên tố nhỏ nhất $\\mathit{spf}[v]$ cho mọi $v \\le 10^6$, rồi chia $x$ dần cho $\\mathit{spf}[x]$."
+        },
+        {
+          "kind": "steps",
+          "text": "Sàng: với $i = 2..N$, nếu $\\mathit{spf}[i] = 0$ thì gán $\\mathit{spf}[j] = i$ cho mọi bội $j$ chưa có giá trị. Mỗi truy vấn: `r = 1`; trong khi $x > 1$, lấy `p = spf[x]`, đếm số mũ $e$ bằng cách chia hết, rồi `r *= e + 1`. Tiền xử lý $O(N \\log \\log N)$, mỗi truy vấn $O(\\log x)$. Bẫy: $x = 1$ có đúng 1 ước; phải chia hết toàn bộ lũy thừa của $p$ trước khi sang ước kế tiếp, nếu không sẽ nhân sai."
+        }
+      ]
+    },
+    {
+      "problem": "vnoj-etf",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Thử tính $\\varphi(p)$, $\\varphi(p^2)$, $\\varphi(pq)$ với $p, q$ nguyên tố. Kết quả liên hệ thế nào với các ước nguyên tố của $n$? Có nhiều truy vấn, $n \\le 10^6$."
+        },
+        {
+          "kind": "key-idea",
+          "text": "$\\varphi(n) = n \\prod_{p \\mid n} \\left(1 - \\dfrac{1}{p}\\right)$ trên các ước nguyên tố $p$ của $n$: mỗi $p$ loại đi $\\dfrac{1}{p}$ số nguyên trong $1..n$ (các bội của $p$). Để làm cho mọi $n \\le 10^6$ cùng lúc: khởi tạo $\\varphi[i] = i$, rồi với mỗi nguyên tố $p$ và mọi bội $j$ của $p$ thực hiện $\\varphi[j] \\mathrel{-}= \\varphi[j] / p$."
+        },
+        {
+          "kind": "steps",
+          "text": "Đặt `phi[i] = i`. Với $i = 2..N$: nếu `phi[i] == i` (nghĩa là chưa ước nguyên tố nhỏ hơn nào đụng tới, tức $i$ nguyên tố) thì với mọi bội $j$ của $i$ làm `phi[j] -= phi[j] / i`. Mỗi truy vấn trả lời $O(1)$; tổng $O(N \\log \\log N)$. Bẫy: phép chia `phi[j] / i` luôn chính xác, nhưng nếu tính riêng từng số theo phân tích thì phải chia trước rồi nhân; $\\varphi(1) = 1$."
+        }
+      ]
+    },
+    {
+      "problem": "atcoder-abc186_e",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Sau $x$ bước ta ngồi ở ghế $(S + Kx) \\bmod N$. Muốn ghế này là 0 thì $x$ phải thỏa phương trình gì? Khi nào có nghiệm, và nghiệm nhỏ nhất tìm ra sao khi $N$ đến $10^9$?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Cần $K x \\equiv -S \\pmod N$. Đặt $g = \\gcd(K, N)$: phương trình có nghiệm khi và chỉ khi $g \\mid S$. Khi đó chia cả ba số cho $g$ được $K' x \\equiv -S' \\pmod{N'}$ với $\\gcd(K', N') = 1$, nên $K'$ khả nghịch và $x \\equiv -S' \\cdot K'^{-1} \\pmod{N'}$. Nghiệm không âm nhỏ nhất chính là số dư này."
+        },
+        {
+          "kind": "steps",
+          "text": "Tính $g = \\gcd(K, N)$; nếu $S \\bmod g \\ne 0$ in $-1$. Chia $N$, $S$, $K$ cho $g$. Tìm $K^{-1} \\bmod N$ bằng Euclid mở rộng. In $((N - S) \\bmod N) \\cdot K^{-1} \\bmod N$. Mỗi test $O(\\log N)$. Bẫy: hệ số Bézout có thể âm nên chuẩn hóa `(x % N + N) % N`; tích hai số dưới $10^9$ vừa `long long` nhưng phải lấy dư; không dùng $K^{N-2}$ vì $N$ không nhất thiết nguyên tố."
+        }
+      ]
+    },
+    {
+      "problem": "cses-1722",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Với $n$ đến $10^{18}$ ta không thể tính từng số. Mỗi số mới được sinh từ hai số liền trước bằng một phép tuyến tính; có thể gói một bước chuyển thành một phép nhân nào, và lặp $n$ bước ra sao?"
+        },
+        {
+          "kind": "key-idea",
+          "text": "Với vector $(F_{k+1}, F_k)$, một bước chuyển là nhân với ma trận $M = [[1, 1], [1, 0]]$, nên $M^n = [[F_{n+1}, F_n], [F_n, F_{n-1}]]$ và $F_n$ nằm ngay trong $M^n$. Phép nhân ma trận có tính kết hợp nên dùng được lũy thừa nhanh: chỉ cần $O(\\log n)$ phép nhân ma trận $2 \\times 2$."
+        },
+        {
+          "kind": "steps",
+          "text": "Cài phép nhân ma trận $2 \\times 2$ với lấy dư $10^9 + 7$. Tính $M^n$ bằng lũy thừa nhanh, kết quả khởi tạo là ma trận đơn vị. In phần tử ở hàng 0, cột 1 của $M^n$, chính là $F_n$. Độ phức tạp $O(8 \\log n)$. Bẫy: đọc $n$ bằng `long long`; $n = 0$ cho ma trận đơn vị và phần tử cần in là 0, đúng đề; lấy dư sau mỗi tích trong tổng ba số hạng."
+        }
+      ]
+    }
+  ]
+}

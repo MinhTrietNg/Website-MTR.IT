@@ -1,0 +1,148 @@
+{
+  "hints": [
+    {
+      "problem": "cses-2162",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Viết tay quá trình với $n = 7$. Sau mỗi lần có người bị loại, hãy để ý người vừa được bỏ qua: bây giờ họ đứng ở đâu so với những người còn lại?" },
+        { "kind": "key-idea", "text": "Vòng tròn chính là một hàng đợi quay vòng. Lấy người ở đầu hàng: nếu họ được bỏ qua thì đẩy xuống cuối hàng, nếu họ bị loại thì in ra. Mỗi thao tác tốn $O(1)$ với `queue`." },
+        { "kind": "steps", "text": "1) Đẩy $1, 2, \\dots, n$ vào `queue`. 2) Lặp tới khi hàng rỗng: nếu còn ít nhất hai người, lấy người đầu rồi đẩy xuống cuối (người được bỏ qua). 3) Lấy người đầu hiện tại ra và in. Tổng $O(n)$. Bẫy: $n = 1$ vẫn phải in đúng một số; khi in $2 \\cdot 10^5$ số, đừng dùng `endl` sau từng số." }
+      ]
+    },
+    {
+      "problem": "cf-5C",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Khi một ngoặc đóng khớp được với một ngoặc mở, đoạn đúng vừa tạo kết thúc tại vị trí hiện tại. Để biết nó dài bao nhiêu, bạn cần biết gì về vị trí ngay trước điểm bắt đầu của nó?" },
+        { "kind": "key-idea", "text": "Dùng ngăn xếp chứa chỉ số, đáy là mốc $-1$. Gặp `(` thì đẩy chỉ số. Gặp `)` thì lấy đỉnh ra: nếu ngăn xếp rỗng, chỉ số này trở thành mốc mới (ngoặc đóng thừa); nếu không, đoạn đúng kết thúc ở $i$ có độ dài $i - $ đỉnh. Phần tử dưới đỉnh chính là vị trí ngay trước đoạn nên các đoạn nối liền như `()()` được tính gộp." },
+        { "kind": "steps", "text": "1) Khởi tạo ngăn xếp `{-1}`, `best = 0`, `cnt = 1`. 2) Với mỗi `)` sau khi lấy đỉnh: nếu rỗng thì đẩy $i$; ngược lại tính $L = i - $ đỉnh. 3) Nếu $L >$ `best` thì `best = L`, `cnt = 1`; nếu bằng thì `cnt++`. Tổng $O(n)$. Bẫy: khi không có đoạn đúng nào, đề yêu cầu in `0 1`, không phải `0 0`." }
+      ]
+    },
+    {
+      "problem": "cses-1645",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Xét vị trí $k < i$ mà $x_k \\ge x_i$. Với một vị trí $j > i$ bất kỳ, $k$ có bao giờ là đáp án tốt hơn $i$ không? Từ đó, những ứng viên nào có thể bị loại vĩnh viễn?" },
+        { "kind": "key-idea", "text": "Giữ ngăn xếp các chỉ số có giá trị tăng chặt từ đáy lên đỉnh. Với $i$, bỏ các đỉnh có giá trị $\\ge x_i$: chúng không bao giờ là đáp án cho vị trí sau vì $i$ gần hơn và không lớn hơn. Đỉnh còn lại là đáp án của $i$, sau đó đẩy $i$ vào. Mỗi phần tử vào và ra đúng một lần nên tổng $O(n)$." },
+        { "kind": "steps", "text": "Duyệt $i = 1..n$: (1) trong khi đỉnh có $x \\ge x_i$ thì lấy ra; (2) in chỉ số ở đỉnh, hoặc `0` nếu ngăn xếp rỗng; (3) đẩy $i$. Bẫy: in chỉ số chứ không in giá trị, và dấu so sánh khi loại phải là `>=` vì đề cần giá trị nhỏ hơn hẳn." }
+      ]
+    },
+    {
+      "problem": "cses-1164",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Xếp khách theo ngày đến. Khi một khách mới đến, hãy nghĩ tới phòng sẽ được trả sớm nhất trong các phòng đang dùng: nếu phòng đó chưa trống thì có phòng nào khác trống không?" },
+        { "kind": "key-idea", "text": "Sắp khách theo $a_i$ và dùng min-heap chứa cặp (ngày trả phòng, số phòng). Nếu đỉnh heap có ngày trả nhỏ hơn $a_i$ thì cho khách vào phòng đó; nếu không thì không phòng nào trống nên phải mở phòng mới. Cách làm tham lam này đúng và số phòng đúng bằng số khách ở trùng nhau nhiều nhất." },
+        { "kind": "steps", "text": "1) Lưu kèm chỉ số gốc rồi sắp theo ngày đến. 2) Với mỗi khách: nếu heap không rỗng và `top.first < a` thì lấy `top.second` làm phòng và `pop`, ngược lại `++k`. 3) Ghi `ans[id]`, đẩy `(b, phòng)` vào heap. $O(n \\log n)$. Bẫy: ngày trả phòng bằng ngày đến vẫn là trùng ngày nên phải so sánh chặt `<`; đáp án in theo thứ tự khách trong đầu vào." }
+      ]
+    },
+    {
+      "problem": "cses-1091",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mỗi khách cần vé đắt nhất không vượt quá mức $t$ của họ, và vé đó bị lấy đi sau đó. Cấu trúc nào vừa tìm nhanh 'giá lớn nhất không vượt $t$', vừa xóa được đúng một phần tử?" },
+        { "kind": "key-idea", "text": "Dùng `multiset` lưu giá vé (nhiều vé có thể trùng giá). `upper_bound(t)` trả về phần tử đầu tiên lớn hơn $t$, lùi một bước là vé lớn nhất $\\le t$. Tìm và xóa đều $O(\\log n)$ cho mỗi khách." },
+        { "kind": "steps", "text": "1) Chèn mọi giá vé vào `multiset`. 2) Với mỗi khách: `it = s.upper_bound(t)`; nếu `it == s.begin()` thì in `-1`. 3) Ngược lại `--it`, in `*it`, rồi `s.erase(it)`. Tổng $O((n + m) \\log n)$. Bẫy: `s.erase(giá_trị)` xóa mọi vé cùng giá, phải xóa bằng iterator." }
+      ]
+    },
+    {
+      "problem": "cses-3221",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Cửa sổ trượt sang phải một bước thì mất đi một phần tử bên trái. Trong cửa sổ, phần tử nào chắc chắn không bao giờ là giá trị nhỏ nhất nữa, chỉ vì phía sau nó có một phần tử nhỏ hơn?" },
+        { "kind": "key-idea", "text": "Giữ `deque` các chỉ số có giá trị tăng dần. Khi thêm $v_i$, lấy ra ở cuối mọi phần tử có giá trị $\\ge v_i$ (chúng không bao giờ là min nữa), rồi thêm $i$. Nếu chỉ số ở đầu $\\le i - k$ thì bỏ ở đầu. Đầu deque luôn là min của cửa sổ, mỗi phần tử vào ra một lần nên tổng $O(n)$." },
+        { "kind": "steps", "text": "1) Sinh dãy bằng `long long`, vì tích $a \\cdot v_i$ có thể tới $10^{18}$. 2) Với mỗi $i$: lấy ra ở cuối các giá trị $\\ge v_i$, đẩy $i$, bỏ ở đầu nếu đã ra khỏi cửa sổ. 3) Khi $i \\ge k - 1$, XOR giá trị ở đầu deque vào đáp án. Bẫy: chỉ bắt đầu lấy đáp án khi cửa sổ đủ $k$ phần tử; $n$ tới $10^7$ nên giữ bộ nhớ gọn." }
+      ]
+    },
+    {
+      "problem": "cses-1647",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Mảng không đổi và có rất nhiều truy vấn min. Hai đoạn chồng lên nhau có làm sai min của phần hợp của chúng không? Hãy nghĩ cách phủ $[l, r]$ chỉ bằng hai đoạn có độ dài đặc biệt." },
+        { "kind": "key-idea", "text": "Tính sẵn $\\mathit{st}[k][i]$ là min của $2^k$ phần tử bắt đầu từ $i$, với $\\mathit{st}[k][i] = \\min(\\mathit{st}[k-1][i], \\mathit{st}[k-1][i + 2^{k-1}])$. Phép min cho phép các đoạn chồng nhau, nên truy vấn lấy $k = \\lfloor \\log_2(r - l + 1) \\rfloor$ và min của hai đoạn $[l, l + 2^k - 1]$ và $[r - 2^k + 1, r]$, tốn $O(1)$." },
+        { "kind": "steps", "text": "1) Tiền xử lý `lg[i]` bằng `lg[i] = lg[i / 2] + 1`. 2) Xây `st` theo $k$ tăng dần, chỉ với các $i$ thỏa $i + 2^k \\le n$; tổng $O(n \\log n)$. 3) Mỗi truy vấn trả lời $O(1)$. Bẫy: đổi $l, r$ về chỉ số bắt đầu từ 0 một cách nhất quán; bảng cần 18 hàng cho $n = 2 \\cdot 10^5$." }
+      ]
+    },
+    {
+      "problem": "cses-1648",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đổi một phần tử thì những tổng tiền tố nào bị ảnh hưởng? Thử nghĩ cách cắt các tổng tiền tố thành những khối sao cho một lần sửa chỉ làm thay đổi khoảng $\\log n$ khối." },
+        { "kind": "key-idea", "text": "Dùng cây Fenwick (BIT): ô `t[i]` giữ tổng của $\\mathrm{lowbit}(i)$ phần tử kết thúc ở $i$, với $\\mathrm{lowbit}(i)$ là `i & -i`. Cập nhật đi lên bằng `i += i & -i`, tổng tiền tố $S(p)$ đi xuống bằng `i -= i & -i`, mỗi lần $O(\\log n)$. Tổng đoạn $[l, r]$ bằng $S(r) - S(l - 1)$." },
+        { "kind": "steps", "text": "1) Giữ thêm mảng `a` lưu giá trị hiện tại. 2) Truy vấn đổi $a_k$ thành $u$: gọi `add(k, u - a[k])`, rồi gán `a[k] = u`. 3) Truy vấn tổng: `sum(r) - sum(l - 1)`. $O((n + q) \\log n)$. Bẫy: tổng tới $2 \\cdot 10^{14}$ nên dùng `long long`; BIT đánh chỉ số từ 1, không dùng chỉ số 0 vì `0 & -0 = 0` sẽ làm vòng lặp không dừng." }
+      ]
+    },
+    {
+      "problem": "spoj-INVCNT",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Nghịch thế là cặp $i < j$ mà $a_i > a_j$. Nếu duyệt $j$ từ trái sang phải, bạn cần đếm điều gì trong số các phần tử đã gặp, và làm sao đếm nhanh khi giá trị lớn?" },
+        { "kind": "key-idea", "text": "Số nghịch thế kết thúc tại $j$ bằng số phần tử đã gặp lớn hơn $a_j$, tức $(j - 1)$ trừ số phần tử đã gặp có giá trị $\\le a_j$. Rời rạc hóa các giá trị rồi dùng BIT đếm theo giá trị, truy vấn và cập nhật đều $O(\\log n)$, tổng $O(n \\log n)$." },
+        { "kind": "steps", "text": "1) Sắp xếp bản sao, `unique`, rồi `lower_bound` để lấy hạng của từng giá trị. 2) Với mỗi phần tử theo thứ tự, cộng `i - sum(hạng)` (với $i$ là số phần tử đã gặp) vào đáp án rồi `add(hạng, 1)`. 3) Bẫy: đáp án có thể tới khoảng $2 \\cdot 10^{10}$ nên cần `long long`; giá trị bằng nhau không phải nghịch thế, nên khi đếm phải tính cả giá trị $\\le a_j$; đề có nhiều bộ dữ liệu, nhớ xóa sạch BIT giữa các bộ." }
+      ]
+    },
+    {
+      "problem": "cses-1649",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Có hai việc: sửa một giá trị và hỏi min trên một đoạn. Nếu chia mảng thành các khối lồng nhau (nửa, nửa của nửa, ...), một đoạn bất kỳ ghép từ bao nhiêu khối, và một lần sửa chạm tới bao nhiêu khối?" },
+        { "kind": "key-idea", "text": "Segment tree: mỗi nút lưu min của đoạn nó quản lý, nút cha bằng min của hai con. Sửa một điểm là đổi lá rồi cập nhật các tổ tiên, $O(\\log n)$. Truy vấn $[l, r]$ tách thành $O(\\log n)$ nút phủ khít đoạn." },
+        { "kind": "steps", "text": "Bản dựng từ dưới lên: lấy $sz$ là lũy thừa của 2 không nhỏ hơn $n$, lá $i$ nằm ở `t[sz + i]`, lá thừa điền `INF`. Sửa: gán lá rồi lặp `i /= 2; t[i] = min(t[2 * i], t[2 * i + 1])`. Hỏi trên đoạn nửa mở $[l, r)$: đặt `l += sz, r += sz`; khi `l < r` thì lấy `t[l++]` nếu `l` lẻ, lấy `t[--r]` nếu `r` lẻ, rồi chia đôi cả hai. Tổng $O((n + q) \\log n)$. Bẫy: nhầm giữa đoạn đóng và nửa mở; `INF` phải lớn hơn $10^9$." }
+      ]
+    },
+    {
+      "problem": "vnoj-qmax2",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Cộng $k$ vào mọi phần tử của một đoạn thì max của đoạn đó tăng bao nhiêu? Nếu đoạn thao tác phủ trọn một khối, có cần sửa từng phần tử bên trong ngay lập tức không?" },
+        { "kind": "key-idea", "text": "Mỗi nút lưu `mx` là max của đoạn nó quản lý và nhãn `lz` là lượng cộng chưa đẩy xuống hai con. Khi đoạn cập nhật phủ trọn nút, chỉ việc `mx += k; lz += k` rồi dừng. Khi phải đi xuống con thì đẩy nhãn xuống trước (hoặc dùng nhãn vĩnh viễn, không đẩy). Mỗi thao tác $O(\\log n)$." },
+        { "kind": "steps", "text": "1) Mảng `mx`, `lz` cỡ $4n$, khởi tạo 0. 2) `update`: phủ trọn thì cộng vào `mx` và `lz`; ngược lại đẩy nhãn xuống (hoặc bỏ qua nếu dùng nhãn vĩnh viễn), gọi đệ quy rồi `mx[o] = max(mx[2o], mx[2o+1])` (cộng thêm `lz[o]` nếu dùng nhãn vĩnh viễn). 3) `query` tương tự. Tổng $O(m \\log n)$. Bẫy: quên đẩy nhãn trước khi xuống con; giới hạn thời gian 0,5 s nên dùng `scanf`/`printf`." }
+      ]
+    },
+    {
+      "problem": "cses-1190",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Gộp hai đoạn kề nhau, đoạn con tốt nhất của phần gộp nằm trọn trong nửa trái, trọn trong nửa phải, hoặc vắt qua chỗ nối. Mỗi nửa cần báo cáo những đại lượng nào?" },
+        { "kind": "key-idea", "text": "Mỗi nút lưu bốn số: `sum` (tổng cả đoạn), `pre` (tiền tố lớn nhất, cho phép rỗng), `suf` (hậu tố lớn nhất), `best` (đoạn con lớn nhất). Gộp hai nút $a$ (trái) và $b$ (phải): `sum = a.sum + b.sum`, `pre = max(a.pre, a.sum + b.pre)`, `suf = max(b.suf, b.sum + a.suf)`, `best = max(a.best, b.best, a.suf + b.pre)`. Sau mỗi lần sửa, cập nhật lá và các tổ tiên; đáp án là `best` ở gốc." },
+        { "kind": "steps", "text": "1) Lá có giá trị $x$: `sum = x`, `pre = suf = best = max(0, x)` (đoạn rỗng được phép). 2) Dựng cây từ dưới lên với kích thước lũy thừa của 2; lá thừa có giá trị 0 nên không làm sai kết quả. 3) Mỗi cập nhật: sửa lá, đi lên gộp lại, in `best` ở gốc. $O((n + m) \\log n)$. Bẫy: dùng `long long` vì tổng tới $2 \\cdot 10^{14}$; thứ tự `a` trước `b` quan trọng vì phép gộp không giao hoán." }
+      ]
+    },
+    {
+      "problem": "vnoj-dquery",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Bạn đọc được hết truy vấn trước khi trả lời. Biết đáp án của $[l, r]$ rồi dịch $l$ hoặc $r$ một ô thì đáp án đổi thế nào? Nên sắp thứ tự truy vấn ra sao để tổng số lần dịch nhỏ?" },
+        { "kind": "key-idea", "text": "Thuật toán Mo: giữ đoạn hiện tại cùng mảng đếm `cnt[v]` và số giá trị phân biệt `d`. Thêm hay bớt một phần tử cập nhật `d` trong $O(1)$. Chia chỉ số trái thành các khối kích thước $B \\approx n / \\sqrt{q}$, sắp truy vấn theo (khối của $l$, $r$); tổng số bước dịch con trỏ là $O(n \\sqrt{q})$." },
+        { "kind": "steps", "text": "1) Đọc mọi truy vấn, lưu chỉ số gốc. 2) Sắp theo (`l / B`, `r`); đảo chiều `r` ở các khối lẻ để giảm số bước. 3) Với hai con trỏ `cl`, `cr`: mở rộng trước rồi mới thu hẹp, sau đó gán `ans[id] = d`; in theo thứ tự gốc. Bẫy: thu hẹp trước khi mở rộng có thể làm `cnt` âm tạm thời; kích thước `cnt` phải theo giá trị lớn nhất (rời rạc hóa nếu lớn)." }
+      ]
+    },
+    {
+      "problem": "spoj-MKTHNUM",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đếm số phần tử $\\le x$ trong đoạn $[i, j]$ làm được bằng hiệu của hai tiền tố. Làm sao tìm được $x$ nhỏ thứ $k$ mà không phải thử từng giá trị $x$?" },
+        { "kind": "key-idea", "text": "Dựng, với mỗi tiền tố $i$, một segment tree trên miền giá trị (đã rời rạc hóa) đếm số lần xuất hiện; các phiên bản dùng chung nút nên mỗi lần thêm phần tử chỉ tạo $O(\\log n)$ nút mới (segment tree bền vững). Hiệu phiên bản $j$ và $i - 1$ chính là cây của đoạn $[i, j]$. Đi xuống: nếu con trái có $c \\ge k$ phần tử thì rẽ trái, ngược lại $k \\mathrel{-}= c$ rồi rẽ phải. Mỗi truy vấn $O(\\log n)$." },
+        { "kind": "steps", "text": "1) Rời rạc hóa giá trị: sắp xếp bản sao rồi `unique`. 2) Đặt `root[0] = 0` (nút 0 là cây rỗng, hai con trỏ về chính nó, đếm 0); với $i = 1..n$ tạo `root[i] = ins(root[i - 1], ...)` bằng cách sao chép đường đi từ gốc tới lá. 3) Truy vấn: `u = root[i - 1]`, `v = root[j]`, đi xuống theo `cnt[L[v]] - cnt[L[u]]`. Bộ nhớ cỡ $n (\\log n + 2)$ nút. Bẫy: in giá trị gốc qua mảng đã rời rạc hóa chứ không in chỉ số." }
+      ]
+    },
+    {
+      "problem": "vnoj-kquery",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Cần đếm phần tử lớn hơn $k$ trong $[i, j]$, với $k$ đổi theo truy vấn. Nếu mỗi khối của một cây nhị phân lưu sẵn các phần tử của nó đã sắp tăng, đoạn truy vấn dùng khối nào và đếm trong khối ra sao?" },
+        { "kind": "key-idea", "text": "Cây sắp xếp trộn: nút của đoạn $[l, r]$ lưu mảng đã sắp xếp của $a_l, \\dots, a_r$, xây bằng cách trộn hai con. Truy vấn tách thành $O(\\log n)$ nút phủ khít $[i, j]$; ở mỗi nút đếm số phần tử $> k$ bằng `upper_bound` trong $O(\\log n)$, tổng $O(\\log^2 n)$ mỗi truy vấn. Bộ nhớ $O(n \\log n)$." },
+        { "kind": "steps", "text": "1) `build` đệ quy, dùng `merge` để trộn hai mảng con đã sắp. 2) `count(o, l, r, x, y, k)`: nếu nút nằm trọn trong $[x, y]$ thì cộng `end - upper_bound(k)`, ngược lại đệ quy sang các nửa giao với đoạn. 3) Ước lượng $q \\log^2 n \\approx 2 \\cdot 10^5 \\cdot 15 \\cdot 15 \\approx 4.5 \\cdot 10^7$ phép, đủ cho 1 giây. Bẫy: dùng `upper_bound` (lớn hơn hẳn $k$), không phải `lower_bound`; đọc ghi bằng `scanf`/`printf`." }
+      ]
+    },
+    {
+      "problem": "cses-2073",
+      "recommended": true,
+      "tiers": [
+        { "kind": "direction", "text": "Đảo một đoạn là thao tác lặp đi lặp lại trên dãy dài. Nếu bạn tách dãy thành ba phần 'trước', 'giữa', 'sau' và ghép lại nhanh được, thì cần cấu trúc nào hỗ trợ tách và ghép theo vị trí?" },
+        { "kind": "key-idea", "text": "Treap ẩn khóa: khóa chính là vị trí trong dãy, suy ra từ kích thước cây con, còn độ ưu tiên ngẫu nhiên giữ cây cân bằng kỳ vọng. `split(t, k)` tách $k$ phần tử đầu, `merge` ghép lại, mỗi thao tác $O(\\log n)$ kỳ vọng. Để đảo đoạn, tách lấy cây giữa rồi gắn cờ `rev` ở gốc nó; cờ này được đẩy xuống lười (đổi chỗ hai con và lật cờ ở con) khi thuật toán đi qua." },
+        { "kind": "steps", "text": "1) Dựng cây bằng cách `merge` từng ký tự. 2) Mỗi thao tác $(a, b)$: `split(root, a - 1)` được $X, Y$; `split(Y, b - a + 1)` được $M, Z$; `rev[M] ^= 1`; `root = merge(merge(X, M), Z)`. 3) Cuối cùng duyệt trung thứ tự để in. Bẫy: quên `pushdown` ở đầu `split`, `merge` và khi duyệt là lỗi phổ biến nhất; phải cập nhật `size` mỗi khi đổi con của một nút." }
+      ]
+    }
+  ]
+}
