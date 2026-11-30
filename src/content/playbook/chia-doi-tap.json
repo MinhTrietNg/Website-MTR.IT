@@ -25,7 +25,7 @@
     "Viết `1 << n` với $n = 40$ trong `int` gây tràn. Chỉ dùng `1 << k` với $k = n/2 \\le 20$; đáp án (tới $2^{40}$) phải là `long long`.",
     "Chia nửa lẻ: dùng $h = n / 2$ cho nửa trái và $n - h$ cho nửa phải. Kiểm các biên $n = 1$ (nửa trái rỗng, vẫn có một tập con là tập rỗng).",
     "Đừng ghép bằng hai vòng lồng nhau ($2^{20} \\cdot 2^{20}$): phải sắp một nửa và tra nhị phân hoặc hai con trỏ.",
-    "Chú ý tập rỗng: đề có tính tập rỗng hay không thì phải cộng hoặc trừ 1 cho khớp (ví dụ trên tính tập rỗng vì tổng 0 $le S$)."
+    "Chú ý tập rỗng: đề có tính tập rỗng hay không thì phải cộng hoặc trừ 1 cho khớp (ví dụ trên tính tập rỗng vì tổng 0 $\\le S$)."
   ],
   "topics": [
     {

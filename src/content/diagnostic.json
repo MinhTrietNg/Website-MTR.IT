@@ -44,7 +44,7 @@
       "prompt": "Cho $a[1..6] = 3, 1, 4, 1, 5, 9$ và mảng tổng tiền tố $p[0] = 0$, $p[i] = p[i-1] + a[i]$. Dùng $p$ để tính tổng đoạn $a[3] + a[4] + a[5]$, kết quả là bao nhiêu?",
       "choices": ["6", "14", "11", "10"],
       "answer": 3,
-      "explain": "Tổng đoạn $[l, r]$ là $p[r] - p[l-1]$, ở đây $p[5] - p[2] = 14 - 4 = 10$. Viết $p[r] - p[l]$ cho $14 - 8 = 6$ (mất phần tử đầu đoạn), còn 14 là $p[5]$, tức tổng cả đoạn từ đầu mảng."
+      "explain": "Tổng đoạn $[l, r]$ là $p[r] - p[l-1]$, ở đây $p[5] - p[2] = 14 - 4 = 10$. Viết $p[r] - p[l]$ cho $14 - 8 = 6$ (mất phần tử đầu đoạn), còn 14 là $p[5]$, tức tổng cả đoạn từ đầu mảng. Đáp án 11 là $p[5] - p[1]$, lấy thừa phần tử $a[2]$."
     },
     {
       "id": "diag-05",
@@ -81,10 +81,10 @@
       "subject": "dp",
       "topic": "knapsack",
       "level": 4,
-      "prompt": "Có hai vật $(w, v) = (2, 3)$ và $(3, 4)$, sức chứa $W = 6$, mảng `dp[0..6]` ban đầu bằng 0. Em duyệt từng vật, với mỗi vật cho `j` chạy tăng dần từ $w$ tới $W$ và cập nhật `dp[j] = max(dp[j], dp[j - w] + v)`. Sau khi xử lý cả hai vật, `dp[6]` bằng bao nhiêu?",
+      "prompt": "Có hai vật $(w, v) = (2, 3)$ và $(3, 4)$, sức chứa $W = 6$, mảng `dp[0..6]` ban đầu bằng 0. Chương trình duyệt từng vật, với mỗi vật cho `j` chạy tăng dần từ $w$ tới $W$ và cập nhật `dp[j] = max(dp[j], dp[j - w] + v)`. Sau khi xử lý cả hai vật, `dp[6]` bằng bao nhiêu?",
       "choices": ["7", "8", "6", "9"],
       "answer": 3,
-      "explain": "Sau vật đầu `dp` là 0, 0, 3, 3, 6, 6, 9. Duyệt `j` tăng dần khiến `dp[j - w]` đã chứa chính vật đang xét, nên vật $(2, 3)$ được lấy tới ba lần và `dp[6] = 9`. Đó là lời giải của bài cái túi không giới hạn số lần dùng; với bài 0/1 phải duyệt `j` giảm dần và đáp án đúng là 7 (một vật mỗi loại)."
+      "explain": "Sau vật đầu `dp` là 0, 0, 3, 3, 6, 6, 9. Duyệt `j` tăng dần khiến `dp[j - w]` đã chứa chính vật đang xét, nên vật $(2, 3)$ được lấy tới ba lần và `dp[6] = 9`. Đó là lời giải của bài cái túi không giới hạn số lần dùng. Với bài 0/1 phải duyệt `j` giảm dần, và đáp án là 7 (mỗi vật một lần)."
     },
     {
       "id": "diag-09",

@@ -5,13 +5,13 @@
   "signals": [
     "Subtask nói cạnh nối đỉnh $i$ với đỉnh $i + 1$, hoặc cha của đỉnh $i$ là $i - 1$, hoặc mọi đỉnh có bậc không quá 2.",
     "Bài hỏi về đường đi giữa hai đỉnh: tổng giá trị, khoảng cách, đường đi tốt nhất, hoặc cập nhật dọc đường đi.",
-    "Bài đầy đủ cần LCA hoặc phân tách cây nên với cỡ $n$ lớn bạn chưa làm kịp."
+    "Bài đầy đủ cần LCA hoặc phân tách cây nên với cỡ $n$ lớn em chưa làm kịp."
   ],
   "idea": [
     "Nếu cây chỉ là đường thẳng $1 - 2 - \\dots - n$ thì giữa hai đỉnh $u < v$ có đúng một đường đi đơn: $u, u+1, \\dots, v$. Đó chính là đoạn $[u, v]$ của một mảng. Mọi câu hỏi về đường đi trở thành câu hỏi về đoạn, và ta đã có sẵn công cụ cho đoạn.",
     "Bảng dịch: tổng giá trị các đỉnh trên đường đi là tổng tiền tố `pre[v] - pre[u - 1]`. Khoảng cách giữa $u$ và $v$ là $|u - v|$ (cạnh có trọng số thì dùng tổng tiền tố trọng số cạnh). Đường đi có tổng lớn nhất là bài dãy con liên tiếp lớn nhất (Kadane). Cộng thêm một giá trị lên cả đường đi là mảng hiệu hoặc cây Fenwick. Tổ tiên chung gần nhất của $u$ và $v$ khi gốc là đỉnh 1 là $\\min(u, v)$.",
-    "Giá trị của mẫu này không chỉ là điểm subtask. Lời giải đầy đủ của nhiều bài cây (phân tách nhẹ nặng) cũng là chia cây thành các đường thẳng rồi dùng đúng các cấu trúc mảng như trên, nên hiểu trường hợp đường thẳng là hiểu lõi của bài.",
-    "Chỉ dùng khi đề đảm bảo dạng này. Nếu đề chỉ nói bậc không quá 2 mà nhãn đỉnh bị xáo, bạn phải tự dựng thứ tự các đỉnh dọc đường, bằng vòng lặp từ một đỉnh đầu mút, rồi mới đánh số lại."
+    "Mẫu này còn đáng học vì một lý do ngoài điểm subtask. Lời giải đầy đủ của nhiều bài cây (phân tách nhẹ nặng) cũng là chia cây thành các đường thẳng rồi dùng đúng các cấu trúc mảng như trên, nên hiểu trường hợp đường thẳng là hiểu lõi của bài.",
+    "Chỉ dùng khi đề đảm bảo dạng này. Nếu đề chỉ nói bậc không quá 2 mà nhãn đỉnh bị xáo, em phải tự dựng thứ tự các đỉnh dọc đường, bằng vòng lặp từ một đỉnh đầu mút, rồi mới đánh số lại."
   ],
   "examples": [
     {
@@ -28,9 +28,9 @@
     }
   ],
   "pitfalls": [
-    "Đừng viết DFS đệ quy cho subtask này. Đường thẳng $n = 2 \\cdot 10^5$ đỉnh có độ sâu đệ quy $2 \\cdot 10^5$, dễ tràn ngăn xếp; cái hay của mẫu này là không cần DFS.",
+    "Đừng viết DFS đệ quy cho subtask này. Đường thẳng $n = 2 \\cdot 10^5$ đỉnh có độ sâu đệ quy $2 \\cdot 10^5$, có thể tràn ngăn xếp trên máy chấm giới hạn stack nhỏ; cái hay của mẫu này là không cần DFS.",
     "Quên trường hợp $u > v$. Đường đi vô hướng, đoạn luôn là từ $\\min(u, v)$ đến $\\max(u, v)$.",
-    "Nhầm đỉnh với cạnh: đường đi từ $u$ đến $v$ có $|u - v|$ cạnh nhưng $|u - v| + 1$ đỉnh. Tổng theo đỉnh là `pre[v] - pre[u - 1]`, còn tổng theo cạnh là `pre[v - 1] - pre[u - 1]`.",
+    "Nhầm đỉnh với cạnh: đường đi từ $u$ đến $v$ có $|u - v|$ cạnh nhưng $|u - v| + 1$ đỉnh. Tổng theo đỉnh là `pre[v] - pre[u - 1]`, còn tổng theo cạnh (cạnh nối $j$ với $j + 1$ lưu ở vị trí $j$ của mảng tiền tố cạnh) là `pre[v - 1] - pre[u - 1]`.",
     "Bài đường đi tốt nhất mà mọi trọng số đều âm: khởi tạo Kadane bằng 0 sẽ in 0 trong khi đường đi phải có ít nhất một đỉnh. Hãy khởi tạo bằng $w_1$."
   ],
   "topics": [

@@ -11,18 +11,18 @@
     "Khi mọi phần tử như nhau, thông tin còn lại của input chỉ là $n$ và giá trị chung $c$. Đáp án phải là một **công thức** theo các số đó, nên bài đáng lẽ khó thành bài làm bằng vài dòng.",
     "Cách làm chắc tay: viết lời giải trâu, chạy với mảng toàn $c$ và $n = 1, 2, 3, \\dots$, nhìn quy luật, rồi **chứng minh** lại bằng lập luận trực tiếp. Chứng minh là bắt buộc vì công thức đoán từ vài giá trị rất dễ sai ở biên.",
     "Với $a_i \\in \\{0, 1\\}$ thì mảng là các **khối** liên tiếp. Nhiều bài (số thao tác, số đoạn thỏa điều kiện) chỉ còn phụ thuộc số khối và độ dài từng khối, nên đếm khối trong một lượt quét là xong.",
-    "Lấy điểm theo cách này rẻ: vài phút cho một subtask. Nhưng đừng bỏ qua, vì nó cũng giúp bạn hiểu bài trước khi đi vào lời giải tổng quát."
+    "Lấy điểm theo cách này rẻ: vài phút cho một subtask. Nhưng đừng bỏ qua, vì nó cũng giúp em hiểu bài trước khi đi vào lời giải tổng quát."
   ],
   "examples": [
     {
       "statement": "Mảng gồm $n$ phần tử đều bằng $c$. Đếm số đoạn con liên tiếp có tổng chia hết cho $k$. Input: một dòng `n c k`. Ràng buộc subtask: $n \\le 10^9$, $0 \\le c \\le 10^9$, $1 \\le k \\le 10^9$.",
-      "walkthrough": "Đoạn dài $L$ có tổng $cL$. Chia hết cho $k$ khi và chỉ khi $m \\mid L$ với $m = k / \\gcd(c, k)$. Có $n - L + 1$ đoạn dài $L$, nên với $T = \\lfloor n / m \\rfloor$ ta cộng theo $L = m, 2m, \\dots, Tm$: tổng bằng $T(n+1) - m\\cdot\\frac{T(T+1)}{2}$. Công thức đóng $O(1)$ nên $n$ lớn tới $10^9$ vẫn kịp. Trường hợp $c = 0$ cho $m = 1$, mọi đoạn đều chia hết.",
+      "walkthrough": "Đoạn dài $L$ có tổng $c \\cdot L$. Chia hết cho $k$ khi và chỉ khi $m \\mid L$ với $m = k / \\gcd(c, k)$. Có $n - L + 1$ đoạn dài $L$, nên với $T = \\lfloor n / m \\rfloor$ ta cộng theo $L = m, 2m, \\dots, T \\cdot m$. Với $L = t \\cdot m$ có $n + 1 - t \\cdot m$ đoạn; cộng theo $t = 1, \\dots, T$ được $T(n+1) - m \\cdot T(T+1)/2$. Công thức đóng $O(1)$ nên $n$ lớn tới $10^9$ vẫn kịp. Trường hợp $c = 0$ cho $m = 1$, mọi đoạn đều chia hết.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, c, k;\n    scanf(\"%lld %lld %lld\", &n, &c, &k);\n    // Mọi a_i = c: đoạn dài L có tổng c*L, chia hết cho k <=> m | L\n    long long m = k / __gcd(c % k, k);\n    long long T = n / m;  // các độ dài hợp lệ: m, 2m, ..., T*m\n    // Đoạn dài L có n - L + 1 vị trí đầu: cộng theo L = t*m\n    long long cnt = T * (n + 1) - m * (T * (T + 1) / 2);\n    printf(\"%lld\\n\", cnt);\n}",
       "complexity": "O(log k)"
     },
     {
-      "statement": "Cho dãy $a_1, \\dots, a_n$ không âm. Mỗi thao tác chọn một đoạn liên tiếp mà mọi phần tử trên đó $\\ge 1$ và giảm mỗi phần tử trên đoạn đi 1. Tìm số thao tác ít nhất để đưa cả dãy về 0. Subtask: $a_i \\in \\{0, 1\\}$, $n \\le 10^6$. Input: dòng đầu $n$, dòng hai là $n$ số.",
-      "walkthrough": "Khi $a_i \\in \\{0, 1\\}$, một thao tác chỉ xóa được các số 1 liên tiếp, và không thể xóa hai khối 1 ngăn cách bởi số 0 trong cùng một bước. Vậy đáp án là **số khối số 1 liên tiếp**: đếm các vị trí $x = 1$ mà phần tử trước là 0 (hoặc là đầu dãy).",
+      "statement": "Cho dãy $a_1, \\dots, a_n$ không âm. Mỗi thao tác chọn một đoạn liên tiếp mà mọi phần tử trên đó $\\ge 1$ và giảm mỗi phần tử trên đoạn đi 1. Tìm số thao tác ít nhất để đưa cả dãy về 0. Subtask đang xét: mọi $a_i \\in \\{0, 1\\}$, $n \\le 10^6$. Input: dòng đầu $n$, dòng hai là $n$ số.",
+      "walkthrough": "Khi $a_i \\in \\{0, 1\\}$, một thao tác chỉ xóa được các số 1 liên tiếp, và không thể xóa hai khối 1 ngăn cách bởi số 0 trong cùng một bước. Vậy đáp án là **số khối số 1 liên tiếp**: đếm các vị trí $x = 1$ mà phần tử trước là 0 (hoặc là đầu dãy). Code dưới đây chỉ đúng cho subtask $a_i \\in \\{0, 1\\}$. Với dãy tổng quát, đáp án là tổng các giá trị $\\max(0, a_i - a_{i-1})$ với $a_0 = 0$, và khi $a_i \\in \\{0, 1\\}$ tổng này đúng bằng số khối.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    int blocks = 0, prev = 0;\n    for (int i = 0; i < n; i++) {\n        int x;\n        scanf(\"%d\", &x);\n        if (x == 1 && prev == 0) blocks++;\n        prev = x;\n    }\n    printf(\"%d\\n\", blocks);\n}",
       "complexity": "O(n)"
     }

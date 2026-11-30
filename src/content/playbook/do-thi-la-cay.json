@@ -8,7 +8,7 @@
     "Subtask khác có $m$ lớn hơn nhiều, nghĩa là bản tổng quát đòi thuật toán nặng nhưng subtask cây được tặng thêm điểm."
   ],
   "idea": [
-    "Đồ thị liên thông có $n$ đỉnh cần ít nhất $n - 1$ cạnh. Có đúng $n - 1$ cạnh nghĩa là **không thừa cạnh nào**, tức không có chu trình: đó là một cây. Trong cây, giữa hai đỉnh bất kỳ có **đúng một** đường đi đơn.",
+    "Đồ thị liên thông có $n$ đỉnh cần ít nhất $n - 1$ cạnh. Có đúng $n - 1$ cạnh nghĩa là không thừa cạnh nào, tức không có chu trình: đó là một cây. Trong cây, giữa hai đỉnh bất kỳ có **đúng một** đường đi đơn.",
     "Vì đường đi duy nhất nên không có chuyện \"chọn đường ngắn hơn\": đường đi tìm thấy đầu tiên chính là đường ngắn nhất, kể cả khi cạnh có trọng số. Dijkstra và Floyd sinh ra để chọn giữa nhiều đường, còn ở đây chỉ có một, nên chúng không có việc để làm. Một lượt DFS hoặc BFS từ đỉnh gốc, vừa đi vừa cộng trọng số, cho khoảng cách tới mọi đỉnh trong $O(n)$.",
     "Cũng nhờ không có chu trình, khi duyệt một cạnh $(u, v)$ thì $v$ hoặc là cha của $u$ hoặc là đỉnh mới; chỉ cần mảng `dist` hoặc `par` để biết \"đã tới chưa\". Muốn in đường đi từ $s$ tới $t$, chạy DFS từ $s$ lưu cha rồi đi ngược từ $t$.",
     "Cây cũng là điểm khởi đầu của nhiều bài khó hơn: khi đã quen DFS trên cây, các bài về đường kính, LCA, DP trên cây đều dựa vào cùng một lượt duyệt."
@@ -18,19 +18,19 @@
       "statement": "Có $n$ thành phố nối bởi $n - 1$ con đường hai chiều, mỗi đường có độ dài $w$, và từ thành phố nào cũng đi được tới thành phố khác. In khoảng cách từ thành phố 1 tới mọi thành phố. Subtask: $m = n - 1$, $n \\le 10^5$, $w \\le 10^9$.",
       "walkthrough": "Dấu hiệu là $m = n - 1$ cùng với tính liên thông, suy ra đồ thị là cây. Không cần hàng đợi ưu tiên: duyệt từ đỉnh 1, đỉnh nào chưa có khoảng cách thì gán `dist[u] + w`. Dùng ngăn xếp tự quản thay cho đệ quy để cây hình đường thẳng $10^5$ đỉnh không làm tràn ngăn xếp của chương trình. Khoảng cách tới $10^5 \\cdot 10^9 = 10^{14}$ nên phải dùng `long long`.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    vector<vector<pair<int, int>>> adj(n + 1);\n    for (int i = 0; i < n - 1; i++) {        // m = n - 1 cạnh\n        int u, v, w;\n        scanf(\"%d %d %d\", &u, &v, &w);\n        adj[u].push_back({v, w});\n        adj[v].push_back({u, w});\n    }\n    vector<long long> dist(n + 1, -1);       // -1 = chưa thăm\n    vector<int> st = {1};                    // ngăn xếp tự quản, không đệ quy\n    dist[1] = 0;\n    while (!st.empty()) {\n        int u = st.back();\n        st.pop_back();\n        for (auto [v, w] : adj[u])\n            if (dist[v] < 0) {               // cây: mỗi đỉnh chỉ được tới một lần\n                dist[v] = dist[u] + w;\n                st.push_back(v);\n            }\n    }\n    for (int i = 1; i <= n; i++) printf(\"%lld \", dist[i]);\n    printf(\"\\n\");\n    return 0;\n}",
-      "complexity": "$O(n)$"
+      "complexity": "O(n)"
     },
     {
       "statement": "Cho cây $n$ đỉnh và hai đỉnh $s$, $t$. In số cạnh trên đường đi từ $s$ tới $t$ và liệt kê các đỉnh theo thứ tự đi qua. Subtask: $m = n - 1$, $n \\le 10^5$.",
       "walkthrough": "Giữa $s$ và $t$ chỉ có một đường đi nên chỉ việc tìm ra nó. Duyệt từ $s$ và ghi `par[v]` là đỉnh mà ta đi từ đó tới $v$; sau đó đi ngược từ $t$ theo `par` cho tới khi gặp $s$ rồi đảo mảng. Trong bản tổng quát có nhiều đường thì phải dùng BFS hoặc Dijkstra, nhưng trên cây thì đường đầu tiên tìm được tới $t$ đã là kết quả.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, s, t;\n    scanf(\"%d %d %d\", &n, &s, &t);\n    vector<vector<int>> adj(n + 1);\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        scanf(\"%d %d\", &u, &v);\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    vector<int> par(n + 1, 0), st = {s};     // par[v] = đỉnh đứng trước v\n    par[s] = -1;\n    while (!st.empty()) {\n        int u = st.back();\n        st.pop_back();\n        for (int v : adj[u])\n            if (par[v] == 0) {\n                par[v] = u;\n                st.push_back(v);\n            }\n    }\n    vector<int> path;                        // đi ngược từ t về s\n    for (int v = t; v != -1; v = par[v]) path.push_back(v);\n    reverse(path.begin(), path.end());\n    printf(\"%d\\n\", (int)path.size() - 1);\n    for (int v : path) printf(\"%d \", v);\n    printf(\"\\n\");\n    return 0;\n}",
-      "complexity": "$O(n)$"
+      "complexity": "O(n)"
     }
   ],
   "pitfalls": [
     "Đệ quy DFS trên cây hình đường thẳng $10^5$ đỉnh có thể tràn ngăn xếp (stack overflow) trên máy chấm có giới hạn stack nhỏ. Dùng ngăn xếp tự quản như trong ví dụ, hoặc chuyển sang BFS.",
     "Kiểu `int` không đủ cho tổng trọng số trên đường dài: $10^5$ cạnh mỗi cạnh $10^9$ cho $10^{14}$. Dùng `long long` cho khoảng cách.",
-    "Không đọc kỹ chữ \"liên thông\": nếu đề chỉ cho $m = n - 1$ mà không đảm bảo liên thông, đồ thị có thể vừa có chu trình vừa có đỉnh rời. Khi đó phải duyệt từ mọi đỉnh chưa thăm.",
+    "Không đọc kỹ chữ \"liên thông\": nếu đề chỉ cho $m = n - 1$ mà không đảm bảo liên thông, đồ thị có thể vừa có chu trình vừa không liên thông. Khi đó nó không còn là cây: trong thành phần có chu trình, giữa hai đỉnh có thể có nhiều đường đi và mẹo \"đường đầu tiên là đường ngắn nhất\" không còn đúng.",
     "Quên cạnh hai chiều: phải thêm cạnh vào danh sách kề của cả hai đầu mút, nếu không DFS từ gốc không tới được nhiều đỉnh."
   ],
   "topics": [

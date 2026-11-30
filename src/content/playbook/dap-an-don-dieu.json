@@ -3,7 +3,7 @@
   "title": "Tìm kiếm nhị phân theo đáp án",
   "summary": "Khi đề hỏi giá trị nhỏ nhất hoặc lớn nhất sao cho một điều kiện đúng, hãy chặt nhị phân đáp án và kiểm từng giá trị bằng một hàm tham lam.",
   "signals": [
-    "Đề có cụm \"tối thiểu hóa giá trị lớn nhất\" hoặc \"tối đa hóa giá trị nhỏ nhất\": chia mảng thành $k$ đoạn sao cho đoạn lớn nhất nhỏ nhất, đặt $k$ điểm sao cho khoảng cách nhỏ nhất lớn nhất.",
+    "Đề có cụm \"tối thiểu hóa giá trị lớn nhất\" hoặc \"tối đa hóa giá trị nhỏ nhất\". Ví dụ: chia mảng thành $k$ đoạn sao cho đoạn lớn nhất nhỏ nhất, đặt $k$ điểm sao cho khoảng cách nhỏ nhất lớn nhất.",
     "Biết trước một đáp án thì kiểm \"có thỏa không\" dễ hơn nhiều so với tự tìm đáp án.",
     "Đáp án nằm trong một đoạn lớn như $[0, 10^{18}]$ nên không thể thử từng giá trị, và các giá trị thử được xếp thành \"không, không, không, đạt, đạt\"."
   ],
@@ -16,20 +16,20 @@
   "examples": [
     {
       "statement": "Cho $n$ số nguyên dương và số $k$. Chia dãy thành nhiều nhất $k$ đoạn liên tiếp sao cho tổng lớn nhất của một đoạn là nhỏ nhất có thể. In giá trị đó. Subtask: $n \\le 10^5$, $a_i \\le 10^9$.",
-      "walkthrough": "Cụm \"nhỏ nhất của lớn nhất\" là dấu hiệu quen thuộc. Đáp án nằm giữa $\\max a_i$ (đoạn nào cũng chứa ít nhất một phần tử) và $\\sum a_i$ (một đoạn duy nhất). Hàm `ok(limit)` đi từ trái sang phải, cộng dồn, hễ vượt `limit` thì mở đoạn mới; số đoạn $\\le k$ nghĩa là đạt. Đây là bài tìm giá trị **nhỏ nhất** đạt nên khi `ok(mid)` đúng ta thu `hi = mid`.",
+      "walkthrough": "Cụm \"nhỏ nhất của lớn nhất\" là dấu hiệu quen thuộc. Đáp án nằm giữa $\\max a_i$ (đoạn nào cũng chứa ít nhất một phần tử) và tổng mọi $a_i$ (một đoạn duy nhất). Hàm `ok(limit)` đi từ trái sang phải, cộng dồn, hễ vượt `limit` thì mở đoạn mới; số đoạn $\\le k$ nghĩa là đạt. Đây là bài tìm giá trị **nhỏ nhất** đạt nên khi `ok(mid)` đúng ta thu `hi = mid`.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, k;\nvector<long long> a;\n\nbool ok(long long limit) {                   // chia được thành <= k đoạn mà mỗi đoạn <= limit?\n    int parts = 1;\n    long long cur = 0;\n    for (long long x : a) {\n        if (cur + x > limit) { parts++; cur = 0; }\n        cur += x;\n    }\n    return parts <= k;\n}\n\nint main() {\n    scanf(\"%d %d\", &n, &k);\n    a.resize(n);\n    long long lo = 0, hi = 0;\n    for (auto &x : a) {\n        scanf(\"%lld\", &x);\n        lo = max(lo, x);                     // đoạn nào cũng chứa ít nhất một phần tử\n        hi += x;                             // một đoạn duy nhất luôn hợp lệ\n    }\n    while (lo < hi) {                        // tìm giá trị nhỏ nhất thỏa ok\n        long long mid = lo + (hi - lo) / 2;\n        if (ok(mid)) hi = mid;               // mid dùng được: thử nhỏ hơn\n        else lo = mid + 1;                   // mid chưa đủ: phải lớn hơn\n    }\n    printf(\"%lld\\n\", lo);\n    return 0;\n}",
-      "complexity": "$O(n \\log \\sum a_i)$"
+      "complexity": "O(n log S), S là tổng mọi a_i"
     },
     {
       "statement": "Có $n$ vị trí trên một trục số, hãy chọn đúng $k$ vị trí sao cho khoảng cách nhỏ nhất giữa hai vị trí được chọn là lớn nhất có thể. In khoảng cách đó. Subtask: $2 \\le k \\le n \\le 10^5$, tọa độ $\\le 10^9$.",
       "walkthrough": "Lần này là \"lớn nhất của nhỏ nhất\". Với khoảng cách tối thiểu $d$ cho trước, sắp xếp rồi chọn vị trí đầu tiên và mỗi lần chọn thêm vị trí gần nhất cách vị trí vừa chọn ít nhất $d$: đó là cách tham lam tốt nhất. Chọn được $\\ge k$ điểm thì $d$ đạt. $d$ càng nhỏ càng dễ đạt, nên tìm giá trị **lớn nhất** đạt, và `mid` phải làm tròn lên.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, k;\nvector<int> pos;\n\nbool ok(int d) {                             // đặt được k điểm, hai điểm cách nhau >= d?\n    int placed = 1, last = pos[0];\n    for (int i = 1; i < n; i++)\n        if (pos[i] - last >= d) { placed++; last = pos[i]; }\n    return placed >= k;\n}\n\nint main() {\n    scanf(\"%d %d\", &n, &k);\n    pos.resize(n);\n    for (int &x : pos) scanf(\"%d\", &x);\n    sort(pos.begin(), pos.end());\n    int lo = 0, hi = pos[n - 1] - pos[0];    // d = 0 luôn đạt được\n    while (lo < hi) {                        // tìm giá trị LỚN nhất thỏa ok\n        int mid = lo + (hi - lo + 1) / 2;    // làm tròn LÊN để không lặp vô hạn\n        if (ok(mid)) lo = mid;\n        else hi = mid - 1;\n    }\n    printf(\"%d\\n\", lo);\n    return 0;\n}",
-      "complexity": "$O(n \\log n + n \\log C)$ với $C$ là độ rộng tọa độ"
+      "complexity": "O(n log n + n log C), C là độ rộng tọa độ"
     }
   ],
   "pitfalls": [
     "Lặp vô hạn: khi tìm giá trị **lớn nhất** đạt với `lo = mid`, phải dùng `mid = lo + (hi - lo + 1) / 2` (làm tròn lên). Dùng công thức làm tròn xuống thì khi `hi = lo + 1` ta có `mid = lo` và vòng lặp không bao giờ kết thúc.",
-    "Tràn số: $\\sum a_i$ lên tới $10^{14}$ nên `lo`, `hi` và biến cộng dồn phải là `long long`. Dùng `(lo + hi) / 2` với `int` có thể tràn, viết `lo + (hi - lo) / 2` để an toàn.",
+    "Tràn số: tổng mọi $a_i$ lên tới $10^{14}$ nên `lo`, `hi` và biến cộng dồn phải là `long long`. Dùng `(lo + hi) / 2` với `int` có thể tràn, viết `lo + (hi - lo) / 2` để an toàn.",
     "Chọn sai biên: `hi` không đạt thì chặt nhị phân trả sai kết quả mà không báo lỗi. Với bài chia đoạn, nếu `lo` nhỏ hơn $\\max a_i$ thì hàm kiểm mở đoạn mới liên tục trên phần tử lớn và đếm đoạn sai.",
     "Dùng kỹ thuật khi hàm kiểm **không** đơn điệu. Hãy tự hỏi \"nới giới hạn có làm bài dễ hơn không\", và thử bằng một ví dụ nhỏ trước. Bài đặt điểm cũng cần $k \\ge 2$, vì với $k = 1$ khoảng cách không xác định."
   ],

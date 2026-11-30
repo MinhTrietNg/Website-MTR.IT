@@ -5,7 +5,7 @@
   "signals": [
     "Một tham số bị cố định ở mức nhỏ nhất: $k = 1$, $q = 1$, $m = 1$, hoặc chỉ có một loại, một màu, một truy vấn.",
     "Subtask nhỏ vẫn có $n$ lớn như bài đầy đủ, nhưng chỉ cho một phần nhỏ điểm.",
-    "Bài đầy đủ có một tham số đếm số lần lặp (số đoạn, số truy vấn, số lần chọn) làm bạn chưa nghĩ ra lời giải trực tiếp."
+    "Bài đầy đủ có một tham số đếm số lần lặp (số đoạn, số truy vấn, số lần chọn) làm em chưa nghĩ ra lời giải trực tiếp."
   ],
   "idea": [
     "Khi tham số đó bằng 1, lớp lặp lại biến mất: chỉ phải trả lời một truy vấn, chọn một đoạn, đi một lần. Bài thường hạ về một bài kinh điển đã biết, như tổng đoạn hoặc dãy con liên tiếp lớn nhất, và giải được bằng một vòng lặp $O(n)$.",
@@ -21,13 +21,13 @@
     },
     {
       "statement": "Cho dãy $n$ số nguyên (có thể âm) và số $k$. Chọn $k$ đoạn con liên tiếp đôi một rời nhau sao cho tổng các số được chọn lớn nhất. Subtask: $k = 1$, $n \\le 10^5$.",
-      "walkthrough": "Với $k = 1$ chỉ chọn một đoạn, đó là bài dãy con liên tiếp lớn nhất: `cur` là tổng tốt nhất của đoạn kết thúc tại $i$, hoặc nối tiếp đoạn trước, hoặc bắt đầu mới. Khi muốn tổng quát hóa, thêm chiều $j$ cho số đoạn đã dùng: kết thúc đoạn thứ $j$ tại $i$ thì hoặc nối tiếp, hoặc mở đoạn mới sau tổng tốt nhất của $j - 1$ đoạn trước đó, cho tổng thời gian $O(nk)$.",
+      "walkthrough": "Với $k = 1$ chỉ chọn một đoạn, đó là bài dãy con liên tiếp lớn nhất: `cur` là tổng tốt nhất của đoạn kết thúc tại $i$, hoặc nối tiếp đoạn trước, hoặc bắt đầu mới. Khi muốn tổng quát hóa, thêm chiều $j$ cho số đoạn đã dùng. Kết thúc đoạn thứ $j$ tại $i$ thì hoặc nối tiếp, hoặc mở đoạn mới sau tổng tốt nhất của $j - 1$ đoạn trước đó, cho tổng thời gian $O(n \\cdot k)$.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, k;\n    scanf(\"%d %d\", &n, &k);  // ở subtask này k luôn bằng 1, nhưng vẫn phải đọc\n    vector<long long> a(n);\n    for (auto &x : a) scanf(\"%lld\", &x);\n    // k = 1: chọn đúng một đoạn con liên tiếp, tổng lớn nhất.\n    // best: tốt nhất từng thấy; cur: tốt nhất của đoạn kết thúc tại i.\n    long long best = a[0], cur = a[0];\n    for (int i = 1; i < n; i++) {\n        cur = max(a[i], cur + a[i]);  // nối tiếp đoạn trước hay bắt đầu đoạn mới\n        best = max(best, cur);\n    }\n    printf(\"%lld\\n\", best);\n    return 0;\n}\n",
       "complexity": "O(n)"
     }
   ],
   "pitfalls": [
-    "Khoá cứng $k = 1$ vào chương trình (không đọc $k$, không có biến $k$) làm mất cơ hội mở rộng. Nếu viết được dạng có biến $k$ thì giữ nguyên.",
+    "Khóa cứng $k = 1$ vào chương trình (không đọc $k$, không có biến $k$) làm mất cơ hội mở rộng. Nếu viết được dạng có biến $k$ thì giữ nguyên.",
     "Đọc thiếu tham số: subtask $k = 1$ vẫn có thể ghi $k$ trong input. Không đọc nó thì mọi dữ liệu phía sau lệch đi.",
     "Trường hợp biên của bài đơn giản: Kadane khởi tạo bằng 0 sẽ in 0 khi mọi số đều âm, trong khi phải chọn đúng một đoạn không rỗng."
   ],

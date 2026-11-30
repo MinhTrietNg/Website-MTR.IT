@@ -1,14 +1,14 @@
 {
   "id": "bang-n-do-phuc-tap",
-  "title": "Bảng $n$ và độ phức tạp: đọc ràng buộc để chọn thuật toán",
-  "summary": "Thay giá trị lớn nhất của $n$ vào công thức độ phức tạp: nếu vượt cỡ $10^8$ phép tính thì cách đó không kịp 1 giây.",
+  "title": "Bảng cỡ dữ liệu và độ phức tạp: đọc ràng buộc để chọn thuật toán",
+  "summary": "Thay giá trị lớn nhất của $n$ vào công thức độ phức tạp: nếu vượt cỡ $10^8$ phép tính nhiều lần thì cách đó không kịp 1 giây. Đây là bảng tra chung; các mẫu $n$ nhỏ, $n$ vừa phải và $n \\le 40$ đi sâu vào từng mức.",
   "signals": [
     "Đề có giới hạn thời gian (thường 1 giây) và ràng buộc cho $n$, $q$ hoặc $m$ ở nhiều mức khác nhau.",
     "Subtask chia theo cỡ dữ liệu: $n \\le 10$, $n \\le 20$, $n \\le 5000$, $n \\le 10^5$, ...",
-    "Bạn đang phân vân giữa một cách chậm mà chắc chắn và một cách nhanh mà chưa nghĩ ra."
+    "Em đang phân vân giữa một cách chậm mà chắc chắn và một cách nhanh mà chưa nghĩ ra."
   ],
   "idea": [
-    "Máy chấm thực hiện khoảng $10^8$ phép tính đơn giản (cộng, so sánh, truy cập mảng) trong 1 giây. Vì vậy việc đầu tiên khi đọc đề là thay $n$ lớn nhất vào công thức độ phức tạp của cách bạn đang nghĩ. Nếu kết quả vượt quá cỡ $10^8$, cách đó chắc chắn chậm; nếu còn dư vài lần thì yên tâm.",
+    "Máy chấm thực hiện khoảng $10^8$ phép tính đơn giản (cộng, so sánh, truy cập mảng) trong 1 giây. Vì vậy việc đầu tiên khi đọc đề là thay $n$ lớn nhất vào công thức độ phức tạp của cách em đang nghĩ. Nếu kết quả gấp nhiều lần $10^8$, cách đó gần như chắc chắn chậm; nếu sát $10^8$ thì còn tùy hằng số; nếu còn dư vài lần thì yên tâm.",
     "Các mốc nhỏ: $n \\le 10$ cho phép $O(n!)$ vì $10! = 3628800$. $n \\le 20$ cho phép $O(2^n \\cdot n)$ vì $2^{20} = 1048576$, nhân 20 được khoảng $2 \\cdot 10^7$; còn $20! \\approx 2{,}4 \\cdot 10^{18}$ thì không bao giờ kịp. $n \\le 500$ cho phép $O(n^3)$, cỡ $1{,}25 \\cdot 10^8$ (sát giới hạn, vòng lặp phải gọn). $n \\le 5000$ cho phép $O(n^2)$, cỡ $2{,}5 \\cdot 10^7$.",
     "Các mốc lớn: $n \\le 10^5$ cần $O(n \\log n)$ (khoảng $1{,}7 \\cdot 10^6$) hoặc $O(n\\sqrt{n})$ (khoảng $3{,}2 \\cdot 10^7$); $O(n^2) = 10^{10}$ chậm gấp 100 lần giới hạn. $n \\le 10^6$ cần $O(n)$ hoặc $O(n \\log n)$, cỡ $2 \\cdot 10^7$. $n \\le 10^9$ chỉ còn $O(\\sqrt{n}) \\approx 31623$ hoặc $O(\\log n)$, vì một vòng lặp tới $n$ đã là $10^9$ phép tính. $n \\le 10^{18}$ chỉ còn $O(\\log n)$ hoặc công thức, vì ngay cả $\\sqrt{10^{18}} = 10^9$ cũng quá chậm.",
     "Dùng bảng theo hai chiều. Chiều xuôi: tính xem cách của mình có kịp không. Chiều ngược: nhìn mức $n$ của từng subtask để đoán lời giải mà đề dự định. Một subtask $n \\le 5000$ gần như chắc chắn dành cho $O(n^2)$, nên đừng tìm cách phức tạp hơn; nộp cách đơn giản trước, lấy điểm, rồi mới nghĩ tiếp cho mức sau."
@@ -16,7 +16,7 @@
   "examples": [
     {
       "statement": "Cho $n$ số nguyên $a_1, \\dots, a_n$ và số $S$. Đếm số cặp chỉ số $i < j$ sao cho $a_i + a_j = S$. Subtask 1: $n \\le 5000$, $|a_i| \\le 10^9$.",
-      "walkthrough": "Thay $n = 5000$ vào $O(n^2)$: có $n(n-1)/2 \\approx 1{,}25 \\cdot 10^7$ cặp, nhỏ hơn $10^8$ nhiều lần. Bảng nói hai vòng lặp lồng nhau là đủ, không cần cấu trúc dữ liệu nào. Hai điểm cần giữ: tổng $a_i + a_j$ và số cặp nên dùng `long long`.",
+      "walkthrough": "Thay $n = 5000$ vào $O(n^2)$: có $n(n-1)/2 \\approx 1{,}25 \\cdot 10^7$ cặp, nhỏ hơn $10^8$ nhiều lần. Bảng nói hai vòng lặp lồng nhau là đủ, không cần cấu trúc dữ liệu nào. Tổng $a_i + a_j$ tới $2 \\cdot 10^9$, sát giới hạn `int` ($2^{31} - 1 \\approx 2{,}147 \\cdot 10^9$), nên để an toàn dùng `long long` cho giá trị và bộ đếm.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    long long s;\n    scanf(\"%d %lld\", &n, &s);\n    vector<long long> a(n);\n    for (auto &x : a) scanf(\"%lld\", &x);\n    // n <= 5000: n*(n-1)/2 ~ 1.25e7 cặp, kịp trong 1 giây.\n    long long dem = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (a[i] + a[j] == s) dem++;\n    printf(\"%lld\\n\", dem);\n    return 0;\n}\n",
       "complexity": "O(n^2)"
     },
@@ -29,7 +29,7 @@
   ],
   "pitfalls": [
     "Con số $10^8$ chỉ đúng cho phép tính đơn giản. `map`, `set`, phép chia lấy dư, truy cập mảng nhảy cóc có thể chậm hơn 10 đến 50 lần, nên với các cấu trúc đó hãy trừ hao.",
-    "Chỉ nhìn $n$ mà quên các tham số khác: $q$ truy vấn mỗi truy vấn $O(n)$ cho tổng $O(nq)$; nhiều test thì phải cộng $n$ của mọi test.",
+    "Chỉ nhìn $n$ mà quên các tham số khác: $q$ truy vấn mỗi truy vấn $O(n)$ cho tổng $O(n \\cdot q)$; nhiều test thì phải cộng $n$ của mọi test.",
     "Kết quả đếm lớn hơn $n$ rất nhiều: với $n = 10^5$ có thể có $5 \\cdot 10^9$ cặp, tràn `int`. Độ phức tạp tốt không cứu được kiểu dữ liệu sai.",
     "Nộp thẳng cách tối ưu nhất cho mọi subtask rồi sai ở chi tiết. Cách chậm nhưng đúng cho subtask nhỏ vừa lấy điểm, vừa là chương trình đối chứng để kiểm cách nhanh."
   ],

@@ -1,22 +1,22 @@
 {
   "id": "khong-co-cap-nhat",
   "title": "Subtask không có cập nhật",
-  "summary": "Mảng không bao giờ đổi thì tính trước một lần (tổng tiền tố, bảng thưa) và trả lời mỗi truy vấn trong $O(1)$, khỏi cần segment tree.",
+  "summary": "Mảng không bao giờ đổi thì tính trước một lần (tổng tiền tố, bảng thưa) và trả lời mỗi truy vấn trong $O(1)$, khỏi cần segment tree. Nếu truy vấn còn kèm một mốc như \"chỉ đếm phần tử $\\le x$\" thì xem mẫu đọc hết truy vấn rồi mới trả lời.",
   "signals": [
     "Subtask ghi \"không có truy vấn loại 1\", \"không có thao tác thay đổi\" hoặc \"mảng cố định\".",
     "Phép tính trên đoạn là tổng, xor (có phép trừ ngược) hoặc min, max, gcd (cho phép hai đoạn chồng nhau).",
-    "Đề đầy đủ yêu cầu segment tree, nhưng subtask này chỉ cần $O(n \\log n)$ tiền xử lý."
+    "Đề đầy đủ yêu cầu segment tree, nhưng subtask này chỉ cần tiền xử lý một lần: $O(n)$ cho tổng tiền tố, $O(n \\log n)$ cho bảng thưa."
   ],
   "idea": [
     "Segment tree sinh ra để chịu **cập nhật**. Nếu mảng không đổi, mọi thông tin về mọi đoạn đã được quyết định ngay từ đầu, nên ta tính trước một lần rồi tra bảng, không cần cấu trúc động.",
-    "Với tổng và xor: gọi `pre[i]` là tổng $i$ phần tử đầu, thì $\\text{sum}(l, r) = \\text{pre}[r] - \\text{pre}[l-1]$. Cách này dùng được vì phép cộng có phép trừ ngược: bỏ phần đầu ra khỏi tổng là xong.",
-    "Với min, max, gcd thì không có phép trừ, nhưng các phép này có tính chất **lặp không đổi**: $\\min(x, x) = x$. Do đó hai đoạn chồng nhau vẫn cho kết quả đúng. Gọi `sp[j][i]` là min của $2^j$ phần tử bắt đầu từ $i$; đoạn $[l, r]$ độ dài $len$ được phủ bởi hai đoạn dài $2^j$ với $2^j \\le len < 2^{j+1}$, một đoạn bắt đầu ở $l$, một đoạn kết thúc ở $r$.",
+    "Với tổng và xor: gọi `pre[i]` là tổng $i$ phần tử đầu, thì tổng đoạn $[l, r]$ bằng `pre[r] - pre[l - 1]`. Cách này dùng được vì phép cộng có phép trừ ngược: bỏ phần đầu ra khỏi tổng là xong.",
+    "Với min, max, gcd thì không có phép trừ, nhưng các phép này có tính chất **lặp không đổi**: $\\min(x, x) = x$. Do đó hai đoạn chồng nhau vẫn cho kết quả đúng. Gọi `sp[j][i]` là min của $2^j$ phần tử bắt đầu từ $i$; đoạn $[l, r]$ độ dài $d = r - l + 1$ được phủ bởi hai đoạn dài $2^j$ với $2^j \\le d < 2^{j+1}$, một đoạn bắt đầu ở $l$, một đoạn kết thúc ở $r$.",
     "Làm subtask này trước: ngắn, ít lỗi, lấy được điểm chắc. Sau đó nó còn là bản đối chiếu tốt khi kiểm tra segment tree của đề đầy đủ."
   ],
   "examples": [
     {
       "statement": "Mảng $a_1, \\dots, a_n$ cố định. Với mỗi truy vấn $(l, r)$ in tổng $a_l + \\dots + a_r$. Input: dòng đầu `n q`, dòng hai là $n$ số, tiếp theo $q$ dòng `l r` (đánh số từ 1). Đề gốc còn có thao tác gán $a_i = v$; subtask này không có. Ràng buộc: $n, q \\le 10^5$, $|a_i| \\le 10^9$.",
-      "walkthrough": "Chữ \"không có thao tác gán\" cho phép tính trước. Phép tính là tổng nên dùng tiền tố: $\\text{pre}[r] - \\text{pre}[l-1]$. Mỗi truy vấn $O(1)$, cả bài $O(n + q)$.",
+      "walkthrough": "Chữ \"không có thao tác gán\" cho phép tính trước. Phép tính là tổng nên dùng tiền tố: `pre[r] - pre[l - 1]`. Mỗi truy vấn $O(1)$, cả bài $O(n + q)$.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, q;\n    scanf(\"%d %d\", &n, &q);\n    vector<long long> pre(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        scanf(\"%lld\", &x);\n        pre[i] = pre[i - 1] + x;\n    }\n    while (q--) {\n        int l, r;\n        scanf(\"%d %d\", &l, &r);\n        printf(\"%lld\\n\", pre[r] - pre[l - 1]);\n    }\n}",
       "complexity": "O(n + q)"
     },

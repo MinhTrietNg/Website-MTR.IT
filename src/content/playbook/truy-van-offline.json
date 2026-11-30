@@ -5,7 +5,7 @@
   "signals": [
     "Toàn bộ $q$ truy vấn nằm trong input; đề không ép phải trả lời xong truy vấn này mới biết truy vấn sau (không mã hóa theo đáp án trước).",
     "Mỗi truy vấn có một tham số \"mốc\" như $x$, thời điểm hay giới hạn, ví dụ \"đếm số phần tử $\\le x$ trong đoạn $[l, r]$\".",
-    "Nếu cố định mốc thì bài trở thành một bài đoạn rất quen (tổng, đếm), còn $O(nq)$ với $n, q \\sim 10^5$ thì quá chậm.",
+    "Nếu cố định mốc thì bài trở thành một bài đoạn rất quen (tổng, đếm), còn $O(n \\cdot q)$ với $n, q \\sim 10^5$ thì quá chậm.",
     "Subtask ghi rõ \"không bắt buộc online\" hoặc đề cho phép đọc hết input."
   ],
   "idea": [
@@ -26,7 +26,7 @@
     "Quên lưu chỉ số gốc của truy vấn khi sắp xếp: in đáp án theo thứ tự đã sắp là sai toàn bộ. Hãy sắp một mảng chỉ số `id` thay vì sắp trực tiếp dữ liệu.",
     "Lệch dấu so sánh: sắp theo $a_i$ nhưng điều kiện đề là $a_i \\le x$ thì vòng `while` phải dùng `<=`. Dùng `<` làm mất các phần tử bằng đúng $x$.",
     "BIT đánh số từ 1, nên `sum(l - 1)` với $l = 1$ là `sum(0)` và phải trả về 0; nếu mảng đánh số từ 0, hãy dịch chỉ số trước khi gọi BIT.",
-    "Chỉ dùng offline khi đề cho phép. Nếu input mã hóa truy vấn theo đáp án trước (ví dụ $l' = l \\oplus \\text{ans}$) thì không thể sắp lại, cần cấu trúc bền vững như merge sort tree hay persistent segment tree."
+    "Chỉ dùng offline khi đề cho phép. Có đề mã hóa truy vấn theo đáp án trước, ví dụ $l$ thật bằng $l$ đọc vào xor với đáp án trước. Khi đó không thể sắp lại, cần cấu trúc trả lời trực tuyến như merge sort tree hay persistent segment tree (cây phân đoạn bền vững)."
   ],
   "topics": [
     {

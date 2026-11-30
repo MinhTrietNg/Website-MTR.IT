@@ -18,11 +18,11 @@
       "statement": "Cho dãy $n$ số nguyên. Đếm số cặp $(i, j)$ với $i < j$ và $a_i > a_j$. Subtask: $n \\le 10^5$, $1 \\le a_i \\le 10^9$.",
       "walkthrough": "Cách trâu $O(n^2)$ chỉ lấy điểm với $n \\le 5000$. Muốn nhanh hơn ta cần hỏi \"bao nhiêu phần tử đã xét có giá trị lớn hơn $a_i$\" bằng BIT, nhưng chỉ số BIT là giá trị tới $10^9$. Bài chỉ quan tâm lớn hơn hay nhỏ hơn, nên nén các giá trị thành hạng $1..m$ ($m \\le n$). BIT có $m$ ô; với mỗi $a_i$, số phần tử đã xét có hạng $\\le$ hạng của $a_i$ là `le`, nên số phần tử lớn hơn nó là `i - le`. Phần tử bằng nhau không tạo nghịch thế vì ta đếm cả phần tử có hạng bằng.",
       "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    vector<int> a(n);\n    for (int &x : a) scanf(\"%d\", &x);\n    vector<int> vals = a;                    // nén: giữ thứ tự, bỏ khoảng trống\n    sort(vals.begin(), vals.end());\n    vals.erase(unique(vals.begin(), vals.end()), vals.end());\n    int m = vals.size();\n    vector<int> bit(m + 1, 0);\n    long long inv = 0;\n    for (int i = 0; i < n; i++) {\n        int r = lower_bound(vals.begin(), vals.end(), a[i]) - vals.begin() + 1;\n        int le = 0;                          // số phần tử đã thấy có hạng <= r\n        for (int p = r; p > 0; p -= p & -p) le += bit[p];\n        inv += i - le;                       // đã thấy i phần tử, i - le cái lớn hơn\n        for (int p = r; p <= m; p += p & -p) bit[p]++;\n    }\n    printf(\"%lld\\n\", inv);\n    return 0;\n}",
-      "complexity": "$O(n \\log n)$"
+      "complexity": "O(n log n)"
     }
   ],
   "pitfalls": [
-    "Quên `unique` sau `sort` thì hạng của các phần tử bằng nhau khác nhau, và những phép so sánh \"bằng\" bị sai (ví dụ đếm nghịch thế tính thêm cặp bằng nhau).",
+    "Lấy hạng bằng vị trí của phần tử trong mảng đã sắp (thay vì tra giá trị bằng `lower_bound` trên mảng đã `unique`) thì các phần tử bằng nhau nhận hạng khác nhau. Khi đó phép so sánh \"bằng\" bị sai (ví dụ đếm nghịch thế tính thêm cặp bằng nhau). Còn nếu chỉ quên `unique` mà vẫn dùng `lower_bound` thì kết quả vẫn đúng, chỉ là hạng có khoảng trống.",
     "BIT đánh số từ 1; dùng hạng từ 0 thì `p & -p` bằng 0 và vòng lặp chạy mãi. Cộng 1 vào kết quả của `lower_bound`.",
     "Kết quả đếm cặp có thể lên tới $n(n-1)/2 \\approx 5 \\cdot 10^9$, vượt `int`. Biến đáp án phải là `long long`.",
     "Nén xong rồi tính hiệu hạng như thể đó là hiệu giá trị: sai. Hạng chỉ giữ thứ tự; cần khoảng cách thì tra lại mảng gốc."
