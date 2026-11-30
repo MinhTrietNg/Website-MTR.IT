@@ -79,13 +79,14 @@ const depthOf: number[] = Array<number>(16).fill(0);
   mark(2 * id + 1, m + 1, r, d + 1);
 })(1, 0, N - 1, 0);
 
-const LEVEL_Y = [8, 26, 44, 62];
+// Tầng sát nhau hơn để cây thấp, vẽ to hơn trong cảnh kép (cây + mảng).
+const LEVEL_Y = [8, 23, 38, 53];
 const nodes: VizNode[] = [];
 for (let id = 1; id <= 15; id++) {
   const l = segL[id];
   const r = segR[id];
-  // Lá cách đều 12 đơn vị; nút trong nằm giữa đoạn lá nó quản lý.
-  const x = 8 + ((l + r) / 2) * 12;
+  // Lá cách đều 16 đơn vị (đủ chỗ cho nhãn phụ); nút trong nằm giữa đoạn lá nó quản lý.
+  const x = 8 + ((l + r) / 2) * 16;
   nodes.push({
     id: String(id),
     label: l === r ? `a[${l}]` : `${l}-${r}`,

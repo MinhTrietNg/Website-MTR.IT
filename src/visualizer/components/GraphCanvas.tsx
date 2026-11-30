@@ -24,6 +24,9 @@ const {
 /** Cỡ chữ tối thiểu trong đỉnh theo px thật, và trần theo đơn vị viewBox. */
 const LABEL_PX_MIN = 11;
 const LABEL_UNIT_MAX = 4.8;
+/** Cỡ chữ nhãn phụ tối thiểu theo px thật, và mức nới tối đa so với B_FS. */
+const BADGE_PX_MIN = 11;
+const BADGE_GROW_MAX = 1.8;
 /** Bán kính vòng ngoài trừ bán kính đỉnh: khe 4/26 R cộng nửa nét 3/26 R. */
 const RING_OFF = R * (5.5 / 26);
 
@@ -81,7 +84,7 @@ function edgeHits(b: Box, geoms: EdgeGeom[]): number {
  * Hình học cạnh + vị trí trọng số + vị trí nhãn phụ tính một lần cho cả
  * trace: vị trí nhãn không đổi giữa các bước nên mắt không phải dò lại.
  */
-function useLayout(graph: VizGraph, allBadges: Record<string, number>) {
+function useLayout(graph: VizGraph, allBadges: Record<string, number>, bFs: number) {
   return useMemo(() => {
     const pos = new Map(graph.nodes.map((n) => [n.id, n]));
     const pairs = new Set(graph.edges.map((e) => `${e.from}>${e.to}`));
@@ -179,8 +182,8 @@ function useLayout(graph: VizGraph, allBadges: Record<string, number>) {
     for (const n of order) {
       const chars = allBadges[n.id];
       if (!chars) continue;
-      const w = chars * B_FS * CH + 1.8;
-      const h = B_H;
+      const w = chars * bFs * CH + 1.8;
+      const h = B_H * (bFs / B_FS);
       const d = R + 0.8;
       const cands: [number, number][] = [
         [n.x + d * 0.55, n.y - d - h * 0.35], // trên-phải
@@ -223,7 +226,7 @@ function useLayout(graph: VizGraph, allBadges: Record<string, number>) {
     }
     const viewBox = `${vx0} ${vy0} ${vx1 - vx0} ${vy1 - vy0}`;
     return { pos, geoms, badgeBoxes, viewBox };
-  }, [graph, allBadges]);
+  }, [graph, allBadges, bFs]);
 }
 
 /** Vẽ đồ thị bằng SVG co giãn, màu theo trạng thái từng bước. */
@@ -237,10 +240,18 @@ export default function GraphCanvas({
   /** Độ dài nhãn phụ dài nhất của mỗi đỉnh qua cả trace (giữ vị trí ổn định). */
   badgeChars: Record<string, number>;
 }) {
-  const { geoms, badgeBoxes, viewBox } = useLayout(graph, badgeChars);
+  // Cỡ chữ nhãn phụ (đơn vị viewBox): nới lên khi cảnh vẽ nhỏ để chữ thật không
+  // dưới BADGE_PX_MIN. Hàm "cỡ cần" tăng theo cỡ hiện tại nên lặp hội tụ, không dao động.
+  const [bFs, setBFs] = useState<number>(B_FS);
+  const { geoms, badgeBoxes, viewBox } = useLayout(graph, badgeChars, bFs);
   // Tỉ lệ px thật / đơn vị viewBox, để chữ trong đỉnh không nhỏ hơn LABEL_PX_MIN.
   const svgRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(0);
+  useEffect(() => {
+    if (scale <= 0) return;
+    const want = Math.min(B_FS * BADGE_GROW_MAX, Math.max(B_FS, BADGE_PX_MIN / scale));
+    setBFs((cur) => (Math.abs(want - cur) / cur > 0.04 ? want : cur));
+  }, [scale]);
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg || typeof ResizeObserver === 'undefined') return;
@@ -339,6 +350,16 @@ export default function GraphCanvas({
               >
                 {label}
               </text>
+              {/* Kết quả: huy hiệu ✓ nhỏ góc dưới phải (không chỉ dựa vào màu). */}
+              {st === 'done' && (
+                <g className="viz-node__check" aria-hidden="true">
+                  <circle cx={n.x + (pill ? pw / 2 - R * 0.3 : R * 0.72)} cy={n.y + R * 0.72} r={R * 0.38} />
+                  <path
+                    d={`M${n.x + (pill ? pw / 2 - R * 0.3 : R * 0.72) - R * 0.17},${n.y + R * 0.72}
+                      l${R * 0.12},${R * 0.13} l${R * 0.22},${-R * 0.26}`}
+                  />
+                </g>
+              )}
             </g>
           );
         })}
@@ -346,6 +367,19 @@ export default function GraphCanvas({
 
       {/* Lớp nhãn vẽ sau cùng để không bị cạnh hay đỉnh che. */}
       <g className="viz-graph__labels" aria-hidden="true">
+        {/* Cạnh bị loại / bỏ qua: dấu × trong vòng tròn ở giữa cạnh (trừ khi giữa
+            cạnh đã có ô trọng số). */}
+        {geoms.map((g) => {
+          if ((edges[g.edge.id] ?? 'default') !== 'rejected' || g.label) return null;
+          const [x, y] = g.at(0.5);
+          const k = R * 0.2;
+          return (
+            <g key={`x-${g.edge.id}`} className="viz-edge__cross">
+              <circle cx={x} cy={y} r={R * 0.38} />
+              <path d={`M${x - k},${y - k} L${x + k},${y + k} M${x + k},${y - k} L${x - k},${y + k}`} />
+            </g>
+          );
+        })}
         {geoms.map((g) => {
           if (!g.label) return null;
           const st = edges[g.edge.id] ?? 'default';
@@ -366,7 +400,13 @@ export default function GraphCanvas({
           return (
             <g key={n.id} className="viz-badge">
               <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={1} />
-              <text x={b.x + b.w / 2} y={b.y + b.h / 2} dominantBaseline="central" textAnchor="middle">
+              <text
+                x={b.x + b.w / 2}
+                y={b.y + b.h / 2}
+                style={{ fontSize: `${bFs}px` }}
+                dominantBaseline="central"
+                textAnchor="middle"
+              >
                 {badge}
               </text>
             </g>

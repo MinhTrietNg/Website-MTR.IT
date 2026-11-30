@@ -170,24 +170,26 @@
   height: 100%;
   gap: var(--viz-gap);
   grid-template-columns: var(--viz-code-w2) minmax(0, 1fr);
+  /* Thứ tự như bản mẫu: lời dẫn bước -> cảnh -> chú giải. */
+  --viz-legend-lh: 22px;
   grid-template-rows:
-    minmax(var(--viz-legend-h), auto) minmax(0, 1fr) var(--viz-step-h) var(--viz-strip-h)
+    var(--viz-step-h) minmax(0, 1fr) minmax(var(--viz-legend-h), auto) var(--viz-strip-h)
     var(--viz-dock-h);
   grid-template-areas:
-    'code legend'
-    'code stage'
     'code desc'
+    'code stage'
+    'code legend'
     'code rail'
     'dock dock';
 }
 .viz-player--nolegend .viz-player__grid {
   grid-template-rows:
-    0 minmax(0, 1fr) var(--viz-step-h) var(--viz-strip-h)
+    var(--viz-step-h) minmax(0, 1fr) 0 var(--viz-strip-h)
     var(--viz-dock-h);
   row-gap: var(--viz-gap);
 }
 .viz-player--nolegend .viz-player__grid > .viz-player__stage {
-  margin-top: calc(-1 * var(--viz-gap));
+  margin-bottom: calc(-1 * var(--viz-gap));
 }
 
 /* Rộng: code | cảnh | cột cấu trúc (chỉ cảnh đồ thị). */
@@ -196,15 +198,15 @@
     /* Cột giữa hẹp hơn: mô tả cần 4 dòng. */
     --viz-step-h: var(--sim-step-h-wide, 96px);
     grid-template-columns: var(--viz-code-w) minmax(0, 1fr) var(--viz-rail-w);
-    grid-template-rows: minmax(var(--viz-legend-h), auto) minmax(0, 1fr) var(--viz-step-h) var(--viz-dock-h);
+    grid-template-rows: var(--viz-step-h) minmax(0, 1fr) minmax(var(--viz-legend-h), auto) var(--viz-dock-h);
     grid-template-areas:
-      'code legend rail'
-      'code stage rail'
       'code desc rail'
+      'code stage rail'
+      'code legend rail'
       'dock dock dock';
   }
   .viz-player--graph.viz-player--nolegend .viz-player__grid {
-    grid-template-rows: 0 minmax(0, 1fr) var(--viz-step-h) var(--viz-dock-h);
+    grid-template-rows: var(--viz-step-h) minmax(0, 1fr) 0 var(--viz-dock-h);
   }
   .viz-player--board .viz-player__grid {
     grid-template-columns: var(--viz-code-w) minmax(0, 1fr);
@@ -224,7 +226,7 @@
   min-height: 0;
   /* Hiện trọn tối đa số dòng này (mỗi dòng 16px, cách nhau 2px). Nhiều hơn thì ló
      10px của dòng kế, mờ dần, báo còn mục và cuộn được trong khung. */
-  max-height: calc(var(--viz-legend-lines, 5) * 18px + 8px);
+  max-height: calc(var(--viz-legend-lines, 5) * var(--viz-legend-lh, 18px) + 8px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -308,9 +310,23 @@
   background: var(--accent);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-2);
-  margin-top: 1px;
+  margin-top: 0;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+/* Máy tính / máy tính bảng: lời dẫn bước 16px đậm vừa như bản mẫu. */
+@container viz (min-width: 640px) {
+  .viz-player__grid {
+    --viz-step-fs: 16px;
+    --viz-step-lh: 24px;
+  }
+  .viz-player__desc p:not(.viz-player__hint) {
+    font-weight: 500;
+  }
+  .viz-player__step {
+    line-height: 22px;
+    margin-top: 1px;
+  }
 }
 .viz-player__tabs {
   grid-area: tabs;
@@ -380,6 +396,8 @@
     --viz-step-h: 88px;
     --viz-legend-h: 28px;
     --viz-legend-lines: 3;
+    --viz-legend-fs: 13px;
+    --viz-legend-lh: 18px;
     --viz-btn: 44px;
     /* Nút 44 + đệm trên dưới 4 + viền 1. */
     --viz-dock-h: 54px;
@@ -388,8 +406,8 @@
     /* Cảnh và ô dữ liệu chia nhau phần còn lại; các hàng khác cao cố định. */
     --viz-stage-row: minmax(170px, 1.8fr);
     --viz-panel-row: minmax(72px, 1fr);
-    /* Mô tả tối đa 4 dòng; câu dài hơn thì cuộn trong ô. */
-    --viz-desc-row: min(var(--viz-step-h), 92px);
+    /* Mô tả cao theo câu dài nhất, tối đa 6 dòng; dài hơn thì cuộn trong ô. */
+    --viz-desc-row: min(var(--viz-step-h), 128px);
     /* Hàng điều khiển cao cố định: để auto thì khi thiếu chỗ nó bị ép dẹp và nút
        tràn lên ô dữ liệu. */
     --viz-dock-row: calc(var(--viz-dock-h) + env(safe-area-inset-bottom, 0px));
@@ -412,8 +430,9 @@
       var(--viz-panel-row) var(--viz-dock-row);
     grid-template-areas: 'legend' 'stage' 'desc' 'tabs' 'panel' 'dock';
   }
-  .viz-player--nolegend .viz-player__stage {
+  .viz-player--nolegend .viz-player__grid > .viz-player__stage {
     margin-top: 0;
+    margin-bottom: 0;
   }
   .viz-player__code,
   .viz-player__rail {
@@ -747,6 +766,30 @@
     opacity: 0;
   }
 }
+/* Huy hiệu ✓ cho đỉnh ở trạng thái kết quả. */
+.viz-node__check circle {
+  fill: var(--surface);
+  stroke: var(--viz-done-line, var(--viz-done));
+  stroke-width: 0.35;
+}
+.viz-node__check path {
+  fill: none;
+  stroke: var(--viz-done-line, var(--viz-done));
+  stroke-width: 0.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Dấu × giữa cạnh bị loại / bỏ qua. */
+.viz-edge__cross circle {
+  fill: var(--bg);
+  stroke: var(--viz-rejected-line, var(--viz-rejected));
+  stroke-width: 0.35;
+}
+.viz-edge__cross path {
+  stroke: var(--viz-rejected-line, var(--viz-rejected));
+  stroke-width: 0.4;
+  stroke-linecap: round;
+}
 .viz-badge rect {
   fill: var(--surface-2);
   stroke: var(--border-strong);
@@ -775,9 +818,15 @@
 .viz-scene__board {
   display: flex;
   flex: 0 1 auto;
-  max-height: 45%;
+  /* Dải mảng không được ép cây: dư nội dung thì cuộn trong dải. */
+  max-height: 40%;
   min-height: 72px;
   border-top: 1px solid var(--border);
+}
+.viz-board--compact .viz-board__caption {
+  /* Lời giải thích dưới cây xuống dòng, không cắt bằng "…". */
+  white-space: normal;
+  text-overflow: clip;
 }
 .viz-board--compact .viz-board__scroll {
   flex: 0 1 auto;
@@ -960,8 +1009,13 @@
   border: 2px dotted var(--viz-highlight-line, var(--viz-highlight));
 }
 .viz-bcell--muted {
-  /* Không dùng opacity (giữ tương phản chữ). */
-  background: var(--bg);
+  /* Không dùng opacity (giữ tương phản chữ). Gạch chéo nhẹ: ô đã bị loại. */
+  background: var(--bg)
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--border-strong) 35%, transparent) 5px 6px
+    );
   border: 1px dashed var(--border-strong);
   color: var(--text-faint);
 }
@@ -1509,8 +1563,8 @@
   margin: auto 0;
   padding: 0 var(--space-4) 0 var(--space-1);
   list-style: none;
-  font-size: var(--fs-xs);
-  line-height: 16px;
+  font-size: var(--viz-legend-fs, 14px);
+  line-height: calc(var(--viz-legend-lh, 22px) - 2px);
   color: var(--text-muted);
 }
 .viz-legend__item {
