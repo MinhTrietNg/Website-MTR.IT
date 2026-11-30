@@ -28,6 +28,9 @@ import { diffStats, lineDiff } from '@/lib/lineDiff';
 import NotFoundPage from './NotFoundPage';
 import './ExamProblemPage.css';
 
+/** Số thứ tự hiển thị của subtask: bỏ tiền tố nội bộ "st" của id. */
+const subtaskNo = (id: string): string => id.replace(/^st/i, '');
+
 export const KIND_LABEL: Record<ExamKind, string> = {
   hsg9: 'HSG lớp 9',
   hsg12: 'HSG THPT',
@@ -214,7 +217,7 @@ function SolutionCode({ st, base }: { st: ExamSubtask; base?: ExamSubtask }) {
           CodeBlock tự có khung cuộn `role="region"`; bản diff tự làm khung. */}
       <div id={boxId} className="xp-code-box">
         {full ? (
-          <CodeBlock source={st.solution.code} title={`Lời giải ${st.id}`} />
+          <CodeBlock source={st.solution.code} title={`Lời giải subtask ${subtaskNo(st.id)}`} />
         ) : (
           <pre
             className="xp-diff"
@@ -337,7 +340,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
         >
           <span className="xp-ladder__name">
             <Chevron />
-            Subtask {st.id} · {st.points} điểm
+            Subtask {subtaskNo(st.id)} · {st.points} điểm
           </span>
           <span className="xp-muted xp-ladder__state">
             {locked ? (
@@ -469,7 +472,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
               {exam.subtasks.map((st) => (
                 <tr key={st.id}>
                   <th scope="row" data-label="Subtask">
-                    {st.id}
+                    {subtaskNo(st.id)}
                   </th>
                   <td data-label="Điểm">{st.points}</td>
                   <td data-label="Ràng buộc">
@@ -504,7 +507,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
                 }
               />
               <span>
-                {st.id} ({st.points} điểm)
+                Subtask {subtaskNo(st.id)} ({st.points} điểm)
               </span>
             </label>
           ))}
@@ -584,7 +587,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
             <ol className="xp-bullets">
               {exam.strategy.steps.map((s, i) => (
                 <li key={i}>
-                  Subtask {s.subtask}: {s.minutes} phút
+                  Subtask {subtaskNo(s.subtask)}: {s.minutes} phút
                   {byId.get(s.subtask) ? ` (${byId.get(s.subtask)?.points} điểm)` : ''}
                 </li>
               ))}
