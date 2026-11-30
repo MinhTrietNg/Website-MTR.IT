@@ -31,6 +31,29 @@ int longestWindow(const vector<int>& a, long long S) {
 const A = [2, 1, 3, 2, 4, 1, 1, 3, 2, 1];
 const S = 7;
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -110,6 +133,17 @@ function buildTrace(): TraceStep[] {
           : `Vì ${sum} ≤ ${S} nên cửa sổ [${l}, ${r}] vẫn hợp lệ.`),
       { [r]: 'active' },
     );
+    // Câu hỏi ở r = 3, 7: sum sau khi đưa a[r] vào cửa sổ.
+    if (r === 3 || r === 7) {
+      attachPredict(
+        steps,
+        `r tiến tới ${r}. Sau \`sum += a[r]\`, \`sum\` bằng bao nhiêu?`,
+        String(sum),
+        [String(A[r]), String(sum - A[r]), String(sum - A[l])],
+        r === 3 ? 2 : 0,
+        `sum giữ tổng cả cửa sổ [${l}, ${r - 1}] là ${sum - A[r]}, cộng thêm a[${r}] = ${A[r]}; chưa co l ở dòng này.`,
+      );
+    }
     while (sum > S) {
       const removed = A[l];
       const oldL = l;
@@ -127,6 +161,7 @@ function buildTrace(): TraceStep[] {
       );
     }
     const len = r - l + 1;
+    const oldBest = best;
     if (len > best) {
       const old = best;
       best = len;
@@ -143,6 +178,19 @@ function buildTrace(): TraceStep[] {
         L('if (r - l + 1 > best)'),
         `Cửa sổ [${l}, ${r}] dài ${len}, không dài hơn best = ${best} ` +
           `(đoạn [${bestL}, ${bestL + best - 1}]) nên giữ nguyên.`,
+      );
+    }
+    // Câu hỏi ở r = 1, 5, 9: best sau khi so độ dài cửa sổ.
+    if (r === 1 || r === 5 || r === 9) {
+      attachPredict(
+        steps,
+        `Cửa sổ hiện là [${l}, ${r}], best đang là ${oldBest}. Sau bước này \`best\` bằng bao nhiêu?`,
+        String(best),
+        [String(r - l), String(len), String(oldBest), String(len + 1)],
+        r === 1 ? 0 : r === 5 ? 1 : 2,
+        len > oldBest
+          ? `Độ dài là r - l + 1 = ${len} (nhớ +1), lớn hơn ${oldBest} nên best được cập nhật.`
+          : `Độ dài r - l + 1 = ${len} không lớn hơn ${oldBest} nên điều kiện \`>\` sai, best giữ nguyên.`,
       );
     }
   }

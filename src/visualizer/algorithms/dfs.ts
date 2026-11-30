@@ -1,4 +1,9 @@
-import type { AlgorithmVisualization, StructureView, VizGraph } from '../types';
+import type {
+  AlgorithmVisualization,
+  StructureView,
+  TraceStep,
+  VizGraph,
+} from '../types';
 import {
   TraceRecorder,
   arrayView,
@@ -50,8 +55,51 @@ const graph: VizGraph = {
   ],
 };
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace() {
   const L = lineFinder(code);
+  // Đếm số lần gặp bước "quyết định" để chỉ hỏi ở vài lần (2, 4, 6, 8).
+  let decisions = 0;
+  const askDecision = (u: string, v: string) => {
+    decisions++;
+    if (decisions % 2 !== 0 || decisions > 8) return;
+    const skip = visited[v];
+    const skipText = `Bỏ qua ${v} (\`continue\`)`;
+    const callText = `Gọi \`dfs(${v})\``;
+    const backText = `Quay lui khỏi \`dfs(${u})\``;
+    attachPredict(
+      rec.steps,
+      `\`dfs(${u})\` đang xét đỉnh kề ${v}. Bước kế tiếp là gì?`,
+      skip ? skipText : callText,
+      [skip ? callText : skipText, backText],
+      (decisions / 2) % 3,
+      skip
+        ? `visited[${v}] đã bằng 1 từ trước, nên lệnh \`continue\` bỏ qua ${v} và xét đỉnh kề kế.`
+        : `visited[${v}] = 0 nên DFS đi sâu ngay xuống ${v}, chưa xét các đỉnh kề còn lại của ${u}.`,
+    );
+  };
   const adj = buildAdjacency(graph);
   const ids = graph.nodes.map((n) => n.id);
   const rec = new TraceRecorder(graph);
@@ -90,11 +138,13 @@ function buildTrace() {
       rec.snap(L('for (int v : adj[u])'), `Xét đỉnh kề ${v} của ${u}.`, view(), { u, v });
       if (visited[v]) {
         rec.snap(L('if (visited[v]) continue'), `visited[${v}] = 1 nên đỉnh ${v} đã thăm, bỏ qua.`, view(v), { u, v });
+        askDecision(u, v);
         if (prev !== 'tree') rec.edges[edgeId] = 'muted';
         continue;
       }
       rec.edges[edgeId] = 'tree';
       rec.snap(L('dfs(v);'), `Đỉnh ${v} chưa thăm nên đi sâu xuống: gọi dfs(${v}).`, view(), { u, v });
+      askDecision(u, v);
       dfs(v, u);
       rec.nodes[u] = 'active';
       rec.snap(L('dfs(v);'), `Lời gọi dfs(${v}) kết thúc, quay lui về dfs(${u}). Xét tiếp các đỉnh kề còn lại của ${u}.`, view(), { u, v });

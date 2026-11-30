@@ -46,6 +46,24 @@ const CAP = 6;
 const INPUT = [4, 7, 2, 9, 5, 8];
 const POPS = 3;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 const pid = (p: number): string => `p${p}`;
 const eid = (child: number): string => `e${child}`;
 
@@ -92,6 +110,7 @@ function buildTrace(): TraceStep[] {
   let sz = 0;
   const popped: number[] = [];
   const steps: TraceStep[] = [];
+  let upCmp = 0; // số lần so sánh với cha trong sift-up, để chọn điểm dừng
 
   const snap = (
     line: number | number[],
@@ -206,6 +225,24 @@ function buildTrace(): TraceStep[] {
         break;
       }
       const p = Math.floor(i / 2);
+      upCmp += 1;
+      // Điểm dừng sift-up: lần so sánh với cha thứ 4 và thứ 7.
+      const askUp = (): void => {
+        if (upCmp !== 4 && upCmp !== 7) return;
+        const swapIt = `Đổi chỗ ${x} với cha h[${p}]`;
+        const stopIt = `Dừng: cha ≥ ${x}`;
+        const up = h[p] < h[i];
+        askNext(
+          steps[steps.length - 1],
+          `\`${x}\` đang ở \`h[${i}]\`, cha là \`h[${p}] = ${h[p]}\`. Sift-up làm gì?`,
+          up ? swapIt : stopIt,
+          [up ? stopIt : swapIt, `Đổi chỗ ${x} với con h[${2 * i}]`],
+          upCmp === 4 ? 0 : 2,
+          up
+            ? `Cha ${h[p]} < ${x} là sai quy tắc max-heap nên đổi. Sift-up chỉ so với cha.`
+            : `Cha ${h[p]} ≥ ${x} nên tính chất heap đã đúng, dừng.`,
+        );
+      };
       if (!(h[p] < h[i])) {
         snap(
           L('while (i > 1'),
@@ -213,6 +250,7 @@ function buildTrace(): TraceStep[] {
           { active: i, cmp: [p], edge: { child: i, state: 'active' } },
           { x: String(x), i: String(i) },
         );
+        askUp();
         break;
       }
       snap(
@@ -221,6 +259,7 @@ function buildTrace(): TraceStep[] {
         { active: i, cmp: [p], edge: { child: i, state: 'active' } },
         { x: String(x), i: String(i) },
       );
+      askUp();
       [h[p], h[i]] = [h[i], h[p]];
       snap(
         [L('swap(h[i / 2], h[i])'), L('i /= 2')],
@@ -243,6 +282,10 @@ function buildTrace(): TraceStep[] {
       { top: String(top) },
     );
     const last = sz;
+    // Ứng viên nhiễu: con lớn hơn của gốc (nhầm "đưa con lớn lên").
+    const bigKid = last >= 3 ? (h[3] > h[2] ? 3 : 2) : -1;
+    const bigKidText = bigKid > 0 ? `con lớn hơn h[${bigKid}] = ${h[bigKid]}` : '';
+    const kid2Text = last >= 2 ? `h[2] = ${h[2]}` : '';
     h[1] = h[sz];
     sz--;
     popped.push(top);
@@ -255,6 +298,17 @@ function buildTrace(): TraceStep[] {
       { active: 1, swapped: [1, 1], justPopped: true },
       { top: String(top), i: '1' },
     );
+    if (t === 0 && bigKid > 0) {
+      askNext(
+        steps[steps.length - 1],
+        `pop() lấy gốc \`${top}\` ra. Phần tử nào được đưa lên gốc \`h[1]\`?`,
+        `lá cuối h[${last}] = ${h[1]}`,
+        [bigKidText, kid2Text],
+        1,
+        `Đưa lá cuối h[${last}] lên gốc rồi giảm sz thì cây vẫn đầy đủ từ trái ` +
+          'sang phải; sau đó mới sift-down.',
+      );
+    }
     let i = 1;
     while (true) {
       if (2 * i > sz) {
@@ -278,7 +332,37 @@ function buildTrace(): TraceStep[] {
         { active: i, cmp: hasRight ? [c, c + 1] : [c] },
         { top: String(top), i: String(i), c: String(pick) },
       );
+      // Điểm dừng: chọn con ở gốc trong lần pop thứ hai (nhiễu: con còn lại, i).
+      if (t === 1 && i === 1 && hasRight) {
+        askNext(
+          steps[steps.length - 1],
+          `\`h[${i}] = ${h[i]}\` có hai con \`h[${c}] = ${h[c]}\` và ` +
+            `\`h[${c + 1}] = ${h[c + 1]}\`. Biến \`c\` bằng mấy?`,
+          String(pick),
+          [String(pick === c ? c + 1 : c), String(i)],
+          0,
+          `Chọn con lớn hơn (${h[pick]}), vì chỉ con lớn hơn mới làm cha được ` +
+            'của con còn lại.',
+        );
+      }
       c = pick;
+      // Điểm dừng: so sánh ở tầng 2 trong lần pop thứ hai.
+      const askDown = (): void => {
+        if (t !== 1 || i !== 2) return;
+        const stopIt = 'Dừng (break)';
+        const swapIt = `Đổi chỗ h[${i}] với h[${c}]`;
+        const ok = h[i] >= h[c];
+        askNext(
+          steps[steps.length - 1],
+          `\`h[${i}] = ${h[i]}\`, con được chọn là \`h[${c}] = ${h[c]}\`. Sift-down làm gì?`,
+          ok ? stopIt : swapIt,
+          [ok ? swapIt : stopIt, `Đổi chỗ h[${i}] với cha h[${Math.floor(i / 2)}]`],
+          2,
+          ok
+            ? `${h[i]} ≥ ${h[c]} nên cha đã không nhỏ hơn con, tính chất heap đúng.`
+            : `${h[i]} < ${h[c]}: cha nhỏ hơn con nên phải đổi xuống.`,
+        );
+      };
       if (h[i] >= h[c]) {
         snap(
           L('if (h[i] >= h[c]) break'),
@@ -286,6 +370,7 @@ function buildTrace(): TraceStep[] {
           { active: i, cmp: [c], edge: { child: c, state: 'active' } },
           { top: String(top), i: String(i), c: String(c) },
         );
+        askDown();
         break;
       }
       snap(
@@ -294,6 +379,7 @@ function buildTrace(): TraceStep[] {
         { active: i, cmp: [c], edge: { child: c, state: 'active' } },
         { top: String(top), i: String(i), c: String(c) },
       );
+      askDown();
       [h[i], h[c]] = [h[c], h[i]];
       snap(
         [L('swap(h[i], h[c])'), L('i = c;')],

@@ -33,6 +33,24 @@ int main() {
 const N1 = 5;
 const N2 = 4096;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -129,6 +147,19 @@ function buildTrace(): TraceStep[] {
       board1('active', i - 1),
       vars1(),
     );
+    // Điểm dừng: lần cộng thứ 3, hỏi s mới (nhiễu: gán s = i, quên cộng).
+    if (i === 3) {
+      askNext(
+        steps[steps.length - 1],
+        `Lệnh \`s += i\` sắp chạy với \`s = ${old}\`, \`i = ${i}\`. ` +
+          'Sau lệnh này `s` bằng mấy?',
+        String(s),
+        [String(i), String(old), String(old + i + 1)],
+        1,
+        `s += i nghĩa là s = s + i: lấy s cũ (${old}) cộng thêm i (${i}). ` +
+          'Lệnh này không thay s bằng i.',
+      );
+    }
     const oldI = i;
     i++;
     if (i <= N1) {
@@ -148,6 +179,16 @@ function buildTrace(): TraceStep[] {
           `nên vòng for dừng. Thân vòng đã chạy đúng ${N1} lần.`,
         board1('default', -1, `i = ${i} > n = ${N1}: thoát vòng for · s = ${s}`),
         vars1(),
+      );
+      askNext(
+        steps[steps.length - 1],
+        `Vừa xong thân vòng với \`i = ${oldI}\`. Máy chạy \`i++\` rồi kiểm ` +
+          '`i <= n`. Chuyện gì xảy ra?',
+        `i = ${i}, vòng for dừng`,
+        [`i = ${oldI}, vòng for dừng`, `i = ${i}, chạy thêm một vòng`],
+        2,
+        `i++ đưa i lên ${i}; ${i} <= ${N1} sai nên thoát vòng. Thân vòng đã ` +
+          `chạy với i từ 1 đến ${N1}.`,
       );
     }
   }
@@ -237,6 +278,16 @@ function buildTrace(): TraceStep[] {
         board2('none', `n = 0: thoát vòng while · cnt = ${cnt}`),
         vars2(),
       );
+      askNext(
+        steps[steps.length - 1],
+        `Sau vòng ${round}, \`n = ${n}\`. Máy kiểm \`while (n > 0)\`. ` +
+          'Chuyện gì xảy ra?',
+        n > 0 ? 'Chạy thêm một vòng nữa' : 'Vòng while dừng',
+        [n > 0 ? 'Vòng while dừng' : 'Chạy thêm một vòng nữa'],
+        1,
+        `${n} > 0 là ${n > 0 ? 'đúng' : 'sai'}. Mỗi vòng bỏ một chữ số, ` +
+          'nên khi n hết chữ số thì vòng dừng.',
+      );
       break;
     }
     const old = n;
@@ -254,6 +305,22 @@ function buildTrace(): TraceStep[] {
       board2('n'),
       vars2(),
     );
+    // Điểm dừng: lần chia đầu tiên (nhiễu: chia số thực, làm tròn, nhầm với %).
+    if (round === 1) {
+      askNext(
+        steps[steps.length - 1],
+        `Lệnh \`n /= 10\` sắp chạy với \`n = ${old}\`. Sau lệnh này \`n\` bằng mấy?`,
+        String(n),
+        [
+          (old / 10).toFixed(1).replace('.', ','),
+          String(Math.round(old / 10)),
+          String(old % 10),
+        ],
+        0,
+        `n và 10 đều là số nguyên nên phép chia bỏ phần lẻ: ${old} / 10 = ${n}. ` +
+          `Chữ số cuối ${old % 10} mất đi.`,
+      );
+    }
     const oc = cnt;
     cnt++;
     cHist[round] = cnt;
@@ -266,6 +333,16 @@ function buildTrace(): TraceStep[] {
       board2('cnt'),
       vars2(),
     );
+    if (round === 2) {
+      askNext(
+        steps[steps.length - 1],
+        `Lệnh \`cnt++\` sắp chạy với \`cnt = ${oc}\`. Sau lệnh này \`cnt\` bằng mấy?`,
+        String(cnt),
+        [String(oc), String(oc + 2), '1'],
+        3,
+        `cnt++ nghĩa là cnt = cnt + 1, nên cnt tăng đúng 1: từ ${oc} lên ${cnt}.`,
+      );
+    }
   }
   push(
     [L('cout << "So chu so = "'), L('return 0;')],

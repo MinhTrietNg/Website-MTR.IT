@@ -50,6 +50,29 @@ const L = (needle: string): number => {
 const DATA = [7, 3, 8, 5, 1, 6, 2, 4];
 const N = DATA.length;
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
   const a = DATA.slice();
@@ -57,6 +80,7 @@ function buildTrace(): TraceStep[] {
   const tmp: (number | null)[] = Array<number | null>(N).fill(null);
   let cmpMerge = 0;
   let cmpIns = 0;
+  let detailCmp = 0; // số lần so sánh trộn có chụp bước
 
   // Trạng thái hiển thị, đặt lại trước mỗi snapshot.
   let aSt: CellState[] = [];
@@ -188,6 +212,27 @@ function buildTrace(): TraceStep[] {
       cmpMerge += 1;
       const ai = a[i];
       const aj = a[j];
+      // Câu hỏi ở lần so sánh trộn (có chụp) thứ 2, 6, 10: lấy số nào vào tmp?
+      if (detail) detailCmp += 1;
+      const askMerge = detail && (detailCmp === 2 || detailCmp === 6 || detailCmp === 10);
+      const leftText = `${ai} (a[${i}], nửa trái)`;
+      const rightText = `${aj} (a[${j}], nửa phải)`;
+      const prompt =
+        `Trộn [${l}, ${m}] và [${m + 1}, ${r}]: so a[${i}] = ${ai} với a[${j}] = ${aj}. ` +
+        `Số nào được chép vào \`tmp[${k}]\`?`;
+      const mergeQ = () => {
+        if (!askMerge) return;
+        attachPredict(
+          steps,
+          prompt,
+          ai <= aj ? leftText : rightText,
+          [ai <= aj ? rightText : leftText],
+          detailCmp === 6 ? 1 : 0,
+          ai <= aj
+            ? `Điều kiện \`a[i] <= a[j]\` đúng (${ai} ≤ ${aj}) nên lấy số của nửa trái; khi bằng nhau cũng lấy nửa trái để giữ ổn định.`
+            : `${ai} > ${aj} nên điều kiện sai, rơi vào nhánh \`else\`: lấy số nhỏ hơn ở nửa phải.`,
+        );
+      };
       if (ai <= aj) {
         tmp[k] = ai;
         k += 1;
@@ -200,6 +245,7 @@ function buildTrace(): TraceStep[] {
             k - 1,
             i - 1,
           );
+        mergeQ();
       } else {
         tmp[k] = aj;
         k += 1;
@@ -212,6 +258,7 @@ function buildTrace(): TraceStep[] {
             k - 1,
             j - 1,
           );
+        mergeQ();
       }
     }
     const leftOver = i <= m;
@@ -316,6 +363,17 @@ function buildTrace(): TraceStep[] {
       [L('while (j >= 0 && b[j] > key)'), L('b[j + 1] = key;')],
       `${moved}. Đặt ${key} vào b[${j + 1}]. Lượt này tốn ${used} phép so sánh.`,
     );
+    // Câu hỏi ở lượt i = 3 và 6: key được đặt vào ô nào?
+    if (i === 3 || i === 6) {
+      attachPredict(
+        steps,
+        `Chèn key = ${key} vào đoạn đã tăng b[0..${i - 1}]. key sẽ nằm ở ô nào?`,
+        `b[${j + 1}]`,
+        [`b[${Math.max(j, 0)}]`, `b[${i}]`, `b[${j + 2 <= i ? j + 2 : 0}]`],
+        i === 3 ? 2 : 1,
+        `Mọi số lớn hơn ${key} đứng trước được đẩy sang phải một ô; vòng dừng ở j = ${j} nên key nằm ngay sau đó, tại b[${j + 1}].`,
+      );
+    }
   }
 
   aDone();

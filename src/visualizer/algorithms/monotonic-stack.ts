@@ -45,6 +45,24 @@ const L = (needle: string): number => {
 // Dãy 10 số: có hai số 5 bằng nhau và một lần bật liền 4 phần tử
 const A = [2, 7, 3, 1, 5, 5, 4, 9, 6, 8];
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const n = A.length;
   const steps: TraceStep[] = [];
@@ -144,16 +162,45 @@ function buildTrace(): TraceStep[] {
     'Duyệt a[] từ trái sang phải',
   );
 
+  // Điểm dừng "vòng while làm gì tiếp": bật hay dừng (nhiễu: ghi giá trị thay chỉ số).
+  const askWhile = (i: number, t: number, slot: number): void => {
+    const pop = `Bật ${t}, ghi nxt[${t}] = ${i}`;
+    const stop = `Dừng bật (rồi đẩy ${i})`;
+    const popVal = `Bật ${t}, ghi nxt[${t}] = ${A[i]}`;
+    const willPop = A[t] < A[i];
+    askNext(
+      steps[steps.length - 1],
+      `\`i = ${i}\` (a = ${A[i]}), đỉnh stack là \`${t}\` (a = ${A[t]}). ` +
+        'Vòng while làm gì tiếp?',
+      willPop ? pop : stop,
+      willPop ? [stop, popVal] : [pop, popVal],
+      slot,
+      willPop
+        ? `a[${t}] = ${A[t]} < ${A[i]} nên ${i} là phần tử lớn hơn gần nhất của ${t}. ` +
+            `nxt lưu chỉ số ${i}, không lưu giá trị ${A[i]}.`
+        : `a[${t}] = ${A[t]} không nhỏ hơn hẳn a[${i}] = ${A[i]} (điều kiện dùng <), ` +
+            'nên vòng while dừng.',
+    );
+  };
+  const askedPop = new Set<number>(); // các thứ tự bật trong một vòng i đã hỏi
+  let askedEqual = false;
+  let askedClean = false;
+
   for (let i = 0; i < n; i++) {
     const vars = (): Record<string, string> => ({
       i: String(i),
       'a[i]': String(A[i]),
       top: st.length ? String(st[st.length - 1]) : '—',
     });
+    let popIdx = 0; // thứ tự lần bật trong vòng i này
     while (st.length > 0 && A[st[st.length - 1]] < A[i]) {
       const t = st[st.length - 1];
       nxt[t] = i;
       st.pop();
+      const askHere = popIdx >= 1 && popIdx <= 2 && !askedPop.has(popIdx);
+      if (askHere) askedPop.add(popIdx);
+      const slotHere = popIdx === 1 ? 0 : 2;
+      popIdx += 1;
       snap(
         [L('while (!st.empty() && a[st.top()]'), L('nxt[st.top()] = i'), L('st.pop()')],
         `a[top] = a[${t}] = ${A[t]} < a[${i}] = ${A[i]}: phần tử lớn hơn gần ` +
@@ -164,6 +211,7 @@ function buildTrace(): TraceStep[] {
         `i = ${i}: bật ${t}`,
         { ...vars(), popped: String(t) },
       );
+      if (askHere) askWhile(i, t, slotHere);
     }
     if (st.length === 0) {
       snap(
@@ -188,6 +236,10 @@ function buildTrace(): TraceStep[] {
         `i = ${i}: dừng bật`,
         vars(),
       );
+      if (A[t] === A[i] && !askedEqual) {
+        askedEqual = true;
+        askWhile(i, t, 1);
+      }
     }
     st.push(i);
     snap(
@@ -202,6 +254,8 @@ function buildTrace(): TraceStep[] {
 
   while (st.length > 0) {
     const t = st[st.length - 1];
+    const before = stackText();
+    const below = st.length > 1 ? st[st.length - 2] : t + 1;
     nxt[t] = -1;
     st.pop();
     snap(
@@ -212,6 +266,19 @@ function buildTrace(): TraceStep[] {
       `Dọn stack: bật ${t}`,
       { top: String(t) },
     );
+    // Điểm dừng: lần dọn stack đầu tiên (nhiễu: chỉ số bên dưới, n, 0).
+    if (!askedClean) {
+      askedClean = true;
+      askNext(
+        steps[steps.length - 1],
+        `Hết vòng for, stack còn ${before}. Bước kế ghi \`nxt[${t}]\` bằng mấy?`,
+        '-1',
+        [String(below), String(n), '0'],
+        2,
+        `Không còn phần tử nào phía sau bật được ${t}, tức bên phải không có số ` +
+          `lớn hơn a[${t}] = ${A[t]}. Quy ước ghi -1.`,
+      );
+    }
   }
 
   const ans = nxt.map((v) => (v === null || v === -1 ? -1 : A[v]));

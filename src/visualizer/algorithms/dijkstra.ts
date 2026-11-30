@@ -1,4 +1,9 @@
-import type { AlgorithmVisualization, StructureView, VizGraph } from '../types';
+import type {
+  AlgorithmVisualization,
+  StructureView,
+  TraceStep,
+  VizGraph,
+} from '../types';
 import {
   INF_TEXT,
   TraceRecorder,
@@ -62,8 +67,34 @@ interface PqEntry {
   u: string;
 }
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace() {
   const L = lineFinder(code);
+  // Đếm lần lấy phần tử khỏi pq và lần xét cạnh; chỉ hỏi ở vài lần.
+  let pops = 0;
+  let relaxes = 0;
   const adj = buildAdjacency(graph);
   const ids = graph.nodes.map((n) => n.id);
   const rec = new TraceRecorder(graph);
@@ -111,12 +142,24 @@ function buildTrace() {
   while (pq.length > 0) {
     const top = pq[0];
     const { d, u } = top;
+    // Câu hỏi lần lấy thứ 2 và 5: nhiễu là đỉnh nhãn nhỏ nhất, phần tử thứ hai
+    pops++;
+    const askPop = pops === 2 || pops === 5;
+    const pair = (e: PqEntry) => `(${e.d}, ${e.u})`;
+    const byLabel = [...pq].sort((a, b) => Number(a.u) - Number(b.u))[0];
+    const popWrong = [byLabel, pq[1], pq[pq.length - 1]]
+      .filter((e): e is PqEntry => e !== undefined)
+      .map(pair);
+    const popPrompt = 'Cặp (dist, đỉnh) nào được lấy ra khỏi `priority_queue` tiếp theo?';
+    const popExplain = `\`greater<>\` làm pq thành min-heap: luôn lấy cặp có dist nhỏ nhất (${d}), không phải đỉnh có nhãn nhỏ nhất hay cặp vừa đẩy vào.`;
     if (d > dist[u]) {
       rec.snap(popLines, `Phần tử lỗi thời: lấy (${d}, ${u}) nhỏ nhất ra khỏi priority_queue, nhưng d = ${d} > dist[${u}] = ${dist[u]}. Đỉnh ${u} đã được chốt bằng đường ngắn hơn, nên bỏ qua (continue). Không xóa được phần tử cũ khi nới nên cặp này vẫn nằm lại trong hàng đợi.`, view(u, { entry: top, state: 'removed' }), { d: String(d), u });
+      if (askPop) attachPredict(rec.steps, popPrompt, pair(top), popWrong, pops % 3, popExplain);
       pq.shift();
       continue;
     }
     rec.snap(popLines.slice(0, 2), `Lấy (${d}, ${u}) nhỏ nhất ra khỏi priority_queue.`, view(undefined, { entry: top, state: 'removed' }), { d: String(d), u });
+    if (askPop) attachPredict(rec.steps, popPrompt, pair(top), popWrong, pops % 3, popExplain);
     pq.shift();
     rec.nodes[u] = 'active';
     rec.snap(popLines[2], `d = dist[${u}] = ${d}, phần tử còn hợp lệ. Khoảng cách tới ${u} đã chốt, vì mọi phần tử còn lại trong hàng đợi đều ≥ ${d} và trọng số dương. Xét các cạnh ra khỏi ${u}.`, view(u), { d: String(d), u });
@@ -124,6 +167,24 @@ function buildTrace() {
       const prev = rec.edges[edgeId];
       const vars = { d: String(d), u, v, w: String(w) };
       const cand = dist[u] + w;
+      // Câu hỏi ở lần xét cạnh thứ 3, 6, 9: dist[v] sau bước này bằng mấy?
+      relaxes++;
+      const askRelax = relaxes % 3 === 0 && relaxes <= 9;
+      const oldDist = dist[v];
+      const relaxQ = () => {
+        if (!askRelax) return;
+        const ok = cand < oldDist;
+        attachPredict(
+          rec.steps,
+          `Xét cạnh (${u}, ${v}) trọng số ${w}. Sau bước này \`dist[${v}]\` bằng bao nhiêu?`,
+          fmt(Math.min(oldDist, cand)),
+          [String(w), fmt(oldDist), String(cand), String(cand + 1)],
+          relaxes / 3,
+          ok
+            ? `\`dist[${u}] + w\` = ${dist[u]} + ${w} = ${cand} nhỏ hơn ${fmt(oldDist)} nên nới được; cần cộng dist[${u}], không chỉ lấy trọng số cạnh.`
+            : `${dist[u]} + ${w} = ${cand} không nhỏ hơn dist[${v}] = ${fmt(oldDist)}, nên điều kiện \`if\` sai và dist[${v}] giữ nguyên.`,
+        );
+      };
       if (cand < dist[v]) {
         const before = fmt(dist[v]);
         const old = parentEdge[v];
@@ -143,6 +204,7 @@ function buildTrace() {
           view(v, { entry, state: 'new' }),
           vars,
         );
+        relaxQ();
       } else {
         if (prev !== 'tree') rec.edges[edgeId] = 'active';
         const why = rec.nodes[v] === 'done' ? ` Đỉnh ${v} đã chốt từ trước.` : '';
@@ -152,6 +214,7 @@ function buildTrace() {
           view(v),
           vars,
         );
+        relaxQ();
         if (prev !== 'tree') rec.edges[edgeId] = prev === 'rejected' ? 'rejected' : 'muted';
       }
     }

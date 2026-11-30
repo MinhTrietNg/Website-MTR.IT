@@ -26,6 +26,24 @@ int main() {
 
 const A = [4, 9, 2, 9, 5, 11, 3, 11, 7, 6];
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -108,15 +126,37 @@ function buildTrace(): TraceStep[] {
       'Không đặt best = 0, vì nếu mảng toàn số âm thì đáp án sẽ sai.',
     'default',
   );
+  // Điểm dừng ở bước so sánh: chỉ hỏi tại i = 3 và i = 7 (có ca bằng nhau).
+  const askCompare = (v: number, b: number, p: number): void => {
+    if (i !== 3 && i !== 7) return;
+    const yes = `Đúng: vào if, best = ${v}, pos = ${i}`;
+    const no = `Sai: bỏ qua, giữ best = ${b}, pos = ${p}`;
+    askNext(
+      steps[steps.length - 1],
+      `Xét \`i = ${i}\`: \`a[${i}] = ${v}\`, đang có \`best = ${b}\`. ` +
+        'Điều kiện `a[i] > best` cho kết quả gì?',
+      v > b ? yes : no,
+      [v > b ? no : yes],
+      i,
+      v === b
+        ? `Hai số bằng nhau nên ${v} > ${b} là sai. Code dùng > chứ không phải >=, ` +
+            `nên pos giữ vị trí xuất hiện đầu tiên.`
+        : v > b
+          ? `${v} lớn hơn hẳn ${b} nên vào if và cập nhật cả best lẫn pos.`
+          : `${v} nhỏ hơn ${b} nên bỏ qua, best và pos giữ nguyên.`,
+    );
+  };
   for (i = 1; i < n; i++) {
     const v = A[i];
     if (v > best) {
       const old = best;
+      const oldPos = pos;
       snap(
         [L('for (int i = 1;'), L('if (a[i] > best)')],
         `i = ${i}: so sánh a[${i}] = ${v} với best = ${old}. ${v} > ${old} là ĐÚNG ` +
           'nên vào trong if.',
       );
+      askCompare(v, old, oldPos);
       best = v;
       pos = i;
       bestHist[i] = best;
@@ -127,6 +167,23 @@ function buildTrace(): TraceStep[] {
         'swap',
         true,
       );
+      // Điểm dừng: hai lệnh gán trong if ở i = 5 (nhiễu: quên gán pos, đảo chỗ).
+      if (i === 5) {
+        askNext(
+          steps[steps.length - 1],
+          `\`a[${i}] = ${v}\` > \`best = ${old}\` nên vào trong if. ` +
+            'Sau hai lệnh gán, `best` và `pos` là gì?',
+          `best = ${best}, pos = ${pos}`,
+          [
+            `best = ${best}, pos = ${oldPos}`,
+            `best = ${pos}, pos = ${best}`,
+            `best = ${old}, pos = ${pos}`,
+          ],
+          2,
+          `best nhận giá trị a[i] = ${v}, còn pos nhận chỉ số i = ${i}. ` +
+            'Phải gán cả hai, nếu không pos sẽ trỏ sai ô.',
+        );
+      }
     } else {
       bestHist[i] = best;
       snap(
@@ -137,6 +194,7 @@ function buildTrace(): TraceStep[] {
               `phải >=, nên pos giữ vị trí xuất hiện đầu tiên là ${pos}.`
             : `${v} > ${best} là SAI nên bỏ qua; best và pos giữ nguyên.`),
       );
+      askCompare(v, best, pos);
     }
   }
   snap(
@@ -150,6 +208,19 @@ function buildTrace(): TraceStep[] {
     `In ra "Lon nhat: ${best} tai vi tri ${pos}". Số ${best} có ở ô ${pos} và ô 7. ` +
       `Chương trình in vị trí đầu tiên là ${pos}, vì chỉ cập nhật khi gặp số lớn hơn hẳn best.`,
     'default',
+  );
+  // Điểm dừng: dòng in ra (nhiễu: vị trí cuối của best, đếm chỉ số từ 1).
+  askNext(
+    steps[steps.length - 1],
+    'Vòng for đã dừng. Chương trình in ra dòng nào?',
+    `Lon nhat: ${best} tai vi tri ${pos}`,
+    [
+      `Lon nhat: ${best} tai vi tri ${A.lastIndexOf(best)}`,
+      `Lon nhat: ${best} tai vi tri ${pos + 1}`,
+    ],
+    1,
+    `pos chỉ đổi khi gặp số lớn hơn hẳn best, nên giữ lần xuất hiện đầu tiên của ` +
+      `${best}. Chỉ số mảng tính từ 0.`,
   );
   return steps;
 }

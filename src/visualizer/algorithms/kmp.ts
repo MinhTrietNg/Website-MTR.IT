@@ -50,6 +50,24 @@ const PAT = 'ABABCABAB';
 const TEXT = 'AABABABCABAB';
 const COLS = 12;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
   const m = PAT.length;
@@ -70,6 +88,8 @@ function buildTrace(): TraceStep[] {
   let vars: Record<string, string> = {};
 
   const q = (c: string) => `'${c}'`;
+  let phase1Back = 0; // số lần lùi j ở giai đoạn 1
+  let askedJump = false;
 
   const snap = (line: number | number[], description: string) => {
     const tCells: BoardCell[] = [];
@@ -175,6 +195,20 @@ function buildTrace(): TraceStep[] {
         `s[${i}] = ${q(PAT[i])} ≠ s[${j}] = ${q(PAT[j])}: không nối dài được biên dài ${j}. ` +
           `Lùi về biên dài nhất kế tiếp: j = pi[${j - 1}] = ${nj} (ô pi được tô).`,
       );
+      // Điểm dừng: lần lùi đầu tiên ở giai đoạn 1 (nhiễu: giảm j đi 1, giữ j).
+      phase1Back += 1;
+      if (phase1Back === 1) {
+        askNext(
+          steps[steps.length - 1],
+          `\`s[${i}] = ${q(PAT[i])}\` ≠ \`s[${j}] = ${q(PAT[j])}\`. ` +
+            'Lệnh `j = pi[j - 1]` đặt j bằng mấy?',
+          String(nj),
+          [String(j - 1), String(j), String(pi[j])],
+          0,
+          `Biên dài nhất kế tiếp của s[0..${j - 1}] là pi[${j - 1}] = ${nj}; ` +
+            'KMP lùi theo pi chứ không giảm j từng đơn vị.',
+        );
+      }
       j = nj;
       cj = j;
     }
@@ -195,6 +229,21 @@ function buildTrace(): TraceStep[] {
             `(${PAT.slice(0, j)} vừa là tiền tố vừa là hậu tố của ${PAT.slice(0, i + 1)}).`
         : `s[${i}] = ${q(PAT[i])} ≠ s[0] = ${q(PAT[0])} và không còn biên nào để lùi, nên pi[${i}] = 0.`,
     );
+    // Điểm dừng: pi[3] (nhiễu: quên j++, đặt 0, nhầm với i).
+    if (i === 3) {
+      const jb = match ? j - 1 : j;
+      askNext(
+        steps[steps.length - 1],
+        `So \`s[${i}] = ${q(PAT[i])}\` với \`s[${jb}] = ${q(PAT[jb])}\`. ` +
+          `Sau bước này \`pi[${i}]\` bằng mấy?`,
+        String(j),
+        [String(jb), '0', String(i)],
+        2,
+        match
+          ? `Hai ký tự bằng nhau nên j++ thành ${j}: biên dài thêm 1 ký tự.`
+          : `Hai ký tự khác nhau và j = 0 nên pi[${i}] = 0.`,
+      );
+    }
   }
   ci = -1;
   patSt = {};
@@ -246,6 +295,20 @@ function buildTrace(): TraceStep[] {
             : `Đoạn ${PAT.slice(0, j)} đã khớp có pi[${j - 1}] = 0 (không có biên), ` +
               `nên j = 0 và bắt đầu lại từ đầu mẫu, vẫn không lùi i.`),
       );
+      // Điểm dừng: lần nhảy đầu tiên giữ lại được biên (nhiễu: về 0, lùi 1).
+      if (nj > 0 && !askedJump) {
+        askedJump = true;
+        askNext(
+          steps[steps.length - 1],
+          `\`t[${i}] = ${q(TEXT[i])}\` ≠ \`p[${j}] = ${q(PAT[j])}\`, đang có ` +
+            `\`j = ${j}\`. j nhảy về mấy?`,
+          String(nj),
+          ['0', String(j - 1), String(j)],
+          3,
+          `Đoạn ${PAT.slice(0, j)} đã khớp có pi[${j - 1}] = ${nj}: ${nj} ký tự cuối ` +
+            `trùng p[0..${nj - 1}], nên giữ lại ${nj} ký tự thay vì về 0.`,
+        );
+      }
       j = nj;
       offset = i - j;
       cj = j;
@@ -297,6 +360,18 @@ function buildTrace(): TraceStep[] {
         L('res.push_back(i - m + 1);'),
         `j = m = ${m}: cả mẫu đã khớp với t[${pos}..${i}]. Ghi nhận vị trí ${i} - ${m} + 1 = ${pos}.`,
       );
+      if (res.length === 1) {
+        askNext(
+          steps[steps.length - 1],
+          `Cả mẫu vừa khớp, kết thúc tại \`i = ${i}\` (\`m = ${m}\`). ` +
+            'Vị trí ghi vào `res` là bao nhiêu?',
+          String(pos),
+          [String(i - m), String(i), String(pos + 1)],
+          1,
+          `Mẫu dài ${m} kết thúc ở ${i} thì bắt đầu ở ${i} - ${m} + 1 = ${pos}; ` +
+            'quên +1 sẽ lệch một ô.',
+        );
+      }
       const nj = pi[j - 1];
       piSt = { [j - 1]: 'highlight' };
       vars = { i: String(i), j: String(nj) };

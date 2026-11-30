@@ -75,8 +75,33 @@ const OPS: Op[] = [
   { kind: 'unite', a: 2, b: 7 },
 ];
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  let compressions = 0; // số lần nén đường đã chụp
+  let merges = 0; // số phép unite gộp hai tập khác nhau
   const par: number[] = Array.from({ length: N + 1 }, (_, i) => i);
   const sz: number[] = Array<number>(N + 1).fill(1);
   let hlNodes: Record<string, NodeState> = {};
@@ -159,6 +184,18 @@ function buildTrace(): TraceStep[] {
           `bằng ${x} → ${r}, nên lần sau find(${x}) chỉ cần một bước.`,
         [x],
       );
+      // Câu hỏi ở lần nén đường thứ 1 và 3.
+      compressions++;
+      if (compressions === 1 || compressions === 3) {
+        attachPredict(
+          steps,
+          `\`find(${old})\` vừa trả về gốc. Dòng \`return par[x] = find(par[x])\` gán \`par[${x}]\` bằng bao nhiêu?`,
+          String(r),
+          [String(old), String(x)],
+          compressions === 1 ? 1 : 0,
+          `Lời gọi đệ quy trả về gốc ${r} của cả cây, nên ${x} được trỏ thẳng tới gốc thay vì cha cũ ${old}.`,
+        );
+      }
       delete hlEdges[`${x}-${old}`];
       hlEdges[`${x}-${r}`] = 'active';
     }
@@ -218,6 +255,24 @@ function buildTrace(): TraceStep[] {
     }
     let x = ra;
     let y = rb;
+    // Câu hỏi ở lần gộp thật thứ 3, 5, 7: gốc nào làm cha?
+    merges++;
+    const askMerge = merges === 3 || merges === 5 || merges === 7;
+    const big = sz[ra] < sz[rb] ? rb : ra;
+    const small = big === ra ? rb : ra;
+    const mergeQ = () => {
+      if (!askMerge) return;
+      attachPredict(
+        steps,
+        `Gốc a = ${ra} (sz = ${sz[ra]}), gốc b = ${rb} (sz = ${sz[rb]}). Sau phép gộp, gốc nào làm cha?`,
+        `Gốc ${big} làm cha của ${small}`,
+        [`Gốc ${small} làm cha của ${big}`],
+        merges === 5 ? 0 : 1,
+        sz[ra] === sz[rb]
+          ? `sz bằng nhau nên điều kiện \`sz[a] < sz[b]\` sai, không đổi chỗ: b = ${rb} gắn vào a = ${ra}.`
+          : `Gộp theo kích thước: gốc của tập lớn hơn (${big}) làm cha để cây không cao thêm.`,
+      );
+    };
     if (sz[x] < sz[y]) {
       [x, y] = [y, x];
       vars = { ...vars, a: String(x), b: String(y) };
@@ -225,12 +280,14 @@ function buildTrace(): TraceStep[] {
         L('if (sz[a] < sz[b])'),
         `sz[${y}] = ${sz[y]} < sz[${x}] = ${sz[x]} nên đổi chỗ a và b: gốc ${x} của tập lớn hơn sẽ làm cha.`,
       );
+      mergeQ();
     } else {
       snap(
         L('if (sz[a] < sz[b])'),
         `sz[${x}] = ${sz[x]} ≥ sz[${y}] = ${sz[y]} nên giữ nguyên. Cây gốc ${y} không lớn hơn nên ` +
           `được gắn vào gốc ${x}, nhờ đó chiều cao cây tăng chậm.`,
       );
+      mergeQ();
     }
     par[y] = x;
     hlEdges = { [`${y}-${x}`]: 'highlight' };

@@ -42,6 +42,24 @@ const L = (needle: string): number => {
 
 const FIB_N = 5;
 const BITS = 3;
+
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
 /** Viết số mũ bằng chữ số mũ Unicode (3 → ³) cho lời mô tả. */
 const sup = (k: number): string =>
   String(k)
@@ -125,6 +143,8 @@ function buildTrace(): TraceStep[] {
   const known: (number | null)[] = Array<number | null>(FIB_N + 1).fill(null);
   const cnt: number[] = Array<number>(FIB_N + 1).fill(0);
   let totalCalls = 0;
+  let rightCalls = 0; // số lần gọi vế phải fib(n - 2), để chọn điểm dừng
+  let backtracks = 0; // số lần gen(i) quay lui thử bit 1
 
   // Phần 2: mảng x, ngăn xếp gen, các dãy đã in.
   const x: number[] = Array<number>(BITS + 1).fill(-1);
@@ -215,6 +235,21 @@ function buildTrace(): TraceStep[] {
     const parentN = c.parent ? byId.get(c.parent)?.n ?? 0 : 0;
     const from = c.parent ? `fib(${parentN}) gọi fib(${n}). ` : '';
     const again = cnt[n] > 1 && n >= 2 ? ` fib(${n}) được gọi lần thứ ${cnt[n]} và phải tính lại từ đầu.` : '';
+    // Điểm dừng: lần đầu một lời gọi là vế phải fib(n - 2) của cha.
+    const isRight = c.parent !== null && byId.get(c.parent)?.kids[1] === id;
+    if (isRight) rightCalls += 1;
+    const askRight = (): void => {
+      if (!isRight || rightCalls !== 1) return;
+      askNext(
+        steps[steps.length - 1],
+        `\`fib(${parentN - 1})\` vừa trả về cho \`fib(${parentN})\`. Lời gọi kế tiếp là gì?`,
+        `Gọi fib(${n})`,
+        [`fib(${parentN}) trả về luôn`, `Gọi lại fib(${parentN - 1})`],
+        1,
+        'Lệnh `return fib(n - 1) + fib(n - 2)` cần cả hai vế: vế trái xong thì ' +
+          `mới gọi vế phải fib(${parentN} - 2) = fib(${n}).`,
+      );
+    };
     let res: number;
     if (n <= 1) {
       res = n;
@@ -224,12 +259,14 @@ function buildTrace(): TraceStep[] {
         L('if (n <= 1)'),
         `${from}Với n = ${n} ≤ 1, hàm dừng: trả về ngay ${res}, không gọi đệ quy nữa.${again}`,
       );
+      askRight();
     } else {
       snap(
         L('int fib(int n)'),
         `${from}Với n = ${n} > 1, chưa có kết quả ngay mà phải gọi fib(${n - 1}) rồi fib(${n - 2}). ` +
           `Trong lúc đó fib(${n}) tạm dừng, chờ trên stack.${again}`,
       );
+      askRight();
       const a = fib(c.kids[0]);
       nodeSt[id] = 'active';
       const b = fib(c.kids[1]);
@@ -243,6 +280,18 @@ function buildTrace(): TraceStep[] {
         `Hai lời gọi con của fib(${n}) đã xong: fib(${n - 1}) = ${a}, fib(${n - 2}) = ${b}. ` +
           `fib(${n}) trả về ${a} + ${b} = ${res} rồi rời khỏi stack.`,
       );
+      // Điểm dừng: giá trị trả về của fib(FIB_N - 1) (nhiễu: quên cộng, nhầm fib(n) = n).
+      if (n === FIB_N - 1) {
+        askNext(
+          steps[steps.length - 1],
+          `Hai lời gọi con của \`fib(${n})\` đã trả về. \`fib(${n})\` trả về mấy?`,
+          String(res),
+          [String(a), String(res + 1), String(n)],
+          3,
+          `fib(${n}) = fib(${n - 1}) + fib(${n - 2}) = ${a} + ${b}; hai giá trị con ` +
+            'đã ghi trên badge của hai đỉnh con.',
+        );
+      }
     }
     known[n] = res;
     stack.pop();
@@ -287,6 +336,20 @@ function buildTrace(): TraceStep[] {
         `gen(${i}): i = ${i} > n = ${BITS}, cả ${BITS} bit đã được chọn nên dừng. ` +
           `In dãy ${s} (dãy thứ ${printed.length}) rồi quay lui về gen(${i - 1}).`,
       );
+      // Điểm dừng: dãy thứ 5 (nhiễu: đọc ngược, đổi bit cuối, thiếu bit).
+      if (printed.length === 5) {
+        const rev = s.split('').reverse().join('');
+        const flip = s.slice(0, -1) + (s.endsWith('0') ? '1' : '0');
+        askNext(
+          steps[steps.length - 1],
+          `Bước kế \`gen(${i})\` chạy. Dãy nào được in ra?`,
+          s,
+          [rev, flip, s.slice(0, -1)],
+          0,
+          `i = ${i} > n nên in x[1..${BITS}] theo thứ tự từ x[1]; x[${BITS}] vừa ` +
+            'được gán ở bước trước.',
+        );
+      }
       genStack.pop();
       return;
     }
@@ -311,6 +374,26 @@ function buildTrace(): TraceStep[] {
         [L('x[i] = c;'), L('gen(i + 1);')],
         `gen(${i}): ${why} Tiền tố hiện tại là ${prefix}, gọi gen(${i + 1}) để điền tiếp.`,
       );
+      // Điểm dừng: lần quay lui đầu tiên ở một tầng thấp hơn tầng lá.
+      if (c === 1 && i < BITS) {
+        backtracks += 1;
+        if (backtracks === 1) {
+          askNext(
+            steps[steps.length - 1],
+            `Vừa in \`${printed[printed.length - 1]}\`. Bước kế, lời gọi nào ` +
+              'gán bit mới?',
+            `gen(${i}) gán x[${i}] = 1`,
+            [
+              `gen(${BITS}) gán x[${BITS}] = 2`,
+              `gen(${i + 1}) gán x[${i + 1}] = 1`,
+              `gen(1) gán x[1] = 1`,
+            ],
+            2,
+            `Các lời gọi từ gen(${i + 1}) trở xuống đã thử đủ 0 và 1 nên kết thúc; ` +
+              `quay lui về gen(${i}), nơi c = 1 chưa thử.`,
+          );
+        }
+      }
       gen(i + 1);
     }
     genStack.pop();

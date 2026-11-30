@@ -1,4 +1,9 @@
-import type { AlgorithmVisualization, StructureView, VizGraph } from '../types';
+import type {
+  AlgorithmVisualization,
+  StructureView,
+  TraceStep,
+  VizGraph,
+} from '../types';
 import {
   TraceRecorder,
   arrayView,
@@ -54,6 +59,29 @@ const graph: VizGraph = {
   ],
 };
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace() {
   const L = lineFinder(code);
   const adj = buildAdjacency(graph);
@@ -87,10 +115,26 @@ function buildTrace() {
     }
   }
 
+  // Đếm lần lấy khỏi queue và lần kiểm tra indeg; chỉ hỏi ở vài lần.
+  let pops = 0;
+  let checks = 0;
   while (q.length > 0) {
     const u = q[0];
     rec.nodes[u] = 'active';
     rec.snap(L('int u = q.front(); q.pop();'), `Lấy đỉnh ${u} ra khỏi queue.`, view(undefined, { 0: 'removed' }), { u });
+    pops++;
+    if (pops === 2 || pops === 4) {
+      const byLabel = [...q].sort((a, b) => Number(a) - Number(b))[0];
+      const notQueued = ids.find((id) => !q.includes(id) && !order.includes(id));
+      attachPredict(
+        rec.steps,
+        'Đỉnh nào được lấy ra khỏi `queue` tiếp theo?',
+        u,
+        [byLabel, q[q.length - 1], notQueued ?? ''].filter((x) => x !== ''),
+        pops === 2 ? 1 : 2,
+        '`queue` là FIFO: lấy đỉnh ở đầu hàng (vào sớm nhất), không phải đỉnh có nhãn nhỏ nhất hay đỉnh vừa được đẩy vào.',
+      );
+    }
     q.shift();
     order.push(u);
     rec.snap(L('order.push_back(u)'), `Thêm ${u} vào thứ tự topo, giờ là ${order.join(', ')}.`, view(), { u });
@@ -99,12 +143,24 @@ function buildTrace() {
       indeg[v]--;
       setBadge(v);
       rec.snap(L('indeg[v]--'), `Bỏ cung ${u} → ${v}: indeg[${v}] giảm còn ${indeg[v]}.`, view(v), { u, v });
+      // Câu hỏi ở lần kiểm tra thứ 3 và 6: v có vào queue không?
+      checks++;
+      const askCheck = checks === 3 || checks === 6;
+      const pushText = `Đẩy ${v} vào \`queue\``;
+      const waitText = `${v} chưa vào \`queue\`, còn phải chờ`;
+      const checkPrompt = `\`indeg[${v}]\` vừa giảm còn ${indeg[v]}. Bước kế tiếp là gì?`;
       if (indeg[v] === 0) {
         q.push(v);
         rec.nodes[v] = 'frontier';
         rec.snap(L('if (indeg[v] == 0) q.push(v)'), `indeg[${v}] = 0 nên mọi đỉnh phải đứng trước ${v} đã được xếp. Đẩy ${v} vào queue.`, view(v, { [q.length - 1]: 'new' }), { u, v });
+        if (askCheck) {
+          attachPredict(rec.steps, checkPrompt, pushText, [waitText, `Đẩy ${u} vào \`queue\``], checks === 3 ? 0 : 1, `indeg[${v}] = 0 nghĩa là mọi đỉnh phải đứng trước ${v} đã nằm trong order, nên ${v} sẵn sàng.`);
+        }
       } else {
         rec.snap(L('if (indeg[v] == 0) q.push(v)'), `indeg[${v}] = ${indeg[v]} > 0 nên đỉnh ${v} còn phải chờ đỉnh khác.`, view(v), { u, v });
+        if (askCheck) {
+          attachPredict(rec.steps, checkPrompt, waitText, [pushText, `Đẩy ${u} vào \`queue\``], checks === 3 ? 0 : 1, `indeg[${v}] = ${indeg[v]} > 0: vẫn còn ${indeg[v]} cung chưa xử lý đi vào ${v}, nên chưa được xếp ${v}.`);
+        }
       }
       rec.edges[edgeId] = 'tree';
     }

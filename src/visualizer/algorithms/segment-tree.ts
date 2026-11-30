@@ -48,6 +48,24 @@ const L = (needle: string): number => {
   return k + 1;
 };
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 const N = 8;
 const A0 = [3, 1, 4, 1, 5, 9, 2, 6];
 const Q: [number, number] = [2, 6];
@@ -205,9 +223,34 @@ function buildTrace(): TraceStep[] {
   );
 
   // get: trả về tổng phần giao của đoạn nút với [u, v].
+  // Điểm dừng ở lời gọi get thứ 4, 7, 9: ba trường hợp ngoài / trọn / giao một phần.
+  let getCalls = 0;
+  const askGet = (id: number): void => {
+    if (getCalls !== 4 && getCalls !== 7 && getCalls !== 9) return;
+    const [l, r] = SEG[id];
+    const [u, v] = Q;
+    const out = 'Trả về 0 (nằm ngoài)';
+    const take = `Lấy luôn t[${id}] = ${t[id]}`;
+    const half = 'Chia đôi, hỏi cả hai con';
+    const kind = v < l || r < u ? out : u <= l && r <= v ? take : half;
+    askNext(
+      steps[steps.length - 1],
+      `Bước kế thăm nút ${id} ${segText(id)}, đoạn truy vấn là [${u}, ${v}]. ` +
+        'Hàm `get` làm gì?',
+      kind,
+      [out, take, half],
+      getCalls,
+      kind === out
+        ? `${segText(id)} không giao [${u}, ${v}] nên trả về 0, khỏi đi xuống.`
+        : kind === take
+          ? `${segText(id)} nằm trọn trong [${u}, ${v}] nên dùng luôn t[${id}].`
+          : `${segText(id)} chỉ giao một phần với [${u}, ${v}] nên phải chia đôi.`,
+    );
+  };
   const get = (id: number, show: boolean): number => {
     const [l, r] = SEG[id];
     const [u, v] = Q;
+    if (show) getCalls += 1;
     stack.push(id);
     vars = { id: String(id), l: String(l), r: String(r), u: String(u), v: String(v), 'đã lấy': String(sum) };
     let res: number;
@@ -218,6 +261,7 @@ function buildTrace(): TraceStep[] {
           L('if (v < l || r < u) return 0;'),
           `Đoạn ${segText(id)} không giao [${u}, ${v}] nên nút ${id} trả về 0, không cần đi xuống các con của nó.`,
         );
+        askGet(id);
       }
       res = 0;
     } else if (u <= l && r <= v) {
@@ -229,6 +273,7 @@ function buildTrace(): TraceStep[] {
           L('if (u <= l && r <= v) return t[id];'),
           `Đoạn ${segText(id)} nằm trọn trong [${u}, ${v}] nên lấy luôn t[${id}] = ${t[id]}, không đi xuống. Tổng đã lấy là ${sum}.`,
         );
+        askGet(id);
       }
       res = t[id];
     } else {
@@ -238,6 +283,7 @@ function buildTrace(): TraceStep[] {
           [L('return get(2 * id'), L('+ get(2 * id + 1')],
           `Đoạn ${segText(id)} chỉ giao một phần với [${u}, ${v}] nên phải hỏi cả hai con: nút ${2 * id} ${segText(2 * id)} và nút ${2 * id + 1} ${segText(2 * id + 1)}.`,
         );
+        askGet(id);
       }
       const x = get(2 * id, show);
       const y = get(2 * id + 1, show);
@@ -298,6 +344,21 @@ function buildTrace(): TraceStep[] {
         goLeft ? L('if (pos <= m) update') : L('else update('),
         `m = ${m}, pos = ${pos} ${goLeft ? `≤ ${m} nên a[${pos}] thuộc nửa trái, đi xuống nút ${2 * id}` : `> ${m} nên a[${pos}] thuộc nửa phải, đi xuống nút ${2 * id + 1}`}. Nhánh còn lại không chứa pos nên giữ nguyên.`,
       );
+      // Điểm dừng: nút ở tầng 2 trên đường cập nhật (nhiễu: nhánh kia, cả hai).
+      if (id === 3 || id === 2) {
+        const down = goLeft ? 2 * id : 2 * id + 1;
+        const other = goLeft ? 2 * id + 1 : 2 * id;
+        askNext(
+          steps[steps.length - 1],
+          `\`update\` tới nút ${id} ${segText(id)}, \`pos = ${pos}\`. ` +
+            'Đi xuống nút nào?',
+          `Nút ${down}`,
+          [`Nút ${other}`, `Cả nút ${2 * id} và nút ${2 * id + 1}`],
+          1,
+          `m = (${l} + ${r}) / 2 = ${m}; pos = ${pos} ${goLeft ? '≤' : '>'} ${m} nên ` +
+            `vị trí ${pos} nằm ở nửa ${goLeft ? 'trái' : 'phải'}. Nhánh kia không đổi.`,
+        );
+      }
       update(goLeft ? 2 * id : 2 * id + 1);
       const before = t[id];
       t[id] = t[2 * id] + t[2 * id + 1];
@@ -306,6 +367,19 @@ function buildTrace(): TraceStep[] {
         L('// tính lại'),
         `Con của nút ${id} vừa đổi nên tính lại t[${id}] = ${t[2 * id]} + ${t[2 * id + 1]} = ${t[id]} (giá trị cũ là ${before}).`,
       );
+      // Điểm dừng: tính lại gốc (nhiễu: giữ giá trị cũ, chỉ lấy một con).
+      if (id === 1) {
+        askNext(
+          steps[steps.length - 1],
+          `Tính lại gốc: \`t[1] = t[2] + t[3]\`, trước đó \`t[1] = ${before}\`. ` +
+            '`t[1]` mới bằng mấy?',
+          String(t[id]),
+          [String(before), String(t[2 * id + 1]), String(t[2 * id])],
+          2,
+          `t[2] = ${t[2 * id]} và t[3] = ${t[2 * id + 1]} (vừa tính lại) đều ghi trên ` +
+            `badge, cộng lại được ${t[id]}.`,
+        );
+      }
     }
     stack.pop();
   };

@@ -47,6 +47,29 @@ void trace(int i) {
 /** Dãy ví dụ: có số 6 lặp lại và số 4 "đè" vào tails để thấy tails không phải LIS. */
 const A = [5, 2, 8, 6, 3, 6, 9, 7, 4, 10];
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -182,6 +205,20 @@ function buildTrace(): TraceStep[] {
       'a[i]': String(A[i]),
       last: String(last),
     });
+    // Câu hỏi ở i = 2, 6, 9: dp[i] sau vòng j bằng mấy?
+    if (i === 2 || i === 6 || i === 9) {
+      const prevMax = Math.max(...dp.slice(0, i));
+      attachPredict(
+        steps,
+        `Xét i = ${i}, a[${i}] = ${A[i]}. Sau vòng \`for j\`, \`dp[${i}]\` bằng bao nhiêu?`,
+        String(best),
+        [String(cands.length + 1), String(best - 1), String(prevMax + 1), String(best + 1)],
+        i === 2 ? 1 : i === 6 ? 2 : 0,
+        bestJ >= 0
+          ? `Chỉ nối được sau a[j] < ${A[i]}; trong số đó dp[${bestJ}] = ${dp[bestJ]} lớn nhất nên dp[${i}] = ${best}. Không phải đếm số phần tử nhỏ hơn.`
+          : `Không có a[j] nào nhỏ hơn ${A[i]} đứng trước nên ${A[i]} đứng một mình, dp[${i}] = 1.`,
+      );
+    }
 
     dp[i] = best;
     par[i] = bestJ;
@@ -244,6 +281,22 @@ function buildTrace(): TraceStep[] {
       it: String(pos),
       'tails.size()': String(tails.length),
     });
+    // Câu hỏi ở i = 5, 8: lower_bound trả về vị trí nào?
+    if (i === 5 || i === 8) {
+      let upper = 0;
+      while (upper < tails.length && tails[upper] <= A[i]) upper++;
+      const endText = `${tails.length} (end)`;
+      const posText = pos === tails.length ? endText : String(pos);
+      const upperText = upper === tails.length ? endText : String(upper);
+      attachPredict(
+        steps,
+        `tails = ${before}, a[${i}] = ${A[i]}. \`lower_bound\` trả về vị trí nào?`,
+        posText,
+        [upperText, String(Math.max(pos - 1, 0)), endText, String(pos + 1)],
+        i === 5 ? 0 : 1,
+        `lower_bound tìm số đầu tiên ≥ ${A[i]} (kể cả bằng), không phải số đầu tiên > ${A[i]} như upper_bound.`,
+      );
+    }
 
     const pushed = pos === tails.length;
     const oldVal = pushed ? 0 : tails[pos];

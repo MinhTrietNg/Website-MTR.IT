@@ -36,6 +36,24 @@ int sieve(int n) {
 const N = 69;
 const COLS = 10;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 interface Ptr {
   label: string;
   x: number;
@@ -136,6 +154,7 @@ function buildTrace(): TraceStep[] {
     {},
   );
 
+  let askedComposite = false;
   let p = 2;
   for (; p * p <= N; p++) {
     const vars = { p: String(p), 'p*p': String(p * p) };
@@ -149,6 +168,19 @@ function buildTrace(): TraceStep[] {
         [{ label: 'p', x: p }],
         vars,
       );
+      // Điểm dừng: hợp số p đầu tiên (nhiễu: vẫn gạch bội của p).
+      if (!askedComposite) {
+        askedComposite = true;
+        askNext(
+          steps[steps.length - 1],
+          `Bước kế xét \`p = ${p}\`. Lệnh \`if (!isPrime[p]) continue;\` dẫn tới điều gì?`,
+          `Bỏ qua: ${p} đã bị gạch`,
+          [`Gạch các bội của ${p} từ ${p * p}`, `Gạch các bội của ${p} từ ${2 * p}`],
+          1,
+          `${p} là bội của ${f} nên đã bị gạch; mọi bội của ${p} cũng là bội của ` +
+            `${f} nên không cần gạch lại.`,
+        );
+      }
       continue;
     }
     confirmed.add(p);
@@ -218,6 +250,18 @@ function buildTrace(): TraceStep[] {
         ],
         { ...vars, j: String(jLast) },
       );
+      // Điểm dừng: ô gạch đầu tiên của số nguyên tố thứ hai (nhiễu: 2p, p).
+      if (gi === 0 && confirmed.size === 2) {
+        askNext(
+          steps[steps.length - 1],
+          `\`p = ${p}\` là số nguyên tố. Vòng \`j\` gạch ô nào đầu tiên?`,
+          String(p * p),
+          [String(2 * p), String(p), String(p * p + p)],
+          2,
+          `j bắt đầu từ p * p = ${p * p}. Các bội nhỏ hơn như ${2 * p} có ước nhỏ ` +
+            `hơn ${p} nên đã bị gạch từ trước.`,
+        );
+      }
     });
   }
 
@@ -231,6 +275,15 @@ function buildTrace(): TraceStep[] {
     none,
     [],
     { p: String(p), 'p*p': String(p * p) },
+  );
+  askNext(
+    steps[steps.length - 1],
+    `Sau \`p++\`, \`p = ${p}\`. Vòng \`for p\` làm gì?`,
+    `Dừng: ${p} × ${p} = ${p * p} > ${N}`,
+    [`Chạy tiếp vì ${p} ≤ ${N}`, `Chạy tiếp tới p = ${N}`],
+    0,
+    `Điều kiện là p * p <= n chứ không phải p <= n. Hợp số nào ≤ ${N} cũng có ` +
+      `ước nguyên tố ≤ √${N}, nên đã bị gạch rồi.`,
   );
 
   // Đếm
@@ -261,6 +314,20 @@ function buildTrace(): TraceStep[] {
       { i: String(hi), cnt: String(cnt) },
       new Set<number>(found),
     );
+    // Điểm dừng: hàng thứ hai của bảng (nhiễu: quên cộng dồn, đếm lệch).
+    if (r === 1) {
+      const prev = cnt - found.length;
+      askNext(
+        steps[steps.length - 1],
+        `Bước kế duyệt hàng ${r * COLS} (i từ ${lo} đến ${hi}), đang có ` +
+          `\`cnt = ${prev}\`. Sau hàng này \`cnt\` bằng mấy?`,
+        String(cnt),
+        [String(prev), String(found.length), String(cnt + 1)],
+        3,
+        `Hàng này có ${found.length} số chưa bị gạch (${found.join(', ')}), ` +
+          `cộng dồn vào cnt = ${prev} trước đó.`,
+      );
+    }
   }
 
   const composites = N + 1 - 2 - cnt;

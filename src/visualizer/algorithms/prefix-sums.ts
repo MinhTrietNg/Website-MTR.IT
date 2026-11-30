@@ -63,6 +63,29 @@ const QUERIES: [number, number, number, number][] = [
   [1, 3, 6, 4],
 ];
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -150,6 +173,17 @@ function buildTrace(): TraceStep[] {
       ),
       { i: String(i), 'pre[i]': String(pre[i]) },
     );
+    // Câu hỏi ở i = 3: pre[i] bằng mấy?
+    if (i === 3) {
+      attachPredict(
+        steps,
+        `Tính tiếp \`pre[${i}] = pre[${i - 1}] + a[${i}]\`. \`pre[${i}]\` bằng bao nhiêu?`,
+        String(pre[i]),
+        [String(ARR[i - 1]), String(prev), String(prev + (ARR[i] ?? 0))],
+        2,
+        `pre[${i}] cộng dồn: lấy pre[${i - 1}] = ${prev} (tổng ${i - 1} số đầu) rồi cộng a[${i}] = ${ARR[i - 1]}. Mảng a đánh số từ 1 nên a[${i}] là số thứ ${i}.`,
+      );
+    }
   }
 
   const lineSum1 = L('long long sum1(');
@@ -191,6 +225,17 @@ function buildTrace(): TraceStep[] {
       ]),
       { l: String(l), r: String(r), 'tổng': String(res) },
     );
+    // Câu hỏi ở truy vấn một chiều đầu tiên có l > 1.
+    if (l > 1 && QUERIES_1D.findIndex(([ll]) => ll > 1) === qi) {
+      attachPredict(
+        steps,
+        `Tổng a[${l}..${r}] tính bằng \`pre[r] - pre[l - 1]\` là bao nhiêu?`,
+        String(res),
+        [String(pr - (pre[l] as number)), String(pr), String((pre[r - 1] as number) - pl)],
+        0,
+        `pre[${r}] = ${pr} chứa a[1..${r}]; trừ pre[${l - 1}] = ${pl} (a[1..${l - 1}]) còn đúng a[${l}..${r}]. Trừ pre[${l}] sẽ mất luôn a[${l}].`,
+      );
+    }
   });
 
   // ================= Phần hai chiều =================
@@ -306,6 +351,17 @@ function buildTrace(): TraceStep[] {
         j: String(j),
         'P[i][j]': String(P[i][j]),
       });
+      // Câu hỏi ở ô (2, 3) và (2, 5): P[i][j] bằng mấy?
+      if (j === 3 || j === 5) {
+        attachPredict(
+          steps,
+          `Tính \`P[${i}][${j}]\` từ g[${i}][${j}] = ${g(i, j)}, P trên, P trái và P chéo. Kết quả bằng bao nhiêu?`,
+          String(P[i][j]),
+          [String(g(i, j) + up + left), String(up + left - diag), String(g(i, j) + up + left + diag)],
+          j === 3 ? 1 : 3,
+          `P[${i}][${j}] = ${calc.split(' = ')[1]}: ô chéo P[${i - 1}][${j - 1}] = ${diag} nằm trong cả phần trên lẫn phần trái nên bị đếm hai lần, phải trừ một lần.`,
+        );
+      }
     }
     const vals = P[i].slice(1).join(', ');
     if (i === 1) {
@@ -458,6 +514,18 @@ function buildTrace(): TraceStep[] {
       pState(null),
       vars(String(s)),
     );
+    // Câu hỏi ở truy vấn hai chiều đầu tiên có góc bị trừ hai lần.
+    if (twice && QUERIES.findIndex(([a1, b1]) => a1 > 1 && b1 > 1) === qi) {
+      const sBefore = s - corner;
+      attachPredict(
+        steps,
+        `s đang là ${sBefore}. Sau \`s += P[x1 - 1][y1 - 1]\`, s bằng bao nhiêu?`,
+        String(s),
+        [String(sBefore), String(sBefore - corner), String(s + corner)],
+        2,
+        `Góc P[${x1 - 1}][${y1 - 1}] = ${corner} nằm trong cả dải trên lẫn dải trái nên đã bị trừ hai lần; cộng lại một lần để bù.`,
+      );
+    }
 
     if (s !== direct) throw new Error(`truy vấn ${qi + 1} sai`);
     snap(

@@ -30,6 +30,24 @@ const CONDS = ['d >= 8', 'd >= 7', 'd >= 5', 'else'];
 const LIMITS = [8, 7, 5];
 const OUTS = ['Gioi', 'Kha', 'Trung binh', 'Yeu'];
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -125,6 +143,23 @@ function buildTrace(): TraceStep[] {
               : 'Không còn else if nào nữa nên chuyển xuống else.'),
         k,
       );
+      // Điểm dừng: lần chạy 2, điều kiện else if thứ nhất.
+      if (run === 1 && k === 1) {
+        const yes = `Đúng: in "${OUTS[k]}"`;
+        const no = `Sai: xuống kiểm \`${CONDS[k + 1]}\``;
+        askNext(
+          steps[steps.length - 1],
+          `Với \`d = ${d}\`, \`${CONDS[k - 1]}\` sai. Bước kế kiểm \`${CONDS[k]}\`. ` +
+            'Kết quả là gì?',
+          ok ? yes : no,
+          [ok ? no : yes, 'Sai: chạy luôn nhánh `else`'],
+          0,
+          `${d} >= ${LIMITS[k]} là ${ok ? 'đúng' : 'sai'}. ` +
+            (ok
+              ? 'Gặp điều kiện đúng là vào nhánh đó ngay.'
+              : 'Điều kiện sai thì máy xét else if kế tiếp, chưa nhảy xuống else.'),
+        );
+      }
       if (ok) {
         hit = k;
         break;
@@ -140,6 +175,17 @@ function buildTrace(): TraceStep[] {
           'Nhánh else không có điều kiện, nó nhận mọi trường hợp còn lại.',
         3,
       );
+      if (run === 2) {
+        askNext(
+          steps[steps.length - 1],
+          `Với \`d = ${d}\`, cả ba điều kiện đều sai. Nhánh nào chạy?`,
+          'Nhánh `else`: in "Yeu"',
+          ['Không nhánh nào chạy', `Nhánh \`${CONDS[2]}\`: in "${OUTS[2]}"`],
+          1,
+          'Nhánh else không có điều kiện, nó nhận mọi trường hợp mà các điều ' +
+            'kiện phía trên đều sai.',
+        );
+      }
     }
     chosen = hit;
     for (let k = hit + 1; k < 4; k++) {
@@ -156,6 +202,20 @@ function buildTrace(): TraceStep[] {
             : 'Nhánh else bên dưới bị bỏ qua, vì mỗi lần chạy chỉ một nhánh được thực hiện.'
           : 'Lần này chỉ nhánh else được thực hiện.'),
     );
+    // Điểm dừng: lần chạy 1, có nhiều điều kiện cùng đúng nhưng chỉ in một dòng.
+    const trueOuts = OUTS.filter((_, k) => k < 3 && d !== null && d >= LIMITS[k]);
+    if (run === 0 && hit < 3 && trueOuts.length > 1) {
+      askNext(
+        steps[steps.length - 1],
+        `Với \`d = ${d}\`, điều kiện \`${CONDS[hit]}\` đúng. ` +
+          'Chương trình in ra những gì?',
+        `Chỉ "${OUTS[hit]}"`,
+        [trueOuts.map((o) => `"${o}"`).join(', '), `"${OUTS[hit]}" rồi "Yeu"`],
+        1,
+        'Sau khi một nhánh chạy, máy bỏ qua mọi else if và else còn lại, ' +
+          'dù các điều kiện bên dưới cũng đúng.',
+      );
+    }
     snap(
       L('return 0;'),
       `Ra khỏi khối if, chạy return 0 và kết thúc lần chạy ${run + 1}. ` +
@@ -165,6 +225,19 @@ function buildTrace(): TraceStep[] {
             'điểm 9 không bị xếp thành "Kha".'
           : ''),
     );
+    if (run === 1) {
+      const checked = Math.min(hit + 1, 3);
+      askNext(
+        steps[steps.length - 1],
+        `Lần chạy với \`d = ${d}\` sắp kết thúc. Máy đã kiểm bao nhiêu điều kiện?`,
+        String(checked),
+        ['1', '4', String(hit)],
+        2,
+        'Máy kiểm từ trên xuống và dừng ở điều kiện đúng đầu tiên' +
+          (hit < 3 ? ` (\`${CONDS[hit]}\`)` : '') +
+          '; else không có điều kiện để kiểm.',
+      );
+    }
   }
   return steps;
 }

@@ -48,6 +48,24 @@ const segText = (i: number): string =>
   lowbit(i) === 1 ? String(i) : `${i - lowbit(i) + 1}-${i}`;
 const segOf = (i: number): string => `[${i - lowbit(i) + 1}, ${i}]`;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 type Paint = Record<number, CellState>;
 
 interface Frame {
@@ -64,6 +82,7 @@ function buildTrace(): TraceStep[] {
   const a = A0.slice();
   const bit = Array<number>(N + 1).fill(0);
   const cols = Array.from({ length: N }, (_, k) => String(k + 1));
+  let queryAdds = 0; // số bước s += bit[i] đã ghi, để chọn điểm dừng
 
   const mk = (vals: string[], p: Paint = {}) =>
     vals.map((value, k) => ({ value, state: p[k + 1] ?? ('default' as CellState) }));
@@ -202,6 +221,21 @@ function buildTrace(): TraceStep[] {
           caption: `query(${q})`,
         },
       );
+      // Điểm dừng: lần cộng thứ 2 và thứ 5 trên toàn trace (nhiễu: i - 1,
+      // nhầm chiều với update, chia đôi).
+      queryAdds += 1;
+      if (queryAdds === 2 || queryAdds === 5) {
+        askNext(
+          steps[steps.length - 1],
+          `Trong \`query(${q})\`, \`i = ${i}\` (${i.toString(2)}₂). Sau \`s += bit[i]\` ` +
+            'và `i -= lowbit(i)`, i bằng mấy?',
+          String(nxt),
+          [String(i - 1), String(i + lowbit(i)), String(Math.floor(i / 2))],
+          queryAdds === 2 ? 1 : 3,
+          `lowbit(${i}) = ${lowbit(i)}, nên i -= ${lowbit(i)} còn ${nxt}: xóa bit 1 ` +
+            'thấp nhất. Cộng thêm lowbit là chiều của update.',
+        );
+      }
       taken.push(i);
     }
     const aP: Paint = { ...base };
@@ -232,7 +266,9 @@ function buildTrace(): TraceStep[] {
   {
     const done: Paint = {};
     let i = pos;
+    let hop = 0; // thứ tự ô trên đường đi lên
     for (; i <= N; i += lowbit(i)) {
+      const oldBit = bit[i];
       bit[i] += delta;
       const aP: Paint = {};
       range(aP, i - lowbit(i) + 1, i, 'window');
@@ -249,6 +285,20 @@ function buildTrace(): TraceStep[] {
           caption: `update(${pos}, ${delta})`,
         },
       );
+      // Điểm dừng: ô thứ hai trên đường đi lên (nhiễu: quên cộng, gán bằng delta).
+      hop += 1;
+      if (hop === 2) {
+        askNext(
+          steps[steps.length - 1],
+          `\`update(${pos}, ${delta})\` tới \`i = ${i}\`, đang có \`bit[${i}] = ${oldBit}\`. ` +
+            `Sau lệnh \`bit[i] += delta\`, \`bit[${i}]\` bằng mấy?`,
+          String(bit[i]),
+          [String(oldBit), String(delta), String(a[i] + delta)],
+          2,
+          `bit[${i}] là tổng đoạn ${segOf(i)}, đoạn này chứa vị trí ${pos} nên ` +
+            `tăng đúng ${delta}: ${oldBit} + ${delta} = ${bit[i]}.`,
+        );
+      }
       done[i] = 'selected';
     }
     snap(
@@ -279,6 +329,18 @@ function buildTrace(): TraceStep[] {
       L('return query(r) - query(l - 1);'),
       `rangeSum(${l}, ${r}) = query(${r}) - query(${l - 1}) = ${qr} - ${ql} = ${ans}, đúng bằng a[${l}] + ... + a[${r}] (đã tính cả a[${pos}] mới = ${a[pos]}).`,
       { a: aP, vars: { l: String(l), r: String(r), kq: String(ans) }, caption: `rangeSum(${l}, ${r})` },
+    );
+    // Điểm dừng: kết quả rangeSum (nhiễu: trừ query(l), cộng thay trừ).
+    const sumTo = (k: number): number => a.slice(1, k + 1).reduce((x, y) => x + y, 0);
+    askNext(
+      steps[steps.length - 1],
+      `\`query(${r}) = ${qr}\`, \`query(${l - 1}) = ${ql}\`. ` +
+        `\`rangeSum(${l}, ${r})\` trả về mấy?`,
+      String(ans),
+      [String(qr - sumTo(l)), String(qr + ql), String(qr)],
+      2,
+      `Tổng a[${l}..${r}] = tổng a[1..${r}] - tổng a[1..${l - 1}]. Trừ query(${l}) ` +
+        `sẽ mất luôn a[${l}].`,
     );
   }
 

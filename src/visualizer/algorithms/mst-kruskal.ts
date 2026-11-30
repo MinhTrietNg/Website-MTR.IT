@@ -53,6 +53,29 @@ const edges: VizEdge[] = RAW.map(([u, v, w]) => ({
   weight: w,
 }));
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
   const par: number[] = Array.from({ length: N + 1 }, (_, i) => i);
@@ -140,6 +163,30 @@ function buildTrace(): TraceStep[] {
         (a === b ? ': cùng gốc.' : ': khác gốc, tức hai đỉnh đang ở hai thành phần khác nhau.'),
       changed,
     );
+    // Câu hỏi: i = 1, 5, 9 hỏi gốc; i = 3, 6, 9... hỏi nhận hay loại cạnh.
+    if (i % 4 === 1) {
+      attachPredict(
+        steps,
+        `\`find(${u})\` trả về bao nhiêu? (nhìn \`par[]\` hiện tại)`,
+        String(a),
+        [String(u), String(before[u]), String(b), String(v)],
+        i % 3,
+        `Đi theo par[] từ ${u} cho tới đỉnh x có par[x] = x; đó là gốc ${a}. par[${u}] chỉ là cha trực tiếp, chưa chắc là gốc.`,
+      );
+    } else if (i > 0 && i % 3 === 0) {
+      const keep = `Nhận cạnh (${u}, ${v})`;
+      const drop = `Loại cạnh (${u}, ${v})`;
+      attachPredict(
+        steps,
+        `Cạnh (${u}, ${v}) w = ${w} có được nhận vào cây khung không?`,
+        a === b ? drop : keep,
+        [a === b ? keep : drop],
+        i % 3 === 0 ? 0 : 1,
+        a === b
+          ? `${u} và ${v} cùng gốc ${a} nên đã liên thông; thêm cạnh sẽ tạo chu trình dù trọng số nhỏ.`
+          : `Gốc của ${u} là ${a}, của ${v} là ${b}: khác thành phần nên cạnh không tạo chu trình và được nhận.`,
+      );
+    }
     if (a === b) {
       itemSt[i] = 'removed';
       edgeSt[id] = 'rejected';

@@ -51,6 +51,29 @@ const CAP = 7;
 type Key = string; // "i,c"
 const key = (i: number, c: number): Key => `${i},${c}`;
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -141,6 +164,7 @@ function buildTrace(): TraceStep[] {
     {},
   );
 
+  let fits = 0; // số ô đã xét mà vật i vừa túi (c >= w[i])
   for (let i = 1; i <= NI; i++) {
     const wi = WT[i];
     const vi = VAL[i];
@@ -205,6 +229,20 @@ function buildTrace(): TraceStep[] {
         { ...vars, 'không lấy': String(skip), 'lấy': String(take) },
         i,
       );
+      // Câu hỏi ở ô "có thể lấy" thứ 9, 12, 15, 18: dp[i][c] bằng mấy?
+      fits++;
+      if (fits % 3 === 0 && fits >= 9) {
+        const sameRow = dp[i][c - wi] as number;
+        attachPredict(
+          steps,
+          `Vật ${i} (w = ${wi}, v = ${vi}), c = ${c}. \`dp[${i}][${c}]\` bằng bao nhiêu?`,
+          String(best),
+          [String(skip), String(take), String(sameRow + vi), String(skip + vi)],
+          (fits / 3) % 4,
+          `So hai cách: không lấy được dp[${i - 1}][${c}] = ${skip}, lấy được dp[${i - 1}][${c - wi}] + ${vi} = ${take}; ` +
+            `lấy max. Phải dùng hàng i - 1 vì mỗi vật chỉ lấy một lần.`,
+        );
+      }
     }
   }
 
@@ -239,6 +277,22 @@ function buildTrace(): TraceStep[] {
     const ptrs = new Map<number, BoardPointer[]>([
       [i, [{ index: c, label: 'c' }]],
     ]);
+    const traceC = c;
+    // Câu hỏi truy vết ở vật n - 1: vật này có được lấy không?
+    const askTrace = () => {
+      if (i !== NI - 1) return;
+      const yes = `Lấy vật ${i}, c giảm còn ${traceC - WT[i]}`;
+      const no = `Không lấy vật ${i}, c giữ ${traceC}`;
+      attachPredict(
+        steps,
+        `Truy vết tại hàng ${i}, c = ${traceC}. Vật ${i} có được lấy không?`,
+        cur !== up ? yes : no,
+        [cur !== up ? no : yes],
+        1,
+        `So dp[${i}][${traceC}] = ${cur} với ô ngay trên dp[${i - 1}][${traceC}] = ${up}: ` +
+          'khác nhau nghĩa là giá trị chỉ đạt được khi có vật i, bằng nhau thì không cần vật i.',
+      );
+    };
     if (cur !== up) {
       const prevC = c;
       chosen.push(i);
@@ -260,6 +314,7 @@ function buildTrace(): TraceStep[] {
         { i: String(i), c: String(c) },
         i,
       );
+      askTrace();
     } else {
       path.add(key(i - 1, c));
       marks.set(key(i - 1, c), 'highlight');
@@ -272,6 +327,7 @@ function buildTrace(): TraceStep[] {
         { i: String(i), c: String(c) },
         i,
       );
+      askTrace();
     }
   }
 
