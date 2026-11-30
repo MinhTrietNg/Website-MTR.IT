@@ -1,36 +1,33 @@
 /* ---------- Chung ---------- */
-.home-section {
-  margin-top: var(--section-gap);
-}
-
-.home-eyebrow {
-  margin-bottom: var(--space-3);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .home-h2 {
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-xl);
-  font-weight: 600;
+  font-weight: 700;
+  line-height: var(--lh-tight);
 }
 
-.home-h3 {
-  font-size: var(--fs-md);
-  font-weight: 600;
-}
-
-.home-section-head {
-  max-width: 68ch;
-  margin-bottom: var(--space-5);
-}
-
-.home-section-lead {
-  margin-top: var(--space-3);
+.home-sub {
+  margin: 0 0 var(--space-5);
   color: var(--text-muted);
+}
+
+.home-sub--tight {
+  margin-bottom: 0;
+}
+
+.home-block {
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-7);
+}
+
+/* Đường kẻ giữa các khối nằm trong khung nội dung, không tràn mép */
+.home-block::before {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: calc(-1 * var(--space-7));
+  margin-bottom: var(--space-7);
+  background: var(--border);
 }
 
 .home svg {
@@ -39,38 +36,11 @@
 
 /* ---------- Hero ---------- */
 .home-hero {
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-}
-
-/* Lưới chấm kỹ thuật phía sau hero, mờ dần ra rìa */
-.home-hero-grid-bg {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: center top;
-  opacity: 0.35;
-  mask-image: radial-gradient(ellipse 70% 70% at 70% 40%, #000 30%, transparent 75%);
-  -webkit-mask-image: radial-gradient(
-    ellipse 70% 70% at 70% 40%,
-    #000 30%,
-    transparent 75%
-  );
-  pointer-events: none;
-}
-
-.home-hero-inner {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--hero-scene-w);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-7);
-  min-height: clamp(520px, calc(var(--app-h) - var(--space-9)), 640px);
-  padding-top: var(--space-7);
+  padding-top: var(--space-8);
   padding-bottom: var(--space-7);
 }
 
@@ -78,10 +48,22 @@
   min-width: 0;
 }
 
+.home-eyebrow {
+  display: inline-block;
+  margin: 0 0 var(--space-4);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
 .home-title {
+  margin: 0 0 var(--space-4);
   font-size: var(--fs-display);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -92,82 +74,96 @@
 }
 
 .home-lead {
-  max-width: 52ch;
-  margin-top: var(--space-4);
+  max-width: 34rem;
+  margin: 0 0 var(--space-5);
   color: var(--text-muted);
   font-size: var(--fs-md);
-}
-
-.home-lead abbr {
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-  cursor: help;
 }
 
 .home-cta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-6);
 }
 
-.home-cta .ui-btn {
+.home-cta-btn {
+  min-height: var(--hit-min);
   max-width: 100%;
 }
 
-.home-cta-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Dòng số liệu tính từ dữ liệu */
-.home-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
+.home-resume {
+  margin: var(--space-3) 0 0;
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
 
-.home-facts strong {
+.home-resume span {
   color: var(--text);
-  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* Dải số liệu đếm từ nội dung: số ở trên, nhãn ở dưới */
+.home-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-6);
+  margin: var(--space-6) 0 0;
+}
+
+.home-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.home-stats dt {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.home-stats dd {
+  min-width: 2ch;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: var(--lh-tight);
   font-variant-numeric: tabular-nums;
 }
 
+/* Khung cảnh 3D: chú giải nằm trong khung, góc dưới trái */
 .home-hero-figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  position: relative;
   min-width: 0;
   margin: 0;
 }
 
 .home-hero-visual {
   position: relative;
-  height: var(--hero-scene-h);
+  aspect-ratio: 4 / 3;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 60%),
-    var(--scene-bg);
+  background: var(--scene-bg);
+  box-shadow: var(--shadow);
   overflow: hidden;
   touch-action: pan-y;
 }
 
 .home-hero-caption {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 6px;
+  max-width: calc(100% - 2 * var(--space-3));
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
   color: var(--text-muted);
   font-size: var(--fs-xs);
-  line-height: 20px;
+  line-height: 18px;
 }
 
 .home-chip-dot {
@@ -176,428 +172,69 @@
   border-radius: 50%;
 }
 
+/* Cùng màu với đỉnh trong cảnh: đỉnh nguồn lúc sáng lên, các lớp sau khi đã thăm */
 .home-chip-dot.is-active {
-  background: var(--viz-active);
+  background: var(--hero-node-active);
 }
 
 .home-chip-dot.is-visited {
   margin-left: var(--space-2);
-  background: var(--viz-visited);
+  background: var(--hero-node-visited);
 }
 
 .home-roadmap {
-  scroll-margin-top: calc(var(--header-h) + var(--space-4));
+  scroll-margin-top: var(--header-h);
 }
 
 .home-roadmap:focus {
   outline: none;
 }
 
-/* ---------- Học thế nào ---------- */
-.home-how {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: none;
-}
-
-.home-how-step {
-  position: relative;
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border);
-}
-
-/* Vạch nhấn trên mỗi bước, bước đầu sáng nhất */
-.home-how-step::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 48px;
-  height: 2px;
-  background: var(--accent);
-}
-
-.home-how-index {
-  display: block;
-  margin-bottom: var(--space-3);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.home-how-text {
-  margin-top: var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-}
-
-/* ---------- Xem trước mô phỏng ---------- */
-.home-sim-layout {
-  display: grid;
-  grid-template-columns: 0.8fr 1.4fr;
-  gap: var(--space-7);
-  align-items: center;
-}
-
-.home-sim-intro {
-  margin-bottom: 0;
-}
-
-.home-sim-points {
-  display: grid;
-  gap: var(--space-2);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-}
-
-.home-sim-points li {
-  position: relative;
-  padding-left: var(--space-5);
-}
-
-.home-sim-points li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 0.6em;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-
-.home-sim {
+/* ---------- Lộ trình theo kỳ thi ---------- */
+.home-road {
+  padding: var(--space-6);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
-  min-width: 0;
+  background: var(--surface-1);
 }
 
-.home-sim-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: 40px;
-  padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elevated);
-}
-
-.home-sim-dots {
-  display: flex;
-  gap: 6px;
-}
-
-.home-sim-dots span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--border-strong);
-}
-
-.home-sim-file {
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-}
-
-.home-sim-counter {
-  margin-left: auto;
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.home-sim-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-}
-
-.home-sim-code {
-  margin: 0;
-  padding: var(--space-3) 0;
-  border-right: 1px solid var(--border);
-  font-size: 13px;
-  line-height: 1.7;
-  overflow-x: auto;
-}
-
-.home-sim-line {
-  display: flex;
-  padding-right: var(--space-4);
-  border-left: 2px solid transparent;
-  transition: background-color var(--dur) var(--ease);
-}
-
-.home-sim-line.is-on {
-  background: var(--accent-soft);
-  border-left-color: var(--accent);
-}
-
-.home-sim-ln {
-  flex: none;
-  width: 36px;
-  padding-right: var(--space-3);
-  color: var(--text-faint);
-  text-align: right;
-  user-select: none;
-}
-
-.home-sim-line code {
-  color: var(--text-muted);
-  white-space: pre;
-}
-
-.home-sim-line.is-on code {
-  color: var(--text);
-}
-
-.home-sim-viz {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
-.home-sim-graph {
-  width: 100%;
-  height: auto;
-  max-height: 200px;
-}
-
-.home-sim-edge {
-  stroke: var(--viz-default);
-  stroke-width: 1.2;
-  transition: stroke var(--dur) var(--ease);
-}
-
-.home-sim-edge.is-tree {
-  stroke: var(--viz-visited);
-  stroke-width: 1.8;
-}
-
-.home-sim-edge.is-rejected {
-  stroke: var(--viz-rejected);
-  stroke-dasharray: 2.5 2;
-}
-
-.home-sim-node circle {
-  fill: var(--surface-2);
-  stroke: var(--viz-default);
-  stroke-width: 1.2;
-  transition:
-    fill var(--dur) var(--ease),
-    stroke var(--dur) var(--ease);
-}
-
-.home-sim-node text {
-  fill: var(--text);
-  font-family: var(--font-mono);
-  font-size: 6px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-.home-sim-node.is-frontier circle {
-  stroke: var(--viz-frontier);
-  fill: color-mix(in srgb, var(--viz-frontier) 22%, var(--surface-2));
-}
-
-.home-sim-node.is-active circle {
-  stroke: var(--viz-active);
-  fill: color-mix(in srgb, var(--viz-active) 30%, var(--surface-2));
-}
-
-.home-sim-node.is-done circle {
-  stroke: var(--viz-done);
-  fill: color-mix(in srgb, var(--viz-done) 22%, var(--surface-2));
-}
-
-.home-sim-state {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.home-sim-label {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-}
-
-.home-sim-cells {
-  display: flex;
-  gap: var(--space-1);
-  min-height: 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-sim-cell {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--viz-frontier);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-}
-
-.home-sim-cell.is-empty {
-  border-style: dashed;
-  border-color: var(--border-strong);
-  color: var(--text-faint);
-  font-size: var(--fs-xs);
-}
-
-.home-sim-vars {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.home-sim-vars div {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-}
-
-.home-sim-vars dt {
-  color: var(--text-faint);
-}
-
-.home-sim-vars dd {
-  margin: 0;
-  min-width: 1ch;
-  color: var(--viz-active-line);
-  font-weight: 700;
-}
-
-.home-sim-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
-}
-
-.home-sim-desc {
-  min-height: 3.2em;
-  display: flex;
-  align-items: center;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-}
-
-.home-sim-actions {
-  display: flex;
-  flex: none;
-  gap: var(--space-2);
-}
-
-/* ---------- Tablet 768–1199 ---------- */
-@media (max-width: 1199px) {
-  .home-hero-inner {
+/* ---------- Tablet ---------- */
+@media (max-width: 900px) {
+  .home-hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
-    min-height: 0;
-    padding-top: var(--space-7);
-    padding-bottom: var(--space-7);
-  }
-
-  .home-how {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .home-how {
-    row-gap: var(--space-6);
-  }
-
-  .home-sim-layout {
-    grid-template-columns: 1fr;
     gap: var(--space-5);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+  }
+
+  .home-road {
+    padding: var(--space-5);
   }
 }
 
-/* ---------- Mobile < 768 ---------- */
-@media (max-width: 767px) {
-  .home-hero-inner {
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-    padding-top: var(--space-7);
-    padding-bottom: var(--space-7);
-  }
-
+/* ---------- Mobile ---------- */
+@media (max-width: 560px) {
   .home-title {
-    font-size: var(--fs-xl);
+    font-size: 30px;
   }
 
   .home-lead {
     font-size: var(--fs-base);
   }
 
-  .home-cta {
-    flex-direction: column;
+  .home-cta-btn {
+    flex: 1 1 100%;
   }
 
-  .home-cta .ui-btn {
-    width: 100%;
-  }
-
-  .home-how {
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-  }
-
-  .home-how {
-    row-gap: var(--space-5);
+  .home-stats {
+    gap: var(--space-4) var(--space-5);
   }
 
   .home-h2 {
     font-size: var(--fs-lg);
   }
 
-  .home-sim-body {
-    grid-template-columns: 1fr;
-  }
-
-  .home-sim-code {
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .home-sim-foot {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .home-sim-actions {
-    flex-wrap: wrap;
+  .home-road {
+    padding: var(--space-4);
   }
 }

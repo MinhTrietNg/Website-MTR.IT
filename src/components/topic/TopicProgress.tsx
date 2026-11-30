@@ -67,21 +67,27 @@ export default function TopicProgress({
   const pct = total ? Math.round((doneCount / total) * 100) : 0;
   const items = windowAround(stageTopics, currentId);
 
+  const barProps = {
+    role: 'progressbar',
+    'aria-valuemin': 0,
+    'aria-valuemax': total,
+    'aria-valuenow': doneCount,
+    'aria-label': `Tiến độ chuyên đề ${subjectTitle}`,
+  } as const;
+
+  // Khối thu gọn đã có thanh và số đếm ở dòng tóm tắt nên thân chỉ còn danh sách bài.
   const body = (
     <>
-      <div
-        className="topic-progress__bar"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={doneCount}
-        aria-label={`Tiến độ chuyên đề ${subjectTitle}`}
-      >
-        <span className="topic-progress__fill" style={{ width: `${pct}%` }} />
-      </div>
-      <p className="topic-progress__count">
-        {doneCount}/{total} bài đã học
-      </p>
+      {variant === 'card' && (
+        <>
+          <div className="topic-progress__bar" {...barProps}>
+            <span className="topic-progress__fill" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="topic-progress__count">
+            {doneCount}/{total} bài đã học
+          </p>
+        </>
+      )}
       {items.length > 0 && (
         <>
           {stageLabel && <p className="topic-progress__stage">{stageLabel}</p>}
@@ -126,9 +132,9 @@ export default function TopicProgress({
         <summary className="topic-progress__summary">
           <span className="topic-progress__title">Tiến độ</span>
           <span className="topic-progress__summary-count">
-            {doneCount}/{total}
+            {doneCount}/{total} bài
           </span>
-          <span className="topic-progress__mini" aria-hidden="true">
+          <span className="topic-progress__mini" {...barProps}>
             <span className="topic-progress__fill" style={{ width: `${pct}%` }} />
           </span>
         </summary>

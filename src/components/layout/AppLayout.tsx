@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useGoToRoadmap } from '@/lib/navigation';
 import { useResumeTarget } from '@/lib/resume';
 import { useScrollManager } from '@/lib/scroll';
-import { groupByTrack, orderedSubjects } from '@/lib/taxonomy';
+import { orderedSubjects } from '@/lib/taxonomy';
 import SubjectMenu from './SubjectMenu';
 import ThemeToggle from './ThemeToggle';
 import './AppLayout.css';
@@ -22,7 +22,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const goToRoadmap = useGoToRoadmap();
   const resume = useResumeTarget();
   const resumeLabel = resume?.kind === 'resume' ? 'Học tiếp' : 'Bắt đầu';
-  const groups = useMemo(() => groupByTrack(orderedSubjects()), []);
+  const subjects = useMemo(() => orderedSubjects().filter((o) => o.open), []);
 
   return (
     <div className="layout-root">
@@ -60,6 +60,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               Lộ trình học
             </Link>
             <SubjectMenu />
+            <Link to="/tien-do" className="layout-nav-link layout-nav-progress">
+              Tiến độ
+            </Link>
           </nav>
 
           <ThemeToggle />
@@ -68,11 +71,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <Link
               to={resume.href}
               className="layout-resume"
+              aria-label={`${resumeLabel}: ${resume.title}`}
               title={`${resumeLabel}: ${resume.title}`}
             >
               <PlayIcon />
-              <span className="layout-resume-text">
-                {resumeLabel}: <span className="layout-resume-name">{resume.title}</span>
+              <span className="layout-resume-text" aria-hidden="true">
+                {resumeLabel}
+                <span className="layout-resume-name">: {resume.title}</span>
               </span>
             </Link>
           )}
@@ -86,51 +91,26 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <footer className="layout-footer">
         <div className="container layout-footer-inner">
           <div className="layout-footer-brand">
-            <span className="layout-footer-logo">MTR.IT</span>
+            <span className="layout-footer-logo">
+              MTR<span className="layout-logo-dot">.</span>IT
+            </span>
             <p className="layout-footer-note">
-              Học lập trình thi đấu trực quan, từ C++ cơ bản tới kỳ thi HSG Quốc gia.
+              Học thuật toán trực quan, từ C++ cơ bản tới kỳ thi HSG Quốc gia.
+              <span className="layout-footer-meta"> © {year}</span>
             </p>
-            <span className="layout-footer-meta">© {year} MTR.IT</span>
           </div>
 
-          <nav className="layout-footer-subjects" aria-label="Chuyên đề">
-            {groups.map(({ track, items }) => (
-              <div key={track.id} className="layout-footer-col">
-                <h2 className="layout-footer-title">{track.label}</h2>
-                <ul className="layout-footer-list">
-                  {items.map((o) => (
-                    <li key={o.subject.id}>
-                      {o.open ? (
-                        <Link to={`/hoc/${o.subject.id}`}>{o.subject.title}</Link>
-                      ) : (
-                        <span className="layout-footer-soon">
-                          {o.subject.title} <span>· Sắp có</span>
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <nav className="layout-footer-nav" aria-label="Chân trang">
+            <button type="button" className="layout-footer-btn" onClick={goToRoadmap}>
+              Lộ trình
+            </button>
+            <Link to="/tien-do">Tiến độ của tôi</Link>
+            {subjects.map((o) => (
+              <Link key={o.subject.id} to={`/hoc/${o.subject.id}`}>
+                {o.subject.title}
+              </Link>
             ))}
           </nav>
-
-          <div className="layout-footer-col">
-            <h2 className="layout-footer-title">Bắt đầu</h2>
-            <ul className="layout-footer-list">
-              <li>
-                <button type="button" className="layout-footer-btn" onClick={goToRoadmap}>
-                  Lộ trình tổng
-                </button>
-              </li>
-              {resume && (
-                <li>
-                  <Link to={resume.href}>
-                    {resumeLabel}: {resume.title}
-                  </Link>
-                </li>
-              )}
-            </ul>
-          </div>
         </div>
       </footer>
     </div>

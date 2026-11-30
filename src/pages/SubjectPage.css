@@ -306,7 +306,7 @@
 /* Nút Xem thêm chỉ dùng ở mobile */
 .roadmap-page__more {
   display: none;
-  min-height: 32px;
+  min-height: var(--hit-min);
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);

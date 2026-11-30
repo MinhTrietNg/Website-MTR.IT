@@ -34,7 +34,11 @@
   color: var(--text-faint);
 }
 
+/* Vùng chạm cao 44px mà không đẩy bố cục: đệm dọc bù bằng lề âm */
 .ui-crumb a {
+  display: inline-block;
+  padding-block: 14px;
+  margin-block: -14px;
   color: var(--text-muted);
   border-radius: var(--radius-sm);
   transition: color var(--dur-fast) var(--ease);

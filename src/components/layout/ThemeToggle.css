@@ -42,7 +42,6 @@
 
 @media (max-width: 767px) {
   .theme-toggle {
-    order: 1;
     height: 44px;
   }
 

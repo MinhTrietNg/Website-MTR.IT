@@ -178,6 +178,9 @@
   --viz-on-state: #ffffff;
   --viz-on-active: #182030;
   --viz-on-visited: #182030;
+  /* Đỉnh trong cảnh 3D trang chủ: nền sáng tô lớp đã thăm bằng màu viền */
+  --hero-node-visited: var(--viz-visited-line);
+  --hero-node-active: color-mix(in srgb, var(--viz-active) 90%, var(--hero-node-visited));
 
   /* Tô màu cú pháp, tách khỏi --viz-* */
   --code-keyword: #5a3ea6;
@@ -240,6 +243,7 @@
   --viz-on-state: #10141a;
   --viz-on-active: #10141a;
   --viz-on-visited: #10141a;
+  --hero-node-visited: var(--viz-visited);
 
   --code-keyword: #b2a9ee;
   --code-type: #88b5e6;
@@ -303,6 +307,7 @@
     --viz-on-state: #10141a;
     --viz-on-active: #10141a;
     --viz-on-visited: #10141a;
+    --hero-node-visited: var(--viz-visited);
 
     --code-keyword: #b2a9ee;
     --code-type: #88b5e6;
