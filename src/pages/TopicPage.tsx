@@ -350,8 +350,8 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   if (pitfalls.length) toc.push({ id: 'tu-kiem-tra', label: 'Tự kiểm tra' });
   if (references.length) toc.push({ id: 'tham-khao', label: 'Tham khảo' });
   const tocKey = toc.map((t) => t.id).join('|');
-  // ≥1200: 3D ở cột phải (rộng --topic-aside-w, 4:3). Nhỏ hơn: nằm trong luồng, sau phần mở đầu.
-  const modelH = wide ? 300 : narrow ? 260 : 320;
+  // ≥1200: 3D ở cột phải (rộng --topic-aside-w = 280, 4:3). Nhỏ hơn: nằm trong luồng, sau phần mở đầu.
+  const modelH = wide ? 210 : narrow ? 260 : 320;
   const hasAside =
     wide && (viz || toc.length > 1 || code.length > 0 || problems.length > 0);
 

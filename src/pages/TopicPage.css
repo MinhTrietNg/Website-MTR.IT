@@ -1,5 +1,26 @@
 .topic-page {
+  /* Văn bản trong trang chủ đề rộng hết cột nội dung, không còn khoảng chết bên phải */
+  --topic-prose-w: 100%;
+  --topic-prose-w-sm: 100%;
+  --topic-main-w: 100%;
+  --topic-prose-fs: 18px;
   padding-bottom: var(--space-8);
+}
+
+/*
+ * Cả cụm (cột nội dung + cột phụ) rộng --topic-cluster-w và căn giữa trang; tiêu đề,
+ * thanh tab và các tab chữ dùng cùng khung nên mép trái thẳng hàng.
+ * 1366px: lề 195 | nội dung 648 | khe 48 | cột phụ 280 | lề 195.
+ * Tab Mô phỏng giữ khung rộng (.container--wide).
+ */
+.topic-page .container:not(.container--wide) {
+  max-width: calc(var(--topic-cluster-w) + 2 * var(--container-pad));
+}
+
+@media (max-width: 960px) {
+  .topic-page {
+    --topic-prose-fs: var(--fs-base);
+  }
 }
 
 /* Tab Mô phỏng: header + thanh tab + khung player vừa đúng một màn hình */
@@ -242,7 +263,7 @@ a.topic-bar-nav__btn:hover {
 .topic-overview.has-aside {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--topic-aside-w);
-  gap: var(--space-7);
+  gap: var(--topic-gap);
   align-items: start;
 }
 
@@ -251,7 +272,7 @@ a.topic-bar-nav__btn:hover {
   flex-direction: column;
   gap: var(--space-7);
   min-width: 0;
-  /* Cột chính cho bảng và code; văn bản tự giới hạn ở --topic-prose-w. */
+  /* Cột nội dung lấp phần còn lại của cụm; đoạn văn, code, bảng rộng hết cột. */
   max-width: var(--topic-main-w);
 }
 
@@ -330,7 +351,7 @@ a.topic-bar-nav__btn:hover {
   border-left: 3px solid var(--accent);
   border-radius: var(--radius);
   background: var(--accent-soft);
-  font-size: var(--fs-base);
+  font-size: var(--topic-prose-fs);
   line-height: var(--lh-prose);
   color: var(--text);
 }
@@ -348,7 +369,7 @@ a.topic-bar-nav__btn:hover {
 .topic-keyideas li {
   position: relative;
   padding-left: var(--space-7);
-  font-size: var(--fs-base);
+  font-size: var(--topic-prose-fs);
   line-height: var(--lh-prose);
   color: var(--text);
   counter-increment: idea;
@@ -362,7 +383,7 @@ a.topic-bar-nav__btn:hover {
   width: 32px;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  line-height: calc(var(--fs-base) * var(--lh-prose));
+  line-height: calc(var(--topic-prose-fs) * var(--lh-prose));
   color: var(--accent);
 }
 
