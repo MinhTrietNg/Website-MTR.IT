@@ -26,15 +26,15 @@
           "explain": "Chữ trong nháy kép được in nguyên văn, còn biểu thức không có nháy thì máy tính ra kết quả rồi mới in. Vì vậy ra `2 + 3`, một dấu cách, rồi `5`. Kết quả `5 5` đến từ việc tưởng nháy kép vẫn bị tính."
         },
         {
-          "prompt": "Máy báo `expected ';' before 'return'` tại dòng `return 0;`, trong khi các dòng phía trên đều trông bình thường. Việc đầu tiên nên làm là gì?",
+          "prompt": "Trong `main` chỉ có các lệnh: `cout << \"Xin\"; cout << ' '; cout << \"chao\" << 2 << 0 << 2 << 6 << \"\\n\"; cout << 2 + 0 << 2 + 6;`. Màn hình hiện gì?",
           "choices": [
-            "Xem dòng được báo và dòng ngay trước nó, tìm lệnh thiếu dấu `;`",
-            "Xóa dòng `return 0;` vì dòng đó gây lỗi",
-            "Đọc hết mọi thông báo rồi sửa từ lỗi cuối cùng",
-            "Thêm `#include <bits/stdc++.h>` vào đầu file"
+            "Hai dòng: `Xin chao2026` rồi `28`",
+            "Hai dòng: `Xin chao 2026` rồi `2 8`",
+            "Hai dòng: `Xin chao2026` rồi `10`",
+            "Hai dòng: `Xin chao 2 0 2 6` rồi `28`"
           ],
           "answer": 0,
-          "explain": "Dấu `;` bị thiếu thường nằm ở lệnh ngay trước chỗ máy báo, vì máy chỉ phát hiện ra khi đọc tới dòng kế tiếp. Nên sửa từ lỗi đầu tiên rồi biên dịch lại, vì các lỗi phía sau thường chỉ là hệ quả của lỗi đó."
+          "explain": "Các giá trị nối tiếp bằng `<<` được in liền nhau, không tự chèn dấu cách, nên `2 << 0 << 2 << 6` ra `2026`; dấu cách duy nhất là `' '` giữa `Xin` và `chao`. Dòng cuối là hai biểu thức riêng: `2 + 0` ra `2` và `2 + 6` ra `8`, in liền thành `28`, không phải tổng `10`."
         },
         {
           "prompt": "Em gõ `Cout << \"Hi\";` thay cho `cout << \"Hi\";`. Điều gì xảy ra khi biên dịch?",
@@ -624,15 +624,15 @@
           "explain": "Trong `f`, tên `x` chỉ biến cục bộ, nó che mất biến toàn cục, nên `x++` đổi cục bộ từ 1 thành 2. Biến toàn cục không bị đụng tới nên `main` vẫn in `5`."
         },
         {
-          "prompt": "Hàm `zero1(int a[], int n)` gán mọi `a[i] = 0`, còn `zero2(vector<int> v)` gán mọi phần tử bằng 0. Ban đầu `int arr[3] = {1, 2, 3}; vector<int> vec = {1, 2, 3};`. Sau `zero1(arr, 3); zero2(vec);`, lệnh `cout << arr[0] << \" \" << vec[0];` in ra gì?",
+          "prompt": "Cho `void f(int a, int &b, vector<int> v, vector<int> &w) { a++; b++; v.push_back(9); w.push_back(9); }`. Trong `main`: `int x = 1, y = 1; vector<int> p, q; f(x, y, p, q); cout << x << \" \" << y << \" \" << p.size() << \" \" << q.size();`. Màn hình hiện gì?",
           "choices": [
-            "`0 0`",
-            "`1 1`",
-            "`1 0`",
-            "`0 1`"
+            "`2 2 1 1`",
+            "`1 1 0 0`",
+            "`1 2 0 1`",
+            "`2 2 0 1`"
           ],
-          "answer": 3,
-          "explain": "Mảng thường luôn được truyền như tham chiếu nên `zero1` sửa thẳng `arr`. Còn `vector` truyền không có `&` là tham trị, `zero2` chỉ sửa bản sao nên `vec` giữ nguyên."
+          "answer": 2,
+          "explain": "Tham số có `&` (`b`, `w`) là bí danh của biến gốc nên `y` thành 2 và `q` có 1 phần tử. Tham số không có `&` (`a`, `v`) là bản sao, kể cả `vector`: `x` vẫn là 1 và `p` vẫn rỗng. Nhầm rằng `vector` luôn được truyền tham chiếu sẽ cho `p.size() = 1`."
         },
         {
           "prompt": "Hàm `int dau(vector<int> a) { return a[0]; }` được gọi $10^5$ lần, mỗi lần với vector $10^5$ phần tử. Vì sao dễ bị TLE dù thân hàm chỉ có một lệnh?",
@@ -798,25 +798,26 @@
       "topic": "fast-io",
       "questions": [
         {
-          "prompt": "Chương trình có `ios::sync_with_stdio(false);` ở đầu `main`. Cách đọc ghi nào an toàn?",
+          "prompt": "Chương trình đọc `n` rồi `n` số, giữ `long long s` là tổng tiền tố và in `s` ở mỗi dòng: `int n; cin >> n; ios::sync_with_stdio(false); cin.tie(nullptr); ... for (int i = 0; i < n; i++) { int x; cin >> x; s += x; cout << s << endl; }`. Nó vi phạm khuôn mẫu nhập xuất nhanh ở hai chỗ nào?",
           "choices": [
-            "Đọc `n` bằng `cin`, rồi đọc các số còn lại bằng `scanf`",
-            "In dòng đầu bằng `cout`, các dòng sau bằng `printf`",
-            "Chỉ dùng `cin` và `cout` cho cả bài"
+            "Thiếu `#include <cstdio>`; và tổng `s` phải khai báo `int`",
+            "`cin.tie(nullptr)` phải đứng trước `ios::sync_with_stdio(false)`; và phải đổi `cout` thành `printf`",
+            "Hai dòng tắt đồng bộ đặt sau `cin >> n` thay vì ở đầu `main`; và dùng `endl` để xuống dòng",
+            "Vòng `for` phải chạy từ 1 đến `n`; và `n` phải khai báo `long long`"
           ],
           "answer": 2,
-          "explain": "Sau khi tắt đồng bộ, `cin`, `cout` và `scanf`, `printf` dùng bộ đệm riêng, nên trộn lẫn có thể đọc sai dữ liệu hoặc in sai thứ tự. Đã chọn `cin` và `cout` thì dùng cho cả bài."
+          "explain": "Hai dòng `ios::sync_with_stdio(false);` và `cin.tie(nullptr);` phải nằm ở đầu `main`, trước mọi lệnh đọc ghi; ở đây `cin >> n` đã chạy trước nên việc đổi cấu hình giữa chừng không còn được bảo đảm. Ngoài ra `endl` xả bộ đệm sau mỗi dòng, làm $n$ dòng in ra rất chậm, phải đổi thành `'\\n'`. Thứ tự hai dòng nhập xuất nhanh, kiểu của `n` hay cách đếm vòng `for` đều không phải lỗi, và vẫn dùng `cout` được."
         },
         {
-          "prompt": "Chương trình in $10^6$ dòng bằng `cout << x << endl;`, thuật toán chỉ $O(n)$ nhưng vẫn bị TLE. Nguyên nhân hợp lý nhất và cách sửa là gì?",
+          "prompt": "Trong bài tương tác, chương trình in một câu hỏi rồi đọc câu trả lời; máy chấm chỉ trả lời sau khi nhận được câu hỏi. Chương trình đã có `ios::sync_with_stdio(false); cin.tie(nullptr);` và viết `cout << \"? \" << x << '\\n'; cin >> ans;`. Điều gì có thể xảy ra?",
           "choices": [
-            "Do dùng `long long`; đổi sang `int`",
-            "`endl` xả bộ đệm sau mỗi dòng nên chậm; đổi sang `'\\n'`",
-            "`endl` in thêm một dòng trống; bỏ nó đi",
-            "`cout` không in được quá $10^5$ dòng; phải dùng `printf`"
+            "Chạy đúng, vì `'\\n'` luôn xả bộ đệm ra ngoài",
+            "Có thể treo đến hết thời gian, vì câu hỏi còn nằm trong bộ đệm nên máy chấm chưa nhận được; cần `cout << flush;` hoặc dùng `endl` sau câu hỏi",
+            "Lỗi biên dịch, vì sau `cin.tie(nullptr)` không được đọc sau khi in",
+            "Chạy đúng nhưng `ans` nhận lại giá trị cũ"
           ],
           "answer": 1,
-          "explain": "`endl` vừa xuống dòng vừa buộc xả bộ đệm, nên $10^6$ lần xả rất tốn thời gian. `'\\n'` chỉ xuống dòng và để chương trình tự xả khi kết thúc. Còn `cout` in được hàng triệu dòng bình thường."
+          "explain": "`cin.tie(nullptr)` bỏ việc `cin` xả `cout` trước mỗi lần đọc, còn `'\\n'` chỉ xuống dòng mà không xả. Câu hỏi nằm lại trong bộ đệm, máy chấm không nhận được nên không trả lời, còn chương trình chờ mãi ở `cin >> ans`. Đây là trường hợp hiếm mà `endl` hay `flush` là bắt buộc; bài thường thì không cần."
         },
         {
           "prompt": "Bài có $n = 10^6$. Em đọc bằng `cin` mặc định và chỉ in một số; thuật toán $O(n)$ đúng, nhưng test lớn nhất báo TLE. Việc nên làm đầu tiên là gì?",

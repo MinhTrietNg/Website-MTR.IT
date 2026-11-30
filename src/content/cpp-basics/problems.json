@@ -12,15 +12,15 @@
       "verified": true
     },
     {
-      "id": "vnoj-scratch_t01_avg",
-      "title": "Trung bình cộng",
-      "source": "VNOJ",
-      "url": "https://oj.vnoi.info/problem/scratch_t01_avg",
+      "id": "codeforces-1A",
+      "title": "Theatre Square",
+      "source": "Codeforces",
+      "url": "https://codeforces.com/problemset/problem/1/A",
       "topic": "variables-io",
       "difficulty": "easy",
-      "summaryVi": "Nhập ba số nguyên dương, in trung bình cộng của chúng với đúng 3 chữ số sau dấu chấm.",
-      "hintVi": "Khai báo `double` và chia cho `3.0`; chia cho `3` khi cả hai vế đều là số nguyên sẽ mất phần thập phân. Đọc ba số bằng `cin`, cộng lại, chia cho `3.0` rồi in bằng `fixed << setprecision(3)` (cần `#include <iomanip>`).",
-      "verified": true
+      "summaryVi": "Nhập ba số nguyên `n`, `m`, `a` (đều tới $10^9$): sân hình chữ nhật $n \\times m$ mét được lát bằng các viên vuông cạnh `a` mét. Được phủ lố ra ngoài sân nhưng không được cắt viên và các cạnh viên song song với cạnh sân. In số viên ít nhất.",
+      "hintVi": "Xét riêng từng chiều: chiều dài `n` cần bao nhiêu viên nếu viên cuối được lố ra ngoài? Số viên của cả sân là tích hai số đó. Đáp án có thể tới $10^{18}$ nên phải dùng `long long`. Với số nguyên dương, `(n + a - 1) / a` là phép chia làm tròn lên.",
+      "verified": false
     },
     {
       "id": "vnoj-post",

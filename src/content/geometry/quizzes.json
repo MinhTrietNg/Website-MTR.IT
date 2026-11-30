@@ -16,7 +16,12 @@
         },
         {
           "prompt": "Cho $A(0, 0)$, $B(6, 8)$, $C(7, 1)$. Khoảng cách từ $C$ tới đường thẳng $A B$ bằng bao nhiêu?",
-          "choices": ["50", "10", "5", "2,5"],
+          "choices": [
+            "50",
+            "10",
+            "5",
+            "2,5"
+          ],
           "answer": 2,
           "explain": "$\\overrightarrow{A B} \\times \\overrightarrow{A C} = 6 \\cdot 1 - 8 \\cdot 7 = -50$ và $\\lvert \\overrightarrow{A B} \\rvert = 10$, nên khoảng cách là $50 / 10 = 5$. Đáp án 50 là diện tích hình bình hành, còn quên chia cho độ dài đáy $A B$."
         },
@@ -70,19 +75,24 @@
           "explain": "$P_1$ thẳng hàng với tích vô hướng $(-2, -2) \\cdot (2, 2) = -8$, $P_3$ trùng đầu mút $B$ nên tích vô hướng bằng 0, cả hai đều thỏa. $P_2$ thẳng hàng nhưng tích vô hướng là $(-5, -5) \\cdot (-1, -1) = 10 > 0$ (nằm ngoài đoạn), còn $P_4$ không thẳng hàng vì tích có hướng $4 \\cdot 2 - 4 \\cdot 3 = -4 \\ne 0$."
         },
         {
-          "prompt": "Hai đoạn thực sự cắt chéo nhau, và với $A, B, C, D$ nào đó có `cross(A, B, C) = 4000000000` và `cross(A, B, D) = -4000000000` (kiểu `long long`). Điều gì xảy ra nếu kiểm tra phía bằng `c1 * c2 < 0`?",
+          "prompt": "Tọa độ điểm là số nguyên, lưu bằng `long long`, thỏa $\\lvert x \\rvert, \\lvert y \\rvert \\le 10^9$. Hàm `cross(A, B, C)` tính tích có hướng $\\overrightarrow{AB} \\times \\overrightarrow{AC}$ bằng `long long` (giá trị lớn nhất là $2^{63} - 1 \\approx 9{,}22 \\cdot 10^{18}$). Với giới hạn này, phát biểu nào đúng?",
           "choices": [
-            "Tích bằng $-1{,}6 \\cdot 10^{19}$, vẫn âm nên kết quả đúng",
-            "Chương trình báo lỗi lúc chạy vì tích vượt quá giới hạn của `long long`",
-            "Tích bằng 0 vì `long long` làm tròn các số lớn",
-            "Tích tràn; khi lấy phần dư theo $2^{64}$ như trên máy thường, ra số dương khoảng $2{,}4 \\cdot 10^{18}$ nên `c1 * c2 < 0` sai và hai đoạn bị báo không cắt"
+            "Cả `cross` lẫn tích `c1 * c2` của hai giá trị `cross` đều không tràn, nên viết `c1 * c2 < 0` là an toàn",
+            "`cross` luôn tính đúng, nhưng tích `c1 * c2` có thể tràn, nên phải đổi mỗi giá trị về dấu $-1$, 0, 1 rồi mới nhân",
+            "`cross` có thể tràn vì giá trị tới $10^{19}$, nên phải dùng `__int128` ngay từ bước tính `cross`",
+            "Tích `c1 * c2` có thể tràn nhưng kết quả vẫn giữ đúng dấu, nên `c1 * c2 < 0` vẫn đúng"
           ],
-          "answer": 3,
-          "explain": "Giá trị $-1{,}6 \\cdot 10^{19}$ vượt quá khoảng $-9{,}2 \\cdot 10^{18}$ của `long long`; thực tế (về mặt chuẩn là hành vi không xác định) phần dư theo $2^{64}$ cho $2{,}446744 \\cdot 10^{18} > 0$. Vì vậy phải đổi mỗi giá trị `cross` về dấu $-1$, 0, 1 rồi mới nhân."
+          "answer": 1,
+          "explain": "Các hiệu tọa độ có trị tuyệt đối tối đa $2 \\cdot 10^9$ nên $\\lvert \\mathit{cross} \\rvert \\le 2 (2 \\cdot 10^9)^2 = 8 \\cdot 10^{18} < 9{,}22 \\cdot 10^{18}$: `cross` vừa đủ chứa. Nhưng hai giá trị `cross` có thể cùng cỡ $8 \\cdot 10^{18}$, tích lên tới $6{,}4 \\cdot 10^{37}$ (chỉ cần $4 \\cdot 10^9 \\cdot (-4 \\cdot 10^9) = -1{,}6 \\cdot 10^{19}$ đã vượt giới hạn). Tràn số có dấu là hành vi không xác định nên dấu của tích có thể sai. Hàm `ccw` của bài chỉ giữ dấu rồi mới nhân."
         },
         {
           "prompt": "Cho $A(0, 0)$, $B(4, 2)$, $C(1, 3)$, $D(3, -1)$. Giao điểm của hai đường thẳng $A B$ và $C D$ là $A + t \\overrightarrow{A B}$ với $t = \\dfrac{\\overrightarrow{A C} \\times \\overrightarrow{C D}}{\\overrightarrow{A B} \\times \\overrightarrow{C D}}$. Tọa độ giao điểm là gì?",
-          "choices": ["$(1;\\ 0{,}5)$", "$(2;\\ 1)$", "$(3;\\ 1{,}5)$", "$(2;\\ 1{,}5)$"],
+          "choices": [
+            "$(1;\\ 0{,}5)$",
+            "$(2;\\ 1)$",
+            "$(3;\\ 1{,}5)$",
+            "$(2;\\ 1{,}5)$"
+          ],
           "answer": 1,
           "explain": "$\\overrightarrow{C D} = (2, -4)$ nên $\\overrightarrow{A B} \\times \\overrightarrow{C D} = 4 \\cdot (-4) - 2 \\cdot 2 = -20$ và $\\overrightarrow{A C} \\times \\overrightarrow{C D} = 1 \\cdot (-4) - 3 \\cdot 2 = -10$, suy ra $t = 0{,}5$ và giao điểm $(2, 1)$. Các đáp án $(1; 0{,}5)$ và $(3; 1{,}5)$ ứng với $t = 0{,}25$ và $t = 0{,}75$, tức nhầm vai của hai vector trong công thức."
         }
@@ -93,25 +103,45 @@
       "questions": [
         {
           "prompt": "Đa giác có các đỉnh theo thứ tự quanh biên là $(2, 1)$, $(6, 2)$, $(5, 5)$, $(1, 4)$. Dùng công thức Gauss, diện tích $S$ bằng bao nhiêu?",
-          "choices": ["26", "14", "13", "12"],
+          "choices": [
+            "26",
+            "14",
+            "13",
+            "12"
+          ],
           "answer": 2,
           "explain": "Tổng $P[i] \\times P[i+1]$ là $(2 \\cdot 2 - 1 \\cdot 6) + (6 \\cdot 5 - 2 \\cdot 5) + (5 \\cdot 4 - 5 \\cdot 1) + (1 \\cdot 1 - 4 \\cdot 2) = -2 + 20 + 15 - 7 = 26$, đây là $2S$ nên $S = 13$. Đáp án 26 là của người quên chia cho 2."
         },
         {
           "prompt": "Tam giác có các đỉnh $(0, 0)$, $(6, 0)$, $(0, 4)$ (đỉnh nguyên). Có bao nhiêu điểm nguyên nằm HẲN bên trong tam giác?",
-          "choices": ["7", "6", "8", "10"],
+          "choices": [
+            "7",
+            "6",
+            "8",
+            "10"
+          ],
           "answer": 0,
           "explain": "Diện tích $S = 12$, số điểm nguyên trên biên là $B = 6 + 2 + 4 = 12$ (các ƯCLN lần lượt là $\\gcd(6, 0) = 6$, $\\gcd(6, 4) = 2$, $\\gcd(0, 4) = 4$). Theo Pick, $I = S - B/2 + 1 = 12 - 6 + 1 = 7$. Đáp án 6 là của người quên cộng 1."
         },
         {
           "prompt": "Đa giác hình thoi có các đỉnh $(2, 0)$, $(4, 2)$, $(2, 4)$, $(0, 2)$. Điểm $Q(-1, 2)$ ở ngoài, tia bắn từ $Q$ sang phải đi qua hai đỉnh $(0, 2)$ và $(4, 2)$. Với điều kiện nửa mở `(a.y > q.y) != (b.y > q.y)`, có bao nhiêu cạnh được tính là bị tia cắt?",
-          "choices": ["0", "1", "4", "2"],
+          "choices": [
+            "0",
+            "1",
+            "4",
+            "2"
+          ],
           "answer": 3,
           "explain": "Chỉ hai cạnh có đúng một đầu mút nằm hẳn phía trên tia: cạnh $(4, 2)$-$(2, 4)$ và cạnh $(2, 4)$-$(0, 2)$, nên tổng là 2, số chẵn và $Q$ ở ngoài đúng. Quy tắc nửa mở coi mỗi đỉnh nằm trên tia như nằm phía dưới, nên đỉnh $(0, 2)$ và $(4, 2)$ không bị đếm hai lần (cũng không bị bỏ sót)."
         },
         {
           "prompt": "Một đề cho các đỉnh theo thứ tự lộn xộn $(0, 0)$, $(4, 4)$, $(4, 0)$, $(0, 4)$ (hai cạnh $(0, 0)$-$(4, 4)$ và $(4, 0)$-$(0, 4)$ cắt nhau). Công thức Gauss $\\lvert \\sum P[i] \\times P[i+1] \\rvert / 2$ cho kết quả nào?",
-          "choices": ["16", "0", "8", "32"],
+          "choices": [
+            "16",
+            "0",
+            "8",
+            "32"
+          ],
           "answer": 1,
           "explain": "Các số hạng là $0$, $-16$, $16$, $0$ nên tổng bằng 0 và công thức cho 0, hai nửa của hình nơ bị trừ lẫn nhau. Đây không phải diện tích hình vuông 16: công thức chỉ đúng khi các đỉnh xếp theo thứ tự quanh biên."
         }
@@ -133,19 +163,34 @@
         },
         {
           "prompt": "Khi dựng nửa dưới, ngăn xếp đang là $(0, 0)$, $(2, 1)$. Xét riêng từng điểm mới $p$ trong $(4, 3)$, $(6, 3)$, $(4, 0)$, $(3, 5)$ (đều có hoành độ lớn hơn 2). Với điều kiện `cross(h[k - 2], h[k - 1], p) <= 0`, có mấy điểm $p$ làm $(2, 1)$ bị loại khỏi ngăn xếp?",
-          "choices": ["1", "3", "4", "2"],
+          "choices": [
+            "1",
+            "3",
+            "4",
+            "2"
+          ],
           "answer": 3,
           "explain": "Các tích có hướng lần lượt là $2$, $0$, $-4$, $7$. Điều kiện `<= 0` loại $(2, 1)$ khi gặp $(6, 3)$ (thẳng hàng, bằng 0) và $(4, 0)$ (rẽ phải, $-4$), tức 2 điểm. Đáp án 1 là của người quên rằng thẳng hàng cũng bị loại khi dùng `<= 0`."
         },
         {
-          "prompt": "Tọa độ nguyên thỏa $\\lvert x \\rvert, \\lvert y \\rvert \\le B$. Hàm `dist2` tính $d_x^2 + d_y^2$ bằng `long long` (giới hạn khoảng $9{,}2 \\cdot 10^{18}$). Giá trị $B$ nào dưới đây vẫn bảo đảm `dist2` không tràn trong trường hợp xấu nhất?",
-          "choices": ["$10^9$", "$2 \\cdot 10^9$", "$3 \\cdot 10^9$", "$10^{10}$"],
+          "prompt": "Tọa độ điểm là số nguyên, lưu bằng `long long`, thỏa $\\lvert x \\rvert, \\lvert y \\rvert \\le B$. Hàm `dist2(P, Q)` tính `dx * dx + dy * dy` với `dx = P.x - Q.x`, `dy = P.y - Q.y` đều kiểu `long long` (giá trị lớn nhất là $2^{63} - 1 \\approx 9{,}22 \\cdot 10^{18}$). Giá trị $B$ nào dưới đây vẫn bảo đảm `dist2` không tràn với mọi cặp điểm?",
+          "choices": [
+            "$10^9$",
+            "$2 \\cdot 10^9$",
+            "$3 \\cdot 10^9$",
+            "$10^{10}$"
+          ],
           "answer": 0,
-          "explain": "Chênh lệch tọa độ tối đa là $2B$ nên `dist2` tối đa $2 (2B)^2 = 8 B^2$. Với $B = 10^9$ giá trị này là $8 \\cdot 10^{18}$, vẫn dưới giới hạn, còn $B = 2 \\cdot 10^9$ cho $3{,}2 \\cdot 10^{19}$ và đã tràn. Với tọa độ lớn hơn phải dùng `__int128`."
+          "explain": "Chênh lệch tọa độ tối đa là $2B$ nên `dist2` tối đa $2 (2B)^2 = 8 B^2$. Với $B = 10^9$ giá trị này là $8 \\cdot 10^{18}$, vẫn dưới $9{,}22 \\cdot 10^{18}$ (ngưỡng an toàn là $B \\approx 1{,}07 \\cdot 10^9$), còn $B = 2 \\cdot 10^9$ cho $3{,}2 \\cdot 10^{19}$ và đã tràn. Với tọa độ lớn hơn phải dùng `__int128`."
         },
         {
           "prompt": "Dùng hàm `convexHull` của bài (điều kiện `<= 0`) cho 4 điểm cùng nằm trên một đường thẳng là $(0, 0)$, $(1, 1)$, $(2, 2)$, $(3, 3)$. Mảng `h` kết quả có bao nhiêu điểm?",
-          "choices": ["4", "2", "3", "1"],
+          "choices": [
+            "4",
+            "2",
+            "3",
+            "1"
+          ],
           "answer": 1,
           "explain": "Nửa dưới loại dần các điểm giữa vì tích có hướng bằng 0, chỉ còn hai đầu mút $(0, 0)$ và $(3, 3)$, nửa trên cũng vậy và điểm lặp bị bỏ nên còn 2 điểm. Vì thế mã dùng calipers phải xử lý riêng trường hợp $m = 2$ (như đoạn `if (m == 2)` trong mã mẫu)."
         }
@@ -156,25 +201,45 @@
       "questions": [
         {
           "prompt": "Đoạn ngang: $y = 2$ với $x \\in [0, 5]$; $y = 4$ với $x \\in [3, 8]$; $y = 6$ với $x \\in [1, 4]$. Đoạn dọc: $x = 3$ với $y \\in [1, 5]$; $x = 5$ với $y \\in [2, 7]$; $x = 4$ với $y \\in [4, 6]$; $x = 8$ với $y \\in [0, 4]$. Giao tại đầu mút cũng tính. Có tất cả bao nhiêu giao điểm?",
-          "choices": ["5", "6", "7", "8"],
+          "choices": [
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
           "answer": 2,
           "explain": "Đoạn dọc $x = 3$ cắt $y = 2$ và $y = 4$ (đầu mút trái của nó nằm đúng $x = 3$), $x = 5$ cắt $y = 2$ (đầu mút phải) và $y = 4$, $x = 4$ cắt $y = 4$ và $y = 6$ (đầu mút phải), $x = 8$ cắt $y = 4$ (đầu mút phải). Tổng cộng $2 + 2 + 2 + 1 = 7$, trong đó nhiều giao điểm nằm đúng ở đầu mút nên thứ tự MỞ, HỎI, ĐÓNG rất quan trọng."
         },
         {
           "prompt": "Đoạn ngang $y = 1$ với $x \\in [0, 3]$, đoạn ngang $y = 2$ với $x \\in [3, 6]$ và đoạn dọc $x = 3$ với $y \\in [0, 3]$. Số giao điểm đúng là bao nhiêu, và nếu tại cùng $x = 3$ sự kiện được xử lý theo thứ tự ĐÓNG, HỎI, MỞ thì chương trình đếm được bao nhiêu?",
-          "choices": ["2 và 0", "2 và 1", "1 và 0", "3 và 0"],
+          "choices": [
+            "2 và 0",
+            "2 và 1",
+            "1 và 0",
+            "3 và 0"
+          ],
           "answer": 0,
           "explain": "Đoạn dọc chạm cả hai đoạn ngang, tại $(3, 1)$ và $(3, 2)$ nên đúng là 2. Nếu ĐÓNG đoạn $y = 1$ trước khi HỎI và MỞ đoạn $y = 2$ sau khi HỎI thì lúc HỎI không còn đoạn nào đang mở, kết quả là 0. Thứ tự đúng là MỞ, HỎI, ĐÓNG."
         },
         {
           "prompt": "Ba hình chữ nhật có cạnh song song với trục, ghi dưới dạng góc dưới trái - góc trên phải: $(0, 0)$-$(4, 3)$, $(2, 1)$-$(6, 5)$ và $(5, 0)$-$(7, 2)$. Diện tích phần mặt phẳng bị phủ bởi ít nhất một hình bằng bao nhiêu?",
-          "choices": ["32", "24", "28", "27"],
+          "choices": [
+            "32",
+            "24",
+            "28",
+            "27"
+          ],
           "answer": 3,
           "explain": "Tổng diện tích ba hình là $12 + 16 + 4 = 32$. Hình 1 và hình 2 chồng nhau $[2, 4] \\times [1, 3]$ (diện tích 4), hình 2 và hình 3 chồng nhau $[5, 6] \\times [1, 2]$ (diện tích 1), hình 1 và 3 không chồng. Diện tích hợp là $32 - 4 - 1 = 27$, còn 32 là của người cộng thẳng, không trừ phần chồng."
         },
         {
           "prompt": "Trong bài diện tích hợp hình chữ nhật, segment tree trên trục $y$ có `cnt` (số hình phủ trọn đoạn của nút) và `len` (độ dài phần bị phủ). Lần lượt thực hiện: cộng 1 trên khoảng $[0, 4)$, rồi cộng 1 trên $[2, 7)$, rồi trừ 1 trên $[0, 4)$. Độ dài phần bị phủ đọc ở gốc sau mỗi bước theo thứ tự là gì?",
-          "choices": ["4, 7, 3", "4, 7, 5", "4, 7, 7", "4, 5, 5"],
+          "choices": [
+            "4, 7, 3",
+            "4, 7, 5",
+            "4, 7, 7",
+            "4, 5, 5"
+          ],
           "answer": 1,
           "explain": "Sau bước 1 phần phủ là $[0, 4)$ dài 4. Sau bước 2 là $[0, 7)$ dài 7. Bước 3 gỡ $[0, 4)$ nhưng $[2, 4)$ vẫn được phủ bởi $[2, 7)$, nên còn $[2, 7)$ dài 5. Đáp án 3 là của người trừ nguyên độ dài 4 khỏi 7."
         }

@@ -75,15 +75,15 @@
           "explain": "Có $\\gcd(84, 90) = 6$ nên BCNN là $84 / 6 \\cdot 90 = 1260$. Bẫy: 7560 là tích $84 \\cdot 90$, chưa chia cho ƯCLN."
         },
         {
-          "prompt": "Trong các số từ 1 đến 100, có bao nhiêu số chia hết cho 4 hoặc chia hết cho 6?",
+          "prompt": "Có bao nhiêu số nguyên trong đoạn $[12, 50]$ chia hết cho 4 hoặc chia hết cho 6?",
           "choices": [
-            "25",
-            "33",
-            "37",
-            "41"
+            "12",
+            "13",
+            "15",
+            "17"
           ],
           "answer": 1,
-          "explain": "Có 25 bội của 4, 16 bội của 6 và phần giao là bội của BCNN(4, 6) = 12, tức 8 số: $25 + 16 - 8 = 33$. Bẫy: trừ bội của tích $4 \\cdot 6 = 24$ (chỉ 4 số) thì ra 37."
+          "explain": "Số bội của $x$ trong $[a, b]$ là $\\lfloor b/x \\rfloor - \\lfloor (a-1)/x \\rfloor$. Bội của 4: $12 - 2 = 10$; bội của 6: $8 - 1 = 7$; bội chung là bội của BCNN$(4, 6) = 12$: $4 - 0 = 4$ (12, 24, 36, 48). Tổng $10 + 7 - 4 = 13$. Đáp án 12 là dùng $\\lfloor a/x \\rfloor$ thay vì $\\lfloor (a-1)/x \\rfloor$ nên mất đầu mút 12; 17 là quên trừ phần giao; 15 là trừ bội của tích $4 \\cdot 6 = 24$."
         },
         {
           "prompt": "Một chương trình tính ƯCLN của cả dãy khởi tạo `g = 1` rồi gán `g = gcd(g, a[i])` cho từng phần tử. Với dãy 12, 18, 30, chương trình in ra giá trị nào và ƯCLN thật là bao nhiêu?",

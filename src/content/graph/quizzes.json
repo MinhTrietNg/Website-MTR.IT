@@ -15,15 +15,15 @@
           "explain": "Đồ thị vô hướng phải thêm cả `adj[u]` lẫn `adj[v]` cho mỗi cạnh nên tổng là $2m = 4 \\cdot 10^5$. Con số $2 \\cdot 10^5$ là của người chỉ thêm một chiều, còn $n + m$ là bộ nhớ $O(n + m)$ chứ không phải số phần tử."
         },
         {
-          "prompt": "Đề cho đồ thị vô hướng 3 đỉnh, đánh số từ 1, gồm hai cạnh, mỗi dòng là `u v`: `2 1` và `3 2`. Chương trình đọc mỗi cạnh chỉ bằng một lệnh `adj[u].push_back(v);`. BFS bắt đầu từ đỉnh 1 sẽ thăm những đỉnh nào?",
+          "prompt": "Đề cho đồ thị vô hướng 4 đỉnh, 5 dòng cạnh `u v`: `1 2`, `2 1`, `3 3`, `1 2`, `3 4` (có cạnh lặp và khuyên). Chương trình đọc mỗi dòng bằng `adj[u].push_back(v); adj[v].push_back(u);`, không kiểm tra gì thêm, rồi in `adj[1].size()` và `adj[3].size()` cách nhau một dấu cách. Màn hình hiện gì?",
           "choices": [
-            "Chỉ đỉnh 1",
-            "Đỉnh 1 và đỉnh 2",
-            "Đỉnh 1 và đỉnh 3",
-            "Cả ba đỉnh"
+            "`1 2`",
+            "`3 2`",
+            "`3 3`",
+            "`2 1`"
           ],
-          "answer": 0,
-          "explain": "Sau khi đọc, `adj[2] = {1}`, `adj[3] = {2}` còn `adj[1]` rỗng, nên BFS từ 1 không đi được đâu. Đây là lỗi quên thêm chiều ngược lại `adj[v].push_back(u);` ở đồ thị vô hướng, rất dễ bị bỏ qua khi test mẫu chỉ có cạnh dạng `u < v`."
+          "answer": 2,
+          "explain": "`adj[1]` nhận `2` từ dòng `1 2`, `2` từ dòng `2 1` (nhờ lệnh `adj[v].push_back(u)`) và `2` từ dòng `1 2` thứ hai, tức 3 phần tử. `adj[3]` nhận `3` hai lần từ khuyên `3 3` (cả hai lệnh cùng thêm vào `adj[3]`) và `4` từ dòng `3 4`, cũng 3 phần tử. Danh sách kề không tự loại cạnh lặp, còn khuyên được đếm hai lần."
         },
         {
           "prompt": "Đề cho $n = 1000$ đỉnh, đồ thị gần như đầy đủ (mỗi đỉnh kề với khoảng 1000 đỉnh khác), rồi hỏi $q = 3 \\cdot 10^6$ truy vấn dạng “có cạnh giữa $u$ và $v$ không?”. Cách lưu nào hợp nhất?",
@@ -170,15 +170,15 @@
           "explain": "Đồ thị có 4 thành phần, mỗi cạnh thêm vào nối được tối đa hai thành phần làm số thành phần giảm nhiều nhất 1, nên cần $\\mathit{cnt} - 1 = 3$ cạnh. Đáp án 4 là của người lấy luôn số thành phần mà quên trừ 1."
         },
         {
-          "prompt": "Vẫn đồ thị 10 đỉnh với các cạnh 1-2, 2-3, 3-1, 4-5, 6-7, 7-8, 8-6, 8-9. Sau khi chạy BFS từ mọi đỉnh chưa gán `comp` theo đúng bài, thành phần lớn nhất có `sz` bằng bao nhiêu?",
+          "prompt": "Đồ thị vô hướng 10 đỉnh, 7 cạnh; biết không có khuyên, không có cạnh lặp và không có chu trình nào (mỗi thành phần liên thông là một cây). Chạy BFS từ mọi đỉnh chưa thăm thì đếm được bao nhiêu thành phần liên thông?",
           "choices": [
+            "2",
             "3",
             "4",
-            "5",
-            "8"
+            "7"
           ],
           "answer": 1,
-          "explain": "Thành phần {6, 7, 8, 9} có 4 đỉnh, lớn hơn {1, 2, 3} có 3 đỉnh. Đáp án 8 là của người lấy số cạnh thay vì số đỉnh: `sz` đếm đỉnh, không đếm cạnh."
+          "explain": "Mỗi thành phần có $k$ đỉnh là một cây nên có đúng $k - 1$ cạnh. Cộng lại, số cạnh bằng số đỉnh trừ số thành phần $c$: $7 = 10 - c$, nên $c = 3$. Nếu đồ thị có chu trình thì số cạnh dư ra so với $n - c$, nên với cùng $n$ và $m$ số thành phần sẽ lớn hơn 3. Đáp án 7 là nhầm số thành phần với số cạnh."
         },
         {
           "prompt": "Có $n = 2 \\cdot 10^5$ đỉnh, ban đầu chưa có cạnh nào, rồi $q = 2 \\cdot 10^5$ thao tác xen kẽ nhau: hoặc thêm một cạnh, hoặc hỏi hai đỉnh có cùng thành phần liên thông không. Cách nào đúng và đủ nhanh?",
@@ -266,7 +266,7 @@
           "explain": "Đỉnh 2 được xét trước 3 nên chạm 4 trước, `par[4] = 2`, và `par[6] = 4`, vậy đường là 1, 2, 4, 6. Đường 1, 3, 4, 6 cũng ngắn nhất nhưng không phải kết quả của `par`; còn 6 4 2 1 là đường chưa đảo ngược."
         },
         {
-          "prompt": "Đồ thị vô hướng 4 đỉnh có các cạnh 1-2, 2-3, 3-4, 1-4. Tìm đường từ 1 tới 4 bằng DFS (kề tăng dần) và lấy đường đang đi khi DFS chạm 4. Đường DFS tìm được có bao nhiêu cạnh, và đường ngắn nhất có bao nhiêu cạnh?",
+          "prompt": "Đồ thị vô hướng 4 đỉnh có các cạnh 1-2, 2-3, 3-4, 1-4. Hàm đệ quy `dfs(u)` đánh dấu `u` đã thăm, xét các đỉnh kề của `u` theo thứ tự tăng dần, gọi `dfs(v)` cho mỗi `v` chưa thăm, và dừng toàn bộ ngay khi tới đỉnh 4. Đường DFS tìm được từ 1 tới 4 là dãy đỉnh đang nằm trong các lời gọi đệ quy lúc dừng. Độ dài đường tính bằng số cạnh. Đường DFS tìm được có bao nhiêu cạnh, và đường ngắn nhất từ 1 tới 4 có bao nhiêu cạnh?",
           "choices": [
             "1 cạnh và 1 cạnh",
             "3 cạnh và 3 cạnh",
@@ -274,7 +274,7 @@
             "2 cạnh và 1 cạnh"
           ],
           "answer": 2,
-          "explain": "Từ 1, DFS xét 2 trước 4, đi 1 → 2 → 3 → 4 (3 cạnh), trong khi cạnh 1-4 trực tiếp chỉ có 1 cạnh. DFS không đảm bảo đường ngắn nhất; BFS duyệt theo lớp mới đảm bảo."
+          "explain": "Từ 1, các đỉnh kề là 2 và 4; DFS xét 2 trước nên đi 1 → 2 → 3 → 4 (3 cạnh) rồi dừng, chưa bao giờ xét cạnh 1-4. Cạnh 1-4 trực tiếp chỉ có 1 cạnh. DFS không đảm bảo đường ngắn nhất; BFS duyệt theo lớp mới đảm bảo."
         },
         {
           "prompt": "BFS từ đỉnh 1 trên đồ thị chỉ có một cạnh 1-2. Một bạn khởi tạo mảng `dist` toàn 0 (thay vì -1), coi `dist[v] == 0` là chưa thăm, và chạy `dist[v] = dist[u] + 1` cho các đỉnh kề chưa thăm. Khi BFS kết thúc, `dist[1]` bằng bao nhiêu?",
@@ -388,7 +388,7 @@
       "topic": "bfs-01",
       "questions": [
         {
-          "prompt": "Đồ thị có hướng 6 đỉnh, mỗi cạnh ghi dạng $u \\to v$ (trọng số): 1 → 2 (1), 2 → 3 (0), 1 → 3 (1), 3 → 4 (1), 2 → 5 (1), 5 → 4 (0), 4 → 6 (0), 5 → 6 (1). Đường đi ngắn nhất từ đỉnh 1 tới đỉnh 6 có độ dài bao nhiêu?",
+          "prompt": "Đồ thị có hướng 6 đỉnh, mỗi cạnh ghi dạng $u \\to v$ (trọng số): 1 → 2 (1), 2 → 3 (0), 1 → 3 (1), 3 → 4 (1), 2 → 5 (1), 5 → 4 (0), 4 → 6 (0), 5 → 6 (1). Độ dài của một đường đi là tổng trọng số các cạnh trên đường (không phải số cạnh). Độ dài nhỏ nhất của một đường đi từ đỉnh 1 tới đỉnh 6 là bao nhiêu?",
           "choices": [
             "1",
             "2",
@@ -396,7 +396,7 @@
             "4"
           ],
           "answer": 1,
-          "explain": "Đường 1 → 2 → 5 → 4 → 6 có trọng số $1 + 1 + 0 + 0 = 2$. Đường 1 → 2 → 5 → 6 chỉ có ít cạnh hơn nhưng tốn $1 + 1 + 1 = 3$. Đáp án 3 là của người đếm số cạnh như BFS thường thay vì cộng trọng số."
+          "explain": "Đường 1 → 2 → 5 → 4 → 6 có độ dài $1 + 1 + 0 + 0 = 2$. Không thể có 1: cả hai cạnh rời đỉnh 1 đều nặng 1, và từ đỉnh 2 hay 3 vẫn phải đi thêm một cạnh nặng 1 (2 → 5 hoặc 3 → 4) mới tới 4 hoặc 5. Đường 1 → 2 → 5 → 6 ít cạnh nhất (3 cạnh) nhưng nặng $1 + 1 + 1 = 3$; đáp án 3 là của người đếm số cạnh như BFS thường thay vì cộng trọng số."
         },
         {
           "prompt": "Đồ thị có hướng 4 đỉnh: 1 → 2 (trọng số 1), 1 → 3 (0), 3 → 4 (0), 4 → 2 (0). BFS 0-1 đúng cho `dist[2] = 0`. Một bạn cài sai: đánh dấu đỉnh ngay khi đẩy vào deque và không bao giờ cập nhật đỉnh đã đánh dấu. Khi đó `dist[2]` cuối cùng ra bao nhiêu?",
@@ -745,14 +745,15 @@
           "explain": "Các lần gộp thành công là (1, 2), (2, 3), (4, 5), (6, 7): 4 lần, nên số nhóm là $8 - 4 = 4$ ({1, 2, 3}, {4, 5}, {6, 7} và {8}). Ba lần còn lại (1, 3), (5, 4), (3, 1) đều nối hai phần tử đã cùng nhóm nên trả `false`."
         },
         {
-          "prompt": "Một bạn cài `unite(a, b)` chỉ gồm một lệnh `par[a] = b;` (không gọi `find`). Ban đầu $\\mathit{par}[x] = x$. Sau `unite(1, 2)` rồi `unite(1, 3)`, kết quả `find(1) == find(2)` là gì, và vì sao?",
+          "prompt": "Dùng đúng `find` có nén đường và `unite` gộp theo kích thước như trong bài (hai cây bằng kích thước thì giữ `a` làm gốc, gắn `b` vào `a`). Ban đầu `par[i] = i`, `sz[i] = 1` với $i = 1, \\dots, 6$. Thực hiện lần lượt `unite(1, 2)`, `unite(3, 4)`, `unite(5, 6)`, `unite(2, 4)`, `unite(6, 1)`. Dãy `par[1..6]` ngay sau đó là gì?",
           "choices": [
-            "Sai: lệnh thứ hai ghi đè $\\mathit{par}[1]$ nên 2 bị tách khỏi 1; phải gắn gốc của nhóm này vào gốc của nhóm kia",
-            "Đúng, vì lệnh đầu đã gộp 1 với 2",
-            "Sai, vì DSU không cho gộp một phần tử vào hai nhóm"
+            "`1 1 1 1 1 1`",
+            "`1 1 1 3 1 5`",
+            "`1 1 3 3 5 5`",
+            "`1 1 1 3 5 5`"
           ],
-          "answer": 0,
-          "explain": "Sau lệnh đầu $\\mathit{par}[1] = 2$, sau lệnh hai $\\mathit{par}[1] = 3$, nên `find(1) = 3` còn `find(2) = 2`. Vì `unite` không đi tới gốc, lệnh thứ hai đã làm mất liên kết 1-2. Phải gán `par[find(a)] = find(b)`."
+          "answer": 1,
+          "explain": "`unite(1, 2)` cho `par[2] = 1`, `unite(3, 4)` cho `par[4] = 3`, `unite(5, 6)` cho `par[6] = 5`. `unite(2, 4)`: hai gốc 1 và 3 cùng kích thước 2, giữ `a = 1` nên `par[3] = 1`, `sz[1] = 4`. `unite(6, 1)`: gốc 5 (kích thước 2) nhỏ hơn gốc 1 (kích thước 4) nên `par[5] = 1`. Chưa có `find` nào đi qua đỉnh 4 hay đỉnh 6 sau khi gốc của chúng bị gắn đi, nên chưa nén: `par[4] = 3` và `par[6] = 5`. Một lần `find(4)` hay `find(6)` về sau mới đưa chúng thẳng về 1."
         },
         {
           "prompt": "Đồ thị ban đầu có $m$ cạnh, rồi $q$ thao tác xen kẽ: xóa một cạnh đang có, hoặc hỏi hai đỉnh có còn cùng thành phần liên thông không ($m, q \\le 2 \\cdot 10^5$, mọi thao tác biết trước). Cách làm đúng với DSU và đủ nhanh là?",
@@ -1267,7 +1268,7 @@
           "explain": "Thứ tự thăm là 1, 3, 6, 8, 7, 2, 5, 4 vì cạnh 1-3 nhập trước 1-2. Đỉnh 6 được thăm thứ ba nên $\\mathit{tin}[6] = 3$, và cây con {6, 8, 7} chiếm các vị trí 3, 4, 5. Bẫy là duyệt theo số hiệu đỉnh tăng dần, khi đó ra $[6, 8]$."
         },
         {
-          "prompt": "Một cây có 6 đỉnh A, B, C, D, E, F với $[\\mathit{tin}, \\mathit{tout}]$ như sau: A $[1, 6]$, B $[2, 3]$, C $[3, 3]$, D $[4, 6]$, E $[5, 5]$, F $[6, 6]$. Có bao nhiêu cặp có thứ tự $(u, v)$ với $u \\ne v$ mà $u$ là tổ tiên của $v$?",
+          "prompt": "Một cây gốc A có 6 đỉnh A, B, C, D, E, F. Với mỗi đỉnh, $\\mathit{tin}$ là thứ tự thăm (đánh số từ 1) khi DFS vào đỉnh đó, còn $\\mathit{tout}$ là thứ tự thăm lớn nhất trong cây con của đỉnh đó. Các cặp $[\\mathit{tin}, \\mathit{tout}]$ là: A $[1, 6]$, B $[2, 3]$, C $[3, 3]$, D $[4, 6]$, E $[5, 5]$, F $[6, 6]$. Có bao nhiêu cặp có thứ tự $(u, v)$ với $u \\ne v$ mà $u$ là tổ tiên của $v$ (tức $v$ nằm trong cây con của $u$)?",
           "choices": [
             "11",
             "6",
@@ -1511,7 +1512,7 @@
           "explain": "Các đỉnh trái chỉ nối tới các đỉnh phải 1, 2, 3 (đỉnh phải 4 không có cạnh nào), nên không thể quá 3 cặp. Có cách ghép được 3 cặp: trái 2 với phải 1, trái 1 với phải 2, trái 4 với phải 3. Bẫy là nghĩ rằng ghép được hết bốn đỉnh trái."
         },
         {
-          "prompt": "Code Kuhn của bài chạy trên đồ thị có bên trái $\\{1, 2, 3\\}$ và bên phải $\\{1, 2, 3\\}$. Đỉnh trái 1 kề phải 1, 2 (theo thứ tự đó); đỉnh trái 2 kề phải 1; đỉnh trái 3 kề phải 2, 3 (theo thứ tự đó). Các đỉnh trái được xử lý theo thứ tự 1, 2, 3. Sau khi xử lý xong đỉnh trái 3, giá trị `mt[2]` (đỉnh trái đang ghép với đỉnh phải 2) là bao nhiêu?",
+          "prompt": "Code Kuhn của bài: `mt[v]` là đỉnh trái đang ghép với đỉnh phải `v` (0 nếu `v` còn trống). Hàm `kuhn(u)` duyệt các `v` kề `u` theo đúng thứ tự cho dưới đây, bỏ qua `v` đã `used`, đặt `used[v] = true`, rồi nếu `mt[v] == 0` hoặc `kuhn(mt[v])` trả về đúng thì gán `mt[v] = u` và trả về đúng; hết vòng lặp thì trả về sai. Mảng `used` được xóa hết trước mỗi lần gọi `kuhn` từ một đỉnh trái. Bên trái $\\{1, 2, 3\\}$, bên phải $\\{1, 2, 3\\}$: đỉnh trái 1 kề phải 1, 2; đỉnh trái 2 kề phải 1; đỉnh trái 3 kề phải 2, 3. Gọi `kuhn` lần lượt cho đỉnh trái 1, 2, 3. Sau đó `mt[2]` bằng bao nhiêu?",
           "choices": [
             "3",
             "2",
@@ -1519,7 +1520,7 @@
             "0"
           ],
           "answer": 2,
-          "explain": "Đỉnh trái 1 lấy phải 1. Đỉnh trái 2 chỉ kề phải 1 nên đẩy trái 1 sang phải 2: `mt[1] = 2`, `mt[2] = 1`. Đỉnh trái 3 thử phải 2 trước (đang ghép với 1): trái 1 cần chuyển đi nhưng phải 1 đã bị đánh dấu và đang ghép với trái 2, người này không còn chỗ nào khác, nên thất bại; trái 3 nhận phải 3 còn trống. Vậy `mt[2]` vẫn là 1. Bẫy là nghĩ đỉnh xử lý sau luôn giành được đỉnh phải đầu tiên trong danh sách."
+          "explain": "Trái 1 lấy phải 1: `mt[1] = 1`. Trái 2 chỉ kề phải 1 đang ghép với trái 1, nên gọi `kuhn(1)`: phải 1 đã `used`, phải 2 còn trống nên `mt[2] = 1`; quay lại, `mt[1] = 2`. Trái 3 thử phải 2 (đang ghép với trái 1) nên gọi `kuhn(1)`: phải 1 chưa `used`, đang ghép với trái 2, gọi `kuhn(2)` thì phải 1 đã `used` nên thất bại; phải 2 cũng đã `used`, nên `kuhn(1)` thất bại. Trái 3 chuyển sang phải 3 còn trống: `mt[3] = 3`. Vậy `mt[2]` vẫn là 1. Bẫy là nghĩ đỉnh xử lý sau luôn giành được đỉnh phải đầu tiên trong danh sách."
         },
         {
           "prompt": "Một bạn quên dòng `fill(used, used + k + 1, false)` trong vòng lặp qua các đỉnh trái, chỉ khởi tạo `used` rỗng một lần ở đầu chương trình. Đồ thị có hai đỉnh trái và hai đỉnh phải: đỉnh trái 1 kề phải 1, 2 (theo thứ tự đó), đỉnh trái 2 kề phải 1. Chương trình in số cặp ghép là bao nhiêu và đáp số đúng là bao nhiêu?",

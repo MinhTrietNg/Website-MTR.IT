@@ -5,7 +5,12 @@
       "questions": [
         {
           "prompt": "Chạy tay đoạn code `for (int i = 1; i <= n; i++) for (int j = i; j <= n; j++) cnt++;` với $n = 4$. Cuối cùng `cnt` bằng bao nhiêu?",
-          "choices": ["16", "10", "6", "8"],
+          "choices": [
+            "16",
+            "10",
+            "6",
+            "8"
+          ],
           "answer": 1,
           "explain": "Với $i = 1, 2, 3, 4$, vòng trong chạy lần lượt 4, 3, 2, 1 lần nên `cnt` $= 4 + 3 + 2 + 1 = 10$. Con số 16 chỉ đúng khi cả hai vòng đều chạy đủ $n$ lần; vòng này vẫn là $O(n^2)$ vì số lần chạy cỡ $n^2 / 2$."
         },
@@ -49,13 +54,23 @@
       "questions": [
         {
           "prompt": "Dãy $a$ gồm 5, 5, 7, 5, 7, 7, 7. Đếm số cặp $i < j$ có $a[i] = a[j]$ bằng cách đếm số lần xuất hiện $c$ của từng giá trị rồi cộng $c(c-1)/2$. Đáp án là?",
-          "choices": ["6", "16", "9", "21"],
+          "choices": [
+            "6",
+            "16",
+            "9",
+            "21"
+          ],
           "answer": 2,
           "explain": "Giá trị 5 xuất hiện 3 lần cho $3 \\cdot 2 / 2 = 3$ cặp, giá trị 7 xuất hiện 4 lần cho $4 \\cdot 3 / 2 = 6$ cặp, tổng cộng 9. Dùng $c(c+1)/2$ sẽ ra 16 vì đếm cả cặp $(i, i)$; còn 21 là số mọi cặp $i < j$ bất kể giá trị."
         },
         {
           "prompt": "Hàm `leap(y)` được viết là `return y % 4 == 0 && y % 100 != 0;`. Trong bốn năm sau, hàm này trả kết quả sai cho năm nào?",
-          "choices": ["2000", "1900", "2024", "2023"],
+          "choices": [
+            "2000",
+            "1900",
+            "2024",
+            "2023"
+          ],
           "answer": 0,
           "explain": "Năm 2000 chia hết cho 400 nên là năm nhuận, nhưng vì `2000 % 100 == 0` hàm trả `false`; phải thêm `|| y % 400 == 0`. Với 1900, 2024 và 2023 hàm trả đúng: 1900 không nhuận, 2024 nhuận, 2023 không nhuận."
         },
@@ -72,7 +87,12 @@
         },
         {
           "prompt": "Dãy $a$ gồm 2, -1, 3, -2, 1. Vét cạn mọi đoạn con liên tiếp $a[l..r]$ (kể cả đoạn một phần tử). Có bao nhiêu đoạn có tổng đúng bằng 2?",
-          "choices": ["3", "4", "5", "6"],
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
           "answer": 1,
           "explain": "Có 4 đoạn: $[2]$, $[2, -1, 3, -2]$, $[-1, 3]$ và $[3, -2, 1]$. Hay bị thiếu một đoạn do quên đoạn một phần tử, hoặc dừng sớm khi tổng tạm thời vượt 2, trong khi số âm phía sau có thể kéo tổng xuống lại."
         }
@@ -94,7 +114,12 @@
         },
         {
           "prompt": "Với `int F(int n) { if (n < 2) return n; return F(n - 1) + F(n - 2); }`, gọi `F(5)` thì hàm `F` được gọi tổng cộng bao nhiêu lần (tính cả lời gọi đầu tiên)?",
-          "choices": ["15", "5", "8", "10"],
+          "choices": [
+            "15",
+            "5",
+            "8",
+            "10"
+          ],
           "answer": 0,
           "explain": "Gọi $g(n)$ là số lời gọi, ta có $g(0) = g(1) = 1$ và $g(n) = 1 + g(n-1) + g(n-2)$, nên $g(2), g(3), g(4), g(5)$ lần lượt là 3, 5, 9, 15. Nếu nghĩ mỗi giá trị chỉ tính một lần thì sẽ ra 5, trong khi $F(3)$ và $F(2)$ bị tính lại nhiều lần."
         },
@@ -138,7 +163,12 @@
         },
         {
           "prompt": "Trộn hai nửa đã sắp $[1, 4, 9]$ và $[2, 3, 10, 11]$ bằng hai con trỏ (mỗi lần so hai số đứng đầu và lấy số nhỏ hơn). Cho tới khi một nửa hết, phép so sánh `a[i] <= a[j]` được thực hiện bao nhiêu lần? (Phần còn lại chép thẳng, không cần so.)",
-          "choices": ["3", "7", "5", "6"],
+          "choices": [
+            "3",
+            "7",
+            "5",
+            "6"
+          ],
           "answer": 2,
           "explain": "Các lần so là 1 với 2, 4 với 2, 4 với 3, 4 với 10 và 9 với 10, tức 5 lần; lúc đó nửa trái hết nên 10 và 11 được chép thẳng. Mỗi lần so lấy ra một số nhưng hai số cuối khỏi cần so, nên số lần so không phải 6 hay 7."
         },
@@ -193,7 +223,12 @@
         },
         {
           "prompt": "Mảng `a = [30, 10, 20, 10]`. Em tạo `id = {0, 1, 2, 3}`, dùng `stable_sort` trên `id` với điều kiện `a[x] < a[y]`, rồi in `id[i] + 1` cho mỗi $i$. Dãy in ra là?",
-          "choices": ["2 4 3 1", "1 3 2 0", "4 2 3 1", "1 3 2 4"],
+          "choices": [
+            "2 4 3 1",
+            "1 3 2 0",
+            "4 2 3 1",
+            "1 3 2 4"
+          ],
           "answer": 0,
           "explain": "Thứ tự tăng dần theo `a` là hai số 10 (chỉ số 1 và 3, giữ nguyên thứ tự nhập nhờ `stable_sort`), rồi 20 (chỉ số 2), rồi 30 (chỉ số 0); cộng 1 cho mỗi chỉ số ta được `2 4 3 1`. Dãy `1 3 2 0` quên cộng 1 (chỉ số từ 0), còn `1 3 2 4` là kết quả khi sắp giảm dần."
         },
@@ -215,13 +250,23 @@
       "questions": [
         {
           "prompt": "Mảng $a[1..5]$ gồm 2, 5, 1, 4, 3, và $\\mathit{pre}$ là tổng tiền tố với $\\mathit{pre}[0] = 0$. Tổng đoạn $a[2..4]$ là?",
-          "choices": ["5", "10", "12", "13"],
+          "choices": [
+            "5",
+            "10",
+            "12",
+            "13"
+          ],
           "answer": 1,
           "explain": "Ta có $\\mathit{pre}$ gồm 0, 2, 7, 8, 12, 15 nên tổng đoạn là $\\mathit{pre}[4] - \\mathit{pre}[1] = 12 - 2 = 10$, đúng bằng $5 + 1 + 4$. Kết quả 5 là của $\\mathit{pre}[4] - \\mathit{pre}[2]$, lệch 1 vì mất $a[2]$; phải trừ $\\mathit{pre}[l-1]$ chứ không phải $\\mathit{pre}[l]$."
         },
         {
           "prompt": "Mảng $a$ gồm 2, 1, -1, 3, -2, 2 (có số âm). Có bao nhiêu đoạn con liên tiếp có tổng đúng bằng 3?",
-          "choices": ["4", "5", "6", "7"],
+          "choices": [
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
           "answer": 2,
           "explain": "Tổng tiền tố là 0, 2, 3, 2, 5, 3, 5; các cặp $i < j$ có $\\mathit{pre}[j] - \\mathit{pre}[i] = 3$ là $(0, 2)$, $(1, 4)$, $(3, 4)$, $(0, 5)$, $(1, 6)$, $(3, 6)$, tức 6 đoạn. Cửa sổ trượt dễ bỏ sót đoạn khi có số âm, còn đếm bằng `map` trên tổng tiền tố thì luôn đúng."
         },
@@ -238,7 +283,12 @@
         },
         {
           "prompt": "Lưới $3 \\times 3$ chứa các số từ 1 đến 9 theo từng hàng (hàng 1 là 1 2 3, hàng 2 là 4 5 6, hàng 3 là 7 8 9). Biết $P[3][3] = 45$, $P[1][3] = 6$, $P[3][1] = 12$, $P[1][1] = 1$. Tổng hình chữ nhật từ ô $(2, 2)$ đến ô $(3, 3)$ là?",
-          "choices": ["26", "27", "33", "28"],
+          "choices": [
+            "26",
+            "27",
+            "33",
+            "28"
+          ],
           "answer": 3,
           "explain": "Dùng bốn góc: $45 - 6 - 12 + 1 = 28$, khớp với $5 + 6 + 8 + 9$. Phần góc $P[1][1]$ bị trừ hai lần nên phải cộng lại một lần; quên cộng sẽ ra 27, còn trừ thêm lần nữa ra 26."
         }
@@ -298,7 +348,12 @@
       "questions": [
         {
           "prompt": "Mảng $a$ gồm 1, 3, 5, 7, 9, 11, 13 (chỉ số từ 0). Hàm `firstGE(8)` viết như trong bài (`lo = 0`, `hi = n`, `while (lo < hi)`, nếu `a[mid] >= x` thì `hi = mid`, ngược lại `lo = mid + 1`) trả về giá trị nào?",
-          "choices": ["3", "4", "5", "7"],
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "7"
+          ],
           "answer": 1,
           "explain": "Chạy tay: $(lo, hi) = (0, 7)$, `mid = 3` có $7 < 8$ nên `lo = 4`; `mid = 5` có $11 \\ge 8$ nên `hi = 5`; `mid = 4` có $9 \\ge 8$ nên `hi = 4`; dừng với kết quả 4. Giá trị 3 là chỉ số của phần tử cuối cùng nhỏ hơn 8, lệch 1 so với đáp án."
         },
@@ -342,19 +397,34 @@
       "questions": [
         {
           "prompt": "Chạy cửa sổ trượt của bài (đoạn dài nhất có tổng không vượt quá $S$) với $a$ gồm 3, 1, 4, 1, 5, 9, 2, 6 (chỉ số từ 0) và $S = 10$. Sau khi xử lý xong $r = 5$ (tức $a[5] = 9$), cửa sổ $[l, r]$ là?",
-          "choices": ["$[2, 5]$", "$[4, 5]$", "$[5, 5]$", "$[3, 5]$"],
+          "choices": [
+            "$[2, 5]$",
+            "$[4, 5]$",
+            "$[5, 5]$",
+            "$[3, 5]$"
+          ],
           "answer": 2,
           "explain": "Sau $r = 4$ cửa sổ là $[2, 4]$ với tổng $4 + 1 + 5 = 10$. Khi thêm $a[5] = 9$, tổng thành 19 nên lần lượt bỏ 4, 1, 5 để còn 9, và cửa sổ là $[5, 5]$. Phần tử 9 lớn tới mức chỉ ở lại một mình, vì $9 + 5 = 14 > 10$."
         },
         {
           "prompt": "Mảng $a$ gồm -2, 4, -3 và $S = 1$. Đoạn con liên tiếp dài nhất có tổng $\\le 1$ là cả mảng (tổng bằng $-1$), độ dài 3. Chương trình cửa sổ trượt của bài in ra bao nhiêu?",
-          "choices": ["1", "2", "3", "0"],
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "0"
+          ],
           "answer": 0,
           "explain": "Tại $r = 1$ tổng là 2 lớn hơn $S$ nên cửa sổ bị thu hẹp tới rỗng, mất luôn phần tử $-2$ cần cho đoạn tốt nhất; cuối cùng chương trình chỉ ghi nhận độ dài 1. Với số âm, thêm phần tử có thể làm tổng giảm nên điều kiện không còn đơn điệu và cửa sổ trượt cho kết quả sai; khi đó phải dùng mảng cộng dồn."
         },
         {
           "prompt": "Mảng đã sắp xếp $a$ gồm 1, 3, 4, 6, 8, 11 và $X = 16$. Chạy hai con trỏ ngược chiều của bài (`l = 0`, `r = n - 1`; tổng nhỏ hơn $X$ thì `l++`, lớn hơn $X$ thì `r--`). Vòng `while (l < r)` chạy bao nhiêu lần trước khi kết luận không có cặp nào?",
-          "choices": ["6", "15", "3", "5"],
+          "choices": [
+            "6",
+            "15",
+            "3",
+            "5"
+          ],
           "answer": 3,
           "explain": "Các lần xét là $(0, 5)$, $(1, 5)$, $(2, 5)$ đều ra tổng nhỏ hơn 16 nên `l` tăng; $(3, 5)$ cho $6 + 11 = 17 > 16$ nên `r` giảm; $(3, 4)$ cho 14 nên `l` tăng, và hai con trỏ gặp nhau. Tổng cộng 5 lần, tức $O(n)$; con số 15 là số cặp nếu vét cạn."
         },
@@ -387,19 +457,34 @@
         },
         {
           "prompt": "Em quên dòng `sort`, chỉ chạy `vals.erase(unique(vals.begin(), vals.end()), vals.end())` trên `vals` gồm 3, 1, 3, 1, 3. Sau đó `vals.size()` bằng bao nhiêu?",
-          "choices": ["1", "2", "3", "5"],
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "5"
+          ],
           "answer": 3,
           "explain": "`unique` chỉ gộp các phần tử trùng nằm liền kề, mà dãy 3, 1, 3, 1, 3 không có hai phần tử liền kề nào bằng nhau, nên cả 5 phần tử được giữ lại. Em kỳ vọng 2 giá trị khác nhau nhưng chỉ đạt được sau khi sắp xếp, vì lúc đó các số bằng nhau mới đứng cạnh nhau."
         },
         {
           "prompt": "Sau khi nén có $\\mathit{vals}$ gồm 5, 42, 100, $10^9$. Truy vấn $x = 60$ không nằm trong $\\mathit{vals}$. Biểu thức `lower_bound(vals.begin(), vals.end(), 60) - vals.begin()` bằng?",
-          "choices": ["2", "1", "3", "-1"],
+          "choices": [
+            "2",
+            "1",
+            "3",
+            "-1"
+          ],
           "answer": 0,
           "explain": "`lower_bound` trả về vị trí đầu tiên có giá trị $\\ge 60$, tức số 100 ở chỉ số 2; con số này cũng bằng số giá trị nhỏ hơn 60 (là 5 và 42). Hàm không trả `-1` như một phép tìm kiếm thất bại, nên muốn biết $x$ có trong $\\mathit{vals}$ hay không phải so `vals[chỉ số] == x`."
         },
         {
           "prompt": "Sau khi nén, $\\mathit{vals}$ gồm 3, 10, 11, 50. Một đoạn gốc $[3, 50]$ phủ liên tục các hạng từ 0 đến 3. Bài hỏi tổng độ dài thật (chưa nén, tính bằng đầu phải trừ đầu trái) của đoạn này. Kết quả là?",
-          "choices": ["3", "4", "47", "48"],
+          "choices": [
+            "3",
+            "4",
+            "47",
+            "48"
+          ],
           "answer": 2,
           "explain": "Phải cộng các hiệu liên tiếp: $(10 - 3) + (11 - 10) + (50 - 11) = 47$, đúng bằng $50 - 3$. Hạng liền nhau luôn cách nhau 1 nhưng khoảng cách thật thì khác, nên đáp án 3 (hiệu hạng) là sai vì sau nén mất khoảng cách giữa các giá trị."
         }
@@ -410,13 +495,23 @@
       "questions": [
         {
           "prompt": "Bài cưa gỗ: bốn cây cao 8, 12, 5, 9 và cần thu ít nhất $M = 6$ mét gỗ. Độ cao lưỡi cưa nguyên $H$ lớn nhất vẫn đủ gỗ là?",
-          "choices": ["8", "6", "9", "7"],
+          "choices": [
+            "8",
+            "6",
+            "9",
+            "7"
+          ],
           "answer": 3,
           "explain": "Với $H = 7$ thu được $1 + 5 + 0 + 2 = 8 \\ge 6$, còn với $H = 8$ chỉ thu được $0 + 4 + 0 + 1 = 5 < 6$, nên đáp án là 7. Đáp án 8 là giá trị nhỏ nhất đã sai, lệch 1 so với giá trị lớn nhất còn đúng."
         },
         {
           "prompt": "Chia mảng 7, 2, 5, 10, 8 thành $k = 2$ đoạn liên tiếp sao cho tổng lớn nhất của một đoạn là nhỏ nhất có thể. Đáp án là?",
-          "choices": ["16", "18", "17", "24"],
+          "choices": [
+            "16",
+            "18",
+            "17",
+            "24"
+          ],
           "answer": 1,
           "explain": "Với $S = 17$ thì cắt tham lam được $[7, 2, 5]$, $[10]$, $[8]$, tức 3 đoạn, nhiều hơn 2 nên không được; với $S = 18$ cắt được $[7, 2, 5]$ và $[10, 8]$. Con số 16 chỉ là tổng chia đôi $32 / 2$, không bảo đảm cắt được vì các đoạn phải liên tiếp."
         },
@@ -433,7 +528,12 @@
         },
         {
           "prompt": "Chọn $k = 3$ vị trí trong các vị trí 1, 2, 4, 8, 9 sao cho khoảng cách nhỏ nhất giữa hai vị trí được chọn là lớn nhất. Với $d$ cho trước, `check(d)` chọn tham lam: lấy vị trí đầu, rồi lần lượt lấy vị trí đầu tiên cách vị trí vừa chọn ít nhất $d$, và hỏi có chọn được ít nhất $k$ vị trí không. Giá trị $d$ lớn nhất là?",
-          "choices": ["3", "2", "4", "8"],
+          "choices": [
+            "3",
+            "2",
+            "4",
+            "8"
+          ],
           "answer": 0,
           "explain": "Với $d = 3$ chọn được 1, 4, 8 nên `check(3)` đúng; với $d = 4$ chỉ chọn được 1 rồi 8, sau đó không còn vị trí nào cách 8 ít nhất 4, nên `check(4)` sai. Hàm `check` đơn điệu (khoảng cách nhỏ thì dễ, lớn thì khó) nên chặt nhị phân được; đáp án 4 là giá trị nhỏ nhất đã sai."
         }
@@ -444,25 +544,45 @@
       "questions": [
         {
           "prompt": "Ba đoạn đóng $[1, 3]$, $[3, 5]$, $[5, 7]$. Em mã hóa sự kiện thành cặp (tọa độ, loại), loại 0 là vào và loại 1 là ra, rồi gọi `sort`. Số đoạn nhiều nhất cùng chứa một điểm là?",
-          "choices": ["1", "3", "2", "0"],
+          "choices": [
+            "1",
+            "3",
+            "2",
+            "0"
+          ],
           "answer": 2,
           "explain": "Cùng tọa độ thì loại 0 (vào) đứng trước loại 1 (ra), nên tại điểm 3 sự kiện vào của $[3, 5]$ được xử lý trước sự kiện ra của $[1, 3]$, đếm được 2 đoạn; điều này đúng vì điểm 3 thật sự thuộc cả hai đoạn đóng. Kết quả 1 chỉ đúng với đoạn nửa mở, khi phải xử lý sự kiện ra trước."
         },
         {
           "prompt": "Các đoạn đóng $[0, 3]$, $[2, 5]$, $[7, 9]$, $[8, 12]$, $[20, 21]$. Tổng độ dài phần hợp của chúng là?",
-          "choices": ["11", "13", "12", "15"],
+          "choices": [
+            "11",
+            "13",
+            "12",
+            "15"
+          ],
           "answer": 0,
           "explain": "Phần hợp gồm $[0, 5]$ dài 5, $[7, 12]$ dài 5 và $[20, 21]$ dài 1, tổng cộng 11. Cộng độ dài từng đoạn ra 13 vì đếm trùng hai phần chồng nhau là $[2, 3]$ và $[8, 9]$."
         },
         {
           "prompt": "Ba ca trực nửa mở $[8, 12)$, $[10, 12)$, $[12, 16)$ (người rời đi lúc 12 không gặp người đến lúc 12). Số người nhiều nhất cùng có mặt là?",
-          "choices": ["1", "3", "0", "2"],
+          "choices": [
+            "1",
+            "3",
+            "0",
+            "2"
+          ],
           "answer": 3,
           "explain": "Trong khoảng từ 10 đến 12 có hai người ở cùng lúc, còn người thứ ba chỉ đến đúng lúc hai người kia đã rời. Với đoạn nửa mở phải xử lý sự kiện ra trước sự kiện vào ở cùng tọa độ; nếu để vào trước, tại 12 sẽ đếm nhầm thành 3."
         },
         {
           "prompt": "Chỉ có một đoạn $[2, 5]$, đáp án đúng cho độ dài hợp là 3. Một bạn khởi tạo `prev = 0`, và với mỗi sự kiện cập nhật `cnt` trước rồi mới chạy `if (cnt > 0) unionLen += x - prev; prev = x;`. Chương trình của bạn in ra?",
-          "choices": ["0", "2", "3", "5"],
+          "choices": [
+            "0",
+            "2",
+            "3",
+            "5"
+          ],
           "answer": 1,
           "explain": "Ở sự kiện vào tại 2, `cnt` thành 1 trước nên chương trình cộng nhầm $2 - 0 = 2$; ở sự kiện ra tại 5, `cnt` về 0 trước nên không cộng $5 - 2$. Thứ tự đúng là cộng độ dài khoảng $[prev, x]$ dựa vào `cnt` trước khi xử lý sự kiện, rồi mới đổi `cnt`."
         }
@@ -473,7 +593,12 @@
       "questions": [
         {
           "prompt": "Hàm `Try(i)` liệt kê hoán vị của 1..n như trong bài (khi điền đủ thì lời gọi `Try(n + 1)` kết thúc). Với $n = 3$, hàm `Try` được gọi tổng cộng bao nhiêu lần, kể cả lời gọi đầu tiên `Try(1)`?",
-          "choices": ["6", "10", "16", "15"],
+          "choices": [
+            "6",
+            "10",
+            "16",
+            "15"
+          ],
           "answer": 2,
           "explain": "`Try(1)` được gọi 1 lần, `Try(2)` được gọi 3 lần, `Try(3)` được gọi 6 lần và `Try(4)` (các lá) được gọi 6 lần, tổng $1 + 3 + 6 + 6 = 16$. Số 6 chỉ là số hoán vị, còn 10 là kết quả khi quên tính các lời gọi ở lá."
         },
@@ -490,13 +615,23 @@
         },
         {
           "prompt": "Quay lui liệt kê hoán vị $x[1..4]$ của 1, 2, 3, 4 và cắt nhánh: bỏ giá trị $v$ nếu $v = i$ (không số nào đứng đúng vị trí của chính nó). Có bao nhiêu hoán vị được in ra?",
-          "choices": ["24", "12", "6", "9"],
+          "choices": [
+            "24",
+            "12",
+            "6",
+            "9"
+          ],
           "answer": 3,
           "explain": "Đếm được đúng 9 hoán vị, chẳng hạn `2 1 4 3`, `2 3 4 1`, `3 4 1 2`, `4 3 2 1`. Nhánh cận làm bỏ đi 15 trong 24 hoán vị, nên số cấu hình phải xét ít hơn hẳn; 24 là số hoán vị khi không cắt nhánh."
         },
         {
           "prompt": "Mảng `a = {3, 1, 2}` (chưa sắp xếp). Vòng `do { in a } while (next_permutation(a, a + 3));` in ra bao nhiêu hoán vị?",
-          "choices": ["6", "2", "3", "1"],
+          "choices": [
+            "6",
+            "2",
+            "3",
+            "1"
+          ],
           "answer": 1,
           "explain": "Bắt đầu từ `3 1 2`, `next_permutation` chuyển sang `3 2 1`, là hoán vị lớn nhất, nên lần gọi sau trả `false` và vòng lặp dừng sau 2 lần in. Bốn hoán vị nhỏ hơn bị bỏ sót, vì vậy phải sắp xếp tăng dần mảng trước khi dùng `next_permutation`."
         }
@@ -507,19 +642,34 @@
       "questions": [
         {
           "prompt": "Cho `x = 45` (nhị phân $101101_2$). Sau các lệnh `x ^= (1 << 3); x |= (1 << 1); x &= ~(1 << 0);` thì $x$ bằng?",
-          "choices": ["38", "39", "37", "40"],
+          "choices": [
+            "38",
+            "39",
+            "37",
+            "40"
+          ],
           "answer": 0,
           "explain": "Bit 3 của 45 đang bật nên `^` tắt nó, ra $45 - 8 = 37$ ($100101_2$); `|` bật bit 1 ra 39 ($100111_2$); `& ~1` tắt bit 0 ra 38 ($100110_2$). Các đáp án 37 và 39 là kết quả sau bước thứ nhất và bước thứ hai, khi chưa làm hết các lệnh."
         },
         {
           "prompt": "Đoạn `if (x & 1 == 0) ans = 1; else ans = 2;` được viết để gán `ans = 1` khi $x$ chẵn. Với `x = 6`, `ans` bằng?",
-          "choices": ["1", "0", "2", "Lỗi biên dịch"],
+          "choices": [
+            "1",
+            "0",
+            "2",
+            "Lỗi biên dịch"
+          ],
           "answer": 2,
           "explain": "Toán tử `==` có độ ưu tiên cao hơn `&`, nên biểu thức bị hiểu là `x & (1 == 0)`, tức `6 & 0 = 0`, điều kiện sai và `ans = 2` dù 6 chẵn. Phải viết `(x & 1) == 0`; đoạn code vẫn biên dịch được nên lỗi này chỉ lộ ra khi chạy."
         },
         {
           "prompt": "Dãy $a$ gồm 3, 0, 0, 2. Duyệt mọi mask để đếm số tập con (kể cả tập rỗng, các phần tử phân biệt theo vị trí) có tổng bằng 3. Kết quả là?",
-          "choices": ["1", "2", "3", "4"],
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
           "answer": 3,
           "explain": "Tập con phải chứa số 3 và không chứa số 2 (vì $3 + 2 = 5$), còn hai số 0 thì chọn tùy ý: $2^2 = 4$ cách. Bẫy là coi các số 0 như không có, vì mỗi số 0 ở một vị trí riêng tạo ra một tập con khác nhau."
         },
@@ -541,7 +691,12 @@
       "questions": [
         {
           "prompt": "Năm cuộc họp $[2, 4]$, $[1, 3]$, $[3, 5]$, $[4, 6]$, $[5, 7]$; hai cuộc chạm đầu mút (như $[1, 3]$ và $[3, 5]$) là trùng giờ. Chiến lược chọn cuộc kết thúc sớm nhất trước chọn được nhiều nhất bao nhiêu cuộc?",
-          "choices": ["3", "4", "2", "5"],
+          "choices": [
+            "3",
+            "4",
+            "2",
+            "5"
+          ],
           "answer": 2,
           "explain": "Sắp theo giờ kết thúc: chọn $[1, 3]$; $[2, 4]$ và $[3, 5]$ bị trùng; chọn $[4, 6]$; $[5, 7]$ bị trùng, nên được 2 cuộc. Kết quả 3 chỉ đúng khi cho phép chạm đầu mút, lúc đó đổi điều kiện thành `l >= lastEnd`."
         },
@@ -558,13 +713,23 @@
         },
         {
           "prompt": "Bốn việc, mỗi việc làm trong 1 đơn vị thời gian, ghi dạng $(d, p)$ với $d$ là hạn chót và $p$ là lãi: $(1, 10)$, $(2, 5)$, $(2, 20)$, $(3, 8)$. Chạy thuật toán sắp theo hạn chót và dùng heap min như trong bài. Tổng lãi lớn nhất là?",
-          "choices": ["38", "43", "35", "30"],
+          "choices": [
+            "38",
+            "43",
+            "35",
+            "30"
+          ],
           "answer": 0,
           "explain": "Duyệt theo hạn: giữ việc lãi 10; giữ việc lãi 5; thêm việc lãi 20 thì có 3 việc vượt hạn 2, bỏ việc lãi nhỏ nhất là 5; thêm việc lãi 8 thì 3 việc không vượt hạn 3. Tổng $10 + 20 + 8 = 38$; con số 43 là cộng mọi việc mà bỏ qua hạn chót."
         },
         {
           "prompt": "Cần ghép sáu số 4, 1, 9, 2, 12, 10 thành ba cặp sao cho tổng lớn nhất của một cặp là nhỏ nhất. Ghép số nhỏ nhất với số lớn nhất, nhỏ thứ hai với lớn thứ hai, và cứ thế, thì tổng lớn nhất của một cặp bằng?",
-          "choices": ["12", "22", "14", "13"],
+          "choices": [
+            "12",
+            "22",
+            "14",
+            "13"
+          ],
           "answer": 3,
           "explain": "Sắp xếp được 1, 2, 4, 9, 10, 12, ghép thành $(1, 12)$, $(2, 10)$, $(4, 9)$ có tổng 13, 12, 13 nên tổng lớn nhất là 13, và vét cạn mọi cách ghép cũng cho 13. Ghép hai số kề nhau hay giữ thứ tự nhập đều cho 22, vì khi đó hai số lớn nhất bị ghép chung."
         }
@@ -575,19 +740,34 @@
       "questions": [
         {
           "prompt": "Một bạn xếp các số 1..n theo cách lẻ trước, chẵn sau (ví dụ $n = 5$ cho `1 3 5 2 4`) để hai số kề nhau không hơn kém đúng 1. Cách này sai ở giá trị $n$ nào dưới đây?",
-          "choices": ["$n = 4$", "$n = 5$", "$n = 6$", "$n = 7$"],
+          "choices": [
+            "$n = 4$",
+            "$n = 5$",
+            "$n = 6$",
+            "$n = 7$"
+          ],
           "answer": 0,
           "explain": "Với $n = 4$ ta được `1 3 2 4`, và hai số 3, 2 đứng kề nhau hơn kém đúng 1. Từ $n = 5$ trở đi chỗ nối là số lẻ lớn nhất với số 2, cách nhau ít nhất 3 nên đúng; cách chẵn trước, lẻ sau trong bài đúng cho mọi $n \\ge 4$."
         },
         {
           "prompt": "Trên bảng có các số 1, 2, 3, 4, 5. Mỗi bước xóa hai số $a, b$ rồi viết thay bằng $a + b$ hoặc $|a - b|$, cho tới khi còn một số. Số cuối cùng có thể là số nào trong các số sau?",
-          "choices": ["0", "2", "4", "3"],
+          "choices": [
+            "0",
+            "2",
+            "4",
+            "3"
+          ],
           "answer": 3,
           "explain": "Cả $a + b$ và $|a - b|$ đều cùng tính chẵn lẻ với $a + b$, nên tính chẵn lẻ của tổng các số trên bảng không đổi; tổng ban đầu là 15 (lẻ) nên số cuối phải lẻ, loại 0, 2, 4. Số 3 đạt được: $4 + 5 = 9$, $9 - 3 = 6$, $6 - 2 = 4$, $4 - 1 = 3$."
         },
         {
           "prompt": "Có bao nhiêu hoán vị của 1, 2, 3, 4 mà hai số đứng cạnh nhau không hơn kém đúng 1?",
-          "choices": ["1", "2", "4", "6"],
+          "choices": [
+            "1",
+            "2",
+            "4",
+            "6"
+          ],
           "answer": 1,
           "explain": "Chỉ có `2 4 1 3` và dãy đảo ngược của nó là `3 1 4 2`. Đảo ngược một dãy thỏa điều kiện vẫn thỏa, nên đáp án 1 (bỏ sót dãy đảo ngược) là sai, và vét cạn 24 hoán vị không tìm thấy dãy nào khác."
         },
@@ -608,15 +788,15 @@
       "topic": "contest-strategy",
       "questions": [
         {
-          "prompt": "Đề có ba subtask: (1) $n \\le 20$, (2) $n \\le 5000$, (3) $n \\le 2 \\cdot 10^5$, thời gian 1 giây. Em chỉ có lời giải đúng nhưng $O(n^2)$. Em chắc chắn lấy được những subtask nào?",
+          "prompt": "Đề (1 giây, máy chấm khoảng $10^8$ phép tính mỗi giây) có bốn subtask: (1) $n \\le 50$ được 20 điểm, (2) $n \\le 300$ được 30 điểm, (3) $n \\le 1000$ được 30 điểm, (4) $n \\le 10^5$ được 20 điểm. Em chỉ có lời giải đúng, cần khoảng $n^3$ phép tính. Em chắc chắn lấy được bao nhiêu điểm?",
           "choices": [
-            "Chỉ subtask 1",
-            "Cả ba subtask",
-            "Subtask 2 và 3",
-            "Subtask 1 và 2"
+            "20 điểm",
+            "50 điểm",
+            "80 điểm",
+            "100 điểm"
           ],
-          "answer": 3,
-          "explain": "Với $n = 5000$ cách $O(n^2)$ cần $2{,}5 \\cdot 10^7$ phép tính, kịp thời gian; với $n = 2 \\cdot 10^5$ cần $4 \\cdot 10^{10}$ phép tính, vượt xa mốc $10^8$. Vậy lấy được subtask 1 và 2, còn subtask 3 cần cách $O(n \\log n)$ hoặc $O(n)$."
+          "answer": 1,
+          "explain": "Với $n = 300$ cần $300^3 = 2{,}7 \\cdot 10^7$ phép tính, dưới mốc $10^8$, nên lấy được subtask 1 và 2, tức 50 điểm. Với $n = 1000$ cần $10^9$ phép tính, gấp 10 lần mốc; với $n = 10^5$ cần $10^{15}$. Chọn 80 điểm là tưởng $10^9$ phép tính vẫn kịp trong 1 giây."
         },
         {
           "prompt": "Em có một lời giải nhanh nhưng chưa chắc đúng, và đã có sẵn lời giải trâu chạy đúng. Trước khi nộp, việc nên làm là?",
