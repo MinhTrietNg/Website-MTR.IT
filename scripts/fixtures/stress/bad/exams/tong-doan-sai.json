@@ -1,0 +1,96 @@
+{
+  "id": "tong-doan-sai",
+  "title": "Tổng đoạn (bản cố tình sai)",
+  "contest": {
+    "kind": "hsg9",
+    "region": "Tỉnh mẫu",
+    "year": 2024
+  },
+  "source": {
+    "url": "https://example.org/de-mau",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Cho dãy $a_1, a_2, \\ldots, a_n$ và $q$ truy vấn $(l, r)$. Với mỗi truy vấn, in tổng $a_l + \\ldots + a_r$ trên một dòng."
+    },
+    {
+      "type": "p",
+      "text": "Dòng đầu chứa $n$ và $q$; dòng hai chứa $a_1..a_n$; mỗi dòng sau chứa một truy vấn $l\\ r$ với $1 \\le l \\le r \\le n$."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 256
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/demo"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 40,
+      "constraints": "$n, q \\le 100$, $|a_i| \\le 1000$",
+      "targetComplexity": "O(nq)",
+      "ladder": {
+        "hints": [
+          "Duyệt thẳng từng truy vấn có đủ nhanh không?"
+        ],
+        "keyIdea": "Cộng trực tiếp $a_l..a_r$ cho mỗi truy vấn.",
+        "pitfalls": [
+          "Chỉ số bắt đầu từ 1."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        int s = 0;  // |a_i| <= 1000, n <= 100 nên tổng vừa int\n        for (int i = l; i <= r; i++) s += a[i];\n        cout << s << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(nq)"
+      },
+      "patterns": [
+        "trâu"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 60,
+      "constraints": "$n, q \\le 10^5$, $|a_i| \\le 10^9$",
+      "targetComplexity": "O(n + q)",
+      "ladder": {
+        "hints": [
+          "Có thể tính trước điều gì để mỗi truy vấn chỉ tốn $O(1)$?"
+        ],
+        "keyIdea": "Mảng cộng dồn `pre[i] = a_1 + ... + a_i`, đáp án là `pre[r] - pre[l - 1]`.",
+        "pitfalls": [
+          "Tổng có thể tới $10^{14}$, vượt `int`."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> pre(n + 1, 0);  // CỐ TÌNH SAI: int tràn khi tổng vượt 2^31 - 1\n    for (int i = 1; i <= n; i++) {\n        int x;\n        cin >> x;\n        pre[i] = pre[i - 1] + x;\n    }\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        cout << pre[r] - pre[l - 1] << '\\n';\n    }\n    return 0;\n}\n",
+        "diffFrom": "st1",
+        "complexity": "O(n + q)"
+      },
+      "patterns": [
+        "tiền tố"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 10
+      },
+      {
+        "subtask": "st2",
+        "minutes": 15
+      }
+    ],
+    "expectedPoints": 100,
+    "note": "Viết trâu trước để đối chiếu."
+  }
+}
