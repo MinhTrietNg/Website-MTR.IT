@@ -56,7 +56,7 @@ const content: TopicContent = {
           headers: ['Kỹ thuật', 'Dạng truy hồi', 'Điều kiện', 'Độ phức tạp'],
           rows: [
             ['Chia để trị', '$\\mathit{dp}[g][i]$ là min của $\\mathit{dp}[g-1][j] + \\operatorname{cost}(j + 1,\\ i)$', '$\\mathit{opt}[g][i] \\le \\mathit{opt}[g][i+1]$', 'Từ $O(k n^2)$ xuống $O(k n \\log n)$'],
-            ['Knuth', '$\\mathit{dp}[l][r]$ là min của $\\mathit{dp}[l][m] + \\mathit{dp}[m+1][r] + w(l, r)$', '$\\mathit{opt}[l][r-1] \\le \\mathit{opt}[l][r] \\le \\mathit{opt}[l+1][r]$', 'Từ $O(n^3)$ xuống $O(n^2)$'],
+            ['Knuth', '$\\mathit{dp}[l][r]$ là min của $\\mathit{dp}[l][m] + \\mathit{dp}[m+1][r] + w(l, r)$', '$w$ thỏa bất đẳng thức tứ giác và đơn điệu theo bao hàm, kéo theo $\\mathit{opt}[l][r-1] \\le \\mathit{opt}[l][r] \\le \\mathit{opt}[l+1][r]$', 'Từ $O(n^3)$ xuống $O(n^2)$'],
             ['Aliens (WQS)', 'Bắt buộc dùng đúng $k$ nhóm', 'Đáp án là hàm lồi theo $k$', 'Bỏ chiều $k$, nhân thêm số bước tìm kiếm nhị phân'],
           ],
         },
@@ -67,8 +67,9 @@ const content: TopicContent = {
         {
           type: 'list',
           items: [
-            '**Knuth**: khi duyệt quy hoạch động đoạn theo độ dài tăng dần, $m$ chỉ cần chạy trong đoạn $[\\mathit{opt}[l][r-1], \\mathit{opt}[l+1][r]]$. Tổng số lần duyệt rút về $O(n^2)$.',
-            '**Aliens trick**: phạt mỗi nhóm thêm $\\lambda$, rồi giải quy hoạch động một chiều không giới hạn số nhóm và đếm số nhóm đã dùng. Tìm kiếm nhị phân $\\lambda$ sao cho số nhóm bằng $k$. Đáp án là kết quả trừ đi $\\lambda k$.',
+            '**Knuth**: điều kiện đủ thường dùng gồm hai phần. Một là $w$ thỏa bất đẳng thức tứ giác $w(a, c) + w(b, d) \\le w(a, d) + w(b, c)$ với mọi $a \\le b \\le c \\le d$. Hai là $w$ đơn điệu theo bao hàm: $w(b, c) \\le w(a, d)$ khi $[b, c] \\subseteq [a, d]$. Khi đó $\\mathit{opt}$ đơn điệu theo cả hai đầu: $\\mathit{opt}[l][r-1] \\le \\mathit{opt}[l][r] \\le \\mathit{opt}[l+1][r]$, và đây mới là điều thuật toán thực sự dùng.',
+            'Duyệt quy hoạch động đoạn theo độ dài tăng dần, $m$ chỉ cần chạy trong $[\\mathit{opt}[l][r-1], \\mathit{opt}[l+1][r]]$. Với mỗi độ dài cố định, tổng các khoảng này rút gọn liên tiếp còn $O(n)$, nên cả bài mất $O(n^2)$. Thiếu một trong hai điều kiện thì $\\mathit{opt}$ có thể không đơn điệu, cần kiểm bằng vét cạn như mục dưới.',
+            '**Aliens trick**: phạt mỗi nhóm thêm $\\lambda$, rồi giải quy hoạch động một chiều không giới hạn số nhóm. Khi nhiều số nhóm cho cùng giá trị nhỏ nhất, hàm giải phải chọn nhất quán một quy ước, ví dụ luôn lấy số nhóm ít nhất. Có thể không có $\\lambda$ nào cho đúng $k$ nhóm, nên ta tìm $\\lambda$ nhỏ nhất mà số nhóm ít nhất không quá $k$. Tại $\\lambda$ đó, $k$ vẫn là một số nhóm tối ưu. Đáp án là giá trị có phạt trừ đi $\\lambda k$, không phải $\\lambda$ nhân số nhóm hàm trả về. Chi tiết và chứng minh ở bài Aliens trick.',
           ],
         },
       ],
@@ -94,7 +95,7 @@ const content: TopicContent = {
   code: [
     {
       title: 'Chia dãy thành k đoạn, chi phí bình phương tổng',
-      source: `// Input: n k (1 <= k <= n <= 1e5), rồi n số a[i] (0 <= a[i] <= 1000)
+      source: `// Input: n k (1 <= k <= n <= 1e5, k * n <= 2e7), rồi n số a[i] (0 <= a[i] <= 1000)
 // Output: tổng nhỏ nhất của (tổng đoạn)^2 khi chia dãy thành đúng k đoạn liên tiếp
 #include <bits/stdc++.h>
 using namespace std;
@@ -146,7 +147,7 @@ int main() {
 }
 `,
       explain:
-        'Mỗi nhóm tốn $O(n \\log n)$ nên tổng thời gian là $O(k n \\log n)$. Bộ nhớ là $O(n)$ vì chỉ giữ hai hàng `prv` và `cur`. Chương trình đúng nhờ $\\mathit{opt}$ đơn điệu, và điều này thỏa với chi phí bình phương tổng khi các số không âm.',
+        'Mỗi nhóm tốn $O(n \\log n)$ nên tổng thời gian là $O(k n \\log n)$. Vì vậy đề phải chặn tích $k n$: với $k n \\le 2 \\cdot 10^7$ là khoảng $3{,}4 \\cdot 10^8$ phép tính đơn giản, còn $k = n = 10^5$ thì quá chậm. Bộ nhớ là $O(n)$ vì chỉ giữ hai hàng `prv` và `cur`. Chương trình đúng nhờ $\\mathit{opt}$ đơn điệu, và điều này thỏa với chi phí bình phương tổng khi các số không âm.',
     },
   ],
 };

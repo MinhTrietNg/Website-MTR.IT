@@ -275,8 +275,8 @@
         "Giá trị $\\mathit{dp}[g][i]$ là min của $\\mathit{dp}[g - 1][j] + \\operatorname{cost}(j + 1,\\ i)$ trên mọi $j$. Kỹ thuật dùng được khi $\\mathit{opt}[g][i] \\le \\mathit{opt}[g][i + 1]$.",
         "Tính $\\mathit{dp}$ tại $\\mathit{mid}$ trước; nửa trái tìm $j$ trong $[\\mathit{optl}, \\mathit{opt}[\\mathit{mid}]]$, nửa phải tìm trong $[\\mathit{opt}[\\mathit{mid}], \\mathit{optr}]$.",
         "Hàm chi phí thỏa bất đẳng thức tứ giác là điều kiện đủ thường gặp để $\\mathit{opt}$ đơn điệu.",
-        "Knuth: điều kiện $\\mathit{opt}[l][r - 1] \\le \\mathit{opt}[l][r] \\le \\mathit{opt}[l + 1][r]$ đưa quy hoạch động trên đoạn từ $O(n^3)$ về $O(n^2)$.",
-        "Aliens trick: cộng mức phạt $\\lambda$ cho mỗi nhóm, rồi tìm kiếm nhị phân $\\lambda$ khi đáp án lồi theo $k$."
+        "Knuth: khi $w$ thỏa bất đẳng thức tứ giác và đơn điệu theo bao hàm, ta có $\\mathit{opt}[l][r - 1] \\le \\mathit{opt}[l][r] \\le \\mathit{opt}[l + 1][r]$, đưa quy hoạch động trên đoạn từ $O(n^3)$ về $O(n^2)$.",
+        "Aliens trick: cộng mức phạt $\\lambda$ cho mỗi nhóm, rồi tìm kiếm nhị phân $\\lambda$ khi đáp án lồi theo $k$. Khi hòa, luôn chọn cùng một quy ước số nhóm và trừ $\\lambda k$."
       ],
       "complexity": {
         "time": "$O(k n \\log n)$",
@@ -345,7 +345,6 @@
       "stage": "stage-3",
       "order": 4,
       "prerequisites": [
-        "dp-divide-conquer-opt",
         "convex-hull-trick"
       ],
       "difficulty": 5,
