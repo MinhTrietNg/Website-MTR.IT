@@ -588,7 +588,8 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
             <span className="viz-player__step">
               Bước {index + 1}/{total}
             </span>
-            {predictActive && pState.answered > 0 && (
+            {/* Đang hỏi thì điểm đã hiện trong thẻ câu hỏi; không lặp lại ở đây. */}
+            {predictActive && !asking && pState.answered > 0 && (
               <span className="viz-predict__tally">
                 Đoán đúng {pState.correct}/{pState.answered}
               </span>

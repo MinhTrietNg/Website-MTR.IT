@@ -173,7 +173,7 @@
   /* Thứ tự như bản mẫu: lời dẫn bước -> cảnh -> chú giải. */
   --viz-legend-lh: 22px;
   grid-template-rows:
-    var(--viz-step-h) minmax(0, 1fr) minmax(var(--viz-legend-h), auto) var(--viz-strip-h)
+    var(--viz-step-h) minmax(var(--viz-stage-min, 0px), 1fr) minmax(var(--viz-legend-h), auto) var(--viz-strip-h)
     var(--viz-dock-h);
   grid-template-areas:
     'code desc'
@@ -184,7 +184,7 @@
 }
 .viz-player--nolegend .viz-player__grid {
   grid-template-rows:
-    var(--viz-step-h) minmax(0, 1fr) 0 var(--viz-strip-h)
+    var(--viz-step-h) minmax(var(--viz-stage-min, 0px), 1fr) 0 var(--viz-strip-h)
     var(--viz-dock-h);
   row-gap: var(--viz-gap);
 }
@@ -198,7 +198,7 @@
     /* Cột giữa hẹp hơn: mô tả cần 4 dòng. */
     --viz-step-h: var(--sim-step-h-wide, 96px);
     grid-template-columns: var(--viz-code-w) minmax(0, 1fr) var(--viz-rail-w);
-    grid-template-rows: var(--viz-step-h) minmax(0, 1fr) minmax(var(--viz-legend-h), auto) var(--viz-dock-h);
+    grid-template-rows: var(--viz-step-h) minmax(var(--viz-stage-min, 0px), 1fr) minmax(var(--viz-legend-h), auto) var(--viz-dock-h);
     grid-template-areas:
       'code desc rail'
       'code stage rail'
@@ -206,7 +206,7 @@
       'dock dock dock';
   }
   .viz-player--graph.viz-player--nolegend .viz-player__grid {
-    grid-template-rows: var(--viz-step-h) minmax(0, 1fr) 0 var(--viz-dock-h);
+    grid-template-rows: var(--viz-step-h) minmax(var(--viz-stage-min, 0px), 1fr) 0 var(--viz-dock-h);
   }
   .viz-player--board .viz-player__grid {
     grid-template-columns: var(--viz-code-w) minmax(0, 1fr);
@@ -1721,42 +1721,92 @@
   }
 }
 /* ---------- Chế độ "Đoán trước" ---------- */
-/* Thẻ câu hỏi nằm trong ô lời dẫn (không che cảnh chính); câu dài cuộn trong ô. */
+/* Thẻ câu hỏi nằm trong ô lời dẫn (không che cảnh chính). Ô xếp dọc: thẻ ở trên, lời
+   dẫn bước trước (màn rộng) ở dưới. Ô không cuộn: khi thiếu chỗ thẻ tự co, vùng giải
+   thích cuộn trong thẻ còn hàng nút luôn thấy. */
 .viz-player__desc--ask {
-  align-content: start;
-  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  overflow: hidden;
 }
-/* Đang hỏi: hàng lời dẫn cao theo thẻ câu hỏi để thấy đủ lựa chọn mà không phải
-   cuộn; cảnh (desktop) hoặc bảng dữ liệu (màn hẹp) nhường chỗ. */
+.viz-player__desc--ask > .viz-player__desc-body {
+  flex: none;
+}
+/* Đang hỏi: hàng lời dẫn cao theo thẻ câu hỏi; cảnh (desktop) hoặc bảng dữ liệu (màn
+   hẹp) nhường chỗ. Ô lời dẫn có min-height 0 và overflow hidden nên hàng `auto` chỉ
+   lấy phần còn trống, không đẩy lưới tràn khỏi khung. */
 .viz-player .viz-player__grid:has(> .viz-player__desc--ask) {
   /* !important: chiều cao hàng lời dẫn còn được đặt nội dòng theo câu dài nhất. */
   --viz-step-h: auto !important;
   --viz-desc-row: auto !important;
   --viz-panel-row: minmax(0, 1fr) !important;
+  /* Cảnh không thấp hơn 120px; thiếu chỗ thì thẻ co và vùng giải thích cuộn. */
+  --viz-stage-min: 120px;
+}
+/* Màn hẹp đang hỏi: ô Dữ liệu/Code nhường trước, cảnh co tới tối thiểu 120px. Ẩn lời
+   dẫn của bước trước (cảnh và chú thích bảng vẫn hiện trạng thái đó). */
+@container viz (max-width: 639px) {
+  .viz-player .viz-player__grid:has(> .viz-player__desc--ask) {
+    --viz-stage-row: minmax(120px, 1.8fr) !important;
+  }
+  .viz-player__desc--ask > .viz-player__desc-body {
+    display: none;
+  }
 }
 .viz-predict {
-  display: grid;
+  /* Vùng kết quả giữ chỗ 3 dòng (kết luận + 2 dòng giải thích) ngay từ lúc hỏi. */
+  --viz-predict-res-h: calc(3 * var(--viz-step-lh) + var(--space-1));
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
   gap: var(--space-2);
   min-width: 0;
+  min-height: 0;
+  /* Đệm nhỏ để viền focus của nút không bị cắt khi thẻ phải cuộn. */
+  padding: var(--space-1);
+  margin: calc(-1 * var(--space-1));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
   outline: none;
+}
+.viz-predict > * {
+  flex: none;
 }
 .viz-predict:focus-visible {
   outline: var(--focus-outline);
-  outline-offset: 2px;
+  outline-offset: -2px;
   border-radius: var(--radius-sm);
 }
-.viz-predict__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+.viz-player__desc .viz-predict p {
+  animation: none;
 }
-.viz-predict__head .viz-player__step {
-  float: none;
-  margin: 0;
+.viz-player__desc .viz-predict__q {
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--text);
 }
-.viz-predict__score,
-.viz-predict__tally {
+/* Huy hiệu kiểu viền, khác huy hiệu nền đặc "Bước k/n" của lời dẫn. */
+.viz-predict__badge {
+  display: inline-block;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 18px;
+  vertical-align: 2px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.viz-predict__score {
   font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text);
@@ -1765,26 +1815,24 @@
 .viz-predict__tally {
   float: right;
   margin-left: var(--space-2);
-  line-height: 18px;
-}
-.viz-player__desc .viz-predict p {
-  animation: none;
-}
-.viz-predict__q {
+  font-size: var(--fs-xs);
   font-weight: 600;
+  line-height: 18px;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 .viz-predict__choices {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
 }
 .viz-predict__choice {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 40px;
-  min-width: 40px;
+  min-height: var(--hit-min);
+  min-width: var(--hit-min);
   max-width: 100%;
   padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
   border: 1px solid var(--border-strong);
@@ -1809,11 +1857,12 @@
 .viz-predict__choice:disabled {
   cursor: default;
 }
+/* Ô dấu rộng cố định ở mọi trạng thái (phím tắt, ✓, ×, trống) để nút không đổi bề ngang. */
 .viz-predict__mark {
   display: inline-grid;
   place-items: center;
   flex: none;
-  min-width: 22px;
+  width: 22px;
   height: 22px;
   border-radius: var(--radius-sm);
   background: var(--surface-3);
@@ -1821,12 +1870,15 @@
   font-size: var(--fs-xs);
   font-weight: 700;
 }
+.viz-predict__mark:empty {
+  background: transparent;
+}
 /* Chip phím tắt: kiểu phím bấm (viền, chữ nhỏ, mờ, đặt cao) — khác hẳn giá trị lựa chọn
    để "1" của phím không bị đọc lẫn với đáp án là số. */
 .viz-predict__key {
   align-self: flex-start;
-  min-width: 16px;
   height: 16px;
+  margin-top: 2px;
   padding: 0 3px;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
@@ -1840,22 +1892,53 @@
 .viz-predict__val {
   font-weight: 600;
 }
-/* Màn cảm ứng không có bàn phím: chip phím tắt vô nghĩa, ẩn đi. */
+/* Màn cảm ứng không có bàn phím: chip phím tắt vô nghĩa, ẩn đi (vẫn giữ chỗ). */
 @media (hover: none) and (pointer: coarse) {
   .viz-predict__key {
-    display: none;
+    visibility: hidden;
   }
 }
+/* Viền dày bằng bóng trong để không đổi kích thước nút. */
 .viz-predict__choice--right {
-  border: 2px solid var(--success);
+  border-color: var(--success);
+  box-shadow: inset 0 0 0 1px var(--success);
   background: var(--success-soft);
 }
 .viz-predict__choice--wrong {
-  border: 2px dashed var(--danger);
+  border-style: dashed;
+  border-color: var(--danger);
   background: var(--danger-soft);
 }
-.viz-predict__result:empty {
-  display: none;
+/* "Bỏ qua": nút phụ cùng hàng lựa chọn, đẩy sang phải. */
+.viz-predict__choices .viz-predict__skip {
+  width: auto;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  height: auto;
+  margin-left: auto;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border-color: var(--border-strong);
+}
+.viz-predict__choices .viz-predict__skip--off {
+  visibility: hidden;
+}
+.viz-predict__result {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  /* Không co: thiếu chỗ thì cả thẻ cuộn (và tự cuộn tới đây sau khi trả lời), thay vì
+     vùng kết quả bị ép về 0 và mất lời giải thích. */
+  flex: none;
+  min-height: var(--viz-predict-res-h);
+  max-height: calc(6 * var(--viz-step-lh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.viz-player__desc .viz-predict__wait {
+  color: var(--text-muted);
 }
 .viz-predict__verdict {
   font-weight: 700;
@@ -1872,23 +1955,24 @@
 .viz-predict__explain {
   color: var(--text);
 }
+/* Hàng hành động: luôn cao bằng một nút (cả trước khi trả lời), dính đáy thẻ, nền đặc
+   (cùng màu ô lời dẫn) để không lẫn với phần giải thích cuộn bên dưới. */
 .viz-predict__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
+  align-items: center;
   gap: var(--space-2);
+  min-height: var(--hit-min);
+  background:
+    linear-gradient(var(--accent-soft), var(--accent-soft)),
+    var(--bg-elevated);
 }
-.viz-predict__actions .viz-btn {
-  min-height: 40px;
-  height: auto;
-}
-.viz-predict__go {
+.viz-predict__actions .viz-predict__go {
   width: auto;
+  min-height: var(--hit-min);
+  height: auto;
+  margin-left: auto;
   padding: 0 var(--space-3);
-}
-
-/* Màn hẹp đang hỏi: ẩn lời dẫn của bước trước (cảnh và chú thích bảng vẫn hiện
-   trạng thái đó) để thẻ câu hỏi không đẩy lời dẫn tràn khỏi ô và bị cắt. */
-@container viz (max-width: 639px) {
-  .viz-player__desc--ask > .viz-player__desc-body {
-    display: none;
-  }
 }
