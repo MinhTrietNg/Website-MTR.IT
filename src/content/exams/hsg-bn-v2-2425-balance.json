@@ -17,7 +17,7 @@
     },
     {
       "type": "p",
-      "text": "Mỗi thao tác bạn chọn một phần tử rồi tăng nó thêm 1, hoặc giảm nó đi 1 nếu giá trị hiện tại của nó lớn hơn 1 (phần tử không bao giờ xuống dưới 1). Hãy tìm số thao tác ít nhất để dãy trở thành cân bằng."
+      "text": "Mỗi thao tác chọn một phần tử rồi tăng nó thêm 1, hoặc giảm nó đi 1 nếu giá trị hiện tại của nó lớn hơn 1 (phần tử không bao giờ xuống dưới 1). Hãy tìm số thao tác ít nhất để dãy trở thành cân bằng."
     },
     {
       "type": "list",
@@ -61,7 +61,7 @@
       "ladder": {
         "hints": [
           "Cố định một vị trí cắt $p$. Mỗi thao tác làm hai tổng bên trái và bên phải thay đổi thế nào? Thử tay với `1 2 3 4 5` và $p = 2$.",
-          "Chỉ có tối đa 9 vị trí cắt và tổng cả dãy không quá 50. Bạn có thể thử từng vị trí cắt, rồi tự làm cho hai tổng bằng nhau từng bước một và đếm số bước không?"
+          "Chỉ có tối đa 9 vị trí cắt và tổng cả dãy không quá 50. Em có thể thử từng vị trí cắt, rồi tự làm cho hai tổng bằng nhau từng bước một và đếm số bước không?"
         ],
         "predict": {
           "prompt": "Tại một vị trí cắt, tổng trái $L$ nhỏ hơn tổng phải $R$. Thao tác nào làm $|L - R|$ giảm đi 1?",
@@ -111,11 +111,11 @@
           "answer": 1,
           "explain": "Mỗi thao tác chỉ chạm một phần tử nên chênh lệch đổi đúng 1, nên cần ít nhất $|7 - 12| = 5$ thao tác. Đạt được ngay bằng cách tăng bên trái 5 lần."
         },
-        "keyIdea": "Với vị trí cắt $p$, cần đúng $|L_p - R_p|$ thao tác: không thể ít hơn vì mỗi thao tác đổi hiệu $L - R$ đúng 1, và luôn đủ vì tăng một phần tử bên tổng nhỏ hơn thì không bao giờ vi phạm điều kiện $a_i > 1$. Đáp án là $\\min_p |L_p - R_p|$. Tính hai tổng bằng hai vòng lặp cho mỗi $p$ thì tổng thời gian là $O(n^2)$, đủ cho $n \\le 1000$.",
+        "keyIdea": "Với vị trí cắt $p$, cần đúng $|L_p - R_p|$ thao tác. Không thể ít hơn vì mỗi thao tác đổi hiệu $L - R$ đúng 1; luôn đủ vì tăng một phần tử bên tổng nhỏ hơn thì không bao giờ vi phạm điều kiện $a_i > 1$. Đáp án là $\\min_p |L_p - R_p|$. Tính hai tổng bằng hai vòng lặp cho mỗi $p$ thì tổng thời gian là $O(n^2)$, đủ cho $n \\le 1000$.",
         "pitfalls": [
           "Tổng có thể tới khoảng $2 \\times 10^{10}$ khi $n = 1000$, vượt `int`: dùng `long long` cho $L$, $R$ và đáp án.",
           "`abs` của số `long long` phải dùng `llabs` (hoặc `std::abs` với kiểu đúng), nếu không giá trị bị cắt về `int`.",
-          "Điều kiện giảm $a_i > 1$ dễ khiến bạn sợ phải xét trường hợp đặc biệt; nó không ảnh hưởng đáp án vì ta luôn chọn tăng."
+          "Điều kiện giảm $a_i > 1$ dễ khiến em sợ phải xét trường hợp đặc biệt; nó không ảnh hưởng đáp án vì ta luôn chọn tăng."
         ]
       },
       "solution": {
@@ -136,7 +136,7 @@
       "ladder": {
         "hints": [
           "Trong vòng lặp theo $p$ của lời giải trước, hai vòng tính tổng làm lại phần nào so với vị trí cắt ngay trước đó?",
-          "Tổng $p$ phần tử đầu và tổng $p+1$ phần tử đầu chỉ khác nhau đúng một số hạng. Bạn có thể tính sẵn một lần để mỗi vị trí cắt chỉ tốn $O(1)$ không?"
+          "Tổng $p$ phần tử đầu và tổng $p+1$ phần tử đầu chỉ khác nhau đúng một số hạng. Em có thể tính sẵn một lần để mỗi vị trí cắt chỉ tốn $O(1)$ không?"
         ],
         "predict": {
           "prompt": "Gọi `pre[i]` là tổng $i$ phần tử đầu. Tổng của đoạn cuối $a_{p+1} + \\ldots + a_n$ bằng gì?",
@@ -174,7 +174,7 @@
       "ladder": {
         "hints": [
           "Lời giải $O(n)$ trước đã đúng cho mọi $n$. Còn lại là kiểm: nó dùng bao nhiêu bộ nhớ và có kiểu dữ liệu nào chưa đủ rộng với test lớn nhất không?",
-          "Vòng lặp chỉ cần giá trị tiền tố mới nhất và tổng cả dãy. Bạn có thể bỏ mảng phụ, đọc dữ liệu một lượt không?"
+          "Vòng lặp chỉ cần giá trị tiền tố mới nhất và tổng cả dãy. Em có thể bỏ mảng phụ, đọc dữ liệu một lượt không?"
         ],
         "predict": {
           "prompt": "Với $n = 2 \\times 10^5$ và mọi $a_i = 20242024$, tổng cả dãy xấp xỉ bao nhiêu?",
@@ -187,10 +187,10 @@
           "answer": 2,
           "explain": "$2 \\times 10^5 \\times 2 \\times 10^7 = 4 \\times 10^{12}$, vượt xa cả `int` lẫn `unsigned int` (khoảng $4{,}29 \\times 10^9$)."
         },
-        "keyIdea": "Giữ tổng cả dãy `total` và tổng đang chạy $L$; ở mỗi vị trí cắt tính $|L - (\\text{total} - L)|$ và lấy nhỏ nhất. Đây là cùng thuật toán với subtask 3, chỉ bỏ mảng tiền tố. Độ đúng: mỗi thao tác đổi $L - R$ đúng 1 (cận dưới) và tăng bên nhỏ hơn luôn hợp lệ (cận trên), nên điều kiện $a_i > 1$ không bao giờ là trở ngại.",
+        "keyIdea": "Giữ tổng cả dãy $S$ (biến `total`) và tổng đang chạy $L$; ở mỗi vị trí cắt tính $|L - (S - L)|$ và lấy nhỏ nhất. Đây là cùng thuật toán với subtask 3, chỉ bỏ mảng tiền tố. Độ đúng: mỗi thao tác đổi $L - R$ đúng 1 (cận dưới) và tăng bên nhỏ hơn luôn hợp lệ (cận trên), nên điều kiện $a_i > 1$ không bao giờ là trở ngại.",
         "pitfalls": [
-          "Khởi tạo `best` bằng `INT_MAX` thay vì `LLONG_MAX` thì sai khi đáp án lớn hơn $2 \\times 10^9$.",
-          "Phải đọc xong cả dãy để biết `total` trước khi duyệt vị trí cắt (hoặc dùng trực tiếp công thức $|2L - \\text{total}|$).",
+          "Bản thân đáp án không vượt quá $\\max a_i$ (vừa `int`), nhưng $L$, `total` và hiệu $L - (S - L)$ tới $4 \\times 10^{12}$: chỉ một biến trung gian kiểu `int` là tràn.",
+          "Phải đọc xong cả dãy để biết `total` trước khi duyệt vị trí cắt (hoặc dùng trực tiếp công thức $|2L - S|$ với $S$ là `total`).",
           "$n = 2$ chỉ có một vị trí cắt; kiểm vòng lặp $p$ vẫn chạy đúng một lần."
         ]
       },
