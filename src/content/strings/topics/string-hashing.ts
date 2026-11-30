@@ -46,7 +46,7 @@ const content: TopicContent = {
           items: [
             'Chọn cơ số $B$ lớn hơn số loại ký tự, ví dụ 131. Chọn modulo $M$ là số nguyên tố cỡ $10^9$, ví dụ $10^9 + 7$.',
             'Tính mảng $h$ của các tiền tố và mảng lũy thừa $\\mathit{pw}[i] = B^i \\bmod M$ trong $O(n)$.',
-            'Hash của đoạn $[l, r)$, tức các vị trí từ $l$ đến $r - 1$, là $(h[r] - h[l] \\cdot \\mathit{pw}[r-l]) \\bmod M$. Hiệu trong ngoặc có thể âm, nên cộng thêm $M$ trước khi lấy dư.',
+            'Hash của đoạn $[l, r)$, tức các vị trí từ $l$ đến $r - 1$, là $(h[r] - h[l] \\cdot \\mathit{pw}[r-l]) \\bmod M$. Hiệu trong ngoặc có thể âm tới khoảng $-M^2$, nên cộng $M$ một lần là chưa đủ. Cách đúng là lấy dư, cộng $M$, rồi lấy dư lần nữa: `((h[r] - h[l] * pw[r - l]) % M + M) % M`, với `h` và `pw` đã được lấy dư nên tích vẫn vừa `long long`.',
             'Để giảm đụng độ, dùng **hash kép**: tính song song với hai modulo khác nhau. Hai đoạn chỉ được coi là bằng nhau khi cả hai cặp hash đều bằng.',
           ],
         },
@@ -83,7 +83,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Phép nhân hai số cỡ $10^9$ phải làm trên `long long`. Không dùng tràn số tự nhiên của `unsigned long long`, tức lấy dư cho $2^{64}$, vì có những test được dựng sẵn để làm cách này đụng độ. Hiệu $h[r] - h[l] \\cdot \\mathit{pw}[r-l]$ có thể âm, phải cộng $M$ rồi lấy dư lại.',
+          text: 'Phép nhân hai số cỡ $10^9$ phải làm trên `long long`. Không dùng tràn số tự nhiên của `unsigned long long`, tức lấy dư cho $2^{64}$, vì có những test được dựng sẵn để làm cách này đụng độ. Hiệu $h[r] - h[l] \\cdot \\mathit{pw}[r-l]$ có thể âm, phải lấy dư, cộng $M$ rồi lấy dư lại như hàm `get` trong code mẫu.',
         },
       ],
     },

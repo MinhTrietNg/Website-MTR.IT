@@ -49,7 +49,7 @@ const content: TopicContent = {
           items: [
             'Mở đầu `main` bằng hai dòng `ios::sync_with_stdio(false);` và `cin.tie(nullptr);`.',
             "Đọc ghi chỉ bằng `cin` và `cout`; xuống dòng bằng `'\\n'`.",
-            'Nếu kỳ thi đọc ghi bằng file `.INP` và `.OUT` thì gọi `freopen` trước, sau đó mới viết hai dòng trên.',
+            'Nếu kỳ thi đọc ghi bằng file `.INP` và `.OUT` thì gọi `freopen` trước, sau đó mới viết hai dòng trên. `freopen` nối `stdin` và `stdout` sang file kể từ lúc nó chạy, nên lệnh đọc ghi nào đứng trước nó vẫn đọc từ bàn phím và in ra màn hình. Khi chấm, chương trình sẽ chờ nhập mãi hoặc file `.OUT` thiếu dữ liệu.',
             'Muốn tự đo thì dùng chương trình thứ hai ở phần Code mẫu. Chạy một lần với `TAO_FILE = true` để tạo dữ liệu. Sau đó đặt `TAO_FILE = false`, chạy với `FAST = false` rồi `FAST = true` để so thời gian.',
           ],
         },

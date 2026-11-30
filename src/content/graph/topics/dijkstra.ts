@@ -56,7 +56,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tổng trọng số dễ vượt $2^{31}$, nên dùng `long long` cho `dist` và đặt `INF` khoảng `1e18`. Dijkstra cho kết quả sai khi có cạnh âm. Đỉnh không tới được vẫn giữ `INF` và phải in theo yêu cầu của đề, thường là `-1`.',
+          text: 'Tổng trọng số dễ vượt $2^{31}$, nên dùng `long long` cho `dist` và đặt `INF` khoảng `1e18`. Có cạnh âm thì một đỉnh đã lấy ra vẫn có thể bị giảm `dist`, và code mẫu sẽ đẩy lại đỉnh ấy. Nếu không có chu trình âm, kết quả vẫn đúng nhưng số lần lấy ra có thể tăng theo hàm mũ; có chu trình âm thì vòng lặp không dừng. Đỉnh không tới được vẫn giữ `INF` và phải in theo yêu cầu của đề, thường là `-1`.',
         },
       ],
     },

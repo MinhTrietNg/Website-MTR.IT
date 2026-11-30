@@ -37,7 +37,7 @@ const content: TopicContent = {
               '`sum = L.sum + R.sum`; `pref = max(L.pref, L.sum + R.pref)`; `suf = max(R.suf, R.sum + L.suf)`; `best = max(L.best, R.best, L.suf + R.pref)`',
             ],
             [
-              'Dãy con ngoặc đúng dài nhất',
+              'Dãy con ngoặc đúng dài nhất trong $[l, r]$, các ký tự được chọn không cần liền nhau',
               '`pairs` (số cặp đã khớp), `open` (số `(` thừa), `close` (số `)` thừa)',
               '`m = min(L.open, R.close)`; `pairs = L.pairs + R.pairs + m`; `open = L.open + R.open - m`; `close = L.close + R.close - m`. Đáp án là $2 \\cdot \\mathit{pairs}$',
             ],

@@ -68,7 +68,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Khi tọa độ tới $10^9$, tích có hướng có thể tới $2 \\cdot 10^{18}$. Số này vẫn vừa `long long`, còn dùng `int` thì tràn. Khi tọa độ nguyên, không dùng `double` để xét trái hay phải. Sai số có thể biến kết quả bằng 0 của ba điểm thẳng hàng thành một số dương hoặc âm sát 0.',
+          text: 'Khi $\\lvert x \\rvert, \\lvert y \\rvert \\le 10^9$, mỗi thành phần của vector như $\\overrightarrow{A B}$ tới $2 \\cdot 10^9$, nên $\\overrightarrow{A B} \\times \\overrightarrow{A C}$ có thể tới $4 \\cdot 10^{18}$, còn `dot` có thể tới $8 \\cdot 10^{18}$. Cả hai vẫn vừa `long long` (tối đa khoảng $9{,}2 \\cdot 10^{18}$) nhưng đã sát giới hạn, cộng thêm vào là dễ tràn; dùng `int` thì tràn ngay. Khi tọa độ nguyên, không dùng `double` để xét trái hay phải. Sai số có thể biến kết quả bằng 0 của ba điểm thẳng hàng thành một số dương hoặc âm sát 0.',
         },
       ],
     },

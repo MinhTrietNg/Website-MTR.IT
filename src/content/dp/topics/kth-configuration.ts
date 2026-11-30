@@ -133,7 +133,7 @@ int main() {
 }
 `,
       explain:
-        'Bảng đếm tốn $O(n^2)$ thời gian và bộ nhớ, mỗi lần dựng dãy hoặc tính thứ tự chỉ tốn $O(n)$. Cần chặn trên bằng `LIMIT`, vì số dãy ngoặc đúng (số Catalan) vượt $10^{18}$ khi $n$ khoảng 36.',
+        'Bảng đếm tốn $O(n^2)$ thời gian và bộ nhớ, mỗi lần dựng dãy hoặc tính thứ tự chỉ tốn $O(n)$. Cần chặn trên bằng `LIMIT`, vì số dãy ngoặc đúng (số Catalan) vượt $10^{18}$ từ $n = 35$ ($C_{35} \\approx 3{,}1 \\cdot 10^{18}$) và vượt giới hạn của `long long` từ $n = 36$ ($C_{36} \\approx 1{,}2 \\cdot 10^{19}$).',
     },
   ],
 };
