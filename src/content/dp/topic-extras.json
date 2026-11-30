@@ -1,0 +1,18 @@
+{
+  "topics": [
+    { "topic": "dp-intro", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "dp-1d", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "dp-grid", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "knapsack", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "lis", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "lcs-edit-distance", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "dp-partition", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "interval-dp", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "bitmask-dp", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "digit-dp", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "kth-configuration", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "game-theory", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "dp-expected-value", "exams": [{ "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "profile-dp", "exams": [{ "exam": "voi", "priority": "low" }] }
+  ]
+}

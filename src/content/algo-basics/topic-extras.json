@@ -1,0 +1,21 @@
+{
+  "topics": [
+    { "topic": "complexity", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "brute-force", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "recursion", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "sorting-algorithms", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "custom-sort", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "prefix-sums", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "difference-array", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "binary-search", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "two-pointers", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "coordinate-compression", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "binary-search-answer", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "event-sweep", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "backtracking", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "bit-manipulation", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "greedy", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "constructive-adhoc", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "contest-strategy", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] }
+  ]
+}

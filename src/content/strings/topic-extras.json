@@ -1,0 +1,11 @@
+{
+  "topics": [
+    { "topic": "string-hashing", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "trie", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "kmp", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "z-function", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "manacher", "exams": [{ "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "aho-corasick", "exams": [{ "exam": "voi", "priority": "low" }] },
+    { "topic": "suffix-array", "exams": [{ "exam": "voi", "priority": "low" }] }
+  ]
+}

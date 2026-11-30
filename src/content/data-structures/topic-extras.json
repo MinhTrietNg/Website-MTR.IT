@@ -1,0 +1,18 @@
+{
+  "topics": [
+    { "topic": "stack-queue-apps", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "monotonic-stack", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "heap", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "ordered-sets", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "monotonic-queue", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "sparse-table", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "fenwick-tree", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "segment-tree", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "segment-tree-lazy", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "segment-tree-techniques", "exams": [{ "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "sqrt-decomposition", "exams": [{ "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "persistent-segment-tree", "exams": [{ "exam": "voi", "priority": "low" }] },
+    { "topic": "merge-sort-tree", "exams": [{ "exam": "voi", "priority": "low" }] },
+    { "topic": "treap", "exams": [{ "exam": "voi", "priority": "low" }] }
+  ]
+}

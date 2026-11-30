@@ -1,0 +1,9 @@
+{
+  "topics": [
+    { "topic": "geometry-basics", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "segment-intersection", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "polygon-area", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "convex-hull", "exams": [{ "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "sweep-line", "exams": [{ "exam": "voi", "priority": "low" }] }
+  ]
+}

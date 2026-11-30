@@ -1,0 +1,21 @@
+{
+  "topics": [
+    { "topic": "divisors-primes", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "gcd-lcm", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "sieve", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "big-numbers", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "low" }] },
+    { "topic": "coordinate-geometry", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "low" }] },
+    { "topic": "modular-arithmetic", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "fast-power", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "combinatorics", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "modular-inverse", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "counting-techniques", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "inclusion-exclusion", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "spf-sieve", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "euler-phi", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "extended-euclid-crt", "exams": [{ "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "matrix-exponentiation", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "fft-ntt", "exams": [{ "exam": "voi", "priority": "low" }] },
+    { "topic": "miller-rabin", "exams": [{ "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "low" }] }
+  ]
+}

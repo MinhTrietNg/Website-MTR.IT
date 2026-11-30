@@ -1,0 +1,21 @@
+{
+  "topics": [
+    { "topic": "hello-cpp", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "variables-io", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "online-judge", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "operators-expressions", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "conditionals", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "loops", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "loop-patterns", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "debugging-testing", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "arrays", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "arrays-2d", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "strings-basic", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "string-problems", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "functions", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "struct-pair", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "stl-vector-algorithms", "exams": [{ "exam": "hsg9", "priority": "high" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "stl-containers", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "fast-io", "exams": [{ "exam": "hsg9", "priority": "medium" }, { "exam": "hsg12", "priority": "high" }, { "exam": "voi", "priority": "high" }] }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "topics": [
+    { "topic": "divide-and-conquer", "exams": [{ "exam": "hsg9", "priority": "low" }, { "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "meet-in-the-middle", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "bitset-optimization", "exams": [{ "exam": "hsg12", "priority": "low" }, { "exam": "voi", "priority": "medium" }] },
+    { "topic": "offline-queries", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "parallel-binary-search", "exams": [{ "exam": "voi", "priority": "low" }] },
+    { "topic": "dp-monotonic-queue-opt", "exams": [{ "exam": "hsg12", "priority": "medium" }, { "exam": "voi", "priority": "high" }] },
+    { "topic": "dp-divide-conquer-opt", "exams": [{ "exam": "voi", "priority": "medium" }] },
+    { "topic": "convex-hull-trick", "exams": [{ "exam": "voi", "priority": "medium" }] },
+    { "topic": "aliens-trick", "exams": [{ "exam": "voi", "priority": "low" }] }
+  ]
+}
