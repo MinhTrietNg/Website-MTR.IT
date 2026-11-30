@@ -167,7 +167,12 @@ export function checkTopicExtras(doc, topicIds) {
       errors.push(`${where}: topic ${fmt(t.topic)} không tồn tại.`);
     else if (seen.has(t.topic)) errors.push(`${where}: chủ đề bị khai báo hai lần.`);
     else seen.add(t.topic);
-    if (!Number.isFinite(t.estimatedHours) || t.estimatedHours <= 0)
+    // estimatedHours tùy chọn: nguồn chính là TopicMeta.estimatedHours (types.ts),
+    // chỉ ghi ở đây khi cần ghi đè; nếu có thì phải là số > 0.
+    if (
+      t.estimatedHours !== undefined &&
+      (!Number.isFinite(t.estimatedHours) || t.estimatedHours <= 0)
+    )
       errors.push(`${where}: estimatedHours phải là số > 0 (đang là ${fmt(t.estimatedHours)}).`);
     if (!Array.isArray(t.exams)) return errors.push(`${where}.exams: phải là mảng.`);
     const kinds = new Set();

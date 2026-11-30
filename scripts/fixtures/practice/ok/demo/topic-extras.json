@@ -7,6 +7,10 @@
         { "exam": "hsg9", "priority": "high" },
         { "exam": "hsg12", "priority": "medium" }
       ]
+    },
+    {
+      "topic": "demo-two-pointers",
+      "exams": [{ "exam": "hsg12", "priority": "medium" }]
     }
   ]
 }

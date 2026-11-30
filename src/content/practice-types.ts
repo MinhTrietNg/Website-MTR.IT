@@ -88,8 +88,11 @@ export interface TopicExamRelevance {
 export interface TopicExtra {
   /** Id chủ đề trong roadmap.json của cùng chuyên đề. */
   topic: string;
-  /** Số giờ học ước lượng (> 0); ưu tiên hơn `TopicMeta.estimatedHours`. */
-  estimatedHours: number;
+  /**
+   * Số giờ học ước lượng (> 0). Nguồn chính là `TopicMeta.estimatedHours` trong
+   * `types.ts`; chỉ ghi ở đây khi cần ghi đè giá trị đó.
+   */
+  estimatedHours?: number;
   /** Kỳ thi liên quan, mỗi kỳ thi xuất hiện tối đa một lần. */
   exams: TopicExamRelevance[];
 }
