@@ -16,7 +16,11 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Các nút cùng một tầng chia nhau các vị trí từ 1 đến $n$, nên mỗi tầng chứa đúng $n$ phần tử. Cây có khoảng $\\log n + 1$ tầng, vậy bộ nhớ là $O(n \\log n)$. Với $n = 2 \\cdot 10^5$ cây có 19 tầng, tức khoảng $3{,}8 \\cdot 10^6$ số nguyên 32 bit, gần 15 MB.',
+          text: 'Các nút cùng một tầng chia nhau các vị trí từ 1 đến $n$, nên mỗi tầng chứa đúng $n$ phần tử. Cây có khoảng $\\log n + 1$ tầng, vậy bộ nhớ là $O(n \\log n)$. Với $n = 2 \\cdot 10^5$ cây có 19 tầng, nhưng tầng cuối chưa đầy, nên tổng cộng khoảng $3{,}7 \\cdot 10^6$ số nguyên 32 bit, gần 15 MB.',
+        },
+        {
+          type: 'p',
+          text: 'Đó mới là phần dữ liệu. Mảng `vector<int> t[4 * MAXN]` trong code mẫu có $8 \\cdot 10^5$ ô, mỗi `vector` rỗng đã chiếm 24 byte, tức khoảng 19 MB. Cộng lại khoảng 34 MB; tính thêm phụ phí cấp phát của từng `vector`, đo thực tế được khoảng 40 MB. Mức này vẫn dưới giới hạn 256 MB thường gặp, nhưng với đề cho 64 MB thì nên ước lượng kỹ.',
         },
         {
           type: 'p',

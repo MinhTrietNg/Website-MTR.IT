@@ -8,7 +8,7 @@ const content: TopicContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Segment tree có hình dạng cố định nên không chèn, xóa hay đảo ngược được một đoạn của dãy. **Treap ẩn khóa** (implicit treap) là cây nhị phân lưu cả dãy, duyệt trung thứ tự (con trái, nút, con phải) cho lại đúng dãy. Mỗi nút còn mang một độ ưu tiên ngẫu nhiên. Độ ưu tiên của cha luôn lớn hơn của hai con, tức cây là một heap theo độ ưu tiên.',
+          text: 'Segment tree có hình dạng cố định nên không chèn, xóa hay đảo ngược được một đoạn của dãy. **Treap ẩn khóa** (implicit treap) là cây nhị phân lưu cả dãy, duyệt trung thứ tự (con trái, nút, con phải) cho lại đúng dãy. Mỗi nút còn mang một độ ưu tiên ngẫu nhiên. Độ ưu tiên của cha không nhỏ hơn của hai con, tức cây là một heap theo độ ưu tiên.',
         },
         {
           type: 'p',
@@ -33,7 +33,7 @@ const content: TopicContent = {
             'Mỗi nút $u$ giữ giá trị $\\mathit{val}[u]$, độ ưu tiên $\\mathit{pri}[u]$ lấy từ `mt19937`, hai con $L[u]$, $R[u]$, kích thước $\\mathit{sz}[u]$, tổng $\\mathit{tot}[u]$ của cây con và cờ đảo $\\mathit{rev}[u]$. Nút 0 là cây rỗng với $\\mathit{sz}[0] = 0$ và $\\mathit{tot}[0] = 0$.',
             'Hàm `pull(u)` tính lại $\\mathit{sz}[u]$ và $\\mathit{tot}[u]$ từ hai con. Hàm `push(u)` xử lý cờ đảo: nếu $\\mathit{rev}[u]$ bật thì đổi chỗ hai con, lật cờ của hai con rồi tắt cờ của $u$.',
             'Hàm `split(u, k)`: gọi `push(u)` trước. Nếu $\\mathit{sz}[L[u]] < k$ thì $u$ cùng cây con trái thuộc phần đầu, ta tách tiếp cây con phải lấy $k - \\mathit{sz}[L[u]] - 1$ phần tử. Ngược lại $u$ thuộc phần sau, ta tách tiếp cây con trái lấy $k$ phần tử. Cuối cùng gọi `pull(u)`.',
-            'Hàm `merge(a, b)`: nút có độ ưu tiên lớn hơn làm gốc. Nếu là $a$ thì gọi `push(a)` rồi nối $R[a]$ với $b$; nếu là $b$ thì gọi `push(b)` rồi nối $a$ với $L[b]$. Cuối cùng gọi `pull` cho gốc.',
+            'Hàm `merge(a, b)`: nút có độ ưu tiên lớn hơn làm gốc; hai số bằng nhau (rất hiếm với `mt19937` 32 bit) thì code chọn $b$. Nếu là $a$ thì gọi `push(a)` rồi nối $R[a]$ với $b$; nếu là $b$ thì gọi `push(b)` rồi nối $a$ với $L[b]$. Cuối cùng gọi `pull` cho gốc.',
             'Thao tác trên đoạn $[l, r]$: tách $k = l - 1$ phần tử đầu ra cây $A$, rồi tách $r - l + 1$ phần tử đầu của phần còn lại ra cây $B$, phần cuối là $C$. Hỏi tổng thì đọc $\\mathit{tot}$ ở gốc của $B$; đảo đoạn thì lật cờ ở gốc của $B$. Cuối cùng gán `root = merge(merge(A, B), C)`.',
             'Chèn phần tử $x$ vào sau vị trí $k$: tách $k$ phần tử đầu rồi nối ba cây gồm phần đầu, nút mới và phần sau. Xóa vị trí $k$: tách ra ba cây với cây giữa chỉ có một nút, rồi nối hai cây còn lại. Cắt đoạn $[l, r]$ dán xuống cuối dãy: tách ba cây rồi nối theo thứ tự $A$, $C$, $B$.',
           ],
