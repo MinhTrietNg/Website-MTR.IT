@@ -10,12 +10,14 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "validate:content": "node scripts/validate-content.mjs",
     "check:math": "node scripts/check-math.mjs",
     "validate:practice": "node scripts/validate-practice.mjs",
     "stress:exam": "node scripts/stress-exam.mjs",
     "import:content": "node scripts/import-content.mjs",
-    "offline": "node scripts/serve-dist.mjs"
+    "offline": "node scripts/serve-dist.mjs",
+    "sweep:layout": "node scripts/sweep-layout.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.0.0",
@@ -28,6 +30,7 @@
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.170.0",

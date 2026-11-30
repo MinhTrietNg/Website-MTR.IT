@@ -9,5 +9,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // tests/e2e chạy bằng Playwright trên trình duyệt thật, không thuộc Vitest.
+    exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**'],
   },
 });
