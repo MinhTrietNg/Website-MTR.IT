@@ -586,7 +586,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const problemPanel = (
     <div className="container topic-prose-panel">
       {problems.length > 0 ? (
-        <ProblemList problems={problems} />
+        <ProblemList problems={problems} subjectId={subjectId} />
       ) : !problemsReady ? (
         <p className="topic-note">Đang tải bài tập…</p>
       ) : (

@@ -192,6 +192,90 @@
   outline-offset: 2px;
 }
 
+/* Nhóm nhãn bên phải đầu thẻ: "Nên làm" + độ khó */
+.topic-problem__tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.topic-problem__rec {
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Gợi ý bậc thang: mỗi tầng một nút, tầng sau khoá tới khi mở tầng trước */
+.topic-problem__tiers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.topic-problem__tier {
+  min-width: 0;
+}
+
+.topic-problem__tier .topic-problem__hint {
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.topic-problem__tier-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.topic-problem__tier-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.topic-problem__tier-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Tầng bị khoá: giữ chữ ở --text-muted để vẫn đủ tương phản, chỉ đổi viền nét đứt */
+.topic-problem__tier-btn:disabled {
+  border-style: dashed;
+  color: var(--text-muted);
+  font-weight: 500;
+  cursor: not-allowed;
+}
+
+.topic-problem__tier-btn:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.topic-problem__tiers + .topic-problem__hint-btn {
+  min-height: 40px;
+  margin-top: var(--space-1);
+}
+
 .topic-problem__hint {
   margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--space-3);
