@@ -1271,7 +1271,8 @@
 }
 .viz-item__sub {
   font-size: 11px;
-  color: var(--text-muted);
+  /* Ô đang xét có nền màu nên chữ phụ dùng màu chữ chính cho đủ tương phản. */
+  color: var(--text);
 }
 .viz-item__sub::after {
   content: ' ·';

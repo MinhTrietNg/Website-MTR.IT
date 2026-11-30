@@ -226,7 +226,7 @@
   --warn-border: #5e4a28;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
 
-  --viz-default: #646f7c;
+  --viz-default: #566070;
   --viz-muted: #2e3644;
   --viz-active: #ebbc7a;
   --viz-active-line: #ebbc7a;
@@ -290,7 +290,7 @@
     --warn-border: #5e4a28;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
 
-    --viz-default: #646f7c;
+    --viz-default: #566070;
     --viz-muted: #2e3644;
     --viz-active: #ebbc7a;
     --viz-active-line: #ebbc7a;
