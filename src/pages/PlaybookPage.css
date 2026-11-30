@@ -1,0 +1,242 @@
+/* Trang "Sổ tay ăn điểm": phần đầu một cột như trang kỳ thi, lưới thẻ hai cột ở
+   màn rộng, một cột ở màn hẹp. Chỉ dùng token màu. */
+.pb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  /* Cùng bề rộng cột với trang kỳ thi (ExamPage.css) để mép trái thẳng hàng. */
+  max-width: calc(52rem + 2 * var(--container-pad));
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+
+.pb *,
+.pb *::before,
+.pb *::after {
+  min-width: 0;
+}
+
+.pb-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pb-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.pb-lead {
+  max-width: 65ch;
+  color: var(--text-muted);
+}
+
+/* Ba bước dùng sổ tay: số thứ tự là chữ, viền nhấn chỉ là gợi ý thêm. */
+.pb-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 65ch;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-7);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.pb-steps li::marker {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* Màn rộng: ba bước thành ba cột để phần đầu trải hết cột, không trống bên phải. */
+@media (min-width: 768px) {
+  .pb-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4) var(--space-7);
+    max-width: none;
+  }
+}
+
+/* ---------- Ô lọc ---------- */
+.pb-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pb-filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 32rem;
+}
+
+.pb-filter__label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pb-filter__input {
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.pb-filter__input::placeholder {
+  color: var(--text-faint);
+}
+
+.pb-filter__input:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.pb-filter__hint,
+.pb-empty {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.pb-empty {
+  font-size: var(--fs-base);
+}
+
+/* ---------- Lưới thẻ ---------- */
+.pb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cả thẻ bấm được nhờ ::after của link tiêu đề phủ kín thẻ. */
+.pb-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'no title'
+    'no summary'
+    'no signal';
+  align-content: start;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.pb-card:hover {
+  border-color: var(--accent);
+}
+
+.pb-card__no {
+  grid-area: no;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-card__title {
+  grid-area: title;
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+}
+
+.pb-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.pb-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.pb-card__link:hover {
+  text-decoration: underline;
+}
+
+.pb-card__link:focus-visible {
+  outline: none;
+}
+
+.pb-card__link:focus-visible::after {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.pb-card__summary {
+  grid-area: summary;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+.pb-card__signal {
+  grid-area: signal;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+
+.pb-card__signal-label {
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .pb {
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  .pb-steps {
+    padding-left: var(--space-6);
+  }
+
+  .pb-filter {
+    max-width: none;
+  }
+
+  /* Màn hẹp: số thứ tự lên cùng hàng tiêu đề, tóm tắt và dấu hiệu chiếm hết bề
+     ngang để chữ không bị ép thành cột hẹp. */
+  .pb-card {
+    grid-template-areas:
+      'no title'
+      'summary summary'
+      'signal signal';
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+}

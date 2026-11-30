@@ -1,0 +1,349 @@
+/* Trang một mẫu trong Sổ tay ăn điểm: một cột như trang bài thi, chữ đọc giới
+   hạn khoảng 65 ký tự mỗi dòng, code cuộn trong khung riêng. Chỉ dùng token màu. */
+.pbd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: calc(52rem + 2 * var(--container-pad));
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+
+.pbd *,
+.pbd *::before,
+.pbd *::after {
+  min-width: 0;
+}
+
+.pbd a {
+  color: var(--accent);
+}
+
+.pbd-head,
+.pbd-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pbd-eyebrow {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pbd-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.pbd-lead {
+  max-width: 65ch;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+}
+
+.pbd-h2 {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+}
+
+.pbd-h3 {
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+}
+
+.pbd-prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 65ch;
+  line-height: var(--lh-prose);
+}
+
+/* ---------- Dấu hiệu nhận biết: khối nổi bật nhất trang ---------- */
+.pbd-signals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  /* Chỉ viền trái: viền accent bao bốn cạnh quá gắt ở chế độ tối. */
+  border: 0;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+
+.pbd-signal-list,
+.pbd-pitfalls,
+.pbd-topics,
+.pbd-examples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pbd-signal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* Dòng dấu hiệu ngắn, để trải hết khối cho khỏi trống 40% bên phải. */
+  max-width: none;
+}
+
+.pbd-signal,
+.pbd-pitfall {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  line-height: var(--lh-body);
+}
+
+.pbd-signal {
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.pbd-signal__mark {
+  color: var(--accent);
+  font-weight: 700;
+  line-height: inherit;
+}
+
+/* ---------- Ví dụ ---------- */
+.pbd-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.pbd-example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.pbd-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 65ch;
+}
+
+.pbd-block--how {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.pbd-label {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pbd-text {
+  line-height: var(--lh-prose);
+}
+
+/* Khung code luôn bó trong cột: phần dài cuộn ngang bên trong, không đẩy trang. */
+.pbd-code,
+.pbd-code .topic-code,
+.pbd-code .topic-code__scroll {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pbd-code .topic-code__scroll {
+  overflow-x: auto;
+}
+
+/* Nút sao chép đủ cao để bấm bằng ngón tay (mặc định của khối code là 28px). */
+.pbd-code .topic-code__copy {
+  height: 40px;
+}
+
+.pbd-complexity {
+  color: var(--text);
+}
+
+.pbd-complexity__label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* ---------- Bẫy: dấu "!" trong ô vuông, không chỉ dựa vào màu ---------- */
+.pbd-pitfalls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 65ch;
+}
+
+.pbd-pitfall {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--text);
+}
+
+.pbd-pitfall__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.1em;
+  border: 2px solid var(--warning);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- Lý thuyết liên quan ---------- */
+.pbd-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pbd .pbd-topic {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.pbd-topic:hover {
+  border-color: var(--accent);
+}
+
+.pbd-topic__title {
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pbd-topic__subject {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Mẫu trước / Mẫu sau ---------- */
+.pbd-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.pbd .pbd-nav__link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--hit-min);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.pbd-nav__link.is-next {
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.pbd-nav__link:hover {
+  border-color: var(--accent);
+}
+
+.pbd-nav__dir {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.pbd-nav__title {
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pbd a:focus-visible,
+.pbd-code .topic-code__scroll:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .pbd {
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  .pbd-signals,
+  .pbd-example {
+    padding: var(--space-4);
+  }
+
+  .pbd-block--how {
+    padding: var(--space-3);
+  }
+
+  .pbd-signal {
+    font-size: var(--fs-base);
+  }
+}
+
+@media (max-width: 479px) {
+  /* Màn hẹp: hai ô điều hướng xếp dọc để tên mẫu không bị ép. */
+  .pbd-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pbd-nav__link.is-next {
+    grid-column: 1;
+  }
+
+  /* Thẻ ví dụ mỏng viền hơn để khung code còn chỗ hiện nhiều cột chữ. */
+  .pbd-example {
+    padding: var(--space-3);
+  }
+
+  .pbd-nav > span:empty {
+    display: none;
+  }
+
+  .pbd .pbd-topic {
+    width: 100%;
+  }
+
+  .pbd-topics li {
+    flex: 1 1 100%;
+  }
+}
