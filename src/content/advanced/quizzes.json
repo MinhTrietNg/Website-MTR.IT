@@ -1,0 +1,350 @@
+{
+  "quizzes": [
+    {
+      "topic": "divide-and-conquer",
+      "questions": [
+        {
+          "prompt": "Cho dãy $a = [3, -4, 5, -1, 2, -6, 4, 1]$, chỉ số từ 1, $n = 8$ và $\\mathit{mid} = 4$. Đoạn con có tổng lớn nhất trong các đoạn đi qua giữa (chứa cả $a[4]$ và $a[5]$) có tổng bằng bao nhiêu?",
+          "choices": ["2", "4", "6", "8"],
+          "answer": 2,
+          "explain": "Hậu tố tốt nhất của nửa trái $[3, -4, 5, -1]$ là $5 + (-1) = 4$, tiền tố tốt nhất của nửa phải $[2, -6, 4, 1]$ là $2$, nên phần qua giữa là $4 + 2 = 6$. Đáp án 4 hoặc 2 là của người chỉ lấy một phía, quên rằng đoạn qua giữa bắt buộc phải có phần từ cả hai nửa."
+        },
+        {
+          "prompt": "Dãy toàn số âm $a = [-3, -5, -2, -4]$, chỉ số từ 1, $\\mathit{mid} = 2$. Đoạn qua giữa phải chứa cả $a[2]$ và $a[3]$. Giá trị tốt nhất của phần qua giữa là bao nhiêu?",
+          "choices": ["$-7$", "0", "$-5$", "$-14$"],
+          "answer": 0,
+          "explain": "Hậu tố tốt nhất của nửa trái là $-5$ (chỉ $a[2]$), tiền tố tốt nhất của nửa phải là $-2$ (chỉ $a[3]$), tổng $-7$. Nếu khởi tạo hậu tố và tiền tố tốt nhất bằng 0 thì sẽ ra 0, một đoạn rỗng không hề tồn tại, nên phải khởi tạo bằng $-\\infty$."
+        },
+        {
+          "prompt": "Bước ghép của bài đếm cặp $a[i] + a[j] \\le K$ với $K = 6$ và $a = [5, 1, 4, 2 \\mid 3, 6, 1, 2]$, chỉ số từ 1, dấu $\\mid$ nằm sau $\\mathit{mid} = 4$. Có bao nhiêu cặp $(i, j)$ với $i$ ở nửa trái, $j$ ở nửa phải thỏa $a[i] + a[j] \\le 6$?",
+          "choices": ["7", "8", "16", "9"],
+          "answer": 3,
+          "explain": "Sắp xếp nửa trái thành $1, 2, 4, 5$ và nửa phải thành $1, 2, 3, 6$ rồi đếm: số 5 ghép được với 1 phần tử, số 4 với 2, số 2 với 3, số 1 với 3, tổng 9. Đáp án 16 là số cặp $i < j$ trong cả dãy thỏa điều kiện, đã đếm lẫn các cặp nằm trọn trong một nửa, vốn thuộc về hai lời gọi đệ quy."
+        },
+        {
+          "prompt": "Một bài đếm cặp có $n = 2 \\cdot 10^5$. Ở mỗi mức đệ quy, bước ghép sắp xếp lại hai nửa từ đầu rồi dùng hai con trỏ, không trộn như merge sort. Tổng thời gian của thuật toán là bao nhiêu?",
+          "choices": ["$O(n)$", "$O(n \\log^2 n)$", "$O(n \\log n)$", "$O(n^2)$"],
+          "answer": 1,
+          "explain": "Một lần ghép trên đoạn dài $\\mathit{len}$ tốn $O(\\mathit{len} \\log \\mathit{len})$, mỗi tầng đệ quy tốn $O(n \\log n)$ và có $\\log n$ tầng, nên tổng là $O(n \\log^2 n)$. $O(n \\log n)$ chỉ đạt khi ghép trong $O(\\mathit{len})$, tức là trộn hai nửa đã sắp xếp thay vì sắp xếp lại."
+        }
+      ]
+    },
+    {
+      "topic": "meet-in-the-middle",
+      "questions": [
+        {
+          "prompt": "Cho $a = [3, 1, 4, 1, 5, 9]$ và $X = 10$. Có bao nhiêu tập con (tính theo vị trí, hai số 1 ở hai vị trí khác nhau là hai phần tử khác nhau) có tổng đúng bằng $X$?",
+          "choices": ["3", "4", "5", "6"],
+          "answer": 2,
+          "explain": "Có 5 tập: $\\{1, 4, 5\\}$ và $\\{1, 9\\}$, mỗi tập có hai cách chọn số 1, cộng với $\\{3, 1, 1, 5\\}$. Đáp án 3 là của người coi hai số 1 là một, bỏ sót các tập khác nhau về vị trí."
+        },
+        {
+          "prompt": "Cho $n = 40$ số nguyên dương $a[i] \\le 10^{12}$ và $X \\le 4 \\cdot 10^{13}$. Cần đếm số tập con có tổng đúng bằng $X$. Cách nào phù hợp nhất?",
+          "choices": [
+            "Duyệt mọi tập con bằng bitmask, $O(2^n)$",
+            "Chia dãy làm hai nửa, liệt kê tổng mỗi nửa rồi ghép bằng sắp xếp và tìm kiếm nhị phân",
+            "Quy hoạch động tổng con theo giá trị tổng, độ phức tạp $O(nX)$",
+            "Quy hoạch động tổng con rồi dùng `bitset` để chia thời gian cho 64"
+          ],
+          "answer": 1,
+          "explain": "$2^{40} \\approx 10^{12}$ phép là quá chậm, còn chia đôi chỉ cần $2^{20}$ tổng mỗi nửa. Quy hoạch động theo giá trị tổng cần $nX \\approx 10^{15}$ thao tác, chia cho 64 vẫn còn $10^{13}$ và bitset không cứu được."
+        },
+        {
+          "prompt": "Cho $n = 40$ số mà mọi $a[i] = 0$ và $X = 0$. Đếm số tập con có tổng bằng $X$, tính cả tập rỗng, bằng chia đôi dãy. Đáp án đúng là bao nhiêu và cần kiểu dữ liệu nào?",
+          "choices": [
+            "$2^{40} = 1099511627776$, cần `long long`",
+            "$2^{40} - 1 = 1099511627775$, cần `long long`",
+            "$2^{20} = 1048576$, `int` là đủ",
+            "$2^{39} = 549755813888$, cần `long long`"
+          ],
+          "answer": 0,
+          "explain": "Mọi tập con của 40 phần tử đều có tổng 0, kể cả tập rỗng nên có $2^{40}$ tập, vượt xa `int`. Đáp án $2^{40} - 1$ là của người bỏ tập rỗng dù đề tính cả tập rỗng."
+        },
+        {
+          "prompt": "Với $n = 41$, bài chia dãy thành nửa trái gồm $\\lfloor n/2 \\rfloor$ phần tử đầu và nửa phải gồm phần còn lại. Mảng $R$ chứa mọi tổng tập con của nửa phải, kiểu `long long`. Mảng này chiếm khoảng bao nhiêu bộ nhớ?",
+          "choices": ["2 MB", "4 MB", "8 MB", "16 MB"],
+          "answer": 3,
+          "explain": "Nửa phải có $41 - 20 = 21$ phần tử nên $R$ có $2^{21}$ tổng, mỗi tổng 8 byte, tổng cộng khoảng 16 MB. Đáp án 8 MB là của người tính nhầm nửa phải có 20 phần tử như nửa trái."
+        }
+      ]
+    },
+    {
+      "topic": "bitset-optimization",
+      "questions": [
+        {
+          "prompt": "Một `bitset` `b` ban đầu chỉ có bit 0 bằng 1. Với mỗi $x$ lần lượt lấy từ dãy $[2, 4, 6]$, thực hiện `b |= b << x`. Sau cả ba bước, `b.count()` bằng bao nhiêu?",
+          "choices": ["6", "7", "8", "9"],
+          "answer": 1,
+          "explain": "Các tổng đạt được là $\\{0, 2, 4, 6, 8, 10, 12\\}$ nên có 7 bit bằng 1. Đáp án 8 là $2^3$ của người quên rằng nhiều tập con có thể cho cùng một tổng, như $2 + 4 = 6$."
+        },
+        {
+          "prompt": "Bài tổng con có $n = 2000$ số và tổng tối đa $S = 10^5$, cách thường chạy $O(nS)$. Cách nào dưới đây thực sự cho tốc độ nhanh hơn khoảng 64 lần?",
+          "choices": [
+            "Đổi mảng `bool` thành `bitset<100001>` nhưng giữ vòng `for (s...) if (b[s]) b[s + x] = 1;`",
+            "Giữ nguyên thuật toán nhưng gọi `b.test(s)` thay cho `b[s]`",
+            "Với mỗi số $x$, chỉ cần một câu lệnh `b |= b << x;`",
+            "Đổi sang `vector<bitset<64>>` rồi truy cập từng bit bằng `b[s / 64][s % 64]`"
+          ],
+          "answer": 2,
+          "explain": "Chỉ khi một phép toán xử lý cả mảng bit cùng lúc thì mới được chia cho 64, và `b |= b << x` làm đúng việc đó. Ba cách còn lại vẫn đọc và ghi từng bit trong vòng lặp nên vẫn tốn $O(nS)$."
+        },
+        {
+          "prompt": "Bao đóng bắc cầu của đồ thị $n = 10^5$ đỉnh được lưu bằng mảng `bitset<100000> reach[100000]`. Mảng này chiếm khoảng bao nhiêu bộ nhớ?",
+          "choices": ["1,25 GB", "125 MB", "12,5 MB", "12,5 GB"],
+          "answer": 0,
+          "explain": "Có $10^5 \\cdot 10^5 = 10^{10}$ bit, chia 8 được $1{,}25 \\cdot 10^9$ byte, tức khoảng 1,25 GB, vượt xa giới hạn bộ nhớ thông thường. Bitset chỉ hợp khi $n$ cỡ vài nghìn, ví dụ $n = 2000$ chỉ tốn 0,5 MB."
+        },
+        {
+          "prompt": "Đồ thị đầy đủ $K_5$ có 5 đỉnh, hai đỉnh bất kỳ đều có cạnh. Với mỗi cạnh $(u, v)$ duyệt đúng một lần, cộng `(adj[u] & adj[v]).count()`. Tổng thu được bằng bao nhiêu?",
+          "choices": ["10", "15", "20", "30"],
+          "answer": 3,
+          "explain": "Mỗi cạnh có $5 - 2 = 3$ đỉnh kề chung và có 10 cạnh nên tổng là 30. Mỗi tam giác có 3 cạnh nên bị đếm 3 lần, số tam giác thật là $30 / 3 = 10$, và đáp án 10 là của người quên điều này."
+        }
+      ]
+    },
+    {
+      "topic": "offline-queries",
+      "questions": [
+        {
+          "prompt": "Cho $a = [1, 2, 1, 3, 2, 3, 1]$, chỉ số từ 1. Đếm giá trị khác nhau trên đoạn bằng BIT đánh dấu lần xuất hiện cuối cùng, và theo đúng thuật toán của bài (có xóa dấu cũ của mỗi giá trị). Ngay sau khi xử lý xong $i = 6$, truy vấn $[3, 6]$ cho đáp án bao nhiêu?",
+          "choices": ["3", "4", "2", "5"],
+          "answer": 0,
+          "explain": "Sau $i = 6$ các dấu nằm ở vị trí 3 (giá trị 1), 5 (giá trị 2), 6 (giá trị 3), nên trên $[3, 6]$ có 3 dấu. Nếu quên trừ 1 ở dấu cũ thì cả sáu vị trí đều có dấu và truy vấn này ra 4."
+        },
+        {
+          "prompt": "Đồ thị có 5 đỉnh và các cạnh $e_1 = (1, 2)$, $e_2 = (2, 3)$, $e_3 = (1, 3)$, $e_4 = (3, 4)$, $e_5 = (4, 5)$. Lần lượt xóa $e_3$, rồi $e_4$, rồi $e_1$. Sau mỗi lần xóa cần số thành phần liên thông. Làm offline bằng cách đảo ngược thời gian với DSU, đáp án in ra theo thứ tự thời gian xuôi là gì?",
+          "choices": ["2, 3, 4", "1, 1, 3", "1, 2, 3", "1, 2, 2"],
+          "answer": 2,
+          "explain": "Xóa $e_3$ thì $1$ vẫn nối với $3$ qua $2$ nên chỉ có 1 thành phần. Xóa $e_4$ tách $\\{4, 5\\}$ thành 2 thành phần, xóa $e_1$ tách đỉnh 1 thành 3 thành phần. Đáp án 2, 3, 4 là của người nghĩ mỗi lần xóa đều làm tách đồ thị, quên rằng $e_3$ nằm trên chu trình."
+        },
+        {
+          "prompt": "Bài nào dưới đây KHÔNG thể giải bằng cách đọc hết truy vấn, sắp xếp lại rồi in đáp án theo thứ tự gốc?",
+          "choices": [
+            "Đếm số giá trị khác nhau trên $q$ đoạn, mọi đoạn cho sẵn trong input",
+            "Đếm số phần tử $\\le k$ trên đoạn $[l, r]$, mọi truy vấn cho sẵn trong input",
+            "Xóa dần các cạnh của đồ thị, sau mỗi lần xóa hỏi số thành phần liên thông",
+            "Truy vấn thứ $i$ cho $(l', r')$ và phải giải mã $l = l' \\oplus \\mathit{ans}_{i-1}$, $r = r' \\oplus \\mathit{ans}_{i-1}$ mới biết đoạn cần hỏi"
+          ],
+          "answer": 3,
+          "explain": "Khi đoạn cần hỏi phụ thuộc đáp án của truy vấn trước thì không thể biết trước các truy vấn, nên mọi cách sắp xếp lại đều vô dụng. Ba bài còn lại có toàn bộ truy vấn trong input: sắp theo $r$, sắp theo giá trị, hoặc đảo ngược thời gian."
+        },
+        {
+          "prompt": "Cho $a = [3, 1, 3, 2, 3, 1]$, chỉ số từ 1. Truy vấn $(l, r, k) = (2, 6, 2)$ hỏi số phần tử $\\le 2$ trên $[2, 6]$. Làm offline: sắp truy vấn theo $k$ tăng dần, thêm vị trí các phần tử vào BIT theo giá trị tăng dần. Đáp án của truy vấn này là bao nhiêu?",
+          "choices": ["2", "3", "4", "5"],
+          "answer": 1,
+          "explain": "Trước khi trả lời phải thêm mọi phần tử có giá trị $\\le 2$, tức các vị trí 2, 4, 6, nên trên $[2, 6]$ có 3 phần tử. Đáp án 2 là của người chỉ thêm các giá trị $< k$ và bỏ sót giá trị bằng $k$."
+        }
+      ]
+    },
+    {
+      "topic": "parallel-binary-search",
+      "questions": [
+        {
+          "prompt": "Mảng $a$ có $n = 5$ phần tử, ban đầu bằng 0, chỉ số từ 1. Có 4 cập nhật theo thứ tự: (1) cộng 1 vào $[1, 3]$, (2) cộng 4 vào $[3, 5]$, (3) cộng 2 vào $[1, 5]$, (4) cộng 3 vào $[2, 4]$. Truy vấn $p = 3$, $\\mathit{need} = 6$ hỏi sớm nhất sau cập nhật thứ mấy thì $a[3] \\ge 6$. Đáp án là bao nhiêu?",
+          "choices": ["2", "3", "4", "$-1$"],
+          "answer": 1,
+          "explain": "Giá trị $a[3]$ sau từng cập nhật là $1, 5, 7, 10$, và $7 \\ge 6$ lần đầu tiên sau cập nhật thứ 3. Đáp án 2 là của người dừng ở giá trị 5, chưa đủ 6."
+        },
+        {
+          "prompt": "Có $k = 4$ cập nhật. Một truy vấn không bao giờ đạt điều kiện. Chương trình chặt nhị phân với $\\mathit{lo} = 1$, nhưng khởi tạo $\\mathit{hi} = k = 4$ thay vì $k + 1$; đạt thì $\\mathit{hi} = \\mathit{mid}$, không đạt thì $\\mathit{lo} = \\mathit{mid} + 1$, lặp khi $\\mathit{lo} < \\mathit{hi}$. Điều gì xảy ra?",
+          "choices": [
+            "Kết thúc với $\\mathit{lo} = 4$ và in 4 thay vì `-1`, không phát hiện được vô nghiệm",
+            "Kết thúc với $\\mathit{lo} = 5$ và in `-1` đúng",
+            "Kết thúc với $\\mathit{lo} = 1$ và in 1",
+            "Vòng lặp không bao giờ dừng"
+          ],
+          "answer": 0,
+          "explain": "Hai lần kiểm tra ở $\\mathit{mid} = 2$ rồi $\\mathit{mid} = 3$ đều không đạt, $\\mathit{lo}$ lên 4 và vòng dừng mà chưa từng kiểm tra mốc 4. Giá trị $k + 1$ chính là dấu hiệu không bao giờ đạt, thiếu nó thì truy vấn vô nghiệm bị gán nhầm đáp án $k$."
+        },
+        {
+          "prompt": "Có $k = 7$ cập nhật nên đáp án của mỗi truy vấn thuộc $\\{1, \\ldots, 8\\}$ (8 nghĩa là không bao giờ đạt). Mọi truy vấn bắt đầu với $[\\mathit{lo}, \\mathit{hi}] = [1, 8]$ và dùng $\\mathit{mid} = \\lfloor (\\mathit{lo} + \\mathit{hi}) / 2 \\rfloor$. Số vòng song song tối đa để mọi khoảng thu về một điểm là bao nhiêu?",
+          "choices": ["2", "4", "3", "7"],
+          "answer": 2,
+          "explain": "Tám khả năng đáp án, mỗi vòng giảm khoảng còn nhiều nhất một nửa nên cần $\\lceil \\log_2 8 \\rceil = 3$ vòng. Đáp án 7 là của người nghĩ mỗi vòng chỉ loại được một mốc, tức là duyệt tuần tự."
+        },
+        {
+          "prompt": "Mọi cập nhật đều cộng một giá trị $v > 0$. Một chương trình quên xóa BIT về 0 ở đầu vòng thứ hai. Ở vòng đó các giá trị đọc từ BIT sai theo hướng nào, và hậu quả là gì?",
+          "choices": [
+            "Nhỏ hơn giá trị thật, nên truy vấn bị báo chưa đạt và đáp án có thể lớn hơn đúng",
+            "Chỉ chậm hơn, kết quả vẫn đúng vì mọi cập nhật đều cộng cùng một giá trị",
+            "Bằng giá trị thật, vì BIT tự trừ đi các cập nhật của vòng trước",
+            "Lớn hơn hoặc bằng giá trị thật, nên truy vấn dễ bị báo đạt sớm và đáp án có thể nhỏ hơn đúng"
+          ],
+          "answer": 3,
+          "explain": "Các cộng dồn của vòng trước vẫn còn trong BIT, cộng thêm các cập nhật mới của vòng này, nên giá trị đọc được không nhỏ hơn giá trị thật. Điều kiện $a[p] \\ge \\mathit{need}$ khi đó thỏa sớm hơn thực tế và khoảng tìm kiếm bị kéo sai về phía nhỏ."
+        }
+      ]
+    },
+    {
+      "topic": "dp-monotonic-queue-opt",
+      "questions": [
+        {
+          "prompt": "Con ếch đứng ở vị trí 0 với $\\mathit{dp}[0] = 0$, mỗi lần nhảy tới đá cách nó từ 1 đến $k = 3$ ô, đứng lên đá $i$ mất $a[i]$. Cho $a[1..7] = [4, 1, 6, 2, 5, 3, 1]$ và $\\mathit{dp}[i] = a[i] + \\min \\mathit{dp}[j]$ trên $j \\in [\\max(0, i - 3), i - 1]$. Giá trị $\\mathit{dp}[7]$ là bao nhiêu?",
+          "choices": ["3", "5", "4", "6"],
+          "answer": 2,
+          "explain": "Tính lần lượt $\\mathit{dp}[1..7] = 4, 1, 6, 3, 6, 6, 4$, trong đó $\\mathit{dp}[7] = 1 + \\min(\\mathit{dp}[4], \\mathit{dp}[5], \\mathit{dp}[6]) = 1 + 3 = 4$. Đáp án 3 chính là $\\mathit{dp}[4]$, giá trị nhỏ nhất trong cửa sổ, của người quên cộng $a[7]$."
+        },
+        {
+          "prompt": "Với $k = 3$ và $\\mathit{dp}[0..6] = 0, 4, 1, 6, 3, 6, 6$, deque lưu chỉ số $j$. Tại bước $i$, bỏ các chỉ số $j < i - k$ ở đầu, tính $\\mathit{dp}[i]$, rồi trước khi đẩy $i$ thì bỏ mọi $j$ ở cuối có $\\mathit{dp}[j] \\ge \\mathit{dp}[i]$. Bắt đầu với deque chỉ chứa 0, sau khi xử lý xong bước $i = 6$, deque (từ đầu tới cuối) gồm các chỉ số nào?",
+          "choices": ["4, 5, 6", "4, 6", "2, 4, 6", "3, 4, 5, 6"],
+          "answer": 1,
+          "explain": "Chạy lần lượt các bước, ở $i = 6$ chỉ số 2 hết hạn (vì $2 < 3$) và chỉ số 5 bị loại do $\\mathit{dp}[5] = 6 \\ge \\mathit{dp}[6] = 6$, còn lại 4 và 6. Đáp án 4, 5, 6 là của người loại khi $\\mathit{dp}[j] > \\mathit{dp}[i]$ thay vì $\\ge$, còn 2, 4, 6 là của người quên xóa chỉ số hết hạn."
+        },
+        {
+          "prompt": "Truy hồi $\\mathit{dp}[i] = c[i] + \\min \\mathit{dp}[j]$ trên các $j < i$ thỏa $a[j] \\le a[i]$, với $n = 2 \\cdot 10^5$ và $a[i] \\le 10^9$. Cách nào đúng?",
+          "choices": [
+            "Nén tọa độ $a$, dùng segment tree hoặc BIT lấy min theo khóa $a[j]$, $O(n \\log n)$",
+            "Deque đơn điệu, vì cần min trên cửa sổ trượt",
+            "Một biến min tiền tố của $\\mathit{dp}$ trên mọi $j < i$",
+            "Duyệt mọi $j < i$, $O(n^2)$"
+          ],
+          "answer": 0,
+          "explain": "Tập các $j$ hợp lệ được xác định theo giá trị $a[j]$ chứ không phải một đoạn liên tiếp nên deque không dùng được, còn min tiền tố bỏ qua điều kiện $a[j] \\le a[i]$. Duyệt mọi $j$ tốn khoảng $4 \\cdot 10^{10}$ phép, quá chậm."
+        },
+        {
+          "prompt": "Với $k = 2$, $a[3] = 2$, $\\mathit{dp}[0] = 0$, $\\mathit{dp}[1] = 7$, $\\mathit{dp}[2] = 8$, deque trước khi xử lý bước $i = 3$ là $[0, 1, 2]$. Theo đúng thứ tự các bước của bài, $\\mathit{dp}[3]$ bằng bao nhiêu?",
+          "choices": ["2", "8", "10", "9"],
+          "answer": 3,
+          "explain": "Cửa sổ của $i = 3$ là $[1, 2]$ nên phải bỏ chỉ số 0 trước, đầu deque là 1, và $\\mathit{dp}[3] = 2 + \\mathit{dp}[1] = 9$. Nếu đọc `dq.front()` trước khi bỏ chỉ số hết hạn thì dùng nhầm $\\mathit{dp}[0] = 0$ và ra 2."
+        }
+      ]
+    },
+    {
+      "topic": "dp-divide-conquer-opt",
+      "questions": [
+        {
+          "prompt": "Chia dãy $a = [2, 1, 3, 1, 2]$ thành đúng $k = 2$ đoạn liên tiếp, chi phí mỗi đoạn là bình phương tổng của nó. Gọi $j$ là số phần tử của đoạn đầu. Giá trị $\\mathit{dp}[2][5]$ và $\\mathit{opt}[2][5]$ (lấy $j$ nhỏ nhất nếu hòa) là bao nhiêu?",
+          "choices": [
+            "45 và $j = 2$",
+            "45 và $j = 3$",
+            "53 và $j = 1$",
+            "49 và $j = 3$"
+          ],
+          "answer": 0,
+          "explain": "Bốn cách cắt $j = 1, 2, 3, 4$ cho chi phí $53, 45, 45, 53$. Hai cách $j = 2$ và $j = 3$ hòa nhau, và theo quy ước lấy $j$ nhỏ nhất thì $\\mathit{opt} = 2$."
+        },
+        {
+          "prompt": "Một hàm chi phí có $\\operatorname{cost}(1, 3) = 8$, $\\operatorname{cost}(2, 4) = 8$, $\\operatorname{cost}(1, 4) = 10$ và $\\operatorname{cost}(2, 3) = 5$. Kiểm tra bất đẳng thức tứ giác với $(a, b, c, d) = (1, 2, 3, 4)$. Kết luận nào đúng?",
+          "choices": [
+            "Thỏa, vì hai vế chỉ lệch nhau 1 đơn vị",
+            "Thỏa, vì $\\operatorname{cost}(1, 4)$ là giá trị lớn nhất trong bốn số",
+            "Không thỏa vì vế trái $8 + 8 = 16$ lớn hơn vế phải $10 + 5 = 15$, nên không được áp dụng ngay chia để trị mà phải kiểm chứng cách khác",
+            "Không thỏa, nhưng chia để trị vẫn luôn đúng nếu khi hòa lấy $j$ nhỏ nhất"
+          ],
+          "answer": 2,
+          "explain": "Bất đẳng thức cần $\\operatorname{cost}(a, c) + \\operatorname{cost}(b, d) \\le \\operatorname{cost}(a, d) + \\operatorname{cost}(b, c)$, tức $16 \\le 15$, sai. Khi điều kiện này không được bảo đảm thì $\\mathit{opt}$ có thể không đơn điệu, và quy ước chọn $j$ khi hòa không cứu được điều đó."
+        },
+        {
+          "prompt": "Với $a = [2, 1, 3, 1, 2]$, $k = 2$, chi phí bình phương tổng, lớp $g = 1$ cho $\\mathit{prv}[i] = (a[1] + \\cdots + a[i])^2$ với $i \\ge 1$ và $\\mathit{prv}[0] = \\mathit{INF}$. Ở lớp $g = 2$, gọi `solve(1, 5, 0, 4)`: lấy $\\mathit{mid} = 3$ và duyệt $j$ từ 0 tới $\\min(\\mathit{mid} - 1, 4)$. Hai lời gọi đệ quy tiếp theo là gì?",
+          "choices": [
+            "`solve(1, 2, 0, 1)` và `solve(4, 5, 2, 4)`",
+            "`solve(1, 2, 2, 4)` và `solve(4, 5, 0, 2)`",
+            "`solve(1, 2, 0, 2)` và `solve(4, 5, 3, 4)`",
+            "`solve(1, 2, 0, 2)` và `solve(4, 5, 2, 4)`"
+          ],
+          "answer": 3,
+          "explain": "Với $\\mathit{mid} = 3$, $j = 1$ cho $4 + 16 = 20$ và $j = 2$ cho $9 + 9 = 18$ (bỏ $j = 0$ vì $\\mathit{INF}$), nên $\\mathit{best} = 2$. Nửa trái giữ cận $[0, \\mathit{best}]$ và nửa phải giữ cận $[\\mathit{best}, 4]$, không phải $[\\mathit{best} + 1, 4]$."
+        },
+        {
+          "prompt": "Chia dãy $n = 2 \\cdot 10^5$ số dương thành đúng $k = 10^5$ đoạn, chi phí mỗi đoạn là bình phương tổng, và biết $f(k)$ lồi theo $k$. Cách nào đủ nhanh?",
+          "choices": [
+            "Chia để trị từng lớp $g$, $O(k n \\log n)$",
+            "Aliens trick: phạt mỗi đoạn $\\lambda$, bỏ chiều $k$, mỗi lần giải một chiều rồi tìm kiếm nhị phân $\\lambda$",
+            "Bao lồi đường thẳng cho từng lớp $g$, $O(k n)$",
+            "Quy hoạch động $\\mathit{dp}[g][i]$ duyệt mọi $j$, $O(k n^2)$"
+          ],
+          "answer": 1,
+          "explain": "Cả ba cách còn lại đều giữ chiều $k$: chia để trị cỡ $3{,}6 \\cdot 10^{11}$ phép, bao lồi theo lớp cỡ $2 \\cdot 10^{10}$, còn $O(k n^2)$ là vô vọng. Aliens bỏ hẳn chiều $k$ nên chỉ còn nhân thêm số bước tìm kiếm nhị phân $\\lambda$."
+        }
+      ]
+    },
+    {
+      "topic": "convex-hull-trick",
+      "questions": [
+        {
+          "prompt": "Bài chia đoạn có $a = [2, 1, 3]$, $C = 4$, nên $S = [0, 2, 3, 6]$, $\\mathit{dp}[0] = 0$, $\\mathit{dp}[1] = 8$, $\\mathit{dp}[2] = 13$. Mỗi $j$ ứng với đường $y = m x + b$, $m = -2 S[j]$, $b = \\mathit{dp}[j] + S[j]^2$. Tại $x = S[3] = 6$, đường nào cho giá trị nhỏ nhất, và $\\mathit{dp}[3]$ bằng bao nhiêu?",
+          "choices": [
+            "$j = 1$ và $\\mathit{dp}[3] = 28$",
+            "$j = 0$ và $\\mathit{dp}[3] = 40$",
+            "$j = 2$ và $\\mathit{dp}[3] = 26$",
+            "$j = 2$ và $\\mathit{dp}[3] = 22$"
+          ],
+          "answer": 2,
+          "explain": "Ba đường cho giá trị $0$, $-12$, $-14$ tại $x = 6$, nên $j = 2$ thắng và $\\mathit{dp}[3] = S[3]^2 + C + (-14) = 36 + 4 - 14 = 26$. Đáp án 22 là của người quên cộng $C$."
+        },
+        {
+          "prompt": "Bài min, hệ số góc giảm ngặt: $l_1: y = 3x$, $l_2: y = x + 2$, $l_3: y = -x + 3$. Tính hoành độ giao điểm của $(l_1, l_3)$ và của $(l_1, l_2)$ theo thứ tự đó, rồi áp dụng bước 2 của thuật toán. Kết quả nào đúng?",
+          "choices": [
+            "1 và 0,75: giữ $l_2$",
+            "0,75 và 1: giữ $l_2$",
+            "1 và 0,75: bỏ $l_2$",
+            "0,75 và 1: bỏ $l_2$"
+          ],
+          "answer": 3,
+          "explain": "$l_1$ cắt $l_3$ tại $x = 0{,}75$ và cắt $l_2$ tại $x = 1$. Vì $0{,}75 \\le 1$ nên $l_3$ đã vượt qua $l_1$ trước khi $l_2$ kịp thấp hơn, $l_2$ không bao giờ nhỏ nhất và bị bỏ. Hàm `bad` cho $6 \\le 8$ đúng như vậy."
+        },
+        {
+          "prompt": "Bài lấy min. Các đường được thêm theo thứ tự hệ số góc giảm ngặt, nhưng các điểm truy vấn $x$ lại giảm dần. Cách nào đúng?",
+          "choices": [
+            "Dùng ngay deque của chương trình 1, vì hệ số góc giảm",
+            "Đổi $m' = -m$, $x' = -x$ rồi dùng deque của chương trình 1",
+            "Tìm kiếm nhị phân trên bao dưới ($O(\\log n)$ mỗi truy vấn) hoặc Li Chao tree",
+            "Đổi dấu cả đường ($-m$, $-b$) rồi tìm max bằng deque"
+          ],
+          "answer": 2,
+          "explain": "Deque cần hệ số góc và $x$ ngược hướng nhau. Phép đổi $m' = -m$, $x' = -x$ giữ giá trị nhưng biến thành hệ số góc tăng và $x'$ tăng, vẫn cùng hướng, và đổi dấu đường cũng không giúp. Khi đó phải dùng tìm kiếm nhị phân hoặc Li Chao tree."
+        },
+        {
+          "prompt": "Bài chia đoạn có $n = 2 \\cdot 10^5$, $a[i] \\le 1000$ nên $S \\le 2 \\cdot 10^8$. Khi so sánh giao điểm bằng nhân chéo, các thừa số cỡ $b \\sim 10^{16}$ và hiệu hệ số góc cỡ $10^8$ (tích cỡ $10^{25}$). Kiểu dữ liệu nào cho phép so sánh chính xác?",
+          "choices": [
+            "`__int128`, vì $10^{25}$ nằm trong khoảng cỡ $1{,}7 \\cdot 10^{38}$",
+            "`long long`, vì từng thừa số đều vừa `long long`",
+            "`long double` (64 bit phần định trị), vì chính xác hơn `double`",
+            "`double`, vì sai số tương đối chỉ cỡ $10^{-16}$"
+          ],
+          "answer": 0,
+          "explain": "Tích cỡ $10^{25}$ cần khoảng 85 bit, `long long` chỉ có 63 bit và tràn. `double` hay `long double` chỉ giữ 53 hoặc 64 bit nên khi hai vế gần nhau, làm tròn có thể đổi chiều phép so sánh và làm bỏ nhầm một đường."
+        }
+      ]
+    },
+    {
+      "topic": "aliens-trick",
+      "questions": [
+        {
+          "prompt": "Một bài chia dãy có $f(1), \\ldots, f(5) = 40, 30, 25, 10, 8$ (chi phí nhỏ nhất khi dùng đúng $c$ đoạn). Cần $k = 3$ bằng Aliens trick, tức tìm $\\lambda$ sao cho 3 là một số đoạn tối ưu của $\\min_c (f(c) + \\lambda c)$. Điều nào đúng?",
+          "choices": [
+            "Tồn tại, ví dụ $\\lambda = 5$",
+            "Tồn tại, ví dụ $\\lambda = 15$",
+            "Tồn tại, ví dụ $\\lambda = 10$",
+            "Không có $\\lambda$ nào, vì $f$ không lồi: mức giảm liên tiếp $10, 5, 15, 2$ không nhỏ dần"
+          ],
+          "answer": 3,
+          "explain": "Để 3 tối ưu cần $25 + 3\\lambda \\le 30 + 2\\lambda$, tức $\\lambda \\le 5$, đồng thời $25 + 3\\lambda \\le 10 + 4\\lambda$, tức $\\lambda \\ge 15$, hai điều kiện mâu thuẫn. Aliens trick chỉ đúng khi $f$ lồi, nên phải kiểm tra điều này trước."
+        },
+        {
+          "prompt": "Dãy gồm sáu số 1, chi phí mỗi đoạn là bình phương tổng, nên $f(1), \\ldots, f(6) = 36, 18, 12, 10, 8, 6$. Cần $k = 4$ đoạn. Cặp $(\\lambda, f(4))$ nào đúng, với $f(4) = g(\\lambda) - \\lambda k$ và $g(\\lambda) = \\min_c (f(c) + \\lambda c)$?",
+          "choices": [
+            "$\\lambda = 2$ và $f(4) = 18 - 2 \\cdot 4 = 10$",
+            "$\\lambda = 3$ và $f(4) = 21 - 3 \\cdot 4 = 9$",
+            "$\\lambda = 1$ và $f(4) = 12 - 1 \\cdot 4 = 8$",
+            "$\\lambda = 2$ và $f(4) = 18$"
+          ],
+          "answer": 0,
+          "explain": "Chỉ $\\lambda = 2$ làm 4 là một số đoạn tối ưu: $f(c) + 2c$ bằng $38, 22, 18, 18, 18, 18$ nên $g(2) = 18$ và $f(4) = 10$. Với $\\lambda = 1$ hoặc $3$, giá trị nhỏ nhất đạt ở $c = 6$ hoặc $c = 3$, nên $g - \\lambda k$ không còn bằng $f(4)$."
+        },
+        {
+          "prompt": "Với dãy sáu số 1 và $k = 4$ như trên. Một chương trình trả về số đoạn NHIỀU nhất khi hòa, nhưng vẫn tìm $\\lambda$ nguyên nhỏ nhất có số đoạn trả về không quá $k$, rồi in $g(\\lambda) - \\lambda k$. Chương trình in ra gì?",
+          "choices": ["10", "8", "9", "12"],
+          "answer": 2,
+          "explain": "Tại $\\lambda = 2$ các số đoạn $3, 4, 5, 6$ cùng cho 18, chương trình trả về 6, lớn hơn $k$ nên bị loại. Nó dừng ở $\\lambda = 3$, nơi $g = 21$, và in $21 - 3 \\cdot 4 = 9$ thay vì 10. Quy ước hòa phải khớp với hướng tìm kiếm: đếm nhiều nhất thì tìm $\\lambda$ lớn nhất có số đoạn $\\ge k$."
+        },
+        {
+          "prompt": "Một bài MAX có $f$ lõm. Ta phạt $\\lambda$ cho mỗi đoạn và lấy $g(\\lambda) = \\max_c (f(c) - \\lambda c)$. Chương trình tìm được $\\lambda = 2$ sao cho $k = 3$ là một số đoạn tối ưu, với $g(2) = 15$. Đáp án $f(3)$ bằng bao nhiêu?",
+          "choices": ["$15 - 2 \\cdot 3 = 9$", "$15 + 2 \\cdot 3 = 21$", "15", "$15 + 2 = 17$"],
+          "answer": 1,
+          "explain": "Vì $g(2) = f(3) - 2 \\cdot 3$ nên $f(3) = g + \\lambda k = 21$. Đáp án 9 là của người áp nguyên công thức của bài MIN, $g - \\lambda k$, trong khi ở bài MAX dấu của $\\lambda$ đã đổi."
+        }
+      ]
+    }
+  ]
+}

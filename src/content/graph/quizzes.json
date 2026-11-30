@@ -1,0 +1,1842 @@
+{
+  "quizzes": [
+    {
+      "topic": "graph-representation",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng có $n = 10^5$ đỉnh và $m = 2 \\cdot 10^5$ cạnh, lưu bằng danh sách kề `vector<int> adj[N]`. Mỗi cạnh $(u, v)$ khi đọc vào được thêm đúng như bài hướng dẫn cho đồ thị vô hướng. Tổng số phần tử của tất cả các `adj[u]` cộng lại là bao nhiêu?",
+          "choices": [
+            "$10^5$",
+            "$2 \\cdot 10^5$",
+            "$3 \\cdot 10^5$",
+            "$4 \\cdot 10^5$"
+          ],
+          "answer": 3,
+          "explain": "Đồ thị vô hướng phải thêm cả `adj[u]` lẫn `adj[v]` cho mỗi cạnh nên tổng là $2m = 4 \\cdot 10^5$. Con số $2 \\cdot 10^5$ là của người chỉ thêm một chiều, còn $n + m$ là bộ nhớ $O(n + m)$ chứ không phải số phần tử."
+        },
+        {
+          "prompt": "Đề cho đồ thị vô hướng 3 đỉnh, đánh số từ 1, gồm hai cạnh, mỗi dòng là `u v`: `2 1` và `3 2`. Chương trình đọc mỗi cạnh chỉ bằng một lệnh `adj[u].push_back(v);`. BFS bắt đầu từ đỉnh 1 sẽ thăm những đỉnh nào?",
+          "choices": [
+            "Chỉ đỉnh 1",
+            "Đỉnh 1 và đỉnh 2",
+            "Đỉnh 1 và đỉnh 3",
+            "Cả ba đỉnh"
+          ],
+          "answer": 0,
+          "explain": "Sau khi đọc, `adj[2] = {1}`, `adj[3] = {2}` còn `adj[1]` rỗng, nên BFS từ 1 không đi được đâu. Đây là lỗi quên thêm chiều ngược lại `adj[v].push_back(u);` ở đồ thị vô hướng, rất dễ bị bỏ qua khi test mẫu chỉ có cạnh dạng `u < v`."
+        },
+        {
+          "prompt": "Đề cho $n = 1000$ đỉnh, đồ thị gần như đầy đủ (mỗi đỉnh kề với khoảng 1000 đỉnh khác), rồi hỏi $q = 3 \\cdot 10^6$ truy vấn dạng “có cạnh giữa $u$ và $v$ không?”. Cách lưu nào hợp nhất?",
+          "choices": [
+            "Ma trận kề `a[u][v]`, mỗi truy vấn tra trong $O(1)$",
+            "Danh sách cạnh, mỗi truy vấn duyệt toàn bộ các cạnh",
+            "Danh sách kề, mỗi truy vấn duyệt `adj[u]` để tìm $v$"
+          ],
+          "answer": 0,
+          "explain": "Ma trận chỉ có $10^6$ ô và trả lời mỗi truy vấn trong $O(1)$. Danh sách kề tốn khoảng $\\deg u \\approx 1000$ bước mỗi truy vấn, tổng cỡ $3 \\cdot 10^9$; danh sách cạnh còn tệ hơn vì mỗi lần quét khoảng $5 \\cdot 10^5$ cạnh. “Danh sách kề là mặc định” chỉ đúng với bài duyệt đồ thị, không đúng với bài hỏi cạnh dồn dập trên đồ thị dày."
+        },
+        {
+          "prompt": "Đề cho cạnh vô hướng có trọng số, có thể có nhiều cạnh nối cùng một cặp đỉnh, và yêu cầu dùng cạnh nhẹ nhất giữa hai đỉnh. Bạn lưu ma trận `long long a[N][N]` và đọc mỗi cạnh bằng `a[u][v] = a[v][u] = w;`. Với ba cạnh `1 2 5`, `1 2 3`, `1 2 7` theo thứ tự đó, `a[1][2]` ra bao nhiêu và cách sửa đúng là gì?",
+          "choices": [
+            "Ra 3 vì ma trận tự giữ giá trị nhỏ nhất, không cần sửa",
+            "Ra 15 vì các trọng số được cộng dồn vào cùng một ô",
+            "Ra 7; sửa bằng `a[u][v] = min(a[u][v], w)` và vẫn để các ô khởi tạo bằng 0",
+            "Ra 7 vì mỗi lần đọc ghi đè giá trị cũ; sửa bằng cách khởi tạo mọi ô bằng `INF` rồi gán `a[u][v] = min(a[u][v], w)`"
+          ],
+          "answer": 3,
+          "explain": "Phép gán `=` ghi đè nên chỉ cạnh đọc sau cùng (trọng số 7) còn lại. Muốn giữ cạnh nhẹ nhất phải dùng `min`, và các ô phải khởi tạo `INF`: nếu để 0 thì `min` luôn cho 0, coi như có cạnh nặng 0 giữa mọi cặp đỉnh."
+        }
+      ]
+    },
+    {
+      "topic": "dfs",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng 6 đỉnh, các cạnh: 1-2, 1-3, 2-4, 2-5, 3-5, 4-6. DFS đệ quy bắt đầu từ đỉnh 1, mỗi đỉnh duyệt các đỉnh kề theo thứ tự tăng dần. Thứ tự các đỉnh được thăm lần đầu là?",
+          "choices": [
+            "1, 2, 3, 4, 5, 6",
+            "1, 2, 4, 6, 3, 5",
+            "1, 2, 4, 6, 5, 3",
+            "1, 3, 5, 2, 4, 6"
+          ],
+          "answer": 2,
+          "explain": "Từ 1 đi 2, từ 2 đi 4, từ 4 đi 6, hết đường thì quay lui tới 2 và đi 5, từ 5 mới sang được 3 (3 chưa thăm vì 1 chỉ xét 3 sau khi nhánh 2 xong). Thứ tự 1, 2, 3, 4, 5, 6 là của BFS hoặc của người xếp theo nhãn đỉnh."
+        },
+        {
+          "prompt": "Dùng đồ thị trên (cạnh 1-2, 1-3, 2-4, 2-5, 3-5, 4-6; DFS từ đỉnh 1, kề tăng dần) với một biến đếm chung như trong bài: `tin[u] = ++timer_` khi vào đỉnh, `tout[u] = ++timer_` khi rời đỉnh, `timer_` ban đầu bằng 0. Giá trị `tin[3]` và `tout[2]` là bao nhiêu?",
+          "choices": [
+            "`tin[3] = 8`, `tout[2] = 11`",
+            "`tin[3] = 6`, `tout[2] = 11`",
+            "`tin[3] = 8`, `tout[2] = 6`",
+            "`tin[3] = 9`, `tout[2] = 10`"
+          ],
+          "answer": 0,
+          "explain": "Thứ tự vào là 1, 2, 4, 6, 5, 3 và mỗi đỉnh tiêu hai nhịp (vào và ra), nên 3 vào ở nhịp 8, còn 2 chỉ rời sau khi cả nhánh 4, 6, 5, 3 xong, ở nhịp 11. Giá trị `tin[3] = 6` là của người chỉ tăng `timer_` khi vào đỉnh, quên nhịp lúc rời."
+        },
+        {
+          "prompt": "Sau khi chạy DFS từ đỉnh 1 trên một đồ thị 6 đỉnh, ta có các cặp $(\\mathit{tin}, \\mathit{tout})$: đỉnh 1: (1, 12); đỉnh 2: (2, 11); đỉnh 3: (8, 9); đỉnh 4: (3, 6); đỉnh 5: (7, 10); đỉnh 6: (4, 5). Dùng điều kiện tổ tiên trong bài, cặp đỉnh nào KHÔNG có quan hệ tổ tiên và hậu duệ trong cây DFS?",
+          "choices": [
+            "(2, 6)",
+            "(5, 3)",
+            "(4, 5)",
+            "(1, 3)"
+          ],
+          "answer": 2,
+          "explain": "Đỉnh $u$ là tổ tiên của $v$ khi và chỉ khi khoảng $[\\mathit{tin}[v], \\mathit{tout}[v]]$ nằm trọn trong $[\\mathit{tin}[u], \\mathit{tout}[u]]$. Hai khoảng $[3, 6]$ của đỉnh 4 và $[7, 10]$ của đỉnh 5 rời nhau nên đó là hai nhánh anh em. Đừng chỉ nhìn $\\mathit{tin}[4] < \\mathit{tin}[5]$: thăm trước chưa chắc là tổ tiên."
+        },
+        {
+          "prompt": "Đồ thị là một đường thẳng $1 - 2 - 3 - \\dots - n$ với $n = 10^6$. Chạy `dfs(1)` đệ quy. Điều gì có nguy cơ xảy ra và cách khắc phục đúng là gì?",
+          "choices": [
+            "Phải dùng ma trận kề vì danh sách kề không đủ nhanh cho đường thẳng dài",
+            "Một số đỉnh bị bỏ sót vì đồ thị không liên thông; khắc phục bằng gọi `dfs` từ mọi đỉnh chưa thăm",
+            "Độ sâu đệ quy khoảng $10^6$ tầng nên có thể tràn ngăn xếp; khắc phục bằng DFS dùng `stack` tự quản lý hoặc đổi sang BFS"
+          ],
+          "answer": 2,
+          "explain": "Trên đường thẳng, DFS đi sâu liên tục nên số tầng đệ quy bằng số đỉnh, vượt giới hạn ngăn xếp thông thường. Đồ thị này liên thông nên không có đỉnh nào bị bỏ sót, còn ma trận kề $10^{12}$ ô thì không thể chứa nổi."
+        }
+      ]
+    },
+    {
+      "topic": "bfs",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng 7 đỉnh, các cạnh: 1-4, 1-2, 2-5, 4-5, 4-3, 5-6, 3-7. BFS từ đỉnh 1, mỗi đỉnh duyệt các đỉnh kề theo thứ tự tăng dần, đánh dấu đỉnh ngay khi đẩy vào hàng đợi. Thứ tự các đỉnh được lấy ra khỏi hàng đợi là?",
+          "choices": [
+            "1, 2, 3, 4, 5, 6, 7",
+            "1, 2, 4, 3, 5, 7, 6",
+            "1, 2, 4, 5, 3, 6, 7",
+            "1, 4, 2, 5, 3, 6, 7"
+          ],
+          "answer": 2,
+          "explain": "Lớp 1 là 2 rồi 4 (kề của 1 xét tăng dần). Đỉnh 2 đẩy 5 vào trước, đỉnh 4 đẩy 3 vào sau, nên lớp 2 ra theo thứ tự 5, 3 chứ không phải 3, 5. Trong cùng một lớp, thứ tự do hàng đợi quyết định, không phải do nhãn đỉnh."
+        },
+        {
+          "prompt": "Với đồ thị trên (cạnh 1-4, 1-2, 2-5, 4-5, 4-3, 5-6, 3-7; BFS từ 1, kề tăng dần, đánh dấu khi đẩy vào), ngay sau khi lấy đỉnh 4 ra và xử lý xong các đỉnh kề của nó (đỉnh 1 và 2 đã được xử lý trước), hàng đợi chứa những đỉnh nào, từ đầu tới cuối?",
+          "choices": [
+            "3, 5",
+            "5, 3",
+            "5, 3, 6",
+            "3"
+          ],
+          "answer": 1,
+          "explain": "Sau khi xử lý 1 hàng đợi là 2, 4. Xử lý 2 thì lấy 2 ra và đẩy 5 vào, còn lại 4, 5. Xử lý 4 thì lấy 4 ra, đẩy 3 vào (5 đã được đánh dấu), còn lại 5, 3. Đỉnh 6 chưa vào hàng đợi vì phải đợi tới lượt xử lý đỉnh 5."
+        },
+        {
+          "prompt": "Đồ thị vô hướng có các cạnh 1-2, 1-3, 2-4, 3-4. Một bạn cài BFS từ đỉnh 1 nhưng đặt `vis[v] = true` chỉ khi lấy $v$ ra khỏi hàng đợi, còn khi xét đỉnh kề thì đẩy mọi $v$ có `vis[v] == false` vào hàng đợi. Đỉnh 4 được đẩy vào hàng đợi bao nhiêu lần?",
+          "choices": [
+            "1 lần",
+            "2 lần",
+            "3 lần"
+          ],
+          "answer": 1,
+          "explain": "Khi xử lý 2 và khi xử lý 3, đỉnh 4 đều chưa được đánh dấu (nó chưa được lấy ra), nên bị đẩy hai lần. Với đồ thị lớn, cách cài này làm một đỉnh vào hàng đợi nhiều lần, chạy chậm hẳn; phải đánh dấu ngay lúc đẩy vào."
+        },
+        {
+          "prompt": "Với đồ thị 7 đỉnh có các cạnh 1-4, 1-2, 2-5, 4-5, 4-3, 5-6, 3-7, chạy BFS từ đỉnh 1 để tính `dist`. Tổng `dist[1] + dist[2] + ... + dist[7]` bằng bao nhiêu?",
+          "choices": [
+            "10",
+            "11",
+            "12",
+            "13"
+          ],
+          "answer": 2,
+          "explain": "Ta có `dist` lần lượt là 0, 1, 2, 1, 2, 3, 3 cho các đỉnh 1 đến 7, tổng 12. Các sai số thường gặp là đếm đỉnh 3 ở lớp 1 (vì 3 có số nhỏ) hoặc đếm nhầm lớp của đỉnh 6 và 7."
+        }
+      ]
+    },
+    {
+      "topic": "connected-components",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng có 10 đỉnh, đánh số từ 1 đến 10, và 8 cạnh: 1-2, 2-3, 3-1, 4-5, 6-7, 7-8, 8-6, 8-9. Đồ thị có bao nhiêu thành phần liên thông?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 1,
+          "explain": "Các thành phần là {1, 2, 3}, {4, 5}, {6, 7, 8, 9} và {10}. Đỉnh 10 không có cạnh nào nhưng vẫn là một thành phần riêng; quên nó sẽ ra đáp án 3."
+        },
+        {
+          "prompt": "Với đồ thị 10 đỉnh và các cạnh 1-2, 2-3, 3-1, 4-5, 6-7, 7-8, 8-6, 8-9, cần thêm ít nhất bao nhiêu cạnh để đồ thị trở nên liên thông?",
+          "choices": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "answer": 1,
+          "explain": "Đồ thị có 4 thành phần, mỗi cạnh thêm vào nối được tối đa hai thành phần làm số thành phần giảm nhiều nhất 1, nên cần $\\mathit{cnt} - 1 = 3$ cạnh. Đáp án 4 là của người lấy luôn số thành phần mà quên trừ 1."
+        },
+        {
+          "prompt": "Vẫn đồ thị 10 đỉnh với các cạnh 1-2, 2-3, 3-1, 4-5, 6-7, 7-8, 8-6, 8-9. Sau khi chạy BFS từ mọi đỉnh chưa gán `comp` theo đúng bài, thành phần lớn nhất có `sz` bằng bao nhiêu?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "8"
+          ],
+          "answer": 1,
+          "explain": "Thành phần {6, 7, 8, 9} có 4 đỉnh, lớn hơn {1, 2, 3} có 3 đỉnh. Đáp án 8 là của người lấy số cạnh thay vì số đỉnh: `sz` đếm đỉnh, không đếm cạnh."
+        },
+        {
+          "prompt": "Có $n = 2 \\cdot 10^5$ đỉnh, ban đầu chưa có cạnh nào, rồi $q = 2 \\cdot 10^5$ thao tác xen kẽ nhau: hoặc thêm một cạnh, hoặc hỏi hai đỉnh có cùng thành phần liên thông không. Cách nào đúng và đủ nhanh?",
+          "choices": [
+            "DSU: thêm cạnh bằng `unite`, trả lời câu hỏi bằng so sánh hai kết quả `find`, mỗi thao tác gần như $O(1)$",
+            "Sau mỗi lần thêm cạnh, chạy lại BFS toàn đồ thị để gán lại `comp`, tổng cỡ $q \\cdot (n + m)$",
+            "Chạy DFS một lần từ đỉnh 1 rồi trả lời mọi câu hỏi theo mảng `vis`"
+          ],
+          "answer": 0,
+          "explain": "Cạnh thêm dần xen kẽ truy vấn là đúng chỗ dùng DSU. Chạy lại BFS sau mỗi cạnh tốn cỡ $4 \\cdot 10^{10}$ bước nên quá chậm; còn `vis` của một lần DFS chỉ nói đỉnh nào tới được từ đỉnh 1 và không cập nhật khi có cạnh mới."
+        }
+      ]
+    },
+    {
+      "topic": "flood-fill",
+      "questions": [
+        {
+          "prompt": "Lưới 5 hàng, 6 cột, ô `#` là đất, ô `.` là nước. Hai ô đất chung cạnh (4 hướng) thì thuộc cùng một hòn đảo.\n\n`##..#.`\n`#..##.`\n`..#...`\n`.##.##`\n`...#.#`\n\nLưới có bao nhiêu hòn đảo?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 2,
+          "explain": "Năm đảo là {(1,1), (1,2), (2,1)}, {(1,5), (2,4), (2,5)}, {(3,3), (4,2), (4,3)}, {(4,5), (4,6), (5,6)} và ô lẻ (5,4). Với cách đi 4 hướng, ô (5,4) chỉ chạm góc với các ô đất khác nên đứng riêng, và ô (2,4) chỉ chạm góc với (3,3) nên không nối được hai đảo."
+        },
+        {
+          "prompt": "Vẫn lưới 5 hàng, 6 cột:\n\n`##..#.`\n`#..##.`\n`..#...`\n`.##.##`\n`...#.#`\n\nNếu cho phép đi cả 8 hướng (kể cả chéo) thì hai ô đất chạm góc cũng thuộc cùng một đảo. Lưới có bao nhiêu đảo?",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "5"
+          ],
+          "answer": 1,
+          "explain": "Khi thêm bốn hướng chéo, các ô chạm góc nối các đảo cũ lại và chỉ còn 2 đảo. Đáp án 5 là của người quên thêm 4 hướng chéo vào `dx`, `dy`."
+        },
+        {
+          "prompt": "Với lưới 5 hàng, 6 cột sau và cách đi 8 hướng:\n\n`##..#.`\n`#..##.`\n`..#...`\n`.##.##`\n`...#.#`\n\nĐảo lớn nhất có diện tích (số ô) bằng bao nhiêu?",
+          "choices": [
+            "3",
+            "7",
+            "10",
+            "13"
+          ],
+          "answer": 2,
+          "explain": "Chạy loang 8 hướng cho hai đảo: một đảo 10 ô và một đảo 3 ô (tổng 13 ô đất). Đáp án 13 là của người nghĩ mọi ô đất đều nối với nhau."
+        },
+        {
+          "prompt": "Trong BFS loang trên lưới `n` hàng, `m` cột, bạn viết điều kiện bỏ qua ô kề như sau: `if (g[nx][ny] != '#' || vis[nx][ny] || nx < 0 || ny < 0 || nx >= n || ny >= m) continue;`. Lỗi của dòng này là gì?",
+          "choices": [
+            "Kiểm tra biên đặt sau khi đã đọc `g[nx][ny]`, nên với `nx = -1` hoặc `nx = n` chương trình đọc ngoài mảng; phải kiểm tra biên trước",
+            "Phải đánh dấu `vis[nx][ny]` sau khi lấy ô ra khỏi hàng đợi, không phải lúc đẩy vào",
+            "Phải thay mọi dấu `||` bằng `&&`"
+          ],
+          "answer": 0,
+          "explain": "Các điều kiện được tính từ trái sang phải, nên `g[nx][ny]` đã bị truy cập trước khi biết `nx`, `ny` có nằm trong lưới hay không. Cần đưa phần kiểm tra biên lên đầu. Đổi thành `&&` thì ô nào cũng không bị bỏ qua, còn đánh dấu khi lấy ra làm ô vào hàng đợi nhiều lần."
+        }
+      ]
+    },
+    {
+      "topic": "shortest-path-unweighted",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng 8 đỉnh, các cạnh: 1-2, 2-3, 3-4, 4-5, 5-6, 6-7, 7-8, 2-6. Chạy BFS đa nguồn với hai nguồn là đỉnh 1 và đỉnh 8 (cả hai vào hàng đợi với khoảng cách 0). Tổng `dist[1] + dist[2] + ... + dist[8]` bằng bao nhiêu?",
+          "choices": [
+            "15",
+            "18",
+            "20",
+            "12"
+          ],
+          "answer": 3,
+          "explain": "Khoảng cách tới nguồn gần nhất lần lượt là 0, 1, 2, 3, 3, 2, 1, 0, tổng 12. Tổng 18 là của BFS chỉ từ nguồn 1 (khi đó `dist[8] = 4` và `dist[7] = 3`), tức là chưa tận dụng nguồn thứ hai."
+        },
+        {
+          "prompt": "Đồ thị vô hướng 7 đỉnh, các cạnh: 1-2, 1-3, 2-4, 3-4, 4-6, 2-5, 5-7, 6-7. BFS từ đỉnh 1, mỗi đỉnh duyệt kề theo thứ tự tăng dần, ghi `par[v] = u` lần đầu chạm tới $v$. Sau đó truy ngược từ đích 6 theo `par` rồi đảo lại. Đường đi in ra từ 1 tới 6 là?",
+          "choices": [
+            "6 4 2 1",
+            "1 3 4 6",
+            "1 2 4 6",
+            "1 2 5 7 6"
+          ],
+          "answer": 2,
+          "explain": "Đỉnh 2 được xét trước 3 nên chạm 4 trước, `par[4] = 2`, và `par[6] = 4`, vậy đường là 1, 2, 4, 6. Đường 1, 3, 4, 6 cũng ngắn nhất nhưng không phải kết quả của `par`; còn 6 4 2 1 là đường chưa đảo ngược."
+        },
+        {
+          "prompt": "Đồ thị vô hướng 4 đỉnh có các cạnh 1-2, 2-3, 3-4, 1-4. Tìm đường từ 1 tới 4 bằng DFS (kề tăng dần) và lấy đường đang đi khi DFS chạm 4. Đường DFS tìm được có bao nhiêu cạnh, và đường ngắn nhất có bao nhiêu cạnh?",
+          "choices": [
+            "1 cạnh và 1 cạnh",
+            "3 cạnh và 3 cạnh",
+            "3 cạnh và 1 cạnh",
+            "2 cạnh và 1 cạnh"
+          ],
+          "answer": 2,
+          "explain": "Từ 1, DFS xét 2 trước 4, đi 1 → 2 → 3 → 4 (3 cạnh), trong khi cạnh 1-4 trực tiếp chỉ có 1 cạnh. DFS không đảm bảo đường ngắn nhất; BFS duyệt theo lớp mới đảm bảo."
+        },
+        {
+          "prompt": "BFS từ đỉnh 1 trên đồ thị chỉ có một cạnh 1-2. Một bạn khởi tạo mảng `dist` toàn 0 (thay vì -1), coi `dist[v] == 0` là chưa thăm, và chạy `dist[v] = dist[u] + 1` cho các đỉnh kề chưa thăm. Khi BFS kết thúc, `dist[1]` bằng bao nhiêu?",
+          "choices": [
+            "0",
+            "1",
+            "2",
+            "-1"
+          ],
+          "answer": 2,
+          "explain": "Đỉnh 1 vẫn có `dist[1] == 0` nên bị coi là chưa thăm: khi xử lý đỉnh 2, ta gán `dist[1] = dist[2] + 1 = 2`. Phải khởi tạo `-1` để phân biệt “chưa thăm” với khoảng cách 0 của nguồn."
+        }
+      ]
+    },
+    {
+      "topic": "bipartite",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng 6 đỉnh có các cạnh: 1-2, 2-3, 3-4, 4-5, 5-1, 3-6. Kết luận nào đúng?",
+          "choices": [
+            "Hai phía, chia thành nhóm {1, 3, 5} và nhóm {2, 4, 6}",
+            "Hai phía, vì đồ thị không có khuyên và không có cạnh lặp",
+            "Không phải hai phía, vì đỉnh 3 có bậc 3 lớn hơn 2",
+            "Không phải hai phía, vì chu trình 1-2-3-4-5-1 có độ dài 5 là số lẻ"
+          ],
+          "answer": 3,
+          "explain": "Chu trình 1-2-3-4-5-1 có 5 cạnh nên đồ thị không hai phía. Cách chia {1, 3, 5} và {2, 4, 6} sai ở cạnh 5-1 nối hai đỉnh cùng nhóm. Bậc của đỉnh không liên quan, còn không có khuyên hay cạnh lặp chỉ là điều kiện cần."
+        },
+        {
+          "prompt": "Đồ thị vô hướng 8 đỉnh, các cạnh: 1-2, 2-3, 3-4, 1-4, 5-6, 6-7 (đỉnh 8 cô lập). Chạy tô màu BFS theo bài: duyệt $v$ từ 1 đến 8, đỉnh chưa tô thì tô màu 0 rồi BFS, đỉnh kề được tô màu ngược lại. Tập các đỉnh được tô màu 0 là?",
+          "choices": [
+            "{1, 3, 5, 7}",
+            "{1, 3, 5, 7, 8}",
+            "{1, 3, 6, 8}",
+            "{1, 3, 5, 6, 7, 8}"
+          ],
+          "answer": 1,
+          "explain": "Thành phần {1, 2, 3, 4} cho 1, 3 màu 0. Đỉnh 5 chưa tô nên bắt đầu thành phần mới với màu 0, kéo theo 7 màu 0 còn 6 màu 1. Đỉnh 8 cô lập cũng bắt đầu bằng màu 0, nên bị quên nếu chỉ liệt kê đỉnh có cạnh."
+        },
+        {
+          "prompt": "Đồ thị vô hướng 4 đỉnh có các cạnh 1-2, 2-3, 3-4 và một khuyên 4-4 (cạnh nối đỉnh 4 với chính nó). Chạy thuật toán tô màu BFS trong bài, kết quả là gì?",
+          "choices": [
+            "Không phải hai phía, vì khi xét cạnh 4-4 hai đầu cùng màu",
+            "Hai phía với hai nhóm {1, 3} và {2, 4}",
+            "Hai phía, vì khuyên không làm đổi màu của đỉnh nào"
+          ],
+          "answer": 0,
+          "explain": "Đỉnh 4 kề với chính nó, nên `color[4] == color[4]` và thuật toán báo xung đột. Một khuyên là chu trình độ dài 1 (lẻ) nên đồ thị có khuyên không bao giờ hai phía, dù phần còn lại là đường đi tô màu được."
+        },
+        {
+          "prompt": "Đồ thị vô hướng 6 đỉnh có các cạnh 1-2, 2-3, 4-5, 5-6, 6-4. Chương trình chỉ chạy tô màu BFS từ đỉnh 1 và in `YES` nếu không gặp xung đột. Chương trình in gì, và đáp án thật của bài toán là gì?",
+          "choices": [
+            "In `NO`, đáp án thật là `YES`",
+            "In `YES`, đáp án thật là `YES`",
+            "In `NO`, đáp án thật là `NO`",
+            "In `YES`, đáp án thật là `NO`"
+          ],
+          "answer": 3,
+          "explain": "BFS từ 1 chỉ tô thành phần {1, 2, 3}, không có xung đột nên in `YES`. Thành phần {4, 5, 6} là tam giác (chu trình lẻ) nên đáp án thật là `NO`. Đồ thị có thể không liên thông, phải bắt đầu BFS từ mọi đỉnh chưa tô."
+        }
+      ]
+    },
+    {
+      "topic": "cycle-detection",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng 5 đỉnh: 1 → 2, 1 → 3, 2 → 4, 3 → 4, 4 → 5. Chạy DFS ba màu từ đỉnh 1. Khi xét cạnh 3 → 4, đỉnh 4 đã được duyệt xong (màu đen). Kết luận về chu trình?",
+          "choices": [
+            "Không có chu trình, vì cạnh tới đỉnh đen không phải cạnh ngược",
+            "Chưa kết luận được, phải chạy thêm DFS từ đỉnh 4",
+            "Có chu trình, vì 4 là đỉnh đã được thăm trước đó"
+          ],
+          "answer": 0,
+          "explain": "Chỉ cạnh tới đỉnh xám (đang nằm trên đường DFS hiện tại) mới báo chu trình. Ở đây 4 đã xong, hai đường 1-2-4 và 1-3-4 chỉ là hai đường khác nhau tới cùng một đỉnh. Dùng hai màu “đã thăm, chưa thăm” sẽ báo nhầm có chu trình."
+        },
+        {
+          "prompt": "Đồ thị có hướng 5 đỉnh: 1 → 2, 2 → 3, 3 → 4, 4 → 2, 1 → 5. Chạy DFS ba màu từ đỉnh 1, mỗi đỉnh duyệt các đỉnh kề theo thứ tự tăng dần. Cạnh nào là cạnh đầu tiên bị phát hiện là cạnh tới một đỉnh xám?",
+          "choices": [
+            "1 → 5",
+            "3 → 4",
+            "4 → 2",
+            "2 → 3"
+          ],
+          "answer": 2,
+          "explain": "DFS đi 1, 2, 3, 4 và các đỉnh này đều xám. Từ 4, cạnh 4 → 2 trỏ về đỉnh 2 vẫn đang xám nên đó là cạnh ngược đầu tiên. Cạnh 1 → 5 chưa được xét tới, còn 3 → 4 và 2 → 3 dẫn tới đỉnh trắng."
+        },
+        {
+          "prompt": "Đồ thị vô hướng 4 đỉnh, các cạnh được đọc theo thứ tự: 1-2, 3-4, 2-3, 1-4. Với mỗi cạnh theo thứ tự đó, gọi `unite(u, v)` của DSU. Cạnh đầu tiên khiến `unite` trả về `false` (hai đầu đã cùng nhóm) là cạnh thứ mấy?",
+          "choices": [
+            "Cạnh thứ 2",
+            "Cạnh thứ 3",
+            "Cạnh thứ 4",
+            "Không cạnh nào"
+          ],
+          "answer": 2,
+          "explain": "Sau cạnh thứ 3 (2-3) thì nhóm {1, 2} và nhóm {3, 4} đã gộp thành {1, 2, 3, 4}, nên cạnh thứ 3 vẫn gộp thành công. Cạnh thứ 4 (1-4) nối hai đỉnh đã cùng nhóm, đóng chu trình 1-2-3-4-1."
+        },
+        {
+          "prompt": "Đồ thị có hướng 5 đỉnh: 1 → 2, 2 → 3, 3 → 4, 4 → 2, 1 → 5. DFS từ đỉnh 1 phát hiện cạnh ngược $u \\to v$ với $u = 4$, $v = 2$ và có mảng cha `par` (`par[2] = 1`, `par[3] = 2`, `par[4] = 3`). Đi ngược từ $u$ theo `par` cho tới $v$ thì thu được dãy đỉnh nào, và chu trình tương ứng là gì?",
+          "choices": [
+            "4, 3, 2 và chu trình 2 → 3 → 4 → 2",
+            "4, 3, 2, 1 và chu trình 1 → 2 → 3 → 4 → 1",
+            "4, 2 và chu trình 4 → 2 → 4"
+          ],
+          "answer": 0,
+          "explain": "Đi từ 4 theo `par` được 4, 3, 2 và dừng ở $v = 2$. Cùng cạnh ngược 4 → 2 ta có chu trình 2 → 3 → 4 → 2. Không được đi tiếp tới 1: đỉnh 1 nằm ngoài chu trình, và cũng không có cạnh 4 → 1 hay 2 → 4."
+        }
+      ]
+    },
+    {
+      "topic": "bfs-01",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng 6 đỉnh, mỗi cạnh ghi dạng $u \\to v$ (trọng số): 1 → 2 (1), 2 → 3 (0), 1 → 3 (1), 3 → 4 (1), 2 → 5 (1), 5 → 4 (0), 4 → 6 (0), 5 → 6 (1). Đường đi ngắn nhất từ đỉnh 1 tới đỉnh 6 có độ dài bao nhiêu?",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "answer": 1,
+          "explain": "Đường 1 → 2 → 5 → 4 → 6 có trọng số $1 + 1 + 0 + 0 = 2$. Đường 1 → 2 → 5 → 6 chỉ có ít cạnh hơn nhưng tốn $1 + 1 + 1 = 3$. Đáp án 3 là của người đếm số cạnh như BFS thường thay vì cộng trọng số."
+        },
+        {
+          "prompt": "Đồ thị có hướng 4 đỉnh: 1 → 2 (trọng số 1), 1 → 3 (0), 3 → 4 (0), 4 → 2 (0). BFS 0-1 đúng cho `dist[2] = 0`. Một bạn cài sai: đánh dấu đỉnh ngay khi đẩy vào deque và không bao giờ cập nhật đỉnh đã đánh dấu. Khi đó `dist[2]` cuối cùng ra bao nhiêu?",
+          "choices": [
+            "0",
+            "2",
+            "1",
+            "INF"
+          ],
+          "answer": 2,
+          "explain": "Từ 1, cạnh 1 → 2 đặt `dist[2] = 1` và đánh dấu 2 ngay. Sau đó đường 1 → 3 → 4 → 2 chỉ tốn 0 nhưng bị bỏ qua vì 2 đã được đánh dấu, nên kết quả sai là 1. Với BFS 0-1, một đỉnh còn có thể được cải thiện sau qua cạnh 0, nên không đánh dấu sớm."
+        },
+        {
+          "prompt": "Lưới $n \\times m$ với $n, m \\le 1000$, ô `.` là ô trống, ô `#` là tường. Mỗi bước sang ô kề (4 hướng); bước vào ô `.` tốn 0, bước vào ô `#` là phá tường và tốn 1. Cần tìm số tường ít nhất phải phá để đi từ góc trên trái tới góc dưới phải. Thuật toán nào phù hợp?",
+          "choices": [
+            "Flood fill đếm số vùng `.` rồi lấy số vùng trừ 1",
+            "BFS thường, vì mỗi bước đi tốn đúng 1",
+            "Floyd-Warshall trên mọi cặp ô",
+            "BFS 0-1 với deque, $O(nm)$"
+          ],
+          "answer": 3,
+          "explain": "Trọng số chỉ có 0 và 1 nên BFS 0-1 chạy trong $O(nm)$. BFS thường đếm số bước chứ không đếm số tường; Floyd-Warshall cần $(nm)^3$, quá lớn với $10^6$ ô. Số vùng trừ 1 sai vì một tường có thể nối hai vùng, hoặc cần phá nhiều tường liền nhau mới sang được vùng kề."
+        },
+        {
+          "prompt": "Lưới 3 hàng, 5 cột, đi 4 hướng từ ô (1,1) tới ô (3,5). Bước vào ô `.` tốn 0, bước vào ô `#` tốn 1 (ô xuất phát là `.`).\n\n`.#.#.`\n`.###.`\n`...#.`\n\nSố tường ít nhất phải phá là?",
+          "choices": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "answer": 1,
+          "explain": "Đi xuống cột 1, sang phải theo hàng 3 tới (3,3), rồi phá ô (3,4) để sang (3,5): tốn 1. Đi thẳng qua hàng 2 sẽ phá 3 tường. Không thể tốn 0 vì ô (3,4) và các ô quanh (2,5) đều chặn bởi tường."
+        }
+      ]
+    },
+    {
+      "topic": "dijkstra",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng 6 đỉnh, các cạnh $u \\to v$ (trọng số): 1 → 2 (7), 1 → 3 (9), 1 → 6 (14), 2 → 3 (10), 2 → 4 (15), 3 → 4 (11), 3 → 6 (2), 4 → 5 (6), 6 → 5 (9). Chạy Dijkstra từ đỉnh 1, `dist[5]` bằng bao nhiêu?",
+          "choices": [
+            "23",
+            "26",
+            "20",
+            "28"
+          ],
+          "answer": 2,
+          "explain": "Đường ngắn nhất là 1 → 3 → 6 → 5 với $9 + 2 + 9 = 20$. Đi thẳng 1 → 6 → 5 tốn $14 + 9 = 23$; đi qua đỉnh 4 tốn 26 hoặc 28. Cạnh trực tiếp tới đỉnh gần đích chưa chắc là cạnh tốt nhất."
+        },
+        {
+          "prompt": "Trong vòng lặp Dijkstra của bài (đồ thị có mọi trọng số không âm), ta bỏ dòng `if (d != dist[u]) continue;` sau khi lấy cặp `(d, u)` ra khỏi hàng đợi. Điều nào đúng?",
+          "choices": [
+            "`dist` vẫn đúng, nhưng trong trường hợp xấu có thể chậm hơn nhiều vì các cặp cũ bị xử lý lại",
+            "`dist` bị sai vì cặp cũ ghi đè `dist[v]` bằng một giá trị lớn hơn",
+            "`dist` vẫn đúng và thời gian không đổi, vì cặp cũ không nới được gì nên bị bỏ qua ngay"
+          ],
+          "answer": 0,
+          "explain": "Phép nới chỉ gán khi `dist[u] + w < dist[v]` và dùng `dist[u]` hiện tại (đã tốt nhất), nên cặp cũ không làm hỏng kết quả. Nhưng mỗi cặp cũ vẫn quét lại toàn bộ danh sách kề của $u$, nên thời gian có thể vượt xa $O((n + m) \\log n)$. Dòng kiểm tra giữ cho độ phức tạp đúng như đã học."
+        },
+        {
+          "prompt": "Một bạn cài Dijkstra có mảng `done[]`: mỗi lần lấy đỉnh chưa chốt có `dist` nhỏ nhất, chốt nó, rồi chỉ nới các đỉnh kề chưa chốt. Chạy từ đỉnh 1 trên đồ thị có hướng 1 → 2 (nặng 2), 1 → 3 (nặng 5), 3 → 2 (nặng -4), không có chu trình. `dist[2]` ra bao nhiêu, và giá trị đúng là bao nhiêu?",
+          "choices": [
+            "Ra 1, giá trị đúng là 1",
+            "Ra 2, giá trị đúng là 2",
+            "Ra 2, giá trị đúng là 1",
+            "Ra 5, giá trị đúng là 1"
+          ],
+          "answer": 2,
+          "explain": "Sau khi chốt đỉnh 1, đỉnh 2 có `dist = 2` nhỏ hơn đỉnh 3 (`dist = 5`) nên được chốt trước. Khi tới đỉnh 3, cạnh 3 → 2 nặng -4 có thể giảm `dist[2]` xuống 1 nhưng 2 đã chốt. Lập luận “đỉnh gần nhất đã đúng” chỉ vững khi trọng số không âm."
+        },
+        {
+          "prompt": "Đồ thị là đường $1 - 2 - \\dots - n$ với $n = 10^5$, mỗi cạnh nặng $10^9$. Chạy Dijkstra từ đỉnh 1. Kiểu dữ liệu nào lưu được `dist[n]` mà không tràn?",
+          "choices": [
+            "`long long`, vì `dist[n]` cỡ $10^{14}$",
+            "`int`, vì mỗi cạnh chỉ $10^9$ nhỏ hơn giới hạn của `int`",
+            "`unsigned int`, vì khoảng cách không âm"
+          ],
+          "answer": 0,
+          "explain": "Ta có $\\mathit{dist}[n] = (n - 1) \\cdot 10^9 \\approx 10^{14}$, vượt cả `int` (khoảng $2{,}1 \\cdot 10^9$) lẫn `unsigned int` (khoảng $4{,}3 \\cdot 10^9$). Mỗi cạnh nhỏ không có nghĩa tổng nhỏ: phải xét độ dài đường đi dài nhất có thể."
+        }
+      ]
+    },
+    {
+      "topic": "bellman-ford",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng 4 đỉnh, nguồn $s = 1$, danh sách cạnh theo đúng thứ tự này: 3 → 4 (nặng 2), 2 → 3 (nặng -1), 1 → 2 (nặng 4), 1 → 3 (nặng 6). Một vòng nới là một lượt duyệt đủ các cạnh theo thứ tự đó, cập nhật `dist` ngay tại chỗ (có kiểm tra `dist[u] != INF`). Sau vòng 1, `dist[1..4]` bằng?",
+          "choices": [
+            "0, 4, 3, 5",
+            "0, 4, 6, INF",
+            "0, 4, 3, INF",
+            "0, INF, INF, INF"
+          ],
+          "answer": 1,
+          "explain": "Cạnh 3 → 4 và 2 → 3 được xét khi `dist[3]` và `dist[2]` còn INF nên bị bỏ qua. Cạnh 1 → 2 cho `dist[2] = 4`, cạnh 1 → 3 cho `dist[3] = 6`. Kết quả (0, 4, 3, INF) sẽ có nếu cạnh 2 → 3 đứng sau 1 → 2 trong danh sách; thứ tự cạnh quyết định tốc độ lan truyền."
+        },
+        {
+          "prompt": "Đồ thị có hướng 5 đỉnh, nguồn $s = 1$, các cạnh: 1 → 2 (nặng 3), 2 → 3 (nặng -2), 4 → 5 (nặng -1), 5 → 4 (nặng -1). Chu trình 4 → 5 → 4 có tổng -2, nhưng từ đỉnh 1 không đi tới được. Chạy Bellman-Ford đúng như bài (có kiểm tra `dist[u] != INF`), kết quả là gì?",
+          "choices": [
+            "Vòng thứ $n$ vẫn còn nới được, nên báo có chu trình âm",
+            "Báo `dist[4] = dist[5] = -∞` vì hai đỉnh nằm trên chu trình âm",
+            "Vòng thứ $n$ không nới được gì, không có chu trình âm ảnh hưởng tới đáp án; `dist` là 0, 3, 1, INF, INF"
+          ],
+          "answer": 2,
+          "explain": "Vì `dist[4]` và `dist[5]` luôn INF nên các cạnh của chu trình bị bỏ qua và không bao giờ nới. Chu trình âm mà từ nguồn không tới được thì không ảnh hưởng đáp án, đúng như bài nêu."
+        },
+        {
+          "prompt": "Với đồ thị 4 đỉnh, nguồn 1, danh sách cạnh theo thứ tự: 3 → 4 (nặng 2), 2 → 3 (nặng -1), 1 → 2 (nặng 4), 1 → 3 (nặng 6), mỗi vòng duyệt cạnh đúng theo thứ tự đó. Sau vòng thứ mấy thì `dist` đạt giá trị cuối cùng (các vòng sau không còn thay đổi gì)?",
+          "choices": [
+            "Vòng 1",
+            "Vòng 2",
+            "Vòng 3",
+            "Vòng 4"
+          ],
+          "answer": 2,
+          "explain": "Đường ngắn nhất tới đỉnh 4 là 1 → 2 → 3 → 4 gồm 3 cạnh. Với thứ tự cạnh ngược này, mỗi vòng chỉ nới thêm được một cạnh của đường đó nên cần đúng 3 vòng (vòng 4 chỉ để xác nhận không còn gì đổi). Đây là trường hợp xấu nhất, và là lý do thuật toán cần tới $n - 1$ vòng."
+        },
+        {
+          "prompt": "Đặt `INF = 1e18` kiểu `long long`. Đồ thị có hướng 4 đỉnh gồm hai cạnh: 1 → 2 (nặng 1) và 3 → 4 (nặng -5), nguồn $s = 1$. Một bạn nới cạnh mà không kiểm tra `dist[u] != INF`, chạy $n - 1$ vòng. `dist[4]` sau cùng bằng?",
+          "choices": [
+            "`INF`",
+            "`999999999999999995`",
+            "`-5`",
+            "`0`"
+          ],
+          "answer": 1,
+          "explain": "Vì `INF + (-5) < INF` nên cạnh 3 → 4 vẫn nới được từ đỉnh 3 chưa tới được, và `dist[4]` thành `INF - 5 = 999999999999999995`. Giá trị này khác `INF` nên bước in “không tới được” bị sai. Phải kiểm tra `dist[u] != INF` trước khi nới."
+        }
+      ]
+    },
+    {
+      "topic": "floyd-warshall",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng 4 đỉnh, các cạnh $u \\to v$ (trọng số): 1 → 2 (5), 2 → 3 (2), 3 → 4 (1), 1 → 4 (10), 4 → 2 (1). Chạy Floyd-Warshall đúng thứ tự `k`, `i`, `j`. Giá trị `d[4][3]` là bao nhiêu?",
+          "choices": [
+            "2",
+            "3",
+            "6",
+            "INF"
+          ],
+          "answer": 1,
+          "explain": "Từ 4 chỉ có cạnh 4 → 2 (1), rồi 2 → 3 (2), nên `d[4][3] = 1 + 2 = 3`. Floyd-Warshall tìm được đường qua các đỉnh trung gian mà cạnh trực tiếp không có (không có cạnh 4 → 3), nên `INF` là đáp án của người chỉ nhìn danh sách cạnh."
+        },
+        {
+          "prompt": "Đồ thị có hướng 4 đỉnh, các cạnh 1 → 2, 2 → 4, 4 → 3, mỗi cạnh nặng 1. Một bạn viết ba vòng lặp theo thứ tự `i`, `j`, `k` (vòng `k` ở trong cùng, cả ba đều tăng từ 1 đến 4) và dùng `d[i][j] = min(d[i][j], d[i][k] + d[k][j])` có kiểm tra khác INF. Sau khi chạy, `d[1][3]` bằng bao nhiêu?",
+          "choices": [
+            "3",
+            "INF",
+            "2",
+            "4"
+          ],
+          "answer": 1,
+          "explain": "Khi tính `d[1][3]` (với `i = 1`, `j = 3`), giá trị `d[1][4]` chưa được tính vì `j = 4` đến sau `j = 3`, nên chưa có đường 1 → 2 → 4 → 3 và `d[1][3]` còn INF. Với vòng `k` ngoài cùng đúng thì kết quả là 3."
+        },
+        {
+          "prompt": "Đồ thị có hướng 4 đỉnh, các cạnh $u \\to v$ (trọng số): 1 → 2 (1), 2 → 3 (-3), 3 → 2 (1), 3 → 4 (2). Chu trình 2 → 3 → 2 có tổng -2. Sau khi chạy Floyd-Warshall (có kiểm tra khác INF), những đỉnh $i$ nào có $d[i][i] < 0$?",
+          "choices": [
+            "Cả bốn đỉnh, vì chu trình âm ảnh hưởng tới mọi đỉnh nối với nó",
+            "Chỉ đỉnh 2",
+            "Đỉnh 1, 2, 3, vì ba đỉnh này tới được chu trình",
+            "Chỉ đỉnh 2 và 3, tức hai đỉnh nằm trên chu trình âm"
+          ],
+          "answer": 3,
+          "explain": "$d[i][i] < 0$ nghĩa là có một đường đi từ $i$ quay về chính $i$ với tổng âm, tức $i$ nằm trên chu trình âm: chỉ có 2 và 3. Đỉnh 1 (chỉ đi vào chu trình) và đỉnh 4 (đi ra từ chu trình) vẫn có $d[i][i] = 0$."
+        },
+        {
+          "prompt": "Đồ thị có hướng $n = 500$ đỉnh, $m = 10^4$ cạnh, có cạnh âm nhưng không có chu trình âm. Cần trả lời $q = 10^5$ truy vấn “đường đi ngắn nhất từ $u$ tới $v$”. Cách nào hợp lý?",
+          "choices": [
+            "Chạy Floyd-Warshall một lần, $O(n^3) \\approx 1{,}25 \\cdot 10^8$, rồi trả lời mỗi truy vấn trong $O(1)$",
+            "Chạy Bellman-Ford riêng cho mỗi truy vấn, mỗi lần $O(nm)$",
+            "Chạy Dijkstra riêng cho mỗi truy vấn",
+            "Chạy BFS riêng cho mỗi truy vấn"
+          ],
+          "answer": 0,
+          "explain": "$n = 500$ đủ nhỏ cho Floyd-Warshall, một lần chạy cho mọi cặp. Dijkstra không đúng với cạnh âm, BFS bỏ qua trọng số, còn Bellman-Ford mỗi truy vấn tốn $5 \\cdot 10^6$ bước, nhân $10^5$ truy vấn thành cỡ $5 \\cdot 10^{11}$."
+        }
+      ]
+    },
+    {
+      "topic": "shortest-path-modeling",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng $n = 10^4$ đỉnh, $m = 5 \\cdot 10^4$ cạnh. Được đi miễn phí tối đa $k = 2$ cạnh. Dựng đồ thị trạng thái với đỉnh $(u, j)$, $j$ là số lần đã dùng miễn phí. Mỗi cạnh $u \\to v$ sinh cạnh thường $(u, j) \\to (v, j)$ cho $j = 0, 1, 2$ và cạnh miễn phí $(u, j) \\to (v, j + 1)$ cho $j = 0, 1$. Đồ thị mới có bao nhiêu đỉnh và bao nhiêu cạnh?",
+          "choices": [
+            "$3 \\cdot 10^4$ đỉnh, $1{,}5 \\cdot 10^5$ cạnh",
+            "$3 \\cdot 10^4$ đỉnh, $5 \\cdot 10^4$ cạnh",
+            "$2 \\cdot 10^4$ đỉnh, $2{,}5 \\cdot 10^5$ cạnh",
+            "$3 \\cdot 10^4$ đỉnh, $2{,}5 \\cdot 10^5$ cạnh"
+          ],
+          "answer": 3,
+          "explain": "Số đỉnh là $n(k + 1) = 3 \\cdot 10^4$. Mỗi cạnh gốc sinh $k + 1 = 3$ cạnh thường và $k = 2$ cạnh miễn phí, tức $2k + 1 = 5$ cạnh, tổng $5 \\cdot 5 \\cdot 10^4 = 2{,}5 \\cdot 10^5$. Con số $1{,}5 \\cdot 10^5$ là của người chỉ đếm các cạnh thường mà quên cạnh miễn phí."
+        },
+        {
+          "prompt": "Đồ thị có hướng 4 đỉnh, các cạnh $u \\to v$ (trọng số): 1 → 2 (4), 2 → 3 (9), 3 → 4 (2), 2 → 4 (12). Được đặt trọng số của đúng một cạnh bất kỳ trên đường đi về 0 (miễn phí tối đa 1 cạnh). Độ dài đường đi ngắn nhất từ đỉnh 1 tới đỉnh 4 là bao nhiêu?",
+          "choices": [
+            "6",
+            "15",
+            "4",
+            "11"
+          ],
+          "answer": 2,
+          "explain": "Dùng đồ thị trạng thái $(u, j)$: đường 1 → 2 → 4 tốn $4 + 12 = 16$, miễn phí cạnh 2 → 4 còn 4. Đường 1 → 2 → 3 → 4 tốn 15, miễn phí cạnh nặng nhất (9) còn 6. Đáp án 6 là của người chỉ miễn phí trên đường ngắn nhất ban đầu, trong khi đường ngắn nhất sau khi miễn phí lại là đường khác."
+        },
+        {
+          "prompt": "Lưới $n \\times m$, mỗi bước sang ô kề (4 hướng). Đi tiếp cùng hướng đang đi thì tốn 0, đổi hướng thì tốn 1. Cần tìm số lần đổi hướng ít nhất từ ô xuất phát tới ô đích. Mô hình nào đúng?",
+          "choices": [
+            "Đỉnh là (ô, hướng đang đi), có $4nm$ đỉnh, dùng 0-1 BFS",
+            "Đỉnh là ô, dùng BFS thường",
+            "Đỉnh là (ô, hướng đang đi), dùng Floyd-Warshall",
+            "Đỉnh là ô, dùng Dijkstra"
+          ],
+          "answer": 0,
+          "explain": "Chi phí của một bước phụ thuộc vào hướng của bước trước, nên đỉnh phải nhớ thêm hướng. Trọng số chỉ 0 hoặc 1 nên 0-1 BFS chạy trong $O(nm)$. Nếu chỉ lấy ô làm đỉnh thì không biết bước tới có phải đổi hướng không, dù dùng thuật toán nào."
+        },
+        {
+          "prompt": "Đồ thị có hướng 6 đỉnh, các cạnh $u \\to v$ (trọng số): 1 → 2 (1), 1 → 3 (1), 2 → 4 (1), 3 → 4 (1), 4 → 5 (1), 4 → 6 (2), 5 → 6 (1). Có bao nhiêu đỉnh (tính cả 1 và 6) nằm trên MỌI đường đi ngắn nhất từ đỉnh 1 tới đỉnh 6?",
+          "choices": [
+            "2",
+            "3",
+            "4",
+            "6"
+          ],
+          "answer": 1,
+          "explain": "Độ dài ngắn nhất là 4 và có 4 đường (hai cách qua 2 hoặc 3, hai cách đi 4 → 6 hoặc 4 → 5 → 6). Chỉ các đỉnh 1, 4, 6 thỏa $\\mathit{ds}[v] + \\mathit{dt}[v] = 4$ và $\\mathit{cs}[v] \\cdot \\mathit{ct}[v] = 4$; các đỉnh 2, 3, 5 mỗi đỉnh chỉ có 2 đường qua nó."
+        }
+      ]
+    },
+    {
+      "topic": "topological-sort",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng 6 đỉnh, các cạnh theo thứ tự đọc: 5 → 1, 5 → 4, 6 → 2, 4 → 3, 1 → 3, 2 → 3. Chạy thuật toán Kahn với hàng đợi thường: ban đầu đẩy các đỉnh có bán bậc vào 0 theo thứ tự tăng dần, và khi xử lý đỉnh thì duyệt cạnh ra theo thứ tự đọc. Dãy đỉnh lấy ra là?",
+          "choices": [
+            "5, 1, 4, 6, 2, 3",
+            "5, 6, 1, 4, 2, 3",
+            "5, 6, 1, 2, 4, 3"
+          ],
+          "answer": 1,
+          "explain": "Hàng đợi ban đầu là 5, 6. Xử lý 5 đẩy 1 rồi 4, hàng đợi thành 6, 1, 4; xử lý 6 đẩy 2, thành 1, 4, 2. Hàng đợi giữ đúng thứ tự vào nên ra 1, 4, 2 rồi mới tới 3. Dãy 5, 1, 4, 6, 2, 3 là kết quả của min-heap."
+        },
+        {
+          "prompt": "Với đồ thị có hướng 6 đỉnh, các cạnh 5 → 1, 5 → 4, 6 → 2, 4 → 3, 1 → 3, 2 → 3, cần thứ tự tô-pô nhỏ nhất theo thứ tự từ điển. Dãy nào đúng?",
+          "choices": [
+            "5, 6, 1, 4, 2, 3",
+            "5, 1, 4, 6, 2, 3",
+            "5, 1, 6, 2, 4, 3"
+          ],
+          "answer": 1,
+          "explain": "Cần luôn chọn đỉnh nhỏ nhất trong các đỉnh có bán bậc vào bằng 0, tức dùng min-heap. Sau 5, 1 ta có {4, 6} nên chọn 4 trước 6. Dãy 5, 1, 6, 2, 4, 3 cũng là thứ tự tô-pô hợp lệ nhưng chưa nhỏ nhất, còn dãy dùng hàng đợi thường không đảm bảo nhỏ nhất."
+        },
+        {
+          "prompt": "Đồ thị có hướng 5 đỉnh, các cạnh: 1 → 2, 2 → 3, 3 → 4, 4 → 2, 1 → 5. Chạy thuật toán Kahn. Có bao nhiêu đỉnh được lấy ra khỏi hàng đợi, và kết luận là gì?",
+          "choices": [
+            "5 đỉnh, đồ thị có thứ tự tô-pô",
+            "1 đỉnh, vì chỉ có đỉnh 1 có bán bậc vào bằng 0",
+            "3 đỉnh, vì chu trình 2 → 3 → 4 → 2 có đúng 3 đỉnh",
+            "2 đỉnh (đỉnh 1 và 5), ít hơn $n = 5$ nên đồ thị có chu trình"
+          ],
+          "answer": 3,
+          "explain": "Đỉnh 1 có bán bậc vào 0 nên vào trước; xử lý 1 giảm bán bậc của 2 xuống 1 (còn cạnh 4 → 2) và đưa 5 vào hàng đợi. Ba đỉnh 2, 3, 4 kẹt trong chu trình nên không bao giờ về 0. Kết quả có 2 đỉnh, ít hơn $n$, chính là dấu hiệu có chu trình."
+        },
+        {
+          "prompt": "Đồ thị có hướng 5 đỉnh, các cạnh: 1 → 2, 1 → 3, 2 → 4, 3 → 4, 4 → 5. DFS đệ quy gọi từ đỉnh 1, mỗi đỉnh duyệt các đỉnh kề theo thứ tự tăng dần, ghi đỉnh vào danh sách khi rời khỏi nó, rồi đảo ngược danh sách. Dãy thu được là?",
+          "choices": [
+            "5, 4, 2, 3, 1",
+            "1, 3, 2, 4, 5",
+            "1, 2, 3, 4, 5"
+          ],
+          "answer": 1,
+          "explain": "DFS đi 1 → 2 → 4 → 5, rời theo thứ tự 5, 4, 2, rồi sang 3 (rời 3), cuối cùng rời 1: danh sách là 5, 4, 2, 3, 1. Đảo lại ta có 1, 3, 2, 4, 5. Quên đảo cho dãy 5, 4, 2, 3, 1, còn 1, 2, 3, 4, 5 tuy là thứ tự tô-pô hợp lệ nhưng không phải kết quả của cách làm này."
+        }
+      ]
+    },
+    {
+      "topic": "dag-dp",
+      "questions": [
+        {
+          "prompt": "DAG 6 đỉnh, các cạnh $u \\to v$ (trọng số): 1 → 2 (3), 1 → 3 (2), 2 → 4 (4), 3 → 4 (6), 4 → 6 (1), 5 → 6 (100). Đỉnh 5 không có cạnh nào đi vào. Tìm đường đi dài nhất từ $s = 1$ tới $t = 6$ bằng quy hoạch động theo thứ tự tô-pô, $\\mathit{dp}[6]$ bằng bao nhiêu?",
+          "choices": [
+            "8",
+            "9",
+            "101"
+          ],
+          "answer": 1,
+          "explain": "Hai đường từ 1 tới 6 là 1 → 2 → 4 → 6 (8) và 1 → 3 → 4 → 6 (9), nên $\\mathit{dp}[6] = 9$. Con số 101 là của người cho đỉnh 5 vào cập nhật dù 5 không tới được từ $s$."
+        },
+        {
+          "prompt": "DAG 6 đỉnh, các cạnh: 1 → 2, 1 → 3, 2 → 3, 2 → 4, 3 → 4, 3 → 5, 4 → 6, 5 → 6. Có bao nhiêu đường đi từ đỉnh 1 tới đỉnh 6?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 2,
+          "explain": "Theo $\\mathit{cnt}[v] = \\sum \\mathit{cnt}[u]$ ta được $\\mathit{cnt}$ của các đỉnh 1 đến 6 lần lượt là 1, 1, 2, 3, 2, 5. Ví dụ $\\mathit{cnt}[4] = \\mathit{cnt}[2] + \\mathit{cnt}[3] = 3$ và $\\mathit{cnt}[6] = \\mathit{cnt}[4] + \\mathit{cnt}[5] = 5$."
+        },
+        {
+          "prompt": "Cho DAG có $n = m = 2 \\cdot 10^5$ cạnh, một số cạnh có trọng số âm. Cần tìm đường đi ngắn nhất từ đỉnh $s$ tới mọi đỉnh. Cách nào đúng và nhanh nhất?",
+          "choices": [
+            "Duyệt đỉnh theo thứ tự tô-pô và cập nhật `dp[v] = min(dp[v], dp[u] + w)`, $O(n + m)$",
+            "Bellman-Ford, cỡ $O(nm) = 4 \\cdot 10^{10}$",
+            "Dijkstra, vì đây là bài đường đi ngắn nhất một nguồn",
+            "Floyd-Warshall, $O(n^3)$"
+          ],
+          "answer": 0,
+          "explain": "DAG có thứ tự tô-pô nên quy hoạch động chạy trong $O(n + m)$ và vẫn đúng với cạnh âm, đúng như bài nêu. Dijkstra không đúng với cạnh âm; Bellman-Ford và Floyd-Warshall đúng nhưng quá chậm với $2 \\cdot 10^5$."
+        },
+        {
+          "prompt": "DAG 4 đỉnh có các cạnh $u \\to v$ (trọng số): 1 → 3 (5), 2 → 3 (100), 2 → 4 (7). Tìm đường đi dài nhất từ $s = 1$. Mảng `dp` kiểu `long long` khởi tạo $-10^{18}$ với `dp[1] = 0`. Một bạn duyệt đỉnh theo thứ tự tô-pô (Kahn, hàng đợi thường) và cập nhật `dp[v] = max(dp[v], dp[u] + w)` cho mọi $u$, không kiểm tra $u$ có tới được từ $s$. Chương trình in `dp[4]` bằng?",
+          "choices": [
+            "`-1000000000000000000`",
+            "`7`",
+            "`-999999999999999993`",
+            "`0`"
+          ],
+          "answer": 2,
+          "explain": "Đỉnh 2 không tới được từ 1 nên `dp[2] = -1e18`, nhưng cạnh 2 → 4 vẫn cập nhật `dp[4] = -1e18 + 7`. Giá trị này khác $-10^{18}$ nên điều kiện “chưa tới được” không còn nhận ra đỉnh 4. Phải bỏ qua đỉnh $u$ chưa tới được từ $s$."
+        }
+      ]
+    },
+    {
+      "topic": "dsu",
+      "questions": [
+        {
+          "prompt": "DSU có $n = 5$ phần tử, khởi tạo $\\mathit{par}[x] = x$, $\\mathit{sz}[x] = 1$. `unite(a, b)` làm đúng như bài: tìm gốc của $a$ và $b$ bằng `find` có nén đường; nếu $\\mathit{sz}[a] < \\mathit{sz}[b]$ thì đổi chỗ; rồi gán `par[b] = a` và cộng kích thước. Thực hiện lần lượt `unite(1, 2)`, `unite(3, 4)`, `unite(4, 5)`, `unite(5, 1)` (không gọi thêm `find` nào khác). Mảng $\\mathit{par}[1..5]$ là?",
+          "choices": [
+            "3 3 3 3 3",
+            "1 1 1 3 3",
+            "3 1 3 3 3",
+            "2 2 4 5 2"
+          ],
+          "answer": 2,
+          "explain": "Sau ba lệnh đầu có nhóm {1, 2} gốc 1 và nhóm {3, 4, 5} gốc 3. Ở `unite(5, 1)`, gốc 3 có kích thước 3 lớn hơn gốc 1 có kích thước 2 nên gắn gốc 1 vào gốc 3: $\\mathit{par}[1] = 3$. Phần tử 2 vẫn trỏ về 1 vì chưa có `find(2)` nào nén đường."
+        },
+        {
+          "prompt": "DSU có $n = 8$ phần tử. Thực hiện `unite` theo thứ tự các cặp: (1, 2), (2, 3), (1, 3), (4, 5), (6, 7), (5, 4), (3, 1). Có bao nhiêu lần `unite` trả về `false`, và cuối cùng còn bao nhiêu nhóm?",
+          "choices": [
+            "3 lần `false`, còn 5 nhóm",
+            "4 lần `false`, còn 3 nhóm",
+            "3 lần `false`, còn 4 nhóm"
+          ],
+          "answer": 2,
+          "explain": "Các lần gộp thành công là (1, 2), (2, 3), (4, 5), (6, 7): 4 lần, nên số nhóm là $8 - 4 = 4$ ({1, 2, 3}, {4, 5}, {6, 7} và {8}). Ba lần còn lại (1, 3), (5, 4), (3, 1) đều nối hai phần tử đã cùng nhóm nên trả `false`."
+        },
+        {
+          "prompt": "Một bạn cài `unite(a, b)` chỉ gồm một lệnh `par[a] = b;` (không gọi `find`). Ban đầu $\\mathit{par}[x] = x$. Sau `unite(1, 2)` rồi `unite(1, 3)`, kết quả `find(1) == find(2)` là gì, và vì sao?",
+          "choices": [
+            "Sai: lệnh thứ hai ghi đè $\\mathit{par}[1]$ nên 2 bị tách khỏi 1; phải gắn gốc của nhóm này vào gốc của nhóm kia",
+            "Đúng, vì lệnh đầu đã gộp 1 với 2",
+            "Sai, vì DSU không cho gộp một phần tử vào hai nhóm"
+          ],
+          "answer": 0,
+          "explain": "Sau lệnh đầu $\\mathit{par}[1] = 2$, sau lệnh hai $\\mathit{par}[1] = 3$, nên `find(1) = 3` còn `find(2) = 2`. Vì `unite` không đi tới gốc, lệnh thứ hai đã làm mất liên kết 1-2. Phải gán `par[find(a)] = find(b)`."
+        },
+        {
+          "prompt": "Đồ thị ban đầu có $m$ cạnh, rồi $q$ thao tác xen kẽ: xóa một cạnh đang có, hoặc hỏi hai đỉnh có còn cùng thành phần liên thông không ($m, q \\le 2 \\cdot 10^5$, mọi thao tác biết trước). Cách làm đúng với DSU và đủ nhanh là?",
+          "choices": [
+            "Với thao tác xóa cạnh $(u, v)$, gán `par[u] = u` và `par[v] = v`",
+            "Sau mỗi lần xóa, dựng lại DSU từ đầu bằng mọi cạnh còn lại",
+            "Đọc hết thao tác, dựng DSU từ các cạnh không bao giờ bị xóa, rồi xử lý thao tác theo thứ tự ngược: xóa thành thêm cạnh (`unite`), hỏi thì dùng `find`, cuối cùng in kết quả theo thứ tự đảo lại"
+          ],
+          "answer": 2,
+          "explain": "DSU không tách được nhóm, nên phải đảo thời gian để việc xóa trở thành thêm. Gán lại `par[u] = u` làm hỏng cả cây của những phần tử khác. Dựng lại sau mỗi lần xóa đúng nhưng tốn cỡ $q \\cdot m \\approx 4 \\cdot 10^{10}$ bước."
+        }
+      ]
+    },
+    {
+      "topic": "mst-kruskal",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng 6 đỉnh, các cạnh $(u, v, w)$: (1, 2, 4), (1, 3, 3), (2, 3, 1), (2, 4, 2), (3, 4, 5), (4, 5, 6), (3, 5, 7), (5, 6, 8). Tổng trọng số của cây khung nhỏ nhất là?",
+          "choices": [
+            "18",
+            "20",
+            "23",
+            "28"
+          ],
+          "answer": 1,
+          "explain": "Kruskal chọn các cạnh trọng số 1, 2, 3, 6, 8 (đủ $n - 1 = 5$ cạnh), tổng 20. Các cạnh 4, 5, 7 bị bỏ vì hai đầu đã cùng nhóm. Tổng 28 là của cây khung lớn nhất."
+        },
+        {
+          "prompt": "Với đồ thị 6 đỉnh có các cạnh $(u, v, w)$: (1, 2, 4), (1, 3, 3), (2, 3, 1), (2, 4, 2), (3, 4, 5), (4, 5, 6), (3, 5, 7), (5, 6, 8), Kruskal xét cạnh từ nhẹ tới nặng. Cạnh nào bị bỏ qua (không được chọn)?",
+          "choices": [
+            "(1, 3, 3)",
+            "(4, 5, 6)",
+            "(3, 4, 5)",
+            "(2, 4, 2)"
+          ],
+          "answer": 2,
+          "explain": "Khi tới cạnh (3, 4, 5), các cạnh (2, 3, 1) và (2, 4, 2) đã nối 3 với 4 qua đỉnh 2, nên thêm cạnh này sẽ tạo chu trình 3-2-4-3. Các cạnh (1, 3, 3), (4, 5, 6), (2, 4, 2) đều nối hai nhóm khác nhau lúc được xét."
+        },
+        {
+          "prompt": "Đồ thị vô hướng 6 đỉnh có bốn cạnh $(u, v, w)$: (1, 2, 1), (2, 3, 2), (1, 3, 3), (4, 5, 4), còn đỉnh 6 không có cạnh nào. Chạy Kruskal theo bài. Kết luận nào đúng?",
+          "choices": [
+            "Chọn 3 cạnh, tổng 7, và đó là cây khung nhỏ nhất vì đã duyệt hết các cạnh",
+            "Chọn 3 cạnh, tổng 7, chưa đủ $n - 1 = 5$ cạnh nên đồ thị không liên thông, không có cây khung",
+            "Chọn 4 cạnh, tổng 10, vì cạnh (1, 3, 3) vẫn được thêm"
+          ],
+          "answer": 1,
+          "explain": "Các cạnh chọn là (1, 2, 1), (2, 3, 2) và (4, 5, 4); cạnh (1, 3, 3) nối hai đỉnh đã cùng nhóm nên bị bỏ. Chỉ có 3 cạnh ít hơn 5 nên đồ thị không liên thông. Phải kiểm tra số cạnh đã chọn trước khi in tổng."
+        },
+        {
+          "prompt": "Vẫn đồ thị 6 đỉnh với các cạnh $(u, v, w)$: (1, 2, 4), (1, 3, 3), (2, 3, 1), (2, 4, 2), (3, 4, 5), (4, 5, 6), (3, 5, 7), (5, 6, 8). Một bạn sắp xếp các cạnh GIẢM dần theo trọng số rồi chạy đúng các bước còn lại của Kruskal (dùng DSU, lấy cạnh nếu không tạo chu trình). Kết quả là gì?",
+          "choices": [
+            "Vẫn là cây khung nhỏ nhất, tổng 20",
+            "Cây khung lớn nhất, tổng 28",
+            "Không ra cây khung, vì thứ tự xét không còn tăng dần",
+            "Cây khung lớn nhất, tổng 26"
+          ],
+          "answer": 1,
+          "explain": "Xét từ nặng tới nhẹ, thuật toán lấy các cạnh 8, 7, 6, 4, 3 (bỏ 5, 2, 1 vì tạo chu trình), tổng 28: cây khung lớn nhất. Cùng một cách làm tham lam, đổi chiều sắp xếp là đổi bài toán."
+        }
+      ]
+    },
+    {
+      "topic": "mst-prim",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng 5 đỉnh, các cạnh $(u, v, w)$: (1, 2, 4), (1, 3, 1), (2, 3, 2), (3, 4, 6), (2, 4, 5), (4, 5, 3), (3, 5, 9). Chạy Prim từ đỉnh 1. Thứ tự các đỉnh được thêm vào cây và tổng trọng số cây khung là?",
+          "choices": [
+            "1, 2, 3, 4, 5 và tổng 11",
+            "1, 3, 2, 4, 5 và tổng 11",
+            "1, 3, 2, 5, 4 và tổng 11",
+            "1, 3, 2, 4, 5 và tổng 13"
+          ],
+          "answer": 1,
+          "explain": "Từ 1, cạnh rẻ nhất là 1-3 (1). Sau đó rẻ nhất là 3-2 (2), rồi 2-4 (5), rồi 4-5 (3), tổng $1 + 2 + 5 + 3 = 11$. Thứ tự 1, 2, 3, ... là của người xếp theo nhãn; tổng 13 là của người lấy cạnh 1-2 (4) thay cho 3-2 (2)."
+        },
+        {
+          "prompt": "Với đồ thị 5 đỉnh có các cạnh $(u, v, w)$: (1, 2, 4), (1, 3, 1), (2, 3, 2), (3, 4, 6), (2, 4, 5), (4, 5, 3), (3, 5, 9), Prim bắt đầu từ đỉnh 1. Ngay sau khi đỉnh thứ hai (đỉnh 3) vào cây và đã cập nhật các đỉnh kề của nó, bộ $(\\mathit{key}[2], \\mathit{key}[4], \\mathit{key}[5])$ là?",
+          "choices": [
+            "(2, 6, INF)",
+            "(3, 7, 10)",
+            "(2, 6, 9)",
+            "(4, 6, 9)"
+          ],
+          "answer": 2,
+          "explain": "Prim lưu trọng số của cạnh rẻ nhất nối với cây: $\\mathit{key}[2] = \\min(4, 2) = 2$, $\\mathit{key}[4] = 6$, $\\mathit{key}[5] = 9$ (cạnh 3-5). Bộ (3, 7, 10) cộng thêm $\\mathit{key}[3] = 1$ như Dijkstra, còn (4, 6, 9) quên cập nhật $\\mathit{key}[2]$ qua cạnh 3-2."
+        },
+        {
+          "prompt": "Đồ thị vô hướng tam giác 3 đỉnh với các cạnh $(u, v, w)$: (1, 2, 4), (1, 3, 5), (2, 3, 4). Tổng trọng số cây khung nhỏ nhất (bằng Prim từ đỉnh 1) là bao nhiêu, và tổng trọng số các cạnh của cây đường đi ngắn nhất từ đỉnh 1 (bằng Dijkstra) là bao nhiêu?",
+          "choices": [
+            "Cây khung nhỏ nhất 9, cây đường đi ngắn nhất 8",
+            "Cả hai đều bằng 8",
+            "Cây khung nhỏ nhất 8, cây đường đi ngắn nhất 9",
+            "Cả hai đều bằng 9"
+          ],
+          "answer": 2,
+          "explain": "Cây khung nhỏ nhất lấy các cạnh 1-2 (4) và 2-3 (4), tổng 8. Cây đường đi ngắn nhất lấy 1-2 (4) và 1-3 (5) vì `dist[3] = 5 < 4 + 4`, tổng cạnh 9. Hai cây có cách chọn khác nhau: Prim so $w$ với $\\mathit{key}$, Dijkstra so $\\mathit{dist}[u] + w$ với $\\mathit{dist}[v]$."
+        },
+        {
+          "prompt": "Một bạn cài Prim bằng `priority_queue` nhưng quên dòng bỏ qua khi $u$ đã ở trong cây: mọi cặp $(k, u)$ lấy ra đều bị `tot += k`, rồi nới các đỉnh kề chưa ở trong cây. Tam giác có các cạnh $(u, v, w)$: (1, 2, 1), (1, 3, 5), (2, 3, 2), bắt đầu từ đỉnh 1. Giá trị `tot` khi kết thúc là?",
+          "choices": [
+            "3",
+            "6",
+            "8",
+            "11"
+          ],
+          "answer": 2,
+          "explain": "Đẩy (1, 2) và (5, 3) từ đỉnh 1; khi đỉnh 2 vào cây, `key[3]` giảm còn 2 và (2, 3) được đẩy; đỉnh 3 vào với 2. Cặp cũ (5, 3) vẫn nằm trong heap và bị lấy ra sau cùng làm `tot` cộng thêm 5, thành $1 + 2 + 5 = 8$. Cây khung đúng chỉ nặng 3."
+        }
+      ]
+    },
+    {
+      "topic": "dsu-advanced",
+      "questions": [
+        {
+          "prompt": "DSU có trọng số lưu $d[v] = a[v] - a[p[v]]$. Cho lần lượt ba điều kiện dạng $a[v] - a[u] = w$: $a[2] - a[1] = 3$, $a[4] - a[3] = 5$, $a[3] - a[2] = -1$. Giá trị $a[4] - a[1]$ là bao nhiêu?",
+          "choices": [
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "answer": 1,
+          "explain": "Ba điều kiện nối 1, 2, 3, 4 thành một nhóm và $a[4] - a[1] = (a[2] - a[1]) + (a[3] - a[2]) + (a[4] - a[3]) = 3 - 1 + 5 = 7$. Đáp án 9 là của người đổi dấu điều kiện $a[3] - a[2] = -1$ thành +1."
+        },
+        {
+          "prompt": "Quan hệ phe: mỗi ràng buộc $(u, v, w)$ nói hai đỉnh khác phe ($w = 1$) hoặc cùng phe ($w = 0$). Dùng DSU có trọng số (phép XOR) và nhận các ràng buộc lần lượt: (1, 2, 1), (2, 3, 1), (4, 5, 0), (3, 4, 1), (1, 5, 1), (1, 4, 0). Ràng buộc thứ mấy là ràng buộc đầu tiên mâu thuẫn với các ràng buộc trước?",
+          "choices": [
+            "Thứ 3",
+            "Thứ 4",
+            "Thứ 5",
+            "Thứ 6"
+          ],
+          "answer": 3,
+          "explain": "Bốn ràng buộc đầu xếp 1 và 3 vào một phe, 2, 4 và 5 vào phe còn lại. Ràng buộc thứ 5 nói 1 khác 5, đúng với suy luận trên. Ràng buộc thứ 6 nói 1 cùng phe với 4, trong khi chúng đã khác phe, nên đây là ràng buộc đầu tiên mâu thuẫn."
+        },
+        {
+          "prompt": "Trong DSU có trọng số, một bạn viết hàm `find(v)` như sau: gọi `int r = find(p[v]);`, rồi `p[v] = r;`, rồi `d[v] += d[p[v]];`, rồi trả về `r`. Cây có $p[3] = 2$, $p[2] = 1$, $p[1] = 1$ và $d[2] = 5$, $d[3] = 3$, $d[1] = 0$. Sau `find(3)`, $d[3]$ bằng bao nhiêu, và giá trị đúng phải là bao nhiêu?",
+          "choices": [
+            "8, giá trị đúng là 8",
+            "3, giá trị đúng phải là 8",
+            "13, giá trị đúng phải là 8"
+          ],
+          "answer": 1,
+          "explain": "Vì `p[v] = r` đã đổi cha trước, dòng sau cộng $d[p[v]] = d[1] = 0$ thay cho độ lệch của cha cũ là $d[2] = 5$, nên $d[3]$ vẫn là 3. Phải cộng trước rồi mới đổi cha, để có $d[3] = 3 + 5 = 8$."
+        },
+        {
+          "prompt": "DSU rollback không nén đường, chỉ gộp theo kích thước (gắn cây nhỏ vào cây lớn), với $n = 1024$ phần tử. Độ sâu lớn nhất mà một cây có thể đạt được là bao nhiêu?",
+          "choices": [
+            "1023",
+            "32",
+            "10",
+            "512"
+          ],
+          "answer": 2,
+          "explain": "Mỗi lần một đỉnh sâu thêm một tầng, cây chứa nó ít nhất gấp đôi kích thước, nên độ sâu không vượt quá $\\log_2 1024 = 10$. Ta đạt đúng 10 khi luôn gộp hai cây có kích thước bằng nhau. Con số 1023 là của DSU gắn tùy ý, không theo kích thước."
+        }
+      ]
+    },
+    {
+      "topic": "dfs-tree",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng 6 đỉnh, 9 cạnh, liệt kê theo thứ tự nhập (danh sách kề của mỗi đỉnh giữ đúng thứ tự này): $1 \\to 2$, $1 \\to 3$, $1 \\to 4$, $2 \\to 4$, $3 \\to 4$, $4 \\to 1$, $5 \\to 3$, $5 \\to 6$, $6 \\to 5$. Chạy DFS như code trong bài, gọi `dfs(u)` cho $u = 1, 2, \\dots, 6$ theo thứ tự đó. Bộ (số cạnh cây, số cạnh ngược, số cạnh xuôi, số cạnh ngang) là bao nhiêu?",
+          "choices": [
+            "(5, 2, 1, 1)",
+            "(4, 2, 2, 1)",
+            "(4, 1, 1, 3)",
+            "(4, 2, 1, 2)"
+          ],
+          "answer": 3,
+          "explain": "Cạnh cây là $1 \\to 2$, $2 \\to 4$, $1 \\to 3$ và $5 \\to 6$. Hai cạnh $4 \\to 1$ và $6 \\to 5$ trỏ về đỉnh đang mở nên là cạnh ngược. Cạnh $1 \\to 4$ gặp đỉnh 4 đã xong và $\\mathit{tin}[1] < \\mathit{tin}[4]$ nên là cạnh xuôi, còn $3 \\to 4$ và $5 \\to 3$ trỏ tới đỉnh đã xong có $\\mathit{tin}$ nhỏ hơn nên là cạnh ngang. Bẫy phổ biến là gộp xuôi và ngang làm một, không so $\\mathit{tin}$."
+        },
+        {
+          "prompt": "Một bạn dùng DFS với mảng `color` như bài để phát hiện chu trình trên đồ thị **vô hướng**, và kết luận \"có chu trình\" ngay khi gặp đỉnh $v$ có `color[v] == 1` (đang mở), không xử lý riêng cạnh quay về cha. Đồ thị chỉ có hai đỉnh 1, 2 và một cạnh 1-2, tức là một cây. Chương trình báo gì?",
+          "choices": [
+            "Báo có chu trình, vì từ đỉnh 2 cạnh 2-1 dẫn tới đỉnh 1 đang mở",
+            "Báo có chu trình chỉ khi bắt đầu DFS từ đỉnh 2",
+            "Báo không có chu trình, vì đồ thị chỉ có một cạnh",
+            "Chạy vô hạn vì DFS đi qua lại giữa hai đỉnh"
+          ],
+          "answer": 0,
+          "explain": "Từ đỉnh 1 đi xuống 2, rồi đỉnh 2 xét lại cạnh 2-1 và thấy 1 đang xám. Trên đồ thị vô hướng phải bỏ qua cạnh vừa đi xuống (truyền đỉnh cha, hoặc chỉ số cạnh khi có cạnh lặp). Bẫy là áp nguyên quy tắc \"gặp đỉnh xám là có chu trình\" của đồ thị có hướng."
+        },
+        {
+          "prompt": "Cây DFS của một đồ thị có hướng có $[\\mathit{tin}, \\mathit{tout}]$ của năm đỉnh như sau: A $[1, 10]$, B $[2, 5]$, C $[3, 4]$, D $[6, 9]$, E $[7, 8]$. Các cạnh cây là A→B, B→C, A→D, D→E. Đồ thị còn năm cạnh không thuộc cây: C→A, A→C, D→B, E→D, E→B. Bộ (số cạnh ngược, số cạnh xuôi, số cạnh ngang) của năm cạnh này là gì?",
+          "choices": [
+            "(3, 0, 2)",
+            "(2, 1, 2)",
+            "(1, 1, 3)",
+            "(2, 2, 1)"
+          ],
+          "answer": 1,
+          "explain": "C→A và E→D trỏ lên tổ tiên nên là cạnh ngược. A→C trỏ xuống một hậu duệ không phải con trực tiếp nên là cạnh xuôi. D→B và E→B trỏ tới B đã xong từ trước ($\\mathit{tout}[B] = 5 < \\mathit{tin}[D]$) nên là cạnh ngang. Bẫy là thấy A và C có quan hệ tổ tiên rồi gọi A→C là cạnh ngược; chiều cạnh mới quyết định: đi lên là ngược, đi xuống là xuôi."
+        },
+        {
+          "prompt": "Đồ thị có hướng 3 đỉnh với các cạnh $1 \\to 2$, $1 \\to 3$, $2 \\to 3$ (đây là một DAG, không có chu trình). Một bạn dùng mảng `bool visited[]` hai trạng thái thay cho ba màu và kết luận \"có chu trình\" khi gặp cạnh $u \\to v$ mà `visited[v]` đã bật. DFS gọi từ đỉnh 1, xét cạnh theo thứ tự nhập. Kết quả của chương trình là gì?",
+          "choices": [
+            "Báo có chu trình vì cạnh $2 \\to 3$",
+            "Chương trình lặp vô hạn",
+            "Báo không có chu trình, đúng với đồ thị này",
+            "Báo có chu trình, vì cạnh $1 \\to 3$ gặp đỉnh 3 đã được thăm xong"
+          ],
+          "answer": 3,
+          "explain": "Khi DFS quay về đỉnh 1 và xét cạnh $1 \\to 3$, đỉnh 3 đã xong, nên chương trình báo nhầm. Đây là cạnh xuôi, không phải cạnh ngược. Chỉ đỉnh đang mở (xám) mới chứng tỏ có chu trình; hai trạng thái không phân biệt được đỉnh xám với đỉnh đã xong."
+        }
+      ]
+    },
+    {
+      "topic": "bridges-articulation",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng 7 đỉnh, 8 cạnh: 1-2, 2-3, 3-1, 3-4, 4-5, 5-6, 6-4, 6-7. Đồ thị có bao nhiêu cầu và bao nhiêu khớp?",
+          "choices": [
+            "2 cầu, 3 khớp",
+            "3 cầu, 3 khớp",
+            "2 cầu, 4 khớp",
+            "2 cầu, 2 khớp"
+          ],
+          "answer": 0,
+          "explain": "Cầu là 3-4 và 6-7; các cạnh còn lại nằm trên hai tam giác 1-2-3 và 4-5-6. Khớp là 3 và 4 (tách {1, 2} khỏi {5, 6, 7}) và 6 (tách đỉnh 7). Bẫy là lấy hai đầu mút của mỗi cầu làm khớp, nên được 4: đỉnh 7 là lá, bỏ đi thì không làm đồ thị rời ra."
+        },
+        {
+          "prompt": "Một bạn cài Tarjan tìm cầu nhưng bỏ qua cạnh vừa đi xuống bằng **đỉnh cha**, tức `if (v == p) continue;`, thay vì bằng chỉ số cạnh. Đồ thị có 2 đỉnh và hai cạnh song song cùng nối 1 với 2 (nhập \"1 2\" hai lần), DFS gọi từ đỉnh 1. Chương trình in số cầu là bao nhiêu và đáp số đúng là bao nhiêu?",
+          "choices": [
+            "In 1, đúng là 0",
+            "In 0, đúng là 1",
+            "In 2, đúng là 0",
+            "In 1, đúng là 1"
+          ],
+          "answer": 0,
+          "explain": "Bỏ qua theo đỉnh cha thì cả hai cạnh song song đều bị bỏ qua, nên $\\mathit{low}[2] = 2 > \\mathit{num}[1] = 1$ và cạnh bị đếm là cầu. Thực tế bỏ một cạnh vẫn còn cạnh kia nối hai đỉnh, nên có 0 cầu. Chỉ số cạnh giúp bỏ qua đúng một cạnh vừa đi xuống."
+        },
+        {
+          "prompt": "Một bạn áp dụng điều kiện $\\mathit{low}[v] \\ge \\mathit{num}[u]$ để đánh dấu khớp cho cả đỉnh gốc, không loại trừ gốc. Đồ thị là chu trình 4 đỉnh: 1-2, 2-3, 3-4, 4-1, DFS gọi từ đỉnh 1. Chương trình in số khớp là bao nhiêu và đáp số đúng là bao nhiêu?",
+          "choices": [
+            "In 4, đúng là 0",
+            "In 1, đúng là 0",
+            "In 0, đúng là 1",
+            "In 1, đúng là 1"
+          ],
+          "answer": 1,
+          "explain": "Từ gốc 1 DFS chỉ có một con là 2 (cả chu trình nằm trong cây con của 2) và $\\mathit{low}[2] = 1 = \\mathit{num}[1]$ nên điều kiện thỏa, đỉnh 1 bị đánh dấu nhầm. Gốc chỉ là khớp khi có từ hai con trong cây DFS. Chu trình không có khớp nào."
+        },
+        {
+          "prompt": "Đồ thị có các cạnh 1-2, 2-3, 3-4, 4-2, DFS gọi từ đỉnh 1. Đỉnh 3 là con của đỉnh 2 trong cây DFS và $\\mathit{num}[2] = 2$, $\\mathit{num}[3] = 3$, $\\mathit{low}[3] = 2$. Kết luận nào đúng?",
+          "choices": [
+            "Cạnh 2-3 không là cầu, nhưng đỉnh 2 là khớp",
+            "Cạnh 2-3 là cầu, đỉnh 2 không là khớp",
+            "Cạnh 2-3 không là cầu, đỉnh 2 không là khớp",
+            "Cạnh 2-3 là cầu và đỉnh 2 là khớp"
+          ],
+          "answer": 0,
+          "explain": "$\\mathit{low}[3] = 2$ không lớn hơn $\\mathit{num}[2] = 2$ nên 2-3 nằm trên chu trình 2-3-4, không là cầu (cầu cần dấu $>$ chặt). Nhưng $\\mathit{low}[3] \\ge \\mathit{num}[2]$ và 2 không phải gốc, nên bỏ đỉnh 2 thì {3, 4} tách khỏi đỉnh 1. Hai điều kiện chỉ khác nhau đúng ở trường hợp bằng nhau, và đó là chỗ hay nhầm."
+        }
+      ]
+    },
+    {
+      "topic": "scc",
+      "questions": [
+        {
+          "prompt": "Đồ thị có hướng 8 đỉnh, 11 cạnh: 1→2, 2→3, 3→1, 3→4, 4→5, 5→4, 5→6, 6→7, 7→6, 4→8, 8→1. Đồ thị có bao nhiêu thành phần liên thông mạnh (SCC)?",
+          "choices": [
+            "2",
+            "5",
+            "4",
+            "3"
+          ],
+          "answer": 0,
+          "explain": "Đường 1→2→3→4→8→1 là một chu trình lớn, nên {1, 2, 3, 4, 5, 8} là một SCC (đỉnh 5 vào được nhờ chu trình 4→5→4). Đỉnh 6 và 7 đi được tới nhau nhưng không có đường quay về, nên {6, 7} là SCC thứ hai. Bẫy là đếm riêng từng chu trình nhỏ mà không thấy cạnh 4→8→1 nối chúng lại."
+        },
+        {
+          "prompt": "Một bạn viết Tarjan tìm SCC nhưng sửa dòng cập nhật thành `else low[u] = min(low[u], num[v]);`, tức bỏ điều kiện `inStack[v]`. Đồ thị có 3 đỉnh với các cạnh 1→2, 1→3, 3→2 (danh sách kề theo thứ tự nhập), DFS gọi từ đỉnh 1. Chương trình sai in ra số SCC là bao nhiêu và số SCC thật là bao nhiêu?",
+          "choices": [
+            "In 3, thật là 3",
+            "In 1, thật là 3",
+            "In 2, thật là 2",
+            "In 2, thật là 3"
+          ],
+          "answer": 3,
+          "explain": "DFS đi 1→2: đỉnh 2 không có cạnh ra nên tự thành SCC và rời stack. Ở cạnh 3→2, đỉnh 2 đã thuộc SCC khác nhưng chương trình sai vẫn hạ $\\mathit{low}[3]$ xuống $\\mathit{num}[2]$, nên 3 không còn là gốc và bị gộp với 1: ra hai SCC {2} và {1, 3}. Đồ thị không có chu trình nên thật sự có 3 SCC. Chỉ được cập nhật $\\mathit{low}$ qua đỉnh còn trong stack."
+        },
+        {
+          "prompt": "Dùng Tarjan trong bài, trong đó `sccCnt` tăng trước khi gán nên SCC đầu tiên lấy khỏi stack có mã 1. Đồ thị có hướng 7 đỉnh: 1→2, 2→1, 2→3, 3→4, 4→3, 4→5, 4→7, 5→6, 6→5. Danh sách kề xét theo thứ tự đỉnh đích tăng dần, DFS gọi từ đỉnh 1. Giá trị `comp[7]` là bao nhiêu?",
+          "choices": [
+            "2",
+            "3",
+            "1",
+            "4"
+          ],
+          "answer": 0,
+          "explain": "Tới đỉnh 4, DFS xét kề 3 (đang mở), rồi 5: SCC {5, 6} xong trước nên mã 1. Sau đó tới đỉnh 7, SCC {7} có mã 2; rồi {3, 4} có mã 3 và {1, 2} có mã 4. Bẫy là cho rằng đỉnh 7 (không có cạnh ra) luôn có mã nhỏ nhất. Tarjan chỉ bảo đảm thứ tự tô-pô ngược; hai SCC không liên quan nhau thì mã phụ thuộc thứ tự DFS."
+        },
+        {
+          "prompt": "Đồ thị có hướng 7 đỉnh: 1→2, 2→1, 3→4, 4→3, 2→5, 4→5, 5→6, 7→6. Cần chọn ít đỉnh nhất sao cho từ các đỉnh đã chọn đi tới được mọi đỉnh của đồ thị. Phải chọn ít nhất bao nhiêu đỉnh?",
+          "choices": [
+            "5",
+            "1",
+            "4",
+            "3"
+          ],
+          "answer": 3,
+          "explain": "Các SCC là {1, 2}, {3, 4}, {5}, {6}, {7}. Trong đồ thị nén, ba SCC không có cạnh đi vào là {1, 2}, {3, 4} và {7}; mỗi SCC này cần một đỉnh đại diện, và ba đỉnh đó đủ để tới mọi nơi. Bẫy là đếm đỉnh có bậc vào 0 (chỉ có đỉnh 7, ra 1) hoặc đếm tổng số SCC (5)."
+        }
+      ]
+    },
+    {
+      "topic": "two-sat",
+      "questions": [
+        {
+          "prompt": "Hệ 2-SAT có 3 biến với bốn điều kiện: $(x_1 \\lor x_2)$, $(\\lnot x_1 \\lor x_2)$, $(\\lnot x_2 \\lor x_3)$, $(\\lnot x_2 \\lor \\lnot x_3)$. Kết luận nào đúng?",
+          "choices": [
+            "Có nghiệm, một nghiệm là $x_1 = 1$, $x_2 = 0$, $x_3 = 0$",
+            "Vô nghiệm, vì hai điều kiện đầu ép $x_2$ đúng còn hai điều kiện sau ép $x_2$ sai",
+            "Có nghiệm, một nghiệm là $x_1 = 0$, $x_2 = 1$, $x_3 = 1$",
+            "Có nghiệm, một nghiệm là $x_1 = 1$, $x_2 = 1$, $x_3 = 0$"
+          ],
+          "answer": 1,
+          "explain": "Hai điều kiện đầu cho $x_2$ đúng dù $x_1$ thế nào. Khi $x_2$ đúng, $(\\lnot x_2 \\lor x_3)$ ép $x_3$ đúng còn $(\\lnot x_2 \\lor \\lnot x_3)$ ép $x_3$ sai, mâu thuẫn. Trong đồ thị suy diễn có $x_2 \\to x_3 \\to \\lnot x_2$ và $\\lnot x_2 \\to x_2$, nên $x_2$, $\\lnot x_2$ cùng SCC. Mỗi phép gán còn lại ở trên vi phạm đúng một điều kiện; thử vài phép gán rồi thấy \"có vẻ ổn\" là bẫy."
+        },
+        {
+          "prompt": "Dùng cách đánh số của code trong bài: đỉnh 0 là $x_1$, đỉnh 1 là $\\lnot x_1$, đỉnh 2 là $x_2$, đỉnh 3 là $\\lnot x_2$ (phủ định của đỉnh $k$ là `k ^ 1`). Với điều kiện $(x_1 \\lor \\lnot x_2)$, tức nhập `1 -2`, code thêm hai cạnh nào?",
+          "choices": [
+            "$1 \\to 3$ và $2 \\to 0$",
+            "$0 \\to 3$ và $3 \\to 0$",
+            "$0 \\to 2$ và $1 \\to 3$",
+            "$1 \\to 2$ và $3 \\to 0$"
+          ],
+          "answer": 0,
+          "explain": "Điều kiện $(a \\lor b)$ cho hai cạnh $\\lnot a \\to b$ và $\\lnot b \\to a$. Ở đây $a = x_1$ (đỉnh 0) và $b = \\lnot x_2$ (đỉnh 3): cạnh $\\lnot x_1 \\to \\lnot x_2$ là $1 \\to 3$, cạnh $x_2 \\to x_1$ là $2 \\to 0$. Bẫy là nối thẳng $a \\to b$, quên rằng điều kiện hoặc cho suy ra từ phủ định."
+        },
+        {
+          "prompt": "Một bạn thay Tarjan bằng Kosaraju để tìm SCC. Kosaraju đánh số SCC theo thứ tự tô-pô xuôi, tức SCC đứng trước trong thứ tự tô-pô có số nhỏ hơn. Bạn vẫn giữ nguyên công thức gán `val[i] = comp[2 * i] < comp[2 * i + 1]`. Bài có một biến và một điều kiện $(x_1 \\lor x_1)$, tức $x_1$ bắt buộc đúng. Chương trình in gì?",
+          "choices": [
+            "NO, vì $x_1$ và $\\lnot x_1$ cùng SCC",
+            "$x_1 = 0$, vi phạm điều kiện $(x_1 \\lor x_1)$",
+            "$x_1 = 1$, thỏa mãn điều kiện"
+          ],
+          "answer": 1,
+          "explain": "Điều kiện cho cạnh $\\lnot x_1 \\to x_1$. Theo thứ tự tô-pô xuôi, $\\lnot x_1$ đứng trước nên nó có số nhỏ hơn: `comp[1] = 0`, `comp[0] = 1`, và công thức `comp[0] < comp[1]` cho giá trị sai. Với Kosaraju phải đảo thành `>`. Trộn hai quy ước đánh số là lỗi hay gặp nhất của bài này."
+        },
+        {
+          "prompt": "Ràng buộc nào dưới đây **không** thể viết trực tiếp thành một tập các điều kiện dạng $(a \\lor b)$, mỗi điều kiện chỉ chứa tối đa hai literal, trên ba biến $A$, $B$, $C$?",
+          "choices": [
+            "$A$ và $B$ luôn có cùng giá trị",
+            "Nhiều nhất một trong ba biến $A$, $B$, $C$ đúng",
+            "Ít nhất một trong ba biến $A$, $B$, $C$ đúng",
+            "Ít nhất hai trong ba biến $A$, $B$, $C$ đúng"
+          ],
+          "answer": 2,
+          "explain": "\"Ít nhất hai đúng\" là $(A \\lor B) \\land (B \\lor C) \\land (A \\lor C)$. \"Nhiều nhất một đúng\" là $(\\lnot A \\lor \\lnot B) \\land (\\lnot B \\lor \\lnot C) \\land (\\lnot A \\lor \\lnot C)$. \"Bằng nhau\" là $(\\lnot A \\lor B) \\land (A \\lor \\lnot B)$. Còn $(A \\lor B \\lor C)$ có ba literal và không có tập điều kiện hai literal nào tương đương với nó. Bẫy là tưởng \"ít nhất hai\" khó hơn \"ít nhất một\"."
+        }
+      ]
+    },
+    {
+      "topic": "tree-basics",
+      "questions": [
+        {
+          "prompt": "Cây 11 đỉnh gốc 1 có các cạnh: 1-2, 2-3, 3-4, 3-5, 4-6, 4-7, 5-8, 2-9, 1-10, 1-11. Xóa cạnh $(\\mathit{par}[u], u)$ thì cây tách thành hai phần có $\\mathit{sz}[u]$ và $11 - \\mathit{sz}[u]$ đỉnh. Xóa cạnh nào thì hai phần có số đỉnh chênh nhau ít nhất?",
+          "choices": [
+            "3-5",
+            "2-3",
+            "3-4",
+            "1-2"
+          ],
+          "answer": 1,
+          "explain": "Ta có $\\mathit{sz}[4] = 3$, $\\mathit{sz}[5] = 2$, $\\mathit{sz}[3] = 6$, $\\mathit{sz}[2] = 8$. Các cách chia: 1-2 cho 8 và 3, 2-3 cho 6 và 5 (chênh 1), 3-4 cho 3 và 8, 3-5 cho 2 và 9. Bẫy là chỉ nhìn $\\mathit{sz}[u]$ lớn nhất rồi chọn 1-2, quên rằng phần kia có $n - \\mathit{sz}[u]$ đỉnh."
+        },
+        {
+          "prompt": "Một bạn viết DFS tính kích thước cây con như sau, mảng toàn cục `sz` ban đầu toàn 0: `void dfs(int u, int p) { sz[u] = 1; for (int v : adj[u]) { if (v == p) continue; sz[u] += sz[v]; dfs(v, u); } }`. Cây là đường thẳng 1-2-3 với gốc 1, gọi `dfs(1, 0)`. Giá trị `sz[1]` và `sz[2]` sau khi chạy là bao nhiêu?",
+          "choices": [
+            "`sz[1] = 2`, `sz[2] = 1`",
+            "`sz[1] = 1`, `sz[2] = 1`",
+            "`sz[1] = 3`, `sz[2] = 1`",
+            "`sz[1] = 3`, `sz[2] = 2`"
+          ],
+          "answer": 1,
+          "explain": "Lệnh `sz[u] += sz[v]` chạy trước `dfs(v, u)`, lúc đó `sz[v]` còn bằng 0, nên mọi `sz` đều dừng ở 1. Phải gọi đệ quy trước rồi mới cộng, khi đó mới ra 3 và 2. Đây là lỗi thứ tự hay gặp: cộng kết quả của con trước khi con được tính xong."
+        },
+        {
+          "prompt": "Đồ thị 6 đỉnh, 5 cạnh: 1-2, 2-3, 3-1, 4-5, 5-6. Một bạn nói \"$m = n - 1 = 5$ nên đây là cây\". Nhận xét nào đúng?",
+          "choices": [
+            "Không phải cây: có chu trình 1-2-3 và đồ thị không liên thông",
+            "Là cây vì có đúng $n - 1$ cạnh",
+            "Không phải cây vì thiếu một cạnh so với $n$ cạnh cần có",
+            "Không phải cây vì có chu trình, nhưng chỉ cần xóa một cạnh của chu trình là thành cây"
+          ],
+          "answer": 0,
+          "explain": "Có $m = n - 1$ chỉ là điều kiện cần; cây còn phải liên thông. Ở đây có hai thành phần {1, 2, 3} (chứa chu trình) và {4, 5, 6}. Xóa một cạnh của chu trình chỉ còn 4 cạnh, vẫn hai thành phần, nên vẫn không thành cây. Bẫy là chỉ đếm cạnh mà không kiểm tra liên thông."
+        },
+        {
+          "prompt": "Cây đường thẳng 6 đỉnh 1-2-3-4-5-6, chọn đỉnh 3 làm gốc. Tổng $\\sum_u \\mathit{sz}[u]$ trên mọi đỉnh $u$ bằng bao nhiêu?",
+          "choices": [
+            "21",
+            "15",
+            "12",
+            "18"
+          ],
+          "answer": 1,
+          "explain": "Ta có $\\mathit{sz}[3] = 6$, $\\mathit{sz}[2] = 2$, $\\mathit{sz}[1] = 1$, $\\mathit{sz}[4] = 3$, $\\mathit{sz}[5] = 2$, $\\mathit{sz}[6] = 1$, tổng 15. Cách nhanh: mỗi đỉnh $v$ được đếm một lần trong $\\mathit{sz}$ của từng tổ tiên của nó, kể cả chính nó, nên tổng bằng $\\sum_v (d[v] + 1) = 9 + 6 = 15$. Bẫy là dùng tổng 1 + 2 + ... + 6 = 21 của trường hợp gốc nằm ở đầu mút."
+        }
+      ]
+    },
+    {
+      "topic": "tree-diameter",
+      "questions": [
+        {
+          "prompt": "Cây 7 đỉnh, trọng số không âm: 1-2 (3), 1-3 (5), 3-4 (2), 3-5 (6), 2-6 (4), 6-7 (8). Chạy mẹo hai lần duyệt của bài. Độ dài đường kính là bao nhiêu?",
+          "choices": [
+            "26",
+            "20",
+            "22",
+            "15"
+          ],
+          "answer": 0,
+          "explain": "Lần duyệt thứ nhất từ đỉnh 1: đỉnh xa nhất là 7 (khoảng cách 3 + 4 + 8 = 15), nên $a = 7$. Lần thứ hai từ 7: tới 5 là 8 + 4 + 3 + 5 + 6 = 26, tới 4 là 22, tới 3 là 20, vậy đường kính là 26. Bẫy là dừng sau lần duyệt đầu và lấy 15, hoặc chọn nhầm đường tới đỉnh 4."
+        },
+        {
+          "prompt": "Mẹo hai lần duyệt (tìm đỉnh xa nhất $a$ từ đỉnh 1, rồi lấy khoảng cách xa nhất từ $a$) chỉ bảo đảm đúng khi mọi trọng số không âm. Cây 5 đỉnh có các cạnh 1-2 (trọng số $-5$), 1-3 (4), 2-4 (4), 4-5 (3); khoảng cách là tổng trọng số trên đường đi duy nhất giữa hai đỉnh. Mẹo hai lần duyệt cho kết quả bao nhiêu, và đường kính thật là bao nhiêu?",
+          "choices": [
+            "6 và 6",
+            "6 và 7",
+            "7 và 7",
+            "4 và 7"
+          ],
+          "answer": 1,
+          "explain": "Từ đỉnh 1, khoảng cách tới 2, 3, 4, 5 lần lượt là $-5$, 4, $-1$, 2, nên $a = 3$. Từ 3, đỉnh xa nhất là 5 với $4 - 5 + 4 + 3 = 6$, đó là kết quả của mẹo. Nhưng đường 2-4-5 dài $4 + 3 = 7$ và không đi qua cạnh 1-2. Cạnh âm làm đỉnh xa nhất từ đỉnh 1 không còn là đầu mút của đường kính, nên với trọng số âm phải dùng quy hoạch động."
+        },
+        {
+          "prompt": "Một bạn viết `int a = far(1); int b = far(1); cout << dist[b];`, gõ nhầm nên lần thứ hai vẫn xuất phát từ đỉnh 1; hàm `far(s)` điền mảng `dist` là khoảng cách từ $s$ rồi trả về đỉnh xa $s$ nhất. Cây có 4 đỉnh với các cạnh 1-2, 1-3, 3-4, mỗi cạnh trọng số 1. Chương trình in ra bao nhiêu?",
+          "choices": [
+            "2",
+            "1",
+            "3",
+            "4"
+          ],
+          "answer": 0,
+          "explain": "Từ đỉnh 1, đỉnh xa nhất là 4 với khoảng cách 2, nên chương trình in 2. Đường kính thật là 3 (đường 2-1-3-4). Chương trình chỉ in được \"khoảng cách xa nhất từ đỉnh 1\", chỉ bằng đường kính khi 1 chính là một đầu mút; lần duyệt thứ hai bắt buộc phải xuất phát từ đỉnh $a$."
+        },
+        {
+          "prompt": "Khi tính đường kính bằng quy hoạch động trên cây, tại đỉnh $u$ (chỉ xét các con của $u$, không xét cha) có ba con với độ dài nhánh sâu nhất đi xuống, đã tính cả cạnh nối với $u$, lần lượt là 5, 7 và 4. Đường đi dài nhất có $u$ là đỉnh cao nhất (gần gốc nhất) trên đường đó có độ dài bao nhiêu?",
+          "choices": [
+            "11",
+            "7",
+            "16",
+            "12"
+          ],
+          "answer": 3,
+          "explain": "Đường đi mà $u$ là đỉnh cao nhất đi xuống tối đa hai nhánh khác nhau, nên lấy hai nhánh lớn nhất: $7 + 5 = 12$. Cộng cả ba nhánh (16) không còn là một đường đi, $7 + 4 = 11$ không phải lựa chọn tốt nhất, và 7 chỉ dùng một nhánh. Bẫy là cộng tất cả các nhánh."
+        }
+      ]
+    },
+    {
+      "topic": "tree-dp",
+      "questions": [
+        {
+          "prompt": "Cây 7 đỉnh có các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 3-7 và giá trị $a[1..7] = 5, 4, 3, 6, 2, 7, 1$. Tập độc lập có tổng giá trị lớn nhất (không có hai đỉnh nào kề nhau) có tổng bằng bao nhiêu?",
+          "choices": [
+            "22",
+            "21",
+            "18",
+            "16"
+          ],
+          "answer": 1,
+          "explain": "Với lá: $\\mathit{dp}[4] = (0, 6)$, $\\mathit{dp}[5] = (0, 2)$, $\\mathit{dp}[6] = (0, 7)$, $\\mathit{dp}[7] = (0, 1)$ (thứ tự là không chọn, chọn). Khi đó $\\mathit{dp}[2] = (8, 4)$ và $\\mathit{dp}[3] = (8, 3)$. Tại gốc, $\\mathit{dp}[1][1] = 5 + 8 + 8 = 21$ và $\\mathit{dp}[1][0] = 8 + 8 = 16$. Đáp số 21, ứng với việc chọn các đỉnh 1, 4, 5, 6, 7. Bẫy là chỉ lấy các lá (16) hoặc cộng bốn giá trị lớn nhất 7, 6, 5, 4 (22) mà quên 1 và 2 kề nhau."
+        },
+        {
+          "prompt": "Một bạn viết nhầm công thức khi chọn $u$ thành `dp[u][1] += dp[v][1]` (thay vì `dp[v][0]`), các dòng khác giữ nguyên. Cây là đường thẳng 1-2-3 với $a[1..3] = 4, 5, 4$, gốc 1. Chương trình in $\\max(\\mathit{dp}[1][0], \\mathit{dp}[1][1])$ là bao nhiêu và đáp số đúng là bao nhiêu?",
+          "choices": [
+            "In 9, đúng là 8",
+            "In 13, đúng là 13",
+            "In 13, đúng là 8",
+            "In 8, đúng là 13"
+          ],
+          "answer": 2,
+          "explain": "Với công thức sai, $\\mathit{dp}[3] = (0, 4)$, $\\mathit{dp}[2][1] = 5 + 4 = 9$ và $\\mathit{dp}[1][1] = 4 + 9 = 13$, tức cộng cả ba đỉnh kề nhau. Đáp số đúng là chọn đỉnh 1 và 3, được 8. Khi chọn $u$, các con không được chọn, nên phải cộng $\\mathit{dp}[v][0]$."
+        },
+        {
+          "prompt": "Đỉnh $u$ có $a[u] = 6$ và ba con $v_1$, $v_2$, $v_3$. Các cặp $(\\mathit{dp}[v][0], \\mathit{dp}[v][1])$ của ba con lần lượt là $(5, 3)$, $(0, 8)$ và $(2, 2)$. Giá trị $\\max(\\mathit{dp}[u][0], \\mathit{dp}[u][1])$ là bao nhiêu?",
+          "choices": [
+            "19",
+            "15",
+            "13",
+            "21"
+          ],
+          "answer": 1,
+          "explain": "Ta có $\\mathit{dp}[u][1] = 6 + 5 + 0 + 2 = 13$ và $\\mathit{dp}[u][0] = \\max(5, 3) + \\max(0, 8) + \\max(2, 2) = 5 + 8 + 2 = 15$. Vậy đáp số là 15. Bẫy: 21 là $6$ cộng tổng tốt nhất của các con, tức chọn $u$ mà vẫn lấy cả con; 19 là $6 + 3 + 8 + 2$, tức dùng $\\mathit{dp}[v][1]$ khi chọn $u$."
+        },
+        {
+          "prompt": "Cây gồm đỉnh 1 nối với ba đỉnh 2, 3, 4; giá trị $a[1..4] = 10, 6, 6, 6$. Một bạn làm tham lam: xét các đỉnh theo giá trị giảm dần (hòa thì xét đỉnh có chỉ số nhỏ trước), chọn đỉnh nếu nó không kề đỉnh đã chọn. Phát biểu nào đúng?",
+          "choices": [
+            "Tham lam chọn tổng 10, và 10 cũng là đáp số tối ưu",
+            "Tham lam chọn tổng 10, còn đáp số tối ưu là 18",
+            "Tham lam chọn tổng 18, bằng đáp số tối ưu"
+          ],
+          "answer": 1,
+          "explain": "Tham lam lấy đỉnh 1 (giá trị 10) rồi loại cả ba đỉnh kề, được 10. Quy hoạch động cho $\\mathit{dp}[1][1] = 10$ nhưng $\\mathit{dp}[1][0] = 6 + 6 + 6 = 18$, tức bỏ đỉnh 1 và lấy ba lá. Chọn đỉnh giá trị lớn nhất trước không bảo đảm tối ưu; quy hoạch động cân nhắc cả hai trạng thái chọn và không chọn."
+        }
+      ]
+    },
+    {
+      "topic": "euler-tour",
+      "questions": [
+        {
+          "prompt": "Cây 8 đỉnh gốc 1, các cạnh được nhập theo thứ tự: 1-3, 1-2, 3-6, 2-5, 2-4, 6-8, 6-7. DFS như code trong bài, duyệt đỉnh kề theo đúng thứ tự nhập (danh sách kề giữ thứ tự thêm vào), `tin` đánh số từ 1, `tout[u]` là số `tin` lớn nhất trong cây con của $u$. Đoạn $[\\mathit{tin}[6], \\mathit{tout}[6]]$ là gì?",
+          "choices": [
+            "$[4, 5]$",
+            "$[3, 4]$",
+            "$[3, 5]$",
+            "$[6, 8]$"
+          ],
+          "answer": 2,
+          "explain": "Thứ tự thăm là 1, 3, 6, 8, 7, 2, 5, 4 vì cạnh 1-3 nhập trước 1-2. Đỉnh 6 được thăm thứ ba nên $\\mathit{tin}[6] = 3$, và cây con {6, 8, 7} chiếm các vị trí 3, 4, 5. Bẫy là duyệt theo số hiệu đỉnh tăng dần, khi đó ra $[6, 8]$."
+        },
+        {
+          "prompt": "Một cây có 6 đỉnh A, B, C, D, E, F với $[\\mathit{tin}, \\mathit{tout}]$ như sau: A $[1, 6]$, B $[2, 3]$, C $[3, 3]$, D $[4, 6]$, E $[5, 5]$, F $[6, 6]$. Có bao nhiêu cặp có thứ tự $(u, v)$ với $u \\ne v$ mà $u$ là tổ tiên của $v$?",
+          "choices": [
+            "11",
+            "6",
+            "14",
+            "8"
+          ],
+          "answer": 3,
+          "explain": "Dùng điều kiện $\\mathit{tin}[u] \\le \\mathit{tin}[v] \\le \\mathit{tout}[u]$: A là tổ tiên của cả 5 đỉnh còn lại, B của C, D của E và F, tổng $5 + 1 + 2 = 8$. Cách nhanh: $\\mathit{tout}[u] - \\mathit{tin}[u] + 1$ là kích thước cây con, tổng là $6 + 2 + 1 + 3 + 1 + 1 = 14$, trừ 6 vì mỗi đỉnh tự đếm chính nó, còn 8. Bẫy là lấy luôn 14."
+        },
+        {
+          "prompt": "Code của bài, nhưng khi sửa giá trị bạn viết `update(u, x - a[u])` thay vì `update(tin[u], x - a[u])`; phần dựng BIT ban đầu vẫn đúng. Cây 3 đỉnh có các cạnh nhập theo thứ tự `1 3` rồi `1 2`, nên DFS từ gốc 1 thăm đỉnh 3 trước đỉnh 2. Giá trị ban đầu $a[1..3] = 10, 20, 30$. Sau thao tác \"1 3 100\" (gán $a[3] = 100$), truy vấn \"2 2\" (tổng cây con của đỉnh 2) in ra bao nhiêu?",
+          "choices": [
+            "20",
+            "100",
+            "90",
+            "30"
+          ],
+          "answer": 2,
+          "explain": "Ta có $\\mathit{tin}[1] = 1$, $\\mathit{tin}[3] = 2$, $\\mathit{tin}[2] = 3$. Thao tác cộng 70 vào vị trí 3 của BIT, nhưng vị trí 3 thuộc về đỉnh 2, nên truy vấn đoạn $[3, 3]$ của đỉnh 2 trả về $20 + 70 = 90$. Kết quả đúng phải là 20. Chỉ số đỉnh và vị trí trên mảng phẳng chỉ trùng nhau khi tình cờ DFS thăm theo đúng thứ tự số hiệu."
+        },
+        {
+          "prompt": "Cây 8 đỉnh gốc 1, các cạnh nhập theo thứ tự: 1-3, 1-2, 3-6, 2-5, 2-4, 6-8, 6-7 (DFS thăm theo thứ tự nhập, `tin` từ 1). Ban đầu mọi giá trị bằng 0. Thực hiện hai thao tác: cộng 5 vào mọi đỉnh trong cây con của đỉnh 3, rồi cộng 2 vào mọi đỉnh trong cây con của đỉnh 6. Tổng giá trị trong cây con của đỉnh 3 lúc này là bao nhiêu?",
+          "choices": [
+            "7",
+            "26",
+            "14",
+            "20"
+          ],
+          "answer": 1,
+          "explain": "Thứ tự thăm 1, 3, 6, 8, 7, 2, 5, 4 cho $[\\mathit{tin}[3], \\mathit{tout}[3]] = [2, 5]$ gồm 4 đỉnh và $[\\mathit{tin}[6], \\mathit{tout}[6]] = [3, 5]$ gồm 3 đỉnh. Cộng 5 cho 4 đỉnh được 20, cộng 2 cho 3 đỉnh được 6, tổng 26. Bẫy là chỉ cộng $5 + 2$ một lần, quên nhân với số đỉnh của đoạn."
+        }
+      ]
+    },
+    {
+      "topic": "lca",
+      "questions": [
+        {
+          "prompt": "Cây 11 đỉnh gốc 1 có các cạnh: 1-2, 1-3, 2-4, 2-5, 3-6, 5-7, 5-8, 6-9, 8-10, 9-11. Khoảng cách (số cạnh) giữa đỉnh 10 và đỉnh 4 là bao nhiêu?",
+          "choices": [
+            "6",
+            "4",
+            "5",
+            "3"
+          ],
+          "answer": 1,
+          "explain": "Độ sâu $d[10] = 4$ (đường 1-2-5-8-10), $d[4] = 2$ và LCA của 10 và 4 là đỉnh 2 với $d[2] = 1$. Khoảng cách là $4 + 2 - 2 \\cdot 1 = 4$, ứng với đường 10-8-5-2-4. Bẫy là lấy $d[10] + d[4] = 6$ mà quên trừ phần đường đi chung từ gốc tới LCA."
+        },
+        {
+          "prompt": "Một bạn cài LCA nhảy nhị phân đúng ở bước đưa hai đỉnh về cùng độ sâu, nhưng ở bước nhảy đồng thời lại duyệt $k$ **tăng dần** từ 0 tới `LOG - 1` (thay vì giảm dần) với điều kiện `up[k][u] != up[k][v]`. Cây gốc 1 có các cạnh 1-2, 2-3, 3-4, 4-5, 2-6, 6-7, 7-8 và `up[0][1] = 1`, `LOG` đủ lớn. Hàm của bạn trả về gì cho LCA(5, 8)?",
+          "choices": [
+            "2",
+            "3",
+            "1",
+            "4"
+          ],
+          "answer": 1,
+          "explain": "Hai đỉnh 5 và 8 cùng độ sâu 4 nên không phải nâng. Ở $k = 0$ cha của chúng (4 và 7) khác nhau nên cả hai nhảy lên 4 và 7. Ở $k = 1$, tổ tiên cách 2 bước của 4 và của 7 đều là đỉnh 2, bằng nhau nên không nhảy, các $k$ lớn hơn cũng vậy. Kết thúc, hàm trả về `up[0][4]` = 3, trong khi đáp số đúng là 2. Phải thử bước lớn trước, nếu không các bước nhỏ đã dùng hết khoảng cách còn lại."
+        },
+        {
+          "prompt": "Cây là đường thẳng 300000 đỉnh (độ sâu lớn nhất là 299999), nhảy nhị phân dùng bảng `up[k][u]` với $k = 0, 1, \\dots, \\mathit{LOG} - 1$. Biết $2^{17} = 131072$ và $2^{18} = 262144$. Giá trị `LOG` nhỏ nhất để vẫn nhảy lên được một số bước bất kỳ từ 0 tới 299999 là bao nhiêu?",
+          "choices": [
+            "17",
+            "18",
+            "20",
+            "19"
+          ],
+          "answer": 3,
+          "explain": "Muốn nhảy $x$ bước, ta tách $x$ thành các lũy thừa của 2. Số 299999 lớn hơn $2^{18} = 262144$ nên cần cả bit 18, tức $k$ phải tới 18 và `LOG` $= 19$. Giá trị `LOG = 18` trong bài chỉ đúng khi $n \\le 2 \\cdot 10^5$ (vì $2^{18} > 2 \\cdot 10^5$); đổi giới hạn thì phải tính lại."
+        },
+        {
+          "prompt": "Cây 7 đỉnh gốc 1 có các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 3-7. Cộng 1 cho mọi đỉnh trên mỗi đường đi (4, 5), (4, 6), (6, 7) và (5, 7), rồi tính giá trị cuối của từng đỉnh bằng mảng hiệu trên cây (cộng dồn từ lá lên gốc). Giá trị cuối của đỉnh 1 là bao nhiêu?",
+          "choices": [
+            "1",
+            "3",
+            "2",
+            "4"
+          ],
+          "answer": 2,
+          "explain": "Chỉ các đường (4, 6) và (5, 7) đi qua gốc 1; đường (4, 5) có LCA là 2 và đường (6, 7) có LCA là 3. Sau khi cộng dồn, giá trị đỉnh 1 là tổng toàn bộ mảng `cnt`, bằng số đường đi qua đỉnh 1, tức 2. Đáp số 4 là số đường đi chứ không phải số đường đi qua gốc."
+        }
+      ]
+    },
+    {
+      "topic": "functional-graph",
+      "questions": [
+        {
+          "prompt": "Đồ thị hàm có $n = 7$ đỉnh, $f = [2, 3, 4, 5, 6, 7, 4]$, tức $f[1] = 2$, $f[2] = 3$, ..., $f[6] = 7$, $f[7] = 4$. Xuất phát từ đỉnh 1, độ dài đoạn đuôi $\\mu$ và độ dài chu trình $\\lambda$ là bao nhiêu?",
+          "choices": [
+            "$\\mu = 4$, $\\lambda = 4$",
+            "$\\mu = 3$, $\\lambda = 5$",
+            "$\\mu = 3$, $\\lambda = 4$",
+            "$\\mu = 2$, $\\lambda = 5$"
+          ],
+          "answer": 2,
+          "explain": "Đường đi là $1 \\to 2 \\to 3 \\to 4 \\to 5 \\to 6 \\to 7 \\to 4 \\to \\cdots$. Đuôi gồm các đỉnh 1, 2, 3 nên $\\mu = 3$; chu trình $4 \\to 5 \\to 6 \\to 7 \\to 4$ có 4 đỉnh nên $\\lambda = 4$. Bẫy là tính đỉnh đầu chu trình vào đuôi hoặc đếm lệch chu trình một đỉnh."
+        },
+        {
+          "prompt": "Đồ thị hàm có $n = 7$ đỉnh, $f = [2, 3, 4, 5, 6, 7, 5]$. Từ đỉnh 1, sau đúng $10^{18}$ bước ta ở đỉnh nào?",
+          "choices": [
+            "7",
+            "6",
+            "4",
+            "5"
+          ],
+          "answer": 3,
+          "explain": "Đuôi là 1, 2, 3, 4 nên $\\mu = 4$, chu trình $5 \\to 6 \\to 7 \\to 5$ nên $\\lambda = 3$. Sau $\\mu$ bước ta ở đỉnh 5 và còn $10^{18} - 4$ bước trong chu trình. Vì $10^{18} \\bmod 3 = 1$ và $4 \\bmod 3 = 1$, nên $(10^{18} - 4) \\bmod 3 = 0$ và ta quay về đỉnh 5. Bẫy là quên trừ $\\mu$ mà lấy $10^{18} \\bmod 3 = 1$, ra đỉnh 6."
+        },
+        {
+          "prompt": "Đồ thị hàm có $n = 9$ đỉnh, $f = [2, 3, 4, 5, 6, 7, 8, 9, 5]$. Thuật toán Floyd xuất phát từ $x_0 = 1$ như code trong bài: rùa bắt đầu ở $f(x_0)$, thỏ bắt đầu ở $f(f(x_0))$, mỗi lượt rùa đi 1 bước và thỏ đi 2 bước. Hai con gặp nhau lần đầu ở đỉnh nào (trước khi tìm $\\mu$)?",
+          "choices": [
+            "5",
+            "6",
+            "7",
+            "9"
+          ],
+          "answer": 1,
+          "explain": "Rùa lần lượt ở 2, 3, 4, 5, 6 còn thỏ ở 3, 5, 7, 9, 6, nên chúng gặp nhau ở đỉnh 6. Đỉnh 5 mới là đầu chu trình ($\\mu = 4$), nhưng chỗ gặp đầu tiên chỉ chắc chắn nằm trên chu trình, không nhất thiết là đầu chu trình; đó là lý do cần bước thứ hai của thuật toán để tìm $\\mu$."
+        },
+        {
+          "prompt": "Hàm $f$ trên các đỉnh từ 1 đến 10 cho bởi $f = [2, 3, 1, 3, 6, 7, 5, 5, 9, 9]$, tức $f[1] = 2$, $f[2] = 3$, $f[3] = 1$, $f[4] = 3$, ..., $f[10] = 9$. Có bao nhiêu đỉnh nằm trên một chu trình?",
+          "choices": [
+            "10",
+            "7",
+            "5",
+            "3"
+          ],
+          "answer": 1,
+          "explain": "Các chu trình là $1 \\to 2 \\to 3 \\to 1$ (3 đỉnh), $5 \\to 6 \\to 7 \\to 5$ (3 đỉnh) và vòng lặp $9 \\to 9$ (1 đỉnh). Các đỉnh 4, 8, 10 chỉ nằm trên các đuôi treo vào chu trình. Tổng là $3 + 3 + 1 = 7$. Bẫy là đếm số chu trình (3) thay vì số đỉnh, hoặc quên rằng $f[9] = 9$ cũng là một chu trình dài 1."
+        }
+      ]
+    },
+    {
+      "topic": "rerooting-dp",
+      "questions": [
+        {
+          "prompt": "Cây 7 đỉnh có các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 3-7, gốc 1. Gọi $\\mathit{ans}[v]$ là tổng khoảng cách (số cạnh) từ $v$ tới mọi đỉnh, biết $\\mathit{ans}[1] = 10$. Dùng công thức dời gốc $\\mathit{ans}[v] = \\mathit{ans}[u] - \\mathit{sz}[v] + (n - \\mathit{sz}[v])$ với $u$ là cha của $v$, giá trị $\\mathit{ans}[4]$ là bao nhiêu?",
+          "choices": [
+            "15",
+            "12",
+            "18",
+            "16"
+          ],
+          "answer": 3,
+          "explain": "Dời từng bước theo đường 1 → 2 → 4. Vì $\\mathit{sz}[2] = 3$ nên $\\mathit{ans}[2] = 10 - 3 + 4 = 11$; vì $\\mathit{sz}[4] = 1$ nên $\\mathit{ans}[4] = 11 - 1 + 6 = 16$. Kiểm tra trực tiếp: từ 4 tới 2, 1, 5, 3, 6, 7 lần lượt là 1, 2, 2, 3, 4, 4, tổng 16. Bẫy là dời thẳng từ 1 sang 4 trong một bước ($10 - 1 + 6 = 15$), bỏ qua việc công thức chỉ áp dụng cho cha và con trực tiếp."
+        },
+        {
+          "prompt": "Cây 8 đỉnh gốc 1 có các cạnh 1-2, 1-3, 3-4, 4-5, 5-6, 2-7, 7-8. Khoảng cách từ đỉnh 2 tới đỉnh xa nhất so với nó là bao nhiêu?",
+          "choices": [
+            "5",
+            "2",
+            "3",
+            "6"
+          ],
+          "answer": 0,
+          "explain": "Đi xuống cây con của 2 chỉ được tối đa $h[2] = 2$ (đường 2-7-8). Nhưng đi lên đỉnh 1 rồi xuống 3-4-5-6 được $\\mathit{up}[2] = 5$ (đường 2-1-3-4-5-6). Vậy khoảng cách xa nhất là $\\max(h[2], \\mathit{up}[2]) = 5$. Bẫy là chỉ xét cây con của lượt xuôi mà quên $\\mathit{up}$."
+        },
+        {
+          "prompt": "Một bạn tính $\\mathit{up}[v] = 1 + \\max(\\mathit{up}[u], h[u])$ trong lượt ngược, với $u$ là cha của $v$, không loại riêng nhánh chứa $v$ khỏi $h[u]$. Rồi in $\\max(h[v], \\mathit{up}[v])$ làm khoảng cách xa nhất từ $v$. Cây là đường thẳng 1-2-3 với gốc 1 ($h$ là độ cao cây con, lá có $h = 0$, $\\mathit{up}[1] = 0$). Chương trình in ra gì cho đỉnh 2, và giá trị đúng là bao nhiêu?",
+          "choices": [
+            "In 3, đúng là 2",
+            "In 3, đúng là 1",
+            "In 1, đúng là 1",
+            "In 2, đúng là 2"
+          ],
+          "answer": 1,
+          "explain": "Ta có $h[1] = 2$ và giá trị này đã tính nhánh đi qua chính đỉnh 2, nên $\\mathit{up}[2] = 1 + \\max(0, 2) = 3$, tức một đường đi xuống rồi quay lại đúng đỉnh 2. Đúng ra, đỉnh xa nhất của 2 là đỉnh 1 hoặc đỉnh 3, cách đúng 1 cạnh. Phải loại nhánh của $v$ khỏi phép max, đó là lý do dùng mảng tiền tố và hậu tố."
+        },
+        {
+          "prompt": "Với cây gốc 1, khi dời gốc từ $u$ sang con $v$, tổng khoảng cách đổi theo công thức $\\mathit{ans}[v] = \\mathit{ans}[u] + n - 2\\,\\mathit{sz}[v]$. Cây 9 đỉnh có các cạnh 1-2, 2-3, 2-4, 4-5, 4-6, 6-7, 6-8, 8-9. Đỉnh nào có tổng khoảng cách tới mọi đỉnh nhỏ nhất?",
+          "choices": [
+            "2",
+            "6",
+            "8",
+            "4"
+          ],
+          "answer": 3,
+          "explain": "Công thức cho thấy dời gốc xuống con $v$ làm tổng giảm khi $\\mathit{sz}[v] > n/2 = 4{,}5$. Ở đây $\\mathit{sz}[2] = 8$ và $\\mathit{sz}[4] = 6$ đều lớn hơn 4,5 nên dời tới 2 rồi 4 làm tổng giảm; còn $\\mathit{sz}[6] = 4$ không lớn hơn 4,5 nên dời tiếp tới 6 làm tổng tăng. Vậy đỉnh 4 tối ưu, với $\\mathit{ans}[4] = 14$. Bẫy là nghĩ rằng đỉnh có bậc lớn hoặc nằm giữa hình vẽ thì tốt nhất."
+        }
+      ]
+    },
+    {
+      "topic": "euler-path",
+      "questions": [
+        {
+          "prompt": "Đồ thị vô hướng 4 đỉnh, 4 cạnh: 1-2, 2-3, 3-1, 3-4. Một đường đi Euler (đi qua mỗi cạnh đúng một lần), nếu có, phải xuất phát từ đâu?",
+          "choices": [
+            "Chỉ từ đỉnh 1",
+            "Từ bất kỳ đỉnh nào trong chu trình 1-2-3",
+            "Không tồn tại vì có đỉnh bậc lẻ",
+            "Từ đỉnh 3 hoặc đỉnh 4"
+          ],
+          "answer": 3,
+          "explain": "Bậc các đỉnh là 2, 2, 3, 1, nên có đúng hai đỉnh bậc lẻ là 3 và 4. Khi đó đường đi Euler tồn tại và bắt buộc xuất phát từ một trong hai đỉnh này, ví dụ 4-3-1-2-3. Bẫy là cho rằng có đỉnh bậc lẻ thì không có đường đi (đó là điều kiện của chu trình Euler)."
+        },
+        {
+          "prompt": "Đồ thị vô hướng gồm hai tam giác rời nhau: 1-2, 2-3, 3-1, 4-5, 5-6, 6-4 (6 đỉnh, $m = 6$ cạnh). Chạy code Hierholzer của bài với `start = 1`; mọi đỉnh bậc chẵn nên không có lỗi ở bước kiểm tra bậc. Khi vòng `while` kết thúc, `path.size()` bằng bao nhiêu và chương trình in gì?",
+          "choices": [
+            "`path.size()` là 4, in dãy 1 2 3 1",
+            "`path.size()` là 6, in `IMPOSSIBLE`",
+            "`path.size()` là 4, in `IMPOSSIBLE`",
+            "`path.size()` là 7, in một chu trình Euler gồm cả hai tam giác"
+          ],
+          "answer": 2,
+          "explain": "Từ đỉnh 1 chỉ đi hết được tam giác 1-2-3 (3 cạnh), nên `path` có 4 đỉnh, khác $m + 1 = 7$ và chương trình in `IMPOSSIBLE`. Điều kiện bậc chưa đủ: mọi cạnh còn phải nằm trong cùng một thành phần liên thông, và phép so sánh `path.size()` với $m + 1$ bắt đúng trường hợp này."
+        },
+        {
+          "prompt": "Đồ thị có hướng 4 đỉnh, 5 cạnh: 1→2, 2→3, 3→1, 3→4, 4→2. Đường đi Euler (đi qua mỗi cạnh có hướng đúng một lần), nếu có, bắt đầu và kết thúc ở đâu?",
+          "choices": [
+            "Là chu trình Euler, bắt đầu ở đâu cũng được",
+            "Không tồn tại",
+            "Bắt đầu ở đỉnh 2, kết thúc ở đỉnh 3",
+            "Bắt đầu ở đỉnh 3, kết thúc ở đỉnh 2"
+          ],
+          "answer": 3,
+          "explain": "Đỉnh 3 có $\\mathit{out} = 2$, $\\mathit{in} = 1$ nên $\\mathit{out} - \\mathit{in} = 1$ và là điểm đầu. Đỉnh 2 có $\\mathit{in} = 2$, $\\mathit{out} = 1$ nên là điểm cuối; hai đỉnh còn lại cân bằng. Các cạnh cùng một thành phần, ví dụ đường 3→1→2→3→4→2. Bẫy là nhầm chiều: điểm đầu là đỉnh có số cạnh ra nhiều hơn số cạnh vào."
+        },
+        {
+          "prompt": "Một bạn cài Hierholzer cho đồ thị vô hướng nhưng chỉ tăng `ptr[u]` mà không đánh dấu bản sao của cạnh trong danh sách kề của đầu kia, nên mỗi cạnh vô hướng bị đi hai lần (một lần mỗi chiều). Với tam giác 1-2, 2-3, 3-1 ($m = 3$) và `start = 1`, khi kết thúc `path.size()` bằng bao nhiêu?",
+          "choices": [
+            "3",
+            "6",
+            "4",
+            "7"
+          ],
+          "answer": 3,
+          "explain": "Mỗi cạnh vô hướng xuất hiện hai lần trong danh sách kề, nên bị đi qua $2m = 6$ lần và `path` có $2m + 1 = 7$ đỉnh. Vì khác $m + 1 = 4$, chương trình sẽ in `IMPOSSIBLE` dù tam giác có chu trình Euler. Phải đánh dấu theo chỉ số cạnh để cả hai bản sao cùng bị khóa."
+        }
+      ]
+    },
+    {
+      "topic": "bipartite-matching",
+      "questions": [
+        {
+          "prompt": "Đồ thị hai phía có bên trái $\\{1, 2, 3, 4\\}$ và bên phải $\\{1, 2, 3, 4\\}$. Đỉnh trái 1 kề đỉnh phải 1 và 2; đỉnh trái 2 kề đỉnh phải 1; đỉnh trái 3 kề đỉnh phải 2 và 3; đỉnh trái 4 kề đỉnh phải 3. Cặp ghép cực đại có bao nhiêu cặp?",
+          "choices": [
+            "3",
+            "4",
+            "2"
+          ],
+          "answer": 0,
+          "explain": "Các đỉnh trái chỉ nối tới các đỉnh phải 1, 2, 3 (đỉnh phải 4 không có cạnh nào), nên không thể quá 3 cặp. Có cách ghép được 3 cặp: trái 2 với phải 1, trái 1 với phải 2, trái 4 với phải 3. Bẫy là nghĩ rằng ghép được hết bốn đỉnh trái."
+        },
+        {
+          "prompt": "Code Kuhn của bài chạy trên đồ thị có bên trái $\\{1, 2, 3\\}$ và bên phải $\\{1, 2, 3\\}$. Đỉnh trái 1 kề phải 1, 2 (theo thứ tự đó); đỉnh trái 2 kề phải 1; đỉnh trái 3 kề phải 2, 3 (theo thứ tự đó). Các đỉnh trái được xử lý theo thứ tự 1, 2, 3. Sau khi xử lý xong đỉnh trái 3, giá trị `mt[2]` (đỉnh trái đang ghép với đỉnh phải 2) là bao nhiêu?",
+          "choices": [
+            "3",
+            "2",
+            "1",
+            "0"
+          ],
+          "answer": 2,
+          "explain": "Đỉnh trái 1 lấy phải 1. Đỉnh trái 2 chỉ kề phải 1 nên đẩy trái 1 sang phải 2: `mt[1] = 2`, `mt[2] = 1`. Đỉnh trái 3 thử phải 2 trước (đang ghép với 1): trái 1 cần chuyển đi nhưng phải 1 đã bị đánh dấu và đang ghép với trái 2, người này không còn chỗ nào khác, nên thất bại; trái 3 nhận phải 3 còn trống. Vậy `mt[2]` vẫn là 1. Bẫy là nghĩ đỉnh xử lý sau luôn giành được đỉnh phải đầu tiên trong danh sách."
+        },
+        {
+          "prompt": "Một bạn quên dòng `fill(used, used + k + 1, false)` trong vòng lặp qua các đỉnh trái, chỉ khởi tạo `used` rỗng một lần ở đầu chương trình. Đồ thị có hai đỉnh trái và hai đỉnh phải: đỉnh trái 1 kề phải 1, 2 (theo thứ tự đó), đỉnh trái 2 kề phải 1. Chương trình in số cặp ghép là bao nhiêu và đáp số đúng là bao nhiêu?",
+          "choices": [
+            "In 2, đúng là 1",
+            "In 1, đúng là 1",
+            "In 2, đúng là 2",
+            "In 1, đúng là 2"
+          ],
+          "answer": 3,
+          "explain": "Với đỉnh trái 1, chương trình đánh dấu `used[1]` rồi lấy phải 1. Vì `used` không được xóa, đỉnh trái 2 thấy `used[1]` đã bật và bỏ qua phải 1, nên không thử đẩy đỉnh trái 1 sang phải 2, và không có cặp mới. Đáp số đúng là 2: trái 1 với phải 2 và trái 2 với phải 1."
+        },
+        {
+          "prompt": "Đồ thị hai phía có bên trái $\\{1, 2, 3\\}$ và bên phải $\\{1, 2, 3\\}$, với năm cạnh (trái 1, phải 1), (trái 1, phải 2), (trái 1, phải 3), (trái 2, phải 1), (trái 3, phải 1). Phủ đỉnh nhỏ nhất (tập đỉnh ít nhất sao cho mọi cạnh có ít nhất một đầu mút trong tập) có bao nhiêu đỉnh?",
+          "choices": [
+            "1",
+            "3",
+            "2",
+            "4"
+          ],
+          "answer": 2,
+          "explain": "Cặp ghép cực đại có 2 cặp, ví dụ trái 1 với phải 2 và trái 2 với phải 1; trái 3 chỉ kề phải 1 nên không thêm được cặp thứ ba. Theo định lý König, phủ đỉnh nhỏ nhất cũng có 2 đỉnh: chọn trái 1 và phải 1 phủ được cả năm cạnh. Một đỉnh thì không đủ vì không đỉnh nào có mặt trong mọi cạnh."
+        }
+      ]
+    },
+    {
+      "topic": "max-flow",
+      "questions": [
+        {
+          "prompt": "Mạng 6 đỉnh với nguồn $s = 1$, đích $t = 6$. Các cạnh có hướng ghi kèm sức chứa: 1→2 (7), 1→3 (5), 2→3 (2), 2→4 (4), 3→5 (6), 4→6 (5), 5→4 (2), 5→6 (4). Luồng cực đại từ $s$ tới $t$ bằng bao nhiêu?",
+          "choices": [
+            "10",
+            "11",
+            "9",
+            "12"
+          ],
+          "answer": 2,
+          "explain": "Hai cạnh đi vào đích là 4→6 (5) và 5→6 (4), tổng 9, nên luồng không thể vượt quá 9. Luồng 9 đạt được: 1→2→4→6 đẩy 4, 1→3→5→6 đẩy 4, và 1→3→5→4→6 đẩy 1. Bẫy là lấy tổng sức chứa các cạnh ra khỏi nguồn (12), trong khi nút cổ chai nằm ở phía đích."
+        },
+        {
+          "prompt": "Mạng 4 đỉnh, $s = 1$, $t = 4$, mỗi cạnh có sức chứa 1: 1→2, 1→3, 2→3, 2→4, 3→4. Một bạn đẩy luồng theo đường 1→2→3→4 trước, rồi xóa khỏi mạng các cạnh đã bão hòa mà **không** tạo cạnh ngược, sau đó tiếp tục tìm đường. Luồng bạn thu được và luồng cực đại thật sự lần lượt là bao nhiêu?",
+          "choices": [
+            "1 và 2",
+            "2 và 3",
+            "1 và 1",
+            "2 và 2"
+          ],
+          "answer": 0,
+          "explain": "Sau khi xóa 1→2, 2→3, 3→4, chỉ còn 1→3 và 2→4 và không đường nào nối 1 với 4, nên bạn chỉ thu được 1. Nhưng có hai đường rời nhau 1→2→4 và 1→3→4, nên luồng cực đại là 2. Muốn đạt được cần cạnh ngược 3→2 để rút lại luồng đã đẩy qua 2→3; quên cạnh ngược làm kết quả nhỏ hơn đáp án."
+        },
+        {
+          "prompt": "Mạng có $s = 1$, $t = 6$ và chín cạnh có hướng, ban đầu đều còn sức chứa dương: 1→2, 1→3, 2→3, 2→4, 3→4, 3→5, 4→6, 5→4, 5→6. Lượt Dinic đầu tiên chạy BFS từ $s$ để gán $\\mathit{level}$, rồi DFS chỉ được đi theo cạnh $u \\to v$ có $\\mathit{level}[v] = \\mathit{level}[u] + 1$. Có bao nhiêu trong chín cạnh trên DFS có thể dùng?",
+          "choices": [
+            "5",
+            "6",
+            "7",
+            "9"
+          ],
+          "answer": 2,
+          "explain": "Các mức là $\\mathit{level}[1] = 0$, $\\mathit{level}[2] = \\mathit{level}[3] = 1$, $\\mathit{level}[4] = \\mathit{level}[5] = 2$, $\\mathit{level}[6] = 3$. Hai cạnh 2→3 (cùng mức 1) và 5→4 (cùng mức 2) bị loại, còn lại 7 cạnh đều tăng đúng một mức. Bẫy là nghĩ rằng cạnh nào còn sức chứa dương cũng được dùng."
+        },
+        {
+          "prompt": "Mạng 5 đỉnh, $s = 1$, $t = 5$, các cạnh ghi kèm sức chứa: 1→2 (4), 1→3 (3), 2→3 (1), 2→4 (2), 3→4 (2), 3→5 (3), 4→5 (5). Luồng cực đại bằng 6. Với tập $S$ chứa $s$ và không chứa $t$, lát cắt $(S, V \\setminus S)$ có sức chứa bằng tổng sức chứa các cạnh đi từ $S$ ra ngoài $S$. Tập $S$ nào cho lát cắt có sức chứa đúng bằng 6?",
+          "choices": [
+            "$S = \\{1\\}$",
+            "$S = \\{1, 3\\}$",
+            "$S = \\{1, 2, 3\\}$",
+            "$S = \\{1, 2\\}$"
+          ],
+          "answer": 3,
+          "explain": "Tính sức chứa từng lát cắt: $\\{1\\}$ cho $4 + 3 = 7$; $\\{1, 2\\}$ cho các cạnh 1→3, 2→3, 2→4 là $3 + 1 + 2 = 6$; $\\{1, 2, 3\\}$ cho 2→4, 3→4, 3→5 là $2 + 2 + 3 = 7$; $\\{1, 3\\}$ cho 1→2, 3→4, 3→5 là $4 + 2 + 3 = 9$. Theo định lý lát cắt cực tiểu, luồng cực đại bằng sức chứa của lát cắt nhỏ nhất. Bẫy là chỉ cộng các cạnh ra khỏi $s$ (7) hoặc chọn lát cắt \"to\" nhất."
+        }
+      ]
+    },
+    {
+      "topic": "small-to-large",
+      "questions": [
+        {
+          "prompt": "Cây 8 đỉnh gốc 1 có các cạnh 1-2, 1-3, 3-4, 3-5, 5-6, 5-7, 7-8. Màu của các đỉnh từ 1 đến 8 lần lượt là 1, 2, 1, 1, 2, 2, 3, 2. Gọi $\\mathit{ans}[v]$ là số màu khác nhau trong cây con gốc $v$. Tổng $\\mathit{ans}[1] + \\mathit{ans}[2] + \\dots + \\mathit{ans}[8]$ bằng bao nhiêu?",
+          "choices": [
+            "14",
+            "12",
+            "18",
+            "24"
+          ],
+          "answer": 0,
+          "explain": "Các lá 2, 4, 6, 8 mỗi lá có 1 màu. Cây con của 7 có màu {3, 2} nên $\\mathit{ans}[7] = 2$; cây con của 5 có màu {2, 2, 3, 2} nên $\\mathit{ans}[5] = 2$; cây con của 3 có màu {1, 1, 2, 2, 3, 2} nên $\\mathit{ans}[3] = 3$; cây con của 1 cũng có 3 màu. Tổng $3 + 1 + 3 + 1 + 2 + 1 + 2 + 1 = 14$. Bẫy là đếm cả phần tử trùng: tổng kích thước cây con là 24."
+        },
+        {
+          "prompt": "Cây là đường thẳng 1-2-3-4-5-6-7-8 gốc 1, mọi đỉnh có một màu riêng biệt. Code mẫu duyệt các đỉnh từ 8 về 1 và đổ tập của $v$ vào tập của cha $p$. Đếm số lần chạy lệnh `S[p].insert(x)`. Số lần đó khi có dòng `swap` (gộp nhỏ vào lớn) và khi bỏ dòng đó lần lượt là bao nhiêu?",
+          "choices": [
+            "14 và 28",
+            "7 và 36",
+            "7 và 28",
+            "28 và 7"
+          ],
+          "answer": 2,
+          "explain": "Khi có `swap`, mỗi bước chỉ đổ tập một phần tử vào tập lớn, nên mỗi bước chèn đúng 1 lần, tổng 7 lần. Khi bỏ `swap`, ở bước thứ $i$ ta đổ toàn bộ tập $i$ phần tử của con vào tập cha, tổng $1 + 2 + \\dots + 7 = 28$, và với $n$ đỉnh là cỡ $n^2/2$. Đó chính là lý do phải luôn đổ tập nhỏ vào tập lớn."
+        },
+        {
+          "prompt": "Một bạn viết vòng xử lý như sau (`order` là thứ tự BFS từ gốc, duyệt ngược; `S[v]` ban đầu chứa màu của $v$ và được gộp thêm các con): `int v = order[i], p = par[v]; if (p != -1) { if (S[v].size() > S[p].size()) swap(S[v], S[p]); for (int x : S[v]) S[p].insert(x); } ans[v] = S[v].size();`. Cây 4 đỉnh có các cạnh 1-2, 2-3, 2-4; các đỉnh 1, 2, 3, 4 có màu 1, 2, 3, 4. Chương trình in `ans[2]` bằng bao nhiêu (đáp số đúng là 3)?",
+          "choices": [
+            "4",
+            "2",
+            "3",
+            "1"
+          ],
+          "answer": 3,
+          "explain": "Khi xử lý $v = 2$, tập của đỉnh 2 đã gồm {2, 3, 4} (3 phần tử), lớn hơn tập {1} của cha, nên `swap` đổi chỗ hai tập và `S[2]` trở thành {1}. Dòng `ans[v] = S[v].size()` đặt sau đó cho giá trị 1, không phải 3. Phải ghi đáp án của $v$ trước khi gộp lên cha, vì `swap` làm `S[v]` đổi nội dung."
+        },
+        {
+          "prompt": "Cái túi trên cây: tại đỉnh $u$, phần đã gộp (gồm $u$ và các con đã xử lý) có kích thước $a$; gộp thêm cây con của một con $c$ có kích thước $b$ tốn $a \\cdot b$ phép tính, sau đó phần đã gộp có kích thước $a + b$. Với một cây 6 đỉnh bất kỳ, tổng số phép tính của mọi lần gộp trên toàn cây bằng bao nhiêu?",
+          "choices": [
+            "21",
+            "Không xác định, vì phụ thuộc vào hình dạng cây",
+            "10",
+            "15"
+          ],
+          "answer": 3,
+          "explain": "Mỗi lần gộp tốn đúng số cặp đỉnh có một đỉnh ở phần đã gộp và một đỉnh ở cây con của $c$. Mỗi cặp đỉnh được ghép đúng một lần, tại LCA của chúng, nên tổng bằng số cặp đỉnh: $\\binom{6}{2} = 15$ với mọi hình dạng cây (đường thẳng, hình sao hay cây tùy ý đều cho 15). Vì vậy tổng là $O(n^2)$ chứ không phải $O(n^3)$."
+        }
+      ]
+    },
+    {
+      "topic": "heavy-light-decomposition",
+      "questions": [
+        {
+          "prompt": "Cây 10 đỉnh gốc 1 có các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 3-7, 5-8, 5-9, 7-10. Con nặng của một đỉnh là con có cây con lớn nhất; nếu hòa thì chọn con có số hiệu nhỏ hơn. Mỗi đỉnh thuộc đúng một chuỗi nặng (đỉnh không có cạnh nặng đi xuống tạo thành chuỗi một đỉnh). Cây được cắt thành bao nhiêu chuỗi nặng?",
+          "choices": [
+            "7",
+            "4",
+            "6",
+            "5"
+          ],
+          "answer": 3,
+          "explain": "Mỗi chuỗi nặng kết thúc ở đúng một lá, và mỗi lá là cuối của đúng một chuỗi. Cây có 5 lá là 4, 6, 8, 9, 10 nên có 5 chuỗi: 1-2-5-8, 3-7-10, và các chuỗi một đỉnh 4, 6, 9. Cách đếm khác: số cạnh nhẹ (1-3, 2-4, 3-6, 5-9) cộng 1. Bẫy là lấy luôn số cạnh nhẹ 4, quên cộng 1."
+        },
+        {
+          "prompt": "Cùng cây 10 đỉnh gốc 1 với các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 3-7, 5-8, 5-9, 7-10, cách chọn con nặng như trên, nên các chuỗi nặng là 1-2-5-8, 3-7-10 và các chuỗi một đỉnh 4, 6, 9. Truy vấn tổng trên đường đi từ 8 tới 10, chạy theo hàm `pathSum` của bài. Đường đi bị cắt thành bao nhiêu đoạn $\\mathit{pos}$ liên tiếp, tức bao nhiêu lần gọi `query` trên segment tree?",
+          "choices": [
+            "2",
+            "4",
+            "3",
+            "1"
+          ],
+          "answer": 0,
+          "explain": "Đường đi từ 8 tới 10 là 8-5-2-1-3-7-10. Đỉnh 8 có $\\mathit{head} = 1$ và đỉnh 10 có $\\mathit{head} = 3$; $\\mathit{head}[10] = 3$ sâu hơn nên lấy đoạn từ đỉnh 3 tới 10 rồi nhảy lên $\\mathit{par}[3] = 1$. Lúc này hai đỉnh cùng chuỗi có $\\mathit{head} = 1$, nên lấy thêm một đoạn từ 1 tới 8. Tổng cộng hai đoạn, ứng với việc đường đi chỉ băng qua một cạnh nhẹ là 1-3."
+        },
+        {
+          "prompt": "Bạn thay dòng `if (dep[head[u]] < dep[head[v]]) swap(u, v);` trong `pathSum` thành `if (dep[u] < dep[v]) swap(u, v);`, các phần khác giữ nguyên. Cây 7 đỉnh gốc 1 có các cạnh nhập theo thứ tự 1-2, 2-3, 1-4, 4-5, 3-6, 4-7, giá trị $a[i] = i$. Con nặng chọn như code bài (hòa thì chọn con xuất hiện trước), các chuỗi nặng là 1-2-3-6, 4-5 và 7. Truy vấn đường từ 5 tới 7 in ra tổng bao nhiêu (đáp số đúng là 16)?",
+          "choices": [
+            "21",
+            "19",
+            "9",
+            "16"
+          ],
+          "answer": 0,
+          "explain": "Đầu tiên $u = 5$, $v = 7$ có cùng độ sâu 2 nên không đổi chỗ (code đúng so $\\mathit{dep}[4] = 1 < \\mathit{dep}[7] = 2$ và đổi). Lấy chuỗi {4, 5} được 9 và nhảy tới $u = \\mathit{par}[4] = 1$. Vòng sau $u = 1$ nông hơn $v = 7$ nên đổi chỗ, lấy {7} được 7 rồi nhảy lên $\\mathit{par}[7] = 4$; vòng sau lấy lại {4} được 4 rồi nhảy tới 1; cuối cùng cùng chuỗi, lấy {1} được 1. Tổng $9 + 7 + 4 + 1 = 21$: đỉnh 4 bị đếm hai lần và đỉnh 1 không nằm trên đường. So $\\mathit{dep}[u]$ thay cho $\\mathit{dep}[\\mathit{head}[u]]$ làm nhảy quá LCA."
+        },
+        {
+          "prompt": "Cây 10 đỉnh gốc 1 có các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 3-7, 5-8, 5-9, 7-10. Con nặng là con có cây con lớn nhất, hòa thì chọn con có số hiệu nhỏ hơn. Đánh số $\\mathit{pos}$ bằng DFS đi vào con nặng trước, sau đó tới các con nhẹ theo thứ tự số hiệu tăng dần, $\\mathit{pos}$ bắt đầu từ 0. Cây con của đỉnh 3 chiếm đoạn $[\\mathit{pos}[3], \\mathit{pos}[3] + \\mathit{sz}[3] - 1]$ nào?",
+          "choices": [
+            "$[6, 9]$",
+            "$[4, 7]$",
+            "$[6, 8]$",
+            "$[5, 8]$"
+          ],
+          "answer": 0,
+          "explain": "Con nặng của 1 là 2 (cây con 5 đỉnh), nên cả cây con của 2 được đánh số trước: thứ tự thăm là 1, 2, 5, 8, 9, 4 chiếm các vị trí 0 tới 5. Sau đó tới đỉnh 3 nên $\\mathit{pos}[3] = 6$, và $\\mathit{sz}[3] = 4$ (gồm 3, 7, 10, 6) cho đoạn $[6, 9]$. Bẫy là quên rằng 2 là con nặng của 1 nên 3 bị đẩy lùi ra sau toàn bộ cây con của 2."
+        }
+      ]
+    },
+    {
+      "topic": "centroid-decomposition",
+      "questions": [
+        {
+          "prompt": "Cây 9 đỉnh có các cạnh 1-2, 2-3, 3-4, 4-5, 4-6, 6-7, 6-8, 8-9. Đỉnh nào là trọng tâm, tức xóa đỉnh đó thì mỗi mảnh còn lại có không quá $9/2$ đỉnh?",
+          "choices": [
+            "3",
+            "4",
+            "6",
+            "2"
+          ],
+          "answer": 1,
+          "explain": "Xóa đỉnh 4 được ba mảnh {1, 2, 3}, {5} và {6, 7, 8, 9} với 3, 1 và 4 đỉnh, đều không quá 4,5. Xóa đỉnh 3 để lại mảnh {4, ..., 9} có 6 đỉnh, còn xóa đỉnh 6 để lại mảnh {1, ..., 5} có 5 đỉnh, đều quá nửa. Muốn kiểm tra nhanh, đi từ gốc xuống con có $2 \\cdot \\mathit{sz}[v] > n$."
+        },
+        {
+          "prompt": "Phân rã trọng tâm trên cây đường thẳng 15 đỉnh 1-2-...-15: mỗi lần chọn trọng tâm của mảnh (mảnh luôn có số đỉnh lẻ nên trọng tâm duy nhất), xóa nó rồi làm tiếp trên hai mảnh còn lại. Trọng tâm đầu tiên ở tầng 1. Có bao nhiêu tầng?",
+          "choices": [
+            "5",
+            "4",
+            "3",
+            "8"
+          ],
+          "answer": 1,
+          "explain": "Kích thước mảnh ở các tầng là 15, 7, 3, 1: mỗi lần xóa trọng tâm, đường thẳng $2k + 1$ đỉnh tách thành hai mảnh $k$ đỉnh. Vậy có 4 tầng, đúng bằng $\\lfloor \\log_2 15 \\rfloor + 1$. Bẫy là nhầm với số mảnh ở tầng cuối (8) hoặc cho rằng số tầng lớn hơn $\\log_2 n$ nhiều."
+        },
+        {
+          "prompt": "Một bạn xóa mảng `cnt` bằng `fill(cnt, cnt + n + 1, 0)` tại **mỗi** trọng tâm (thay vì chỉ xóa các ô đã dùng). Cây có $n = 10^5$ đỉnh, mỗi đỉnh trở thành trọng tâm của một mảnh nào đó đúng một lần. Tổng số ô bị xóa trong toàn bộ quá trình xấp xỉ bao nhiêu?",
+          "choices": [
+            "Khoảng $1{,}7 \\cdot 10^6$, cỡ $n \\log n$",
+            "Khoảng $10^5$, cỡ $n$",
+            "Khoảng $10^{10}$, cỡ $n^2$"
+          ],
+          "answer": 2,
+          "explain": "Có $n$ trọng tâm và mỗi lần xóa $n + 1$ ô, nên tổng là $n(n + 1) \\approx 10^{10}$, vượt xa giới hạn thời gian dù thuật toán lẽ ra chạy trong $O(n \\log n)$. Chỉ xóa các ô đã dùng (có số lượng không quá kích thước mảnh) mới giữ được $O(n \\log n)$. Bẫy là tin rằng chỉ có $\\log n$ tầng nên chi phí vẫn nhỏ, quên rằng mỗi tầng có nhiều trọng tâm."
+        },
+        {
+          "prompt": "Cây đường thẳng 1-2-3-4-5-6-7. Phân rã trọng tâm: trọng tâm đầu tiên là 4; sau khi xóa 4, hai mảnh {1, 2, 3} và {5, 6, 7} có trọng tâm lần lượt là 2 và 6. Mỗi đường đi giữa hai đỉnh được xử lý tại trọng tâm bị xóa sớm nhất nằm trên đường đó. Đường đi giữa hai đỉnh 5 và 7 được xử lý tại trọng tâm nào?",
+          "choices": [
+            "5",
+            "4",
+            "6",
+            "7"
+          ],
+          "answer": 2,
+          "explain": "Đường 5-6-7 không chứa đỉnh 4, nên không được xử lý khi xóa 4; hai đỉnh vẫn cùng mảnh {5, 6, 7}. Mảnh này có trọng tâm 6 và đỉnh 6 nằm trên đường đó, nên cặp (5, 7) được xử lý tại 6. Bẫy là nghĩ mọi cặp đều được xử lý ở trọng tâm đầu tiên."
+        }
+      ]
+    },
+    {
+      "topic": "min-cost-flow",
+      "questions": [
+        {
+          "prompt": "Mạng 4 đỉnh, $s = 1$, $t = 4$. Mỗi cạnh ghi kèm (sức chứa, chi phí mỗi đơn vị): 1→2 (2, 2), 1→3 (1, 1), 2→3 (1, 1), 2→4 (1, 3), 3→4 (2, 2). Đẩy đúng 3 đơn vị từ $s$ tới $t$, tổng chi phí nhỏ nhất bằng bao nhiêu?",
+          "choices": [
+            "11",
+            "15",
+            "9",
+            "13"
+          ],
+          "answer": 3,
+          "explain": "Đường rẻ nhất là 1→3→4 với chi phí 3. Sau đó đường rẻ nhất còn lại là 1→2→4 hoặc 1→2→3→4, đều có chi phí 5, và cần cả hai để đủ 3 đơn vị: $3 + 5 + 5 = 13$. Bẫy là nhân 3 với chi phí 3 của đường rẻ nhất (9), quên rằng đường đó chỉ còn chứa được 1 đơn vị vì cạnh 1→3 đã đầy."
+        },
+        {
+          "prompt": "Bài phân công 3 người, 3 việc, mỗi người làm đúng một việc và mỗi việc có đúng một người. Chi phí người $i$ làm việc $j$ là $c_{i,j}$: hàng 1 là 7, 1, 2; hàng 2 là 1, 4, 4; hàng 3 là 6, 4, 7. Tổng chi phí nhỏ nhất bằng bao nhiêu?",
+          "choices": [
+            "9",
+            "4",
+            "6",
+            "7"
+          ],
+          "answer": 3,
+          "explain": "Phương án tốt nhất là người 1 làm việc 3 (chi phí 2), người 2 làm việc 1 (chi phí 1), người 3 làm việc 2 (chi phí 4), tổng 7; thử cả 6 hoán vị thì không có tổng nào nhỏ hơn. Các con số kia đều là bẫy: 4 là tổng giá trị nhỏ nhất theo cột, 6 là tổng giá trị nhỏ nhất theo hàng (đều bỏ qua việc mỗi việc chỉ có một người), 9 là tham lam theo từng người."
+        },
+        {
+          "prompt": "Trong cài đặt dùng thế năng của bài, xét mạng $s = 1$, $t = 4$, mỗi cạnh có sức chứa 1 và chi phí: 1→2 (1), 1→3 (3), 2→3 (1), 2→4 (3), 3→4 (1). Thế năng ban đầu $h = 0$ cho mọi đỉnh vì không có cạnh âm. Lượt 1, Dijkstra cho $d = [0, 1, 2, 3]$ ở các đỉnh 1, 2, 3, 4; ta cộng $d$ vào $h$ rồi đẩy luồng theo đường 1→2→3→4. Chi phí rút gọn $w + h[u] - h[v]$ của cạnh ngược 3→2 (chi phí thật là $-1$) ở lượt 2 bằng bao nhiêu?",
+          "choices": [
+            "0",
+            "$-1$",
+            "1",
+            "2"
+          ],
+          "answer": 0,
+          "explain": "Sau lượt 1 ta có $h = [0, 1, 2, 3]$, nên chi phí rút gọn của 3→2 là $-1 + h[3] - h[2] = -1 + 2 - 1 = 0$. Cạnh nằm trên đường ngắn nhất có chi phí rút gọn 0, nên cạnh ngược của nó cũng bằng 0, không âm; nhờ đó Dijkstra vẫn đúng ở lượt sau. Bẫy là quên cộng thế năng và vẫn thấy cạnh âm $-1$."
+        },
+        {
+          "prompt": "Mạng 4 đỉnh, $s = 1$, $t = 4$. Mỗi cạnh ghi kèm (sức chứa, chi phí mỗi đơn vị): 1→2 (2, 1), 1→3 (2, 4), 2→4 (1, 2), 2→3 (1, 1), 3→4 (2, 3). Cho $k = 10^{18}$, tức đẩy tối đa có thể. Cặp (luồng đẩy được, tổng chi phí nhỏ nhất) là gì?",
+          "choices": [
+            "(3, 15)",
+            "(2, 8)",
+            "(4, 20)",
+            "(3, 12)"
+          ],
+          "answer": 0,
+          "explain": "Hai cạnh vào đích có sức chứa $1 + 2 = 3$ nên luồng cực đại chỉ là 3, không phải $10^{18}$. Các đường tăng luồng lần lượt là 1→2→4 (chi phí 3), 1→2→3→4 (chi phí $1 + 1 + 3 = 5$) và 1→3→4 (chi phí $4 + 3 = 7$), tổng $3 + 5 + 7 = 15$. Bẫy là dừng ở hai đường (2, 8) hoặc tưởng luồng có thể lớn hơn lát cắt."
+        }
+      ]
+    },
+    {
+      "topic": "virtual-tree",
+      "questions": [
+        {
+          "prompt": "Cây 10 đỉnh gốc 1 có các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 3-7, 5-8, 5-9, 7-10. Truy vấn có các đỉnh quan trọng $\\{4, 8, 9, 10\\}$. Cây ảo gồm các đỉnh quan trọng, LCA của các cặp đỉnh quan trọng và gốc 1. Cây ảo có bao nhiêu đỉnh?",
+          "choices": [
+            "9",
+            "7",
+            "6",
+            "8"
+          ],
+          "answer": 1,
+          "explain": "LCA(4, 8) = 2, LCA(8, 9) = 5, LCA(9, 10) = 1, và mọi cặp khác cho 2, 5 hoặc 1. Vậy cây ảo là {1, 2, 4, 5, 8, 9, 10}, gồm 7 đỉnh. Các đỉnh 3 và 7 không có mặt vì chỉ có một đỉnh quan trọng (10) nằm dưới chúng, không có chỗ rẽ nhánh. Bẫy là giữ cả các đỉnh trung gian trên đường từ 10 lên gốc."
+        },
+        {
+          "prompt": "Cùng cây 10 đỉnh gốc 1 (các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 3-7, 5-8, 5-9, 7-10), DFS duyệt đỉnh kề theo thứ tự tăng dần. Truy vấn là $\\{4, 8, 6, 10\\}$. Sau khi thêm LCA và gốc rồi xếp theo $\\mathit{tin}$, danh sách đỉnh của cây ảo là 1, 2, 4, 8, 3, 6, 10. Dựng cây ảo bằng ngăn xếp như bài, cha của đỉnh 10 trong cây ảo là đỉnh nào?",
+          "choices": [
+            "6",
+            "7",
+            "3",
+            "1"
+          ],
+          "answer": 2,
+          "explain": "Tới đỉnh 10, ngăn xếp đang chứa 1, 3, 6. Đỉnh 6 không phải tổ tiên của 10 nên bị rút ra, và đỉnh trên cùng là 3, tổ tiên gần nhất của 10 có trong cây ảo. Cha thật của 10 là 7 nhưng 7 không có trong cây ảo. Bẫy là nhầm cha trong cây ảo với cha trong cây gốc."
+        },
+        {
+          "prompt": "Một truy vấn có $k = 6$ đỉnh quan trọng, đôi một khác nhau và khác gốc. Danh sách đỉnh của cây ảo gồm các đỉnh quan trọng, LCA của $k - 1$ cặp kề nhau theo $\\mathit{tin}$, và gốc, sau khi bỏ đỉnh trùng. Danh sách này có nhiều nhất bao nhiêu đỉnh?",
+          "choices": [
+            "11",
+            "12",
+            "6",
+            "10"
+          ],
+          "answer": 1,
+          "explain": "Có $k = 6$ đỉnh quan trọng, nhiều nhất $k - 1 = 5$ LCA khác nhau và thêm gốc, tổng $6 + 5 + 1 = 12$. Con số này đạt được khi các LCA đôi một khác nhau và gốc không phải là LCA của cặp nào (ví dụ gốc chỉ có một con). Bẫy là quên cộng gốc (ra 11) hoặc tưởng số LCA có thể nhiều hơn $k - 1$."
+        },
+        {
+          "prompt": "Cây gốc 1 có các cạnh kèm trọng số: 1-2 (5), 1-3 (2), 2-4 (4), 2-5 (3), 3-6 (7), 3-7 (1). Truy vấn có các đỉnh quan trọng $\\{2, 4, 6\\}$; cần cắt các cạnh có tổng trọng số nhỏ nhất để không đỉnh quan trọng nào còn nối với gốc. Dùng quy hoạch động của bài trên cây ảo: $\\mathit{mn}[v]$ là trọng số cạnh nhẹ nhất trên đường từ gốc xuống $v$, đỉnh quan trọng có $\\mathit{dp}[v] = \\mathit{mn}[v]$. Đáp số là bao nhiêu?",
+          "choices": [
+            "9",
+            "7",
+            "11",
+            "5"
+          ],
+          "answer": 1,
+          "explain": "Cây ảo gồm {1, 2, 4, 6}: cha ảo của 2 là 1, của 4 là 2, của 6 là 1. Ta có $\\mathit{mn}[2] = 5$ và $\\mathit{mn}[6] = \\min(2, 7) = 2$. Đỉnh 2 là đỉnh quan trọng nên $\\mathit{dp}[2] = 5$ và bỏ qua đỉnh 4 nằm dưới nó (cắt cạnh 1-2 đã tách cả 4). Đáp số là tổng $\\mathit{dp}$ của các con của gốc: $5 + 2 = 7$, ứng với việc cắt 1-2 và 1-3. Bẫy là cộng cả $\\mathit{dp}[4] = 4$, ra $5 + 4 + 2 = 11$."
+        }
+      ]
+    }
+  ]
+}

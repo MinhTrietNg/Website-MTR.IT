@@ -1,0 +1,831 @@
+{
+  "quizzes": [
+    {
+      "topic": "divisors-primes",
+      "questions": [
+        {
+          "prompt": "Phân tích $360 = 2^3 \\cdot 3^2 \\cdot 5$. Số ước nguyên dương của 360 là bao nhiêu?",
+          "choices": [
+            "6",
+            "12",
+            "18",
+            "24"
+          ],
+          "answer": 3,
+          "explain": "Số ước là $(3+1)(2+1)(1+1) = 24$. Bẫy hay gặp: nhân các số mũ mà quên cộng 1, được $3 \\cdot 2 \\cdot 1 = 6$."
+        },
+        {
+          "prompt": "Số chữ số 0 tận cùng của $130!$ là bao nhiêu?",
+          "choices": [
+            "26",
+            "30",
+            "31",
+            "32"
+          ],
+          "answer": 3,
+          "explain": "Số chữ số 0 bằng số mũ của 5 trong $130!$, tính theo công thức Legendre: $26 + 5 + 1 = 32$. Bẫy: chỉ lấy $\\lfloor 130/5 \\rfloor = 26$ mà bỏ các bội của 25 và 125."
+        },
+        {
+          "prompt": "Có bao nhiêu số chia hết cho 7 trong đoạn $[14, 100]$?",
+          "choices": [
+            "12",
+            "13",
+            "14",
+            "15"
+          ],
+          "answer": 1,
+          "explain": "Dùng $\\lfloor 100/7 \\rfloor - \\lfloor 13/7 \\rfloor = 14 - 1 = 13$ (các số 14, 21, ..., 98). Bẫy: trừ $\\lfloor 14/7 \\rfloor = 2$ thì mất chính số 14 và ra 12."
+        },
+        {
+          "prompt": "Một bạn đếm ước của $n$ bằng `for (long long d = 1; d * d <= n; d++) if (n % d == 0) dem += 2;`. Với $n = 36$, giá trị `dem` in ra là bao nhiêu?",
+          "choices": [
+            "8",
+            "9",
+            "10",
+            "12"
+          ],
+          "answer": 2,
+          "explain": "Các $d = 1, 2, 3, 4, 6$ đều chia hết 36, nên `dem` tăng 5 lần, mỗi lần 2, ra 10. Thực tế 36 có 9 ước vì $d = 6$ ghép cặp với chính nó; phải cộng 1 khi $d \\cdot d = n$."
+        }
+      ]
+    },
+    {
+      "topic": "gcd-lcm",
+      "questions": [
+        {
+          "prompt": "Dùng thuật toán Euclid tính $\\gcd(252, 198)$.",
+          "choices": [
+            "6",
+            "9",
+            "18",
+            "36"
+          ],
+          "answer": 2,
+          "explain": "Các bước: $252 \\bmod 198 = 54$, $198 \\bmod 54 = 36$, $54 \\bmod 36 = 18$, $36 \\bmod 18 = 0$, nên ƯCLN là 18. Các số 6 và 9 là ước chung nhưng chưa lớn nhất; 36 chia hết 252 nhưng không chia hết 198."
+        },
+        {
+          "prompt": "BCNN của 84 và 90 bằng bao nhiêu?",
+          "choices": [
+            "180",
+            "630",
+            "1260",
+            "7560"
+          ],
+          "answer": 2,
+          "explain": "Có $\\gcd(84, 90) = 6$ nên BCNN là $84 / 6 \\cdot 90 = 1260$. Bẫy: 7560 là tích $84 \\cdot 90$, chưa chia cho ƯCLN."
+        },
+        {
+          "prompt": "Trong các số từ 1 đến 100, có bao nhiêu số chia hết cho 4 hoặc chia hết cho 6?",
+          "choices": [
+            "25",
+            "33",
+            "37",
+            "41"
+          ],
+          "answer": 1,
+          "explain": "Có 25 bội của 4, 16 bội của 6 và phần giao là bội của BCNN(4, 6) = 12, tức 8 số: $25 + 16 - 8 = 33$. Bẫy: trừ bội của tích $4 \\cdot 6 = 24$ (chỉ 4 số) thì ra 37."
+        },
+        {
+          "prompt": "Một chương trình tính ƯCLN của cả dãy khởi tạo `g = 1` rồi gán `g = gcd(g, a[i])` cho từng phần tử. Với dãy 12, 18, 30, chương trình in ra giá trị nào và ƯCLN thật là bao nhiêu?",
+          "choices": [
+            "In ra 6, ƯCLN thật là 6",
+            "In ra 1, ƯCLN thật là 6",
+            "In ra 6, ƯCLN thật là 1",
+            "In ra 1, ƯCLN thật là 1"
+          ],
+          "answer": 1,
+          "explain": "$\\gcd(1, x) = 1$ với mọi $x$ nên `g` kẹt ở 1, trong khi ƯCLN thật của 12, 18, 30 là 6. Phải khởi tạo `g = 0` vì $\\gcd(0, x) = x$."
+        }
+      ]
+    },
+    {
+      "topic": "sieve",
+      "questions": [
+        {
+          "prompt": "Sàng Eratosthenes với $N = 100$ có vòng ngoài `for (p = 2; p * p <= N; p++) if (!comp[p]) ...` và gạch các bội bắt đầu từ $p^2$. Có bao nhiêu giá trị $p$ thực sự đi gạch bội?",
+          "choices": [
+            "4",
+            "5",
+            "10",
+            "25"
+          ],
+          "answer": 0,
+          "explain": "Chỉ các số nguyên tố $p$ với $p^2 \\le 100$ mới gạch: $p = 2, 3, 5, 7$, tức 4 giá trị. Bẫy: 25 là số các số nguyên tố không vượt quá 100, không phải số lần gạch."
+        },
+        {
+          "prompt": "Mảng cộng dồn `pre[x]` là số các số nguyên tố không vượt quá $x$. Biết `pre[50] = 15` và `pre[22] = 8`. Số các số nguyên tố trong đoạn $[23, 50]$ là bao nhiêu?",
+          "choices": [
+            "6",
+            "7",
+            "8",
+            "15"
+          ],
+          "answer": 1,
+          "explain": "Dùng `pre[50] - pre[22] = 7`, gồm 23, 29, 31, 37, 41, 43, 47. Bẫy: viết `pre[b] - pre[a]` sẽ loại mất $a = 23$ khi $a$ là số nguyên tố, ra 6."
+        },
+        {
+          "prompt": "Có $10^6$ truy vấn, mỗi truy vấn cho một số $x \\le 10^7$ và hỏi $x$ có phải số nguyên tố không. Cách nào phù hợp nhất?",
+          "choices": [
+            "Sàng một lần tới $10^7$ rồi tra mảng, mỗi truy vấn $O(1)$",
+            "Chia thử tới $\\sqrt{x}$ cho từng truy vấn, tổng cỡ $3 \\cdot 10^9$ phép chia",
+            "Chạy lại sàng tới $10^7$ cho từng truy vấn"
+          ],
+          "answer": 0,
+          "explain": "Sàng một lần mất cỡ $O(N \\log \\log N)$ với $N = 10^7$ rồi mọi truy vấn là tra mảng. Chia thử cần khoảng $\\sqrt{x} \\approx 3162$ phép chia mỗi số, tổng cỡ $3 \\cdot 10^9$ nên quá chậm; chạy lại sàng mỗi lần còn tệ hơn nhiều."
+        },
+        {
+          "prompt": "Sàng đếm ước chạy `for d = 1..N: for (j = d; j <= N; j += d) cnt[j]++`. Với $N = 10$, lệnh `cnt[j]++` được thực hiện tất cả bao nhiêu lần?",
+          "choices": [
+            "10",
+            "27",
+            "55",
+            "100"
+          ],
+          "answer": 1,
+          "explain": "Số lần là $\\sum_{d=1}^{10} \\lfloor 10/d \\rfloor = 10+5+3+2+2+1+1+1+1+1 = 27$, bằng tổng số ước của các số từ 1 đến 10. Tổng này tăng cỡ $N \\ln N$, nên sàng đếm ước chỉ hợp với $N$ cỡ vài triệu."
+        }
+      ]
+    },
+    {
+      "topic": "big-numbers",
+      "questions": [
+        {
+          "prompt": "Tính $123456789 \\bmod 7$ bằng cách đi từ trái sang phải, mỗi chữ số $d$ cập nhật `r = (r * 10 + d) % 7`. Kết quả cuối là bao nhiêu?",
+          "choices": [
+            "0",
+            "1",
+            "3",
+            "5"
+          ],
+          "answer": 1,
+          "explain": "Dãy `r` lần lượt là 1, 5, 4, 2, 4, 4, 5, 2, 1, nên kết quả là 1. Bẫy: 3 là tổng chữ số 45 chia 7 dư 3, quy tắc \"tổng chữ số\" chỉ đúng với 3 và 9, không đúng với 7."
+        },
+        {
+          "prompt": "Hai số 25 và 47 lưu từ hàng đơn vị: `a = {5, 2}`, `b = {7, 4}`. Sau vòng `c[i + j] += a[i] * b[j]` nhưng trước khi xử lý nhớ, `c[1]` bằng bao nhiêu?",
+          "choices": [
+            "8",
+            "14",
+            "20",
+            "34"
+          ],
+          "answer": 3,
+          "explain": "`c[1]` gom mọi cặp có $i + j = 1$: $a[0] \\cdot b[1] + a[1] \\cdot b[0] = 5 \\cdot 4 + 2 \\cdot 7 = 34$. Bẫy: chỉ cộng một trong hai tích (20 hoặc 14). Sau khi xử lý nhớ, mảng cho 1175 = $25 \\cdot 47$."
+        },
+        {
+          "prompt": "Tích của một số có $n$ chữ số và một số có $m$ chữ số có nhiều nhất bao nhiêu chữ số?",
+          "choices": [
+            "$n + m - 1$",
+            "$n \\cdot m$",
+            "$n + m$",
+            "$\\max(n, m) + 1$"
+          ],
+          "answer": 2,
+          "explain": "Tích nhỏ hơn $10^n \\cdot 10^m = 10^{n+m}$ nên có tối đa $n + m$ chữ số, và đạt được, chẳng hạn $99 \\cdot 99 = 9801$ có 4 chữ số. Bẫy: nhiều ví dụ như $10 \\cdot 10 = 100$ chỉ có $n + m - 1$ chữ số."
+        },
+        {
+          "prompt": "Nhân số lớn (mỗi phần tử mảng là một chữ số 0 đến 9) với $k \\le 10^9$ theo `cur = a[i] * k + carry`. Biến `cur` nên có kiểu nào?",
+          "choices": [
+            "`int`",
+            "`long long`",
+            "`unsigned int`"
+          ],
+          "answer": 1,
+          "explain": "`a[i] * k` tới $9 \\cdot 10^9$, cộng thêm nhớ gần $10^9$ thì `cur` cỡ $10^{10}$, vượt cả `unsigned int` (khoảng $4{,}29 \\cdot 10^9$) lẫn `int` (khoảng $2{,}15 \\cdot 10^9$). Chỉ `long long` chứa vừa."
+        }
+      ]
+    },
+    {
+      "topic": "coordinate-geometry",
+      "questions": [
+        {
+          "prompt": "Tam giác có đỉnh $A(1, 1)$, $B(5, 2)$, $C(3, 6)$. Hai lần diện tích của nó (tính bằng tích có hướng rồi lấy trị tuyệt đối) bằng bao nhiêu?",
+          "choices": [
+            "9",
+            "16",
+            "18",
+            "22"
+          ],
+          "answer": 2,
+          "explain": "$2S = |(5-1)(6-1) - (3-1)(2-1)| = |20 - 2| = 18$, nên diện tích thật là 9. Bẫy: đề hỏi hai lần diện tích, trả lời 9 là quên nhân đôi (hoặc ngược lại)."
+        },
+        {
+          "prompt": "Hình chữ nhật $R_1$ có hai góc đối là $(0, 0)$ và $(6, 5)$; $R_2$ có hai góc đối là $(4, 2)$ và $(10, 9)$. Diện tích hợp của hai hình (phần chung chỉ tính một lần) là bao nhiêu?",
+          "choices": [
+            "60",
+            "66",
+            "72",
+            "78"
+          ],
+          "answer": 1,
+          "explain": "Phần giao có $x$ từ 4 tới 6 (rộng 2) và $y$ từ 2 tới 5 (cao 3), diện tích 6. Hợp là $30 + 42 - 6 = 66$. Bẫy: quên trừ phần giao, ra $30 + 42 = 72$."
+        },
+        {
+          "prompt": "Bộ ba điểm nào sau đây thẳng hàng?",
+          "choices": [
+            "$(0, 0)$, $(2, 3)$, $(5, 7)$",
+            "$(0, 0)$, $(3, 2)$, $(6, 5)$",
+            "$(2, 1)$, $(5, 3)$, $(8, 6)$",
+            "$(1, 1)$, $(4, 5)$, $(7, 9)$"
+          ],
+          "answer": 3,
+          "explain": "Với $(1,1), (4,5), (7,9)$: $2S = (4-1)(9-1) - (7-1)(5-1) = 24 - 24 = 0$ nên thẳng hàng. Ba bộ còn lại cho $2S$ bằng 1, 3, 3 (khác 0) dù trông rất gần một đường thẳng."
+        },
+        {
+          "prompt": "Các tọa độ là số nguyên có $|x|, |y| \\le 10^9$. Để tính chính xác $2S = |(x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1)|$ nên dùng kiểu nào?",
+          "choices": [
+            "`int`, vì mỗi hiệu tọa độ chỉ tới $2 \\cdot 10^9$",
+            "`double`, vì sai số nhỏ không đáng kể",
+            "`long long`"
+          ],
+          "answer": 2,
+          "explain": "Mỗi tích tới $4 \\cdot 10^{18}$ và hiệu hai tích tới $8 \\cdot 10^{18}$, vẫn nhỏ hơn $9{,}22 \\cdot 10^{18}$ nên `long long` đủ. `int` tràn ở phép nhân dù mỗi hiệu còn vừa; `double` chỉ chính xác tới khoảng $9 \\cdot 10^{15}$ nên có thể làm hỏng phép so sánh với 0."
+        }
+      ]
+    },
+    {
+      "topic": "modular-arithmetic",
+      "questions": [
+        {
+          "prompt": "Cho $a, b$ nằm trong $[0, m)$. Biểu thức nào luôn cho $(a - b) \\bmod m$ trong đoạn $[0, m - 1]$, kể cả khi $a < b$ và khi $a \\ge b$?",
+          "choices": [
+            "`(a - b) % m`",
+            "`(a - b + m) % m`",
+            "`(a - b) % m + m`",
+            "`abs(a - b) % m`"
+          ],
+          "answer": 1,
+          "explain": "$a - b + m$ luôn nằm trong $[1, 2m - 1]$ nên không âm và `% m` cho kết quả trong $[0, m-1]$. `(a - b) % m` âm khi $a < b$; `(a - b) % m + m` cho 9 với $a = 5$, $b = 3$, $m = 7$ (vượt $m$); `abs` cho 2 thay vì 5 khi $a = 3$, $b = 5$, $m = 7$."
+        },
+        {
+          "prompt": "Tính $(2^{10} - 3^5) \\bmod 7$, quy ước kết quả nằm trong $[0, 6]$.",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 1,
+          "explain": "$2^{10} = 1024 \\equiv 2$ và $3^5 = 243 \\equiv 5 \\pmod 7$, nên hiệu là $2 - 5 = -3 \\equiv 4$. Bẫy: bỏ dấu âm, lấy 3."
+        },
+        {
+          "prompt": "Cho `int a = 100000, b = 100000;` và `const int MOD = 1000000007;`. Cách viết nào tính đúng $(a \\cdot b) \\bmod MOD$?",
+          "choices": [
+            "`a * b % MOD`",
+            "`(long long)(a * b) % MOD`",
+            "`1LL * a * b % MOD`",
+            "`a % MOD * (b % MOD)`"
+          ],
+          "answer": 2,
+          "explain": "`a * b` là $10^{10}$ vượt `int`; chỉ khi một thừa số được ép sang `long long` (`1LL * a`) trước khi nhân thì tích mới giữ nguyên. Ép kiểu sau khi nhân thì tràn đã xảy ra; `a % MOD` không đổi gì vì $a < MOD$ và phép nhân vẫn là `int`."
+        },
+        {
+          "prompt": "Đọc số 2024 lần lượt các chữ số 2, 0, 2, 4 với `r = (10 * r + d) % 7`, bắt đầu từ `r = 0`. Giá trị `r` sau chữ số cuối là bao nhiêu?",
+          "choices": [
+            "1",
+            "2",
+            "4",
+            "6"
+          ],
+          "answer": 0,
+          "explain": "`r` lần lượt là 2, 6, 6, 1: $20 \\bmod 7 = 6$, $62 \\bmod 7 = 6$, $64 \\bmod 7 = 1$. Kiểm: $2024 = 7 \\cdot 289 + 1$. Bẫy: dừng sớm sau chữ số thứ ba, được 6."
+        }
+      ]
+    },
+    {
+      "topic": "fast-power",
+      "questions": [
+        {
+          "prompt": "Tính $3^{13} \\bmod 1000$.",
+          "choices": [
+            "323",
+            "243",
+            "441",
+            "683"
+          ],
+          "answer": 0,
+          "explain": "Có $13 = 8 + 4 + 1$. $3^8 = 6561 \\equiv 561$, $3^4 = 81$, $3^1 = 3$, nên $561 \\cdot 81 = 45441 \\equiv 441$ rồi $441 \\cdot 3 = 1323 \\equiv 323$. Bẫy: bỏ sót một bit 1 của số mũ, ra 441 (thiếu $3^1$) hoặc 683 (thiếu $3^4$)."
+        },
+        {
+          "prompt": "Bản lặp `while (b > 0) { if (b & 1) res = res * a % m; a = a * a % m; b >>= 1; }` chạy với $b = 1000$. Vòng lặp chạy bao nhiêu lần và có bao nhiêu lần nhân vào `res`?",
+          "choices": [
+            "10 vòng, 4 lần nhân vào `res`",
+            "6 vòng, 10 lần nhân vào `res`",
+            "10 vòng, 6 lần nhân vào `res`",
+            "1000 vòng, 6 lần nhân vào `res`"
+          ],
+          "answer": 2,
+          "explain": "$1000 = 1111101000_2$ có 10 bit nên vòng lặp chạy 10 lần, trong đó 6 bit 1 làm `res` được nhân 6 lần. Bẫy: đếm nhầm số bit 0 (4 lần) hoặc nghĩ vòng lặp chạy theo giá trị $b$."
+        },
+        {
+          "prompt": "Hàm lũy thừa nhanh khởi tạo `res = 1` rồi chạy vòng lặp như thường. Với `power(5, 0, 1)` hàm trả về 1, nhưng đáp án đúng là 0 vì mọi số nguyên chia 1 dư 0. Sửa nào khắc phục đúng lỗi này?",
+          "choices": [
+            "Thêm `a %= m` ở đầu hàm",
+            "Dùng `__int128` cho `res`",
+            "Đổi điều kiện vòng lặp thành `b >= 0`",
+            "Đổi thành `res = 1 % m`"
+          ],
+          "answer": 3,
+          "explain": "Khi $b = 0$ vòng lặp không chạy nên `res` giữ giá trị khởi tạo; `1 % 1 = 0` sửa đúng. `a %= m` và `__int128` chỉ chống tràn, không đổi giá trị trả về khi $b = 0$; điều kiện `b >= 0` làm vòng lặp không bao giờ dừng."
+        },
+        {
+          "prompt": "Chữ số tận cùng của $7^{2024}$ là bao nhiêu (tức $7^{2024} \\bmod 10$)?",
+          "choices": [
+            "1",
+            "3",
+            "7",
+            "9"
+          ],
+          "answer": 0,
+          "explain": "Bình phương liên tiếp: $7^2 = 49 \\equiv 9$, $7^4 \\equiv 81 \\equiv 1 \\pmod{10}$. Vì $2024 = 4 \\cdot 506$ nên $7^{2024} = (7^4)^{506} \\equiv 1$. Bẫy: lấy chữ số của $7^1$ hoặc $7^2$ vì không để ý chu kỳ 4."
+        }
+      ]
+    },
+    {
+      "topic": "combinatorics",
+      "questions": [
+        {
+          "prompt": "Lớp có 7 bạn ứng cử. Chọn ra 3 bạn làm lớp trưởng, lớp phó và thủ quỹ (ba chức vụ khác nhau). Có bao nhiêu cách?",
+          "choices": [
+            "35",
+            "105",
+            "210",
+            "343"
+          ],
+          "answer": 2,
+          "explain": "Thứ tự quan trọng nên đây là chỉnh hợp: $7 \\cdot 6 \\cdot 5 = 210$. Bẫy: $\\binom{7}{3} = 35$ chỉ đúng khi ba bạn được chọn không phân chức vụ."
+        },
+        {
+          "prompt": "Mật khẩu gồm 1 chữ cái in hoa (26 chữ cái) rồi 2 chữ số khác nhau (từ 0 đến 9). Có bao nhiêu mật khẩu?",
+          "choices": [
+            "260",
+            "1170",
+            "2340",
+            "2600"
+          ],
+          "answer": 2,
+          "explain": "Quy tắc nhân: $26 \\cdot 10 \\cdot 9 = 2340$ (chữ số thứ hai khác chữ số thứ nhất nên còn 9 lựa chọn). Bẫy: 2600 quên điều kiện khác nhau; 1170 nhầm hai chữ số thành tổ hợp (không thứ tự)."
+        },
+        {
+          "prompt": "Hàng $n = 8$ của tam giác Pascal là 1, 8, 28, 56, 70, 56, 28, 8, 1 (ứng với $k = 0, 1, ..., 8$). Dùng công thức Pascal, $\\binom{9}{4}$ bằng bao nhiêu?",
+          "choices": [
+            "112",
+            "126",
+            "140",
+            "252"
+          ],
+          "answer": 1,
+          "explain": "$\\binom{9}{4} = \\binom{8}{3} + \\binom{8}{4} = 56 + 70 = 126$. Bẫy: lấy nhầm hai số cùng cột, như $70 + 70 = 140$ hay $56 + 56 = 112$."
+        },
+        {
+          "prompt": "Giá trị $n$ lớn nhất để $n!$ còn vừa kiểu `long long` có dấu (tối đa khoảng $9{,}22 \\cdot 10^{18}$) là bao nhiêu?",
+          "choices": [
+            "12",
+            "20",
+            "21",
+            "25"
+          ],
+          "answer": 1,
+          "explain": "$20! = 2432902008176640000 \\approx 2{,}4 \\cdot 10^{18}$ vừa, còn $21! \\approx 5{,}1 \\cdot 10^{19}$ đã tràn. Vì thế tính $\\binom{n}{k}$ bằng cách tính $n!$ rồi chia sai từ $n = 21$; phải dùng Pascal hoặc nghịch đảo modulo. Con số 12 là giới hạn của `int`."
+        }
+      ]
+    },
+    {
+      "topic": "modular-inverse",
+      "questions": [
+        {
+          "prompt": "Nghịch đảo của 7 theo modulo 11 (số $x$ trong $[1, 10]$ thỏa $7x \\equiv 1 \\pmod{11}$) là bao nhiêu?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "8"
+          ],
+          "answer": 3,
+          "explain": "$7 \\cdot 8 = 56 = 5 \\cdot 11 + 1$ nên $7^{-1} \\equiv 8$. Các lựa chọn khác cho $7 \\cdot 3 = 21 \\equiv 10$, $7 \\cdot 4 = 28 \\equiv 6$, $7 \\cdot 5 = 35 \\equiv 2$, đều khác 1. Cũng có thể tính $7^{9} \\bmod 11 = 8$ bằng Fermat."
+        },
+        {
+          "prompt": "Một bạn tính nghịch đảo của 2 theo modulo $m = 15$ bằng $2^{m-2} \\bmod 15 = 2^{13} \\bmod 15$ và được 2. Nghịch đảo modulo 15 thật sự của 2 là bao nhiêu?",
+          "choices": [
+            "2",
+            "7",
+            "8",
+            "13"
+          ],
+          "answer": 2,
+          "explain": "$2 \\cdot 8 = 16 \\equiv 1 \\pmod{15}$ nên nghịch đảo là 8. Định lý Fermat nhỏ chỉ dùng khi modulo là số nguyên tố; 15 không nguyên tố nên $2^{13} \\equiv 2$ vô nghĩa ($2 \\cdot 2 = 4 \\ne 1$)."
+        },
+        {
+          "prompt": "Với $p = 7$, biết $invFact[3] = 6$ (vì $3! = 6$ và $6 \\cdot 6 = 36 \\equiv 1$). Theo công thức đi lùi $invFact[i-1] = invFact[i] \\cdot i \\bmod p$, $invFact[2]$ bằng bao nhiêu?",
+          "choices": [
+            "2",
+            "3",
+            "4",
+            "6"
+          ],
+          "answer": 2,
+          "explain": "$invFact[2] = 6 \\cdot 3 = 18 \\equiv 4 \\pmod 7$. Kiểm: $2! = 2$ và $2 \\cdot 4 = 8 \\equiv 1$. Bẫy: nhầm $invFact[2]$ với $2!$ (tức 2) thay vì nghịch đảo của nó."
+        },
+        {
+          "prompt": "Cần tính $\\binom{a+b}{a} \\bmod (10^9 + 7)$ với $a, b \\le 10^6$, mọi truy vấn dùng `fact` và `invFact`. Mảng `fact` cần tối thiểu bao nhiêu phần tử để truy cập được mọi chỉ số cần dùng?",
+          "choices": [
+            "$10^6$",
+            "$2 \\cdot 10^6 + 1$",
+            "$10^6 + 1$",
+            "$2 \\cdot 10^6$"
+          ],
+          "answer": 1,
+          "explain": "Phải truy cập `fact[a + b]` với $a + b$ tới $2 \\cdot 10^6$, mà chỉ số bắt đầu từ 0 nên cần $2 \\cdot 10^6 + 1$ phần tử. Bẫy: chỉ dựa vào $\\max(a, b)$, hoặc quên cộng 1 cho chỉ số 0."
+        }
+      ]
+    },
+    {
+      "topic": "counting-techniques",
+      "questions": [
+        {
+          "prompt": "Chia 10 viên kẹo giống nhau cho 4 bạn sao cho mỗi bạn được ít nhất 1 viên. Có bao nhiêu cách?",
+          "choices": [
+            "84",
+            "120",
+            "210",
+            "286"
+          ],
+          "answer": 0,
+          "explain": "Mỗi bạn nhận trước 1 viên rồi chia 6 viên còn lại tự do, hay $\\binom{10-1}{4-1} = \\binom{9}{3} = 84$. Bẫy: $\\binom{13}{3} = 286$ là số cách khi cho phép có bạn nhận 0 viên."
+        },
+        {
+          "prompt": "Có bao nhiêu dãy ngoặc đúng gồm đúng 5 cặp ngoặc (số Catalan $C_5$)?",
+          "choices": [
+            "42",
+            "132",
+            "210",
+            "252"
+          ],
+          "answer": 0,
+          "explain": "$C_5 = \\binom{10}{5} / 6 = 252 / 6 = 42$. Bẫy: 252 là $\\binom{10}{5}$ chưa chia cho $n + 1$; 132 là $C_6$."
+        },
+        {
+          "prompt": "Lớp có 40 bạn, mỗi bạn sinh vào đúng một trong 12 tháng. Số $m$ lớn nhất mà ta chắc chắn có một tháng có ít nhất $m$ bạn là bao nhiêu?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "10"
+          ],
+          "answer": 1,
+          "explain": "Nếu mỗi tháng có tối đa 3 bạn thì lớp có tối đa 36 bạn, thiếu 4, nên có tháng từ 4 bạn trở lên. Không chắc có 5 bạn: 4 tháng 4 bạn và 8 tháng 3 bạn vẫn đủ 40. Bẫy: làm tròn xuống $\\lfloor 40/12 \\rfloor = 3$."
+        },
+        {
+          "prompt": "Với $p = 5$, dùng định lý Lucas tính $\\binom{12}{5} \\bmod 5$. Biết $12 = 22_5$ và $5 = 10_5$ trong cơ số 5.",
+          "choices": [
+            "0",
+            "1",
+            "2",
+            "4"
+          ],
+          "answer": 2,
+          "explain": "Lucas cho $\\binom{2}{1} \\cdot \\binom{2}{0} = 2 \\cdot 1 = 2$. Kiểm: $\\binom{12}{5} = 792 = 5 \\cdot 158 + 2$. Bẫy: dùng `fact[12]` với $p = 5$ thì `fact[12]` chia hết 5 và ra 0, vì $n \\ge p$."
+        }
+      ]
+    },
+    {
+      "topic": "inclusion-exclusion",
+      "questions": [
+        {
+          "prompt": "Có bao nhiêu số nguyên từ 1 đến 100 không chia hết cho cả 2, 3 và 5?",
+          "choices": [
+            "26",
+            "29",
+            "33",
+            "74"
+          ],
+          "answer": 0,
+          "explain": "Số chia hết ít nhất một trong ba số là $(50 + 33 + 20) - (16 + 10 + 6) + 3 = 74$, nên đáp án là $100 - 74 = 26$. Bẫy: 74 là số \"chia hết ít nhất một\", đảo mất vế; 29 là khi quên cộng số hạng giao ba tập."
+        },
+        {
+          "prompt": "Số hoán vị của $1..n$ không có điểm bất động thỏa $D(n) = (n-1)(D(n-1) + D(n-2))$. Biết $D(3) = 2$ và $D(4) = 9$, tính $D(5)$.",
+          "choices": [
+            "36",
+            "44",
+            "45",
+            "53"
+          ],
+          "answer": 1,
+          "explain": "$D(5) = 4 \\cdot (9 + 2) = 44$. Bẫy: quên số hạng $D(n-2)$ và tính $4 \\cdot 9 = 36$, hoặc nhầm hệ số $(n-1)$ thành $n$."
+        },
+        {
+          "prompt": "Có bao nhiêu cách điền 4 vị trí bằng các giá trị thuộc $\\{1, 2, 3\\}$ sao cho cả ba giá trị đều xuất hiện ít nhất một lần?",
+          "choices": [
+            "33",
+            "36",
+            "39",
+            "81"
+          ],
+          "answer": 1,
+          "explain": "Bao hàm loại trừ: $3^4 - 3 \\cdot 2^4 + 3 \\cdot 1^4 = 81 - 48 + 3 = 36$. Bẫy: dừng ở $81 - 48 = 33$ vì quên cộng lại các trường hợp thiếu cả hai giá trị."
+        },
+        {
+          "prompt": "Có bao nhiêu số nguyên từ 1 đến 60 chia hết cho ít nhất một trong các số 4, 6, 10? (Ba số này không đôi một nguyên tố cùng nhau.)",
+          "choices": [
+            "22",
+            "27",
+            "31",
+            "32"
+          ],
+          "answer": 0,
+          "explain": "Dùng BCNN cho các giao: $15 + 10 + 6 - \\lfloor 60/12 \\rfloor - \\lfloor 60/20 \\rfloor - \\lfloor 60/30 \\rfloor + \\lfloor 60/60 \\rfloor = 31 - 10 + 1 = 22$. Bẫy: dùng tích (24, 40, 60, 240) thay cho BCNN, ra 27."
+        }
+      ]
+    },
+    {
+      "topic": "spf-sieve",
+      "questions": [
+        {
+          "prompt": "Với mảng $spf$ đã sàng, ta phân tích 360 bằng cách lặp `x /= spf[x]` đến khi $x = 1$. Vòng lặp chạy bao nhiêu lần?",
+          "choices": [
+            "3",
+            "6",
+            "10",
+            "24"
+          ],
+          "answer": 1,
+          "explain": "Vì $360 = 2^3 \\cdot 3^2 \\cdot 5$ nên chuỗi là $360 \\to 180 \\to 90 \\to 45 \\to 15 \\to 5 \\to 1$, tức 6 lần, bằng tổng các số mũ. Bẫy: 3 là số ước nguyên tố khác nhau, 24 là số ước của 360."
+        },
+        {
+          "prompt": "Sàng đoạn $[L, R] = [5, 60]$ với $p = 7$. Theo công thức bội đầu tiên cần gạch $\\max(p^2, \\lceil L/p \\rceil \\cdot p)$, số bắt đầu gạch là bao nhiêu?",
+          "choices": [
+            "7",
+            "14",
+            "35",
+            "49"
+          ],
+          "answer": 3,
+          "explain": "$\\lceil 5/7 \\rceil \\cdot 7 = 7$ còn $p^2 = 49$, lấy max được 49. Nếu bắt đầu từ 7 ta gạch nhầm chính số nguyên tố 7, vì 7 nằm trong $[5, 60]$."
+        },
+        {
+          "prompt": "Cần đếm các số nguyên tố trong đoạn $[10^{12}, 10^{12} + 10^6]$. Cách nào chạy được với bộ nhớ và thời gian thông thường?",
+          "choices": [
+            "Sàng Eratosthenes cho mọi số từ 1 tới $10^{12} + 10^6$",
+            "Sàng các số nguyên tố tới $10^6$, rồi dùng chúng sàng đoạn $10^6 + 1$ phần tử",
+            "Dựng mảng $spf$ tới $10^{12}$ rồi tra cứu",
+            "Chia thử từng số trong đoạn cho mọi số nguyên tố tới $10^6$"
+          ],
+          "answer": 1,
+          "explain": "Hợp số không vượt quá $R \\approx 10^{12}$ có ước nguyên tố không vượt quá $\\sqrt{R} = 10^6$, nên chỉ cần các số nguyên tố tới $10^6$ và một mảng dài $10^6 + 1$. Hai cách đầu cần mảng cỡ $10^{12}$ phần tử; cách chia thử cần khoảng $10^{10}$ phép chia trở lên."
+        },
+        {
+          "prompt": "Trong sàng tuyến tính, với $i = 15$ ($spf[15] = 3$), vòng `for p in primes` chạy khi $p \\le spf[i]$ và gán `spf[i * p] = p`. Các hợp số nào được gán trong lần xử lý $i = 15$ (giả sử $N$ đủ lớn)?",
+          "choices": [
+            "30 và 45",
+            "30, 45 và 75",
+            "Chỉ 45",
+            "15, 30 và 45"
+          ],
+          "answer": 0,
+          "explain": "Các số nguyên tố $p \\le 3$ là 2 và 3, cho $30$ (với $spf = 2$) và $45$ (với $spf = 3$). Số 75 có $spf = 3$ nên được gán ở $i = 25$ (với $p = 3$), không phải ở $i = 15$, vì $5 > spf[15]$. Số 15 đã được gán từ trước."
+        }
+      ]
+    },
+    {
+      "topic": "euler-phi",
+      "questions": [
+        {
+          "prompt": "$\\varphi(60)$ bằng bao nhiêu?",
+          "choices": [
+            "16",
+            "20",
+            "24",
+            "30"
+          ],
+          "answer": 0,
+          "explain": "$60 = 2^2 \\cdot 3 \\cdot 5$ nên $\\varphi(60) = 60 \\cdot (1 - 1/2)(1 - 1/3)(1 - 1/5) = 60 \\cdot 1/2 \\cdot 2/3 \\cdot 4/5 = 16$. Bẫy: quên một thừa số nguyên tố (bỏ 5 được 20, bỏ 3 được 24)."
+        },
+        {
+          "prompt": "Có bao nhiêu cặp $(a, b)$ với $1 \\le a < b \\le 6$ và $\\gcd(a, b) = 1$?",
+          "choices": [
+            "10",
+            "11",
+            "12",
+            "15"
+          ],
+          "answer": 1,
+          "explain": "Số cặp là $\\varphi(2) + \\varphi(3) + ... + \\varphi(6) = 1 + 2 + 2 + 4 + 2 = 11$. Bẫy: 15 là tất cả các cặp $a < b$, chưa lọc theo nguyên tố cùng nhau; cộng cả $\\varphi(1) = 1$ sẽ ra 12."
+        },
+        {
+          "prompt": "Tính $2^{100} \\bmod 9$ bằng định lý Euler (vì $\\gcd(2, 9) = 1$ và $\\varphi(9) = 6$).",
+          "choices": [
+            "1",
+            "2",
+            "4",
+            "7"
+          ],
+          "answer": 3,
+          "explain": "$100 \\bmod 6 = 4$ nên $2^{100} \\equiv 2^4 = 16 \\equiv 7 \\pmod 9$. Bẫy: dừng ở số mũ đã rút gọn 4 mà quên tính tiếp $2^4 \\bmod 9$."
+        },
+        {
+          "prompt": "Một bạn muốn tính $6^6 \\bmod 9$ và rút gọn số mũ: $6 \\bmod \\varphi(9) = 6 \\bmod 6 = 0$ nên $6^6 \\equiv 6^0 = 1$. Giá trị đúng của $6^6 \\bmod 9$ là bao nhiêu?",
+          "choices": [
+            "0",
+            "1",
+            "3",
+            "6"
+          ],
+          "answer": 0,
+          "explain": "Vì $\\gcd(6, 9) = 3 \\ne 1$ nên không được rút gọn số mũ theo $\\varphi(9)$. Thực tế $6^2 = 36 \\equiv 0 \\pmod 9$ nên mọi lũy thừa từ bậc 2 trở lên đều dư 0, và $6^6 = 46656 = 9 \\cdot 5184$."
+        }
+      ]
+    },
+    {
+      "topic": "extended-euclid-crt",
+      "questions": [
+        {
+          "prompt": "Có bao nhiêu số $x$ trong đoạn $0 \\le x < 20$ thỏa $12x \\equiv 8 \\pmod{20}$?",
+          "choices": [
+            "0",
+            "1",
+            "2",
+            "4"
+          ],
+          "answer": 3,
+          "explain": "$g = \\gcd(12, 20) = 4$ chia hết 8 nên có nghiệm; chia ba số cho 4 được $3x \\equiv 2 \\pmod 5$, suy ra $x \\equiv 4 \\pmod 5$. Trong $[0, 20)$ có 4 nghiệm: 4, 9, 14, 19. Bẫy: nghĩ nghiệm luôn duy nhất như khi $\\gcd(a, m) = 1$."
+        },
+        {
+          "prompt": "Phương trình nào sau đây có nghiệm nguyên $(x, y)$?",
+          "choices": [
+            "$6x + 9y = 20$",
+            "$14x + 21y = 50$",
+            "$10x + 15y = 35$",
+            "$8x + 12y = 18$"
+          ],
+          "answer": 2,
+          "explain": "Phương trình $ax + by = c$ có nghiệm nguyên khi và chỉ khi $\\gcd(a, b) \\mid c$. Ở $10x + 15y = 35$ có $5 \\mid 35$. Các phương trình còn lại có ƯCLN lần lượt là 3, 7, 4 và đều không chia hết vế phải (20, 50, 18)."
+        },
+        {
+          "prompt": "Giải hệ $x \\equiv 3 \\pmod 7$ và $x \\equiv 4 \\pmod 9$. Nghiệm không âm nhỏ nhất là bao nhiêu?",
+          "choices": [
+            "13",
+            "25",
+            "31",
+            "38"
+          ],
+          "answer": 2,
+          "explain": "Đặt $x = 3 + 7t$, cần $7t \\equiv 1 \\pmod 9$ nên $t = 4$ và $x = 31$. Kiểm: $31 = 4 \\cdot 7 + 3 = 3 \\cdot 9 + 4$. Bẫy: 13 chỉ thỏa phương trình thứ hai, 38 chỉ thỏa phương trình thứ nhất."
+        },
+        {
+          "prompt": "Hàm `extgcd` trả về $x = -13$ là nghịch đảo của $a$ theo modulo $m = 5$. Giá trị nằm trong $[0, 4]$ biểu diễn cùng nghịch đảo đó là bao nhiêu?",
+          "choices": [
+            "-3",
+            "2",
+            "3",
+            "13"
+          ],
+          "answer": 1,
+          "explain": "$-13 = -15 + 2$ nên $-13 \\equiv 2 \\pmod 5$. Trong C++, `-13 % 5` cho $-3$ (âm, nằm ngoài $[0, 4]$); phải viết `((x % m) + m) % m`. Bẫy: lấy $|-13| \\bmod 5 = 3$, là nghịch đảo của số khác."
+        }
+      ]
+    },
+    {
+      "topic": "matrix-exponentiation",
+      "questions": [
+        {
+          "prompt": "Cho $F_1 = F_2 = 1$ và $F_n = F_{n-1} + F_{n-2}$. Với $M$ là ma trận có hai hàng $(1, 1)$ và $(1, 0)$, phần tử ở hàng 1, cột 1 của $M^6$ là bao nhiêu?",
+          "choices": [
+            "5",
+            "8",
+            "13",
+            "21"
+          ],
+          "answer": 2,
+          "explain": "$M^n$ có hai hàng $(F_{n+1}, F_n)$ và $(F_n, F_{n-1})$ nên phần tử hàng 1, cột 1 của $M^6$ là $F_7 = 13$. Bẫy: lệch chỉ số, lấy $F_6 = 8$."
+        },
+        {
+          "prompt": "Đồ thị đầy đủ 4 đỉnh (hai đỉnh khác nhau luôn có cạnh nối) có ma trận kề $A$. Số đường đi dài đúng 3 cạnh bắt đầu và kết thúc tại đỉnh 1, được phép đi qua lại một đỉnh nhiều lần, là phần tử $A^3[1][1]$. Giá trị đó bằng bao nhiêu?",
+          "choices": [
+            "3",
+            "6",
+            "9",
+            "12"
+          ],
+          "answer": 1,
+          "explain": "Đường đi có dạng $1 \\to u \\to v \\to 1$ với $u \\ne 1$, $v \\ne u$ và $v \\ne 1$ (vì đồ thị không có khuyên): $3 \\cdot 2 = 6$. Bẫy: quên điều kiện $v \\ne u$, ra $3 \\cdot 3 = 9$."
+        },
+        {
+          "prompt": "Dãy thỏa $a_n = 3 a_{n-1} - a_{n-2} + 5$. Đặt vector trạng thái $v_n = (a_n, a_{n-1}, 1)^T$ sao cho $v_n = M v_{n-1}$. Ma trận $M$ nào đúng?",
+          "choices": [
+            "Cỡ $2 \\times 2$, hàng 1 là $(3, -1)$",
+            "Cỡ $3 \\times 3$, hàng 1 là $(3, -1, 0)$",
+            "Cỡ $3 \\times 3$, hàng 1 là $(3, 5, -1)$",
+            "Cỡ $3 \\times 3$, hàng 1 là $(3, -1, 5)$"
+          ],
+          "answer": 3,
+          "explain": "Vì $a_n = 3 a_{n-1} - a_{n-2} + 5 \\cdot 1$ nên hàng 1 là $(3, -1, 5)$; hàng 2 là $(1, 0, 0)$ để chuyển $a_{n-1}$ xuống; hàng 3 là $(0, 0, 1)$ để giữ nguyên số 1. Hằng số cộng thêm buộc phải có phần tử 1 trong trạng thái."
+        },
+        {
+          "prompt": "Mỗi phần tử ma trận nhỏ hơn $10^9 + 7$ nên mỗi tích $A[i][k] \\cdot B[k][j]$ không vượt quá $(10^9 + 6)^2 \\approx 10^{18}$. Nếu cộng dồn các tích trong `long long` (tối đa $9{,}22 \\cdot 10^{18}$) và chỉ lấy modulo ở cuối, số tích lớn nhất cộng dồn mà chắc chắn không tràn là bao nhiêu?",
+          "choices": [
+            "9",
+            "10",
+            "100",
+            "1000"
+          ],
+          "answer": 0,
+          "explain": "9 tích cộng lại khoảng $9{,}0 \\cdot 10^{18}$, vẫn nhỏ hơn $9{,}22 \\cdot 10^{18}$; thêm tích thứ 10 thì khoảng $1{,}0 \\cdot 10^{19}$ và tràn. Với ma trận cỡ $k > 9$ phải lấy modulo sau mỗi phép cộng tích (hoặc cứ vài tích một lần)."
+        }
+      ]
+    },
+    {
+      "topic": "fft-ntt",
+      "questions": [
+        {
+          "prompt": "Nhân $(1 + 2x + 3x^2)$ với $(4 + 5x)$. Hệ số của $x^2$ trong tích là bao nhiêu?",
+          "choices": [
+            "10",
+            "12",
+            "15",
+            "22"
+          ],
+          "answer": 3,
+          "explain": "$c[2] = a[1] b[1] + a[2] b[0] = 2 \\cdot 5 + 3 \\cdot 4 = 22$. Tích đầy đủ là $4 + 13x + 22x^2 + 15x^3$. Bẫy: chỉ lấy một trong hai số hạng (10 hoặc 12); 15 là hệ số của $x^3$."
+        },
+        {
+          "prompt": "Đa thức $A$ có 600 hệ số, $B$ có 500 hệ số, nên tích có 1099 hệ số. Cỡ biến đổi $N$ (lũy thừa của 2) nhỏ nhất để NTT cho kết quả đúng là bao nhiêu?",
+          "choices": [
+            "512",
+            "1024",
+            "2048",
+            "4096"
+          ],
+          "answer": 2,
+          "explain": "Cần $N \\ge 600 + 500 - 1 = 1099$, và $1024 < 1099 < 2048$ nên $N = 2048$. Nếu chọn $N = 1024$ thì các hệ số cao cộng vòng vào hệ số thấp và sai kết quả; $N = 4096$ đúng nhưng chậm gấp đôi không cần thiết."
+        },
+        {
+          "prompt": "Hai mảng đánh dấu $a$, $b$ chỉ gồm các giá trị 0 hoặc 1, mỗi mảng dài $2 \\cdot 10^5$. Hệ số $c[k] = \\sum_{i+j=k} a[i] b[j]$ là số cặp có tổng chỉ số $k$. Chạy một lần NTT modulo $998244353$ thì $c[k]$ có đúng không?",
+          "choices": [
+            "Sai, vì $c[k]$ có thể tới $4 \\cdot 10^{10}$ (tổng số cặp) vượt modulo",
+            "Đúng, vì mỗi $c[k] \\le 2 \\cdot 10^5$ nhỏ hơn modulo nên không bị rút gọn",
+            "Đúng, vì NTT luôn cho kết quả chính xác với mọi hệ số"
+          ],
+          "answer": 1,
+          "explain": "$c[k]$ chỉ gom các cặp $(i, j)$ có $i + j = k$, nên tối đa $\\min(n, m) = 2 \\cdot 10^5$, nhỏ hơn $998244353$. Con số $4 \\cdot 10^{10}$ là tổng của mọi $c[k]$, không phải một hệ số. Nếu các phần tử $a_i$, $b_j$ lớn hơn thì hệ số thật mới có thể vượt modulo và NTT sai."
+        },
+        {
+          "prompt": "Số nguyên tố $p = 998244353 = 119 \\cdot 2^{23} + 1$. NTT cần $N$ là lũy thừa của 2 và $N \\mid p - 1$. $N$ lớn nhất có thể là bao nhiêu?",
+          "choices": [
+            "$2^{23}$",
+            "$2^{20}$",
+            "$2^{24}$",
+            "$2^{30}$"
+          ],
+          "answer": 0,
+          "explain": "$p - 1 = 119 \\cdot 2^{23}$ và 119 lẻ nên lũy thừa 2 lớn nhất chia hết $p - 1$ là $2^{23} = 8388608$. Vì vậy không thể nhân hai đa thức có tích tới $10^7$ hệ số bằng một lần NTT modulo này (cần $N = 2^{24}$)."
+        }
+      ]
+    },
+    {
+      "topic": "miller-rabin",
+      "questions": [
+        {
+          "prompt": "Kiểm tra $n = 341 = 11 \\cdot 31$ bằng Miller-Rabin với cơ số $a = 2$. Có $340 = 2^2 \\cdot 85$ và biết $2^{10} \\equiv 1 \\pmod{341}$. Kết luận nào đúng?",
+          "choices": [
+            "Hợp số: $2^{85} \\equiv 32$ và $2^{170} \\equiv 1$, không có số hạng nào bằng 1 ở đầu hoặc bằng $-1$",
+            "Nguyên tố, vì $2^{340} \\equiv 1 \\pmod{341}$ theo định lý Fermat nhỏ",
+            "Nguyên tố, vì $2^{170} \\equiv 1 \\pmod{341}$",
+            "Chưa kết luận được, cần thử thêm cơ số khác"
+          ],
+          "answer": 0,
+          "explain": "$2^{85} = 2^{80} \\cdot 2^5 \\equiv 32$ và $2^{170} \\equiv 1$; dãy 32, 1 không bắt đầu bằng 1 và không chứa $340 \\equiv -1$, nên $a = 2$ là chứng cứ hợp số. Fermat nhỏ chỉ là điều kiện cần: 341 vượt qua phép thử Fermat với cơ số 2 nhưng không qua Miller-Rabin."
+        },
+        {
+          "prompt": "Với $n$ cỡ $10^{18}$, phép nhân modulo `a * b % n` bằng `long long` bị tràn vì tích tới $10^{36}$. Cách nào cho kết quả đúng?",
+          "choices": [
+            "`a * b % n` với `unsigned long long`",
+            "`(a % n) * (b % n) % n` với `long long`",
+            "`(__int128)a * b % n`"
+          ],
+          "answer": 2,
+          "explain": "`__int128` chứa được số tới khoảng $1{,}7 \\cdot 10^{38}$ nên chứa vừa tích $10^{36}$. `unsigned long long` chỉ tới khoảng $1{,}8 \\cdot 10^{19}$ nên vẫn tràn; `a % n` không đổi gì vì $a, b < n$ và phép nhân sau đó vẫn tràn."
+        },
+        {
+          "prompt": "Pollard rho với $n = 91 = 7 \\cdot 13$, $f(x) = (x^2 + 1) \\bmod 91$, bắt đầu $x = y = 2$. Sau một vòng ($x$ đi 1 bước, $y$ đi 2 bước), giá trị $\\gcd(|x - y|, n)$ là bao nhiêu?",
+          "choices": [
+            "1",
+            "7",
+            "13",
+            "91"
+          ],
+          "answer": 1,
+          "explain": "$x = f(2) = 5$ và $y = f(f(2)) = f(5) = 26$, nên $|x - y| = 21$ và $\\gcd(21, 91) = 7$: đã tách được một ước của $n$. Nếu kết quả là 1 thì chạy tiếp; nếu là $n$ thì phải đổi hằng số $c$ trong $f$."
+        },
+        {
+          "prompt": "Dùng 12 cơ số nguyên tố từ 2 đến 37. Với $n = 31$ (số nguyên tố, cũng nằm trong danh sách cơ số), khi $a = 31$ ta có $a^d \\bmod n = 0$, không bằng 1 hay $n - 1$, và chương trình báo nhầm hợp số. Cách xử lý đúng là gì?",
+          "choices": [
+            "Coi mọi $n$ chia hết cho một cơ số là hợp số",
+            "Thêm cơ số 41 vào danh sách để bù",
+            "Bỏ qua cơ số $a$ nếu $a \\bmod n = 0$, hoặc chia thử các số nhỏ trước khi chạy Miller-Rabin"
+          ],
+          "answer": 2,
+          "explain": "Khi $n \\mid a$ thì $a^d \\equiv 0$, phép thử không mang thông tin gì về $n$, nên phải bỏ qua cơ số đó (hoặc xử lý riêng các $n$ nhỏ bằng chia thử). Coi $n$ chia hết cho cơ số là hợp số sẽ loại nhầm chính các số nguyên tố 2, 3, ..., 37; thêm cơ số mới không sửa được trường hợp $a = 31$."
+        }
+      ]
+    }
+  ]
+}
