@@ -1,0 +1,72 @@
+/**
+ * Lớp lưu trữ cục bộ dùng chung: kho bản ghi, hợp nhất, lịch ôn, sao lưu.
+ *
+ * Chưa nối vào giao diện; tiến độ hiện có vẫn do `src/lib/progress.ts` quản lý.
+ */
+export type {
+  Collection,
+  LiveRecord,
+  MergeStats,
+  RecordMeta,
+  StorageLike,
+  StoredRecord,
+  Tombstone,
+  Validator,
+} from './types';
+export { MemoryStorage, SafeStorage, defaultStorage, type StorageMode } from './storage';
+export { CLIENT_ID_KEY, createUuid, getOrCreateClientId, isUuid } from './ids';
+export { canonicalJson, compareVersions, diffStats, merge, pickWinner } from './merge';
+export {
+  COLLECTION_NAMES,
+  MISTAKE_KINDS,
+  MISTAKE_NOTE_MAX,
+  MISTAKE_SOURCES,
+  VALIDATORS,
+  quizResultId,
+  recordQuizAttempt,
+  validateMistake,
+  validateQuizResult,
+  validateReviewCard,
+  type CollectionMap,
+  type CollectionName,
+  type MistakeEntry,
+  type MistakeKind,
+  type MistakeSource,
+  type QuizResult,
+  type ReviewCard,
+  type ReviewRef,
+} from './collections';
+export {
+  DAY_MS,
+  REVIEW_LADDER_DAYS,
+  dueCards,
+  newReviewCard,
+  schedule,
+  type ReviewOutcome,
+} from './srs';
+export {
+  LEGACY_LAST_KEY,
+  LEGACY_PROGRESS_PREFIX,
+  readLegacyProgress,
+  type LegacyLastVisit,
+  type LegacyProgress,
+} from './legacy';
+export {
+  LocalStore,
+  SCHEMA_VERSION,
+  STORE_PREFIX,
+  StoreSchemaError,
+  collectionKey,
+  type LocalStoreOptions,
+} from './localStore';
+export {
+  BACKUP_FORMAT,
+  BACKUP_VERSION,
+  BackupError,
+  exportBackup,
+  importBackup,
+  parseBackup,
+  type Backup,
+  type BackupCollections,
+  type ImportReport,
+} from './backup';
