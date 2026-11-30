@@ -1,38 +1,29 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTopicQuiz } from '@/content/quizzes';
 import type { QuizQuestion } from '@/content/practice-types';
 import {
   checkQuestion,
   choiceStatus,
+  getLocalStore,
   initialQuizState,
   isFinished,
   nextQuestion,
   quizScore,
   readQuizResult,
+  recordQuizMistake,
   saveQuizResult,
   selectChoice,
-  type QuizStoreLike,
 } from '@/lib/quiz';
-import { LocalStore, type QuizResult } from '@/lib/store';
+import type { QuizResult } from '@/lib/store';
 import InlineText from './InlineText';
 import './TopicQuiz.css';
 
 /** Mã neo của phần câu hỏi, dùng cho mục lục "Trong bài này". */
 const SECTION_ID = 'cau-hoi';
 
-let storeCache: QuizStoreLike | null | undefined;
-
 /** Kho cục bộ dùng chung; không tạo được (trình duyệt chặn lưu trữ) thì `null`. */
-function getStore(): QuizStoreLike | null {
-  if (storeCache === undefined) {
-    try {
-      storeCache = new LocalStore();
-    } catch {
-      storeCache = null;
-    }
-  }
-  return storeCache;
-}
+const getStore = getLocalStore;
 
 function CheckIcon() {
   return (
@@ -108,6 +99,10 @@ function QuizRunner({ subjectId, topicId, questions }: RunnerProps) {
   const onCheck = () => {
     const next = checkQuestion(state, i);
     setState(next);
+    if (next !== state && next.selected[i] !== q.answer) {
+      // Trả lời sai: ghi vào sổ lỗi; lỗi lưu trữ bị nuốt trong hàm, không vỡ giao diện.
+      recordQuizMistake(getStore(), { subjectId, topicId, question: q }, Date.now());
+    }
     if (isFinished(next) && !isFinished(state)) {
       const { correct, total } = quizScore(questions, next);
       // Ghi lỗi vẫn trả kết quả; kho không tạo được thì bỏ qua lặng lẽ.
@@ -241,6 +236,18 @@ interface TopicQuizProps {
  */
 export default function TopicQuiz({ subjectId, topicId }: TopicQuizProps) {
   const questions = useTopicQuiz(subjectId, topicId);
+  const { hash } = useLocation();
+  const ready = !!questions && questions.length > 0;
+
+  // Liên kết tới `#cau-hoi` (từ trang tiến độ): khối nạp muộn nên tự cuộn khi đã hiện.
+  useEffect(() => {
+    if (!ready || hash !== `#${SECTION_ID}`) return;
+    const el = document.getElementById(SECTION_ID);
+    if (!el) return;
+    el.scrollIntoView({ block: 'start' });
+    el.focus({ preventScroll: true });
+  }, [ready, hash]);
+
   if (!questions || questions.length === 0) return null;
   return (
     <section

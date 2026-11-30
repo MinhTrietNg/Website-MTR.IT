@@ -1,0 +1,449 @@
+/* Trang "Tiến độ của tôi": một cột, vừa màn 360px, chỉ dùng token màu. */
+.pp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  max-width: calc(52rem + 2 * var(--container-pad));
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+
+.pp *,
+.pp *::before,
+.pp *::after {
+  min-width: 0;
+}
+
+.pp-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pp-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.pp-lead,
+.pp-note,
+.pp-hint,
+.pp-empty,
+.pp-count-line,
+.pp-total {
+  color: var(--text-muted);
+  max-width: 65ch;
+}
+
+.pp-total {
+  color: var(--text);
+}
+
+.pp-warn {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--text);
+}
+
+.pp-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pp-h2 {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+}
+
+.pp-h3 {
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+}
+
+/* ---------- Tiến độ theo chuyên đề ---------- */
+.pp-subjects,
+.pp-weak,
+.pp-mistakes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-subject {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.pp-subject__link,
+.pp-weak__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pp-subject__count {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pp-bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.pp-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ---------- Câu hỏi cuối bài ---------- */
+.pp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.pp-stat {
+  flex: 1 1 10rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pp-stat dt {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.pp-stat dd {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-weak__item {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-4) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pp-weak__meta {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Nút và ô nhập ---------- */
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.pp-btn:hover {
+  background: var(--surface-2);
+}
+
+.pp-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.pp-btn--primary {
+  border-color: var(--btn-primary);
+  background: var(--btn-primary);
+  color: var(--accent-on);
+}
+
+.pp-btn--primary:hover {
+  border-color: var(--btn-primary-hover);
+  background: var(--btn-primary-hover);
+}
+
+.pp-btn--danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.pp-btn--danger:hover {
+  background: var(--danger-soft);
+}
+
+.pp-btn--link {
+  padding-inline: var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.pp-btn--link:hover {
+  background: var(--accent-soft);
+}
+
+.pp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pp-field {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pp-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pp-input {
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.pp-textarea {
+  min-height: 7rem;
+  resize: vertical;
+  line-height: var(--lh-body);
+}
+
+.pp-count {
+  align-self: flex-end;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gần chạm giới hạn: thêm chữ đậm, không chỉ đổi màu. */
+.pp-count.is-low {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.pp-error,
+.pp-ok {
+  max-width: 65ch;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid currentColor;
+}
+
+.pp-error {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.pp-error::before {
+  content: 'Lỗi: ';
+  font-weight: 700;
+}
+
+.pp-ok {
+  color: var(--text);
+  background: var(--success-soft);
+  border-left-color: var(--success);
+}
+
+/* ---------- Sổ lỗi ---------- */
+.pp-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pp-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pp-form--inline {
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.pp-form__title {
+  font-size: var(--fs-base);
+}
+
+.pp-form__row,
+.pp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.pp-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+}
+
+.pp-notice:focus {
+  outline: none;
+}
+
+.pp-notice:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.pp-mistake {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pp-mistake__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.pp-mistake__title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pp-mistake__title a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--accent);
+}
+
+.pp-mistake__meta {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.pp-mistake__note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 65ch;
+}
+
+.pp-mistake__note.is-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Loại lỗi luôn hiện bằng chữ; viền khác kiểu chỉ là gợi ý thêm. */
+.pp-kind {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pp-kind--overflow,
+.pp-kind--complexity {
+  border-style: double;
+  border-width: 3px;
+}
+
+.pp-kind--edge-case,
+.pp-kind--misread {
+  border-style: dashed;
+}
+
+.pp-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+}
+
+.pp-confirm__q {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---------- Sao lưu ---------- */
+.pp-backup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (max-width: 767px) {
+  .pp {
+    gap: var(--space-6);
+    padding-top: var(--space-5);
+  }
+
+  .pp-actions .pp-btn {
+    flex: 1 1 auto;
+  }
+}

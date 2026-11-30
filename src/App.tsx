@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 
 const SubjectPage = lazy(() => import('./pages/SubjectPage'));
 const TopicPage = lazy(() => import('./pages/TopicPage'));
+const ProgressPage = lazy(() => import('./pages/ProgressPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/hoc/:subjectId" element={<SubjectPage />} />
           <Route path="/hoc/:subjectId/:topicId" element={<TopicPage />} />
+          <Route path="/tien-do" element={<ProgressPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

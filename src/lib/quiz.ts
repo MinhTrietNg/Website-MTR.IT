@@ -4,11 +4,37 @@
  */
 import type { QuizQuestion, TopicQuiz } from '@/content/practice-types';
 import {
+  LocalStore,
+  MISTAKE_NOTE_MAX,
   quizResultId,
   recordQuizAttempt,
   type CollectionMap,
+  type MistakeEntry,
   type QuizResult,
 } from '@/lib/store';
+
+/* ---------- Kho dùng chung ---------- */
+
+let sharedStore: LocalStore | null | undefined;
+
+/**
+ * Kho cục bộ dùng chung cho câu hỏi cuối bài và trang tiến độ.
+ *
+ * Returns
+ * -------
+ * LocalStore or None
+ *     `null` khi không tạo được kho (môi trường chặn lưu trữ hoàn toàn).
+ */
+export function getLocalStore(): LocalStore | null {
+  if (sharedStore === undefined) {
+    try {
+      sharedStore = new LocalStore();
+    } catch {
+      sharedStore = null;
+    }
+  }
+  return sharedStore;
+}
 
 /* ---------- Dữ liệu ---------- */
 
@@ -176,4 +202,95 @@ export function saveQuizResult(
     // Lưu thất bại không chặn giao diện: vẫn trả kết quả vừa tính.
   }
   return next;
+}
+
+/* ---------- Tự ghi sổ lỗi khi trả lời sai ---------- */
+
+/** Phần của `LocalStore` mà việc ghi sổ lỗi dùng. */
+export interface MistakeStoreLike {
+  get(name: 'mistakes', id: string): MistakeEntry | undefined;
+  put(name: 'mistakes', id: string, data: MistakeEntry): unknown;
+}
+
+/** Tiền tố id của mục sổ lỗi sinh từ câu hỏi cuối bài. */
+export const QUIZ_MISTAKE_PREFIX = 'quiz:';
+
+/** Băm FNV-1a 32 bit, viết cơ số 36; đủ để phân biệt các câu trong một chủ đề. */
+function shortHash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * Id cố định của mục sổ lỗi cho một câu hỏi.
+ *
+ * Băm theo đề câu hỏi (không theo thứ tự) nên đổi thứ tự câu trong tệp vẫn
+ * trỏ đúng mục cũ; làm lại và sai lần nữa chỉ cập nhật, không thêm mục mới.
+ */
+export function quizMistakeId(
+  subjectId: string,
+  topicId: string,
+  prompt: string,
+): string {
+  return `${QUIZ_MISTAKE_PREFIX}${subjectId}/${topicId}:${shortHash(prompt)}`;
+}
+
+/** Cắt chuỗi về tối đa `max` ký tự, thêm dấu ba chấm khi bị cắt. */
+export function clip(text: string, max: number): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.length <= max ? t : `${t.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
+}
+
+/** Bỏ dấu in đậm `**` để ghi chú đọc được dạng chữ thường. */
+function plain(text: string): string {
+  return text.replace(/\*\*/g, '');
+}
+
+/** Ghi chú mặc định: đề rút gọn và đáp án đúng; luôn trong giới hạn độ dài. */
+export function quizMistakeNote(question: QuizQuestion): string {
+  const prompt = clip(plain(question.prompt), 240);
+  const answer = clip(plain(question.choices[question.answer] ?? ''), 160);
+  return clip(`Câu hỏi: ${prompt}\nĐáp án đúng: ${answer}`, MISTAKE_NOTE_MAX);
+}
+
+/**
+ * Ghi (hoặc cập nhật) mục sổ lỗi cho một câu trả lời sai.
+ *
+ * Mục đã có cho đúng câu đó giữ nguyên loại lỗi, ghi chú (có thể người học
+ * đã sửa) và thời điểm tạo; chỉ ghi lại để đưa mục lên đầu danh sách.
+ * Mục đã xóa thì tạo lại như mới.
+ *
+ * Returns
+ * -------
+ * str or None
+ *     Id mục; `null` khi không có kho hoặc ghi thất bại (không ném).
+ */
+export function recordQuizMistake(
+  store: MistakeStoreLike | null,
+  info: { subjectId: string; topicId: string; question: QuizQuestion },
+  now: number,
+): string | null {
+  if (!store) return null;
+  const id = quizMistakeId(info.subjectId, info.topicId, info.question.prompt);
+  try {
+    const prev = store.get('mistakes', id);
+    const entry: MistakeEntry = prev
+      ? { ...prev }
+      : {
+          topicId: info.topicId,
+          problemKey: id,
+          kind: 'other',
+          note: quizMistakeNote(info.question),
+          source: 'quiz',
+          createdAt: now,
+        };
+    store.put('mistakes', id, entry);
+    return id;
+  } catch {
+    return null;
+  }
 }

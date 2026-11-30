@@ -127,6 +127,10 @@ export function parseBackup(input: unknown): { backup: Backup; rejected: number 
   if (version > BACKUP_VERSION) {
     throw new BackupError(`Tệp sao lưu phiên bản ${version} mới hơn ${BACKUP_VERSION}.`);
   }
+  // Thiếu hẳn phần dữ liệu thì coi là tệp rỗng; có mà sai kiểu thì là tệp hỏng.
+  if (value.collections !== undefined && !isPlainObject(value.collections)) {
+    throw new BackupError('Tệp sao lưu sai cấu trúc.');
+  }
   const raw = isPlainObject(value.collections) ? value.collections : {};
   const quiz = parseOne('quizResults', raw.quizResults);
   const mistakes = parseOne('mistakes', raw.mistakes);
