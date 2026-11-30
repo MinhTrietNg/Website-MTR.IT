@@ -116,17 +116,15 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   const descRef = useRef<HTMLDivElement>(null);
   const [descMore, setDescMore] = useState(false);
 
-  // Hộp mô tả cao theo câu dài nhất của cả trace (đo theo bề ngang hiện tại, cố định
-  // suốt trace nên không nhảy), trong giới hạn 64–150px.
+  // Hộp mô tả cao theo phân vị PLAYER.descQuantile chiều cao các câu của cả trace (đo
+  // theo bề ngang hiện tại, cố định suốt trace nên không nhảy), làm tròn theo số dòng
+  // trọn vẹn. Câu dài hiếm gặp cuộn trong hộp, đáy mờ báo còn chữ; câu ngắn căn giữa dọc.
   const measureRef = useRef<HTMLDivElement>(null);
   const descSize = useElementSize(descRef);
   const [stepH, setStepH] = useState<number | null>(null);
-  const longest = useMemo(() => {
+  const descTexts = useMemo(() => {
     if (!Array.isArray(trace)) return [] as string[];
-    return [...trace]
-      .map((s) => s.description)
-      .sort((a, b) => b.length - a.length)
-      .slice(0, 6);
+    return [...new Set(trace.map((s) => s.description))];
   }, [trace]);
   useLayoutEffect(() => {
     const m = measureRef.current;
@@ -135,23 +133,30 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     const p = m.querySelector('p');
     if (!p) return;
     const hint = m.querySelector<HTMLElement>('.viz-player__hint');
-    let max = 0;
+    const hs: number[] = [];
     if (hint) hint.style.display = 'none';
-    for (const text of longest) {
+    for (const text of descTexts) {
       p.textContent = text;
-      max = Math.max(max, m.scrollHeight);
+      hs.push(m.scrollHeight);
     }
     // Bước 0 có thêm dòng gợi ý phím: đo cả mô tả bước 0 lẫn dòng gợi ý.
     if (hint && Array.isArray(trace) && trace.length > 0) {
       hint.style.display = '';
       p.textContent = trace[0].description;
-      max = Math.max(max, m.scrollHeight);
+      hs.push(m.scrollHeight);
     }
+    if (hs.length === 0) return;
+    hs.sort((a, b) => a - b);
+    const want = hs[Math.ceil(PLAYER.descQuantile * (hs.length - 1))];
     const cs = getComputedStyle(d);
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-    const h = Math.min(PLAYER.descMax, Math.max(PLAYER.descMin, Math.ceil(max + pad)));
+    // Trần theo số dòng trọn vẹn để câu dài không bị cắt ngang giữa dòng.
+    const lh = parseFloat(getComputedStyle(p).lineHeight) || 20;
+    const cap = lh >= 20 ? PLAYER.descMax : PLAYER.descMaxNarrow;
+    const body = Math.min(want, Math.max(lh, Math.floor((cap - pad) / lh) * lh));
+    const h = Math.max(PLAYER.descMin, Math.ceil(body + pad));
     setStepH((prev) => (prev === h ? prev : h));
-  }, [longest, descSize.width, trace]);
+  }, [descTexts, descSize.width, trace]);
 
   // Mô tả dài hơn khung: về đầu và hiện mờ đáy báo còn chữ (cuộn trong khung).
   useEffect(() => {
@@ -485,16 +490,18 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
           aria-live={playing ? 'off' : 'polite'}
           aria-atomic="true"
         >
-          <span className="viz-player__step">
-            Bước {index + 1}/{total}
-          </span>
-          <p key={index}>{step.description}</p>
-          {index === 0 && !playing && (
-            <p className="viz-player__hint">
-              <span className="viz-hide-sm">Bấm ▶| Bước sau hoặc phím → để chạy từng dòng.</span>
-              <span className="viz-only-sm">Chạm ▶| để chạy từng dòng.</span>
-            </p>
-          )}
+          <div className="viz-player__desc-body">
+            <span className="viz-player__step">
+              Bước {index + 1}/{total}
+            </span>
+            <p key={index}>{step.description}</p>
+            {index === 0 && !playing && (
+              <p className="viz-player__hint">
+                <span className="viz-hide-sm">Bấm ▶| Bước sau hoặc phím → để chạy từng dòng.</span>
+                <span className="viz-only-sm">Chạm ▶| để chạy từng dòng.</span>
+              </p>
+            )}
+          </div>
           <div className="viz-desc-measure" ref={measureRef} aria-hidden="true">
             <span className="viz-player__step">
               Bước {total}/{total}

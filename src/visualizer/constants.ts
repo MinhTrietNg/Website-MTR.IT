@@ -16,9 +16,12 @@ export const STEP_MS = 1100;
 
 /** Số đo (px) bố cục player tính bằng JS. */
 export const PLAYER = {
-  /** Thẻ mô tả bước: cao theo câu dài nhất, trong khoảng này. */
+  /** Thẻ mô tả bước: cao theo phân vị descQuantile của các câu, trong khoảng này
+   *  (descMaxNarrow cho điện thoại, chữ nhỏ). Câu dài hơn cuộn trong thẻ. */
   descMin: 64,
   descMax: 150,
+  descMaxNarrow: 128,
+  descQuantile: 0.85,
   /** Dải biến/cấu trúc dưới cảnh: cao theo nội dung, từ stripMin tới trần là
    *  --viz-strip-h của CSS; stripMax chỉ dùng khi không đọc được biến đó. */
   stripMin: 52,

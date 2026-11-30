@@ -29,6 +29,8 @@ const BADGE_PX_MIN = 11;
 const BADGE_GROW_MAX = 1.8;
 /** Bán kính vòng ngoài trừ bán kính đỉnh: khe 4/26 R cộng nửa nét 3/26 R. */
 const RING_OFF = R * (5.5 / 26);
+/** Đệm quanh hộp bao đỉnh + nhãn (bản mẫu: 14/26 bán kính). */
+const VIEW_PAD = R * (14 / 26);
 
 const NODE_TEXT: Record<NodeState, string> = {
   default: 'chưa xét',
@@ -213,16 +215,18 @@ function useLayout(graph: VizGraph, allBadges: Record<string, number>, bFs: numb
       if (best) badgeBoxes.set(n.id, best);
     }
 
-    // Khung nhìn bao trọn đồ thị + nhãn, cố định trong cả trace.
-    let vx0 = minX;
-    let vy0 = minY;
-    let vx1 = maxX;
-    let vy1 = maxY;
+    // Khung nhìn ôm sát đỉnh (kể cả vòng ngoài) + nhãn, đệm VIEW_PAD; cố định trong
+    // cả trace. Lề MARGIN chỉ dùng để giới hạn chỗ đặt nhãn, không chiếm khung nhìn.
+    const ext = R + RING_OFF + VIEW_PAD;
+    let vx0 = Math.min(...xs) - ext;
+    let vy0 = Math.min(...ys) - ext;
+    let vx1 = Math.max(...xs) + ext;
+    let vy1 = Math.max(...ys) + ext;
     for (const b of [...badgeBoxes.values(), ...placed]) {
-      vx0 = Math.min(vx0, b.x - 1);
-      vy0 = Math.min(vy0, b.y - 1);
-      vx1 = Math.max(vx1, b.x + b.w + 1);
-      vy1 = Math.max(vy1, b.y + b.h + 1);
+      vx0 = Math.min(vx0, b.x - VIEW_PAD);
+      vy0 = Math.min(vy0, b.y - VIEW_PAD);
+      vx1 = Math.max(vx1, b.x + b.w + VIEW_PAD);
+      vy1 = Math.max(vy1, b.y + b.h + VIEW_PAD);
     }
     const viewBox = `${vx0} ${vy0} ${vx1 - vx0} ${vy1 - vy0}`;
     return { pos, geoms, badgeBoxes, viewBox };

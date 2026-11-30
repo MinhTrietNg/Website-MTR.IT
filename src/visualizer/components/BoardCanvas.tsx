@@ -42,6 +42,8 @@ type ColX = (index: number) => number;
 /** Lề dọc và cỡ ô tối thiểu riêng cho khung thấp. */
 const PAD_LOW = 4;
 const CELL_MIN_LOW = 26;
+/** Cỡ ô nhỏ nhất khi co theo bề ngang để tránh cuộn ngang. */
+const CELL_MIN_W = 24;
 
 /** Hệ số bề ngang một ký tự mono so với cỡ chữ. */
 const MONO_RATIO = 0.62;
@@ -255,6 +257,9 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
       }
     }
   }
+  // Thiếu bề ngang chỉ vài px mỗi ô: co ô xuống tới CELL_MIN_W để cột cuối không bị
+  // cắt mép (cuộn ngang chỉ khi thật sự không vừa).
+  if (cellW < cellFloor && cellW >= CELL_MIN_W) cellFloor = cellW;
   const cell = Math.max(cellFloor, Math.min(cellMax, cellW, cellH));
 
   // Chữ trong ô co theo giá trị dài nhất (tối thiểu 9px); cột nào vẫn không đủ chỗ

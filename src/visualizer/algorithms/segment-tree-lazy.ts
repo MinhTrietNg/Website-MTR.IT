@@ -110,7 +110,6 @@ function buildTrace(): TraceStep[] {
   let opNode: Record<string, NodeState> = {};
   let opEdge: Record<string, EdgeState> = {};
   let cur = 0;
-  let mode: 'build' | 'upd' | 'get' | 'end' = 'build';
   let vars: Record<string, string> = {};
   const calls: string[] = [];
 
@@ -125,7 +124,8 @@ function buildTrace(): TraceStep[] {
       if (built.has(id) && lz[id] !== 0) s = 'highlight';
       if (id === cur) s = 'active';
       ns[k] = s;
-      if (built.has(id)) badges[k] = lz[id] !== 0 ? `s=${st[id]}, lz=${lz[id]}` : `s=${st[id]}`;
+      // Nhãn ngắn để lá cạnh nhau không chồng nhãn: "s=13 +2" nghĩa là st = 13, lz = 2.
+      if (built.has(id)) badges[k] = lz[id] !== 0 ? `s=${st[id]} +${lz[id]}` : `s=${st[id]}`;
     }
     for (const e of edges) {
       const c = Number(e.to);
@@ -145,13 +145,7 @@ function buildTrace(): TraceStep[] {
         pointers.push({ index: segR[cur], label: 'r' });
       }
     }
-    const rangeCells: BoardCell[] = Array.from({ length: N }, (_, i) => {
-      if (mode === 'upd' && UPD_U <= i && i <= UPD_V) {
-        return { value: `+${UPD_X}`, state: 'highlight' };
-      }
-      if (mode === 'get' && Q_U <= i && i <= Q_V) return { value: '?', state: 'highlight' };
-      return { value: '', state: 'default' };
-    });
+    // Phạm vi thao tác [u, v] có sẵn ở dải Biến; bảng chỉ giữ một hàng để cây được cao.
     const structures: StructureView[] = [
       {
         kind: 'stack',
@@ -178,14 +172,9 @@ function buildTrace(): TraceStep[] {
       structures,
       variables: { ...vars },
       board: {
-        rows: [
-          { label: 'a', cells: aCells, pointers },
-          { label: 'đoạn', cells: rangeCells },
-        ],
+        rows: [{ label: 'a', cells: aCells, pointers }],
         colLabels: Array.from({ length: N }, (_, i) => String(i)),
-        caption:
-          'Hàng a là giá trị thật hiện tại, vùng tô là đoạn [l, r] của nút đang xét. ' +
-          'Hàng "đoạn" là phạm vi của thao tác.',
+        caption: 'Tô: đoạn [l, r] của nút đang xét.',
       },
     });
   };
@@ -232,7 +221,6 @@ function buildTrace(): TraceStep[] {
   snap(L('st[id] = st[2 * id]'), `Xây xong cây: gốc st[1] = ${st[1]} là tổng cả mảng. Chưa có nhãn lazy nào.`);
 
   // ---------- Giai đoạn 2: cộng x vào đoạn [u, v] ----------
-  mode = 'upd';
   opNode = {};
   opEdge = {};
   const update = (id: number, l: number, r: number, u: number, v: number, x: number): void => {
@@ -297,7 +285,6 @@ function buildTrace(): TraceStep[] {
   );
 
   // ---------- Giai đoạn 3: truy vấn tổng [u, v] ----------
-  mode = 'get';
   opNode = {};
   opEdge = {};
   const get = (id: number, l: number, r: number, u: number, v: number): number => {
@@ -366,7 +353,6 @@ function buildTrace(): TraceStep[] {
   for (let i = Q_U; i <= Q_V; i++) check += real[i];
   if (check !== ans) throw new Error(`sai: ${ans} != ${check}`);
 
-  mode = 'end';
   cur = 0;
   opEdge = {};
   vars = { kq: String(ans) };
@@ -385,13 +371,13 @@ const viz: AlgorithmVisualization = {
   code,
   graph: { directed: false, nodes, edges },
   legend: [
-    { kind: 'node', state: 'active', label: 'Nút đang xét' },
-    { kind: 'node', state: 'highlight', label: 'Nút đang giữ nhãn lazy (lz khác 0)' },
-    { kind: 'node', state: 'done', label: 'Phủ trọn đoạn: dừng tại đây' },
-    { kind: 'node', state: 'visited', label: 'Giao một phần: đi xuống hai con' },
-    { kind: 'node', state: 'muted', label: 'Chưa dựng hoặc nằm ngoài đoạn' },
-    { kind: 'edge', state: 'tree', label: 'Lời gọi đệ quy đã đi qua' },
-    { kind: 'edge', state: 'rejected', label: 'Gọi tới nhưng quay lui ngay' },
+    { kind: 'node', state: 'active', label: 'Đang xét' },
+    { kind: 'node', state: 'highlight', label: 'Có lz (s=13 +2: lz=2)' },
+    { kind: 'node', state: 'done', label: 'Phủ trọn: dừng' },
+    { kind: 'node', state: 'visited', label: 'Giao một phần' },
+    { kind: 'node', state: 'muted', label: 'Ngoài/chưa dựng' },
+    { kind: 'edge', state: 'tree', label: 'Đã gọi' },
+    { kind: 'edge', state: 'rejected', label: 'Quay lui' },
   ],
   buildTrace,
 };

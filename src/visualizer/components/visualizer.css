@@ -262,9 +262,15 @@
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
-/* Pill nổi bên trái để chữ tràn xuống dưới pill, tận dụng hết bề ngang. */
+/* Pill nổi bên trái để chữ tràn xuống dưới pill, tận dụng hết bề ngang. Câu ngắn
+   hơn hộp thì căn giữa dọc (safe: câu dài hơn hộp vẫn bắt đầu từ đầu để cuộn). */
 .viz-player__desc {
-  display: block;
+  display: grid;
+  align-content: safe center;
+}
+.viz-player__desc-body {
+  display: flow-root;
+  min-width: 0;
 }
 .viz-player__desc {
   position: relative;
@@ -285,9 +291,10 @@
 .viz-desc-measure p {
   animation: none;
 }
+/* Mờ hẳn phần dòng ló vào lề đáy để không trông như chữ bị cắt. */
 .viz-player__desc--more {
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 16px), transparent);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 16px), transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent calc(100% - 4px));
+  mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent calc(100% - 4px));
 }
 .viz-player__desc p {
   margin: 0;
@@ -605,6 +612,8 @@
   min-height: 0;
   padding: var(--space-2);
   font-family: var(--font-sans);
+  /* Khung nhìn ôm sát đỉnh: vòng nhấp nháy được tràn vào phần đệm. */
+  overflow: visible;
 }
 .viz-edge {
   fill: none;
@@ -1165,6 +1174,21 @@
     min-width: 140px;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* Thẻ Biến rộng gấp đôi và xếp biến thành lưới nhiều cột thay vì mỗi biến một dòng;
+     dải hẹp thì thẻ Biến chiếm trọn hàng đầu, các thẻ khác xuống hàng dưới. */
+  .viz-player--board .viz-structs {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    height: auto;
+    min-height: 100%;
+  }
+  .viz-player--board .viz-struct--vars {
+    flex: 2 1 280px;
+  }
+  .viz-player--board .viz-vars {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr));
   }
 }
 @container viz (min-width: 640px) and (max-width: 1079px) {
