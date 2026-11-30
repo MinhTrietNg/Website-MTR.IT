@@ -63,7 +63,25 @@ export interface StructureView {
   items: StructureItem[];
 }
 
+/**
+ * Câu hỏi "đoán bước kế": hỏi NGAY TRƯỚC khi bước mang nó được hiện ra, lúc
+ * người học còn đang nhìn bước liền trước. Đáp án phải suy ra được từ trạng
+ * thái của bước liền trước và code.
+ */
+export interface StepPrediction {
+  /** Câu hỏi, có định dạng nội dòng (`code`, $...$). */
+  prompt: string;
+  /** 2–4 lựa chọn ngắn, không trùng nhau. */
+  choices: string[];
+  /** Chỉ số (từ 0) của lựa chọn đúng. */
+  answer: number;
+  /** Giải thích sau khi trả lời; bỏ trống thì dùng `description` của bước. */
+  explain?: string;
+}
+
 export interface TraceStep {
+  /** Điểm dừng hỏi trước khi hiện bước này; không đặt ở bước đầu tiên. */
+  predict?: StepPrediction;
   /** Dòng code đang chạy (đánh số từ 1 theo `code`). */
   line: number | number[];
   /** Giải thích bằng tiếng Việt điều vừa xảy ra ở bước này. */

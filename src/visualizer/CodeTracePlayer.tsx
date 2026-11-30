@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { loadVisualization } from './registry';
 import type { AlgorithmVisualization, CellState, StructureView, TraceStep } from './types';
@@ -9,6 +9,17 @@ import StructurePanel from './components/StructurePanel';
 import Controls from './components/Controls';
 import type { Speed } from './components/Controls';
 import Legend from './components/Legend';
+import PredictPrompt from './components/PredictPrompt';
+import {
+  browserStorage,
+  hasPredictions,
+  initialPredictState,
+  pendingPrediction,
+  predictReducer,
+  readPredictPref,
+  shouldAsk,
+  writePredictPref,
+} from './predict';
 import { useElementSize, usePrefersReducedMotion, useScrollHints } from './hooks';
 import { PLAYER, STEP_MS, checkVizLimits } from './constants';
 import './components/visualizer.css';
@@ -115,6 +126,9 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   useScrollHints(rootRef, SCROLLERS);
   const descRef = useRef<HTMLDivElement>(null);
   const [descMore, setDescMore] = useState(false);
+  // Chế độ "Đoán trước": mặc định tắt, nhớ lựa chọn qua localStorage.
+  const [predictOn, setPredictOn] = useState(() => readPredictPref(browserStorage()));
+  const [pState, dispatchPredict] = useReducer(predictReducer, initialPredictState);
 
   // Hộp mô tả cao theo phân vị PLAYER.descQuantile chiều cao các câu của cả trace (đo
   // theo bề ngang hiện tại, cố định suốt trace nên không nhảy), làm tròn theo số dòng
@@ -167,11 +181,13 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     check();
     d.addEventListener('scroll', check, { passive: true });
     return () => d.removeEventListener('scroll', check);
-  }, [index]);
+  }, [index, pState.pending, pState.choice]);
 
   const steps = Array.isArray(trace) ? trace : [];
   const total = steps.length;
   const last = total - 1;
+  const canPredict = useMemo(() => hasPredictions(steps), [steps]);
+  const predictActive = predictOn && canPredict;
 
   // Thông tin suy ra từ cả trace để bố cục không nhảy giữa các bước.
   const derived = useMemo(() => {
@@ -262,6 +278,26 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     }
   }, [index, panel]);
 
+  /**
+   * Đi tới đúng một bước. Chế độ đoán trước bật và bước kế có câu hỏi chưa trả
+   * lời: dừng tự chạy, chưa hiện bước đó mà mở thẻ câu hỏi.
+   */
+  const stepForward = useCallback(
+    (from: number) => {
+      const to = Math.min(last, from + 1);
+      if (to === from) return;
+      if (shouldAsk(steps, predictActive, pState, from, to)) {
+        setPlaying(false);
+        dispatchPredict({ type: 'ask', step: to });
+        return;
+      }
+      setIndex(to);
+    },
+    [last, steps, predictActive, pState],
+  );
+  /** Rời câu hỏi đang chờ (không chấm) trước khi lùi, kéo thanh hay về đầu. */
+  const cancelAsk = useCallback(() => dispatchPredict({ type: 'cancel' }), []);
+
   // Tự chạy bước tiếp theo khi đang phát; dừng ở bước cuối.
   useEffect(() => {
     if (!playing) return;
@@ -269,9 +305,9 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       setPlaying(false);
       return;
     }
-    const t = window.setTimeout(() => setIndex((i) => Math.min(i + 1, last)), STEP_MS / speed);
+    const t = window.setTimeout(() => stepForward(index), STEP_MS / speed);
     return () => window.clearTimeout(t);
-  }, [playing, index, last, speed]);
+  }, [playing, index, last, speed, stepForward]);
 
   // Chế độ tập trung: khoá cuộn trang phía sau, Esc để thoát.
   useEffect(() => {
@@ -290,34 +326,78 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     };
   }, [focused]);
 
+  const asking = pState.pending !== null;
   const togglePlay = useCallback(() => {
     if (playing) {
       setPlaying(false);
       return;
     }
-    if (index >= last) setIndex(0);
+    // Đang chờ trả lời: phải trả lời hoặc bỏ qua trước khi chạy tiếp.
+    if (asking) return;
+    if (index >= last) {
+      // Chạy lại từ đầu là một lượt xem mới.
+      setIndex(0);
+      dispatchPredict({ type: 'restart' });
+    }
     setPlaying(true);
-  }, [playing, index, last]);
+  }, [playing, asking, index, last]);
   const prev = useCallback(() => {
     setPlaying(false);
+    // Đang hỏi trước bước index + 1: lùi chỉ đóng câu hỏi, giữ bước đang xem.
+    if (asking) {
+      cancelAsk();
+      return;
+    }
     setIndex((i) => Math.max(0, i - 1));
-  }, []);
+  }, [asking, cancelAsk]);
   const next = useCallback(() => {
     setPlaying(false);
-    setIndex((i) => Math.min(last, i + 1));
-  }, [last]);
+    if (asking) return;
+    stepForward(index);
+  }, [asking, stepForward, index]);
   const reset = useCallback(() => {
     setPlaying(false);
+    // Về đầu là bắt đầu lượt xem mới: xoá bộ đếm và các câu đã trả lời.
+    dispatchPredict({ type: 'restart' });
     setIndex(0);
   }, []);
   const toEnd = useCallback(() => {
     setPlaying(false);
+    cancelAsk();
     setIndex(last);
-  }, [last]);
-  const seek = useCallback((i: number) => {
-    setPlaying(false);
-    setIndex(i);
-  }, []);
+  }, [last, cancelAsk]);
+  const seek = useCallback(
+    (i: number) => {
+      setPlaying(false);
+      cancelAsk();
+      setIndex(i);
+    },
+    [cancelAsk],
+  );
+  const togglePredict = useCallback(() => {
+    writePredictPref(browserStorage(), !predictOn);
+    setPredictOn(!predictOn);
+    cancelAsk();
+  }, [predictOn, cancelAsk]);
+  const choosePredict = useCallback(
+    (choice: number) => {
+      const p = pendingPrediction(steps, pState);
+      if (p) dispatchPredict({ type: 'choose', choice, answer: p.answer });
+    },
+    [steps, pState],
+  );
+  const revealPredict = useCallback(() => {
+    const to = pState.pending;
+    dispatchPredict({ type: 'reveal' });
+    if (to !== null) setIndex(to);
+    rootRef.current?.focus({ preventScroll: true });
+  }, [pState.pending]);
+  const skipPredict = useCallback(() => {
+    const to = pState.pending;
+    dispatchPredict({ type: 'skip' });
+    if (to !== null) setIndex(to);
+    rootRef.current?.focus({ preventScroll: true });
+  }, [pState.pending]);
   const toggleFocus = useCallback(() => setFocused((f) => !f), []);
   const toggleLegend = useCallback(() => setLegendOpen((o) => !o), []);
 
@@ -410,6 +490,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   }
 
   const step = trace[Math.min(index, last)];
+  const askP = pendingPrediction(steps, pState);
   // Dải "dòng đang chạy" cho điện thoại khi đang xem tab Dữ liệu.
   const firstLine = Array.isArray(step.line) ? Math.min(...step.line) : step.line;
   const runLine = { no: firstLine, text: (viz.code.split('\n')[firstLine - 1] ?? '').trim() };
@@ -486,14 +567,32 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
 
         <div
           ref={descRef}
-          className={`viz-player__desc${descMore ? ' viz-player__desc--more' : ''}`}
-          aria-live={playing ? 'off' : 'polite'}
-          aria-atomic="true"
+          className={`viz-player__desc${descMore ? ' viz-player__desc--more' : ''}${asking ? ' viz-player__desc--ask' : ''}`}
+          aria-live={playing || asking ? 'off' : 'polite'}
+          aria-atomic={asking ? undefined : true}
         >
-          <div className="viz-player__desc-body">
+          {askP && pState.pending !== null && (
+            <PredictPrompt
+              prediction={askP}
+              stepNo={pState.pending + 1}
+              choice={pState.choice}
+              fallbackExplain={steps[pState.pending]?.description ?? ''}
+              correct={pState.correct}
+              answered={pState.answered}
+              onChoose={choosePredict}
+              onSkip={skipPredict}
+              onReveal={revealPredict}
+            />
+          )}
+          <div className="viz-player__desc-body" hidden={asking}>
             <span className="viz-player__step">
               Bước {index + 1}/{total}
             </span>
+            {predictActive && pState.answered > 0 && (
+              <span className="viz-predict__tally">
+                Đoán đúng {pState.correct}/{pState.answered}
+              </span>
+            )}
             <p key={index}>{step.description}</p>
             {index === 0 && !playing && (
               <p className="viz-player__hint">
@@ -571,6 +670,11 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
             onSpeed={setSpeed}
             onToggleLegend={toggleLegend}
             onToggleFocus={toggleFocus}
+            predict={
+              canPredict
+                ? { on: predictOn, correct: pState.correct, answered: pState.answered, onToggle: togglePredict }
+                : undefined
+            }
           />
         </div>
       </div>

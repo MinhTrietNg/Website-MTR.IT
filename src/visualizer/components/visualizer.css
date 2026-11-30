@@ -1720,3 +1720,142 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
+/* ---------- Chế độ "Đoán trước" ---------- */
+/* Thẻ câu hỏi nằm trong ô lời dẫn (không che cảnh chính); câu dài cuộn trong ô. */
+.viz-player__desc--ask {
+  align-content: start;
+  overflow: visible;
+}
+/* Đang hỏi: hàng lời dẫn cao theo thẻ câu hỏi để thấy đủ lựa chọn mà không phải
+   cuộn; cảnh (desktop) hoặc bảng dữ liệu (màn hẹp) nhường chỗ. */
+.viz-player .viz-player__grid:has(> .viz-player__desc--ask) {
+  /* !important: chiều cao hàng lời dẫn còn được đặt nội dòng theo câu dài nhất. */
+  --viz-step-h: auto !important;
+  --viz-desc-row: auto !important;
+  --viz-panel-row: minmax(0, 1fr) !important;
+}
+.viz-predict {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  outline: none;
+}
+.viz-predict:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.viz-predict__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.viz-predict__head .viz-player__step {
+  float: none;
+  margin: 0;
+}
+.viz-predict__score,
+.viz-predict__tally {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.viz-predict__tally {
+  float: right;
+  margin-left: var(--space-2);
+  line-height: 18px;
+}
+.viz-player__desc .viz-predict p {
+  animation: none;
+}
+.viz-predict__q {
+  font-weight: 600;
+  color: var(--text);
+}
+.viz-predict__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.viz-predict__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  min-width: 40px;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+.viz-predict__choice:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.viz-predict__choice:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+.viz-predict__choice:disabled {
+  cursor: default;
+}
+.viz-predict__mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.viz-predict__choice--right {
+  border: 2px solid var(--success);
+  background: var(--success-soft);
+}
+.viz-predict__choice--wrong {
+  border: 2px dashed var(--danger);
+  background: var(--danger-soft);
+}
+.viz-predict__result:empty {
+  display: none;
+}
+.viz-predict__verdict {
+  font-weight: 700;
+  color: var(--text);
+}
+.viz-predict__verdict--right {
+  border-left: 3px solid var(--success);
+  padding-left: var(--space-2);
+}
+.viz-predict__verdict--wrong {
+  border-left: 3px dashed var(--danger);
+  padding-left: var(--space-2);
+}
+.viz-predict__explain {
+  color: var(--text);
+}
+.viz-predict__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.viz-predict__actions .viz-btn {
+  min-height: 40px;
+  height: auto;
+}
+.viz-predict__go {
+  width: auto;
+  padding: 0 var(--space-3);
+}

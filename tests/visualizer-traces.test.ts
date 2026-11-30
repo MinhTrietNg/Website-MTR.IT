@@ -121,6 +121,29 @@ describe.each(ids)('mô phỏng %s', (topicId) => {
     expect(tooLong).toEqual([]);
   });
 
+  it('bước đầu tiên không có câu hỏi đoán trước', () => {
+    expect(trace[0]?.predict).toBeUndefined();
+  });
+
+  it('câu hỏi đoán trước hợp lệ', () => {
+    const bad: string[] = [];
+    trace.forEach((s, i) => {
+      const p = s.predict;
+      if (!p) return;
+      if (typeof p.prompt !== 'string' || p.prompt.trim() === '') bad.push(`bước ${i}: prompt rỗng`);
+      if ([...p.prompt].length > 200) bad.push(`bước ${i}: prompt dài ${[...p.prompt].length} ký tự`);
+      if (p.choices.length < 2 || p.choices.length > 4) {
+        bad.push(`bước ${i}: ${p.choices.length} lựa chọn (cần 2–4)`);
+      }
+      if (new Set(p.choices).size !== p.choices.length) bad.push(`bước ${i}: lựa chọn trùng`);
+      if (p.choices.some((c) => c.trim() === '')) bad.push(`bước ${i}: lựa chọn rỗng`);
+      if (!Number.isInteger(p.answer) || p.answer < 0 || p.answer >= p.choices.length) {
+        bad.push(`bước ${i}: answer ${p.answer} ngoài khoảng`);
+      }
+    });
+    expect(bad).toEqual([]);
+  });
+
   it('báo cảnh báo khi vượt mức khuyến nghị', () => {
     const issues = softLimitIssues(trace);
     if (issues.length > 0) {

@@ -3,9 +3,11 @@ import type {
   BoardPointer,
   BoardView,
   CellState,
+  StepPrediction,
   TraceStep,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { buildPrediction } from '../predict';
 
 const code = `// a[0..n-1] đã sắp xếp tăng dần
 int n, a[N];
@@ -57,6 +59,14 @@ function buildTrace(): TraceStep[] {
   let first = -1;
   let last = -1;
   let finalRange = false;
+  // Câu hỏi đoán trước gắn vào bước được chụp kế tiếp.
+  let nextPredict: StepPrediction | undefined;
+  let asked = 0;
+  const ask = (p: StepPrediction | undefined): void => {
+    if (!p) return;
+    nextPredict = p;
+    asked++;
+  };
 
   const board = (): BoardView => {
     const aCells = A.map((v, i) => {
@@ -107,7 +117,10 @@ function buildTrace(): TraceStep[] {
     }
     if (first >= 0) variables.first = String(first);
     if (last >= 0) variables.last = String(last);
+    const predict = nextPredict;
+    nextPredict = undefined;
     steps.push({
+      ...(predict ? { predict } : {}),
       line,
       description,
       nodes: {},
@@ -144,11 +157,39 @@ function buildTrace(): TraceStep[] {
     while (lo <= hi) {
       iter++;
       mid = lo + Math.floor((hi - lo) / 2);
+      // Hỏi mid ở hai vòng đầu của lần gọi thứ nhất và vòng 2 của lần gọi sau.
+      if ((firstCall && iter <= 2) || (!firstCall && iter === 2)) {
+        ask(
+          buildPrediction(
+            `Đoạn còn xét là [${lo}, ${hi}]. \`mid\` sẽ bằng mấy?`,
+            String(mid),
+            [
+              String(lo + Math.ceil((hi - lo) / 2)), // làm tròn lên
+              String(Math.floor((hi - lo) / 2)), // quên cộng lo
+              String(lo + hi), // quên chia 2
+            ],
+            asked + 1,
+          ),
+        );
+      }
       snap(
         [L('while (lo <= hi)'), L('int mid = lo +')],
         `Đoạn còn xét [${lo}, ${hi}] có ${hi - lo + 1} phần tử. Lấy phần tử giữa: ` +
           `mid = ${lo} + (${hi} - ${lo}) / 2 = ${mid}, a[${mid}] = ${A[mid]}.`,
       );
+      // Hỏi nhánh rẽ ở vòng 1 của mỗi lần gọi.
+      if (iter === 1) {
+        const goLeft = 'ans = mid; hi = mid - 1';
+        const goRight = 'lo = mid + 1';
+        ask(
+          buildPrediction(
+            `a[${mid}] = ${A[mid]}, x = ${v}. Lệnh nào chạy tiếp?`,
+            A[mid] >= v ? goLeft : goRight,
+            [A[mid] >= v ? goRight : goLeft, 'Dừng vòng lặp, trả về mid'],
+            asked,
+          ),
+        );
+      }
       if (A[mid] >= v) {
         pred[mid] = true;
         const oldHi = hi;

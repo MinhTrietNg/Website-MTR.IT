@@ -18,6 +18,13 @@ export interface ControlsProps {
   onSpeed: (s: Speed) => void;
   onToggleLegend: () => void;
   onToggleFocus: () => void;
+  /** Nút chế độ "Đoán trước"; bỏ trống khi trace không có câu hỏi nào. */
+  predict?: {
+    on: boolean;
+    correct: number;
+    answered: number;
+    onToggle: () => void;
+  };
 }
 
 function Icon({ children }: { children: ReactNode }) {
@@ -87,6 +94,19 @@ const I = {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </Icon>
+  ),
+  predict: (
+    <Icon>
+      <path
+        d="M5.6 5.8a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="8" cy="13" r="1.1" fill="currentColor" />
     </Icon>
   ),
   collapse: (
@@ -186,6 +206,22 @@ export default function Controls(p: ControlsProps) {
       </div>
 
       <div className="viz-controls__tools">
+        {p.predict && (
+          <button
+            type="button"
+            className="viz-btn viz-btn--icon"
+            onClick={p.predict.onToggle}
+            aria-pressed={p.predict.on}
+            aria-label={
+              p.predict.on
+                ? `Tắt chế độ đoán trước (đoán đúng ${p.predict.correct}/${p.predict.answered})`
+                : 'Bật chế độ đoán trước: hỏi trước khi hiện bước kế'
+            }
+            title={p.predict.on ? 'Đoán trước: đang bật' : 'Đoán trước: đang tắt'}
+          >
+            {I.predict}
+          </button>
+        )}
         <button
           type="button"
           className="viz-btn viz-btn--icon viz-hide-sm"

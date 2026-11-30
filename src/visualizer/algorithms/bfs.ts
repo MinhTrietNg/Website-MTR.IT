@@ -1,4 +1,5 @@
-import type { AlgorithmVisualization, VizGraph } from '../types';
+import type { AlgorithmVisualization, StepPrediction, VizGraph } from '../types';
+import { buildPrediction } from '../predict';
 import {
   INF_TEXT,
   TraceRecorder,
@@ -68,6 +69,17 @@ function buildTrace() {
   const setBadge = (id: string) => {
     rec.badges[id] = `d=${dist[id]}`;
   };
+  // Câu hỏi đoán trước gắn vào bước vừa chụp (hỏi trước khi bước đó hiện ra).
+  let asked = 0;
+  const askOnLast = (p: StepPrediction | undefined) => {
+    const st = rec.steps[rec.steps.length - 1];
+    if (!p || !st) return;
+    st.predict = p;
+    asked++;
+  };
+  let pops = 0;
+  let distAsks = 0;
+  let prevU: string | undefined;
 
   rec.snap(L('fill(dist'), `Gán dist[v] = -1 cho mọi đỉnh v, nghĩa là chưa đỉnh nào được thăm. Bắt đầu BFS từ đỉnh ${s}.`, view(), { s });
   dist[s] = 0;
@@ -84,12 +96,30 @@ function buildTrace() {
     q.shift();
     const after = q.length > 0 ? `hàng đợi còn [${q.join(', ')}]` : 'hàng đợi rỗng';
     rec.nodes[u] = 'active';
+    const qBefore = [u, ...q];
     rec.snap(
       [L('int u = q.front()'), L('q.pop()')],
       `Hàng đợi đang là ${before}. Lấy đỉnh ${u} ở đầu hàng đợi ra (dist[${u}] = ${dist[u]}), ${after}. Xét các đỉnh kề của ${u}.`,
       view(),
       { u },
     );
+    pops++;
+    // Hỏi ở lần lấy ra thứ 2 và 3 (lần đầu hàng đợi chỉ có một đỉnh).
+    if (pops === 2 || pops === 3) {
+      const wrong = [qBefore[qBefore.length - 1], qBefore[1], prevU].filter(
+        (x): x is string => x !== undefined,
+      );
+      askOnLast(
+        buildPrediction(
+          'Đỉnh nào được lấy ra khỏi hàng đợi kế tiếp?',
+          u,
+          wrong,
+          asked + 1,
+          `\`queue\` vào trước ra trước: lấy đỉnh ở đầu hàng đợi [${qBefore.join(', ')}] là ${u}, không phải đỉnh vừa đẩy vào cuối.`,
+        ),
+      );
+    }
+    prevU = u;
     for (const { to: v, edgeId } of adj.get(u) ?? []) {
       const prev = rec.edges[edgeId];
       if (dist[v] !== -1) {
@@ -114,6 +144,18 @@ function buildTrace() {
         view(v, { [q.length - 1]: 'new' }),
         { u, v },
       );
+      // Hỏi dist của đỉnh mới ở tầng 2 (khi dist[u] = 1), tối đa hai câu.
+      if (dist[u] === 1 && distAsks < 2) {
+        distAsks++;
+        askOnLast(
+          buildPrediction(
+            `Xét cạnh (${u}, ${v}), đỉnh ${v} chưa thăm. \`dist[${v}]\` sẽ bằng mấy?`,
+            String(dist[v]),
+            [String(dist[u]), String(dist[v] + 1), String(Number(u))],
+            asked + 2,
+          ),
+        );
+      }
     }
     rec.nodes[u] = 'done';
     rec.snap(L('for (int v : adj[u])'), `Đã xét hết đỉnh kề của ${u}, đỉnh ${u} xử lý xong.`, view(), { u });
