@@ -1,0 +1,210 @@
+/* Lịch học theo tuần trong trang "Lộ trình của em"; dùng lại thẻ và nút của PathPage. */
+
+.ps {
+  gap: var(--space-4);
+}
+
+.ps-sum {
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+}
+
+/* Cảnh báo thiếu giờ: dấu "!" bằng chữ, không chỉ dựa vào màu. */
+.ps-warn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--text);
+}
+
+.ps-warn__title {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-weight: 600;
+  line-height: var(--lh-body);
+}
+
+.ps-warn__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--warning);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.ps-warn__tips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
+.ps-more__list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+/* Liên kết trong danh sách thiếu: vùng bấm cao ít nhất 40px. */
+.ps-more__link {
+  display: inline-block;
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.ps-more__link:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.ps-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ps-week {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+
+.ps-week[open] {
+  border-color: var(--border-strong);
+}
+
+.ps-week__sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  font-weight: 600;
+  line-height: var(--lh-tight);
+}
+
+.ps-items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  list-style: none;
+}
+
+.ps-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.ps-item__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  overflow-wrap: anywhere;
+}
+
+.ps-item.is-done .ps-item__link {
+  color: var(--text-muted);
+}
+
+.ps-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.ps-tag {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+.ps-tag--high {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.ps-tag--medium {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ps-tag--now {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
+.ps-done {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.ps-empty {
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.ps-week__sum:focus-visible,
+.ps-item__link:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+/* In: chỉ in phần lịch; các tuần được mở hết bằng script trước khi in. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .ps,
+  .ps * {
+    visibility: visible;
+  }
+
+  .ps {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+  }
+
+  .ps-actions {
+    display: none;
+  }
+
+  .ps-week {
+    break-inside: avoid;
+  }
+}

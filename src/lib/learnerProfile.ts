@@ -30,6 +30,10 @@ export interface LearnerProfile {
   known: string[];
   pace: Pace;
   diagnostic?: DiagnosticResult;
+  /** Thời điểm bắt đầu lịch học (chuỗi ISO); bản lưu cũ không có. */
+  savedAt?: string;
+  /** Các tuần học sinh bấm "Em đang chậm", theo thứ tự bấm; bản lưu cũ không có. */
+  slowDowns?: number[];
 }
 
 /** Một câu của bài chẩn đoán: câu trắc nghiệm cộng ba trường định vị. */
@@ -498,6 +502,16 @@ export function parseProfile(raw: string | null): LearnerProfile | null {
     };
     const diagnostic = parseDiagnostic(o.diagnostic);
     if (diagnostic) profile.diagnostic = diagnostic;
+    // Hai trường tùy chọn của lịch học: sai dạng thì bỏ, không làm hỏng hồ sơ.
+    if (typeof o.savedAt === 'string' && !Number.isNaN(Date.parse(o.savedAt)))
+      profile.savedAt = o.savedAt;
+    if (Array.isArray(o.slowDowns)) {
+      const weeks = o.slowDowns.filter(
+        (w): w is number =>
+          typeof w === 'number' && Number.isInteger(w) && w >= 1 && w <= WEEKS_MAX,
+      );
+      if (weeks.length) profile.slowDowns = weeks;
+    }
     return profile;
   } catch {
     return null;

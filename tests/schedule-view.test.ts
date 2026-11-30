@@ -1,0 +1,237 @@
+import { describe, expect, it } from 'vitest';
+import type { ExamPriority } from '@/content/practice-types';
+import {
+  parseProfile,
+  serializeProfile,
+  type LearnerProfile,
+} from '@/lib/learnerProfile';
+import { buildSchedule, slowDown, type ScheduleTopic } from '@/lib/schedule';
+import {
+  currentWeek,
+  doneTopicKeys,
+  droppedHigh,
+  formatHours,
+  hoursToFitHigh,
+  scheduleForProfile,
+  scheduleInputFromProfile,
+  scheduleToText,
+  slowDownChange,
+  sortDropped,
+  summarizeSchedule,
+  weekHoursLabel,
+} from '@/lib/scheduleView';
+
+/** Chủ đề nhỏ tự dựng trong chuyên đề "s". */
+function topic(
+  topicId: string,
+  hours: number,
+  priority: ExamPriority,
+  prerequisites: string[] = [],
+): ScheduleTopic {
+  return {
+    subjectId: 's',
+    topicId,
+    hours,
+    prerequisites,
+    priority,
+    subjectOrder: 0,
+    order: topicId.charCodeAt(0),
+  };
+}
+
+const TOPICS: ScheduleTopic[] = [
+  topic('a', 4, 'high'),
+  topic('b', 4, 'high', ['a']),
+  topic('c', 4, 'medium'),
+  topic('d', 4, 'low'),
+];
+
+const PROFILE: LearnerProfile = {
+  exam: 'hsg12',
+  grade: 10,
+  weeks: 2,
+  hoursPerWeek: 3,
+  known: [],
+  pace: 'vua',
+};
+
+const title = (s: string, t: string) => `${s}-${t}`;
+
+describe('scheduleInputFromProfile', () => {
+  it('lấy kỳ thi, số tuần, số giờ và bản sao danh sách đã biết', () => {
+    const p = { ...PROFILE, known: ['s/a'] };
+    const input = scheduleInputFromProfile(p, TOPICS);
+    expect(input).toMatchObject({ exam: 'hsg12', weeks: 2, hoursPerWeek: 3 });
+    expect(input.known).toEqual(['s/a']);
+    expect(input.known).not.toBe(p.known);
+    expect(input.topics).toBe(TOPICS);
+  });
+
+  it('áp lần lượt các lần "chậm" đã lưu', () => {
+    const p = { ...PROFILE, weeks: 4, hoursPerWeek: 4, slowDowns: [2] };
+    const base = buildSchedule(scheduleInputFromProfile(p, TOPICS));
+    const want = slowDown(base, 2);
+    const got = scheduleForProfile(p, TOPICS);
+    expect(got.schedule.weeks).toEqual(want.schedule.weeks);
+    expect(got.newlyDropped).toEqual(want.newlyDropped);
+    expect(got.base.weeks).toEqual(base.weeks);
+  });
+});
+
+describe('summarizeSchedule', () => {
+  it('đếm tuần dùng, giờ xếp, chủ đề và chủ đề bị bỏ theo ưu tiên', () => {
+    const s = buildSchedule(scheduleInputFromProfile(PROFILE, TOPICS));
+    const sum = summarizeSchedule(s);
+    // Sức chứa 6 giờ: chỉ giữ a (4 giờ); b, c, d bị bỏ.
+    expect(sum).toEqual({
+      weeksUsed: 2,
+      weeks: 2,
+      hoursPlanned: 4,
+      topicCount: 1,
+      dropped: 3,
+      droppedByPriority: { high: 1, medium: 1, low: 1 },
+    });
+  });
+
+  it('lịch đủ giờ thì không bỏ chủ đề nào', () => {
+    const s = buildSchedule(scheduleInputFromProfile({ ...PROFILE, hoursPerWeek: 8 }, TOPICS));
+    const sum = summarizeSchedule(s);
+    expect(sum.dropped).toBe(0);
+    expect(sum.topicCount).toBe(4);
+    expect(sum.hoursPlanned).toBe(16);
+  });
+});
+
+describe('currentWeek', () => {
+  const start = '2026-11-01T00:00:00.000Z';
+  const at = (days: number) => new Date(Date.parse(start) + days * 86_400_000);
+
+  it('ngày 0–6 là tuần 1, ngày 7 sang tuần 2', () => {
+    expect(currentWeek(start, 4, at(0))).toEqual({ index: 1, status: 'trong' });
+    expect(currentWeek(start, 4, at(6.9))).toEqual({ index: 1, status: 'trong' });
+    expect(currentWeek(start, 4, at(7))).toEqual({ index: 2, status: 'trong' });
+    expect(currentWeek(start, 4, at(27))).toEqual({ index: 4, status: 'trong' });
+  });
+
+  it('trước tuần 1: mở tuần 1', () => {
+    expect(currentWeek(start, 4, at(-1))).toEqual({ index: 1, status: 'truoc' });
+    expect(currentWeek(undefined, 4, at(0))).toEqual({ index: 1, status: 'truoc' });
+    expect(currentWeek('không phải ngày', 4, at(0))).toEqual({ index: 1, status: 'truoc' });
+  });
+
+  it('sau tuần cuối: giữ tuần cuối, báo trạng thái sau', () => {
+    expect(currentWeek(start, 4, at(28))).toEqual({ index: 4, status: 'sau' });
+    expect(currentWeek(start, 4, at(400))).toEqual({ index: 4, status: 'sau' });
+  });
+});
+
+describe('hoursToFitHigh', () => {
+  it('là số giờ nhỏ nhất làm hết chủ đề Phải nắm bị bỏ', () => {
+    const input = scheduleInputFromProfile(PROFILE, TOPICS);
+    expect(droppedHigh(buildSchedule(input)).length).toBeGreaterThan(0);
+    const h = hoursToFitHigh(input);
+    expect(h).toBe(4);
+    const at = (x: number) => droppedHigh(buildSchedule({ ...input, hoursPerWeek: x }));
+    expect(at(h as number)).toEqual([]);
+    expect(at((h as number) - 1).length).toBeGreaterThan(0);
+  });
+
+  it('đã đủ thì trả giờ hiện tại; quá trần thì null', () => {
+    const ok = scheduleInputFromProfile({ ...PROFILE, hoursPerWeek: 5 }, TOPICS);
+    expect(hoursToFitHigh(ok)).toBe(5);
+    const big = [topic('a', 500, 'high')];
+    expect(hoursToFitHigh(scheduleInputFromProfile(PROFILE, big), 40)).toBeNull();
+  });
+});
+
+describe('doneTopicKeys và scheduleToText', () => {
+  const s = buildSchedule(
+    scheduleInputFromProfile({ ...PROFILE, weeks: 3, hoursPerWeek: 3 }, TOPICS),
+  );
+  const isDone = (sub: string, t: string) => sub === 's' && t === 'a';
+
+  it('chỉ đánh dấu chủ đề có trong lịch và đã học', () => {
+    expect([...doneTopicKeys(s, isDone)]).toEqual(['s/a']);
+  });
+
+  it('xuất từng tuần, nhãn ưu tiên, phần, dấu đã học và khối chưa xếp', () => {
+    const text = scheduleToText(s, { heading: 'Lịch', title, isDone });
+    const lines = text.split('\n');
+    expect(lines[0]).toBe('Lịch');
+    expect(lines[1]).toBe('3 tuần · 8 giờ · 2 chủ đề');
+    expect(text).toContain('Tuần 1 · 3 giờ · 1 chủ đề');
+    expect(text).toContain('- s-a: 3 giờ [Phải nắm, buổi 1/2 của chủ đề này] ✓ đã học');
+    expect(text).toContain('- s-b: 2 giờ [Phải nắm, buổi 1/2 của chủ đề này]');
+    expect(text).toContain('Chưa xếp được (2):');
+    // Sắp Nên học trước Học thêm; lý do "không đủ thời gian" không ghi.
+    expect(text).toContain(
+      '- s-c: 4 giờ [Nên học]\n- s-d: 4 giờ [Học thêm nếu dư giờ]',
+    );
+    expect(text).not.toContain('không đủ thời gian');
+    expect(text).not.toMatch(/s-b.*đã học/);
+  });
+
+  it('định dạng giờ lẻ bằng dấu phẩy', () => {
+    expect(formatHours(2.25)).toBe('2,3');
+    expect(formatHours(3)).toBe('3');
+  });
+});
+
+describe('slowDownChange', () => {
+  it('chủ đề học dở bị cắt phần còn lại không tính là bỏ khỏi lịch', () => {
+    const topics = [topic('a', 2, 'high'), topic('b', 4, 'low')];
+    const s = buildSchedule(
+      scheduleInputFromProfile({ ...PROFILE, weeks: 2, hoursPerWeek: 3 }, topics),
+    );
+    const r = slowDown(s, 2);
+    // `newlyDropped` đếm b dù b vẫn còn buổi 1 ở tuần 1: đây là chỗ lệch.
+    expect(r.newlyDropped.map((d) => d.topicId)).toEqual(['b']);
+    const c = slowDownChange(s, r.schedule);
+    expect(c).toEqual({ removed: 0, droppedBefore: 0, droppedAfter: 1 });
+    expect(c.removed).toBe(
+      summarizeSchedule(s).topicCount - summarizeSchedule(r.schedule).topicCount,
+    );
+  });
+
+  it('đếm đúng chủ đề rời khỏi lịch', () => {
+    const s = buildSchedule(
+      scheduleInputFromProfile({ ...PROFILE, weeks: 4, hoursPerWeek: 4 }, TOPICS),
+    );
+    const r = slowDown(s, 1);
+    const c = slowDownChange(s, r.schedule);
+    expect(c.removed).toBe(
+      summarizeSchedule(s).topicCount - summarizeSchedule(r.schedule).topicCount,
+    );
+    expect(c.droppedAfter - c.droppedBefore).toBe(c.removed);
+  });
+
+  it('weekHoursLabel và sortDropped', () => {
+    expect(weekHoursLabel({ hours: 6, capacity: 6 })).toBe('6 giờ');
+    expect(weekHoursLabel({ hours: 4.5, capacity: 6 })).toBe('4,5/6 giờ');
+    const s = buildSchedule(scheduleInputFromProfile(PROFILE, TOPICS));
+    expect(sortDropped(s.dropped).map((d) => d.priority)).toEqual(['high', 'medium', 'low']);
+  });
+});
+
+describe('trường tùy chọn của hồ sơ', () => {
+  it('đọc được bản lưu cũ không có trường mới', () => {
+    const p = parseProfile(serializeProfile(PROFILE));
+    expect(p).not.toBeNull();
+    expect(p?.savedAt).toBeUndefined();
+    expect(p?.slowDowns).toBeUndefined();
+  });
+
+  it('giữ ngày lưu và các lần chậm hợp lệ, bỏ giá trị sai', () => {
+    const raw = JSON.stringify({
+      version: 1,
+      profile: { ...PROFILE, savedAt: '2026-11-01T00:00:00.000Z', slowDowns: [2, 0, 'x', 3] },
+    });
+    const p = parseProfile(raw);
+    expect(p?.savedAt).toBe('2026-11-01T00:00:00.000Z');
+    expect(p?.slowDowns).toEqual([2, 3]);
+    const bad = parseProfile(
+      JSON.stringify({ version: 1, profile: { ...PROFILE, savedAt: 'hôm qua' } }),
+    );
+    expect(bad?.savedAt).toBeUndefined();
+  });
+});

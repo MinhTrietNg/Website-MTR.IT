@@ -1,0 +1,286 @@
+import type { ExamPriority } from '@/content/practice-types';
+import {
+  DROP_REASON_LABEL,
+  PULLED_LABEL,
+  buildSchedule,
+  slowDown,
+  topicKey,
+  type DroppedTopic,
+  type Schedule,
+  type ScheduleInput,
+  type ScheduleTopic,
+} from '@/lib/schedule';
+import { HOURS_MAX, topicInfo, type LearnerProfile } from '@/lib/learnerProfile';
+
+/**
+ * Logic thuần của màn hình "Lịch học": nối hồ sơ học sinh với bộ xếp lịch,
+ * tóm tắt lịch, tìm tuần hiện tại, đánh dấu chủ đề đã học và xuất văn bản.
+ */
+
+export const PRIORITY_LABEL: Record<ExamPriority, string> = {
+  high: 'Phải nắm',
+  medium: 'Nên học',
+  low: 'Học thêm nếu dư giờ',
+};
+
+const RANK: Record<ExamPriority, number> = { high: 0, medium: 1, low: 2 };
+
+/** Nhãn phần của chủ đề chia qua nhiều tuần. */
+export const partLabel = (part: number, total: number): string =>
+  `buổi ${part}/${total} của chủ đề này`;
+
+/** Giờ của tuần: tuần đầy chỉ ghi "h giờ", tuần chưa đầy ghi "h/g giờ". */
+export function weekHoursLabel(w: { hours: number; capacity: number }): string {
+  return w.hours >= w.capacity - 1e-9
+    ? `${formatHours(w.hours)} giờ`
+    : `${formatHours(w.hours)}/${formatHours(w.capacity)} giờ`;
+}
+
+/** Chủ đề bị bỏ, sắp theo ưu tiên giảm dần (Phải nắm trước), giữ thứ tự gốc. */
+export function sortDropped(list: readonly DroppedTopic[]): DroppedTopic[] {
+  return list
+    .map((d, i) => ({ d, i }))
+    .sort((a, b) => RANK[a.d.priority] - RANK[b.d.priority] || a.i - b.i)
+    .map((x) => x.d);
+}
+
+/** Khóa các chủ đề có mặt ở ít nhất một tuần của lịch. */
+export function scheduledKeys(s: Schedule): Set<string> {
+  const out = new Set<string>();
+  for (const w of s.weeks) for (const it of w.items) out.add(topicKey(it.subjectId, it.topicId));
+  return out;
+}
+
+export interface SlowDownChange {
+  /** Số chủ đề có trong lịch cũ mà lịch mới không còn tuần nào chứa. */
+  removed: number;
+  droppedBefore: number;
+  droppedAfter: number;
+}
+
+/**
+ * Chênh lệch thật giữa hai lịch trước và sau khi giảm giờ. Không dùng
+ * `newlyDropped` của `slowDown`: chủ đề học dở (đã có buổi ở tuần trước) bị cắt
+ * phần còn lại vẫn nằm trong lịch, nên đếm nó là "bỏ thêm" sẽ lệch với số chủ
+ * đề trong lịch.
+ */
+export function slowDownChange(before: Schedule, after: Schedule): SlowDownChange {
+  const next = scheduledKeys(after);
+  let removed = 0;
+  for (const k of scheduledKeys(before)) if (!next.has(k)) removed += 1;
+  return {
+    removed,
+    droppedBefore: before.dropped.length,
+    droppedAfter: after.dropped.length,
+  };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Số giờ kiểu Việt Nam: tối đa một chữ số thập phân, dấu phẩy. */
+export function formatHours(h: number): string {
+  const r = Math.round(h * 10) / 10;
+  return String(r).replace('.', ',');
+}
+
+/** Tên hiển thị của một chủ đề; khóa lạ thì trả lại khóa. */
+export function defaultTitle(subjectId: string, topicId: string): string {
+  const key = topicKey(subjectId, topicId);
+  const info = topicInfo(key);
+  return info ? `${info.subjectTitle} / ${info.topicTitle}` : key;
+}
+
+// ---------- Đầu vào ----------
+
+type ProfileForSchedule = Pick<LearnerProfile, 'exam' | 'weeks' | 'hoursPerWeek' | 'known'>;
+
+/** Dựng đầu vào cho `buildSchedule` từ hồ sơ và danh sách chủ đề ứng viên. */
+export function scheduleInputFromProfile(
+  p: ProfileForSchedule,
+  topics: readonly ScheduleTopic[],
+): ScheduleInput {
+  return {
+    exam: p.exam,
+    weeks: p.weeks,
+    hoursPerWeek: p.hoursPerWeek,
+    known: [...p.known],
+    topics,
+  };
+}
+
+export interface ProfileSchedule {
+  schedule: Schedule;
+  /** Lịch gốc, chưa áp lần "chậm" nào. */
+  base: Schedule;
+  /** Chủ đề bị bỏ thêm ở lần "chậm" cuối cùng. */
+  newlyDropped: DroppedTopic[];
+}
+
+/** Xếp lịch cho hồ sơ, áp lần lượt các lần "Em đang chậm" đã lưu. */
+export function scheduleForProfile(
+  p: ProfileForSchedule & Pick<LearnerProfile, 'slowDowns'>,
+  topics: readonly ScheduleTopic[],
+): ProfileSchedule {
+  const base = buildSchedule(scheduleInputFromProfile(p, topics));
+  let schedule = base;
+  let newlyDropped: DroppedTopic[] = [];
+  for (const w of p.slowDowns ?? []) {
+    const r = slowDown(schedule, w);
+    schedule = r.schedule;
+    newlyDropped = r.newlyDropped;
+  }
+  return { schedule, base, newlyDropped };
+}
+
+// ---------- Tóm tắt ----------
+
+export interface ScheduleSummary {
+  /** Số tuần có ít nhất một mục. */
+  weeksUsed: number;
+  /** Tổng số tuần của lịch. */
+  weeks: number;
+  /** Tổng giờ đã xếp. */
+  hoursPlanned: number;
+  /** Số chủ đề khác nhau đã xếp. */
+  topicCount: number;
+  /** Số chủ đề bị bỏ. */
+  dropped: number;
+  droppedByPriority: Record<ExamPriority, number>;
+}
+
+export function summarizeSchedule(s: Schedule): ScheduleSummary {
+  const keys = new Set<string>();
+  let hours = 0;
+  let used = 0;
+  for (const w of s.weeks) {
+    if (w.items.length) used += 1;
+    hours += w.hours;
+    for (const it of w.items) keys.add(topicKey(it.subjectId, it.topicId));
+  }
+  const droppedByPriority: Record<ExamPriority, number> = { high: 0, medium: 0, low: 0 };
+  for (const d of s.dropped) droppedByPriority[d.priority] += 1;
+  return {
+    weeksUsed: used,
+    weeks: s.weeks.length,
+    hoursPlanned: Math.round(hours * 1e6) / 1e6,
+    topicCount: keys.size,
+    dropped: s.dropped.length,
+    droppedByPriority,
+  };
+}
+
+/** Chủ đề mức Phải nắm bị bỏ vì thiếu giờ (chu trình thì thêm giờ cũng không cứu). */
+export function droppedHigh(s: Schedule): DroppedTopic[] {
+  return s.dropped.filter((d) => d.priority === 'high' && d.reason !== 'chu-trinh');
+}
+
+/**
+ * Số giờ mỗi tuần nhỏ nhất (số nguyên, trừ khi giờ hiện tại đã đủ) để lịch
+ * chứa hết chủ đề Phải nắm: thử `buildSchedule` với giờ tăng dần từ giờ hiện
+ * tại tới `maxHours`. Đã đủ thì trả giờ hiện tại; vượt `maxHours` thì `null`.
+ */
+export function hoursToFitHigh(
+  input: ScheduleInput,
+  maxHours: number = HOURS_MAX,
+  build: (hoursPerWeek: number) => Schedule = (h) =>
+    buildSchedule({ ...input, hoursPerWeek: h }),
+): number | null {
+  // `build` cho phép xếp lại kèm các lần "chậm" đã lưu.
+  const fits = (h: number) => droppedHigh(build(h)).length === 0;
+  if (fits(input.hoursPerWeek)) return input.hoursPerWeek;
+  for (let h = Math.floor(input.hoursPerWeek) + 1; h <= maxHours; h++) {
+    if (fits(h)) return h;
+  }
+  return null;
+}
+
+// ---------- Tuần hiện tại ----------
+
+export type WeekStatus = 'truoc' | 'trong' | 'sau';
+
+export interface CurrentWeek {
+  /** Tuần nên mở sẵn, luôn trong [1, weeks]. */
+  index: number;
+  /** `truoc`: chưa tới tuần 1; `sau`: đã qua tuần cuối. */
+  status: WeekStatus;
+}
+
+/**
+ * Tuần hiện tại tính từ ngày lưu hồ sơ: ngày 0–6 là tuần 1, ngày 7–13 là
+ * tuần 2… Ngày lưu sai dạng hay ở tương lai thì coi như chưa tới tuần 1.
+ */
+export function currentWeek(
+  startIso: string | undefined,
+  weeks: number,
+  now: Date = new Date(),
+): CurrentWeek {
+  const last = Math.max(1, Math.floor(weeks));
+  const start = startIso ? Date.parse(startIso) : Number.NaN;
+  const diff = now.getTime() - start;
+  if (Number.isNaN(diff) || diff < 0) return { index: 1, status: 'truoc' };
+  const index = Math.floor(diff / DAY_MS / 7) + 1;
+  if (index > last) return { index: last, status: 'sau' };
+  return { index, status: 'trong' };
+}
+
+// ---------- Đã học ----------
+
+export type IsDone = (subjectId: string, topicId: string) => boolean;
+
+/** Khóa các chủ đề có trong lịch và đã đánh dấu học xong theo tiến độ. */
+export function doneTopicKeys(s: Schedule, isDone: IsDone): Set<string> {
+  const out = new Set<string>();
+  for (const w of s.weeks) {
+    for (const it of w.items) {
+      if (isDone(it.subjectId, it.topicId)) out.add(topicKey(it.subjectId, it.topicId));
+    }
+  }
+  return out;
+}
+
+// ---------- Xuất văn bản ----------
+
+export interface TextOptions {
+  heading?: string;
+  title?: (subjectId: string, topicId: string) => string;
+  isDone?: IsDone;
+}
+
+/** Lịch dạng văn bản thuần để sao chép: mỗi tuần một khối, mỗi mục một dòng. */
+export function scheduleToText(s: Schedule, opts: TextOptions = {}): string {
+  const title = opts.title ?? defaultTitle;
+  const isDone = opts.isDone ?? (() => false);
+  const sum = summarizeSchedule(s);
+  const lines: string[] = [];
+  if (opts.heading) lines.push(opts.heading);
+  lines.push(
+    `${sum.weeks} tuần · ${formatHours(sum.hoursPlanned)} giờ · ${sum.topicCount} chủ đề`,
+  );
+  for (const w of s.weeks) {
+    lines.push('');
+    lines.push(`Tuần ${w.index} · ${weekHoursLabel(w)} · ${w.items.length} chủ đề`);
+    if (!w.items.length) lines.push('- (trống)');
+    for (const it of w.items) {
+      const tags = [PRIORITY_LABEL[it.priority]];
+      if (it.partOf) tags.push(partLabel(it.partOf.part, it.partOf.total));
+      if (it.pulled) tags.push(PULLED_LABEL);
+      const done = isDone(it.subjectId, it.topicId) ? ' ✓ đã học' : '';
+      lines.push(
+        `- ${title(it.subjectId, it.topicId)}: ${formatHours(it.hours)} giờ ` +
+          `[${tags.join(', ')}]${done}`,
+      );
+    }
+  }
+  if (s.dropped.length) {
+    lines.push('');
+    lines.push(`Chưa xếp được (${s.dropped.length}):`);
+    for (const d of sortDropped(s.dropped)) {
+      const why = d.reason === 'thieu-thoi-gian' ? '' : `, ${DROP_REASON_LABEL[d.reason]}`;
+      lines.push(
+        `- ${title(d.subjectId, d.topicId)}: ${formatHours(d.hours)} giờ ` +
+          `[${PRIORITY_LABEL[d.priority]}]${why}`,
+      );
+    }
+  }
+  return lines.join('\n');
+}

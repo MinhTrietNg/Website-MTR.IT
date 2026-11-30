@@ -6,6 +6,7 @@ import {
   useState,
   type FormEvent,
   type MouseEvent,
+  type ReactNode,
 } from 'react';
 import { Link } from 'react-router-dom';
 import Breadcrumb from '@/components/ui/Breadcrumb';
@@ -42,6 +43,7 @@ import {
   type ProfileField,
   type ProfileForm,
 } from '@/lib/learnerProfile';
+import PathSchedule from './PathSchedule';
 import './PathPage.css';
 
 type Step = 'form' | 'diag' | 'result';
@@ -712,10 +714,13 @@ function SavedProfile({
   profile,
   stored,
   onRedo,
+  children,
 }: {
   profile: LearnerProfile;
   stored: boolean;
   onRedo: () => void;
+  /** Khối lịch học, đặt ngay dưới nút "Học tiếp", trên lưới hồ sơ. */
+  children?: ReactNode;
 }) {
   const [confirming, setConfirming] = useState(false);
   const confirmRef = useRef<HTMLParagraphElement>(null);
@@ -775,6 +780,7 @@ function SavedProfile({
           </div>
         </div>
       )}
+      {children}
       <dl className="lp-card lp-summary">
         <div>
           <dt>Kỳ thi</dt>
@@ -1010,7 +1016,11 @@ export default function PathPage() {
           )}
         </section>
       ) : (
-        saved && <SavedProfile profile={saved} stored={stored} onRedo={redo} />
+        saved && (
+          <SavedProfile profile={saved} stored={stored} onRedo={redo}>
+            <PathSchedule profile={saved} onProfileChange={setSaved} />
+          </SavedProfile>
+        )
       )}
     </div>
   );
