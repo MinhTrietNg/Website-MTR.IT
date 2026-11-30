@@ -1,0 +1,46 @@
+{
+  "id": "bang-n-do-phuc-tap",
+  "title": "Bảng $n$ và độ phức tạp: đọc ràng buộc để chọn thuật toán",
+  "summary": "Thay giá trị lớn nhất của $n$ vào công thức độ phức tạp: nếu vượt cỡ $10^8$ phép tính thì cách đó không kịp 1 giây.",
+  "signals": [
+    "Đề có giới hạn thời gian (thường 1 giây) và ràng buộc cho $n$, $q$ hoặc $m$ ở nhiều mức khác nhau.",
+    "Subtask chia theo cỡ dữ liệu: $n \\le 10$, $n \\le 20$, $n \\le 5000$, $n \\le 10^5$, ...",
+    "Bạn đang phân vân giữa một cách chậm mà chắc chắn và một cách nhanh mà chưa nghĩ ra."
+  ],
+  "idea": [
+    "Máy chấm thực hiện khoảng $10^8$ phép tính đơn giản (cộng, so sánh, truy cập mảng) trong 1 giây. Vì vậy việc đầu tiên khi đọc đề là thay $n$ lớn nhất vào công thức độ phức tạp của cách bạn đang nghĩ. Nếu kết quả vượt quá cỡ $10^8$, cách đó chắc chắn chậm; nếu còn dư vài lần thì yên tâm.",
+    "Các mốc nhỏ: $n \\le 10$ cho phép $O(n!)$ vì $10! = 3628800$. $n \\le 20$ cho phép $O(2^n \\cdot n)$ vì $2^{20} = 1048576$, nhân 20 được khoảng $2 \\cdot 10^7$; còn $20! \\approx 2{,}4 \\cdot 10^{18}$ thì không bao giờ kịp. $n \\le 500$ cho phép $O(n^3)$, cỡ $1{,}25 \\cdot 10^8$ (sát giới hạn, vòng lặp phải gọn). $n \\le 5000$ cho phép $O(n^2)$, cỡ $2{,}5 \\cdot 10^7$.",
+    "Các mốc lớn: $n \\le 10^5$ cần $O(n \\log n)$ (khoảng $1{,}7 \\cdot 10^6$) hoặc $O(n\\sqrt{n})$ (khoảng $3{,}2 \\cdot 10^7$); $O(n^2) = 10^{10}$ chậm gấp 100 lần giới hạn. $n \\le 10^6$ cần $O(n)$ hoặc $O(n \\log n)$, cỡ $2 \\cdot 10^7$. $n \\le 10^9$ chỉ còn $O(\\sqrt{n}) \\approx 31623$ hoặc $O(\\log n)$, vì một vòng lặp tới $n$ đã là $10^9$ phép tính. $n \\le 10^{18}$ chỉ còn $O(\\log n)$ hoặc công thức, vì ngay cả $\\sqrt{10^{18}} = 10^9$ cũng quá chậm.",
+    "Dùng bảng theo hai chiều. Chiều xuôi: tính xem cách của mình có kịp không. Chiều ngược: nhìn mức $n$ của từng subtask để đoán lời giải mà đề dự định. Một subtask $n \\le 5000$ gần như chắc chắn dành cho $O(n^2)$, nên đừng tìm cách phức tạp hơn; nộp cách đơn giản trước, lấy điểm, rồi mới nghĩ tiếp cho mức sau."
+  ],
+  "examples": [
+    {
+      "statement": "Cho $n$ số nguyên $a_1, \\dots, a_n$ và số $S$. Đếm số cặp chỉ số $i < j$ sao cho $a_i + a_j = S$. Subtask 1: $n \\le 5000$, $|a_i| \\le 10^9$.",
+      "walkthrough": "Thay $n = 5000$ vào $O(n^2)$: có $n(n-1)/2 \\approx 1{,}25 \\cdot 10^7$ cặp, nhỏ hơn $10^8$ nhiều lần. Bảng nói hai vòng lặp lồng nhau là đủ, không cần cấu trúc dữ liệu nào. Hai điểm cần giữ: tổng $a_i + a_j$ và số cặp nên dùng `long long`.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    long long s;\n    scanf(\"%d %lld\", &n, &s);\n    vector<long long> a(n);\n    for (auto &x : a) scanf(\"%lld\", &x);\n    // n <= 5000: n*(n-1)/2 ~ 1.25e7 cặp, kịp trong 1 giây.\n    long long dem = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (a[i] + a[j] == s) dem++;\n    printf(\"%lld\\n\", dem);\n    return 0;\n}\n",
+      "complexity": "O(n^2)"
+    },
+    {
+      "statement": "Cùng bài trên, nhưng subtask 2 có $n \\le 2 \\cdot 10^5$.",
+      "walkthrough": "Bây giờ $n^2 = 4 \\cdot 10^{10}$, tức khoảng 400 giây, bảng loại $O(n^2)$ ngay. Mức $n \\le 2 \\cdot 10^5$ gợi ý $O(n \\log n)$: sắp xếp rồi dùng hai con trỏ từ hai đầu. Tổng nhỏ hơn $S$ thì tăng con trỏ trái, lớn hơn thì giảm con trỏ phải, bằng nhau thì đếm. Khi có nhiều giá trị trùng nhau phải đếm theo nhóm: hai nhóm khác giá trị thì nhân số lượng, cùng một nhóm thì lấy $k(k-1)/2$.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    long long s;\n    scanf(\"%d %lld\", &n, &s);\n    vector<long long> a(n);\n    for (auto &x : a) scanf(\"%lld\", &x);\n    sort(a.begin(), a.end());  // O(n log n)\n    long long dem = 0;\n    int l = 0, r = n - 1;\n    while (l < r) {\n        long long t = a[l] + a[r];\n        if (t < s) {\n            l++;\n        } else if (t > s) {\n            r--;\n        } else if (a[l] == a[r]) {\n            long long k = r - l + 1;  // cả đoạn [l, r] bằng nhau\n            dem += k * (k - 1) / 2;\n            break;\n        } else {\n            long long cl = 0, cr = 0;\n            long long x = a[l], y = a[r];\n            while (a[l] == x) { l++; cl++; }\n            while (a[r] == y) { r--; cr++; }\n            dem += cl * cr;\n        }\n    }\n    printf(\"%lld\\n\", dem);\n    return 0;\n}\n",
+      "complexity": "O(n log n)"
+    }
+  ],
+  "pitfalls": [
+    "Con số $10^8$ chỉ đúng cho phép tính đơn giản. `map`, `set`, phép chia lấy dư, truy cập mảng nhảy cóc có thể chậm hơn 10 đến 50 lần, nên với các cấu trúc đó hãy trừ hao.",
+    "Chỉ nhìn $n$ mà quên các tham số khác: $q$ truy vấn mỗi truy vấn $O(n)$ cho tổng $O(nq)$; nhiều test thì phải cộng $n$ của mọi test.",
+    "Kết quả đếm lớn hơn $n$ rất nhiều: với $n = 10^5$ có thể có $5 \\cdot 10^9$ cặp, tràn `int`. Độ phức tạp tốt không cứu được kiểu dữ liệu sai.",
+    "Nộp thẳng cách tối ưu nhất cho mọi subtask rồi sai ở chi tiết. Cách chậm nhưng đúng cho subtask nhỏ vừa lấy điểm, vừa là chương trình đối chứng để kiểm cách nhanh."
+  ],
+  "topics": [
+    {
+      "subject": "algo-basics",
+      "topic": "complexity"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "brute-force"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "chia-doi-tap",
+  "title": "n ≤ 40: chia đôi tập hợp",
+  "summary": "Khi $n \\le 40$, tách tập thành hai nửa, liệt kê $2^{20}$ tập con mỗi nửa rồi ghép lại bằng sắp xếp: $2^{40}$ trở thành khoảng $2 \\cdot 2^{20}$.",
+  "signals": [
+    "Ràng buộc $n \\le 40$ (hoặc $30$ đến $45$): $2^n$ quá lớn nhưng $2^{n/2}$ nhỏ.",
+    "Giá trị $a_i$ hoặc đích $S$ rất lớn (cỡ $10^9$ đến $10^{18}$) nên QHĐ cái túi theo tổng không dùng được.",
+    "Bài chọn tập con sao cho tổng (hay xor) thỏa một điều kiện và có thể tách thành hai phần cộng lại."
+  ],
+  "idea": [
+    "Duyệt mọi tập con tốn $2^{40} \\approx 10^{12}$, không kịp. Nhưng một tập con của cả mảng là ghép của một tập con nửa trái và một tập con nửa phải, hai lựa chọn **độc lập**. Thay vì nhân hai độ khó ($2^{20} \\cdot 2^{20}$) ta xử lý riêng từng nửa rồi ghép (cộng hai độ khó).",
+    "Liệt kê tổng của mọi tập con từng nửa: $2^{20} \\approx 10^6$ giá trị mỗi nửa. Sinh nhanh bằng `out[mask] = out[mask & (mask - 1)] + a[bit thấp nhất]`. Rồi sắp nửa phải. Với mỗi tổng $x$ của nửa trái, cần đếm số tổng nửa phải $\\le S - x$: một lần `upper_bound` trên mảng đã sắp.",
+    "Tổng chi phí: sinh $2 \\cdot 2^{20}$, sắp $2^{20}\\log$, tra $2^{20} \\log$: cỡ $4 \\cdot 10^7$ phép, chạy dưới nửa giây. Mỗi mảng 8MB (`long long`).",
+    "Khuôn này mở rộng được: đếm tổng đúng bằng $S$ (dùng `equal_range` hoặc bảng băm), tìm tổng lớn nhất không vượt $S$ (hai con trỏ trên hai mảng đã sắp), hay xor."
+  ],
+  "examples": [
+    {
+      "statement": "Cho $n$ số nguyên dương $a_1, \\dots, a_n$ và số $S$. Đếm số tập con (kể cả tập rỗng) có tổng $\\le S$. Input: dòng đầu `n S`, dòng hai là $n$ số. Ràng buộc subtask: $n \\le 40$, $a_i \\le 10^9$, $S \\le 10^{18}$.",
+      "walkthrough": "$n = 40$ loại $2^n$, còn $a_i$ và $S$ lớn loại QHĐ theo tổng. Hai dấu hiệu cùng xuất hiện nên chia đôi: nửa trái $h = n/2$ phần tử, nửa phải còn lại. Với mỗi tổng $x$ của nửa trái, đếm tổng nửa phải $\\le S - x$ bằng `upper_bound`.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid gen(const vector<long long> &a, int lo, int hi, vector<long long> &out) {\n    int k = hi - lo;\n    out.assign(1 << k, 0);\n    for (int mask = 1; mask < (1 << k); mask++) {\n        int low = __builtin_ctz(mask);\n        out[mask] = out[mask & (mask - 1)] + a[lo + low];\n    }\n}\n\nint main() {\n    int n;\n    long long s;\n    scanf(\"%d %lld\", &n, &s);\n    vector<long long> a(n);\n    for (auto &x : a) scanf(\"%lld\", &x);\n    int h = n / 2;\n    vector<long long> A, B;\n    gen(a, 0, h, A);\n    gen(a, h, n, B);\n    sort(B.begin(), B.end());\n    long long cnt = 0;\n    for (long long x : A)  // tổng nửa trái x, cần nửa phải <= s - x\n        cnt += upper_bound(B.begin(), B.end(), s - x) - B.begin();\n    printf(\"%lld\\n\", cnt);\n}",
+      "complexity": "O(2^{n/2} · n)"
+    }
+  ],
+  "pitfalls": [
+    "Viết `1 << n` với $n = 40$ trong `int` gây tràn. Chỉ dùng `1 << k` với $k = n/2 \\le 20$; đáp án (tới $2^{40}$) phải là `long long`.",
+    "Chia nửa lẻ: dùng $h = n / 2$ cho nửa trái và $n - h$ cho nửa phải. Kiểm các biên $n = 1$ (nửa trái rỗng, vẫn có một tập con là tập rỗng).",
+    "Đừng ghép bằng hai vòng lồng nhau ($2^{20} \\cdot 2^{20}$): phải sắp một nửa và tra nhị phân hoặc hai con trỏ.",
+    "Chú ý tập rỗng: đề có tính tập rỗng hay không thì phải cộng hoặc trừ 1 cho khớp (ví dụ trên tính tập rỗng vì tổng 0 $le S$)."
+  ],
+  "topics": [
+    {
+      "subject": "advanced",
+      "topic": "meet-in-the-middle"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "bit-manipulation"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "binary-search"
+    }
+  ]
+}

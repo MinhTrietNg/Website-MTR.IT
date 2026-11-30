@@ -1,0 +1,50 @@
+{
+  "id": "cay-la-duong-thang",
+  "title": "Cây là đường thẳng: đưa bài trên cây về bài trên mảng",
+  "summary": "Khi đỉnh $i$ nối với đỉnh $i+1$, đường đi giữa hai đỉnh là một đoạn của mảng và mọi truy vấn trên cây thành truy vấn trên đoạn.",
+  "signals": [
+    "Subtask nói cạnh nối đỉnh $i$ với đỉnh $i + 1$, hoặc cha của đỉnh $i$ là $i - 1$, hoặc mọi đỉnh có bậc không quá 2.",
+    "Bài hỏi về đường đi giữa hai đỉnh: tổng giá trị, khoảng cách, đường đi tốt nhất, hoặc cập nhật dọc đường đi.",
+    "Bài đầy đủ cần LCA hoặc phân tách cây nên với cỡ $n$ lớn bạn chưa làm kịp."
+  ],
+  "idea": [
+    "Nếu cây chỉ là đường thẳng $1 - 2 - \\dots - n$ thì giữa hai đỉnh $u < v$ có đúng một đường đi đơn: $u, u+1, \\dots, v$. Đó chính là đoạn $[u, v]$ của một mảng. Mọi câu hỏi về đường đi trở thành câu hỏi về đoạn, và ta đã có sẵn công cụ cho đoạn.",
+    "Bảng dịch: tổng giá trị các đỉnh trên đường đi là tổng tiền tố `pre[v] - pre[u - 1]`. Khoảng cách giữa $u$ và $v$ là $|u - v|$ (cạnh có trọng số thì dùng tổng tiền tố trọng số cạnh). Đường đi có tổng lớn nhất là bài dãy con liên tiếp lớn nhất (Kadane). Cộng thêm một giá trị lên cả đường đi là mảng hiệu hoặc cây Fenwick. Tổ tiên chung gần nhất của $u$ và $v$ khi gốc là đỉnh 1 là $\\min(u, v)$.",
+    "Giá trị của mẫu này không chỉ là điểm subtask. Lời giải đầy đủ của nhiều bài cây (phân tách nhẹ nặng) cũng là chia cây thành các đường thẳng rồi dùng đúng các cấu trúc mảng như trên, nên hiểu trường hợp đường thẳng là hiểu lõi của bài.",
+    "Chỉ dùng khi đề đảm bảo dạng này. Nếu đề chỉ nói bậc không quá 2 mà nhãn đỉnh bị xáo, bạn phải tự dựng thứ tự các đỉnh dọc đường, bằng vòng lặp từ một đỉnh đầu mút, rồi mới đánh số lại."
+  ],
+  "examples": [
+    {
+      "statement": "Cho cây $n$ đỉnh, đỉnh $i$ có giá trị $w_i$, kèm $n - 1$ cạnh, và $q$ truy vấn $(u, v)$: tính tổng giá trị các đỉnh trên đường đi từ $u$ đến $v$. Subtask: cạnh thứ $j$ nối đỉnh $j$ với đỉnh $j + 1$, $n, q \\le 2 \\cdot 10^5$.",
+      "walkthrough": "Dấu hiệu là cạnh nối $j$ với $j + 1$. Đường đi từ $u$ đến $v$ gồm các đỉnh $\\min(u, v), \\dots, \\max(u, v)$, nên đáp án là một tổng đoạn, trả lời bằng tổng tiền tố. Ta vẫn phải đọc hết $n - 1$ cạnh để không lệch dữ liệu, nhưng không dùng tới chúng.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, q;\n    scanf(\"%d %d\", &n, &q);\n    vector<long long> w(n + 1), pre(n + 1, 0);\n    for (int i = 1; i <= n; i++) scanf(\"%lld\", &w[i]);\n    for (int i = 0; i < n - 1; i++) {  // subtask đảm bảo cạnh là (i, i+1): đọc rồi bỏ qua\n        int u, v;\n        scanf(\"%d %d\", &u, &v);\n    }\n    for (int i = 1; i <= n; i++) pre[i] = pre[i - 1] + w[i];\n    while (q--) {\n        int u, v;\n        scanf(\"%d %d\", &u, &v);\n        if (u > v) swap(u, v);  // đường đi u -> v chính là đoạn [u, v]\n        printf(\"%lld\\n\", pre[v] - pre[u - 1]);\n    }\n    return 0;\n}\n",
+      "complexity": "O(n + q)"
+    },
+    {
+      "statement": "Cho cây $n$ đỉnh, đỉnh $i$ có trọng số $w_i$ (có thể âm). Chọn một đường đi đơn có ít nhất một đỉnh sao cho tổng trọng số các đỉnh lớn nhất. Subtask: cạnh thứ $j$ nối đỉnh $j$ với đỉnh $j + 1$, $n \\le 2 \\cdot 10^5$.",
+      "walkthrough": "Trên đường thẳng, mỗi đường đi đơn là một đoạn con liên tiếp, nên bài thành tìm đoạn con liên tiếp có tổng lớn nhất. Bài cây đầy đủ đòi hỏi quy hoạch động trên cây; ở đây chỉ cần một vòng lặp Kadane.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    vector<long long> w(n);\n    for (auto &x : w) scanf(\"%lld\", &x);\n    for (int i = 0; i < n - 1; i++) {  // cạnh (i, i+1): bỏ qua\n        int u, v;\n        scanf(\"%d %d\", &u, &v);\n    }\n    // Đường đi đơn trên đường thẳng = đoạn con liên tiếp: bài dãy con liên tiếp lớn nhất.\n    long long best = w[0], cur = w[0];  // đường đi phải có ít nhất 1 đỉnh\n    for (int i = 1; i < n; i++) {\n        cur = max(w[i], cur + w[i]);\n        best = max(best, cur);\n    }\n    printf(\"%lld\\n\", best);\n    return 0;\n}\n",
+      "complexity": "O(n)"
+    }
+  ],
+  "pitfalls": [
+    "Đừng viết DFS đệ quy cho subtask này. Đường thẳng $n = 2 \\cdot 10^5$ đỉnh có độ sâu đệ quy $2 \\cdot 10^5$, dễ tràn ngăn xếp; cái hay của mẫu này là không cần DFS.",
+    "Quên trường hợp $u > v$. Đường đi vô hướng, đoạn luôn là từ $\\min(u, v)$ đến $\\max(u, v)$.",
+    "Nhầm đỉnh với cạnh: đường đi từ $u$ đến $v$ có $|u - v|$ cạnh nhưng $|u - v| + 1$ đỉnh. Tổng theo đỉnh là `pre[v] - pre[u - 1]`, còn tổng theo cạnh là `pre[v - 1] - pre[u - 1]`.",
+    "Bài đường đi tốt nhất mà mọi trọng số đều âm: khởi tạo Kadane bằng 0 sẽ in 0 trong khi đường đi phải có ít nhất một đỉnh. Hãy khởi tạo bằng $w_1$."
+  ],
+  "topics": [
+    {
+      "subject": "algo-basics",
+      "topic": "prefix-sums"
+    },
+    {
+      "subject": "graph",
+      "topic": "tree-basics"
+    },
+    {
+      "subject": "graph",
+      "topic": "heavy-light-decomposition"
+    }
+  ]
+}

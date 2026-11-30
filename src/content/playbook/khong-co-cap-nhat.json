@@ -1,0 +1,50 @@
+{
+  "id": "khong-co-cap-nhat",
+  "title": "Subtask không có cập nhật",
+  "summary": "Mảng không bao giờ đổi thì tính trước một lần (tổng tiền tố, bảng thưa) và trả lời mỗi truy vấn trong $O(1)$, khỏi cần segment tree.",
+  "signals": [
+    "Subtask ghi \"không có truy vấn loại 1\", \"không có thao tác thay đổi\" hoặc \"mảng cố định\".",
+    "Phép tính trên đoạn là tổng, xor (có phép trừ ngược) hoặc min, max, gcd (cho phép hai đoạn chồng nhau).",
+    "Đề đầy đủ yêu cầu segment tree, nhưng subtask này chỉ cần $O(n \\log n)$ tiền xử lý."
+  ],
+  "idea": [
+    "Segment tree sinh ra để chịu **cập nhật**. Nếu mảng không đổi, mọi thông tin về mọi đoạn đã được quyết định ngay từ đầu, nên ta tính trước một lần rồi tra bảng, không cần cấu trúc động.",
+    "Với tổng và xor: gọi `pre[i]` là tổng $i$ phần tử đầu, thì $\\text{sum}(l, r) = \\text{pre}[r] - \\text{pre}[l-1]$. Cách này dùng được vì phép cộng có phép trừ ngược: bỏ phần đầu ra khỏi tổng là xong.",
+    "Với min, max, gcd thì không có phép trừ, nhưng các phép này có tính chất **lặp không đổi**: $\\min(x, x) = x$. Do đó hai đoạn chồng nhau vẫn cho kết quả đúng. Gọi `sp[j][i]` là min của $2^j$ phần tử bắt đầu từ $i$; đoạn $[l, r]$ độ dài $len$ được phủ bởi hai đoạn dài $2^j$ với $2^j \\le len < 2^{j+1}$, một đoạn bắt đầu ở $l$, một đoạn kết thúc ở $r$.",
+    "Làm subtask này trước: ngắn, ít lỗi, lấy được điểm chắc. Sau đó nó còn là bản đối chiếu tốt khi kiểm tra segment tree của đề đầy đủ."
+  ],
+  "examples": [
+    {
+      "statement": "Mảng $a_1, \\dots, a_n$ cố định. Với mỗi truy vấn $(l, r)$ in tổng $a_l + \\dots + a_r$. Input: dòng đầu `n q`, dòng hai là $n$ số, tiếp theo $q$ dòng `l r` (đánh số từ 1). Đề gốc còn có thao tác gán $a_i = v$; subtask này không có. Ràng buộc: $n, q \\le 10^5$, $|a_i| \\le 10^9$.",
+      "walkthrough": "Chữ \"không có thao tác gán\" cho phép tính trước. Phép tính là tổng nên dùng tiền tố: $\\text{pre}[r] - \\text{pre}[l-1]$. Mỗi truy vấn $O(1)$, cả bài $O(n + q)$.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, q;\n    scanf(\"%d %d\", &n, &q);\n    vector<long long> pre(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        scanf(\"%lld\", &x);\n        pre[i] = pre[i - 1] + x;\n    }\n    while (q--) {\n        int l, r;\n        scanf(\"%d %d\", &l, &r);\n        printf(\"%lld\\n\", pre[r] - pre[l - 1]);\n    }\n}",
+      "complexity": "O(n + q)"
+    },
+    {
+      "statement": "Mảng $a_0, \\dots, a_{n-1}$ cố định. Với mỗi truy vấn $(l, r)$ (đánh số từ 0) in giá trị nhỏ nhất trong đoạn. Input giống ví dụ trước. Ràng buộc: $n, q \\le 10^5$, $0 \\le a_i \\le 10^9$, không có thao tác thay đổi.",
+      "walkthrough": "Min không có phép trừ nên tiền tố không dùng được, nhưng min có tính lặp không đổi: bảng thưa chạy đúng. Tiền xử lý $O(n \\log n)$, mỗi truy vấn lấy min của hai ô bảng phủ đoạn $[l, r]$.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, q;\n    scanf(\"%d %d\", &n, &q);\n    int K = 1;\n    while ((1 << K) <= n) K++;\n    vector<vector<int>> sp(K, vector<int>(n));\n    for (int i = 0; i < n; i++) scanf(\"%d\", &sp[0][i]);\n    for (int j = 1; j < K; j++)\n        for (int i = 0; i + (1 << j) <= n; i++)\n            sp[j][i] = min(sp[j - 1][i], sp[j - 1][i + (1 << (j - 1))]);\n    while (q--) {\n        int l, r;\n        scanf(\"%d %d\", &l, &r);  // đoạn [l, r], đánh số từ 0\n        int j = 31 - __builtin_clz(r - l + 1);\n        printf(\"%d\\n\", min(sp[j][l], sp[j][r - (1 << j) + 1]));\n    }\n}",
+      "complexity": "O(n log n + q)"
+    }
+  ],
+  "pitfalls": [
+    "Tổng tiền tố phải dùng `long long`: $10^5$ phần tử cỡ $10^9$ cho tổng $10^{14}$, vượt xa `int`. Đây là lỗi tràn số kinh điển ở bài đoạn.",
+    "Bảng thưa **chỉ** đúng với phép lặp không đổi (min, max, gcd, and, or). Dùng cho tổng sẽ đếm phần chồng nhau hai lần và cho đáp án sai.",
+    "Tính $\\lfloor \\log_2 \\rfloor$ bằng hàm `log2` dấu phẩy động có thể sai ở lũy thừa của 2; dùng `31 - __builtin_clz(len)` hoặc bảng $\\log$ tính sẵn.",
+    "Bảng thưa tốn $n \\log n$ ô: với $n = 10^6$ là khoảng 20 triệu số (80MB), có thể vượt bộ nhớ. Đọc kỹ giới hạn bộ nhớ, và đọc kỹ xem subtask có thật sự không còn cập nhật nào xen kẽ không."
+  ],
+  "topics": [
+    {
+      "subject": "algo-basics",
+      "topic": "prefix-sums"
+    },
+    {
+      "subject": "data-structures",
+      "topic": "sparse-table"
+    },
+    {
+      "subject": "data-structures",
+      "topic": "segment-tree"
+    }
+  ]
+}

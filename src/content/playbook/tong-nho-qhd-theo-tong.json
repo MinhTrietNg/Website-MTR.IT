@@ -1,0 +1,51 @@
+{
+  "id": "tong-nho-qhd-theo-tong",
+  "title": "Tổng các giá trị nhỏ: quy hoạch động theo tổng",
+  "summary": "Khi tổng các phần tử bị chặn bởi một số nhỏ như $10^5$, hãy lấy chính tổng làm chỉ số của bảng quy hoạch động, kể cả khi $n$ rất lớn.",
+  "signals": [
+    "Đề có ràng buộc dạng $\\sum a_i \\le 10^5$ (hoặc $S \\le 10^6$), dù từng $a_i$ và $n$ có vẻ lớn.",
+    "Câu hỏi \"có chọn được tập con có tổng đúng bằng $T$ không\", \"có bao nhiêu tổng đạt được\", \"chia hai phần bằng nhau\".",
+    "Subtask $n \\le 20$ giải bằng duyệt $2^n$, subtask kế tiếp cho giá trị nhỏ chứ không cho $n$ nhỏ hơn nữa.",
+    "Tổng hoặc đáp án nằm trong đoạn $[0, S]$ với $S$ vừa phải, ví dụ cái túi có sức chứa $W \\le 10^5$."
+  ],
+  "idea": [
+    "Duyệt $2^n$ tập con chậm vì nó phân biệt **từng tập con**, trong khi ta chỉ cần biết **tổng** của nó. Hai tập con khác nhau nhưng cùng tổng thì về sau cho kết quả giống hệt nhau. Nếu mọi tổng đều nằm trong $[0, S]$ thì chỉ có $S + 1$ trạng thái khác nhau, bất kể $n$.",
+    "Gọi `can[s]` là \"có tập con (của các số đã xét) có tổng đúng $s$\". Thêm số $x$ vào thì mọi tổng $s$ đạt được sẽ sinh thêm tổng $s + x$: `can[s] |= can[s - x]`. Duyệt $s$ **giảm dần** để mỗi số chỉ được dùng một lần. Độ phức tạp $O(n \\cdot S)$: với $n = 100$ và $S = 10^5$ chỉ là $10^7$ phép tính.",
+    "Khi $n$ cũng lớn (ví dụ $n = 10^5$ mà vẫn có $\\sum a_i \\le 10^5$) thì $O(n \\cdot S) = 10^{10}$ quá chậm. Lúc đó hãy dùng một quan sát: các giá trị **khác nhau** cộng lại không vượt quá $S$ nên có tối đa khoảng $\\sqrt{2S}$ giá trị khác nhau (với $S = 10^5$ là chừng 447). Gom các số bằng nhau thành \"giá trị $v$ xuất hiện $c$ lần\", tách $c$ thành các gói $1, 2, 4, \\dots$ và dùng `bitset` để cập nhật cả dãy tổng bằng một phép dịch bit.",
+    "Cùng một ý này nằm sau bài cái túi (knapsack) và nhiều bài đếm số cách: **trạng thái là tổng, không phải tập con**."
+  ],
+  "examples": [
+    {
+      "statement": "Cho $n$ số nguyên dương $a_1, \\dots, a_n$. Hỏi có bao nhiêu giá trị $s \\ge 1$ là tổng của một tập con nào đó, và in các giá trị ấy theo thứ tự tăng. Subtask: $n \\le 100$, $\\sum a_i \\le 10^5$.",
+      "walkthrough": "Ràng buộc $\\sum a_i \\le 10^5$ cho biết mọi tổng nằm trong $[0, 10^5]$, nên bảng `can` chỉ có $10^5 + 1$ ô. Thay vì liệt kê $2^{100}$ tập con, ta xét từng số một và cập nhật bảng từ cuối về đầu. Vòng lặp ngoài chạy $n$ lần, vòng trong chạy tối đa $S$ lần: khoảng $10^7$ phép tính.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    vector<int> a(n);\n    int total = 0;\n    for (int &x : a) { scanf(\"%d\", &x); total += x; }\n    vector<char> can(total + 1, 0);\n    can[0] = 1;\n    for (int x : a)\n        for (int s = total; s >= x; s--)   // giảm dần: mỗi số dùng một lần\n            if (can[s - x]) can[s] = 1;\n    int cnt = 0;\n    for (int s = 1; s <= total; s++) cnt += can[s];\n    printf(\"%d\\n\", cnt);\n    for (int s = 1; s <= total; s++)\n        if (can[s]) printf(\"%d \", s);\n    printf(\"\\n\");\n    return 0;\n}",
+      "complexity": "$O(n \\cdot S)$ thời gian, $O(S)$ bộ nhớ"
+    },
+    {
+      "statement": "Cho $n$ số nguyên dương và số $T$. Hỏi có chọn được một số số (mỗi vị trí dùng một lần) có tổng đúng $T$ không. Subtask: $n \\le 10^5$, $\\sum a_i \\le 10^5$.",
+      "walkthrough": "Đây vẫn là cái túi theo tổng, nhưng $n \\cdot S = 10^{10}$ thì quá chậm. Vì $\\sum a_i \\le 10^5$ nên chỉ có chừng 447 giá trị khác nhau. Dùng `map` đếm số lần mỗi giá trị, tách số lần $c$ thành các gói $1, 2, 4, \\dots$ rồi phần dư, mỗi gói là một \"món\" có giá trị bằng số bản sao nhân $v$. Mọi số bản sao từ 0 đến $c$ đều biểu diễn được bằng các gói này. Mỗi món chỉ tốn một phép dịch `bitset`, nhanh gấp chừng 64 lần.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MAXS = 100001;\n\nint main() {\n    int n, target;\n    scanf(\"%d %d\", &n, &target);\n    map<int, int> cnt;                    // giá trị -> số lần xuất hiện\n    for (int i = 0; i < n; i++) {\n        int x;\n        scanf(\"%d\", &x);\n        cnt[x]++;\n    }\n    bitset<MAXS> can;\n    can[0] = 1;\n    for (auto [v, c] : cnt) {\n        // tách c bản sao thành các gói 1, 2, 4, ..., phần dư\n        for (int k = 1; c > 0; k <<= 1) {\n            int take = min(k, c);\n            c -= take;\n            can |= can << (long long)take * v;\n        }\n    }\n    puts(target < MAXS && can[target] ? \"YES\" : \"NO\");\n    return 0;\n}",
+      "complexity": "$O(\\sqrt{S} \\cdot \\log n \\cdot S / 64)$"
+    }
+  ],
+  "pitfalls": [
+    "Duyệt $s$ **tăng dần** trong vòng trong sẽ dùng một số nhiều lần (thành bài đồng xu không giới hạn). Với mỗi số chỉ dùng một lần phải duyệt từ $S$ về $x$.",
+    "Quên rằng $S$ là **tổng**, không phải $\\max a_i$: bảng phải có kích thước bằng tổng thực tế (hoặc $T$ nếu chỉ hỏi một đích), nếu không sẽ ghi ra ngoài mảng.",
+    "Khi dịch `bitset` với gói lớn, hệ số `take * v` có thể vượt $2^{31}$ nếu thiếu ép kiểu; dịch quá kích thước bitset thì bit bị bỏ, đúng ý ta, nhưng phải tính hệ số bằng `long long`.",
+    "Đếm **số cách** (không chỉ có/không) thì phải cộng và lấy dư, `bitset` không dùng được; lúc này giữ bảng `int` và chấp nhận $O(n \\cdot S)$."
+  ],
+  "topics": [
+    {
+      "subject": "dp",
+      "topic": "knapsack"
+    },
+    {
+      "subject": "advanced",
+      "topic": "bitset-optimization"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "brute-force"
+    }
+  ]
+}

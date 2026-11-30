@@ -1,0 +1,49 @@
+{
+  "id": "n-vua-binh-phuong",
+  "title": "n vừa phải: chạy O(n²)",
+  "summary": "Khi $n \\le 5000$ thì $n^2 = 2{,}5 \\cdot 10^7$ phép tính vẫn kịp 1 giây: duyệt mọi cặp hoặc lập bảng quy hoạch động hai chiều.",
+  "signals": [
+    "Ràng buộc $n \\le 2000$ đến $5000$, thời gian 1 đến 2 giây: con số lạ giữa 1000 và $10^5$ thường là subtask dành cho $O(n^2)$.",
+    "Bài hỏi về mọi cặp $(i, j)$ hoặc mọi đoạn $[i, j]$, và mỗi cặp kiểm tra được trong $O(1)$.",
+    "Hai xâu hoặc hai dãy độ dài cỡ vài nghìn cần so khớp (LCS, khoảng cách chỉnh sửa, QHĐ ¤f[i][j]¤)."
+  ],
+  "idea": [
+    "Máy chấm thường chạy cỡ $10^8$ phép đơn giản mỗi giây. Với $n = 5000$ ta có $n^2 = 2{,}5 \\cdot 10^7$, thoải mái; với $n = 10^5$ ta có $10^{10}$, không bao giờ kịp. Giới hạn $n$ trong subtask chính là lời gợi ý về độ phức tạp mong đợi.",
+    "Có hai dạng quen. Dạng một: **duyệt mọi cặp** (hoặc mọi đoạn), kiểm tra điều kiện bằng $O(1)$, có khi nhờ tổng tiền tố để tổng đoạn cũng là $O(1)$. Dạng hai: **QHĐ hai chiều** `f[i][j]` với $i$ chạy trên dãy thứ nhất, $j$ trên dãy thứ hai.",
+    "Điều kiện để $O(n^2)$ thực sự kịp: phần thân vòng lặp phải rẻ ($O(1)$, không có $\\log$). Thêm $\\log n$ vào thì $n^2 \\log n \\approx 3 \\cdot 10^8$, bắt đầu liều. Với QHĐ, nếu `f[i][j]` chỉ phụ thuộc hàng $i - 1$ thì chỉ cần giữ hai hàng (**mảng cuộn**) để tiết kiệm bộ nhớ."
+  ],
+  "examples": [
+    {
+      "statement": "Cho $n$ số nguyên $a_1, \\dots, a_n$ và số $S$. Đếm số cặp $i < j$ sao cho $a_i + a_j = S$. Input: dòng đầu `n S`, dòng hai là $n$ số. Ràng buộc subtask: $n \\le 5000$, $|a_i|, |S| \\le 10^9$.",
+      "walkthrough": "$n \\le 5000$ cho phép duyệt mọi cặp: $\\frac{n(n-1)}{2} \\approx 1{,}25 \\cdot 10^7$ lần kiểm tra, mỗi lần $O(1)$. Đề đầy đủ ($n$ lớn) sẽ cần bảng băm hoặc sắp xếp, nhưng subtask này không đòi hỏi, nên đừng nghĩ quá xa.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    long long s;\n    scanf(\"%d %lld\", &n, &s);\n    vector<long long> a(n);\n    for (auto &x : a) scanf(\"%lld\", &x);\n    long long cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (a[i] + a[j] == s) cnt++;\n    printf(\"%lld\\n\", cnt);\n}",
+      "complexity": "O(n²)"
+    },
+    {
+      "statement": "Cho hai xâu $s$, $t$ gồm chữ cái thường, in độ dài xâu con chung (không cần liên tiếp) dài nhất. Input: một dòng chứa hai xâu cách nhau dấu cách. Ràng buộc: $|s|, |t| \\le 5000$.",
+      "walkthrough": "Hai xâu độ dài 5000 gợi bảng `f[i][j]` gồm $25 \\cdot 10^6$ ô: $O(nm)$ kịp. Mỗi hàng $i$ chỉ dùng hàng $i - 1$ nên giữ hai hàng là đủ, bảng đầy đủ khoảng 100MB là không cần thiết.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s, t;\n    cin >> s >> t;\n    int n = s.size(), m = t.size();\n    vector<vector<int>> f(2, vector<int>(m + 1, 0));\n    for (int i = 1; i <= n; i++) {\n        int cur = i & 1, pre = cur ^ 1;\n        for (int j = 1; j <= m; j++) {\n            if (s[i - 1] == t[j - 1]) f[cur][j] = f[pre][j - 1] + 1;\n            else f[cur][j] = max(f[pre][j], f[cur][j - 1]);\n        }\n    }\n    printf(\"%d\\n\", f[n & 1][m]);\n}",
+      "complexity": "O(nm) thời gian, O(m) bộ nhớ"
+    }
+  ],
+  "pitfalls": [
+    "Bảng `int f[5001][5001]` chiếm khoảng 100MB, dễ vượt giới hạn bộ nhớ. Nếu `f[i][j]` chỉ cần hàng trước thì dùng mảng cuộn hai hàng (`i & 1`).",
+    "Tổng $a_i + a_j$ có thể vượt $2^{31}$ khi $a_i$ cỡ $2 \\cdot 10^9$; dùng `long long` cho giá trị. Số cặp có thể lên $1{,}25 \\cdot 10^7$ nên vẫn nằm trong `int`, nhưng bộ đếm `long long` cho an toàn nếu $n$ lớn hơn.",
+    "Lồng vòng lặp sai thứ tự: truy cập `f[j][i]` trong vòng trong theo $j$ nhảy cách xa nhau trong bộ nhớ, làm chương trình chậm đi nhiều lần do cache. Giữ chỉ số cuối cùng ở vòng trong cùng.",
+    "Quên rằng $O(n^2)$ chỉ để lấy điểm subtask: đừng dành thời gian tối ưu nó, hãy chuyển sang subtask kế tiếp."
+  ],
+  "topics": [
+    {
+      "subject": "algo-basics",
+      "topic": "complexity"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "brute-force"
+    },
+    {
+      "subject": "dp",
+      "topic": "lcs-edit-distance"
+    }
+  ]
+}

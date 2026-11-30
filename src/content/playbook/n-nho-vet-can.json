@@ -1,0 +1,50 @@
+{
+  "id": "n-nho-vet-can",
+  "title": "$n$ nhỏ: vét cạn mọi tập con và mọi hoán vị",
+  "summary": "Khi $n \\le 20$ thử hết $2^n$ tập con bằng bitmask, khi $n \\le 10$ thử hết $n!$ hoán vị.",
+  "signals": [
+    "Có subtask $n \\le 20$ (hoặc 15, 18) cho bài mà mỗi phần tử có hai lựa chọn: chọn hay không chọn, nhóm A hay nhóm B.",
+    "Có subtask $n \\le 9$ hoặc $n \\le 10$ cho bài về thứ tự: đi qua mọi điểm, xếp hàng, ghép cặp.",
+    "Đề hỏi giá trị tối ưu hoặc số cách mà bạn chưa thấy cấu trúc để tham lam hay quy hoạch động."
+  ],
+  "idea": [
+    "Bit thứ $i$ của số nguyên `mask` cho biết phần tử $i$ được chọn (bit bằng 1) hay không (bit bằng 0). Các số từ $0$ đến $2^n - 1$ vừa đủ liệt kê mọi tập con, mỗi tập đúng một lần. Với $n = 20$ có $2^{20} = 1048576$ tập, mỗi tập duyệt 20 phần tử, tổng cỡ $2 \\cdot 10^7$ phép tính nên kịp 1 giây.",
+    "Với bài về thứ tự, mỗi cách xếp là một hoán vị. $10! = 3628800$ hoán vị, mỗi hoán vị tính trong $O(n)$, tổng cỡ $3{,}6 \\cdot 10^7$, kịp. $11! = 39916800$ đã sát giới hạn và $12! = 479001600$ thì quá chậm. Đó là lý do ngưỡng của hoán vị là 10, còn của tập con là 20.",
+    "Cách viết: `for (int mask = 0; mask < (1 << n); mask++)` rồi kiểm bit bằng `mask >> i & 1`. Với hoán vị, sắp mảng tăng dần rồi dùng `do { ... } while (next_permutation(p.begin(), p.end()));`.",
+    "Vét cạn luôn đúng, nên đây là cách chắc chắn nhất để lấy điểm subtask nhỏ, đồng thời là chương trình đối chứng cho lời giải nhanh sau này. Nhiều bài còn dùng tiếp cùng ý tưởng `mask` ở dạng quy hoạch động bitmask, khi các nhánh trùng trạng thái được gộp lại."
+  ],
+  "examples": [
+    {
+      "statement": "Có $n$ vật, vật $i$ nặng $w_i$ ($1 \\le w_i \\le 10^9$). Chia các vật vào hai nhóm (nhóm có thể rỗng) sao cho chênh lệch tổng khối lượng của hai nhóm nhỏ nhất. Subtask: $n \\le 20$.",
+      "walkthrough": "Mỗi vật có đúng hai lựa chọn (nhóm A hoặc nhóm B) và $n \\le 20$: đúng dấu hiệu của $2^n$ tập con. Mỗi `mask` là tập các vật vào nhóm A. Nếu tổng nhóm A là $s_A$ thì nhóm B có tổng $T - s_A$ và chênh lệch là $|T - 2s_A|$, với $T$ là tổng tất cả. Tổng có thể tới $2 \\cdot 10^{10}$ nên dùng `long long`.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    vector<long long> w(n);\n    long long tong = 0;\n    for (auto &x : w) {\n        scanf(\"%lld\", &x);\n        tong += x;\n    }\n    long long tot = LLONG_MAX;\n    // Mỗi mask là một cách chọn nhóm A; bit i = 1 nghĩa là w[i] thuộc A.\n    for (int mask = 0; mask < (1 << n); mask++) {\n        long long sa = 0;\n        for (int i = 0; i < n; i++)\n            if (mask >> i & 1) sa += w[i];\n        long long lech = llabs(tong - 2 * sa);  // |sum(B) - sum(A)|\n        tot = min(tot, lech);\n    }\n    printf(\"%lld\\n\", tot);\n    return 0;\n}\n",
+      "complexity": "O(2^n · n)"
+    },
+    {
+      "statement": "Có $n$ thành phố và ma trận khoảng cách $d_{ij}$. Xuất phát từ thành phố đầu tiên, đi qua mỗi thành phố đúng một lần rồi quay về, tìm tổng quãng đường ngắn nhất. Subtask: $n \\le 9$.",
+      "walkthrough": "Đề hỏi thứ tự đi và $n \\le 9$ nên thử mọi hoán vị. Vì đường đi là một vòng và điểm xuất phát đã cố định, chỉ cần hoán vị $n - 1 = 8$ thành phố còn lại: $8! = 40320$ thứ tự, nhỏ hơn $n$ lần so với hoán vị cả $n$ thành phố.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    vector<vector<int>> d(n, vector<int>(n));\n    for (auto &row : d)\n        for (auto &x : row) scanf(\"%d\", &x);\n    // Cố định thành phố 0 làm điểm xuất phát, hoán vị n-1 thành phố còn lại.\n    vector<int> p(n - 1);\n    iota(p.begin(), p.end(), 1);\n    long long best = LLONG_MAX;\n    do {\n        long long len = d[0][p[0]];\n        for (int i = 0; i + 1 < n - 1; i++) len += d[p[i]][p[i + 1]];\n        len += d[p[n - 2]][0];\n        best = min(best, len);\n    } while (next_permutation(p.begin(), p.end()));\n    printf(\"%lld\\n\", best);\n    return 0;\n}\n",
+      "complexity": "O((n-1)! · n)"
+    }
+  ],
+  "pitfalls": [
+    "`1 << n` kiểu `int` chỉ an toàn khi $n \\le 30$; từ $n \\ge 31$ là hành vi không xác định. Nếu `mask` dài hơn 31 bit hãy dùng `long long` và viết `1LL << i`. Với vét cạn thì $n \\ge 31$ cũng không kịp, nên cần cách khác.",
+    "Tổng của 20 số cỡ $10^9$ đã tràn `int`. Hãy khai báo biến tổng là `long long` ngay từ đầu.",
+    "`next_permutation` chỉ sinh các hoán vị lớn hơn theo thứ tự từ điển. Nếu quên sắp mảng tăng dần trước vòng lặp, bạn bỏ sót một phần hoán vị mà không có lỗi nào báo.",
+    "Quên xét tập rỗng và tập đủ: `mask` chạy từ 0 hay từ 1, nhóm rỗng có hợp lệ không, đều phải đối chiếu với đề."
+  ],
+  "topics": [
+    {
+      "subject": "algo-basics",
+      "topic": "brute-force"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "bit-manipulation"
+    },
+    {
+      "subject": "dp",
+      "topic": "bitmask-dp"
+    }
+  ]
+}

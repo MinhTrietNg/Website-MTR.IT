@@ -226,3 +226,48 @@ export interface ExamProblem {
   subtasks: ExamSubtask[];
   strategy: ExamStrategy;
 }
+
+// ---------------------------------------------------------------------------
+// 5. Sổ tay ăn điểm
+// ---------------------------------------------------------------------------
+
+/** Liên kết từ một mẫu ăn điểm sang chủ đề lý thuyết. */
+export interface PlaybookTopicLink {
+  /** Id chuyên đề (tên thư mục trong `src/content`). */
+  subject: string;
+  /** Id chủ đề có thật trong roadmap.json của chuyên đề đó. */
+  topic: string;
+}
+
+/** Ví dụ minh họa của một mẫu: một subtask cụ thể và lời giải ngắn. */
+export interface PlaybookExample {
+  /** Đề rút gọn kèm ràng buộc của subtask, có định dạng nội dòng. */
+  statement: string;
+  /** Cách nhận ra mẫu trong ví dụ này và hướng giải, có định dạng nội dòng. */
+  walkthrough: string;
+  /** Mã nguồn C++ đầy đủ, biên dịch được. */
+  code: string;
+  /** Độ phức tạp của lời giải, ví dụ "O(2^n · n)". */
+  complexity: string;
+}
+
+/**
+ * Một mẫu trong Sổ tay ăn điểm, lưu ở `src/content/playbook/<id>.json`
+ * (tên file = id). Mỗi mẫu trả lời: nhìn thấy gì trong ràng buộc thì nghĩ tới
+ * cách nào để lấy điểm subtask.
+ */
+export interface PlaybookPattern {
+  id: string;
+  title: string;
+  /** Một câu tóm tắt, hiện ở danh sách. */
+  summary: string;
+  /** Dấu hiệu nhận biết trong đề hoặc ràng buộc, 2–4 ý. */
+  signals: string[];
+  /** Ý tưởng chính, 2–5 đoạn ngắn có định dạng nội dòng. */
+  idea: string[];
+  examples: PlaybookExample[];
+  /** Bẫy thường gặp, 2–4 ý. */
+  pitfalls: string[];
+  /** Chủ đề lý thuyết liên quan, ít nhất một. */
+  topics: PlaybookTopicLink[];
+}

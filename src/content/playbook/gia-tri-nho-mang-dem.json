@@ -1,0 +1,50 @@
+{
+  "id": "gia-tri-nho-mang-dem",
+  "title": "Giá trị nhỏ: mảng đếm thay cho sắp xếp và map",
+  "summary": "Khi giá trị chỉ nằm trong khoảng nhỏ (cỡ $10^6$ hoặc 26 chữ cái), dùng chính giá trị làm chỉ số mảng đếm.",
+  "signals": [
+    "Ràng buộc giá trị nhỏ: $a_i \\le 10^6$, hoặc xâu chỉ gồm 26 chữ cái thường, hoặc số có một chữ số.",
+    "Đề hỏi tần suất, giá trị xuất hiện nhiều nhất, phần tử trùng lặp, hoặc có bao nhiêu phần tử không vượt quá $x$.",
+    "$n$ lên tới $10^6$ nên `map` hoặc sắp xếp có vẻ nặng, trong khi miền giá trị không lớn hơn $n$ nhiều."
+  ],
+  "idea": [
+    "Nếu mọi giá trị nằm trong khoảng $[0, V]$, ta lấy luôn giá trị làm chỉ số: `cnt[x]++`. Mỗi lần đếm là $O(1)$, không phải so sánh hay duyệt cây. Cách này nhanh hơn `map` (mỗi thao tác $O(\\log n)$ với hằng số lớn) và không cần sắp xếp $O(n \\log n)$.",
+    "Cái giá phải trả là bộ nhớ $V + 1$ ô. Với $V = 10^6$ mảng `int` chỉ chiếm 4 MB, rất nhẹ. Với $V = 10^7$ đã tới 40 MB, cần xem lại giới hạn bộ nhớ. Với $V = 10^9$ thì không thể, lúc đó phải nén tọa độ.",
+    "Sau khi đếm, `cnt` đã là bảng thống kê theo thứ tự giá trị: duyệt $v$ từ 0 đến $V$ là liệt kê các phần tử theo thứ tự tăng (sắp xếp đếm). Cộng dồn `cnt` thành tổng tiền tố thì câu hỏi có bao nhiêu phần tử $\\le x$ trả lời trong $O(1)$.",
+    "Với chữ cái, dùng `cnt[c - 'a']` trên mảng 26 ô. Hai xâu là hoán vị của nhau khi hai mảng đếm bằng nhau, so sánh mất $O(26)$ thay vì sắp xếp cả xâu."
+  ],
+  "examples": [
+    {
+      "statement": "Cho $n$ số nguyên $a_i$ với $1 \\le a_i \\le 10^6$ và $n \\le 10^6$. In giá trị xuất hiện nhiều nhất cùng số lần xuất hiện; nếu nhiều giá trị cùng số lần thì in giá trị nhỏ nhất.",
+      "walkthrough": "Giá trị không vượt quá $10^6$ nên mảng đếm có $10^6 + 1$ ô là đủ. Duyệt $v$ tăng dần và chỉ cập nhật khi `cnt[v]` lớn hơn hẳn kết quả hiện tại, nhờ vậy khi hòa thì giữ giá trị nhỏ hơn đã gặp trước.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MAXV = 1000000;\nstatic int cnt[MAXV + 1];  // chỉ số 0..10^6, nên cần kích thước 10^6 + 1\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        int x;\n        scanf(\"%d\", &x);\n        cnt[x]++;\n    }\n    int best = 0;  // giá trị xuất hiện nhiều nhất, hòa thì lấy nhỏ nhất\n    for (int v = 1; v <= MAXV; v++)\n        if (cnt[v] > cnt[best]) best = v;\n    printf(\"%d %d\\n\", best, cnt[best]);\n    return 0;\n}\n",
+      "complexity": "O(n + V) với V = 10^6"
+    },
+    {
+      "statement": "Cho $n$ số $0 \\le a_i \\le 10^6$ và $q$ truy vấn, mỗi truy vấn cho một số $x$ với $|x| \\le 10^9$. Với mỗi truy vấn, in số phần tử $a_i \\le x$. Subtask: $n, q \\le 10^6$.",
+      "walkthrough": "Cách thông thường là sắp xếp rồi chặt nhị phân, $O((n + q) \\log n)$. Nhưng giá trị chỉ tới $10^6$ nên đếm rồi cộng dồn: sau bước cộng dồn, `cnt[v]` là số phần tử không vượt quá $v$, mỗi truy vấn trả lời ngay. Truy vấn $x$ có thể nằm ngoài miền nên phải xử lý riêng: âm thì kết quả 0, quá $10^6$ thì kẹp về $10^6$.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MAXV = 1000000;\nstatic int cnt[MAXV + 1];\n\nint main() {\n    int n, q;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) {\n        int x;\n        scanf(\"%d\", &x);\n        cnt[x]++;\n    }\n    for (int v = 1; v <= MAXV; v++) cnt[v] += cnt[v - 1];  // cnt[v] = số a_i <= v\n    scanf(\"%d\", &q);\n    while (q--) {\n        long long x;\n        scanf(\"%lld\", &x);\n        if (x < 0) {\n            puts(\"0\");  // nhỏ hơn mọi a_i\n            continue;\n        }\n        if (x > MAXV) x = MAXV;  // x có thể lớn hơn mọi a_i\n        printf(\"%d\\n\", cnt[x]);\n    }\n    return 0;\n}\n",
+      "complexity": "O(n + V + q) với V = 10^6"
+    }
+  ],
+  "pitfalls": [
+    "Giá trị lớn nhất là $V$ thì mảng phải có $V + 1$ ô. Khai báo `cnt[1000000]` rồi ghi `cnt[1000000]` là ghi ra ngoài mảng.",
+    "Truy vấn hoặc giá trị nằm ngoài miền dự kiến (số âm, số lớn hơn $V$) làm truy cập ngoài mảng. Luôn kẹp hoặc xử lý riêng trước khi dùng làm chỉ số.",
+    "Nhiều test: quên xóa mảng đếm giữa các test cho đáp án sai. Nếu xóa cả $V + 1$ ô mỗi test thì với nhiều test sẽ chậm, nên chỉ xóa các ô đã chạm tới.",
+    "Với chữ cái, `c - 'a'` chỉ đúng với chữ thường. Gặp chữ hoa, chữ số hay khoảng trắng sẽ ra chỉ số âm hoặc quá 25."
+  ],
+  "topics": [
+    {
+      "subject": "algo-basics",
+      "topic": "prefix-sums"
+    },
+    {
+      "subject": "cpp-basics",
+      "topic": "arrays"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "coordinate-compression"
+    }
+  ]
+}

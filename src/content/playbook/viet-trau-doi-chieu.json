@@ -1,0 +1,51 @@
+{
+  "id": "viet-trau-doi-chieu",
+  "title": "Viết bản trâu để đối chiếu và để chắc điểm",
+  "summary": "Khi không có chấm online, bản trâu chạy trên các test nhỏ sinh ngẫu nhiên là cách tự bắt lỗi lời giải nhanh, và bản trâu cũng là phương án chắc điểm subtask nhỏ khi bí.",
+  "signals": [
+    "Bạn vừa viết xong một lời giải nhanh (tham lam, quy hoạch động, cấu trúc dữ liệu) và không chắc nó đúng ở mọi trường hợp.",
+    "Ví dụ trong đề đã qua nhưng bạn linh cảm có trường hợp biên (một phần tử, toàn số âm, tất cả bằng nhau).",
+    "Đề có subtask nhỏ ($n \\le 8$, $n \\le 20$, giá trị $\\le 100$) và bạn chưa nghĩ ra lời giải đầy đủ.",
+    "Phòng thi không có chấm online nên không có phản hồi nào ngoài chính bạn."
+  ],
+  "idea": [
+    "Lời giải nhanh thì khó viết đúng, lời giải chậm thì dễ viết đúng. **Bản trâu** (brute force) là lời giải chậm nhưng hiển nhiên đúng: thử mọi đoạn, mọi tập con, mọi hoán vị. Nếu hai chương trình cho kết quả khác nhau trên cùng một test thì chắc chắn ít nhất một trong hai sai, và thường là bản nhanh.",
+    "Quy trình đối chiếu có ba bước. Một: viết bản trâu trước hoặc ngay sau bản nhanh, dùng cấu trúc đơn giản nhất. Hai: viết bộ sinh test ngẫu nhiên với giá trị **rất nhỏ** ($n \\le 8$, giá trị trong $[-10, 10]$) để dễ có trường hợp biên và để đọc test sai bằng mắt. Ba: lặp hàng nghìn lần, dừng ở test đầu tiên hai bản khác nhau và in test đó ra.",
+    "Sinh test bằng **seed cố định** (`mt19937 rng(it)` với `it` là số thứ tự lượt thử) để test thứ `it` luôn giống nhau mỗi lần chạy: nhờ vậy lỗi nào cũng tái hiện được và bạn gỡ lỗi trên đúng test đó. Đừng dùng `rand()` không seed hoặc thời gian hiện tại.",
+    "Bản trâu còn có công dụng thứ hai: **nộp để chắc điểm**. Subtask $n \\le 8$ chỉ cần duyệt hết. Khi bí ở lời giải đầy đủ, hãy nộp bản trâu trước, rồi mới quay lại cải tiến. Điểm đã chắc không mất khi bạn hết giờ."
+  ],
+  "examples": [
+    {
+      "statement": "Cho dãy $n$ số nguyên (có thể âm). Tìm tổng lớn nhất của một đoạn liên tiếp không rỗng. Subtask nhỏ: $n \\le 2000$. Đầy đủ: $n \\le 10^5$.",
+      "walkthrough": "Với $n \\le 2000$ bản trâu thử mọi đoạn $[l, r]$ và cộng dồn tổng khi tăng $r$: $O(n^2) = 4 \\cdot 10^6$, chắc điểm subtask. Bản trâu này còn dùng làm \"đáp án chuẩn\" để kiểm bản nhanh. Chú ý khởi tạo `best` bằng `LLONG_MIN` chứ không bằng 0: nếu toàn số âm thì đáp án âm, và khởi tạo bằng 0 sẽ cho đáp án sai mà ví dụ trong đề không bộc lộ.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {                                 // bản trâu O(n^2): thử mọi đoạn\n    int n;\n    scanf(\"%d\", &n);\n    vector<long long> a(n);\n    for (auto &x : a) scanf(\"%lld\", &x);\n    long long best = LLONG_MIN;\n    for (int l = 0; l < n; l++) {\n        long long sum = 0;\n        for (int r = l; r < n; r++) {\n            sum += a[r];\n            best = max(best, sum);\n        }\n    }\n    printf(\"%lld\\n\", best);\n    return 0;\n}",
+      "complexity": "$O(n^2)$"
+    },
+    {
+      "statement": "Cùng bài trên, ta có bản nhanh (Kadane) và bản trâu. Viết một chương trình tự đọc số lượt thử, sinh dãy ngẫu nhiên bằng seed, chạy cả hai và in ra test đầu tiên khiến hai kết quả khác nhau.",
+      "walkthrough": "Đây là quy trình đối chiếu. Mỗi lượt `it` khởi tạo bộ sinh bằng seed `it` nên test tái hiện được. Dãy có độ dài 1 đến 8 và giá trị trong $[-10, 10]$: đủ nhỏ để có test toàn số âm, một phần tử, nhiều số 0. Hai hàm `fast` và `brute` đặt trong cùng một tệp nên không cần chạy hai chương trình riêng. Nếu thấy \"KHAC\", chép dãy ra giấy, tính lại bằng tay xem bản nào sai. Nếu in \"Khop 1000 test\", ta tin bản nhanh hơn nhiều, dù chưa chứng minh được.",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long fast(const vector<long long> &a) {     // Kadane O(n)\n    long long best = a[0], cur = a[0];\n    for (size_t i = 1; i < a.size(); i++) {\n        cur = max(a[i], cur + a[i]);\n        best = max(best, cur);\n    }\n    return best;\n}\n\nlong long brute(const vector<long long> &a) {    // trâu O(n^2)\n    long long best = LLONG_MIN;\n    for (size_t l = 0; l < a.size(); l++) {\n        long long sum = 0;\n        for (size_t r = l; r < a.size(); r++) {\n            sum += a[r];\n            best = max(best, sum);\n        }\n    }\n    return best;\n}\n\nint main() {\n    int seed;\n    scanf(\"%d\", &seed);                          // số lượt thử\n    for (int it = 1; it <= seed; it++) {\n        mt19937 rng(it);                         // test thứ it luôn giống nhau\n        int n = rng() % 8 + 1;                   // n <= 8: dễ đọc khi sai\n        vector<long long> a(n);\n        for (auto &x : a) x = (long long)(rng() % 21) - 10;\n        if (fast(a) != brute(a)) {\n            printf(\"KHAC o test %d, n = %d\\n\", it, n);\n            for (auto x : a) printf(\"%lld \", x);\n            printf(\"\\nfast = %lld, brute = %lld\\n\", fast(a), brute(a));\n            return 0;\n        }\n    }\n    printf(\"Khop %d test\\n\", seed);\n    return 0;\n}",
+      "complexity": "$O(\\text{số lượt thử} \\cdot n^2)$ với $n \\le 8$"
+    }
+  ],
+  "pitfalls": [
+    "Test sinh ra quá lớn hoặc giá trị quá rộng: bản trâu chậm, và lỗi biên hiếm khi xuất hiện. Dùng $n \\le 8$ và giá trị nhỏ, để các trường hợp biên (một phần tử, toàn bằng nhau, toàn âm) xuất hiện nhiều.",
+    "Bản trâu **cũng có thể sai**. Nếu hai bản khác nhau, đừng mặc định bản nhanh sai: tính tay trên test nhỏ nhất để xem bản nào đúng. Viết bản trâu theo cách khác hẳn (không sao chép logic) thì hai bản mới không sai chung một chỗ.",
+    "Test sinh không đúng ràng buộc của đề (ví dụ $k > n$, đồ thị không liên thông trong khi đề đảm bảo liên thông) làm hai bản khác nhau vì lý do vô nghĩa. Sinh test phải tôn trọng mọi điều kiện đề bảo đảm.",
+    "Không dùng seed cố định: gặp test sai nhưng không tái hiện được. Luôn in ra seed hoặc chính test khi phát hiện khác biệt."
+  ],
+  "topics": [
+    {
+      "subject": "cpp-basics",
+      "topic": "debugging-testing"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "brute-force"
+    },
+    {
+      "subject": "algo-basics",
+      "topic": "contest-strategy"
+    }
+  ]
+}
