@@ -63,7 +63,10 @@ export default function PredictPrompt(p: PredictPromptProps) {
         {p.prediction.choices.map((c, i) => {
           const isAns = i === p.prediction.answer;
           const picked = i === p.choice;
+          // Chưa trả lời: chip phím tắt (kiểu phím bấm, nhỏ và mờ) để không lẫn với giá trị
+          // khi đáp án cũng là số; đã trả lời: dấu ✓/×.
           const mark = done ? (isAns ? '✓' : picked ? '×' : '') : String(i + 1);
+          const markCls = done ? 'viz-predict__mark' : 'viz-predict__mark viz-predict__key';
           const state = done ? (isAns ? ' viz-predict__choice--right' : picked ? ' viz-predict__choice--wrong' : '') : '';
           return (
             <button
@@ -74,10 +77,12 @@ export default function PredictPrompt(p: PredictPromptProps) {
               aria-label={done ? undefined : `Lựa chọn ${i + 1}`}
               onClick={() => p.onChoose(i)}
             >
-              <span className="viz-predict__mark" aria-hidden="true">
-                {mark}
-              </span>
-              <span>
+              {mark && (
+                <span className={markCls} aria-hidden="true" title={done ? undefined : `Phím ${mark}`}>
+                  {mark}
+                </span>
+              )}
+              <span className="viz-predict__val">
                 <InlineText text={c} />
                 {done && isAns && <span className="viz-sr"> (đáp án đúng)</span>}
                 {done && picked && !isAns && <span className="viz-sr"> (bạn chọn, chưa đúng)</span>}

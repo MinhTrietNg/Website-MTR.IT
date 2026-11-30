@@ -1821,6 +1821,31 @@
   font-size: var(--fs-xs);
   font-weight: 700;
 }
+/* Chip phím tắt: kiểu phím bấm (viền, chữ nhỏ, mờ, đặt cao) — khác hẳn giá trị lựa chọn
+   để "1" của phím không bị đọc lẫn với đáp án là số. */
+.viz-predict__key {
+  align-self: flex-start;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  line-height: 1;
+}
+.viz-predict__val {
+  font-weight: 600;
+}
+/* Màn cảm ứng không có bàn phím: chip phím tắt vô nghĩa, ẩn đi. */
+@media (hover: none) and (pointer: coarse) {
+  .viz-predict__key {
+    display: none;
+  }
+}
 .viz-predict__choice--right {
   border: 2px solid var(--success);
   background: var(--success-soft);
@@ -1858,4 +1883,12 @@
 .viz-predict__go {
   width: auto;
   padding: 0 var(--space-3);
+}
+
+/* Màn hẹp đang hỏi: ẩn lời dẫn của bước trước (cảnh và chú thích bảng vẫn hiện
+   trạng thái đó) để thẻ câu hỏi không đẩy lời dẫn tràn khỏi ô và bị cắt. */
+@container viz (max-width: 639px) {
+  .viz-player__desc--ask > .viz-player__desc-body {
+    display: none;
+  }
 }
