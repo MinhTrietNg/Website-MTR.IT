@@ -66,8 +66,8 @@ function stateColor(s: CellState, p: ScenePalette): string {
       return p.done;
     default:
       // Nền tối: --viz-default quá tối dưới ánh sáng 3D, dùng chữ phụ cho cột chưa xét.
-      // Nền sáng: chữ phụ lại thành khối gần đen, dùng --viz-default.
-      return p.light ? p.node : p.muted;
+      // Nền sáng: chữ phụ lại thành khối gần đen, dùng --viz-default pha đậm.
+      return p.light ? p.nodeStrong : p.muted;
   }
 }
 
@@ -220,7 +220,7 @@ export default function Board3DScene({
             text={labels[i] ?? ''}
             color={palette.muted}
             halo={palette.bg}
-            size={0.36}
+            size={0.42}
             position={[x, -0.35, COL_W / 2]}
           />
         ))}

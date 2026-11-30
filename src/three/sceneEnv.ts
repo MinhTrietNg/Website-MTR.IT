@@ -41,11 +41,15 @@ export interface ScenePalette {
   muted: string;
   /** Màu viền "đã thăm" (đậm hơn màu tô ở chế độ sáng). */
   visitedLine: string;
+  /** Đỉnh / cột chưa xét trong cảnh 3D: nền sáng cần đậm hơn --viz-default. */
+  nodeStrong: string;
+  /** Cạnh trong cảnh 3D: nét 1px trên nền sáng cần màu đậm hơn --border-strong. */
+  edgeStrong: string;
   /** Nền cảnh là màu sáng (chế độ sáng): cảnh 3D đổi cách hòa trộn quầng sáng. */
   light: boolean;
 }
 
-type PaletteColorKey = Exclude<keyof ScenePalette, 'light'>;
+type PaletteColorKey = Exclude<keyof ScenePalette, 'light' | 'nodeStrong' | 'edgeStrong'>;
 
 const TOKEN_KEYS: Record<PaletteColorKey, string> = {
   bg: '--scene-bg',
@@ -83,7 +87,28 @@ export function readScenePalette(): ScenePalette {
   // Token viền chưa có thì dùng màu tô.
   if (!read('--viz-visited-line')) colors.visitedLine = colors.visited;
   const lum = hexLuminance(colors.bg);
-  return { ...colors, light: lum !== null && lum > 0.4 };
+  const light = lum !== null && lum > 0.4;
+  return {
+    ...colors,
+    light,
+    nodeStrong: light ? mixHex(colors.node, colors.text, 0.4) : colors.node,
+    edgeStrong: light ? colors.muted : colors.edge,
+  };
+}
+
+/** Trộn hai màu hex theo tỉ lệ t (0 → a, 1 → b); đọc không được thì giữ a. */
+function mixHex(a: string, b: string, t: number): string {
+  const parse = (hex: string): number[] | null => {
+    const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return null;
+    const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  };
+  const pa = parse(a);
+  const pb = parse(b);
+  if (!pa || !pb) return a;
+  const out = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
+  return `#${out.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
 /**

@@ -185,7 +185,7 @@ function NodeBall({
           />
         </mesh>
       </group>
-      <LabelSprite text={label} color={palette.text} halo={palette.bg} size={0.52} />
+      <LabelSprite text={label} color={palette.text} halo={palette.bg} size={0.6} />
     </group>
   );
 }
@@ -236,7 +236,7 @@ function EdgeLine({
     const baseMat = new THREE.LineBasicMaterial({
       color: colors.edge,
       transparent: true,
-      opacity: 0.9,
+      opacity: palette.light ? 1 : 0.9,
       toneMapped: false,
     });
     const base = new THREE.Line(baseGeo, baseMat);
@@ -245,7 +245,7 @@ function EdgeLine({
     const hi = new THREE.Line(hiGeo, hiMat);
     hi.visible = false;
     return { base, baseGeo, baseMat, hi, hiGeo, hiMat };
-  }, [geom, colors]);
+  }, [geom, colors, palette.light]);
 
   useEffect(
     () => () => {
@@ -312,7 +312,7 @@ function EdgeLine({
           text={String(weight)}
           color={palette.muted}
           halo={palette.bg}
-          size={0.42}
+          size={0.48}
           position={geom.mid}
         />
       )}
@@ -562,19 +562,20 @@ export default function Graph3DScene({
 
   const nodeColors = useMemo<NodeColors>(
     () => ({
-      node: new THREE.Color(palette.node),
+      // Nền sáng: đỉnh chưa xét và đỉnh đã thăm dùng màu đậm để không chìm vào nền.
+      node: new THREE.Color(palette.nodeStrong),
       active: new THREE.Color(palette.active),
-      visited: new THREE.Color(palette.visited),
+      visited: new THREE.Color(palette.light ? palette.visitedLine : palette.visited),
       done: new THREE.Color(palette.done),
     }),
     [palette],
   );
   const edgeColors = useMemo<EdgeColors>(
     () => ({
-      edge: new THREE.Color(palette.edge),
+      edge: new THREE.Color(palette.edgeStrong),
       arrow: new THREE.Color(palette.muted),
       active: new THREE.Color(palette.active),
-      visited: new THREE.Color(palette.visited),
+      visited: new THREE.Color(palette.light ? palette.visitedLine : palette.visited),
       done: new THREE.Color(palette.done),
     }),
     [palette],

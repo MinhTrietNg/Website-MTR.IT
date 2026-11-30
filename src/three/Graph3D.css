@@ -59,7 +59,7 @@
 
 .g3d-flat-edge {
   stroke: var(--border-strong);
-  stroke-width: 0.7;
+  stroke-width: 0.9;
 }
 
 .g3d-flat-node {
