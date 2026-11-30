@@ -17,6 +17,7 @@ import {
   loadTopicContent,
 } from '@/content';
 import { getSubject } from '@/content/subjects';
+import { useTopicQuiz } from '@/content/quizzes';
 import type { Problem, TopicContent, TopicMeta } from '@/content/types';
 import { recordVisit, useProgress } from '@/lib/progress';
 import { useMediaQuery } from '@/lib/media';
@@ -38,6 +39,7 @@ import TopicToc, { type TocItem } from '@/components/topic/TopicToc';
 import './TopicPage.css';
 
 const CodeTracePlayer = lazy(() => import('@/visualizer/CodeTracePlayer'));
+const TopicQuiz = lazy(() => import('@/components/topic/TopicQuiz'));
 
 /* Tab của trang chủ đề; tab mặc định không ghi lên URL. */
 type TabKey = 'tong-quan' | 'mo-phong' | 'code' | 'bai-tap';
@@ -128,6 +130,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const topicId = meta.id;
   const roadmap = getRoadmap(subjectId);
   const { isDone, toggle, done } = useProgress(subjectId);
+  const quizQuestions = useTopicQuiz(subjectId, meta.id);
   const [params, setParams] = useSearchParams();
   // > 960px: hai cột (nội dung + cột phụ dính); hẹp hơn thì một cột.
   const wide = useMediaQuery('(min-width: 961px)');
@@ -350,6 +353,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   if (sections.length) toc.push({ id: 'ly-thuyet', label: 'Lý thuyết' });
   if (time || space) toc.push({ id: 'do-phuc-tap', label: 'Độ phức tạp' });
   if (pitfalls.length) toc.push({ id: 'tu-kiem-tra', label: 'Tự kiểm tra' });
+  if (quizQuestions?.length) toc.push({ id: 'cau-hoi', label: 'Câu hỏi cuối bài' });
   if (references.length) toc.push({ id: 'tham-khao', label: 'Tham khảo' });
   const tocKey = toc.map((t) => t.id).join('|');
   // > 960: 3D ở cột phải (rộng --topic-aside-w = 280, 4:3). Nhỏ hơn: nằm trong luồng, sau phần mở đầu.
@@ -499,6 +503,9 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
             </details>
           </section>
         )}
+        <Suspense fallback={null}>
+          <TopicQuiz subjectId={subjectId} topicId={meta.id} />
+        </Suspense>
         {references.length > 0 && (
           <Section id="tham-khao" title="Tham khảo">
             <ul className="topic-refs">
