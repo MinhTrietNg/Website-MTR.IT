@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useGoToRoadmap } from '@/lib/navigation';
 import { useResumeTarget } from '@/lib/resume';
 import { useScrollManager } from '@/lib/scroll';
@@ -60,9 +60,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               Lộ trình học
             </Link>
             <SubjectMenu />
-            <Link to="/tien-do" className="layout-nav-link layout-nav-progress">
+            {/* NavLink tự gắn aria-current="page" khi đang ở /tien-do. */}
+            <NavLink
+              to="/tien-do"
+              className={({ isActive }) =>
+                `layout-nav-link layout-nav-progress${isActive ? ' is-active' : ''}`
+              }
+            >
               Tiến độ
-            </Link>
+            </NavLink>
           </nav>
 
           <ThemeToggle />

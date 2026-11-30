@@ -110,6 +110,16 @@ export default function SubjectMenu() {
           Lộ trình học
           <span aria-hidden="true">→</span>
         </Link>
+        {/* Mobile: "Tiến độ" cũng bị ẩn khỏi header, đặt cạnh "Lộ trình học". */}
+        <Link
+          to="/tien-do"
+          className="subject-menu__roadmap"
+          aria-current={pathname === '/tien-do' ? 'page' : undefined}
+          onClick={() => setOpen(false)}
+        >
+          Tiến độ của tôi
+          <span aria-hidden="true">→</span>
+        </Link>
         <div className="subject-menu__groups">
           {groups.map(({ track, items }) => (
             <section key={track.id} className="subject-menu__group" aria-labelledby={`${panelId}-${track.id}`}>

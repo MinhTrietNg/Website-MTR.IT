@@ -78,6 +78,12 @@ function NoteField(props: {
       <p id={countId} className={`pp-count${left < 100 ? ' is-low' : ''}`}>
         {props.value.length}/{MISTAKE_NOTE_MAX} ký tự
       </p>
+      {/* maxLength cắt phần dán thừa mà không báo: nói rõ khi đã chạm giới hạn. */}
+      <p className="pp-count is-low" role="status">
+        {left <= 0
+          ? `Đã đủ ${MISTAKE_NOTE_MAX} ký tự: phần dán hoặc gõ thêm sẽ bị cắt bỏ.`
+          : ''}
+      </p>
     </div>
   );
 }

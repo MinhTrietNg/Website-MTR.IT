@@ -126,6 +126,8 @@ function ProblemCard({ p, hints, ready }: ProblemCardProps) {
           <InlineText text={p.summaryVi} />
         </p>
       )}
+      {/* Có gợi ý ba tầng thì bỏ hẳn hintVi cũ: hintVi hay nói thẳng tên thuật
+          toán, hiện cạnh bậc thang là lộ đáp án. */}
       {!ready ? null : tiers.length > 0 ? (
         <TieredHints problemId={p.id} tiers={tiers} />
       ) : p.hintVi ? (

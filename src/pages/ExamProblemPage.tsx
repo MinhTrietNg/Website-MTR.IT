@@ -33,7 +33,7 @@ export const KIND_LABEL: Record<ExamKind, string> = {
   voi: 'VOI',
 };
 
-const VERIFY_LABEL: Record<ExamVerification, string> = {
+export const VERIFY_LABEL: Record<ExamVerification, string> = {
   'test-chinh-thuc': 'Đã chạy test chính thức',
   'oj-chap-nhan': 'Được OJ chấp nhận',
   'doi-chieu-trau': 'Đối chiếu với lời giải trâu',
@@ -159,11 +159,18 @@ function SolutionCode({ st, base }: { st: ExamSubtask; base?: ExamSubtask }) {
           </button>
         </div>
       )}
-      <div id={boxId}>
+      {/* Cả hai chế độ cuộn ngang trong khung riêng, cuộn được bằng bàn phím:
+          CodeBlock tự có khung cuộn `role="region"`; bản diff tự làm khung. */}
+      <div id={boxId} className="xp-code-box">
         {full ? (
           <CodeBlock source={st.solution.code} title={`Lời giải ${st.id}`} />
         ) : (
-          <pre className="xp-diff" aria-label={`Phần thay đổi so với ${base?.id}`}>
+          <pre
+            className="xp-diff"
+            tabIndex={0}
+            role="region"
+            aria-label={`Phần thay đổi so với lời giải ${base?.id}`}
+          >
             <code>
               {diff.map((d, i) => (
                 <span key={i} className={`xp-diff__line is-${d.kind}`}>
@@ -314,6 +321,15 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
   const stratId = useId();
   useEffect(() => writeSheet(exam.id, sheet), [exam.id, sheet]);
 
+  useEffect(() => {
+    // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.
+    const prev = document.title;
+    document.title = `${exam.title} · Kho đề · MTR.IT`;
+    return () => {
+      document.title = prev;
+    };
+  }, [exam.title]);
+
   const total = examTotal(exam.subtasks, exam.totalPoints);
   const estimate = sumPoints(exam.subtasks, sheet.estimate);
   const cmp = compareSheet(exam.subtasks, sheet);
@@ -385,14 +401,17 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
               </tr>
             </thead>
             <tbody>
+              {/* data-label: nhãn cột khi bảng xếp thành thẻ dọc ở màn hẹp. */}
               {exam.subtasks.map((st) => (
                 <tr key={st.id}>
-                  <th scope="row">{st.id}</th>
-                  <td>{st.points}</td>
-                  <td>
+                  <th scope="row" data-label="Subtask">
+                    {st.id}
+                  </th>
+                  <td data-label="Điểm">{st.points}</td>
+                  <td data-label="Ràng buộc">
                     <InlineText text={st.constraints} />
                   </td>
-                  <td>
+                  <td data-label="Cần đạt">
                     <InlineText text={`$${st.targetComplexity.replace(/\$/g, '')}$`} />
                   </td>
                 </tr>

@@ -285,3 +285,17 @@
   line-height: var(--lh-body);
   color: var(--text-muted);
 }
+
+/* Vùng bấm tối thiểu 40px cho nút lọc, tên bài và nút gợi ý một dòng. */
+.topic-problems__chip {
+  min-height: 40px;
+}
+.topic-problem__title a {
+  min-height: 40px;
+  align-items: center;
+}
+.topic-problem__hint-btn {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}

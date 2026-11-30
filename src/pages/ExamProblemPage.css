@@ -119,6 +119,55 @@
   border-bottom: 0;
 }
 
+/* Màn hẹp: bảng 4 cột không vừa khung, xếp mỗi subtask thành một thẻ dọc,
+   nhãn cột lấy từ data-label. */
+@media (max-width: 479px) {
+  .xp-table-wrap {
+    overflow-x: visible;
+  }
+
+  .xp-table,
+  .xp-table tbody,
+  .xp-table tr,
+  .xp-table th,
+  .xp-table td {
+    display: block;
+  }
+
+  .xp-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .xp-table tbody tr {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .xp-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .xp-table tbody tr > * {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .xp-table tbody tr > [data-label]::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+}
+
 /* ---------- Phiếu ước lượng ---------- */
 .xp-sheet {
   display: flex;
@@ -361,6 +410,23 @@
   gap: var(--space-2);
 }
 
+/* Khung code luôn bó trong cột: phần dài cuộn ngang bên trong, không đẩy trang. */
+.xp-code-box,
+.xp-code-box .topic-code,
+.xp-code-box .topic-code__scroll {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.xp-code-box .topic-code__scroll {
+  overflow-x: auto;
+}
+
+.xp-diff:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -2px;
+}
+
 .xp-diff {
   margin: 0;
   max-width: 100%;
@@ -444,6 +510,28 @@
 
 .xp-list a:hover {
   border-color: var(--accent);
+}
+
+/* Thẻ bài đã nạp: tiêu đề, kỳ thi, subtask/điểm, nhãn kiểm chứng xếp dọc. */
+.xp-list a.xp-item {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.xp-item__title {
+  overflow-wrap: anywhere;
+}
+
+.xp-item__meta {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.xp-item .xp-tag {
+  margin-top: var(--space-1);
+  font-weight: 500;
 }
 
 @media (max-width: 767px) {
