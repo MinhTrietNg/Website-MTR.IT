@@ -1,0 +1,159 @@
+/* Thẻ "Tiến độ chuyên đề" ở đầu cột phụ trang chủ đề */
+.topic-progress {
+  flex: none;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.topic-progress__title {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.topic-progress__bar,
+.topic-progress__mini {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.topic-progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.topic-progress__count {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.topic-progress__stage {
+  margin: var(--space-3) 0 var(--space-1);
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topic-progress__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0;
+  list-style: none;
+}
+
+.topic-progress__item a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.topic-progress__item a:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.topic-progress__item.is-current a {
+  font-weight: 700;
+}
+
+.topic-progress__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+.topic-progress__item.is-done .topic-progress__mark {
+  color: var(--accent);
+}
+
+.topic-progress__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ≤ 960px: khối thu gọn "Tiến độ x/y" dưới đoạn mở đầu */
+.topic-progress--details {
+  padding: 0;
+}
+
+.topic-progress__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  cursor: pointer;
+  list-style: none;
+}
+
+.topic-progress__summary::-webkit-details-marker {
+  display: none;
+}
+
+.topic-progress__summary .topic-progress__title {
+  margin: 0;
+}
+
+.topic-progress__summary-count {
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.topic-progress__mini {
+  flex: 1 1 auto;
+  max-width: 160px;
+}
+
+.topic-progress__summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.topic-progress--details[open] > .topic-progress__summary::after {
+  transform: rotate(225deg);
+}
+
+.topic-progress__summary:hover {
+  background: var(--surface-2);
+}
+
+.topic-progress__body {
+  padding: 0 var(--space-4) var(--space-4);
+}

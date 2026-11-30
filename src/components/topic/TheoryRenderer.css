@@ -103,7 +103,8 @@
 
 .topic-callout--tip {
   border-color: color-mix(in srgb, var(--success) 40%, transparent);
-  background: var(--success-soft);
+  /* Nền đặc (không trong suốt) để tương phản tiêu đề không phụ thuộc nền bên dưới */
+  background: color-mix(in srgb, var(--success) 12%, var(--surface-1));
 }
 
 .topic-callout--warn {

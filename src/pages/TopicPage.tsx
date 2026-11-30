@@ -32,6 +32,7 @@ import TheoryRenderer from '@/components/topic/TheoryRenderer';
 import TopicHeader from '@/components/topic/TopicHeader';
 import TopicModel3D from '@/components/topic/TopicModel3D';
 import TopicPager from '@/components/topic/TopicPager';
+import TopicProgress from '@/components/topic/TopicProgress';
 import TopicTabs, { panelId, tabId, type TabDef } from '@/components/topic/TopicTabs';
 import TopicToc, { type TocItem } from '@/components/topic/TopicToc';
 import './TopicPage.css';
@@ -128,7 +129,8 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const roadmap = getRoadmap(subjectId);
   const { isDone, toggle, done } = useProgress(subjectId);
   const [params, setParams] = useSearchParams();
-  const wide = useMediaQuery('(min-width: 1200px)');
+  // > 960px: hai cột (nội dung + cột phụ dính); hẹp hơn thì một cột.
+  const wide = useMediaQuery('(min-width: 961px)');
   const narrow = useMediaQuery('(max-width: 767px)');
 
   /* ---------- Dữ liệu ---------- */
@@ -350,10 +352,27 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   if (pitfalls.length) toc.push({ id: 'tu-kiem-tra', label: 'Tự kiểm tra' });
   if (references.length) toc.push({ id: 'tham-khao', label: 'Tham khảo' });
   const tocKey = toc.map((t) => t.id).join('|');
-  // ≥1200: 3D ở cột phải (rộng --topic-aside-w = 280, 4:3). Nhỏ hơn: nằm trong luồng, sau phần mở đầu.
+  // > 960: 3D ở cột phải (rộng --topic-aside-w = 280, 4:3). Nhỏ hơn: nằm trong luồng, sau phần mở đầu.
   const modelH = wide ? 210 : narrow ? 260 : 320;
-  const hasAside =
-    wide && (viz || toc.length > 1 || code.length > 0 || problems.length > 0);
+  // Cột phụ luôn có thẻ tiến độ chuyên đề ở đầu.
+  const hasAside = wide;
+
+  const progressProps = {
+    subjectId,
+    subjectTitle,
+    doneCount,
+    total: ordered.length,
+    stageTopics: stage?.topics ?? [],
+    stageLabel: stage ? `Chặng ${stage.index} · ${stage.stage.title}` : undefined,
+    currentId: topicId,
+    isDone,
+  };
+  const progressCard = ordered.length > 0 && (
+    <TopicProgress {...progressProps} variant="card" />
+  );
+  const progressDetails = !wide && ordered.length > 0 && (
+    <TopicProgress {...progressProps} variant="details" />
+  );
 
   const model = viz && (
     <TopicModel3D
@@ -438,6 +457,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const overview = (
     <div className={hasAside ? 'container topic-overview has-aside' : 'container topic-overview'}>
       <div className="topic-overview__main">
+        {progressDetails}
         {summaryMode && ideas}
         {intro}
         {!summaryMode && ideas}
@@ -496,7 +516,8 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
       </div>
 
       {hasAside && (
-        <aside className="topic-overview__aside" aria-label="Mô hình và mục lục">
+        <aside className="topic-overview__aside" aria-label="Tiến độ, mô hình và mục lục">
+          {progressCard}
           {model}
           {!viz && (
             // Bài không có mô hình 3D: cột phải hướng dẫn thứ tự học thay vì để trống.

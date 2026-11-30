@@ -249,6 +249,11 @@ a.topic-bar-nav__btn:hover {
   padding: 0 var(--space-4) var(--space-4);
 }
 
+/* Khối "Tiến độ x/y" (≤ 960px) sát phần nội dung hơn khoảng cách giữa các mục */
+.topic-overview__main > .topic-progress--details {
+  margin-bottom: calc(var(--space-4) - var(--space-7));
+}
+
 .topic-model-inline {
   display: flex;
   flex-direction: column;
@@ -293,15 +298,23 @@ a.topic-bar-nav__btn:hover {
   gap: var(--space-4);
   min-width: 0;
   max-height: calc(var(--app-h) - var(--topic-bar-h) - 2 * var(--space-4));
+  /* Cột phụ không cao quá màn hình: mục lục co trước, còn thiếu thì cuộn cả cột */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.topic-overview__aside > * {
+  flex: none;
 }
 
 .topic-overview__aside .topic-toc {
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 140px;
   overflow: auto;
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 960px) {
   .topic-overview.has-aside {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);

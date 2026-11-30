@@ -149,7 +149,7 @@
   --btn-primary-hover: #155459;
   --accent-2: #5850a6;
 
-  --success: #2a6f47;
+  --success: #22603c;
   --warning: #8a560b;
   --danger: #ad3a34;
   --focus: #1f4f9a;
@@ -336,6 +336,14 @@
     --header-h: 56px;
     --topic-bar-h: 44px;
     --hero-scene-h: 200px;
+  }
+}
+
+/* Màn hình rộng: cụm trang chủ đề lớn dần (nội dung tới 720px, cột phụ 300px), vẫn căn giữa */
+@media (min-width: 1600px) {
+  :root {
+    --topic-aside-w: 300px;
+    --topic-cluster-w: clamp(996px, 996px + (100vw - 1600px) * 0.3, 1068px);
   }
 }
 
