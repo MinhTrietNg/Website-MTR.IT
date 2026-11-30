@@ -1,0 +1,501 @@
+{
+  "quizzes": [
+    {
+      "topic": "dp-intro",
+      "questions": [
+        {
+          "prompt": "Bài leo cầu thang có $f[0] = 1$, $f[1] = 1$ và $f[i] = f[i-1] + f[i-2]$. Giá trị $f[6]$ bằng bao nhiêu?",
+          "choices": ["8", "12", "13", "21"],
+          "answer": 2,
+          "explain": "Dãy $f$ là 1, 1, 2, 3, 5, 8, 13 nên $f[6] = 13$. Đáp án 8 là của người đặt nhầm $f[0] = 0$, khi đó cả dãy bị lệch một vị trí."
+        },
+        {
+          "prompt": "Một cầu thang mỗi lần được bước 1, 2 hoặc 3 bậc. Gọi $f[i]$ là số cách lên tới bậc $i$, với $f[0] = 1$, $f[1] = 1$, $f[2] = 2$. Giá trị $f[4]$ là bao nhiêu?",
+          "choices": ["6", "7", "8", "10"],
+          "answer": 1,
+          "explain": "Bước cuối có thể là 1, 2 hoặc 3 bậc nên $f[i] = f[i-1] + f[i-2] + f[i-3]$, suy ra $f[3] = 4$ và $f[4] = 4 + 2 + 1 = 7$. Đáp án 6 là của người quên trường hợp bước cuối 3 bậc, chỉ cộng $f[3] + f[2]$."
+        },
+        {
+          "prompt": "Khi dùng đệ quy có nhớ cho một bài mà đáp án của một ô có thể bằng 0, cách đánh dấu \"ô này chưa tính\" nào an toàn?",
+          "choices": [
+            "Khởi tạo `memo[i] = 0` và coi 0 là chưa tính",
+            "Không đánh dấu, cứ gọi đệ quy rồi ghi đè kết quả",
+            "Khởi tạo `memo[i] = 1`",
+            "Khởi tạo `memo[i] = -1`, một giá trị mà đáp án không thể bằng"
+          ],
+          "answer": 3,
+          "explain": "Dấu hiệu \"chưa tính\" phải là giá trị mà đáp án thật không thể nhận. Dùng 0 thì ô có đáp án 0 bị tính lại mãi, còn không đánh dấu thì không ghi nhớ được gì và thời gian quay về cấp số nhân."
+        },
+        {
+          "prompt": "Bài leo cầu thang có $f[50] = 20365011074$. Kiểu dữ liệu nào lưu được giá trị này mà không tràn?",
+          "choices": [
+            "`long long`",
+            "`int` (tối đa khoảng $2{,}1 \\cdot 10^9$)",
+            "`unsigned int` (tối đa khoảng $4{,}3 \\cdot 10^9$)"
+          ],
+          "answer": 0,
+          "explain": "$f[50]$ khoảng $2 \\cdot 10^{10}$, vượt cả `int` lẫn `unsigned int`, nên phải dùng `long long` (đủ tới khoảng $n = 90$). Nhiều bạn chỉ loại `int` mà quên `unsigned int` vẫn chưa đủ."
+        }
+      ]
+    },
+    {
+      "topic": "dp-1d",
+      "questions": [
+        {
+          "prompt": "Có các đồng xu mệnh giá 1, 4, 6, mỗi loại dùng không giới hạn. Số đồng ít nhất để gom đúng 8 là bao nhiêu?",
+          "choices": ["3", "4", "2", "8"],
+          "answer": 2,
+          "explain": "Ta có $g[8] = \\min(g[7], g[4], g[2]) + 1 = \\min(2, 1, 2) + 1 = 2$, ứng với $4 + 4$. Tham lam lấy đồng 6 trước cho $6 + 1 + 1$, tức 3 đồng, là sai."
+        },
+        {
+          "prompt": "Đếm số cách lên $S$ bậc thang, mỗi lần bước 1, 2 hoặc 3 bậc, trong đó $1 + 2$ và $2 + 1$ là hai cách khác nhau. Mảng `ways` có `ways[0] = 1`. Cách cài vòng lặp nào đúng?",
+          "choices": [
+            "Hai vòng lặp đổi chỗ cho nhau được, kết quả như nhau",
+            "Vòng ngoài `for s = 1..S`, vòng trong duyệt các bước `x` với `ways[s] += ways[s - x]`",
+            "Vòng ngoài duyệt các bước `x`, vòng trong `for s = x..S` với `ways[s] += ways[s - x]`"
+          ],
+          "answer": 1,
+          "explain": "Khi có tính thứ tự, tổng $s$ phải ở vòng ngoài. Thử $S = 3$ với bước 1, 2: tổng $s$ ở ngoài cho 3 cách (1+1+1, 1+2, 2+1), còn đồng xu ở ngoài chỉ cho 2 cách vì coi $1 + 2$ và $2 + 1$ là một."
+        },
+        {
+          "prompt": "Chạy thuật toán Kadane trên dãy `2 -5 3 4 -2 6 -10 1`. Tổng đoạn con liên tiếp lớn nhất là bao nhiêu?",
+          "choices": ["16", "13", "7", "11"],
+          "answer": 3,
+          "explain": "Giá trị $\\mathit{cur}$ lần lượt là 2, -3, 3, 7, 5, 11, 1, 2 nên đáp án là 11, ứng với đoạn `3 4 -2 6`. Cộng mọi số dương (16) hay bỏ số -2 ở giữa (13) thì không còn là một đoạn liên tiếp."
+        },
+        {
+          "prompt": "Dãy `-3 -1 -4`. Đáp án bài đoạn con có tổng lớn nhất, với đoạn phải có ít nhất một phần tử, là bao nhiêu?",
+          "choices": ["-1", "0", "-3", "-8"],
+          "answer": 0,
+          "explain": "Đoạn không được rỗng nên đáp án là phần tử lớn nhất, tức -1. Khởi tạo đáp án bằng 0 sẽ in ra 0, chỉ đúng khi đề cho phép chọn đoạn rỗng."
+        },
+        {
+          "prompt": "Chọn các phần tử không kề nhau của dãy `3 6 4 1 5` sao cho tổng lớn nhất. Tổng đó là bao nhiêu?",
+          "choices": ["15", "11", "12", "7"],
+          "answer": 2,
+          "explain": "Với $h[i] = \\max(h[i-1], h[i-2] + a[i])$ ta được $h = 3, 6, 7, 7, 12$, ứng với chọn $3 + 4 + 5$. Tham lam lấy số lớn nhất (6) trước chỉ cho $6 + 5 = 11$, còn 15 vi phạm điều kiện không kề nhau."
+        }
+      ]
+    },
+    {
+      "topic": "dp-grid",
+      "questions": [
+        {
+          "prompt": "Bảng $3 \\times 3$ có ba hàng `2 -1 3`, `4 5 -2`, `-3 1 6`. Gọi $\\mathit{best}[i][j]$ là tổng lớn nhất của đường đi từ $(1,1)$ tới $(i,j)$ chỉ đi phải hoặc xuống. Giá trị $\\mathit{best}[3][2]$ là bao nhiêu?",
+          "choices": ["4", "11", "15", "12"],
+          "answer": 3,
+          "explain": "Hàng 2 của $\\mathit{best}$ là 6, 11, 9 nên $\\mathit{best}[3][2] = a[3][2] + \\max(\\mathit{best}[2][2], \\mathit{best}[3][1]) = 1 + \\max(11, 3) = 12$. Lấy số nhỏ hơn cho 4, còn 11 là quên cộng $a[3][2]$."
+        },
+        {
+          "prompt": "Robot đi từ ô trên trái tới ô dưới phải của bảng $3 \\times 4$, chỉ sang phải hoặc xuống. Hai ô có vật cản là hàng 2 cột 2 và hàng 3 cột 3. Có bao nhiêu đường đi?",
+          "choices": ["2", "3", "4", "10"],
+          "answer": 0,
+          "explain": "Bảng $\\mathit{cnt}$ có hàng 1 là 1 1 1 1, hàng 2 là 1 0 1 2, hàng 3 là 1 1 0 2, ô vật cản được gán 0. Đáp án 10 là khi bỏ qua vật cản, còn 4 là khi chỉ kể một trong hai vật cản."
+        },
+        {
+          "prompt": "Bảng $2 \\times 2$ có hàng 1 là `-1 -2` và hàng 2 là `-3 -4`. Tổng lớn nhất của một đường đi từ $(1,1)$ tới $(2,2)$ là bao nhiêu?",
+          "choices": ["-6", "-7", "-8", "-10"],
+          "answer": 1,
+          "explain": "Chỉ có hai đường: $-1 - 2 - 4 = -7$ và $-1 - 3 - 4 = -8$, nên đáp án là -7. Nếu đặt viền hàng 0, cột 0 bằng 0 thay vì âm vô cùng thì ô $(1,2)$ lấy nhầm số 0 từ viền và công thức ra -6, một giá trị không đường nào đạt được."
+        },
+        {
+          "prompt": "Với bản dùng một mảng `row`, khi cập nhật `row[j]` của hàng $i$, giá trị `row[j]` (trước khi gán) và `row[j - 1]` (đã gán ở bước trước) lần lượt là ô nào?",
+          "choices": [
+            "Ô bên trái, rồi ô bên trên",
+            "Cả hai đều thuộc hàng $i - 1$",
+            "Ô bên trên $(i-1, j)$, rồi ô bên trái $(i, j-1)$",
+            "Ô chéo $(i-1, j-1)$, rồi ô bên trên"
+          ],
+          "answer": 2,
+          "explain": "`row[j]` chưa được ghi đè nên vẫn là giá trị của hàng $i - 1$ (ô trên), còn `row[j - 1]` đã được tính cho hàng $i$ (ô trái). Đúng hai ô mà công thức cần."
+        }
+      ]
+    },
+    {
+      "topic": "knapsack",
+      "questions": [
+        {
+          "prompt": "Một bạn cài bản 0/1 nhưng cho $c$ chạy xuôi từ $w$ lên $W$. Với $W = 6$ và một vật duy nhất ($w = 2$, $v = 3$), mảng `dp` ban đầu toàn 0, giá trị `dp[6]` sau khi xử lý vật này là bao nhiêu?",
+          "choices": ["3", "6", "9"],
+          "answer": 2,
+          "explain": "Chạy xuôi thì `dp[c - w]` đã dùng vật này: `dp[2] = 3`, `dp[4] = 6`, `dp[6] = 9`, tức vật bị lấy ba lần. Chạy ngược chỉ cho 3, đúng với bản 0/1."
+        },
+        {
+          "prompt": "Ba vật ($w$, $v$) là (3, 5), (2, 3), (2, 3), sức chứa $W = 4$, mỗi vật lấy tối đa một lần. Tổng giá trị lớn nhất là bao nhiêu?",
+          "choices": ["6", "5", "8", "11"],
+          "answer": 0,
+          "explain": "Lấy hai vật (2, 3) được khối lượng 4 và giá trị 6. Tham lam theo giá trị trên khối lượng chọn vật (3, 5) trước rồi không vừa vật nào nữa, chỉ được 5."
+        },
+        {
+          "prompt": "Có $n = 100$ vật, sức chứa $W = 10^9$, nhưng mỗi giá trị $v[i] \\le 100$. Cách nào chạy kịp thời gian?",
+          "choices": [
+            "Mảng `dp[c]` theo sức chứa, $O(nW)$",
+            "Tham lam theo tỉ lệ $v / w$",
+            "Đổi vai: $f[t]$ là khối lượng nhỏ nhất để đạt đúng giá trị $t$, $O(n \\cdot \\sum v)$",
+            "Duyệt mọi tập con, $O(2^n)$"
+          ],
+          "answer": 2,
+          "explain": "Tổng giá trị chỉ tới $10^4$ nên bảng $f[t]$ nhỏ, tổng cộng khoảng $10^6$ phép tính, còn $nW = 10^{11}$ quá lớn. Tham lam theo tỉ lệ có thể sai và $2^{100}$ là vô vọng."
+        },
+        {
+          "prompt": "Một loại vật có $k = 13$ cái. Tách thành các gói theo kiểu $1, 2, 4, \\dots$ cộng một gói phần dư để làm cái túi 0/1. Các gói là gì?",
+          "choices": ["1, 2, 4, 8", "1, 2, 4, 6", "1, 2, 4, 5", "1, 2, 4, 3"],
+          "answer": 1,
+          "explain": "Gói 1, 2, 4 có tổng 7 nên gói dư là $13 - 7 = 6$; bộ 1, 2, 4, 6 ghép được mọi số từ 0 đến 13. Gói 8 cho phép lấy tới 15 cái, còn 1, 2, 4, 5 và 1, 2, 4, 3 không đủ để lấy 13 cái."
+        }
+      ]
+    },
+    {
+      "topic": "lis",
+      "questions": [
+        {
+          "prompt": "Chạy bản $O(n \\log n)$ (tăng chặt, dùng `lower_bound`) trên dãy `4 2 5 3 6 1 7`. Mảng $\\mathit{tails}$ cuối cùng là gì?",
+          "choices": ["`4 5 6 7`", "`2 3 6 7`", "`1 3 6 7`", "`1 2 3 6 7`"],
+          "answer": 2,
+          "explain": "Các bước cho 4; 2; 2 5; 2 3; 2 3 6; 1 3 6; 1 3 6 7, nên độ dài LIS là 4. `4 5 6 7` là một LIS thật nhưng $\\mathit{tails}$ không giữ nó, vì mỗi bước thay phần tử bằng số nhỏ hơn."
+        },
+        {
+          "prompt": "Đề yêu cầu dãy con không giảm dài nhất của `1 2 2 3`. Đáp án và cách đúng ở bản $O(n \\log n)$ là gì?",
+          "choices": [
+            "3, dùng `lower_bound`",
+            "4, dùng `lower_bound`",
+            "3, dùng `upper_bound`",
+            "4, dùng `upper_bound`"
+          ],
+          "answer": 3,
+          "explain": "Dãy đã không giảm nên đáp án là 4, và phải dùng `upper_bound` để số 2 thứ hai được đặt sau số 2 cũ. Dùng `lower_bound` thì số 2 thứ hai thay vào chỗ số 2 cũ và độ dài chỉ ra 3."
+        },
+        {
+          "prompt": "Có 4 vật $(a, b)$: $(1,3)$, $(2,4)$, $(2,5)$, $(3,6)$. Chuỗi dài nhất mà cả $a$ và $b$ đều tăng chặt có bao nhiêu vật?",
+          "choices": ["2", "3", "4"],
+          "answer": 1,
+          "explain": "Hai vật cùng $a = 2$ không thể cùng vào chuỗi, nên đáp án là 3, chẳng hạn $(1,3), (2,4), (3,6)$. Nếu xếp $b$ tăng khi $a$ bằng nhau thì dãy $b$ là 3 4 5 6 và LIS ra 4 (sai); xếp $b$ giảm cho dãy 3 5 4 6 và ra đúng 3."
+        },
+        {
+          "prompt": "Dãy `5 2 8 6 3 6 9 7`. Theo bản $O(n^2)$, $\\mathit{dp}[i]$ là độ dài LIS tăng chặt kết thúc tại $a[i]$. Giá trị $\\mathit{dp}[8]$, ứng với số 7 ở cuối, là bao nhiêu?",
+          "choices": ["4", "3", "5", "2"],
+          "answer": 0,
+          "explain": "Các số nhỏ hơn 7 đứng trước là 5, 2, 6, 3, 6 với $\\mathit{dp}$ lần lượt 1, 1, 2, 2, 3, nên $\\mathit{dp}[8] = 3 + 1 = 4$. Số 8 và 9 lớn hơn 7 nên không được dùng, dù có $\\mathit{dp}$ cao."
+        }
+      ]
+    },
+    {
+      "topic": "lcs-edit-distance",
+      "questions": [
+        {
+          "prompt": "Cho `a = \"ABCBD\"` và `b = \"BDCB\"`. Độ dài xâu con chung dài nhất (LCS, ký tự lấy rời rạc nhưng giữ thứ tự) là bao nhiêu?",
+          "choices": ["2", "3", "4", "5"],
+          "answer": 1,
+          "explain": "`\"BCB\"` là xâu con của cả hai nên LCS bằng 3. Đoạn liên tiếp chung dài nhất chỉ là 2 (`\"CB\"`), đó là bài khác, và `b` có độ dài 4 không phải xâu con của `a`."
+        },
+        {
+          "prompt": "Khoảng cách sửa xâu từ `\"ABC\"` thành `\"BCA\"` (mỗi phép thêm, xóa hoặc thay một ký tự) bằng bao nhiêu?",
+          "choices": ["3", "4", "2", "1"],
+          "answer": 2,
+          "explain": "Xóa `'A'` ở đầu rồi thêm `'A'` ở cuối, tổng 2 phép. Thay cả ba ký tự (3 phép) là cách thừa, còn 1 phép thì không thể vì hai xâu khác nhau ở cả ba vị trí."
+        },
+        {
+          "prompt": "Khi tính khoảng cách sửa xâu, ở ô $(i, j)$ có $a[i] \\ne b[j]$, ba ô lân cận là $\\mathit{dp}[i-1][j] = 4$, $\\mathit{dp}[i][j-1] = 2$, $\\mathit{dp}[i-1][j-1] = 3$. Giá trị $\\mathit{dp}[i][j]$ là bao nhiêu?",
+          "choices": ["3", "2", "5", "4"],
+          "answer": 0,
+          "explain": "$\\mathit{dp}[i][j] = 1 + \\min(4, 2, 3) = 3$. Lấy 2 là quên cộng 1 cho phép sửa cuối, còn 4 hoặc 5 là dùng $\\max$ của công thức LCS."
+        },
+        {
+          "prompt": "Hai xâu dài 5000, ta chỉ giữ hai hàng của bảng $\\mathit{dp}$ để tiết kiệm bộ nhớ. Việc nào sau đây không làm được nữa theo cách truy vết thông thường?",
+          "choices": [
+            "In ra một xâu LCS bằng cách truy vết từ ô $(n, m)$",
+            "Tính độ dài LCS",
+            "Tính khoảng cách sửa xâu"
+          ],
+          "answer": 0,
+          "explain": "Truy vết phải đọc lại các ô ở những hàng đã bị ghi đè nên cần cả bảng. Độ dài LCS và khoảng cách sửa xâu chỉ nằm ở hàng cuối, hai hàng là đủ."
+        }
+      ]
+    },
+    {
+      "topic": "dp-partition",
+      "questions": [
+        {
+          "prompt": "Cho $a = [2, 6, 3, 4]$ và $T = 6$, phạt của một buổi dài $s$ là $(s - T)^2$. Với $\\mathit{dp}[i]$ là chi phí nhỏ nhất để chia $i$ phần tử đầu, ta có $\\mathit{dp}[1] = 16$ và $\\mathit{dp}[2] = 4$. Giá trị $\\mathit{dp}[3]$ là bao nhiêu?",
+          "choices": ["25", "9", "13", "4"],
+          "answer": 2,
+          "explain": "Các lựa chọn đoạn cuối cho $0 + 25$, $16 + 9 = 25$ và $4 + 9 = 13$, nhỏ nhất là 13 khi đoạn cuối chỉ gồm số 3. Đáp án 9 quên cộng $\\mathit{dp}[2]$, còn 25 là chỉ thử hai đoạn cuối dài hơn."
+        },
+        {
+          "prompt": "Đoạn cuối của cách chia $i$ phần tử đầu là $a[j+1..i]$. Công thức chuyển đúng cho $\\mathit{dp}[i]$ là gì?",
+          "choices": [
+            "$\\mathit{dp}[i] = \\min_{1 \\le j \\le i}(\\mathit{dp}[j] + \\operatorname{cost}(j, i))$",
+            "$\\mathit{dp}[i] = \\mathit{dp}[i-1] + \\operatorname{cost}(i, i)$",
+            "$\\mathit{dp}[i] = \\min_{0 \\le j < i}(\\mathit{dp}[j] + \\operatorname{cost}(j, i))$",
+            "$\\mathit{dp}[i] = \\min_{0 \\le j < i}(\\mathit{dp}[j] + \\operatorname{cost}(j+1, i))$"
+          ],
+          "answer": 3,
+          "explain": "$j$ phần tử đầu đã chia xong với chi phí $\\mathit{dp}[j]$, đoạn cuối là $a[j+1..i]$ và $j$ chạy từ 0 đến $i - 1$. Dùng $\\operatorname{cost}(j, i)$ làm phần tử $a[j]$ bị tính hai lần, còn cách thứ hai chỉ xét đoạn cuối một phần tử."
+        },
+        {
+          "prompt": "Với $a = [3, 4, 2, 5]$ và $T = 5$, nếu chia tùy ý số buổi thì chi phí nhỏ nhất là 5. Nếu bắt buộc chia đúng $k = 2$ buổi thì chi phí nhỏ nhất là bao nhiêu?",
+          "choices": ["5", "8", "4", "16"],
+          "answer": 1,
+          "explain": "Chia $[3, 4]$ và $[2, 5]$ có tổng 7 và 7 nên chi phí $4 + 4 = 8$; các cách khác như $[3, 4, 2]$ và $[5]$ cho 16. Đáp án 5 là của bài chia tùy ý, thêm ràng buộc đúng $k$ buổi không thể làm chi phí giảm."
+        },
+        {
+          "prompt": "Với $n = 2000$ và $k = 1000$, bài chia đúng $k$ nhóm có độ phức tạp $O(k n^2)$. Số phép tính xấp xỉ bao nhiêu và có kịp trong 1 giây không?",
+          "choices": [
+            "Khoảng $4 \\cdot 10^9$, không kịp",
+            "Khoảng $4 \\cdot 10^6$, kịp",
+            "Khoảng $2 \\cdot 10^6$, kịp",
+            "Khoảng $4 \\cdot 10^9$, kịp"
+          ],
+          "answer": 0,
+          "explain": "$k n^2 = 1000 \\cdot 4 \\cdot 10^6 = 4 \\cdot 10^9$, vượt xa mức khoảng $10^8$ phép tính mỗi giây. Nhiều bạn chỉ nhớ $n^2 = 4 \\cdot 10^6$ của bài chia tùy ý rồi quên nhân thêm $k$."
+        }
+      ]
+    },
+    {
+      "topic": "interval-dp",
+      "questions": [
+        {
+          "prompt": "Gộp đá với dãy $a = [5, 1, 1, 5]$ (mỗi lần gộp hai đống kề nhau, chi phí bằng tổng hai đống). Chi phí nhỏ nhất để gộp thành một đống là bao nhiêu?",
+          "choices": ["24", "21", "25", "22"],
+          "answer": 1,
+          "explain": "Gộp hai đống 1 trước (tốn 2), rồi $5 + 2 = 7$, rồi $7 + 5 = 12$, tổng $2 + 7 + 12 = 21$. Gộp lần lượt từ trái sang phải tốn 25, còn gộp hai cặp $(5,1)$, $(1,5)$ rồi ghép lại tốn $6 + 6 + 12 = 24$."
+        },
+        {
+          "prompt": "Trong gộp đá, $\\mathit{dp}[l][r]$ dùng $\\mathit{dp}[l][k]$ và $\\mathit{dp}[k+1][r]$. Cách duyệt nào luôn có sẵn các ô cần dùng?",
+          "choices": [
+            "Cho $l$ giảm dần từ $n$ về 1, với mỗi $l$ cho $r$ tăng dần từ $l$",
+            "Cho $l$ tăng dần từ 1 tới $n$, với mỗi $l$ cho $r$ tăng dần từ $l$",
+            "Cho $r$ giảm dần từ $n$ về 1, với mỗi $r$ cho $l$ tăng dần từ 1 tới $r$"
+          ],
+          "answer": 0,
+          "explain": "Với $l$ giảm dần, ô $\\mathit{dp}[k+1][r]$ thuộc hàng $l$ lớn hơn nên đã tính, còn $\\mathit{dp}[l][k]$ có $k < r$ vừa tính ở cùng hàng. Hai cách còn lại dùng $\\mathit{dp}[k+1][r]$ hoặc $\\mathit{dp}[l][k]$ trước khi chúng được tính."
+        },
+        {
+          "prompt": "Ba ma trận cỡ $5 \\times 10$, $10 \\times 3$, $3 \\times 12$ (nhân ma trận $p \\times q$ với $q \\times r$ tốn $p \\cdot q \\cdot r$ phép nhân số). Số phép nhân ít nhất để tính tích ba ma trận là bao nhiêu?",
+          "choices": ["960", "1290", "330", "150"],
+          "answer": 2,
+          "explain": "Tính $(AB)C$ tốn $5 \\cdot 10 \\cdot 3 + 5 \\cdot 3 \\cdot 12 = 150 + 180 = 330$, còn $A(BC)$ tốn $10 \\cdot 3 \\cdot 12 + 5 \\cdot 10 \\cdot 12 = 960$. Đáp án 150 chỉ là phép nhân đầu tiên của cách tốt hơn."
+        },
+        {
+          "prompt": "Số ký tự ít nhất cần chèn vào xâu `abcab` để nó thành xâu đối xứng là bao nhiêu?",
+          "choices": ["1", "3", "2", "4"],
+          "answer": 2,
+          "explain": "Vì $s[1] \\ne s[5]$ nên $\\mathit{dp}[1][5] = 1 + \\min(\\mathit{dp}[2][5], \\mathit{dp}[1][4])$, và cả `bcab` lẫn `abca` đều cần chèn 1 ký tự, nên đáp án là 2 (chẳng hạn `abacaba`). Đáp án 1 chỉ đúng cho từng đoạn con ngắn hơn."
+        }
+      ]
+    },
+    {
+      "topic": "bitmask-dp",
+      "questions": [
+        {
+          "prompt": "Với $\\mathit{mask} = 22 = 10110_2$, biểu thức `(mask | (1 << 0)) ^ (1 << 4)` có giá trị bao nhiêu?",
+          "choices": ["6", "23", "39", "7"],
+          "answer": 3,
+          "explain": "`mask | 1` bật bit 0 cho $10111_2 = 23$, rồi `^ (1 << 4)` đảo bit 4 đang bằng 1 nên tắt nó, được $00111_2 = 7$. Đáp án 23 là quên bước sau, còn 6 là quên bật bit 0."
+        },
+        {
+          "prompt": "Biểu thức C++ nào kiểm tra đúng rằng phần tử $i$ KHÔNG thuộc $\\mathit{mask}$?",
+          "choices": [
+            "`mask & 1 << i == 0`",
+            "`mask & (1 << i) == 0`",
+            "`((mask >> i) & 1) == 0`",
+            "`mask >> i & 1 == 0`"
+          ],
+          "answer": 2,
+          "explain": "Toán tử `==` có độ ưu tiên cao hơn `&`, nên ba biểu thức còn lại bị hiểu thành `mask & (... == 0)` và luôn cho kết quả 0 dù $i$ có thuộc $\\mathit{mask}$ hay không. Phải đóng ngoặc như `((mask >> i) & 1) == 0`."
+        },
+        {
+          "prompt": "TSP với 4 thành phố, $w[v][u]$ là chi phí đi từ $v$ đến $u$: hàng 0 là `0 2 9 10`, hàng 1 là `1 0 6 4`, hàng 2 là `15 7 0 8`, hàng 3 là `6 3 12 0`. Biết $\\mathit{dp}[0111_2][2] = 8$ và $\\mathit{dp}[0111_2][1] = 16$. Giá trị $\\mathit{dp}[1111_2][3]$ là bao nhiêu?",
+          "choices": ["16", "20", "12", "24"],
+          "answer": 0,
+          "explain": "Thành phố 3 được thăm cuối nên đi tới từ 1 hoặc 2 khi đã thăm $\\{0, 1, 2\\}$: $8 + w[2][3] = 16$ hoặc $16 + w[1][3] = 20$. Lấy nhỏ hơn được 16; 20 là nhánh còn lại."
+        },
+        {
+          "prompt": "Với $n = 3$ và $A[s] = s + 1$ (tức $A[0..7] = 1, 2, \\dots, 8$), gọi $F[\\mathit{mask}]$ là tổng $A[s]$ trên mọi tập con $s$ của $\\mathit{mask}$. Giá trị $F[110_2]$ (tức $\\mathit{mask} = 6$) là bao nhiêu?",
+          "choices": ["15", "16", "28", "24"],
+          "answer": 1,
+          "explain": "Các tập con của $110_2$ là $000, 010, 100, 110$, tức $s = 0, 2, 4, 6$ với $A = 1, 3, 5, 7$, tổng 16. Tổng 28 là cộng mọi $s \\le 6$ theo giá trị số học, còn 15 là tổng trên các tập chứa $110_2$ ($s = 6, 7$)."
+        }
+      ]
+    },
+    {
+      "topic": "digit-dp",
+      "questions": [
+        {
+          "prompt": "Đếm các số trong $[13, 28]$ không có hai chữ số liền kề bằng nhau, với $f(X)$ là số lượng trong $[0, X]$. Biết $f(12) = 12$, $f(13) = 13$ và $f(28) = 27$. Đáp án là bao nhiêu?",
+          "choices": ["14", "15", "16", "27"],
+          "answer": 1,
+          "explain": "Đáp án là $f(R) - f(L-1) = f(28) - f(12) = 15$. Dùng $f(L) = 13$ sẽ trừ luôn số 13, vốn thuộc đoạn và thỏa tính chất, cho 14."
+        },
+        {
+          "prompt": "Đếm số trong $[0, 30]$ không có hai chữ số liền kề bằng nhau, đáp án đúng là 29 (chỉ loại 11 và 22). Một bạn quên cờ `started` và điền mọi số thành đúng 2 chữ số (số 5 thành `05`, số 0 thành `00`). Chương trình của bạn đó cho kết quả bao nhiêu?",
+          "choices": ["27", "29", "28", "30"],
+          "answer": 2,
+          "explain": "Trong các xâu 2 chữ số từ `00` đến `30`, ba xâu có hai chữ số giống nhau là `00`, `11`, `22`, nên còn $31 - 3 = 28$. Số 0 bị loại nhầm vì thành `00`, còn `05` không bị ảnh hưởng."
+        },
+        {
+          "prompt": "Đếm các số trong $[1, 10^{18}]$ có tổng chữ số bằng đúng $S$. Ngoài vị trí và hai cờ `tight`, `started`, \"thông tin riêng\" cần nhớ trong trạng thái là gì?",
+          "choices": [
+            "Tổng các chữ số đã điền",
+            "Chữ số vừa điền",
+            "Số đã điền, lưu như một số nguyên",
+            "Số lượng chữ số 0 đã điền"
+          ],
+          "answer": 0,
+          "explain": "Muốn biết tổng cuối cùng có bằng $S$ chỉ cần tổng chữ số đã điền, nhận tối đa khoảng 170 giá trị. Chữ số vừa điền (như bài mẫu) không đủ, còn lưu cả số đã điền thì có tới $10^{18}$ trạng thái."
+        },
+        {
+          "prompt": "Đang tính $f(4725)$, hai chữ số đã điền là 4 rồi 7 (đều bằng đúng chữ số của $X$, `tight` đang đúng). Ở vị trí thứ ba ($d[2] = 2$) ta chọn $c = 1$. Chữ số ở vị trí cuối có thể nhận tối đa bao nhiêu?",
+          "choices": ["5", "2", "1", "9"],
+          "answer": 3,
+          "explain": "Vì $c = 1 < d[2] = 2$ nên `tight` mới là sai: số đang viết có dạng $471\\ldots < 472\\ldots$, nên chữ số cuối tự do từ 0 đến 9. Giới hạn 5 chỉ áp dụng khi các chữ số đã điền còn khớp 4, 7, 2."
+        }
+      ]
+    },
+    {
+      "topic": "kth-configuration",
+      "questions": [
+        {
+          "prompt": "Hoán vị $(2, 4, 1, 3)$ của $\\{1, 2, 3, 4\\}$ đứng thứ mấy theo thứ tự từ điển (đánh số từ 1)?",
+          "choices": ["9", "10", "12", "11"],
+          "answer": 3,
+          "explain": "Vị trí 1 là số 2, có 1 số nhỏ hơn chưa dùng nên bỏ qua $1 \\cdot 3! = 6$ hoán vị; vị trí 2 là số 4, có 2 số nhỏ hơn chưa dùng nên bỏ qua $2 \\cdot 2! = 4$ hoán vị. Có 10 hoán vị đứng trước nên đáp án là 11, còn 10 là của người đánh số từ 0."
+        },
+        {
+          "prompt": "Hoán vị thứ 14 của $\\{1, 2, 3, 4\\}$ theo thứ tự từ điển (đánh số từ 1) là gì?",
+          "choices": ["3142", "3124", "3214", "3241"],
+          "answer": 0,
+          "explain": "Mỗi số đầu mở $3! = 6$ hoán vị nên $k = 14$ rơi vào nhóm số đầu 3 (từ thứ 13 đến 18), còn $k = 2$. Với $\\{1, 2, 4\\}$ mỗi số mở 2 hoán vị nên chọn 1 và vẫn $k = 2$, rồi với $\\{2, 4\\}$ mỗi số mở 1 hoán vị nên chọn 4 và cuối cùng là 2."
+        },
+        {
+          "prompt": "Liệt kê các dãy ngoặc đúng độ dài 6 theo thứ tự từ điển với quy ước `(` nhỏ hơn `)`. Dãy thứ 4 là gì?",
+          "choices": ["`(())()`", "`()(())`", "`()()()`", "`(()())`"],
+          "answer": 1,
+          "explain": "Nhóm bắt đầu bằng `((` có 3 dãy mà $4 > 3$, nên bỏ qua cả nhóm và còn $k = 1$, tức dãy đầu tiên bắt đầu bằng `()`, đó là `()(())`. Chọn `(())()` là nhầm do đánh số từ 0 hoặc đếm thiếu nhóm."
+        },
+        {
+          "prompt": "Đề cho $k$ đánh số từ 0 (cấu hình đầu tiên ứng với $k = 0$), còn khuôn trong bài (so sánh $k > c$ rồi trừ $c$) giả định $k$ đánh số từ 1. Cần làm gì để dùng đúng khuôn?",
+          "choices": [
+            "Giữ nguyên $k$",
+            "Giảm $k$ đi 1 trước khi chạy",
+            "Tăng $k$ lên 1 trước khi chạy",
+            "Đảo thứ tự duyệt các lựa chọn"
+          ],
+          "answer": 2,
+          "explain": "Cấu hình đầu tiên là $k = 0$ theo đề nhưng $k = 1$ theo khuôn, nên phải cộng thêm 1 trước khi chạy. Giữ nguyên hay giảm 1 đều làm kết quả lệch đúng một vị trí."
+        }
+      ]
+    },
+    {
+      "topic": "game-theory",
+      "questions": [
+        {
+          "prompt": "Một đống $x$ viên sỏi, mỗi lượt bốc 1, 3 hoặc 4 viên, ai không đi được thì thua. Khi cả hai chơi tối ưu, người đi trước ở $x = 7$ viên sẽ ra sao?",
+          "choices": [
+            "Thắng bằng cách bốc 1 viên",
+            "Thắng bằng cách bốc 3 viên",
+            "Thắng bằng cách bốc 4 viên",
+            "Thua, dù đi cách nào"
+          ],
+          "answer": 3,
+          "explain": "Các thế thua nhỏ nhất là $x = 0, 2, 7$. Từ 7 viên, bốc 1, 3 hoặc 4 viên để lại 6, 4 hoặc 3 viên, và cả ba đều là thế thắng của đối thủ (bốc 4, 4, 1 viên tương ứng để về 2, 0, 2)."
+        },
+        {
+          "prompt": "Trò Nim có ba đống 3, 5 và 6 viên (mỗi lượt chọn một đống và bốc tùy ý, ít nhất 1 viên). Người đi trước ra sao khi cả hai chơi tối ưu?",
+          "choices": [
+            "Thắng, vì đống 6 lớn nhất và có thể bốc hết đống đó",
+            "Thắng, vì $3 + 5 + 6 = 14$ khác 0",
+            "Thua, vì $3 \\oplus 5 \\oplus 6 = 0$",
+            "Thắng, vì có số lẻ đống"
+          ],
+          "answer": 2,
+          "explain": "Ta có $3 \\oplus 5 = 6$ và $6 \\oplus 6 = 0$, nên người đi trước ở thế thua: mọi nước đi đều làm XOR khác 0 cho đối thủ. Phải dùng XOR, không dùng tổng."
+        },
+        {
+          "prompt": "Trò bốc 1, 2 hoặc 4 viên có $g(0) = 0$, $g(1) = 1$, $g(2) = 2$, $g(3) = 0$, $g(4) = 1$, $g(5) = 2$, $g(6) = 0$, $g(7) = 1$. Giá trị $g(8)$ là bao nhiêu?",
+          "choices": ["2", "0", "1", "3"],
+          "answer": 0,
+          "explain": "Từ 8 viên đi tới 7, 6 hoặc 4 viên, tập số Grundy là $\\{g(7), g(6), g(4)\\} = \\{1, 0, 1\\} = \\{0, 1\\}$, và mex của nó là 2. Mex là số tự nhiên nhỏ nhất không có trong tập, nên mex của $\\{0, 1\\}$ không phải 1 hay 3."
+        },
+        {
+          "prompt": "Trò bốc 1, 2 hoặc 3 viên có $g(x) = x \\bmod 4$. Hai đống 5 và 9 viên, mỗi lượt chọn một đống và bốc 1, 2 hoặc 3 viên từ đống đó. Người đi trước ra sao?",
+          "choices": [
+            "Thắng, vì mỗi đống đứng riêng đều là thế thắng",
+            "Thua, vì $g(5) \\oplus g(9) = 1 \\oplus 1 = 0$",
+            "Thắng, vì $5 + 9 = 14$ không chia hết cho 4"
+          ],
+          "answer": 1,
+          "explain": "Ta có $g(5) = 1$ và $g(9) = 1$ nên XOR bằng 0, người đi trước thua. Hai đống đều là thế thắng khi chơi riêng không kéo theo tổng cũng là thế thắng."
+        }
+      ]
+    },
+    {
+      "topic": "dp-expected-value",
+      "questions": [
+        {
+          "prompt": "Xếp ngẫu nhiên 5 người vào 5 ghế (mọi hoán vị đồng khả năng), mỗi người có một ghế \"của mình\". Kỳ vọng số người ngồi đúng ghế của mình là bao nhiêu?",
+          "choices": ["$\\frac{1}{5}$", "$\\frac{5}{2}$", "$5$", "$1$"],
+          "answer": 3,
+          "explain": "Gọi $X_i$ bằng 1 nếu người $i$ ngồi đúng ghế thì $E(X_i) = \\frac{1}{5}$, và theo tuyến tính của kỳ vọng $E = 5 \\cdot \\frac{1}{5} = 1$, dù các $X_i$ phụ thuộc nhau. $\\frac{1}{5}$ chỉ là kỳ vọng của một người."
+        },
+        {
+          "prompt": "Mỗi lượt thành công với xác suất $\\frac{1}{4}$ và các lượt độc lập. Kỳ vọng số lượt cho tới lần thành công đầu tiên là bao nhiêu?",
+          "choices": ["4", "3", "$\\frac{4}{3}$", "$\\frac{16}{3}$"],
+          "answer": 0,
+          "explain": "Sau lượt đầu, với xác suất $\\frac{3}{4}$ ta quay về đúng trạng thái ban đầu nên $E = 1 + \\frac{3}{4} E$, chuyển vế được $E = 4$. Đáp án 3 là số lượt thất bại kỳ vọng trước lần thành công."
+        },
+        {
+          "prompt": "Đứng ở ô 0, mỗi lượt tung xúc xắc 6 mặt được $d$ thì tiến $d$ ô, vượt quá ô $n$ thì dừng tại ô $n$. Với $n = 3$, kỳ vọng số lượt để tới ô 3 là bao nhiêu?",
+          "choices": ["$\\frac{7}{6}$", "$\\frac{49}{36}$", "$\\frac{13}{36}$", "$\\frac{3}{2}$"],
+          "answer": 1,
+          "explain": "Ta có $E[3] = 0$, $E[2] = 1$, $E[1] = 1 + \\frac{1}{6} E[2] = \\frac{7}{6}$ và $E[0] = 1 + \\frac{1}{6} E[1] + \\frac{1}{6} E[2] = \\frac{49}{36}$. Đáp án $\\frac{7}{6}$ là $E[1]$ (cũng là đáp án khi $n = 2$)."
+        },
+        {
+          "prompt": "Cần in phân số $\\frac{5}{2}$ theo modulo nguyên tố $M = 7$. Kết quả đúng là bao nhiêu?",
+          "choices": ["2", "3", "6", "5"],
+          "answer": 2,
+          "explain": "Phép chia thành nhân với nghịch đảo $2^{M-2} = 2^5 = 32 \\equiv 4 \\pmod 7$, nên kết quả là $5 \\cdot 4 = 20 \\equiv 6$ (kiểm tra: $2 \\cdot 6 = 12 \\equiv 5$). Đáp án 3 là nhân với 2 thay vì với nghịch đảo của 2, còn 2 là chia nguyên."
+        }
+      ]
+    },
+    {
+      "topic": "profile-dp",
+      "questions": [
+        {
+          "prompt": "Số cách lát kín lưới $2 \\times 4$ bằng domino $1 \\times 2$ (đặt ngang hoặc dọc) là bao nhiêu?",
+          "choices": ["4", "6", "8", "5"],
+          "answer": 3,
+          "explain": "Ở cột trái nhất của lưới $2 \\times n$, hoặc đặt một quân dọc (còn lưới $2 \\times (n-1)$), hoặc đặt hai quân ngang chồng nhau (còn lưới $2 \\times (n-2)$), nên $t_n = t_{n-1} + t_{n-2}$. Với $t_1 = 1$, $t_2 = 2$ ta được $t_3 = 3$ (khớp với bài) và $t_4 = 5$."
+        },
+        {
+          "prompt": "Lưới nào sau đây chắc chắn không có cách lát kín nào bằng domino $1 \\times 2$?",
+          "choices": ["$3 \\times 5$", "$3 \\times 4$", "$4 \\times 4$", "$2 \\times 5$"],
+          "answer": 0,
+          "explain": "Mỗi domino phủ 2 ô nên số ô phải chẵn, mà lưới $3 \\times 5$ có 15 ô. Ba lưới còn lại có 12, 16 và 10 ô và đều lát được (lần lượt 11, 36 và 8 cách)."
+        },
+        {
+          "prompt": "Lưới có $m = 3$ cột (đánh số từ 0). Đang xét ô $(i, 1)$ với $\\mathit{mask} = 101_2$ (bit 0 và bit 2 bằng 1) và $i + 1 < n$. Khẳng định nào đúng?",
+          "choices": [
+            "Đặt quân ngang được, mặt nạ mới là $111_2$",
+            "Ô $(i, 1)$ đã bị phủ, chỉ cần tắt bit 1 nên mặt nạ vẫn là $101_2$",
+            "Không đặt quân ngang được vì bit 2 bằng 1; đặt quân dọc thì mặt nạ mới là $111_2$",
+            "Không đặt quân dọc được vì bit 0 bằng 1"
+          ],
+          "answer": 2,
+          "explain": "Bit 1 bằng 0 nên ô $(i, 1)$ còn trống, nhưng bit 2 (thuộc hàng $i$) bằng 1 nghĩa là ô $(i, 2)$ đã bị quân dọc phủ, nên quân ngang không đặt được. Bit 0 nói về hàng $i + 1$ nên không cản quân dọc ở cột 1, và đặt dọc bật bit 1 cho $111_2$."
+        },
+        {
+          "prompt": "Lưới có $n = 1000$ hàng và $m = 8$ cột, đã xoay để $m$ là chiều hẹp. Bảng $\\mathit{dp}[\\mathit{mask}]$ có bao nhiêu phần tử và tổng số bước chuyển xấp xỉ bao nhiêu?",
+          "choices": [
+            "$2^{1000}$ phần tử, không thể làm",
+            "256 phần tử, khoảng $2 \\cdot 10^6$ bước",
+            "8 phần tử, khoảng 8000 bước",
+            "256 phần tử, khoảng $2 \\cdot 10^9$ bước"
+          ],
+          "answer": 1,
+          "explain": "Chiều hẹp $m = 8$ cho $2^8 = 256$ mặt nạ và độ phức tạp $O(n m \\cdot 2^m) = 1000 \\cdot 8 \\cdot 256 \\approx 2 \\cdot 10^6$. Nếu mã hóa theo chiều 1000 thì cần $2^{1000}$ mặt nạ, không làm được."
+        }
+      ]
+    }
+  ]
+}

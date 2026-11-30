@@ -1,0 +1,246 @@
+{
+  "quizzes": [
+    {
+      "topic": "string-hashing",
+      "questions": [
+        {
+          "prompt": "Với $B = 31$, mã `'a'` = 1, `'b'` = 2, `'c'` = 3 (chưa lấy dư), xâu `\"abcab\"` có mảng $h$ là 0, 1, 33, 1026, 31807, 986019. Hash của đoạn $s[2..4]$ (tức `\"cab\"`, $l = 2$, $r = 5$) tính theo $h[r] - h[l] \\cdot B^{r-l}$ là bao nhiêu?",
+          "choices": ["985986", "986019", "2916", "2883"],
+          "answer": 2,
+          "explain": "Ta có $h[5] - h[2] \\cdot 31^3 = 986019 - 33 \\cdot 29791 = 2916$, đúng bằng hash tính trực tiếp $3 \\cdot 31^2 + 1 \\cdot 31 + 2$ của `\"cab\"`. Đáp án 985986 là quên nhân $h[2]$ với $B^{r-l}$."
+        },
+        {
+          "prompt": "Nếu mã của `'a'` là 0 (thay vì 1), cặp xâu nào luôn có cùng hash với mọi cơ số $B$ và modulo $M$?",
+          "choices": [
+            "`\"ab\"` và `\"ba\"`",
+            "`\"ab\"` và `\"bb\"`",
+            "`\"b\"` và `\"bb\"`",
+            "`\"a\"` và `\"aa\"`"
+          ],
+          "answer": 3,
+          "explain": "Hash của `\"a\"` và `\"aa\"` đều bằng 0, vì mã 0 làm ký tự đứng đầu \"biến mất\" như chữ số 0 ở đầu một số. Các cặp còn lại khác hash, ví dụ `\"b\"` là 1 còn `\"bb\"` là $B + 1$."
+        },
+        {
+          "prompt": "Trong C++, $x = h[r] - h[l] \\cdot \\mathit{pw}[r-l]$ kiểu `long long` có thể âm và lớn tới cỡ $-10^{18}$. Biểu thức nào luôn cho hash đoạn nằm trong $[0, M)$?",
+          "choices": [
+            "`((x % M) + M) % M`",
+            "`x % M`",
+            "`(x + M) % M`",
+            "`abs(x) % M`"
+          ],
+          "answer": 0,
+          "explain": "Toán tử `%` giữ dấu của số bị chia, nên phải rút gọn trước, cộng $M$ rồi rút gọn lại. `(x + M) % M` vẫn âm khi $x < -M$, và `abs(x) % M` cho giá trị đối của hash đúng."
+        },
+        {
+          "prompt": "So sánh hai đoạn con bằng hash. Kết luận nào luôn đúng?",
+          "choices": [
+            "Hai hash bằng nhau thì chắc chắn hai đoạn bằng nhau",
+            "Hai hash khác nhau thì chắc chắn hai đoạn khác nhau",
+            "Hai hash khác nhau thì hai đoạn vẫn có thể bằng nhau",
+            "Hai hash bằng nhau thì chắc chắn hai đoạn khác nhau"
+          ],
+          "answer": 1,
+          "explain": "Hai đoạn bằng nhau luôn cho cùng hash, nên hash khác nhau suy ra đoạn khác nhau. Chiều ngược lại không đảm bảo vì hai đoạn khác nhau vẫn có thể đụng độ, nên hash kép chỉ làm xác suất sai gần bằng 0."
+        }
+      ]
+    },
+    {
+      "topic": "trie",
+      "questions": [
+        {
+          "prompt": "Chèn các từ `to`, `tea`, `ten`, `ted`, `inn` vào một trie rỗng (chỉ có nút gốc). Trie có bao nhiêu nút, tính cả gốc?",
+          "choices": ["14", "15", "10", "9"],
+          "answer": 2,
+          "explain": "Các tiền tố khác rỗng là `t`, `to`, `te`, `tea`, `ten`, `ted`, `i`, `in`, `inn` (9 nút), cộng nút gốc được 10. Tổng độ dài các từ là 14, nhưng các từ chung tiền tố dùng chung nút nên số nút ít hơn."
+        },
+        {
+          "prompt": "Trie chứa các từ `to`, `tea`, `ten`, `ted`, `inn`. Giá trị $\\mathit{cnt}$ ở nút ứng với tiền tố `te`, tức số từ bắt đầu bằng `te`, là bao nhiêu?",
+          "choices": ["4", "3", "1", "2"],
+          "answer": 1,
+          "explain": "$\\mathit{cnt}$ đếm số từ đi qua nút, tức `tea`, `ten`, `ted`, nên bằng 3. Số 4 là $\\mathit{cnt}$ của nút `t`, vì `to` cũng bắt đầu bằng `t`."
+        },
+        {
+          "prompt": "Dãy `3 10 5 25 2 8`. Giá trị lớn nhất của $a[i] \\oplus a[j]$ với $i \\ne j$ là bao nhiêu?",
+          "choices": ["28", "27", "26", "19"],
+          "answer": 0,
+          "explain": "Với $25 = 11001_2$, tham lam từ bit cao chọn số có bit ngược: loại các số từ 8 trở lên, rồi chọn số có bit 2 bằng 1 là $5 = 101_2$, được $25 \\oplus 5 = 28$. Đáp án 27 là $25 \\oplus 2$ và 26 là $25 \\oplus 3$."
+        },
+        {
+          "prompt": "Tổng độ dài các từ là $5 \\cdot 10^5$. Mảng `nxt[S + 1][26]` kiểu `int` tốn khoảng bao nhiêu bộ nhớ?",
+          "choices": ["520 MB", "13 MB", "5,2 MB", "52 MB"],
+          "answer": 3,
+          "explain": "$5 \\cdot 10^5 \\cdot 26 \\cdot 4$ byte $= 5{,}2 \\cdot 10^7$ byte, khoảng 52 MB. Nhớ mỗi `int` là 4 byte: 13 MB là nhầm với 1 byte mỗi ô."
+        }
+      ]
+    },
+    {
+      "topic": "kmp",
+      "questions": [
+        {
+          "prompt": "Hàm tiền tố của `\"aabaaab\"` (đánh số từ 0) là $\\pi$ = 0, 1, 0, 1, 2, ?, 3, chỉ khuyết $\\pi[5]$. Giá trị $\\pi[5]$ là bao nhiêu?",
+          "choices": ["3", "2", "1", "0"],
+          "answer": 1,
+          "explain": "Bắt đầu từ $k = \\pi[4] = 2$ nhưng $s[5] = $ `a` khác $s[2] = $ `b`, nên lùi $k = \\pi[1] = 1$; khi đó $s[5] = s[1]$ nên $k = 2$ và $\\pi[5] = 2$ (`aa`). Đáp án 3 sai vì tiền tố dài 3 là `aab` còn hậu tố dài 3 là `aaa`."
+        },
+        {
+          "prompt": "Xâu `\"abaabaab\"` dài 8 có $\\pi[7] = 5$. Với $p = m - \\pi[m-1]$, độ dài khối ngắn nhất mà xâu là khối đó lặp lại nguyên vẹn (có thể chỉ một lần) là bao nhiêu?",
+          "choices": ["3", "5", "8", "2"],
+          "answer": 2,
+          "explain": "Ta có $p = 8 - 5 = 3$ nhưng 8 không chia hết cho 3, nên `aba aba ab` bị cắt dở ở cuối và không phải khối lặp nguyên vẹn. Khi đó khối ngắn nhất là cả xâu, dài 8."
+        },
+        {
+          "prompt": "Ghép `s = P + \"#\" + T` với $m = 3$. Tại chỉ số $i = 11$ (đánh số từ 0 trong $s$) có $\\pi[i] = 3$. Lần xuất hiện này bắt đầu ở vị trí nào trong $T$ (đánh số từ 0)?",
+          "choices": ["8", "7", "6", "5"],
+          "answer": 3,
+          "explain": "$T[t]$ nằm ở chỉ số $m + 1 + t = 4 + t$ trong $s$, nên khớp kết thúc ở $s[11]$ tức $T[7]$ và dài 3, bắt đầu ở $T[5]$ (công thức $i - 2m$). Số 7 là vị trí kết thúc, còn 6 là vị trí khi đánh số từ 1."
+        },
+        {
+          "prompt": "Một bạn tìm `P = \"ab\"` trong `T = \"abab\"` nhưng ghép `s = P + T = \"ababab\"`, quên ký tự `'#'`, rồi vẫn tìm các $i$ có $\\pi[i] = m = 2$. Hậu quả là gì?",
+          "choices": [
+            "Chỉ tìm được lần xuất hiện đầu; lần thứ hai bị bỏ sót vì $\\pi[5] = 4$ chứ không bằng $m = 2$",
+            "Vẫn tìm đúng cả hai lần xuất hiện",
+            "Tìm thêm một lần xuất hiện không có thật",
+            "Chương trình lỗi vì $\\pi[i]$ vượt quá chỉ số mảng"
+          ],
+          "answer": 0,
+          "explain": "Hàm tiền tố của `ababab` là 0, 0, 1, 2, 3, 4, nên chỉ $\\pi[3] = 2$ được nhận ra, còn tại $i = 5$ phần khớp kéo dài sang cả $P$ nên $\\pi[5] = 4 > m$. Ký tự `'#'` ngăn điều này: $\\pi[i]$ không bao giờ vượt $m$."
+        }
+      ]
+    },
+    {
+      "topic": "z-function",
+      "questions": [
+        {
+          "prompt": "Xâu `\"abcabcab\"` dài 8 (đánh số từ 0). Giá trị $z[3]$ là bao nhiêu?",
+          "choices": ["3", "6", "2", "5"],
+          "answer": 3,
+          "explain": "Từ vị trí 3, đoạn `abcab` trùng 5 ký tự đầu của xâu và dừng vì hết xâu, nên $z[3] = 5$. Số 3 là độ dài chu kỳ chứ không phải độ dài đoạn khớp."
+        },
+        {
+          "prompt": "Tìm mẫu $P$ có $m = 4$ trong $T$ bằng hàm Z trên `P + \"#\" + T`. Tại chỉ số $i = 9$ có $z[i] = 4$. Lần xuất hiện này bắt đầu ở vị trí nào trong $T$ (đánh số từ 0)?",
+          "choices": ["5", "4", "9", "3"],
+          "answer": 1,
+          "explain": "$z[i]$ nói về đoạn bắt đầu tại $i$, nên vị trí trong $T$ là $i - (m + 1) = 9 - 5 = 4$. Khác với KMP, nơi $\\pi[i]$ nói về đoạn kết thúc tại $i$."
+        },
+        {
+          "prompt": "Đang tính $z[7]$ với cửa sổ $[l, r) = [5, 9)$ và đã có $z[7 - l] = z[2] = 5$. Giá trị gán sẵn cho $z[7]$ trước khi so tiếp từng ký tự là bao nhiêu?",
+          "choices": ["5", "7", "2", "4"],
+          "answer": 2,
+          "explain": "Gán sẵn `min(r - i, z[i - l])` $= \\min(9 - 7, 5) = 2$. Phần từ vị trí $r = 9$ trở đi chưa được kiểm tra nên không được mượn, vì thế lấy thẳng $z[2] = 5$ là sai."
+        },
+        {
+          "prompt": "Xâu `\"abcabcabcabc\"` dài $n = 12$ có $z[3] = 9$, $z[4] = 0$, $z[6] = 6$, $z[8] = 0$. Trong các $p \\in \\{3, 4, 6, 8\\}$, những $p$ nào là chu kỳ của xâu (kiểm tra bằng $p + z[p] = n$)?",
+          "choices": [
+            "Chỉ $p = 3$",
+            "$p = 4$ và $p = 8$",
+            "$p = 3$, $p = 6$ và $p = 8$",
+            "$p = 3$ và $p = 6$"
+          ],
+          "answer": 3,
+          "explain": "Điều kiện $p + z[p] = n$ đúng với $3 + 9 = 12$ và $6 + 6 = 12$, sai với $4 + 0$ và $8 + 0$. Chu kỳ 6 là bội của chu kỳ 3 nên cũng là một chu kỳ."
+        }
+      ]
+    },
+    {
+      "topic": "manacher",
+      "questions": [
+        {
+          "prompt": "Với `s = \"abba\"`, sau khi chèn `'#'` ta có $t$ = `#a#b#b#a#` (đánh số từ 0, dài 9). Biết $d[i]$ là số lớn nhất sao cho $t[i-k] = t[i+k]$ với mọi $k < d[i]$. Giá trị $d[4]$ ở khe giữa hai chữ `b` là bao nhiêu?",
+          "choices": ["4", "3", "6", "5"],
+          "answer": 3,
+          "explain": "Quanh $t[4]$, các cặp đối xứng khớp với $k = 0, 1, 2, 3, 4$ (kể cả cặp `#` ở hai đầu) nên $d[4] = 5$. Xâu đối xứng dài nhất có tâm này dài $d[4] - 1 = 4$ ký tự, đúng là `abba`; nhầm $d$ với độ dài sẽ ra 4."
+        },
+        {
+          "prompt": "Xâu `\"abaab\"` có bao nhiêu xâu con đối xứng (hai vị trí khác nhau là hai xâu con khác nhau)?",
+          "choices": ["5", "8", "7", "9"],
+          "answer": 1,
+          "explain": "Có 5 xâu con một ký tự, cộng thêm `aba`, `aa` và `baab`, tổng cộng 8. Quên các xâu độ dài chẵn (`aa`, `baab`) ra 6, sót riêng `baab` ra 7."
+        },
+        {
+          "prompt": "Xâu đối xứng có đầu mút phải xa nhất đã biết là $[l, r] = [2, 10]$. Với $i = 8$, điểm đối xứng qua tâm gương là $j = l + r - i = 4$ và $d[4] = 7$. Giá trị gán sẵn cho $d[8]$ trước khi mở rộng thêm là bao nhiêu?",
+          "choices": ["7", "4", "3", "5"],
+          "answer": 2,
+          "explain": "Gán sẵn `min(d[l + r - i], r - i + 1)` $= \\min(7, 10 - 8 + 1) = 3$. Phần vượt ra ngoài $r = 10$ chưa biết còn đối xứng hay không nên phải chặn lại, rồi mới mở rộng bằng vòng `while`."
+        },
+        {
+          "prompt": "Xâu gồm $10^5$ chữ `'a'` có $n(n+1)/2 = 5000050000$ xâu con đối xứng. Biến đếm nên dùng kiểu nào?",
+          "choices": [
+            "`long long`",
+            "`int`",
+            "`unsigned int` (tối đa khoảng $4{,}29 \\cdot 10^9$)"
+          ],
+          "answer": 0,
+          "explain": "Mọi xâu con của xâu toàn `a` đều đối xứng, nên số xâu con đối xứng khoảng $5 \\cdot 10^9$, vượt cả `unsigned int`. Phải dùng `long long`."
+        }
+      ]
+    },
+    {
+      "topic": "aho-corasick",
+      "questions": [
+        {
+          "prompt": "Trie dựng từ các mẫu `ab` và `bab` có các nút `a`, `ab`, `b`, `ba`, `bab` (và gốc). Liên kết hậu tố của nút `bab` trỏ tới nút nào?",
+          "choices": ["`b`", "`ba`", "gốc", "`ab`"],
+          "answer": 3,
+          "explain": "Các hậu tố thật của `bab` là `ab` và `b`, và liên kết hậu tố chọn hậu tố dài nhất có trong trie, đó là `ab`. `b` cũng có trong trie nhưng ngắn hơn."
+        },
+        {
+          "prompt": "Hai mẫu `a` và `aa`, văn bản `T = \"aaaa\"`. Tổng số lần xuất hiện của cả hai mẫu (mỗi lần xuất hiện của mỗi mẫu đếm một lần) là bao nhiêu?",
+          "choices": ["4", "3", "7", "6"],
+          "answer": 2,
+          "explain": "Mẫu `a` xuất hiện 4 lần và `aa` xuất hiện 3 lần, tổng 7. Nếu chỉ tính mẫu ở nút đang đứng thì bỏ sót các mẫu ngắn nằm trong mẫu dài, đó là lý do phải xét cả dãy liên kết hậu tố."
+        },
+        {
+          "prompt": "Các mẫu là `bc` và `abcd`. Nút ứng với xâu `abc` (tiền tố của `abcd`, không phải một mẫu) có được đánh dấu $\\mathit{bad}$ không?",
+          "choices": [
+            "Có, vì hậu tố `bc` là một mẫu (do `bad[u] |= bad[lnk[u]]`)",
+            "Không, vì `abc` không phải một mẫu",
+            "Có, vì `abc` là tiền tố của mẫu `abcd`",
+            "Không, vì chỉ nút kết thúc của mẫu mới bị đánh dấu"
+          ],
+          "answer": 0,
+          "explain": "Xâu `abc` có hậu tố `bc` là mẫu, nên mọi xâu đi qua nút này đã chứa mẫu; liên kết hậu tố của `abc` là nút `bc` nên `bad[abc]` được thừa hưởng. Chỉ là tiền tố của một mẫu thì chưa đủ để bị cấm."
+        },
+        {
+          "prompt": "Vì sao khi tính $\\mathit{link}[v] = \\mathit{nxt}[\\mathit{link}[u]][c]$ ta phải duyệt các nút theo BFS (từng tầng)?",
+          "choices": [
+            "Vì BFS chạy nhanh hơn DFS",
+            "Vì $\\mathit{link}[u]$ nằm nông hơn $u$ nên đã được xử lý xong khi tới $u$",
+            "Vì trie là đồ thị không có chu trình",
+            "Vì BFS duyệt được cả những nút mà DFS bỏ sót"
+          ],
+          "answer": 1,
+          "explain": "Liên kết hậu tố luôn trỏ tới nút ở tầng nông hơn, nên duyệt theo tầng đảm bảo $\\mathit{link}[u]$ và các cạnh `nxt` của nó đã hoàn thiện khi xét $u$. DFS có thể tới $u$ trước khi nút nông hơn ở nhánh khác được xử lý."
+        }
+      ]
+    },
+    {
+      "topic": "suffix-array",
+      "questions": [
+        {
+          "prompt": "Mảng hậu tố $\\mathit{sa}$ của xâu `\"abaab\"` (đánh số từ 0) là gì?",
+          "choices": ["`2 0 3 4 1`", "`2 3 0 4 1`", "`2 3 0 1 4`", "`3 2 0 4 1`"],
+          "answer": 1,
+          "explain": "Các hậu tố theo thứ tự là `aab` (2), `ab` (3), `abaab` (0), `b` (4), `baab` (1). Xâu ngắn đứng trước khi nó là tiền tố của xâu dài (`ab` trước `abaab`, `b` trước `baab`), còn `aab` đứng trước `ab` vì ký tự thứ hai `a` < `b`."
+        },
+        {
+          "prompt": "Xâu `\"abab\"` có mảng hậu tố `2 0 3 1` và $\\mathit{lcp}$ = 2, 0, 1. Số xâu con phân biệt là bao nhiêu?",
+          "choices": ["10", "6", "4", "7"],
+          "answer": 3,
+          "explain": "Có $4 \\cdot 5 / 2 = 10$ xâu con kể cả trùng, và mỗi giá trị $\\mathit{lcp}$ là số tiền tố trùng với hậu tố đứng trước, nên còn $10 - (2 + 0 + 1) = 7$. Đáp án 10 là quên trừ phần trùng."
+        },
+        {
+          "prompt": "Xâu `\"mississippi\"` có $\\mathit{sa}$ = 10, 7, 4, 1, 0, 9, 8, 6, 3, 5, 2 và $\\mathit{lcp}$ = 1, 1, 4, 0, 0, 1, 0, 2, 1, 3. LCP của hậu tố ở vị trí 1 và vị trí 3 trong $\\mathit{sa}$ (`ippi` và `ississippi`) là bao nhiêu?",
+          "choices": ["4", "5", "1", "0"],
+          "answer": 2,
+          "explain": "LCP của hai hậu tố ở vị trí $i < j$ là giá trị nhỏ nhất của $\\mathit{lcp}[i..j-1]$, tức $\\min(\\mathit{lcp}[1], \\mathit{lcp}[2]) = \\min(1, 4) = 1$. Lấy 4 là chỉ nhìn $\\mathit{lcp}[2]$, ứng với cặp `issippi` và `ississippi`."
+        },
+        {
+          "prompt": "Trong thuật toán Kasai, hậu tố $i$ và hậu tố đứng kề sau nó trong $\\mathit{sa}$ có LCP bằng $h = 4$. Ở bước $i + 1$, LCP của hậu tố $i + 1$ với hậu tố kề sau nó trong $\\mathit{sa}$ chắc chắn ít nhất bằng bao nhiêu?",
+          "choices": ["4", "5", "0", "3"],
+          "answer": 3,
+          "explain": "Bỏ chữ cái đầu của hai hậu tố đang trùng 4 ký tự thì hai hậu tố mới trùng ít nhất 3 ký tự, và hậu tố đứng sau trong cặp đó nằm sau $i + 1$ trong $\\mathit{sa}$, nên LCP cần tìm không nhỏ hơn 3. Vì vậy chỉ cần giảm $h$ đi 1 rồi so tiếp, tổng thời gian $O(n)$."
+        }
+      ]
+    }
+  ]
+}

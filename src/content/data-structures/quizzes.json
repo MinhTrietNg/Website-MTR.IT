@@ -1,0 +1,687 @@
+{
+  "quizzes": [
+    {
+      "topic": "stack-queue-apps",
+      "questions": [
+        {
+          "prompt": "Stack rỗng lúc đầu. Thực hiện lần lượt: đẩy 3, đẩy 5, đẩy 8, lấy ra, đẩy 1, lấy ra, đẩy 6. Nội dung stack đọc từ đáy lên đỉnh là gì?",
+          "choices": [
+            "`3 5 8 6`",
+            "`6 5 3`",
+            "`3 5 6`",
+            "`8 1 6`"
+          ],
+          "answer": 2,
+          "explain": "Lấy ra luôn bỏ phần tử ở đỉnh, nên hai lần lấy ra bỏ 8 rồi 1, còn lại `3 5 6` từ đáy lên đỉnh. `8 1 6` là kết quả nếu lấy ở đầu như queue, còn `6 5 3` là cách đọc từ đỉnh xuống đáy."
+        },
+        {
+          "prompt": "Tính biểu thức hậu tố `9 2 5 - 3 * -` bằng stack, nhớ rằng số lấy ra trước là toán hạng bên phải. Kết quả là?",
+          "choices": [
+            "$0$",
+            "$18$",
+            "$-18$"
+          ],
+          "answer": 1,
+          "explain": "Phép `2 5 -` cho $2 - 5 = -3$, nhân 3 được $-9$, cuối cùng $9 - (-9) = 18$. Nếu lấy nhầm số lấy ra đầu tiên làm toán hạng bên trái thì mỗi phép trừ bị đảo, kết quả lệch thành 0 hoặc $-18$ tùy chỗ nhầm."
+        },
+        {
+          "prompt": "Một bạn viết hàm kiểm tra dãy ngoặc nhưng bỏ sót dòng `if (top != 0) ok = false;` sau vòng lặp. Xâu nào sẽ bị in `YES` sai?",
+          "choices": [
+            "`())`",
+            "`([)]`",
+            "`)(`",
+            "`(()`"
+          ],
+          "answer": 3,
+          "explain": "Với `(()` mọi ngoặc đóng đều khớp nhưng còn một `(` thừa trong stack, nên cuối cùng phải kiểm tra stack rỗng. Ba xâu còn lại đã bị loại ngay trong vòng lặp vì gặp `)` khi stack rỗng hoặc khi đỉnh sai loại."
+        },
+        {
+          "prompt": "Mô phỏng theo lượt bằng queue, mỗi lượt làm tối đa $t = 3$ đơn vị. Ba việc A, B, C cần 5, 2, 4 đơn vị và xếp hàng theo thứ tự đó. Việc A hoàn thành ở thời điểm nào?",
+          "choices": [
+            "$5$",
+            "$8$",
+            "$10$",
+            "$11$"
+          ],
+          "answer": 2,
+          "explain": "A làm 3 đơn vị rồi quay về cuối hàng, B xong ở thời điểm 5, C làm 3 đơn vị tới thời điểm 8; sau đó A làm nốt 2 đơn vị và xong ở thời điểm 10. Số 8 chỉ là lúc A bắt đầu lượt thứ hai, chưa phải lúc xong."
+        }
+      ]
+    },
+    {
+      "topic": "monotonic-stack",
+      "questions": [
+        {
+          "prompt": "Tìm phần tử lớn hơn gần nhất bên phải của $a = (4, 2, 7, 3, 5, 1, 6)$ bằng stack đơn điệu, ghi nội dung stack bằng giá trị từ đáy lên đỉnh. Sau khi xử lý xong phần tử thứ năm ($a = 5$), stack là gì?",
+          "choices": [
+            "`7 3 5`",
+            "`7 5`",
+            "`4 2 7 3 5`",
+            "`5`"
+          ],
+          "answer": 1,
+          "explain": "Khi 7 đến nó lấy 2 và 4 ra rồi 3 vào; khi 5 đến, 3 nhỏ hơn 5 nên bị lấy ra (đáp án của 3 là 5) còn 7 lớn hơn nên ở lại, stack là `7 5`. Đáp án `7 3 5` quên lấy 3 ra."
+        },
+        {
+          "prompt": "Cho $a = (5, 3, 8, 4, 6)$ đánh số từ 1. Với mỗi $i$, $L[i]$ là chỉ số gần nhất bên trái có giá trị nhỏ hơn hẳn $a[i]$, bằng 0 nếu không có. Mảng $L[1..5]$ là?",
+          "choices": [
+            "`0 1 2 3 4`",
+            "`0 0 3 3 4`",
+            "`2 0 4 0 0`",
+            "`0 0 2 2 4`"
+          ],
+          "answer": 3,
+          "explain": "Duyệt từ trái sang, lấy khỏi stack các phần tử không nhỏ hơn $a[i]$, đỉnh còn lại là $L[i]$: $a[3] = 8$ và $a[4] = 4$ có $L = 2$, còn $a[5] = 6$ có $L = 4$. `0 0 3 3 4` nhầm giá trị với chỉ số, còn `2 0 4 0 0` là tìm về bên phải."
+        },
+        {
+          "prompt": "Số đoạn con nhận $a[i]$ làm max được tính bằng $(i - L[i]) \\cdot (R[i] - i)$. Với $a = (2, 5, 5, 1)$, nếu cả $L$ và $R$ đều dừng ở phần tử lớn hơn hoặc bằng thì tổng các tích này bằng bao nhiêu? (Tổng số đoạn con của dãy là 10.)",
+          "choices": [
+            "$6$",
+            "$10$",
+            "$14$"
+          ],
+          "answer": 0,
+          "explain": "Mỗi đoạn phải thuộc đúng một vị trí max, nên một phía dùng lớn hơn hẳn và phía kia dùng lớn hơn hoặc bằng. Nếu cả hai phía dừng ở lớn hơn hoặc bằng thì đoạn $[2, 3]$ (hai số 5) không thuộc ai, tổng chỉ là $1 + 2 + 2 + 1 = 6$; nếu cả hai phía dừng ở lớn hơn hẳn thì đoạn đó bị đếm hai lần, tổng là 14."
+        },
+        {
+          "prompt": "Biểu đồ cột có chiều cao $h = (2, 1, 5, 6, 2, 3)$, mỗi cột rộng 1. Diện tích hình chữ nhật lớn nhất nằm trong biểu đồ là?",
+          "choices": [
+            "$6$",
+            "$8$",
+            "$10$",
+            "$12$"
+          ],
+          "answer": 2,
+          "explain": "Cột cao 5 lan tới $L = 2$ và $R = 5$ (hai cột thấp hơn gần nhất), nên rộng $R - L - 1 = 2$ và diện tích là $5 \\cdot 2 = 10$. Chiều cao 2 chỉ trải được 4 cột (diện tích 8), chiều cao 1 trải 6 cột (diện tích 6); 12 không đạt được vì chỉ có một cột cao 6."
+        }
+      ]
+    },
+    {
+      "topic": "heap",
+      "questions": [
+        {
+          "prompt": "Max-heap lưu trong mảng đánh số từ 1 là $a = (10, 6, 8, 2, 5, 7)$. Xóa gốc: chép phần tử cuối lên gốc, giảm kích thước rồi sift-down. Mảng sau khi xóa là?",
+          "choices": [
+            "`8 6 7 2 5`",
+            "`7 6 8 2 5`",
+            "`6 7 8 2 5`",
+            "`6 8 2 5 7`"
+          ],
+          "answer": 0,
+          "explain": "Sau khi chép 7 lên gốc, ta đổi chỗ với con lớn hơn trong hai con 6 và 8, tức là 8; số 7 xuống vị trí 3 và dừng vì không còn con. `6 7 8 2 5` đổi nhầm với con trái nên gốc 6 nhỏ hơn con 8, còn `7 6 8 2 5` là chưa sift-down."
+        },
+        {
+          "prompt": "Số liệu đến từng số một và chỉ được nhớ tối đa $k$ số. Cách nào luôn giữ đúng $k$ số lớn nhất đã gặp?",
+          "choices": [
+            "Max-heap giữ $k$ số; số mới $x$ lớn hơn gốc thì bỏ gốc và đẩy $x$ vào",
+            "Min-heap giữ $k$ số; số mới $x$ nhỏ hơn gốc thì bỏ gốc và đẩy $x$ vào",
+            "Max-heap; mỗi số mới đều đẩy vào, nếu heap quá $k$ phần tử thì lấy gốc ra",
+            "Min-heap giữ $k$ số; số mới $x$ lớn hơn gốc thì bỏ gốc và đẩy $x$ vào"
+          ],
+          "answer": 3,
+          "explain": "Gốc của min-heap là số nhỏ nhất trong $k$ số đang giữ, cũng là ứng viên bị loại đầu tiên: $x$ lớn hơn nó thì $x$ xứng đáng thay. Với max-heap, gốc là số lớn nhất nên cách đầu và cách thứ ba vứt đúng số cần giữ, còn cách thứ hai đổi chiều so sánh."
+        },
+        {
+          "prompt": "Gộp dãy chi phí: mỗi lần chọn hai số $x$, $y$, tốn $x + y$ và đẩy $x + y$ trở lại, tới khi còn một số. Với dãy $(4, 3, 2, 6)$ và chiến lược luôn lấy hai số nhỏ nhất bằng min-heap, tổng chi phí là?",
+          "choices": [
+            "$15$",
+            "$29$",
+            "$31$",
+            "$38$"
+          ],
+          "answer": 1,
+          "explain": "Gộp 2 và 3 tốn 5, gộp 4 và 5 tốn 9, gộp 6 và 9 tốn 15, tổng $5 + 9 + 15 = 29$. Gộp lần lượt từ trái sang phải cho 31, gộp hai số lớn nhất trước cho 38; còn 15 chỉ là tổng các số, chưa phải tổng chi phí."
+        },
+        {
+          "prompt": "Đẩy lần lượt `{5, 1}`, `{2, 7}`, `{5, 0}` vào `priority_queue<pair<int,int>> pq`. Lệnh `pq.top()` trả về?",
+          "choices": [
+            "`{2, 7}`",
+            "`{5, 0}`",
+            "`{5, 1}`",
+            "Không xác định, vì hai phần tử có `first` bằng nhau"
+          ],
+          "answer": 2,
+          "explain": "`priority_queue` mặc định là max-heap và so sánh `pair` theo `first` trước, bằng nhau thì so `second`, nên `{5, 1}` đứng trên `{5, 0}`. `{2, 7}` chỉ là đáp án nếu nhầm với min-heap."
+        }
+      ]
+    },
+    {
+      "topic": "ordered-sets",
+      "questions": [
+        {
+          "prompt": "Cho `multiset<int> ms = {2, 2, 5};`. Chạy lần lượt `ms.erase(2);`, `ms.insert(7);`, `ms.erase(ms.find(5));`. Sau đó `ms.size()` bằng?",
+          "choices": [
+            "$0$",
+            "$1$",
+            "$2$",
+            "$3$"
+          ],
+          "answer": 1,
+          "explain": "`ms.erase(2)` xóa mọi bản sao của 2 nên còn $\\{5\\}$; thêm 7 được $\\{5, 7\\}$; xóa một bản sao của 5 còn $\\{7\\}$, kích thước 1. Nếu tưởng `erase(2)` chỉ xóa một bản thì sẽ ra 2."
+        },
+        {
+          "prompt": "Bài toán: tìm số trong set gần $x$ nhất. Một bạn chỉ in `*s.lower_bound(x)`. Với `s = {5, 10, 17}` và $x = 12$, chương trình của bạn in số nào và đáp án đúng là số nào?",
+          "choices": [
+            "In 10, đáp án đúng là 17",
+            "In 17, đáp án đúng là 17",
+            "In 17, đáp án đúng là 10",
+            "In 10, đáp án đúng là 10"
+          ],
+          "answer": 2,
+          "explain": "`lower_bound(12)` trỏ tới 17, số nhỏ nhất không bé hơn 12, nhưng 10 cách 12 chỉ 2 còn 17 cách 5. Vì vậy phải so thêm ứng viên `*prev(it)` ở phía trước."
+        },
+        {
+          "prompt": "`map<int,int> cnt;` đang rỗng. Chạy `if (cnt[5] == 0) {}`, rồi `if (cnt[7] == 0) {}`, rồi `cnt.count(9);`. Sau đó `cnt.size()` bằng?",
+          "choices": [
+            "$0$",
+            "$1$",
+            "$2$",
+            "$3$"
+          ],
+          "answer": 2,
+          "explain": "Toán tử `[]` tạo khóa mới với giá trị 0 nếu khóa chưa có, nên `cnt[5]` và `cnt[7]` thêm hai khóa. `count(9)` chỉ tra cứu, không thêm gì, nên kích thước là 2 chứ không phải 0 hay 3."
+        },
+        {
+          "prompt": "Muốn lấy số lớn nhất nhỏ hơn $x$ trong `set<int> s = {3, 8, 12}`, bạn viết `cout << *prev(s.lower_bound(x));`. Với $x = 2$, lỗi nằm ở đâu?",
+          "choices": [
+            "`s.lower_bound(2)` trả về `s.begin()`, nên `prev` lùi ra trước phần tử đầu, hành vi không xác định",
+            "`s.lower_bound(2)` trả về `s.end()`, nên dấu `*` giải tham chiếu sai",
+            "Phải dùng `upper_bound` thay cho `lower_bound`, còn `prev` không có vấn đề gì",
+            "`prev` chỉ dùng được với `multiset`, không dùng được với `set`"
+          ],
+          "answer": 0,
+          "explain": "Không có số nào nhỏ hơn 2 nên `lower_bound(2)` là `s.begin()`, và `prev(s.begin())` không hợp lệ; phải kiểm tra `it != s.begin()` trước khi lùi. `end()` chỉ được trả về khi mọi phần tử đều nhỏ hơn $x$."
+        }
+      ]
+    },
+    {
+      "topic": "monotonic-queue",
+      "questions": [
+        {
+          "prompt": "Tìm min các cửa sổ độ dài $k = 3$ của $a = (4, 2, 12, 3, 8, 7)$ (đánh số từ 0) bằng deque lưu chỉ số. Sau khi xử lý $i = 4$ (thêm số 8 và bỏ phần tử hết hạn), deque từ đầu tới cuối chứa những giá trị nào, và min của cửa sổ $[2, 4]$ là bao nhiêu?",
+          "choices": [
+            "Giá trị `8`, min bằng 8",
+            "Giá trị `3 8`, min bằng 8",
+            "Giá trị `2 3 8`, min bằng 2",
+            "Giá trị `3 8`, min bằng 3"
+          ],
+          "answer": 3,
+          "explain": "Trước khi thêm 8, deque chứa chỉ số 1 và 3 (giá trị 2, 3); sau khi thêm 8, đầu deque là chỉ số 1 thỏa $1 \\le i - k = 1$ nên đã ra khỏi cửa sổ, còn `3 8` và min là 3. Đáp án `2 3 8` quên bỏ phần tử hết hạn nên lấy nhầm số 2 nằm ngoài cửa sổ."
+        },
+        {
+          "prompt": "Một bạn viết điều kiện bỏ đầu deque là `mn.front() < i - k` thay vì `<=`. Với $a = (1, 5, 6, 7)$ và $k = 2$ (đánh số từ 0), chương trình in gì cho cửa sổ thứ hai, gồm hai số 5 và 6?",
+          "choices": [
+            "$5$",
+            "$1$",
+            "$6$",
+            "$7$"
+          ],
+          "answer": 1,
+          "explain": "Ở $i = 2$ ta có $i - k = 0$, nên `0 < 0` sai và chỉ số 0 vẫn ở đầu deque, chương trình in $a[0] = 1$ dù số 1 không thuộc cửa sổ $[1, 2]$. Điều kiện đúng là `front() <= i - k`, khi đó in ra 5."
+        },
+        {
+          "prompt": "Tìm max các cửa sổ độ dài $k = 3$ của $a = (2, 7, 3, 1, 6, 4, 5)$ bằng deque có giá trị giảm dần. Dãy max theo thứ tự các cửa sổ là?",
+          "choices": [
+            "`7 7 6 6 6`",
+            "`7 7 7 7 7`",
+            "`2 1 1 1 4`",
+            "`7 7 6 6 5`"
+          ],
+          "answer": 0,
+          "explain": "Các cửa sổ $(2, 7, 3)$ và $(7, 3, 1)$ có max 7, còn $(3, 1, 6)$, $(1, 6, 4)$, $(6, 4, 5)$ có max 6. `7 7 7 7 7` là kết quả nếu không bỏ phần tử hết hạn, còn `2 1 1 1 4` là dãy min chứ không phải max."
+        },
+        {
+          "prompt": "Quy hoạch động $dp[i] = \\min(dp[j]) + c[i]$ với $j$ chạy trong $[i - k, i - 1]$, $n = 10^6$ và $k$ cỡ $10^5$. Duyệt lại $k$ giá trị cho mỗi $i$ thì không kịp. Cách nào đạt $O(n)$?",
+          "choices": [
+            "Dùng `multiset` chứa các $dp[j]$ trong cửa sổ, lấy phần tử nhỏ nhất",
+            "Sắp xếp lại các $dp[j]$ trong cửa sổ ở mỗi bước",
+            "Giữ deque đơn điệu các chỉ số $j$ trong cửa sổ, đầu deque cho $\\min(dp[j])$",
+            "Dựng sparse table trên mảng $dp$ rồi truy vấn"
+          ],
+          "answer": 2,
+          "explain": "Cửa sổ $[i - k, i - 1]$ trượt sang phải khi $i$ tăng, đúng bài min cửa sổ trượt: đầu deque cho min trong $O(1)$ và mỗi chỉ số vào, ra deque một lần nên tổng $O(n)$. `multiset` thêm hệ số $\\log n$, sắp xếp lại còn chậm hơn nữa, còn sparse table cần mảng cố định trong khi $dp[i]$ chỉ biết dần theo $i$."
+        }
+      ]
+    },
+    {
+      "topic": "sparse-table",
+      "questions": [
+        {
+          "prompt": "Đề cho $n = 10^6$ số nguyên 32 bit, nhiều truy vấn min đoạn, giới hạn bộ nhớ 64 MB. Bảng `st[LOG][n]` kiểu `int` với `LOG = 20` có dùng được không?",
+          "choices": [
+            "Được: bảng chỉ có $n = 10^6$ ô, khoảng 4 MB",
+            "Không: bảng có $20 \\cdot 10^6$ ô, mỗi ô 4 byte, tức khoảng 80 MB, vượt giới hạn",
+            "Được: sparse table chỉ lưu $O(n)$ ô vì số đoạn dài lũy thừa của 2 rất ít",
+            "Không: bảng cần $n^2 = 10^{12}$ ô"
+          ],
+          "answer": 1,
+          "explain": "Bảng có $\\log n$ hàng, mỗi hàng $n$ ô: $20 \\cdot 10^6 \\cdot 4$ byte $= 80$ MB. Đoạn dài lũy thừa của 2 bắt đầu được tại mọi vị trí $i$ nên mỗi hàng vẫn đủ $n$ ô; bộ nhớ là $O(n \\log n)$ chứ không phải $O(n)$."
+        },
+        {
+          "prompt": "Cho $a = (6, 3, 8, 5, 9, 4, 7)$, $n = 7$, đánh số từ 0. Truy vấn min đoạn $[1, 5]$ phải đọc hai ô nào của bảng `st`?",
+          "choices": [
+            "`st[2][1]` và `st[2][2]`",
+            "`st[2][1]` và `st[2][5]`",
+            "`st[3][1]` và `st[3][1]`",
+            "`st[1][1]` và `st[1][4]`"
+          ],
+          "answer": 0,
+          "explain": "Đoạn dài 5 nên $k = 2$ (vì $2^2 = 4 \\le 5 < 8$). Hai đoạn dài 4 là $[1, 4]$ và $[r - 2^k + 1, r] = [2, 5]$, ứng với `st[2][1]` và `st[2][2]`, cho $\\min(3, 4) = 3$. Ô `st[2][5]` không tồn tại vì cần $i + 4 \\le 7$, còn hai đoạn dài 2 bỏ sót vị trí 3."
+        },
+        {
+          "prompt": "Một bạn áp mẹo hai đoạn chồng nhau cho phép **tổng** với $a = (2, 5, 3)$. Truy vấn $[0, 2]$ dài 3 nên $k = 1$, bạn cộng `st[1][0]` (tổng của $[0, 1]$) với `st[1][1]` (tổng của $[1, 2]$). Kết quả cách làm này cho là?",
+          "choices": [
+            "$10$",
+            "$7$",
+            "$15$",
+            "$8$"
+          ],
+          "answer": 2,
+          "explain": "`st[1][0] = 2 + 5 = 7` và `st[1][1] = 5 + 3 = 8`, cộng lại được 15 vì phần tử 5 nằm ở cả hai đoạn nên bị tính hai lần (tổng đúng là 10). Mẹo chồng nhau chỉ đúng với phép lặp được như min, max, ƯCLN."
+        },
+        {
+          "prompt": "$n = 10^5$ số và $q = 10^5$ thao tác xen kẽ: gán $a[p] = v$ và hỏi min trên đoạn $[l, r]$. Cách nào phù hợp?",
+          "choices": [
+            "Dựng sparse table một lần ở đầu, mỗi lần gán chỉ sửa `st[0][p]`",
+            "Cây Fenwick, vì BIT hỗ trợ cập nhật điểm",
+            "Dựng lại sparse table sau mỗi lần gán",
+            "Segment tree, cả hai thao tác tốn $O(\\log n)$"
+          ],
+          "answer": 3,
+          "explain": "Sparse table không hỗ trợ cập nhật: sửa `st[0][p]` làm sai nhiều ô ở các hàng trên, còn dựng lại tốn $O(n \\log n)$ mỗi lần, tổng cỡ $10^{11}$. BIT cần phép có phép ngược nên không trả lời được min trên đoạn bất kỳ; segment tree giữ cả hai thao tác ở $O(\\log n)$."
+        }
+      ]
+    },
+    {
+      "topic": "fenwick-tree",
+      "questions": [
+        {
+          "prompt": "Trong BIT, ô $t[i]$ lưu tổng của đoạn $(i - \\operatorname{lowbit}(i), i]$. Ô $t[12]$ lưu tổng của đoạn chỉ số nào?",
+          "choices": [
+            "$a[8..12]$",
+            "$a[9..12]$",
+            "$a[5..12]$",
+            "$a[1..12]$"
+          ],
+          "answer": 1,
+          "explain": "$12 = 1100_2$ nên $\\operatorname{lowbit}(12) = 4$ và đoạn là $(12 - 4, 12]$, tức các chỉ số từ 9 đến 12. Đoạn $[8, 12]$ là nhầm khoảng nửa mở, còn $[1, 12]$ chỉ đúng với ô có chỉ số là lũy thừa của 2."
+        },
+        {
+          "prompt": "BIT có $n = 13$. Gọi `add(5, v)` thì những ô nào của $t$ bị sửa?",
+          "choices": [
+            "$t[5], t[4]$",
+            "$t[5], t[10]$",
+            "$t[5], t[6], t[8], t[16]$",
+            "$t[5], t[6], t[8]$"
+          ],
+          "answer": 3,
+          "explain": "Mỗi bước cộng thêm bit 1 thấp nhất: $5 \\to 6 \\to 8 \\to 16$, và $16 > 13$ nên dừng, không sửa $t[16]$. Đường $5 \\to 4$ là đường đi xuống của truy vấn tổng tiền tố, không phải của cập nhật."
+        },
+        {
+          "prompt": "Đếm nghịch thế (số cặp $i < j$ mà $a[i] > a[j]$) của $a = [4, 2, 4, 1]$. Số nghịch thế là?",
+          "choices": [
+            "$3$",
+            "$4$",
+            "$5$",
+            "$6$"
+          ],
+          "answer": 1,
+          "explain": "Các cặp là $(4, 2)$, $(4, 1)$, $(2, 1)$ và $(4, 1)$ với số 4 thứ hai, tổng cộng 4. Cặp $(4, 4)$ không phải nghịch thế vì hai số bằng nhau; nếu đếm cả cặp bằng nhau thì được 5."
+        },
+        {
+          "prompt": "Với $n = 2 \\cdot 10^5$, số nghịch thế lớn nhất có thể (dãy giảm hẳn) xấp xỉ bao nhiêu, và biến đếm nên dùng kiểu nào?",
+          "choices": [
+            "$n(n-1)/2 \\approx 2 \\cdot 10^{10}$, phải dùng `long long`",
+            "$n \\log n \\approx 3{,}5 \\cdot 10^6$, `int` là đủ",
+            "$n = 2 \\cdot 10^5$, `int` là đủ",
+            "$n^2 = 4 \\cdot 10^{10}$, phải dùng `long long`"
+          ],
+          "answer": 0,
+          "explain": "Dãy giảm hẳn có mọi cặp $i < j$ là nghịch thế, tức $n(n-1)/2 \\approx 2 \\cdot 10^{10}$, vượt xa giới hạn $2^{31} - 1 \\approx 2{,}1 \\cdot 10^9$ của `int`. $n \\log n$ là số bước của thuật toán chứ không phải đáp án, còn $n^2$ đếm mỗi cặp hai lần."
+        }
+      ]
+    },
+    {
+      "topic": "segment-tree",
+      "questions": [
+        {
+          "prompt": "Cây phân đoạn tổng trên $a = [3, 1, 4, 1, 5, 9]$ ($n = 6$, đánh số từ 1), nút $[l, r]$ chia tại `mid = (l + r) / 2`. Truy vấn tổng $[2, 5]$ được ghép từ những nút nào?",
+          "choices": [
+            "$[2,3]$ và $[4,5]$, tổng $5 + 6 = 11$",
+            "$[1,3]$ và $[4,5]$, tổng $8 + 6 = 14$",
+            "$[2,2]$, $[3,3]$ và $[4,5]$, tổng $1 + 4 + 6 = 11$",
+            "$[1,2]$, $[3,3]$ và $[4,5]$, tổng $4 + 4 + 6 = 14$"
+          ],
+          "answer": 2,
+          "explain": "Cây chia $[1, 6]$ thành $[1, 3]$ và $[4, 6]$, rồi $[1, 3]$ thành $[1, 2]$ và $[3, 3]$, còn $[4, 6]$ thành $[4, 5]$ và $[6, 6]$, nên $[2, 3]$ không phải một nút. Nút $[1, 2]$ chứa cả $a[1]$ ngoài truy vấn nên phải xuống tiếp lấy $[2, 2]$, tổng là $1 + 4 + 6 = 11$."
+        },
+        {
+          "prompt": "Cây lưu trong mảng, nút $\\mathit{id}$ có hai con $2 \\cdot \\mathit{id}$ và $2 \\cdot \\mathit{id} + 1$, gốc là nút 1 quản lý $[1, n]$. Với $n = 6$, nút lá quản lý $[5, 5]$ có chỉ số $\\mathit{id}$ bằng bao nhiêu?",
+          "choices": [
+            "$10$",
+            "$11$",
+            "$12$",
+            "$13$"
+          ],
+          "answer": 3,
+          "explain": "Gốc $[1, 6]$ là nút 1, rẽ phải sang $[4, 6]$ là nút 3, rẽ trái sang $[4, 5]$ là nút 6, rẽ phải sang $[5, 5]$ là nút $2 \\cdot 6 + 1 = 13$. Chỉ số này vượt $2n = 12$, nên mảng $2n$ phần tử không đủ và phải khai báo $4n$."
+        },
+        {
+          "prompt": "Segment tree min trên $a = [5, 3, 8, 6]$, nhưng hàm `get` trả về 0 (thay vì $+\\infty$) khi nút nằm ngoài đoạn hỏi. Truy vấn min đoạn $[2, 3]$ in ra gì?",
+          "choices": [
+            "$0$",
+            "$3$",
+            "$5$",
+            "$8$"
+          ],
+          "answer": 0,
+          "explain": "Đoạn $[2, 3]$ không trùng khít nút nào ở mức trên, nên truy vấn gặp các nút ngoài đoạn như $[1, 1]$ và $[4, 4]$ và nhận 0, kéo min xuống 0 (đúng ra phải là 3). Phần tử trung hòa của min phải là $+\\infty$; 0 chỉ là phần tử trung hòa của phép tổng."
+        },
+        {
+          "prompt": "Bài nào sau đây Fenwick tree (BIT) không làm trực tiếp được và cần segment tree?",
+          "choices": [
+            "Cộng điểm, hỏi tổng tiền tố",
+            "Gán điểm, hỏi min trên đoạn $[l, r]$ bất kỳ",
+            "Cộng điểm, hỏi tổng trên đoạn $[l, r]$",
+            "Đếm số nghịch thế của một dãy"
+          ],
+          "answer": 1,
+          "explain": "BIT cần phép có phép ngược (tổng, XOR) để suy ra đoạn $[l, r]$ từ hai tiền tố, tức $S(r) - S(l - 1)$. Min không có phép ngược nên không áp dụng được; ba bài còn lại đều quy về tổng nên BIT làm được."
+        }
+      ]
+    },
+    {
+      "topic": "segment-tree-lazy",
+      "questions": [
+        {
+          "prompt": "Cho $a = [1, 2, 3, 4]$, lan truyền lười như trong bài, hàm `update` có gọi `push`. Làm hai cập nhật: cộng 10 vào $[1, 4]$, rồi cộng 5 vào $[3, 4]$. Sau đó hàm `get` của một bạn quên gọi `push` và hỏi tổng $[1, 3]$. Chương trình in ra gì?",
+          "choices": [
+            "$26$",
+            "$31$",
+            "$41$",
+            "$76$"
+          ],
+          "answer": 0,
+          "explain": "Sau hai cập nhật, nút $[3, 4]$ có $t = 37$ và `lazy = 15` nhưng lá $[3, 3]$ vẫn lưu 3; `get` không `push` nên lấy 3 từ lá cộng 23 của nút $[1, 2]$, ra 26. Đáp án đúng của bài là 41, chỉ có khi `push` đẩy nhãn 15 xuống để lá $[3, 3]$ thành 18."
+        },
+        {
+          "prompt": "Trong bài có cả cập nhật gán và cập nhật cộng, một bạn dùng `asgv[id] = 0` để biểu thị \"chưa có nhãn gán\" thay vì cờ `hasAsg`. Lỗi gì xảy ra khi đề cho gán $a[i] = 0$ trên một đoạn?",
+          "choices": [
+            "Tổng của nút bị tính sai ngay lúc gán vì $0 \\cdot \\mathit{len}$ bằng 0",
+            "`push` lặp vô hạn vì nhãn không bao giờ xóa được",
+            "Không có lỗi, vì gán 0 giống như không làm gì",
+            "Nhãn gán 0 bị coi như không có nhãn, nên phép gán 0 không được đẩy xuống các con"
+          ],
+          "answer": 3,
+          "explain": "Gán 0 là một phép gán thật, nhưng nếu 0 đã dành làm giá trị \"không có nhãn\" thì `push` bỏ qua nó và hai con giữ giá trị cũ. Tổng $0 \\cdot \\mathit{len} = 0$ của chính nút vẫn đúng, nên lỗi chỉ lộ khi đi xuống các con."
+        },
+        {
+          "prompt": "Cập nhật cộng đoạn, hỏi max đoạn: một nút quản lý đoạn dài 4 đang có `t[id] = 9` (max của đoạn). Nút nhận nhãn cộng $x = 5$. Giá trị `t[id]` mới là?",
+          "choices": [
+            "$9$",
+            "$14$",
+            "$29$",
+            "$45$"
+          ],
+          "answer": 1,
+          "explain": "Cộng 5 vào mọi phần tử thì max cũng chỉ tăng 5, nên $t = 9 + 5 = 14$. $9 + 5 \\cdot 4 = 29$ là công thức của tổng và sai với max, còn 9 là chưa áp nhãn."
+        },
+        {
+          "prompt": "Cho $a = [1, 2, 3, 4]$, tổng đoạn. Hàm `update` của một bạn quên dòng `t[id] = t[2 * id] + t[2 * id + 1]` sau khi gọi hai con. Làm cập nhật cộng 10 vào $[1, 2]$ rồi hỏi tổng $[1, 4]$. Chương trình in ra gì?",
+          "choices": [
+            "$30$",
+            "$40$",
+            "$10$",
+            "$20$"
+          ],
+          "answer": 2,
+          "explain": "Cập nhật $[1, 2]$ chỉ áp nhãn lên nút $[1, 2]$ (thành $3 + 20 = 23$), còn gốc không được tính lại nên vẫn là 10, và truy vấn $[1, 4]$ trả thẳng $t[1] = 10$. Đáp án đúng là 30; mỗi nút trên đường đi phải được tính lại khi quay lên."
+        }
+      ]
+    },
+    {
+      "topic": "segment-tree-techniques",
+      "questions": [
+        {
+          "prompt": "Nút lưu `sum`, `pref`, `suf`, `best`. Nút trái $L$ ứng với đoạn $(4, -1)$ và nút phải $R$ ứng với đoạn $(-2, 6)$. Khi ghép $L$ với $R$, `best` bằng?",
+          "choices": [
+            "$4$",
+            "$6$",
+            "$7$",
+            "$10$"
+          ],
+          "answer": 2,
+          "explain": "$L$ có `suf` $= 3$ và $R$ có `pref` $= 4$, nên đoạn vắt qua điểm giữa cho $3 + 4 = 7$ (cả bốn số $4, -1, -2, 6$). Chỉ lấy $\\max(L.\\mathit{best}, R.\\mathit{best}) = 6$ là bỏ sót đoạn vắt qua giữa; ghép ngược thứ tự thành $R$ rồi $L$ cho 10, một đoạn không hề tồn tại."
+        },
+        {
+          "prompt": "Cây trên giá trị: các giá trị 1 đến 6 xuất hiện lần lượt $2, 0, 1, 3, 0, 1$ lần. Tìm phần tử nhỏ thứ 4 bằng cách đi xuống cây (ở mỗi nút, $t$ là số đếm của con trái: nếu $k \\le t$ thì sang trái, ngược lại sang phải với $k - t$). Phần tử đó là?",
+          "choices": [
+            "$3$",
+            "$4$",
+            "$5$",
+            "$6$"
+          ],
+          "answer": 1,
+          "explain": "Các giá trị đã sắp là $1, 1, 3, 4, 4, 4, 6$ nên phần tử thứ 4 là 4: ở gốc con trái $[1, 3]$ có $t = 3 < 4$ nên sang phải với $k = 1$, rồi con trái $[4, 5]$ có $t = 3 \\ge 1$ nên sang trái tới lá 4. Quên trừ $t$ thì $k$ vẫn bằng 4 và đi lạc tới lá 6."
+        },
+        {
+          "prompt": "Nút ngoặc lưu `pairs`, `open`, `close`. Nút trái ứng với `(()` có `pairs = 1, open = 1, close = 0`; nút phải ứng với `))(` có `pairs = 0, open = 1, close = 2`. Ghép hai nút, độ dài dãy con ngoặc đúng dài nhất (chọn các ký tự không nhất thiết liên tiếp) là?",
+          "choices": [
+            "$4$",
+            "$2$",
+            "$6$"
+          ],
+          "answer": 0,
+          "explain": "Có $m = \\min(L.\\mathit{open}, R.\\mathit{close}) = \\min(1, 2) = 1$, nên $\\mathit{pairs} = 1 + 0 + 1 = 2$ và độ dài là $2 \\cdot 2 = 4$. Đáp án 2 ứng với việc ghép nhầm $\\min(L.\\mathit{close}, R.\\mathit{open}) = 0$, còn 6 là độ dài cả xâu, trong đó vẫn còn một `)` và một `(` không khớp được."
+        },
+        {
+          "prompt": "Tổng đoạn con lớn nhất (đoạn con phải khác rỗng) trên $a = [-3, -1, -2]$. Nút nằm ngoài đoạn hỏi được trả về `{0, 0, 0, 0}` (thay vì đánh dấu rỗng bằng `best = NEG`) rồi ghép như thường. Truy vấn $[1, 2]$ in ra gì?",
+          "choices": [
+            "$-4$",
+            "$-3$",
+            "$-1$",
+            "$0$"
+          ],
+          "answer": 3,
+          "explain": "Đáp án đúng của $[1, 2]$ là $-1$, nhưng nút $[3, 3]$ ngoài đoạn trả `{0, 0, 0, 0}`, khi ghép `best` được so với 0 như thể có đoạn con rỗng nên in ra 0. Nút trung hòa phải đánh dấu rỗng bằng `best = NEG` để bị bỏ qua khi ghép."
+        }
+      ]
+    },
+    {
+      "topic": "sqrt-decomposition",
+      "questions": [
+        {
+          "prompt": "Mảng $a = [1, 2, 3, \\dots, 10]$ đánh số từ 0, $B = 3$ nên các khối là $[1, 2, 3]$, $[4, 5, 6]$, $[7, 8, 9]$ và $[10]$. Truy vấn tổng $[1, 7]$ dùng `sum[k]` có sẵn cho những khối nào, và tổng bằng bao nhiêu?",
+          "choices": [
+            "Chỉ khối 1; tổng $15$",
+            "Cả khối 0, 1, 2; tổng $6 + 15 + 24 = 45$",
+            "Khối 1 và 2; tổng $5 + 15 + 24 = 44$",
+            "Chỉ khối 1; tổng $5 + 15 + 15 = 35$"
+          ],
+          "answer": 3,
+          "explain": "Khối 0 chứa chỉ số 0 và khối 2 chứa chỉ số 8, đều ngoài $[1, 7]$, nên chỉ khối 1 ($4 + 5 + 6 = 15$) nằm trọn; hai phần lẻ cộng từng phần tử là $a[1] + a[2] = 5$ và $a[6] + a[7] = 15$. Dùng cả `sum[0]` hay `sum[2]` sẽ cộng cả phần tử ngoài đoạn."
+        },
+        {
+          "prompt": "Mo với $B = 3$, truy vấn $[l, r]$ đánh số từ 0 được sắp theo cặp $(\\lfloor l/B \\rfloor, r)$. Bốn truy vấn $(4, 9)$, $(0, 7)$, $(2, 3)$, $(5, 6)$ được xử lý theo thứ tự nào?",
+          "choices": [
+            "$(2,3)$, $(0,7)$, $(5,6)$, $(4,9)$",
+            "$(0,7)$, $(2,3)$, $(4,9)$, $(5,6)$",
+            "$(2,3)$, $(5,6)$, $(0,7)$, $(4,9)$",
+            "$(4,9)$, $(0,7)$, $(2,3)$, $(5,6)$"
+          ],
+          "answer": 0,
+          "explain": "Truy vấn $(0, 7)$, $(2, 3)$ có $l$ thuộc khối 0 và $(4, 9)$, $(5, 6)$ thuộc khối 1; trong mỗi khối xếp theo $r$ tăng nên $(2, 3)$ đứng trước $(0, 7)$ và $(5, 6)$ đứng trước $(4, 9)$. Xếp theo $l$ làm $r$ nhảy tới lui trong cùng khối, mất lợi thế của Mo."
+        },
+        {
+          "prompt": "Đoạn hiện tại là $[L, R] = [5, 6]$ và cần chuyển sang $[2, 3]$. Nếu **thu hẹp trước**, tức `while (R > r) removeAt(R--);` rồi mới mở rộng $L$, thì `removeAt` bị gọi trên chỉ số nào dù phần tử đó chưa nằm trong đoạn?",
+          "choices": [
+            "$6$",
+            "$5$",
+            "$4$",
+            "Không có chỉ số nào"
+          ],
+          "answer": 2,
+          "explain": "`R` giảm từ 6 xuống 3 nên gọi `removeAt(6)`, `removeAt(5)`, `removeAt(4)`, trong đó chỉ số 4 nằm ngoài $[5, 6]$ vì $L = 5$, nên bộ đếm của $a[4]$ bị trừ khi chưa từng cộng (đếm âm). Mở rộng $L$ về 2 trước rồi mới thu hẹp $R$ thì không bao giờ gỡ phần tử chưa có."
+        },
+        {
+          "prompt": "Thuật toán Mo với $n = q = 10^5$ và $B \\approx \\sqrt{n} \\approx 316$. Tổng số bước trượt hai đầu mút cỡ bao nhiêu?",
+          "choices": [
+            "$10^{10}$",
+            "$6 \\cdot 10^7$",
+            "$2 \\cdot 10^6$",
+            "$3 \\cdot 10^5$"
+          ],
+          "answer": 1,
+          "explain": "Tổng là $(n + q)\\sqrt{n} \\approx 2 \\cdot 10^5 \\cdot 316 \\approx 6 \\cdot 10^7$: trong mỗi khối $R$ đi tối đa $n$ bước và có $n/B$ khối, còn $L$ đi tối đa $B$ bước mỗi truy vấn. $n \\cdot q = 10^{10}$ là chi phí của cách duyệt trâu từng truy vấn."
+        }
+      ]
+    },
+    {
+      "topic": "persistent-segment-tree",
+      "questions": [
+        {
+          "prompt": "Trong segment tree bền vững, $\\mathit{root}[i]$ là phiên bản sau khi thêm $a[1..i]$. Cho $a = [4, 1, 3, 2]$ và hỏi phần tử nhỏ thứ 1 trong $a[2..4]$. Nếu cài đặt nhầm dùng hiệu $\\mathit{root}[4] - \\mathit{root}[2]$ thay vì $\\mathit{root}[4] - \\mathit{root}[1]$, chương trình in ra số nào?",
+          "choices": [
+            "$3$",
+            "$1$",
+            "$2$",
+            "$4$"
+          ],
+          "answer": 2,
+          "explain": "Đúng ra $\\mathit{root}[4] - \\mathit{root}[1]$ cho các số $1, 3, 2$ của $a[2..4]$, nhỏ nhất là 1. Hiệu $\\mathit{root}[4] - \\mathit{root}[2]$ chỉ chứa $a[3..4] = (3, 2)$ vì $\\mathit{root}[2]$ đã gồm cả $a[2] = 1$, nên in 2; phải lấy $\\mathit{root}[l - 1]$ để giữ lại $a[l]$."
+        },
+        {
+          "prompt": "Miền giá trị đã nén có $m = 8$ giá trị. Dựng 5 phiên bản bằng 5 lần `update` (nút 0 là cây rỗng, không tính). Tổng số nút được cấp phát là?",
+          "choices": [
+            "$15$",
+            "$20$",
+            "$40$",
+            "$75$"
+          ],
+          "answer": 1,
+          "explain": "Mỗi `update` tạo một nút trên mỗi tầng của đường từ gốc xuống lá, cây có 4 tầng ($\\log_2 8 + 1 = 4$) nên tổng là $5 \\cdot 4 = 20$. $5 \\cdot 15 = 75$ là chi phí nếu sao chép cả cây $2m - 1 = 15$ nút mỗi lần, đúng điều segment tree bền vững tránh được."
+        },
+        {
+          "prompt": "Hàm `kth` của một bạn, khi sang con phải, gọi `kth(Rc[u], Rc[v], mid + 1, hi, k)` mà quên trừ $t$. Với $a = [2, 4, 1, 4, 3]$ (các giá trị đã nằm trong 1 đến 4), truy vấn $l = 2$, $r = 5$, $k = 2$ in ra gì?",
+          "choices": [
+            "$1$",
+            "$2$",
+            "$3$",
+            "$4$"
+          ],
+          "answer": 3,
+          "explain": "Đoạn $a[2..5] = (4, 1, 4, 3)$, sắp lại là $1, 3, 4, 4$ nên đáp án đúng là 3. Ở gốc, nửa trái $[1, 2]$ có $t = 1 < 2$ nên sang phải; đúng ra $k$ giảm còn 1 và ở $[3, 4]$ ta rẽ trái (có một số 3). Quên trừ thì $k$ vẫn là 2, lớn hơn số đếm 1 của giá trị 3, nên rẽ phải tới 4."
+        },
+        {
+          "prompt": "$n = 2 \\cdot 10^5$ số và $q = 2 \\cdot 10^5$ truy vấn $(l, r, k)$ hỏi phần tử nhỏ thứ $k$ của $a[l..r]$. Truy vấn được mã hóa bằng đáp án trước nên phải trả lời đúng thứ tự (trực tuyến), mảng không bị sửa. Cách nào phù hợp?",
+          "choices": [
+            "Segment tree bền vững trên miền giá trị, mỗi truy vấn $O(\\log n)$",
+            "Thuật toán Mo, sắp lại các truy vấn để trượt đoạn",
+            "Xử lý offline bằng BIT, sắp các truy vấn theo $k$",
+            "Sparse table, vì mảng không đổi"
+          ],
+          "answer": 0,
+          "explain": "Mỗi phiên bản là cây đếm của một tiền tố, hiệu hai phiên bản cho cây đếm của đoạn, và đi xuống cây tìm phần tử nhỏ thứ $k$ trong $O(\\log n)$ theo đúng thứ tự truy vấn. Mo và cách offline đều cần biết trước mọi truy vấn để sắp xếp lại; sparse table chỉ trả lời được min, max, không tìm được phần tử nhỏ thứ $k$."
+        }
+      ]
+    },
+    {
+      "topic": "merge-sort-tree",
+      "questions": [
+        {
+          "prompt": "Cây sắp xếp trộn trên $a = [4, 1, 3, 5, 2, 6, 2, 7]$ (đánh số từ 1) đếm số phần tử $\\le k$ trên $a[l..r]$. Truy vấn $l = 3$, $r = 7$, $k = 3$ gồm các nút nằm trọn $[3, 4]$, $[5, 6]$, $[7, 7]$. Nếu một bạn nhầm dùng `lower_bound` thay vì `upper_bound` trên mỗi nút, kết quả in ra là?",
+          "choices": [
+            "$1$",
+            "$2$",
+            "$3$",
+            "$4$"
+          ],
+          "answer": 1,
+          "explain": "Đúng ra mỗi nút đếm các phần tử $\\le 3$: $[3, 4]$, $[5, 6]$ và $[7, 7]$ đều cho 1, tổng 3. `lower_bound` đếm phần tử $< 3$ nên bỏ sót số 3 ở vị trí 3 và ra 2; lỗi này chỉ lộ khi dữ liệu có giá trị đúng bằng $k$."
+        },
+        {
+          "prompt": "Cây sắp xếp trộn lưu `int`, $n = 10^6$, giới hạn bộ nhớ 64 MB. Chỉ tính phần dữ liệu các dãy ở các nút, có dùng được không?",
+          "choices": [
+            "Không: mỗi tầng chứa $n$ số và có khoảng 21 tầng, tức cỡ $2 \\cdot 10^7$ số, khoảng 80 MB",
+            "Được: bộ nhớ chỉ $O(n)$, cỡ 4 MB",
+            "Được: $2 \\cdot 10^7$ số chỉ khoảng 20 MB",
+            "Không: cần $n^2$ ô nhớ"
+          ],
+          "answer": 0,
+          "explain": "Các nút cùng một tầng chia nhau $n$ vị trí nên mỗi tầng giữ đúng $n$ số, cây có $\\lceil \\log_2 10^6 \\rceil + 1 = 21$ tầng, tức cỡ $2 \\cdot 10^7$ số, mỗi số 4 byte, khoảng 80 MB (chưa tính phụ phí của `vector`). Bộ nhớ là $O(n \\log n)$ chứ không phải $O(n)$; quên nhân 4 byte cho mỗi `int` sẽ ra 20 MB."
+        },
+        {
+          "prompt": "$n = q = 2 \\cdot 10^5$, mỗi truy vấn đếm số phần tử $\\le k$ trong $a[l..r]$. Mọi truy vấn cho sẵn từ đầu (offline) và bộ nhớ chỉ 32 MB. Cách nào đạt $O((n + q)\\log n)$ thời gian với bộ nhớ $O(n)$?",
+          "choices": [
+            "Cây sắp xếp trộn, mỗi truy vấn $O(\\log^2 n)$",
+            "Sparse table trên $a$",
+            "Segment tree với lan truyền lười",
+            "Sắp phần tử và truy vấn theo giá trị, thêm dần vào BIT rồi hỏi tổng đoạn"
+          ],
+          "answer": 3,
+          "explain": "Sắp theo giá trị tăng dần; tới phần tử có $a[i] \\le k$ thì `add(i, 1)` vào BIT rồi trả lời bằng $S(r) - S(l - 1)$, tổng $O((n + q)\\log n)$ thời gian và $O(n)$ bộ nhớ. Cây sắp xếp trộn tốn $O(n \\log n)$ bộ nhớ và $O(\\log^2 n)$ mỗi truy vấn, còn sparse table và lan truyền lười không đếm được theo ngưỡng giá trị."
+        },
+        {
+          "prompt": "Với $a = [4, 1, 3, 5, 2, 6, 2, 7]$, một bạn gặp nút $[1, 4]$ chỉ giao một phần với đoạn hỏi $[3, 7]$ nhưng vẫn gọi `upper_bound` với $k = 3$ trên cả dãy đã sắp $[1, 3, 4, 5]$ của nút. Nút đó đóng góp bao nhiêu, và đóng góp đúng của phần giao $[3, 4]$ là bao nhiêu?",
+          "choices": [
+            "Đóng góp 1, đúng là 1",
+            "Đóng góp 3, đúng là 2",
+            "Đóng góp 2, đúng là 1",
+            "Đóng góp 2, đúng là 2"
+          ],
+          "answer": 2,
+          "explain": "Dãy $[1, 3, 4, 5]$ có hai số $\\le 3$ (số 1 và số 3), nhưng số 1 nằm ở vị trí 2, ngoài $[3, 7]$; phần giao $[3, 4]$ chỉ chứa $(3, 5)$ nên đóng góp đúng là 1. Chỉ được tìm kiếm nhị phân trên nút nằm trọn trong đoạn hỏi; nút bị cắt dở phải xuống tiếp hai con."
+        }
+      ]
+    },
+    {
+      "topic": "treap",
+      "questions": [
+        {
+          "prompt": "Trong `split(u, k)`, giả sử `sz[L[u]] = 5` và $k = 7$. Nút $u$ thuộc phần đầu, và cây con phải của $u$ được tách tiếp với tham số $k_1$ bằng bao nhiêu?",
+          "choices": [
+            "$1$",
+            "$2$",
+            "$7$",
+            "$12$"
+          ],
+          "answer": 0,
+          "explain": "Phần đầu đã có 5 phần tử của cây con trái và chính $u$, tổng 6 phần tử, nên cây con phải chỉ cần cung cấp $7 - 5 - 1 = 1$ phần tử. Quên trừ $u$ sẽ cho $k_1 = 2$, tức tách dư một phần tử."
+        },
+        {
+          "prompt": "Cho dãy $[1, 2, 3, 4, 5]$. Thực hiện lần lượt: đảo đoạn vị trí $[1, 3]$, rồi đảo đoạn vị trí $[2, 5]$. Dãy cuối cùng (duyệt trung thứ tự) là?",
+          "choices": [
+            "`5 4 1 2 3`",
+            "`3 5 4 1 2`",
+            "`4 5 1 3 2`",
+            "`3 2 1 4 5`"
+          ],
+          "answer": 1,
+          "explain": "Sau lần đảo thứ nhất dãy là $3, 2, 1, 4, 5$; lần hai đảo các vị trí từ 2 đến 5, tức $(2, 1, 4, 5)$ thành $(5, 4, 1, 2)$, được $3, 5, 4, 1, 2$. `5 4 1 2 3` nhầm đoạn $[2, 5]$ thành các giá trị từ 2 đến 5, trong khi vị trí tính trên dãy hiện tại chứ không gắn với nút."
+        },
+        {
+          "prompt": "Dãy có $n = 10^5$ phần tử, hai loại thao tác: cắt đoạn $[l, r]$ rồi dán nó vào đầu dãy, và hỏi tổng đoạn $[l, r]$. Cấu trúc nào làm được mỗi thao tác trong $O(\\log n)$?",
+          "choices": [
+            "Segment tree với lan truyền lười",
+            "Fenwick tree",
+            "Sparse table",
+            "Treap ẩn khóa với `split` và `merge`"
+          ],
+          "answer": 3,
+          "explain": "Cắt rồi dán làm đổi thứ tự các phần tử, mà segment tree, BIT và sparse table có hình dạng cố định gắn với chỉ số nên không dời được đoạn. Treap tách dãy thành ba cây $A$, $B$, $C$ rồi nối lại theo thứ tự $B$, $A$, $C$, đồng thời giữ tổng ở mỗi nút."
+        },
+        {
+          "prompt": "Một bạn dựng treap bằng $n$ lần `root = merge(root, newNode(x))` nhưng sửa `merge` thành luôn lấy $a$ làm gốc, bỏ qua độ ưu tiên: `R[a] = merge(R[a], b)`. Sau khi dựng, cây có hình dạng gì và tổng thời gian dựng cỡ nào?",
+          "choices": [
+            "Cây cân bằng với độ cao $O(\\log n)$, thời gian $O(n \\log n)$",
+            "Một chuỗi $n$ nút, nhưng thời gian vẫn $O(n \\log n)$",
+            "Một chuỗi $n$ nút (mỗi nút chỉ có con phải), thời gian $O(n^2)$",
+            "Cây đầy đủ như segment tree"
+          ],
+          "answer": 2,
+          "explain": "Mỗi nút mới được nối vào cuối đường con phải, nên cây thành một chuỗi cao $n$ và lần nối thứ $i$ đi $i - 1$ bước, tổng cỡ $n^2/2$ (đo với $n = 1000$ được 499 500 bước). Chính độ ưu tiên ngẫu nhiên giữ cho cây có độ cao kỳ vọng $O(\\log n)$."
+        }
+      ]
+    }
+  ]
+}

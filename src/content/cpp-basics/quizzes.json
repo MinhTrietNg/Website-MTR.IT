@@ -1,0 +1,835 @@
+{
+  "quizzes": [
+    {
+      "topic": "hello-cpp",
+      "questions": [
+        {
+          "prompt": "Chương trình có ba lệnh `cout << \"A\"; cout << \"B\\n\"; cout << \"C\\n\";`. Màn hình hiện gì?",
+          "choices": [
+            "Ba dòng: `A`, `B`, `C`",
+            "Hai dòng: `AB` rồi `C`",
+            "Hai dòng: `A` rồi `BC`",
+            "Một dòng: `ABC`"
+          ],
+          "answer": 1,
+          "explain": "Chỉ có `\"\\n\"` mới xuống dòng. Lệnh in `A` không có `\"\\n\"` nên `B` được in liền sau nó, còn `C` nằm ở dòng mới. Nhầm thành ba dòng là tưởng mỗi lệnh `cout` tự xuống dòng."
+        },
+        {
+          "prompt": "Lệnh `cout << \"2 + 3\" << \" \" << 2 + 3 << \"\\n\";` in ra gì?",
+          "choices": [
+            "`5 5`",
+            "`2 + 3 2 + 3`",
+            "`2 + 3 5`",
+            "`5 2 + 3`"
+          ],
+          "answer": 2,
+          "explain": "Chữ trong nháy kép được in nguyên văn, còn biểu thức không có nháy thì máy tính ra kết quả rồi mới in. Vì vậy ra `2 + 3`, một dấu cách, rồi `5`. Kết quả `5 5` đến từ việc tưởng nháy kép vẫn bị tính."
+        },
+        {
+          "prompt": "Máy báo `expected ';' before 'return'` tại dòng `return 0;`, trong khi các dòng phía trên đều trông bình thường. Việc đầu tiên nên làm là gì?",
+          "choices": [
+            "Xem dòng được báo và dòng ngay trước nó, tìm lệnh thiếu dấu `;`",
+            "Xóa dòng `return 0;` vì dòng đó gây lỗi",
+            "Đọc hết mọi thông báo rồi sửa từ lỗi cuối cùng",
+            "Thêm `#include <bits/stdc++.h>` vào đầu file"
+          ],
+          "answer": 0,
+          "explain": "Dấu `;` bị thiếu thường nằm ở lệnh ngay trước chỗ máy báo, vì máy chỉ phát hiện ra khi đọc tới dòng kế tiếp. Nên sửa từ lỗi đầu tiên rồi biên dịch lại, vì các lỗi phía sau thường chỉ là hệ quả của lỗi đó."
+        },
+        {
+          "prompt": "Em gõ `Cout << \"Hi\";` thay cho `cout << \"Hi\";`. Điều gì xảy ra khi biên dịch?",
+          "choices": [
+            "Chương trình vẫn chạy và in `Hi`",
+            "Chương trình chạy nhưng không in gì",
+            "Chỉ có cảnh báo, vẫn tạo được file chạy",
+            "Lỗi biên dịch, vì tên `Cout` chưa được khai báo"
+          ],
+          "answer": 3,
+          "explain": "C++ phân biệt chữ hoa và chữ thường, nên `Cout` là một cái tên khác hẳn `cout` và máy báo `'Cout' was not declared in this scope`. Lỗi biên dịch thì không tạo ra file chạy, nên không thể có chuyện chạy rồi in sai."
+        }
+      ]
+    },
+    {
+      "topic": "variables-io",
+      "questions": [
+        {
+          "prompt": "Đề cho hai số nguyên $a$, $b$ với $|a|, |b| \\le 2 \\cdot 10^9$ và yêu cầu in $a + b$. Cách nào đúng?",
+          "choices": [
+            "`int a, b;` vì mỗi số đều nằm trong giới hạn của `int`",
+            "`long long a, b;` vì tổng có thể vượt giới hạn của `int`",
+            "`int a, b; long long s = a + b;` vì `s` đã là `long long`"
+          ],
+          "answer": 1,
+          "explain": "Tổng hai số có thể tới $4 \\cdot 10^9$, lớn hơn $2{,}1 \\cdot 10^9$ nên `int` không chứa nổi. Cách thứ ba vẫn sai vì `a + b` được tính bằng `int` trước, tràn rồi mới gán vào `s`."
+        },
+        {
+          "prompt": "Cho `x = 3.14159`. Lệnh `cout << setprecision(2) << x;` (không có `fixed`) in ra gì?",
+          "choices": [
+            "`3.14`",
+            "`3`",
+            "`3.1`",
+            "`3.14159`"
+          ],
+          "answer": 2,
+          "explain": "Không có `fixed` thì `setprecision(2)` giữ 2 chữ số có nghĩa, tức `3.1`. Muốn đúng 2 chữ số sau dấu chấm (`3.14`) phải viết `fixed << setprecision(2)`."
+        },
+        {
+          "prompt": "Lệnh `cout << fixed << setprecision(2) << 2.5 << \" \" << 7;` in ra gì?",
+          "choices": [
+            "`2.50 7`",
+            "`2.50 7.00`",
+            "`2.5 7`",
+            "`2.5 7.00`"
+          ],
+          "answer": 0,
+          "explain": "`fixed << setprecision(2)` ép số thực in đúng 2 chữ số sau dấu chấm nên `2.5` thành `2.50`. Nó chỉ ảnh hưởng số thực, còn số nguyên `7` vẫn in là `7`."
+        },
+        {
+          "prompt": "Em gõ nhầm đầu vào là `7,5` (dấu phẩy thay cho dấu chấm). Đoạn `double x; cin >> x; cout << x;` in ra gì?",
+          "choices": [
+            "`7.5`",
+            "`7`",
+            "`75`",
+            "`0`"
+          ],
+          "answer": 1,
+          "explain": "`cin` đọc được `7` rồi dừng ở dấu phẩy vì dấu phẩy không thuộc về một số thực, phần `,5` còn nằm lại trong bộ đệm. Vì vậy số thực phải viết bằng dấu chấm."
+        }
+      ]
+    },
+    {
+      "topic": "online-judge",
+      "questions": [
+        {
+          "prompt": "Code tính đúng tổng nhưng in bằng `cout << \"Ket qua: \" << a + b;`. Đáp án của test là `8`. Trang chấm sẽ báo gì?",
+          "choices": [
+            "AC, vì giá trị tổng đúng",
+            "WA, vì output có thêm chữ `Ket qua: `",
+            "CE, vì không được có chữ trong lệnh `cout`",
+            "RE, vì in chữ lúc chạy gây lỗi"
+          ],
+          "answer": 1,
+          "explain": "Trang chấm chỉ so output với đáp án, nên thừa lời nhắc là khác đáp án và bị WA dù số đúng. Chương trình vẫn biên dịch và chạy bình thường nên không thể là CE hay RE."
+        },
+        {
+          "prompt": "Một bài có $n$ tới $10^5$. Em dùng hai vòng `for` lồng nhau, mỗi vòng chạy $n$ lần. Kết quả đúng nhưng test lớn nhất bị báo gì?",
+          "choices": [
+            "TLE, vì khoảng $10^{10}$ phép tính là quá nhiều",
+            "WA, vì vòng lặp lồng nhau luôn cho kết quả sai",
+            "CE, vì không được lồng hai vòng `for`",
+            "RE, vì vòng lặp chạy quá nhiều lần"
+          ],
+          "answer": 0,
+          "explain": "Hai vòng lồng nhau chạy cỡ $n^2 = 10^{10}$ bước, vượt xa vài trăm triệu bước một giây. Chương trình vẫn đúng nên không phải WA; TLE là chạy quá thời gian."
+        },
+        {
+          "prompt": "Em nộp nguyên code thi (còn hai dòng `freopen(\"TONG.INP\", ...)` ở đầu `main`) lên trang chấm đọc từ bàn phím, và bị sai ở mọi test. Vì sao?",
+          "choices": [
+            "Vì `freopen` làm `cin` chạy chậm hơn",
+            "Vì `freopen` chỉ dùng được với kiểu `int`",
+            "Vì trang chấm không có file `TONG.INP` nên chương trình không đọc được dữ liệu",
+            "Vì tên file phải viết bằng chữ thường"
+          ],
+          "answer": 2,
+          "explain": "`freopen` bắt `cin` đọc từ file `TONG.INP`, mà trang chấm đưa dữ liệu qua bàn phím chứ không có file này. Vì vậy khi nộp lên trang chấm phải bỏ `freopen`, hoặc dùng mẫu `if (fopen(...))` để một code chạy được ở cả hai nơi."
+        },
+        {
+          "prompt": "Code có `if (fopen(\"TONG.INP\", \"r\")) { freopen(\"TONG.INP\", \"r\", stdin); freopen(\"TONG.OUT\", \"w\", stdout); }`, sau đó `cin >> a >> b; cout << a + b;`. Em chạy ở thư mục không có file `TONG.INP` và gõ `3 5`. Điều gì xảy ra?",
+          "choices": [
+            "Báo lỗi vì không mở được file",
+            "Tạo file `TONG.OUT` chứa số `8`",
+            "Chương trình chờ mãi vì đọc từ file rỗng",
+            "In `8` ra màn hình"
+          ],
+          "answer": 3,
+          "explain": "`fopen` không mở được file nên điều kiện `if` sai, hai dòng `freopen` bị bỏ qua và chương trình dùng bàn phím, màn hình như bình thường. Đó chính là lý do mẫu này dùng được cả khi thi lẫn khi nộp lên trang chấm."
+        }
+      ]
+    },
+    {
+      "topic": "operators-expressions",
+      "questions": [
+        {
+          "prompt": "Lệnh `cout << -7 / 2 << \" \" << -7 % 2;` in ra gì?",
+          "choices": [
+            "`-4 1`",
+            "`-3 1`",
+            "`-4 -1`",
+            "`-3 -1`"
+          ],
+          "answer": 3,
+          "explain": "Chia nguyên trong C++ làm tròn về phía 0 nên `-7 / 2` là `-3`, và số dư mang dấu của số bị chia nên `-7 % 2` là `-1`. Kết quả `-4 1` là cách chia làm tròn xuống trong toán học, C++ không làm như vậy."
+        },
+        {
+          "prompt": "Cho `int a = 1000000000, b = 1000000000;`. Dòng nào gán đúng $10^{18}$ vào `long long c`?",
+          "choices": [
+            "`long long c = a * b;`",
+            "`long long c = a * b * 1LL;`",
+            "`long long c = 1LL * a * b;`",
+            "`long long c = (long long)(a * b);`"
+          ],
+          "answer": 2,
+          "explain": "Phép nhân tính từ trái sang phải, nên `1LL * a * b` có phép nhân đầu tiên đã là `long long`. Ở ba dòng còn lại `a * b` được tính bằng `int` và tràn trước khi chuyển sang `long long`, nên khai báo `long long` ở vế trái không cứu được."
+        },
+        {
+          "prompt": "Cho `int a = 7, b = 2;`. Lệnh `cout << a / b * 2.0 << \" \" << a / (b * 2.0);` in ra gì?",
+          "choices": [
+            "`7 1.75`",
+            "`6 3.5`",
+            "`7 3.5`",
+            "`6 1.75`"
+          ],
+          "answer": 3,
+          "explain": "Ở biểu thức thứ nhất, `a / b` là phép chia hai số nguyên nên ra `3`, rồi mới nhân `2.0` thành `6`. Ở biểu thức thứ hai, `b * 2.0` là số thực `4.0` nên `7 / 4.0 = 1.75`."
+        },
+        {
+          "prompt": "Lệnh `cout << -10 % 4 << \" \" << ((-10 % 4) + 4) % 4;` in ra gì?",
+          "choices": [
+            "`-2 2`",
+            "`2 2`",
+            "`-2 -2`",
+            "`-3 1`"
+          ],
+          "answer": 0,
+          "explain": "Số dư mang dấu của số bị chia nên `-10 % 4` là `-2`. Cộng thêm `4` được `2`, rồi `% 4` giữ nguyên `2`, nằm trong khoảng từ 0 đến 3. Kết quả `2 2` là nhầm tưởng `%` luôn cho số không âm."
+        },
+        {
+          "prompt": "Với `int a = 10;`, chạy lần lượt `a += 5; a *= 2; a /= 4; a %= 5; a++;`. Giá trị cuối của `a` là bao nhiêu?",
+          "choices": [
+            "`2`",
+            "`3`",
+            "`4`",
+            "`7`"
+          ],
+          "answer": 1,
+          "explain": "Các giá trị lần lượt là 15, 30, rồi `30 / 4` chia nguyên ra 7, rồi `7 % 5` ra 2, và `a++` ra 3. Nếu làm tròn $7{,}5$ lên thành 8 thì sẽ ra 4, nhưng chia nguyên luôn bỏ phần lẻ."
+        }
+      ]
+    },
+    {
+      "topic": "conditionals",
+      "questions": [
+        {
+          "prompt": "Với `int d = 9;`, đoạn `if (d >= 8) cout << \"G\"; if (d >= 6) cout << \"K\"; else cout << \"T\";` in ra gì?",
+          "choices": [
+            "`G`",
+            "`K`",
+            "`GK`",
+            "`GT`"
+          ],
+          "answer": 2,
+          "explain": "Đây là hai câu `if` độc lập, chỉ `else` gắn với câu thứ hai. Điều kiện `d >= 8` đúng nên in `G`, rồi `d >= 6` cũng đúng nên in tiếp `K`. Muốn dừng sau `G` phải viết `else if`."
+        },
+        {
+          "prompt": "Với `int x = 3;`, đoạn `if (x > 5); cout << \"A\"; cout << \"B\";` in ra gì?",
+          "choices": [
+            "`AB`",
+            "`B`",
+            "`A`",
+            "Không in gì"
+          ],
+          "answer": 0,
+          "explain": "Dấu `;` ngay sau điều kiện là thân rỗng của `if`, nên hai lệnh `cout` phía sau không thuộc `if` và luôn chạy dù `x > 5` sai. Kết quả `B` là nhầm tưởng lệnh in `A` nằm trong `if`."
+        },
+        {
+          "prompt": "Với `int m = 2;`, đoạn `switch (m) { case 1: cout << \"a\"; case 2: cout << \"b\"; case 3: cout << \"c\"; break; default: cout << \"d\"; }` in ra gì?",
+          "choices": [
+            "`b`",
+            "`bc`",
+            "`bcd`",
+            "`abc`"
+          ],
+          "answer": 1,
+          "explain": "Máy nhảy tới `case 2` rồi chạy tiếp xuống `case 3` vì `case 2` không có `break`, đến `break` ở cuối `case 3` thì dừng. Nhánh `default` không được chạy tới."
+        },
+        {
+          "prompt": "Với `int x = 15;`, lệnh `cout << (0 <= x && x <= 10) << (0 <= x <= 10);` in ra gì?",
+          "choices": [
+            "`00`",
+            "`10`",
+            "`11`",
+            "`01`"
+          ],
+          "answer": 3,
+          "explain": "Biểu thức đầu đúng như ý muốn nên ra `0`. Biểu thức sau được hiểu là `(0 <= x) <= 10`, tức `1 <= 10`, luôn đúng nên ra `1`. Vì vậy muốn kiểm tra khoảng phải viết `0 <= x && x <= 10`."
+        }
+      ]
+    },
+    {
+      "topic": "loops",
+      "questions": [
+        {
+          "prompt": "Đoạn `int T = 3, c = 0; while (T--) c++; cout << c << \" \" << T;` in ra gì?",
+          "choices": [
+            "`3 0`",
+            "`2 0`",
+            "`3 -1`",
+            "`2 -1`"
+          ],
+          "answer": 2,
+          "explain": "Các lần kiểm tra lấy `T` bằng 3, 2, 1 nên thân vòng chạy 3 lần. Lần kiểm tra thứ tư lấy `T = 0` (sai) nhưng `T` vẫn bị giảm một đơn vị, nên cuối cùng `T = -1`, không dừng ở 0."
+        },
+        {
+          "prompt": "Với `int i = 10;`, đoạn `do { cout << i; i++; } while (i < 10);` in ra gì?",
+          "choices": [
+            "`10`",
+            "Không in gì",
+            "`1011`",
+            "Lặp vô hạn"
+          ],
+          "answer": 0,
+          "explain": "`do-while` chạy thân vòng trước rồi mới kiểm tra điều kiện, nên luôn in `10` ít nhất một lần. Sau đó `i = 11` làm `i < 10` sai và vòng lặp dừng. Một vòng `while` cùng điều kiện mới là vòng không in gì."
+        },
+        {
+          "prompt": "Đoạn `for (int i = 1; i <= 6; i++) { if (i % 2 == 0) continue; if (i == 5) break; cout << i << \" \"; }` in ra gì?",
+          "choices": [
+            "`1 3 5`",
+            "`1 3`",
+            "`1 2 3 4`",
+            "`1`"
+          ],
+          "answer": 1,
+          "explain": "Số chẵn bị `continue` bỏ qua nên chỉ xét `1`, `3`, `5`. Tới `i = 5` thì `break` thoát vòng trước khi kịp in, nên `5` không xuất hiện. Kết quả là `1 3`."
+        },
+        {
+          "prompt": "Đoạn `int c = 0; for (int i = 1; i <= 3; i++) for (int j = 1; j <= 3; j++) { if (j == 2) break; c++; } cout << c;` in ra gì?",
+          "choices": [
+            "`1`",
+            "`2`",
+            "`6`",
+            "`3`"
+          ],
+          "answer": 3,
+          "explain": "`break` chỉ thoát vòng trong cùng, tức vòng `j`. Với mỗi `i`, vòng `j` chạy lần `j = 1` (tăng `c`) rồi gặp `j = 2` thì thoát. Vòng `i` chạy đủ 3 lần nên `c = 3`. Kết quả `1` là tưởng `break` thoát cả hai vòng."
+        }
+      ]
+    },
+    {
+      "topic": "loop-patterns",
+      "questions": [
+        {
+          "prompt": "Với `n = 1200`, đoạn `int r = 0; while (n > 0) { r = r * 10 + n % 10; n /= 10; } cout << r;` in ra gì?",
+          "choices": [
+            "`0021`",
+            "`21`",
+            "`1200`",
+            "`12`"
+          ],
+          "answer": 1,
+          "explain": "Các chữ số được lấy theo thứ tự `0`, `0`, `2`, `1`, nên `r` lần lượt là 0, 0, 2, 21. `r` là số nguyên chứ không phải xâu, nên hai chữ số `0` đứng đầu biến mất."
+        },
+        {
+          "prompt": "Em tìm số lớn nhất của dãy `-5 -2 -9` bằng `int mx = 0;` rồi duyệt từng số `x`, nếu `x > mx` thì gán `mx = x`. Sau vòng lặp, `mx` bằng bao nhiêu?",
+          "choices": [
+            "`-5`",
+            "`-9`",
+            "`-2`",
+            "`0`"
+          ],
+          "answer": 3,
+          "explain": "Không số nào trong dãy lớn hơn 0 nên `mx` giữ nguyên giá trị khởi tạo `0`, một số không thuộc dãy. Phải lấy phần tử đầu tiên làm mốc, khi đó mới ra đúng `-2`."
+        },
+        {
+          "prompt": "Đổi 300 sang hệ 16 bằng cách chia liên tiếp cho 16 lấy số dư. Kết quả viết ở hệ 16 là gì?",
+          "choices": [
+            "`C21`",
+            "`1C2`",
+            "`12C`",
+            "`21C`"
+          ],
+          "answer": 2,
+          "explain": "$300 = 18 \\cdot 16 + 12$, $18 = 1 \\cdot 16 + 2$, $1 = 0 \\cdot 16 + 1$, nên các số dư lần lượt là 12 (`C`), 2, 1. Phải đọc ngược từ dưới lên được `12C`. Kết quả `C21` là thứ tự số dư lúc tính, chưa đảo lại."
+        },
+        {
+          "prompt": "Kiểm tra $n = 10^9$ có phải số nguyên tố bằng cách thử $i = 2, 3, \\dots$ chừng nào còn `i * i <= n`. Vòng lặp chạy tối đa khoảng bao nhiêu lần?",
+          "choices": [
+            "Khoảng $3 \\cdot 10^4$",
+            "Khoảng $5 \\cdot 10^8$",
+            "Khoảng $10^9$",
+            "Khoảng 30"
+          ],
+          "answer": 0,
+          "explain": "Vòng lặp dừng khi $i$ vượt $\\sqrt{10^9} \\approx 31623$, nên chạy cỡ $3 \\cdot 10^4$ lần. Nếu thử đến $n / 2$ hay $n - 1$ thì phải lặp cỡ $10^8$ đến $10^9$ lần và sẽ bị TLE."
+        }
+      ]
+    },
+    {
+      "topic": "debugging-testing",
+      "questions": [
+        {
+          "prompt": "Đoạn `double x = 0.1, y = 0.2; cout << (x + y == 0.3);` in ra gì?",
+          "choices": [
+            "`1`",
+            "`0.3`",
+            "`0`",
+            "Lỗi biên dịch"
+          ],
+          "answer": 2,
+          "explain": "Máy lưu `0.1` và `0.2` gần đúng nên tổng lệch một chút so với `0.3`, phép `==` cho `false` và in ra `0`. Phải so sánh bằng `fabs(x + y - 0.3) < 1e-9`."
+        },
+        {
+          "prompt": "Chương trình cộng $n$ số vào biến `int sum`, mỗi số $|a_i| \\le 10^9$, $n \\le 10^5$. Test nào làm tổng vượt giới hạn của `int`?",
+          "choices": [
+            "`n = 2`, hai số đều bằng $10^9$",
+            "`n = 3`, ba số đều bằng $10^9$",
+            "`n = 3`, ba số `1 2 3`",
+            "`n = 1`, một số bằng $-10^9$"
+          ],
+          "answer": 1,
+          "explain": "Ba số $10^9$ cho tổng $3 \\cdot 10^9$, vượt giới hạn $2{,}1 \\cdot 10^9$ của `int`. Test `n = 2` có tổng $2 \\cdot 10^9$ vẫn chưa tràn nên không lộ lỗi, nhiều bạn chọn nhầm vì thấy số quá lớn."
+        },
+        {
+          "prompt": "Đoạn `int sum = 7, n = 2; double avg = sum / n; cout << avg;` in ra gì?",
+          "choices": [
+            "`3`",
+            "`3.5`",
+            "`4`",
+            "`3.50`"
+          ],
+          "answer": 0,
+          "explain": "`sum / n` là phép chia hai số nguyên nên ra `3` ngay từ đầu, rồi mới đổi sang `double`, và `cout` in `3`. Muốn ra `3.5` phải viết `(double)sum / n`."
+        },
+        {
+          "prompt": "Code có lệnh `cout << \"debug \";` nằm giữa hai dòng `#ifdef DEBUG` và `#endif`, rồi `cout << \"ok\";`. Em biên dịch bằng `g++ a.cpp -o a` (không có `-DDEBUG`) rồi chạy. Kết quả là gì?",
+          "choices": [
+            "`debug ok`",
+            "Lỗi biên dịch vì `DEBUG` chưa được định nghĩa",
+            "Không in gì",
+            "`ok`"
+          ],
+          "answer": 3,
+          "explain": "Khi chưa định nghĩa `DEBUG`, đoạn nằm giữa `#ifdef` và `#endif` bị bỏ qua lúc biên dịch, và việc đó không gây lỗi. Chỉ khi thêm `-DDEBUG` mới in `debug ok`. Nhờ vậy nộp bài không sợ in thừa."
+        }
+      ]
+    },
+    {
+      "topic": "arrays",
+      "questions": [
+        {
+          "prompt": "Mảng `a[1..5] = 1 2 3 4 5` (còn đủ chỗ cho `a[6]`). Để chèn `9` vào vị trí 2, em viết `for (int i = 2; i <= 5; i++) a[i + 1] = a[i]; a[2] = 9;`. Sáu phần tử `a[1..6]` sau đó là gì?",
+          "choices": [
+            "`1 9 2 3 4 5`",
+            "`1 9 2 2 2 2`",
+            "`1 9 3 4 5 5`",
+            "`1 2 9 3 4 5`"
+          ],
+          "answer": 1,
+          "explain": "Dời từ đầu về cuối thì `a[3] = a[2]` ghi đè mất `3`, rồi `a[4] = a[3]` lại chép giá trị `2` vừa ghi, cứ thế `2` lan hết. Phải dời từ cuối về đầu: `for (int i = 5; i >= 2; i--)`."
+        },
+        {
+          "prompt": "Với `a[1..5] = 1 2 3 4 5` và `n = 5`, em chạy `for (int i = 1; i <= n; i++) swap(a[i], a[n + 1 - i]);`. Mảng sau đó là gì?",
+          "choices": [
+            "`5 4 3 2 1`",
+            "`5 2 3 2 5`",
+            "`3 2 1 4 5`",
+            "`1 2 3 4 5`"
+          ],
+          "answer": 3,
+          "explain": "Mỗi cặp `(i, n + 1 - i)` bị đổi chỗ hai lần, một lần khi `i` nhỏ và một lần khi `i` lớn, nên trả về như cũ. Muốn đảo mảng chỉ được chạy `i` tới `n / 2`."
+        },
+        {
+          "prompt": "Dịch vòng trái $k = 7$ bước dãy `1 2 3 4 5` ($n = 5$) thì được dãy nào?",
+          "choices": [
+            "`3 4 5 1 2`",
+            "`1 2 3 4 5`",
+            "`4 5 1 2 3`",
+            "`2 3 4 5 1`"
+          ],
+          "answer": 0,
+          "explain": "Dịch $n$ bước thì dãy về như cũ, nên 7 bước giống $7 \\bmod 5 = 2$ bước. Dịch trái 2 bước được `3 4 5 1 2`. Dãy `4 5 1 2 3` là dịch phải 2 bước."
+        },
+        {
+          "prompt": "Đề cho $n \\le 10^5$ số, mỗi số $0 \\le a_i \\le 10^6$; cần biết mỗi giá trị xuất hiện bao nhiêu lần. Mảng đếm toàn cục nào phù hợp?",
+          "choices": [
+            "`int cnt[100000];`",
+            "`int cnt[1000000];`",
+            "`int cnt[1000001];`",
+            "`int cnt[1000000000];`"
+          ],
+          "answer": 2,
+          "explain": "Mảng đếm được đánh chỉ số theo giá trị, nên cần các ô từ `cnt[0]` đến `cnt[1000000]`, tức $10^6 + 1$ ô. `cnt[1000000]` thiếu mất ô cuối. `cnt[100000]` là kích thước theo $n$ chứ không theo giá trị, còn $10^9$ ô `int` tốn khoảng 4 GB."
+        }
+      ]
+    },
+    {
+      "topic": "arrays-2d",
+      "questions": [
+        {
+          "prompt": "Bảng `a` có 2 hàng, 3 cột: hàng 0 là `1 2 3`, hàng 1 là `4 5 6`. Xoay phải 90 độ bằng `b[j][n - 1 - i] = a[i][j]` (với $n = 2$, $m = 3$). Hàng 0 của `b` là gì?",
+          "choices": [
+            "`1 4`",
+            "`3 6`",
+            "`6 3`",
+            "`4 1`"
+          ],
+          "answer": 3,
+          "explain": "Hàng 0 của `b` gồm `b[0][0] = a[1][0] = 4` và `b[0][1] = a[0][0] = 1`, tức `4 1`. Đây đúng là cột đầu của bảng cũ đọc từ dưới lên, còn hàng `1 4` là kết quả của phép chuyển vị."
+        },
+        {
+          "prompt": "Bảng vuông $3 \\times 3$ gồm các hàng `1 2 3`, `4 5 6`, `7 8 10`. Tổng các ô trên đường chéo phụ (ô có `i + j == n - 1`, chỉ số từ 0) là bao nhiêu?",
+          "choices": [
+            "`15`",
+            "`16`",
+            "`14`",
+            "`25`"
+          ],
+          "answer": 0,
+          "explain": "Các ô là $(0, 2)$, $(1, 1)$, $(2, 0)$ nên tổng là $3 + 5 + 7 = 15$. Số `16` là tổng đường chéo chính ($1 + 5 + 10$). Số `14` là kết quả của điều kiện lệch một đơn vị `i + j == n`, và `25` là tổng hàng cuối."
+        },
+        {
+          "prompt": "Bảng 3 hàng, 4 cột; `dx = {-1, 1, 0, 0}`, `dy = {0, 0, -1, 1}`. Xét 4 ô kề của ô $(0, 3)$ và chỉ đếm những ô nằm trong bảng. Có bao nhiêu ô?",
+          "choices": [
+            "`4`",
+            "`3`",
+            "`2`",
+            "`1`"
+          ],
+          "answer": 2,
+          "explain": "Ô $(0, 3)$ nằm ở góc trên bên phải. Hướng lên cho $(-1, 3)$ và hướng phải cho $(0, 4)$ đều ra ngoài bảng. Chỉ còn hướng xuống $(1, 3)$ và hướng trái $(0, 2)$ hợp lệ, nên có 2 ô."
+        },
+        {
+          "prompt": "Bảng có $n$ hàng, $m$ cột ($n \\ne m$), chỉ số tính từ 0. Điều kiện nào đúng cho việc ô $(x, y)$ nằm trong bảng?",
+          "choices": [
+            "`0 <= x && x < m && 0 <= y && y < n`",
+            "`1 <= x && x <= n && 1 <= y && y <= m`",
+            "`0 <= x && x <= n && 0 <= y && y <= m`",
+            "`0 <= x && x < n && 0 <= y && y < m`"
+          ],
+          "answer": 3,
+          "explain": "`x` là chỉ số hàng nên so với $n$, `y` là chỉ số cột nên so với $m$. Vì chỉ số tính từ 0 nên dùng `<` chứ không dùng `<=`. Điều kiện thứ hai chỉ đúng khi đánh số từ 1, còn điều kiện thứ nhất nhầm hàng với cột."
+        }
+      ]
+    },
+    {
+      "topic": "strings-basic",
+      "questions": [
+        {
+          "prompt": "Đoạn `char c = 'A'; cout << c + 1 << \" \" << char(c + 1);` in ra gì?",
+          "choices": [
+            "`B B`",
+            "`66 66`",
+            "`A1 B`",
+            "`66 B`"
+          ],
+          "answer": 3,
+          "explain": "`'A'` có mã ASCII 65, nên `c + 1` là số nguyên 66 và `cout` in số. Chỉ khi ép lại bằng `char(c + 1)` thì mới được ký tự `B`."
+        },
+        {
+          "prompt": "Lệnh `cout << ('7' - '0') + ('3' - '0') << \" \" << '7' + '3';` in ra gì?",
+          "choices": [
+            "`10 106`",
+            "`10 10`",
+            "`73 10`",
+            "`10 73`"
+          ],
+          "answer": 0,
+          "explain": "Trừ đi `'0'` đổi ký tự chữ số thành số, nên vế đầu là $7 + 3 = 10$. Vế sau cộng thẳng mã ASCII $55 + 51 = 106$, vì phép `+` giữa hai ký tự là cộng hai số, không phải nối chữ."
+        },
+        {
+          "prompt": "Đầu vào có hai dòng: `3` và `em hoc`. Đoạn `int n; string s; cin >> n; getline(cin, s); cout << \"[\" << s << \"]\";` in ra gì?",
+          "choices": [
+            "`[em hoc]`",
+            "`[3]`",
+            "`[]`",
+            "`[ em hoc]`"
+          ],
+          "answer": 2,
+          "explain": "Sau `cin >> n`, ký tự xuống dòng của dòng đầu vẫn còn trong bộ đệm. `getline` đọc luôn phần còn lại của dòng đầu, tức xâu rỗng. Cách sửa là thêm `cin.ignore();` trước `getline`."
+        },
+        {
+          "prompt": "Với `string s = \"abcdef\";`, đoạn `s.erase(1, 2); cout << s.substr(1, 3);` in ra gì?",
+          "choices": [
+            "`bcd`",
+            "`def`",
+            "`de`",
+            "`cde`"
+          ],
+          "answer": 1,
+          "explain": "`s.erase(1, 2)` xóa 2 ký tự từ vị trí 1 (`b` và `c`) nên `s` thành `\"adef\"`. Sau đó `substr(1, 3)` lấy 3 ký tự từ vị trí 1 được `def`. Tham số thứ hai của `substr` là độ dài, không phải vị trí kết thúc."
+        }
+      ]
+    },
+    {
+      "topic": "string-problems",
+      "questions": [
+        {
+          "prompt": "Đếm số lần mẫu `\"aa\"` xuất hiện trong `t = \"aaaa\"` bằng cách thử mọi vị trí `i` và so `t.substr(i, 2) == \"aa\"`. Kết quả là bao nhiêu?",
+          "choices": [
+            "`3`",
+            "`1`",
+            "`2`",
+            "`4`"
+          ],
+          "answer": 0,
+          "explain": "Các vị trí `i = 0, 1, 2` đều khớp vì các lần xuất hiện được phép chồng lên nhau. Kết quả `2` chỉ có khi đề yêu cầu đếm các lần xuất hiện không chồng nhau."
+        },
+        {
+          "prompt": "Tách số từ xâu `\"7x12\"`: gặp chữ số thì `x = x * 10 + (c - '0')`, gặp ký tự khác thì in `x` rồi đặt `x = 0`; sau vòng lặp không làm gì thêm. Chương trình in ra những số nào?",
+          "choices": [
+            "`7 12`",
+            "Chỉ `7`",
+            "`7 1 2`",
+            "Chỉ `12`"
+          ],
+          "answer": 1,
+          "explain": "Số `7` được in khi gặp `x`. Số `12` nằm ở cuối xâu, không có ký tự nào sau nó để kích hoạt việc in, nên bị bỏ sót. Phải chốt số cuối cùng sau vòng lặp."
+        },
+        {
+          "prompt": "Với `stringstream ss(\"  an   binh \");`, đoạn `string w; int c = 0; while (ss >> w) c++;` cho `c` bằng bao nhiêu?",
+          "choices": [
+            "`6`",
+            "`3`",
+            "`2`",
+            "`4`"
+          ],
+          "answer": 2,
+          "explain": "`ss >> w` tự bỏ qua mọi khoảng trắng, mỗi lần chỉ lấy một từ, nên chỉ lấy được `an` và `binh`. Đó là lý do `stringstream` hợp để tách từ khi có dấu cách thừa."
+        },
+        {
+          "prompt": "Nén xâu `\"aabaa\"` bằng cách gom các ký tự giống nhau đứng liền nhau, ghi ký tự rồi độ dài (kể cả độ dài 1). Kết quả là gì?",
+          "choices": [
+            "`a4b1`",
+            "`a2ba2`",
+            "`b1a4`",
+            "`a2b1a2`"
+          ],
+          "answer": 3,
+          "explain": "Chỉ các ký tự giống nhau đứng liền nhau mới gom thành một đoạn, nên có ba đoạn `aa`, `b`, `aa` và kết quả là `a2b1a2`. Hai chữ `a` ở hai đầu bị `b` ngăn cách nên không gộp thành `a4`."
+        }
+      ]
+    },
+    {
+      "topic": "functions",
+      "questions": [
+        {
+          "prompt": "Cho `void f(int x) { x += 10; }` và `void g(int &x) { x += 100; }`. Trong `main`: `int a = 1; f(a); g(a); f(a); cout << a;`. Kết quả là gì?",
+          "choices": [
+            "`111`",
+            "`101`",
+            "`121`",
+            "`1`"
+          ],
+          "answer": 1,
+          "explain": "`f` nhận tham trị nên chỉ sửa bản sao, `a` không đổi qua hai lần gọi `f`. Chỉ `g` nhận tham chiếu nên làm `a` tăng thêm 100, từ 1 thành 101."
+        },
+        {
+          "prompt": "Biến `int x = 5;` khai báo ngoài mọi hàm. Hàm `void f() { int x = 1; x++; cout << x << \" \"; }`. Trong `main` gọi `f(); cout << x;`. In ra gì?",
+          "choices": [
+            "`2 2`",
+            "`6 6`",
+            "`2 5`",
+            "`1 5`"
+          ],
+          "answer": 2,
+          "explain": "Trong `f`, tên `x` chỉ biến cục bộ, nó che mất biến toàn cục, nên `x++` đổi cục bộ từ 1 thành 2. Biến toàn cục không bị đụng tới nên `main` vẫn in `5`."
+        },
+        {
+          "prompt": "Hàm `zero1(int a[], int n)` gán mọi `a[i] = 0`, còn `zero2(vector<int> v)` gán mọi phần tử bằng 0. Ban đầu `int arr[3] = {1, 2, 3}; vector<int> vec = {1, 2, 3};`. Sau `zero1(arr, 3); zero2(vec);`, lệnh `cout << arr[0] << \" \" << vec[0];` in ra gì?",
+          "choices": [
+            "`0 0`",
+            "`1 1`",
+            "`1 0`",
+            "`0 1`"
+          ],
+          "answer": 3,
+          "explain": "Mảng thường luôn được truyền như tham chiếu nên `zero1` sửa thẳng `arr`. Còn `vector` truyền không có `&` là tham trị, `zero2` chỉ sửa bản sao nên `vec` giữ nguyên."
+        },
+        {
+          "prompt": "Hàm `int dau(vector<int> a) { return a[0]; }` được gọi $10^5$ lần, mỗi lần với vector $10^5$ phần tử. Vì sao dễ bị TLE dù thân hàm chỉ có một lệnh?",
+          "choices": [
+            "Vì tham trị chép cả vector mỗi lần gọi, tốn $O(n)$; nên khai báo `const vector<int> &a`",
+            "Vì lệnh `return a[0]` là phép toán chậm",
+            "Vì hàm có kiểu trả về `int`",
+            "Vì vector không được dùng làm tham số của hàm"
+          ],
+          "answer": 0,
+          "explain": "Truyền không có `&` nghĩa là mỗi lần gọi phải chép toàn bộ $10^5$ phần tử, tổng cộng cỡ $10^{10}$ thao tác. Dùng `const vector<int> &a` thì không chép gì và hàm vẫn không sửa được vector."
+        }
+      ]
+    },
+    {
+      "topic": "struct-pair",
+      "questions": [
+        {
+          "prompt": "Với `pair<int, int> p = {2, 9}, q = {3, 1};`, lệnh `cout << (p < q) << (p > q);` in ra gì?",
+          "choices": [
+            "`01`",
+            "`11`",
+            "`10`",
+            "`00`"
+          ],
+          "answer": 2,
+          "explain": "`pair` so sánh theo thứ tự từ điển: so `first` trước, `2 < 3` nên `p < q` đúng, và `second` không được xét tới. Nếu so `second` thì sẽ ra `01`."
+        },
+        {
+          "prompt": "Cho `struct HS { int d; bool operator<(const HS &o) const { return d <= o.d; } };` và `HS a{5}, b{5};`. Lệnh `cout << (a < b) << (b < a);` in ra gì?",
+          "choices": [
+            "`00`",
+            "`01`",
+            "`10`",
+            "`11`"
+          ],
+          "answer": 3,
+          "explain": "Dùng `<=` thì hai phần tử bằng nhau cho `true` ở cả hai chiều, nên in `11`. Với hai phần tử bằng nhau, `operator<` phải trả về `false` cả hai chiều; nếu không, `sort` có thể chạy sai hoặc bị lỗi."
+        },
+        {
+          "prompt": "Với `tuple<string, int, double> t = {\"An\", 15, 8.5};`, lệnh `cout << get<1>(t);` in ra gì?",
+          "choices": [
+            "`15`",
+            "`An`",
+            "`8.5`",
+            "Lỗi biên dịch"
+          ],
+          "answer": 0,
+          "explain": "Chỉ số của `get` đếm từ 0: `get<0>` là `\"An\"`, `get<1>` là `15`, `get<2>` là `8.5`. Kết quả `An` là do đếm từ 1."
+        },
+        {
+          "prompt": "Toán tử `<` của `struct HocSinh` cho điểm cao đứng trước; cùng điểm thì tên nhỏ hơn theo thứ tự từ điển đứng trước. Dữ liệu: `An 8`, `Binh 9`, `Chi 8`, `Ba 9`. Học sinh đứng đầu là ai?",
+          "choices": [
+            "`Binh`",
+            "`Ba`",
+            "`An`",
+            "`Chi`"
+          ],
+          "answer": 1,
+          "explain": "Điểm cao nhất là 9, gồm `Binh` và `Ba`. Hai bạn cùng điểm nên xét tên: `\"Ba\"` đứng trước `\"Binh\"` theo thứ tự từ điển vì ở vị trí thứ hai có `'a' < 'i'`."
+        }
+      ]
+    },
+    {
+      "topic": "stl-vector-algorithms",
+      "questions": [
+        {
+          "prompt": "Cho `vector<int> v = {5, 2, 8, 2, 5};`. Sau `v.erase(unique(v.begin(), v.end()), v.end());` thì `v.size()` bằng bao nhiêu?",
+          "choices": [
+            "`3`",
+            "`5`",
+            "`4`",
+            "`2`"
+          ],
+          "answer": 1,
+          "explain": "`unique` chỉ gom các phần tử trùng đứng liền nhau, mà dãy này chưa có hai phần tử bằng nhau nào đứng cạnh nhau nên giữ nguyên 5 phần tử. Phải `sort` trước thì mới còn ba giá trị khác nhau `2 5 8`."
+        },
+        {
+          "prompt": "Với `v = {2, 5, 5, 8}`, lệnh `cout << lower_bound(v.begin(), v.end(), 5) - v.begin() << \" \" << lower_bound(v.begin(), v.end(), 9) - v.begin();` in ra gì?",
+          "choices": [
+            "`2 4`",
+            "`1 3`",
+            "`2 -1`",
+            "`1 4`"
+          ],
+          "answer": 3,
+          "explain": "`lower_bound` trả về vị trí đầu tiên có giá trị không nhỏ hơn `x`: với `5` là chỉ số 1, chứ không phải vị trí cuối của các số `5`. Không có phần tử nào `>= 9` nên nó trả về `v.end()`, tức chỉ số 4 bằng `v.size()`, không phải `-1`."
+        },
+        {
+          "prompt": "Cho `vector<int> w(3, 1000000000);`. Dòng nào cho đúng tổng $3 \\cdot 10^9$?",
+          "choices": [
+            "`long long s = accumulate(w.begin(), w.end(), 0LL);`",
+            "`long long s = accumulate(w.begin(), w.end(), 0);`",
+            "`int s = accumulate(w.begin(), w.end(), 0LL);`",
+            "`int s = accumulate(w.begin(), w.end(), 0);`"
+          ],
+          "answer": 0,
+          "explain": "Kiểu của phép cộng trong `accumulate` do giá trị đầu quyết định. Với giá trị đầu `0` (kiểu `int`) thì tổng đã tràn rồi mới gán vào `long long s`. Dùng `0LL` mà gán vào `int s` thì tổng đúng cũng không nằm vừa trong `int`."
+        },
+        {
+          "prompt": "Cho `vector<vector<int>> g(2, vector<int>(3, 7)); g[1][2] = 0;`. Tổng mọi phần tử của `g` là bao nhiêu?",
+          "choices": [
+            "`42`",
+            "`21`",
+            "`35`",
+            "`14`"
+          ],
+          "answer": 2,
+          "explain": "`g(2, vector<int>(3, 7))` là bảng 2 hàng, 3 cột, tức 6 ô và mỗi ô bằng 7, tổng ban đầu 42. Đổi ô `g[1][2]` thành 0 thì tổng giảm đi 7, còn 35."
+        }
+      ]
+    },
+    {
+      "topic": "stl-containers",
+      "questions": [
+        {
+          "prompt": "Với `stack<int> st;`, em chạy lần lượt `push(4)`, `push(7)`, `pop()`, `push(2)`, `push(9)`, `pop()`. Sau đó `st.top()` và `st.size()` là bao nhiêu?",
+          "choices": [
+            "`9 2`",
+            "`4 2`",
+            "`2 2`",
+            "`2 3`"
+          ],
+          "answer": 2,
+          "explain": "Ngăn xếp lần lượt là [4, 7], rồi bỏ `7` còn [4], rồi [4, 2, 9], rồi bỏ `9` còn [4, 2]. Phần tử trên cùng là `2`, và có 2 phần tử. Kết quả `9 2` là quên rằng lệnh `pop()` cuối đã bỏ `9`."
+        },
+        {
+          "prompt": "Đẩy `6, 2, 9, 4, 7` vào `priority_queue<int> pq;` rồi gọi `pq.pop();` một lần. `pq.top()` bây giờ là bao nhiêu?",
+          "choices": [
+            "`7`",
+            "`4`",
+            "`9`",
+            "`2`"
+          ],
+          "answer": 0,
+          "explain": "`priority_queue<int>` mặc định lấy phần tử lớn nhất ra trước, nên `pop()` bỏ `9`, và phần tử lớn nhất còn lại là `7`. Kết quả `4` là tưởng nó lấy phần tử nhỏ nhất."
+        },
+        {
+          "prompt": "Với `set<int> s;`, em chèn lần lượt `5, 3, 5, 1, 3`. `s.size()` và `*s.begin()` là bao nhiêu?",
+          "choices": [
+            "`5 5`",
+            "`3 1`",
+            "`5 1`",
+            "`3 5`"
+          ],
+          "answer": 1,
+          "explain": "`set` bỏ phần tử trùng nên chỉ còn `1 3 5`, kích thước 3. Các phần tử luôn được sắp tăng dần nên `*s.begin()` là phần tử nhỏ nhất, tức `1`."
+        },
+        {
+          "prompt": "Đoạn `map<string, int> m; m[\"a\"] = 1; if (m[\"b\"] == 0) cout << \"no \"; cout << m.size() << \" \" << m.count(\"c\");` in ra gì?",
+          "choices": [
+            "`no 1 0`",
+            "`no 2 1`",
+            "`2 0`",
+            "`no 2 0`"
+          ],
+          "answer": 3,
+          "explain": "Chỉ cần đọc `m[\"b\"]` là khóa `\"b\"` đã được thêm vào với giá trị 0, nên điều kiện đúng và `size()` thành 2. Còn `count(\"c\")` chỉ kiểm tra, không thêm khóa, nên ra 0."
+        }
+      ]
+    },
+    {
+      "topic": "fast-io",
+      "questions": [
+        {
+          "prompt": "Chương trình có `ios::sync_with_stdio(false);` ở đầu `main`. Cách đọc ghi nào an toàn?",
+          "choices": [
+            "Đọc `n` bằng `cin`, rồi đọc các số còn lại bằng `scanf`",
+            "In dòng đầu bằng `cout`, các dòng sau bằng `printf`",
+            "Chỉ dùng `cin` và `cout` cho cả bài"
+          ],
+          "answer": 2,
+          "explain": "Sau khi tắt đồng bộ, `cin`, `cout` và `scanf`, `printf` dùng bộ đệm riêng, nên trộn lẫn có thể đọc sai dữ liệu hoặc in sai thứ tự. Đã chọn `cin` và `cout` thì dùng cho cả bài."
+        },
+        {
+          "prompt": "Chương trình in $10^6$ dòng bằng `cout << x << endl;`, thuật toán chỉ $O(n)$ nhưng vẫn bị TLE. Nguyên nhân hợp lý nhất và cách sửa là gì?",
+          "choices": [
+            "Do dùng `long long`; đổi sang `int`",
+            "`endl` xả bộ đệm sau mỗi dòng nên chậm; đổi sang `'\\n'`",
+            "`endl` in thêm một dòng trống; bỏ nó đi",
+            "`cout` không in được quá $10^5$ dòng; phải dùng `printf`"
+          ],
+          "answer": 1,
+          "explain": "`endl` vừa xuống dòng vừa buộc xả bộ đệm, nên $10^6$ lần xả rất tốn thời gian. `'\\n'` chỉ xuống dòng và để chương trình tự xả khi kết thúc. Còn `cout` in được hàng triệu dòng bình thường."
+        },
+        {
+          "prompt": "Bài có $n = 10^6$. Em đọc bằng `cin` mặc định và chỉ in một số; thuật toán $O(n)$ đúng, nhưng test lớn nhất báo TLE. Việc nên làm đầu tiên là gì?",
+          "choices": [
+            "Thêm `ios::sync_with_stdio(false);` và `cin.tie(nullptr);` ở đầu `main`",
+            "Đổi mọi biến sang `long long`",
+            "Thêm `endl` sau mỗi lần đọc",
+            "Đổi vòng `for` thành `while`"
+          ],
+          "answer": 0,
+          "explain": "Thuật toán đã tối ưu nên thời gian đang tốn ở việc đọc $10^6$ số bằng `cin` mặc định. Hai dòng nhập xuất nhanh thường làm việc đọc nhanh hơn nhiều lần. Đổi `for` thành `while` hay đổi kiểu biến không giảm số lần đọc."
+        }
+      ]
+    }
+  ]
+}
