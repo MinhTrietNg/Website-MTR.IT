@@ -53,8 +53,35 @@ const edges: VizEdge[] = RAW.map(([u, v, w]) => ({
   weight: w,
 }));
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
+  let finiteUpdates = 0;
+  let noImprove = 0;
+  let skipAfterUpdate = 0;
   const INF = Number.POSITIVE_INFINITY;
   const dist = Array<number>(N + 1).fill(INF);
   const pred = Array<string>(N + 1).fill('');
@@ -130,10 +157,25 @@ function buildTrace(): TraceStep[] {
       curEdge = i;
       nodeHl = { [String(u)]: 'active', [String(v)]: 'frontier' };
       vars = { it: String(it), changed: String(changed), u: String(u), v: String(v), w: String(w) };
+      const edgeTxt = `\`${u}→${v}\` (w = ${w})`;
       if (dist[u] === INF) {
         snap(L('if (dist[u] == INF) continue;'), `Cạnh ${u} → ${v}: dist[${u}] = ∞, chưa tới được đỉnh ${u} nên bỏ qua.`);
+        if (changed && ++skipAfterUpdate === 1) {
+          attachPredict(
+            steps,
+            `Vòng ${it}, cạnh kế tiếp ${edgeTxt}. Thuật toán làm gì với cạnh này?`,
+            `Bỏ qua: \`dist[${u}]\` còn ∞`,
+            [
+              `Cập nhật \`dist[${v}]\` = ${w} (coi \`dist[${u}]\` = 0)`,
+              `Cập nhật \`dist[${v}]\` = ${fmt(dist[v] + w)} (cộng w vào \`dist[${v}]\`)`,
+            ],
+            0,
+            `Đỉnh ${u} chưa có đường đi từ nguồn nên dòng \`continue\` bỏ qua cạnh; ∞ + w vẫn là ∞.`,
+          );
+        }
       } else if (dist[u] + w < dist[v]) {
         const old = dist[v];
+        const du = dist[u];
         dist[v] = dist[u] + w;
         pred[v] = `${u}-${v}`;
         changed = true;
@@ -145,12 +187,37 @@ function buildTrace(): TraceStep[] {
             (w < 0 && old !== INF ? ' Cạnh âm làm đường đi qua nhiều cạnh hơn lại ngắn hơn.' : ''),
           v,
         );
+        if (old !== INF && ++finiteUpdates === 2) {
+          attachPredict(
+            steps,
+            `Vòng ${it}, cạnh kế tiếp ${edgeTxt}. Sau bước này \`dist[${v}]\` bằng mấy?`,
+            String(dist[v]),
+            [fmt(old), String(du), String(du - w)],
+            2,
+            `${du} + (${w}) = ${dist[v]} < ${fmt(old)} nên cạnh nới được; ` +
+              'đường đi qua cạnh âm ngắn hơn đường cũ.',
+          );
+        }
       } else {
         snap(
           L('if (dist[u] + w < dist[v])'),
           `Cạnh ${u} → ${v}: dist[${u}] + w = ${dist[u]} + (${w}) = ${dist[u] + w} ≥ dist[${v}] = ${fmt(dist[v])}, ` +
             'không cải thiện.',
         );
+        if (++noImprove === 1) {
+          attachPredict(
+            steps,
+            `Vòng ${it}, cạnh kế tiếp ${edgeTxt}. Thuật toán làm gì với cạnh này?`,
+            `Giữ nguyên \`dist[${v}]\` = ${fmt(dist[v])}`,
+            [
+              `Cập nhật \`dist[${v}]\` = ${dist[u] + w}`,
+              `Bỏ qua: \`dist[${u}]\` còn ∞`,
+            ],
+            1,
+            `${dist[u]} + ${w} = ${dist[u] + w} không nhỏ hơn ${fmt(dist[v])}, ` +
+              'nên điều kiện nới sai và dist giữ nguyên.',
+          );
+        }
       }
       doneEdges.add(i);
     }
@@ -162,6 +229,17 @@ function buildTrace(): TraceStep[] {
         L('if (!changed) break;'),
         `Vòng ${it} không cập nhật dist nào, nên các vòng sau cũng không đổi gì. ` +
           `Dừng sớm sau ${it} vòng, không cần chạy đủ ${N - 1} vòng.`,
+      );
+      attachPredict(
+        steps,
+        `Vòng ${it} vừa duyệt xong cạnh cuối. Bước kế tiếp là gì?`,
+        'Dừng vòng lặp ngay (`break`)',
+        [
+          `Chạy tiếp vòng ${it + 1} vì chưa đủ ${N - 1} vòng`,
+          'Kết luận có chu trình âm',
+        ],
+        2,
+        '`changed` vẫn là `false`: cả vòng không nới được cạnh nào, nên các vòng sau cũng không đổi gì.',
       );
       break;
     }

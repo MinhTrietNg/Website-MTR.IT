@@ -44,7 +44,38 @@ string traceBack() {
 const SA = 'BDCABA';
 const SB = 'ABCBDAB';
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * (trả về false) nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn
+ * dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): boolean {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return false;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return false;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+  return true;
+}
+
 function buildTrace(): TraceStep[] {
+  // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
+  let askedMatch = false;
+  let askedMiss = false;
+  let askedUp = false;
+  let askedLeft = false;
+  let askedDiag = false;
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -162,6 +193,32 @@ function buildTrace(): TraceStep[] {
         'b[j-1]': cb,
         'dp[i][j]': String(dp[i][j]),
       });
+      const up = dp[i - 1][j];
+      const left = dp[i][j - 1];
+      const diag = dp[i - 1][j - 1];
+      const prompt =
+        `Ô kế tiếp (i = ${i}, j = ${j}): a[${i - 1}] = '${ca}', b[${j - 1}] = '${cb}'. ` +
+        `\`dp[${i}][${j}]\` bằng mấy?`;
+      // Ô khớp mà ô trên/trái đã bằng ô chéo + 1: dễ nhầm cộng 1 vào max.
+      if (ca === cb && !askedMatch && Math.max(up, left) > diag) {
+        askedMatch = attachPredict(
+          steps,
+          prompt,
+          String(dp[i][j]),
+          [String(Math.max(up, left) + 1), String(diag), String(Math.max(up, left, diag) + 2)],
+          1,
+          `Ký tự trùng nên lấy ô chéo cộng 1: ${diag} + 1 = ${dp[i][j]}.`,
+        );
+      } else if (ca !== cb && !askedMiss && up !== left && Math.max(up, left) >= 2) {
+        askedMiss = attachPredict(
+          steps,
+          prompt,
+          String(dp[i][j]),
+          [String(diag + 1), String(Math.min(up, left)), String(Math.max(up, left) + 1)],
+          2,
+          `Ký tự khác nên lấy max(ô trên ${up}, ô trái ${left}) = ${dp[i][j]}.`,
+        );
+      }
     }
   }
 
@@ -226,6 +283,38 @@ function buildTrace(): TraceStep[] {
       j: String(j),
       res: `"${res.join('')}"`,
     });
+    const dirChoices = [
+      'Lên ô trên (i--)',
+      'Sang ô trái (j--)',
+      `Chéo lên, thêm '${ca}' vào res`,
+    ];
+    if (ca === cb && !askedDiag && askedUp) {
+      askedDiag = attachPredict(
+        steps,
+        `Đang ở ô (${fromI}, ${fromJ}). Bước truy vết kế tiếp đi hướng nào?`,
+        dirChoices[2],
+        [dirChoices[0], dirChoices[1], `Chéo lên, không thêm ký tự`],
+        1,
+        `a[${fromI - 1}] = b[${fromJ - 1}] = '${ca}' nên ký tự này thuộc LCS: thêm vào res rồi đi chéo.`,
+      );
+    }
+    if (ca !== cb) {
+      const goUp = i < fromI;
+      if (goUp ? !askedUp : !askedLeft) {
+        const choices = dirChoices;
+        const ok = attachPredict(
+          steps,
+          `Đang ở ô (${fromI}, ${fromJ}). Bước truy vết kế tiếp đi hướng nào?`,
+          choices[goUp ? 0 : 1],
+          choices,
+          goUp ? 2 : 0,
+          `'${ca}' ≠ '${cb}'; ô trên = ${dp[fromI - 1][fromJ]}, ô trái = ${dp[fromI][fromJ - 1]}, ` +
+            'code đi lên khi ô trên ≥ ô trái.',
+        );
+        if (goUp) askedUp = ok;
+        else askedLeft = ok;
+      }
+    }
   }
   const ans = [...res].reverse().join('');
   mark = { ...path };

@@ -47,8 +47,35 @@ const RAW: [number, number][] = [
 const edges: VizEdge[] = RAW.map(([u, v]) => ({ id: `${u}-${v}`, from: String(u), to: String(v) }));
 const eid = (u: number, v: number): string => (u < v ? `${u}-${v}` : `${v}-${u}`);
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
+  let backUp = 0;
+  let treeReturns = 0;
+  let bridgeCount = 0;
   const adj: number[][] = Array.from({ length: N + 1 }, () => []);
   for (const [u, v] of RAW) {
     adj[u].push(v);
@@ -130,6 +157,17 @@ function buildTrace(): TraceStep[] {
               `(num[${v}] = ${num[v]} < num[${u}] = ${num[u]}). Cập nhật low[${u}] = min(${old}, ${num[v]}) = ${low[u]}.`,
             [u],
           );
+          if (++backUp === 2) {
+            attachPredict(
+              steps,
+              `Trong \`dfs(${u}, ${p})\`, xét $v = ${v}$ (đã thăm). Sau bước này \`low[${u}]\` bằng mấy?`,
+              String(low[u]),
+              [String(old), String(num[p]), String(num[v] + 1)],
+              1,
+              `${v} đã thăm và không phải cha nên (${u}, ${v}) là cạnh ngược: ` +
+                `low[${u}] = min(${old}, num[${v}] = ${num[v]}) = ${low[u]}.`,
+            );
+          }
           edgeSt[id] = prev;
         } else {
           snap(
@@ -171,6 +209,27 @@ function buildTrace(): TraceStep[] {
         msg += `Đỉnh ${u} là gốc nên điều kiện khớp được xét riêng, theo số con (hiện child = ${child}).`;
       }
       snap(isBridge ? L('bridges.push_back') : L('if (p != 0 && low[v]'), msg, [u, v]);
+      treeReturns++;
+      if (isBridge) bridgeCount++;
+      // Hỏi ở lần quay về đầu tiên (không cầu) và lần tìm ra cầu đầu tiên.
+      if (p !== 0 && (treeReturns === 1 || (isBridge && bridgeCount === 1))) {
+        const combos = [
+          `Cầu; ${u} là khớp`,
+          `Không phải cầu; ${u} là khớp`,
+          `Cầu; ${u} không phải khớp`,
+          `Không phải cầu; ${u} không phải khớp`,
+        ];
+        const correct = combos[(isBridge ? 0 : 1) + (isCut[u] ? 0 : 2)];
+        attachPredict(
+          steps,
+          `\`dfs(${v}, ${u})\` vừa kết thúc, quay về ${u}. Kết luận gì về cạnh (${u}, ${v}) và đỉnh ${u}?`,
+          correct,
+          combos,
+          treeReturns === 1 ? 3 : 0,
+          `low[${v}] = ${low[v]}, num[${u}] = ${num[u]}: cầu khi low[v] > num[u], ` +
+            'khớp (u không phải gốc) khi low[v] ≥ num[u].',
+        );
+      }
     }
     if (p === 0) {
       if (child > 1) isCut[u] = true;
@@ -181,6 +240,18 @@ function buildTrace(): TraceStep[] {
           (child > 1
             ? ', nhiều hơn 1 nên gốc là khớp.'
             : '. Bỏ gốc không làm tách cây, nên gốc không phải khớp.'),
+      );
+      const first = adj[u].find((x) => x !== p) ?? u;
+      attachPredict(
+        steps,
+        `Gốc ${u} đã duyệt xong mọi đỉnh kề. Đỉnh ${u} có là khớp không?`,
+        child > 1 ? `Có: gốc có ${child} con trong cây DFS` : 'Không: gốc chỉ có 1 con trong cây DFS',
+        [
+          `Có: low[${first}] ≥ num[${u}]`,
+          child > 1 ? 'Không: gốc không bao giờ là khớp' : `Có: gốc có ${adj[u].length} đỉnh kề`,
+        ],
+        1,
+        'Gốc xét riêng theo số con trong cây DFS: chỉ là khớp khi có từ 2 con trở lên.',
       );
     }
     nodeSt[String(u)] = restNode(u);

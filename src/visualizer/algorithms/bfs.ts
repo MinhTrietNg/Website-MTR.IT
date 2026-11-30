@@ -78,7 +78,7 @@ function buildTrace() {
     asked++;
   };
   let pops = 0;
-  let distAsks = 0;
+  const distAsked = new Set<number>();
   let prevU: string | undefined;
 
   rec.snap(L('fill(dist'), `Gán dist[v] = -1 cho mọi đỉnh v, nghĩa là chưa đỉnh nào được thăm. Bắt đầu BFS từ đỉnh ${s}.`, view(), { s });
@@ -111,7 +111,7 @@ function buildTrace() {
       );
       askOnLast(
         buildPrediction(
-          'Đỉnh nào được lấy ra khỏi hàng đợi kế tiếp?',
+          `Hàng đợi đang là [${qBefore.join(', ')}]. Đỉnh nào được lấy ra kế tiếp?`,
           u,
           wrong,
           asked + 1,
@@ -144,9 +144,9 @@ function buildTrace() {
         view(v, { [q.length - 1]: 'new' }),
         { u, v },
       );
-      // Hỏi dist của đỉnh mới ở tầng 2 (khi dist[u] = 1), tối đa hai câu.
-      if (dist[u] === 1 && distAsks < 2) {
-        distAsks++;
+      // Hỏi dist của đỉnh mới đầu tiên ở tầng 2 và ở tầng 3 (đáp án khác nhau).
+      if ((dist[u] === 1 || dist[u] === 2) && !distAsked.has(dist[u])) {
+        distAsked.add(dist[u]);
         askOnLast(
           buildPrediction(
             `Xét cạnh (${u}, ${v}), đỉnh ${v} chưa thăm. \`dist[${v}]\` sẽ bằng mấy?`,

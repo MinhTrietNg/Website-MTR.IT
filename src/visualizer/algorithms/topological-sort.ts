@@ -128,7 +128,7 @@ function buildTrace() {
       const notQueued = ids.find((id) => !q.includes(id) && !order.includes(id));
       attachPredict(
         rec.steps,
-        'Đỉnh nào được lấy ra khỏi `queue` tiếp theo?',
+        `\`queue\` đang là [${q.join(', ')}]. Đỉnh nào được lấy ra tiếp theo?`,
         u,
         [byLabel, q[q.length - 1], notQueued ?? ''].filter((x) => x !== ''),
         pops === 2 ? 1 : 2,

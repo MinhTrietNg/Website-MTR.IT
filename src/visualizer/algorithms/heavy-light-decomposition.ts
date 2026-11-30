@@ -66,8 +66,37 @@ const QV = 11;
 const edgeId = (p: number, c: number): string => `${p}-${c}`;
 const edges: VizEdge[] = RAW.map(([u, v]) => ({ id: edgeId(u, v), from: String(u), to: String(v) }));
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
+  let askedTie = false;
+  let askedHeavy = false;
+  let askedLight = false;
+  let askedSeg = false;
+  let segCount = 0;
   const adj: number[][] = Array.from({ length: N + 1 }, () => []);
   for (const [u, v] of RAW) {
     adj[u].push(v);
@@ -219,6 +248,23 @@ function buildTrace(): TraceStep[] {
         L('if (heavy[u] == 0 || sz[v] > sz[heavy[u]])'),
         `sz[${u}] = 1 + ${sum} = ${sz[u]}. ${why} Cạnh ${u}–${heavy[u]} là cạnh nặng.`,
       );
+      // Một câu cho trường hợp hòa sz, một câu cho trường hợp có con lớn nhất rõ ràng.
+      const tie = ties.length > 1;
+      if (kids.length > 1 && (tie ? !askedTie : !askedHeavy)) {
+        if (tie) askedTie = true;
+        else askedHeavy = true;
+        const deepest = heavy[heavy[u]] || kids[kids.length - 1];
+        attachPredict(
+          steps,
+          `\`dfs1(${u})\` đã duyệt xong mọi con. Con nặng \`heavy[${u}]\` là đỉnh nào?`,
+          String(heavy[u]),
+          [...kids.filter((x) => x !== heavy[u]).map(String), String(deepest), '0'],
+          tie ? 0 : 1,
+          tie
+            ? `Các con cùng sz = ${maxSz}; điều kiện dùng \`>\` chặt nên con gặp trước được giữ.`
+            : `So sz các con: con ${heavy[u]} có sz = ${maxSz} lớn nhất.`,
+        );
+      }
     }
     callStack.pop();
   };
@@ -250,6 +296,19 @@ function buildTrace(): TraceStep[] {
       L('head[u] = h; pos[u] = cur++;'),
       `${why} pos[${u}] = ${pos[u]}. Badge ghi head/pos = ${h}/${pos[u]}.`,
     );
+    if (!askedLight && u !== 1 && h === u) {
+      askedLight = true;
+      const hp = head[p];
+      attachPredict(
+        steps,
+        `Lời gọi \`dfs2\` kế tiếp thăm đỉnh ${u}. Bước này gán head/pos của ${u} thành gì?`,
+        `${u}/${pos[u]}`,
+        [`${hp}/${pos[u]}`, `${u}/${pos[u] - 1}`, `${p}/${pos[u]}`],
+        3,
+        `${u} không phải con nặng của ${p} nên gọi \`dfs2(${u}, ${u})\` mở chuỗi mới; ` +
+          `pos lấy giá trị \`cur\` hiện tại là ${pos[u]}.`,
+      );
+    }
     if (heavy[u]) dfs2(heavy[u], h);
     for (const v of adj[u]) if (v !== par[u] && v !== heavy[u]) dfs2(v, v);
     callStack.pop();
@@ -339,6 +398,23 @@ function buildTrace(): TraceStep[] {
       `Lấy đoạn [pos[head[u]], pos[u]] = [pos[${head[u]}], pos[${u}]] = [${lo}, ${hi}], ` +
         `gồm đỉnh ${verts.join(', ')}. Cả đoạn này nằm trên đường đi.`,
     );
+    segCount++;
+    if (!askedSeg && hi > lo) {
+      askedSeg = true;
+      attachPredict(
+        steps,
+        'Sau khi so độ sâu hai head (và đổi chỗ nếu cần), đoạn pos nào được thêm vào `segs`?',
+        `[${lo}, ${hi}]`,
+        [
+          `[${pos[head[v]]}, ${pos[v]}]`,
+          `[${hi}, ${hi}]`,
+          `[${lo}, ${hi + 1}]`,
+        ],
+        2,
+        `Sau khi đổi chỗ, u = ${u} có head ${head[u]} sâu hơn; đoạn là ` +
+          `[pos[${head[u]}], pos[${u}]] = [${lo}, ${hi}].`,
+      );
+    }
     const nu = par[head[u]];
     jumpEdge = edgeId(nu, head[u]);
     takenEdges.add(jumpEdge);
@@ -350,6 +426,17 @@ function buildTrace(): TraceStep[] {
       `u = par[head[${old}]] = par[${head[old]}] = ${u}. Nhảy qua cạnh nhẹ ${u}–${head[old]} ` +
         'để sang chuỗi phía trên.',
     );
+    if (segCount === 2) {
+      attachPredict(
+        steps,
+        `Đã lấy đoạn chuỗi của ${old}. Sau lệnh \`u = par[head[u]]\`, u bằng mấy?`,
+        String(u),
+        [String(head[u]), String(par[old]), String(par[u]), String(old)],
+        0,
+        `head[${old}] = ${head[old]}, cha của ${head[old]} là ${u}; ` +
+          'nhảy qua cạnh nhẹ lên chuỗi phía trên.',
+      );
+    }
   }
   jumpEdge = '';
   activeCells = new Set<number>();

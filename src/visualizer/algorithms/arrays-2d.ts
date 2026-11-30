@@ -39,6 +39,24 @@ const A: number[][] = [
 const N = 3;
 const M = 4;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -137,7 +155,15 @@ function buildTrace(): TraceStep[] {
       'nên tổng hàng nào cũng lớn hơn -1.',
   );
 
+  /** Bước vừa chụp; chỉ trả về khi bước liền trước chưa có câu hỏi. */
+  const askable = (): TraceStep | null =>
+    steps.length >= 2 && !steps[steps.length - 2].predict ? steps[steps.length - 1] : null;
+  let askedReset = false;
+  let askedIndex = false;
+  let askedKeep = false;
+
   for (i = 0; i < N; i++) {
+    const prevTong = tong;
     tong = 0;
     j = -1;
     snap(
@@ -145,6 +171,21 @@ function buildTrace(): TraceStep[] {
       `Vòng ngoài: i = ${i}, xét hàng ${i}. Tạo tong = 0 để cộng dồn hàng này. ` +
         'Mỗi hàng có biến tong mới, nên tổng hàng trước không lẫn vào.',
     );
+    // Điểm dừng: lần đầu sang hàng mới (nhiễu: cộng tiếp từ tổng hàng trước).
+    const stRow = askable();
+    if (!askedReset && i > 0 && prevTong !== null && prevTong !== 0 && stRow) {
+      askedReset = true;
+      askNext(
+        stRow,
+        `Hàng ${i - 1} vừa xong với \`tong = ${prevTong}\`. Vòng ngoài sang ` +
+          `\`i = ${i}\` và chạy lại từ đầu thân vòng. Lúc này \`tong\` bằng mấy?`,
+        String(tong),
+        [String(prevTong), String(prevTong + A[i][0])],
+        2,
+        'Lệnh int tong = 0 nằm trong thân vòng ngoài nên chạy lại ở mỗi hàng, ' +
+          'tạo tong mới bằng 0. Tổng hàng trước không bị cộng dồn sang.',
+      );
+    }
     for (j = 0; j < M; j++) {
       const old = tong;
       tong += A[i][j];
@@ -155,6 +196,29 @@ function buildTrace(): TraceStep[] {
           (j === M - 1 ? ` Đây là cột cuối của hàng ${i}.` : ''),
         true,
       );
+      // Điểm dừng: lần đầu ô a[i][j], a[j][i], a[i][j-1] khác nhau từng đôi
+      // (nhiễu: nhầm hàng với cột, quên tăng j).
+      const stCell = askable();
+      if (
+        !askedIndex &&
+        i > 0 &&
+        j > 0 &&
+        j < N &&
+        new Set([A[i][j], A[j][i], A[i][j - 1]]).size === 3 &&
+        stCell
+      ) {
+        askedIndex = true;
+        askNext(
+          stCell,
+          `\`i = ${i}\`, \`tong = ${old}\`, \`j\` vừa tăng lên ${j}. ` +
+            'Sau `tong += a[i][j];` thì `tong` bằng mấy?',
+          String(tong),
+          [String(old + A[j][i]), String(old + A[i][j - 1])],
+          0,
+          `a[i][j] là ô hàng ${i}, cột ${j}: a[${i}][${j}] = ${A[i][j]}, nên ` +
+            `tong = ${old} + ${A[i][j]} = ${tong}. a[${j}][${i}] = ${A[j][i]} là ô khác.`,
+        );
+      }
     }
     rowSum[i] = tong;
     const t = tong;
@@ -179,6 +243,22 @@ function buildTrace(): TraceStep[] {
         `j = ${M}, vòng trong dừng. In "Hang ${i}: ${t}". So sánh ${t} > ${best}: ` +
           `sai, nên best và hangMax giữ nguyên là ${best} và ${hangMax}.`,
       );
+      // Điểm dừng: lần đầu so sánh sai (nhiễu: lấy hàng cuối, lấy tổng thay chỉ số).
+      const stKeep = askable();
+      if (!askedKeep && stKeep) {
+        askedKeep = true;
+        askNext(
+          stKeep,
+          `Hàng ${i} cộng xong, \`tong = ${t}\`; đang có \`best = ${best}\`, ` +
+            `\`hangMax = ${hangMax}\`. Sau \`if (tong > best) {...}\` thì ` +
+            '`hangMax` bằng mấy?',
+          String(hangMax),
+          [String(i), String(t)],
+          1,
+          `${t} > ${best} sai nên khối lệnh trong if không chạy: hangMax giữ ` +
+            `${hangMax}. Hàng cuối chưa chắc là hàng lớn nhất.`,
+        );
+      }
     }
   }
   j = -1;

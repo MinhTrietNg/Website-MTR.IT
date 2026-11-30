@@ -91,8 +91,41 @@ const edges: VizEdge[] = IDS.filter((v) => v > 1).map((v) => ({
   to: String(v),
 }));
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * (trả về false) nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn
+ * dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): boolean {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return false;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return false;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+  return true;
+}
+
+/** Ba cách phân loại nút trong truy vấn, dùng làm lựa chọn câu hỏi. */
+const KIND = ['Ngoài đoạn: trả về 0', 'Nằm trọn: tìm nhị phân', 'Cắt dở: gọi xuống hai con'];
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
+  let askedMerge = false;
+  let askedOut = false;
+  let askedSplit = false;
+  let askedUb = false;
   const t: Record<number, number[]> = {};
   const stack: number[] = [];
   let inQuery = false;
@@ -218,6 +251,17 @@ function buildTrace(): TraceStep[] {
           `thành [${merged.join(', ')}], tốn ${merged.length} phép chép.`,
         { [2 * v]: 'visited', [2 * v + 1]: 'visited' },
       );
+      if (!askedMerge && left.length >= 2 && right.length >= 2) {
+        const show = (xs: number[]) => `[${xs.join(', ')}]`;
+        askedMerge = attachPredict(
+          steps,
+          `Nút ${v} (đoạn ${lo}-${hi}) trộn hai con t[${2 * v}] và t[${2 * v + 1}]. Sau bước này t[${v}] là gì?`,
+          show(merged),
+          [show([...left, ...right]), show([...right, ...left]), show([...merged].reverse())],
+          1,
+          'merge lần lượt lấy phần tử nhỏ hơn ở đầu hai dãy đã sắp, nên kết quả cũng tăng dần.',
+        );
+      }
     }
     stack.pop();
   };
@@ -252,6 +296,17 @@ function buildTrace(): TraceStep[] {
         L('if (r < lo || hi < l) return 0;'),
         `Nút ${v} (đoạn ${lo}-${hi}) nằm ngoài [${QL}, ${QR}] nên trả về 0, bỏ qua.`,
       );
+      if (!askedOut) {
+        askedOut = attachPredict(
+          steps,
+          `Gọi \`query\` tại nút ${v} (đoạn ${lo}-${hi}) với [l, r] = [${QL}, ${QR}]. Nút này rơi vào trường hợp nào?`,
+          KIND[0],
+          KIND,
+          2,
+          (hi < QL ? `hi = ${hi} < l = ${QL}` : `lo = ${lo} > r = ${QR}`) +
+            ': đoạn của nút không giao [l, r].',
+        );
+      }
       ret = 0;
     } else if (QL <= lo && hi <= QR) {
       const arr = t[v];
@@ -268,6 +323,20 @@ function buildTrace(): TraceStep[] {
           `[${arr.join(', ')}] đã sắp nên upper_bound tìm ngay vị trí ${p}: có ${p} phần tử ` +
           `≤ ${QK}${kept.length ? ` (${kept.join(', ')})` : ''}. Tổng đã đếm: ${res}.`,
       );
+      if (!askedUb && arr.length >= 4) {
+        const lower = arr.filter((x) => x < QK).length;
+        askedUb = attachPredict(
+          steps,
+          `Nút ${v} (đoạn ${lo}-${hi}) nằm trọn trong [${QL}, ${QR}]. Lời gọi trả về ` +
+            `\`upper_bound(T.begin(), T.end(), ${QK}) - T.begin()\` bằng mấy?`,
+          String(p),
+          [String(p + 1), String(arr.length), String(lower === p ? p - 1 : lower)],
+          3,
+          `t[${v}] = [${arr.join(', ')}]: upper_bound trỏ tới phần tử đầu tiên > ${QK}` +
+            `${p < arr.length ? ` (là ${arr[p]}, chỉ số ${p} tính từ 0)` : ' (hết dãy)'}, ` +
+            `nên hiệu bằng ${p}, đúng bằng số phần tử ≤ ${QK}.`,
+        );
+      }
       ret = p;
     } else {
       split.add(v);
@@ -276,6 +345,16 @@ function buildTrace(): TraceStep[] {
         `Nút ${v} (đoạn ${lo}-${hi}) cắt dở đoạn [${QL}, ${QR}]. Dãy của nó lẫn phần tử ngoài ` +
           'đoạn nên không tìm kiếm nhị phân, mà gọi xuống hai con.',
       );
+      if (!askedSplit && v > 1) {
+        askedSplit = attachPredict(
+          steps,
+          `Gọi \`query\` tại nút ${v} (đoạn ${lo}-${hi}) với [l, r] = [${QL}, ${QR}]. Nút này rơi vào trường hợp nào?`,
+          KIND[2],
+          KIND,
+          0,
+          `Đoạn ${lo}-${hi} giao [${QL}, ${QR}] nhưng không nằm trọn trong đó.`,
+        );
+      }
       const x = query(2 * v);
       const y = query(2 * v + 1);
       ret = x + y;

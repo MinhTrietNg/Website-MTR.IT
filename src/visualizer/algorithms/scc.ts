@@ -51,8 +51,41 @@ const RAW: [number, number][] = [
 ];
 const edges: VizEdge[] = RAW.map(([u, v]) => ({ id: `${u}-${v}`, from: String(u), to: String(v) }));
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
+  let onStackEdges = 0;
+  let dropReturns = 0;
+  let rootCount = 0;
+  let nonRootCount = 0;
+  // Hai lựa chọn cho câu "u có là gốc SCC không".
+  const rootChoices = (u: number): [string, string] => [
+    `${u} là gốc SCC: bắt đầu lấy khỏi stack`,
+    `${u} không là gốc: để lại trong stack`,
+  ];
   const adj: number[][] = Array.from({ length: N + 1 }, () => []);
   for (const [u, v] of RAW) adj[u].push(v);
   for (const a of adj) a.sort((x, y) => x - y);
@@ -140,6 +173,20 @@ function buildTrace(): TraceStep[] {
                 : '.'),
           [u],
         );
+        // Hỏi ở lần quay về đầu tiên làm low giảm: phân biệt dùng low[v] với num[v].
+        if (!comp[v] && low[u] < old && ++dropReturns === 1) {
+          attachPredict(
+            steps,
+            `\`dfs(${v})\` vừa kết thúc, quay về ${u} qua cạnh cây ${u} → ${v}. ` +
+              `Sau bước này \`low[${u}]\` bằng mấy?`,
+            String(low[u]),
+            [String(num[v]), String(old)],
+            2,
+            `Với cạnh cây, code lấy low[${v}] = ${low[v]} chứ không phải num[${v}] = ${num[v]}: ` +
+              `low[${u}] = min(${old}, ${low[v]}) = ${low[u]}, vì từ cây con của ${v} có đường về ` +
+              'đỉnh thăm sớm hơn.',
+          );
+        }
       } else if (onStack[v]) {
         const old = low[u];
         low[u] = Math.min(low[u], num[v]);
@@ -151,6 +198,16 @@ function buildTrace(): TraceStep[] {
             `Cập nhật low[${u}] = min(${old}, num[${v}] = ${num[v]}) = ${low[u]}.`,
           [u],
         );
+        if (++onStackEdges === 3) {
+          attachPredict(
+            steps,
+            `Trong \`dfs(${u})\`, xét cạnh ${u} → ${v}. Sau bước này \`low[${u}]\` bằng mấy?`,
+            String(low[u]),
+            [String(old), String(num[u] - 1), '1'],
+            0,
+            `${v} đã thăm và còn trong stack nên low[${u}] = min(${old}, num[${v}] = ${num[v]}) = ${low[u]}.`,
+          );
+        }
         edgeSt[id] = prev;
       } else {
         snap(
@@ -167,6 +224,18 @@ function buildTrace(): TraceStep[] {
         `low[${u}] = ${low[u]} ≠ num[${u}] = ${num[u]}: đỉnh ${u} nối được về đỉnh thăm sớm hơn ` +
           `nên không phải gốc SCC. Đỉnh ${u} vẫn nằm trong stack.`,
       );
+      if (++nonRootCount === 2) {
+        const [yes, no] = rootChoices(u);
+        attachPredict(
+          steps,
+          `\`dfs(${u})\` đã xét hết cạnh ra. Bước kế tiếp với đỉnh ${u} là gì?`,
+          no,
+          [yes],
+          0,
+          `low[${u}] = ${low[u]} < num[${u}] = ${num[u]}: ${u} còn đường về đỉnh thăm sớm hơn, ` +
+            'nên SCC của nó chưa khép lại.',
+        );
+      }
       return;
     }
     nComp++;
@@ -176,6 +245,18 @@ function buildTrace(): TraceStep[] {
       `low[${u}] = num[${u}] = ${num[u]} nên đỉnh ${u} là gốc của SCC ${nComp}. ` +
         `Lấy các đỉnh khỏi stack cho tới khi gặp ${u}.`,
     );
+    if (++rootCount === 1) {
+      const [yes, no] = rootChoices(u);
+      attachPredict(
+        steps,
+        `\`dfs(${u})\` đã xét hết cạnh ra. Bước kế tiếp với đỉnh ${u} là gì?`,
+        yes,
+        [no],
+        1,
+        `low[${u}] = num[${u}] = ${num[u]}: không có đường từ ${u} về đỉnh nào thăm sớm hơn ` +
+          `còn trong stack, nên ${u} là gốc SCC.`,
+      );
+    }
     const members: number[] = [];
     let v: number;
     do {
@@ -186,6 +267,16 @@ function buildTrace(): TraceStep[] {
       nodeSt[String(v)] = 'done';
       vars = { u: String(u), v: String(v) };
       snap(L('comp[v] = nComp;'), `Lấy ${v} khỏi stack, gán comp[${v}] = ${nComp}.`);
+      if (nComp === 2 && members.length === 1) {
+        attachPredict(
+          steps,
+          `Bắt đầu tách SCC ${nComp} (gốc ${u}). Đỉnh nào được lấy khỏi stack đầu tiên?`,
+          String(v),
+          [String(u), String(st[st.length - 1] ?? u), String(st[0] ?? u)],
+          2,
+          'Vòng do-while lấy từ đỉnh stack (phần tử đẩy vào sau cùng) và dừng khi gặp gốc.',
+        );
+      }
     } while (v !== u);
     for (const [a, b] of RAW) {
       if (comp[a] === nComp && comp[b] === nComp) edgeSt[`${a}-${b}`] = 'highlight';

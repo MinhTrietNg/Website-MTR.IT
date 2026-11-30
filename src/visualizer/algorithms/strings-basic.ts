@@ -32,6 +32,24 @@ const isUpper = (c: string): boolean => c >= 'A' && c <= 'Z';
 const isLower = (c: string): boolean => c >= 'a' && c <= 'z';
 const show = (c: string): string => (c === ' ' ? '␣' : c);
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -103,17 +121,40 @@ function buildTrace(): TraceStep[] {
     'default',
   );
 
+  /** Bước vừa chụp; chỉ trả về khi bước liền trước chưa có câu hỏi. */
+  const askable = (): TraceStep | null =>
+    steps.length >= 2 && !steps[steps.length - 2].predict ? steps[steps.length - 1] : null;
+  let upperSeen = 0;
+  let askedConvert = false;
+  let askedOther = false;
+
   for (i = 0; i < n; i++) {
     const c = s[i];
     const code0 = c.charCodeAt(0);
     if (isUpper(c)) {
+      const oldDem = dem;
       dem++;
+      upperSeen++;
       snap(
         [L('for (int i = 0;'), L("if (s[i] >= 'A'"), L('dem++;')],
         `i = ${i}: s[${i}] = '${c}', mã ${code0}. Mã nằm trong đoạn 65..90 ` +
           `nên '${c}' là chữ hoa. dem tăng lên ${dem}.`,
         'highlight',
       );
+      // Điểm dừng: lần thứ 3 gặp chữ hoa (nhiễu: chọn nhầm nhánh, quên tăng dem).
+      const st = askable();
+      if (upperSeen === 3 && st) {
+        askNext(
+          st,
+          `Vòng for tới \`i = ${i}\`, \`s[${i}] = '${c}'\` (mã ${code0}), ` +
+            `\`dem = ${oldDem}\`. Nhánh nào chạy và \`dem\` thành mấy?`,
+          `Nhánh chữ hoa, dem = ${dem}`,
+          [`Nhánh chữ thường, dem = ${oldDem}`, `Cả hai if sai, dem = ${oldDem}`],
+          0,
+          `Mã ${code0} nằm trong đoạn 65..90 ('A'..'Z') nên if đầu đúng và dem++ ` +
+            'chạy. Nhánh else if bị bỏ qua.',
+        );
+      }
     } else if (isLower(c)) {
       const up = String.fromCharCode(code0 - DIFF);
       snap(
@@ -129,6 +170,23 @@ function buildTrace(): TraceStep[] {
           `là mã của '${up}'. Vậy s[${i}] đổi từ '${c}' thành '${up}'.`,
         'swap',
       );
+      // Điểm dừng: lần đổi chữ đầu tiên (nhiễu: trừ 97, cộng 32, quên ghi lại).
+      const st = askable();
+      if (!askedConvert && st) {
+        askedConvert = true;
+        const A0 = 'A'.charCodeAt(0);
+        const a0 = 'a'.charCodeAt(0);
+        askNext(
+          st,
+          `\`s[${i}] = '${c}'\` có mã ${code0} (mã 'a' là ${a0}, mã 'A' là ${A0}). ` +
+            "Sau lệnh `s[i] = s[i] - ('a' - 'A');` mã của `s[i]` là bao nhiêu?",
+          String(code0 - DIFF),
+          [String(code0 - a0), String(code0 + DIFF), String(code0)],
+          1,
+          `'a' - 'A' = ${a0} - ${A0} = ${DIFF}, nên mã mới là ${code0} - ${DIFF} = ` +
+            `${code0 - DIFF}, đúng là mã của '${up}'.`,
+        );
+      }
     } else {
       snap(
         [L('for (int i = 0;'), L("if (s[i] >= 'A'"), L("} else if (s[i] >= 'a'")],
@@ -136,6 +194,24 @@ function buildTrace(): TraceStep[] {
           'không phải chữ thường, nên cả hai if đều sai và bỏ qua.',
         'compare',
       );
+      // Điểm dừng: lần đầu gặp ký tự không phải chữ cái.
+      const st = askable();
+      if (!askedOther && st) {
+        askedOther = true;
+        askNext(
+          st,
+          `Vòng for tới \`i = ${i}\`, \`s[${i}]\` là dấu cách (mã ${code0}), ` +
+            `\`dem = ${dem}\`. Chuyện gì xảy ra?`,
+          'Cả hai if đều sai, không làm gì',
+          [
+            `Nhánh chữ thường: mã giảm còn ${code0 - DIFF}`,
+            `Nhánh chữ hoa: dem tăng lên ${dem + 1}`,
+          ],
+          2,
+          `Mã ${code0} không nằm trong 65..90 cũng không nằm trong 97..122, ` +
+            'nên cả if và else if đều sai. Dấu cách giữ nguyên.',
+        );
+      }
     }
   }
   snap(
@@ -143,6 +219,22 @@ function buildTrace(): TraceStep[] {
     `i++ làm i = ${n}. Điều kiện i < s.size() là ${n} < ${n}: sai, vòng for dừng. ` +
       'Không được đọc s[13], vì ô đó nằm ngoài xâu.',
   );
+  // Điểm dừng: điều kiện dừng (nhiễu: lệch 1, đọc ô ngoài xâu).
+  {
+    const st = askable();
+    if (st) {
+      askNext(
+        st,
+        `Vừa xử lý xong \`i = ${n - 1}\`. Máy chạy \`i++\` rồi kiểm ` +
+          '`i < (int)s.size()`. Chuyện gì xảy ra?',
+        `i = ${n}, vòng for dừng`,
+        [`i = ${n}, xét tiếp s[${n}]`, `i = ${n - 1}, vòng for dừng`],
+        1,
+        `s.size() = ${n} nên chỉ số hợp lệ là 0..${n - 1}. i = ${n} làm ` +
+          `${n} < ${n} sai, vòng dừng trước khi đọc s[${n}].`,
+      );
+    }
+  }
   ended = true;
   snap(
     [L('cout << "So chu hoa: "'), L('cout << s <<')],

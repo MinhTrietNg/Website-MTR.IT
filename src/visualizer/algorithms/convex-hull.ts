@@ -98,8 +98,35 @@ const NODES: VizNode[] = PTS.map((p, i) => ({
   y: Math.round((64 - p.y * 5.8) * 10) / 10,
 }));
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
+  let popTotal = 0;
+  let askedCross = false;
+  let askedUpper = false;
   const h: number[] = [];
   const processed = new Set<number>();
   let extraNode: Record<string, NodeState> = {};
@@ -163,6 +190,8 @@ function buildTrace(): TraceStep[] {
     const whileLine = L(upper ? 'while (k >= t' : 'while (k >= 2');
     for (const i of order) {
       let okCross: number | null = null;
+      let popsThisI = 0;
+      let lastCross = 0;
       while (h.length >= lim) {
         const a = h[h.length - 2];
         const b = h[h.length - 1];
@@ -183,6 +212,45 @@ function buildTrace(): TraceStep[] {
             `${NAME[a]}${NAME[i]} nên không thể là đỉnh của ${upper ? 'nửa trên' : 'nửa dưới'}. ` +
             `Bật ${NAME[b]} khỏi h (k--).`,
         );
+        popTotal++;
+        popsThisI++;
+        const tail = `${NAME[a]}, ${NAME[b]}`;
+        if (popTotal === 1) {
+          attachPredict(
+            steps,
+            `Xét điểm ${NAME[i]}; hai đỉnh cuối của h là ${tail}. Bước kế tiếp là gì?`,
+            `Bật ${NAME[b]} khỏi h`,
+            [`Thêm ${NAME[i]}, giữ ${NAME[b]}`, `Bật ${NAME[a]} khỏi h`],
+            0,
+            `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c} ≤ 0 (quay phải) nên ${NAME[b]} ` +
+              `không thể là đỉnh của ${upper ? 'nửa trên' : 'nửa dưới'}.`,
+          );
+        } else if (popsThisI === 2 && !askedCross) {
+          askedCross = true;
+          const ao = { x: PTS[b].x - PTS[a].x, y: PTS[b].y - PTS[a].y };
+          const bo = { x: PTS[i].x - PTS[a].x, y: PTS[i].y - PTS[a].y };
+          attachPredict(
+            steps,
+            `Vòng \`while\` tính tiếp \`cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]})\`. Giá trị bằng mấy?`,
+            String(c),
+            [String(-c), String(lastCross), String(ao.x * bo.y + ao.y * bo.x)],
+            3,
+            `(${ao.x})·(${bo.y}) − (${ao.y})·(${bo.x}) = ${c}` +
+              `${c <= 0 ? ' ≤ 0 nên bật tiếp ' + NAME[b] : ' > 0 nên dừng bật'}.`,
+          );
+        } else if (upper && !askedUpper) {
+          askedUpper = true;
+          attachPredict(
+            steps,
+            `Nửa trên, xét điểm ${NAME[i]}; hai đỉnh cuối của h là ${tail}. Điểm nào bị loại khỏi h ở bước kế?`,
+            NAME[b],
+            [NAME[a], NAME[i], `Không điểm nào: thêm ${NAME[i]}`],
+            1,
+            `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c} ≤ 0: ${NAME[b]} nằm dưới đường ` +
+              `${NAME[a]}${NAME[i]}, nên bị bật dù vừa được thêm.`,
+          );
+        }
+        lastCross = c;
         h.pop();
         processed.add(b);
       }
@@ -236,6 +304,21 @@ function buildTrace(): TraceStep[] {
   snap(
     L('h.resize(k - 1);'),
     `Điểm thêm sau cùng là A, trùng với điểm đầu h[0], nên bỏ nó đi: bao lồi có k - 1 = ${h.length - 1} đỉnh.`,
+  );
+  // Câu hỏi khác kiểu "bật hay thêm": vì sao lệnh resize dùng k - 1.
+  attachPredict(
+    steps,
+    `Nửa trên vừa thêm lại ${NAME[h[h.length - 1]]} (k = ${h.length}). ` +
+      'Lệnh `h.resize(k - 1)` bỏ phần tử nào của h?',
+    `Bản sao ${NAME[h[0]]} ở cuối, h[${h.length - 1}]`,
+    [
+      `${NAME[h[0]]} ở đầu, h[0]`,
+      `${NAME[N - 1]}, điểm phải nhất`,
+      'Không bỏ gì, chỉ đổi kích thước',
+    ],
+    1,
+    `Vòng nửa trên chạy tới i = 0 nên thêm lại ${NAME[h[0]]}, trùng h[0]. ` +
+      'Bỏ phần tử cuối để mỗi đỉnh bao lồi chỉ xuất hiện một lần.',
   );
   h.pop();
   stackState = {};

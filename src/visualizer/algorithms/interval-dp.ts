@@ -42,9 +42,39 @@ const L = (needle: string): number => {
 const A = [3, 1, 4, 2, 5];
 const INF = Number.POSITIVE_INFINITY;
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * (trả về false) nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn
+ * dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): boolean {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return false;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return false;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+  return true;
+}
+
 function buildTrace(): TraceStep[] {
   const n = A.length;
   const steps: TraceStep[] = [];
+  // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
+  let askedS = false;
+  let askedUpd = false;
+  let askedKeep = false;
+  let askedCells = false;
   // dp[l][r] với l, r từ 1; null = chưa tính
   const dp: (number | null)[][] = Array.from({ length: n + 2 }, () =>
     Array.from({ length: n + 2 }, () => null as number | null),
@@ -180,6 +210,18 @@ function buildTrace(): TraceStep[] {
         `Đoạn [${l}..${r}], len = ${len}`,
         { len: String(len), l: String(l), r: String(r), s: String(s) },
       );
+      // Hỏi tổng s ở một đoạn độ dài 3 không bắt đầu từ 1 (để pre[l - 1] khác 0).
+      if (!askedS && len === 3 && l >= 2) {
+        askedS = attachPredict(
+          steps,
+          `Xét đoạn [${l}..${r}]. Tổng \`s = pre[r] - pre[l - 1]\` bằng mấy?`,
+          String(s),
+          [String(pre[r] - pre[l]), String(pre[r]), String(pre[r - 1] - pre[l - 1])],
+          1,
+          `s = pre[${r}] - pre[${l - 1}] = ${pre[r]} - ${pre[l - 1]} = ${s}, ` +
+            `tức tổng a[${l}..${r}].`,
+        );
+      }
       for (let k = l; k < r; k++) {
         const left = dp[l][k] ?? 0;
         const right = dp[k + 1][r] ?? 0;
@@ -225,6 +267,38 @@ function buildTrace(): TraceStep[] {
           `Đoạn [${l}..${r}], thử k = ${k}`,
           vars,
         );
+        const cell = (x: number, y: number) => `dp[${x}][${y}]`;
+        if (!askedCells && len === 4 && k === l + 1) {
+          askedCells = attachPredict(
+            steps,
+            `Đoạn [${l}..${r}], thử $k = ${k}$. Hai ô nào được cộng với s để ra \`cand\`?`,
+            `${cell(l, k)} + ${cell(k + 1, r)}`,
+            [
+              `${cell(l, k)} + ${cell(k, r)}`,
+              `${cell(l, k - 1)} + ${cell(k, r)}`,
+              `${cell(l, k + 1)} + ${cell(k + 1, r)}`,
+            ],
+            2,
+            `Chia tại k thành [${l}..${k}] và [${k + 1}..${r}]: hai đoạn không chung đống nào.`,
+          );
+        } else if (
+          len >= 3 &&
+          old !== INF &&
+          cand !== old &&
+          (better ? !askedUpd : !askedKeep)
+        ) {
+          const ok = attachPredict(
+            steps,
+            `Đoạn [${l}..${r}], thử $k = ${k}$. Sau bước này \`dp[${l}][${r}]\` bằng mấy?`,
+            String(dp[l][r]),
+            [String(better ? old : cand), String(left + right), String(cand + s)],
+            better ? 0 : 3,
+            `cand = ${left} + ${right} + ${s} = ${cand}; ` +
+              (better ? `${cand} < ${fmt(old)} nên cập nhật.` : `${cand} ≥ ${fmt(old)} nên giữ nguyên.`),
+          );
+          if (better) askedUpd = ok;
+          else askedKeep = ok;
+        }
       }
     }
     // Tổng kết một đường chéo

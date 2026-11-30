@@ -101,8 +101,38 @@ for (let id = 2; id <= 15; id++) {
 }
 const eid = (c: number): string => `${Math.floor(c / 2)}-${c}`;
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * (trả về false) nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn
+ * dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): boolean {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return false;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return false;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+  return true;
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
+  let askedApply = false;
+  let askedPartial = false;
+  let askedPush = false;
+  let askedGetFull = false;
   const st = Array<number>(32).fill(0);
   const lz = Array<number>(32).fill(0);
   const real = [...A0];
@@ -248,6 +278,19 @@ function buildTrace(): TraceStep[] {
             ? 'Nút này là lá nên nhãn không bao giờ phải đẩy tiếp.'
             : 'Dừng ở đây, không đi xuống các con, nhờ vậy tiết kiệm thời gian.'),
       );
+      if (!askedApply && l < r) {
+        const len = r - l + 1;
+        askedApply = attachPredict(
+          steps,
+          `Gọi \`update\` tại nút ${id} (đoạn ${seg(id)}) với [u, v] = [${u}, ${v}], x = ${x}. ` +
+            `Sau bước này \`st[${id}]\` bằng mấy?`,
+          String(st[id]),
+          [String(before + x), String(before), String(before + x * (len + 1))],
+          2,
+          `Đoạn nằm trọn nên apply: st[${id}] = ${before} + ${x} × ${len} = ${st[id]} ` +
+            '(mỗi phần tử của đoạn đều được cộng x).',
+        );
+      }
       calls.pop();
       return;
     }
@@ -259,6 +302,21 @@ function buildTrace(): TraceStep[] {
           ? `Trước đó gọi push, nhưng lz[${id}] = 0 nên không có gì để đẩy.`
           : `Trước đó gọi push để đẩy lz[${id}] = ${lz[id]} xuống con.`),
     );
+    if (!askedPartial && depthOf[id] === 2) {
+      const kinds = [
+        'Không giao: quay lui ngay',
+        'Nằm trọn: apply rồi dừng',
+        'Giao một phần: push rồi xuống hai con',
+      ];
+      askedPartial = attachPredict(
+        steps,
+        `Gọi \`update\` tại nút ${id} (đoạn ${seg(id)}) với [u, v] = [${u}, ${v}]. Nút này rơi vào trường hợp nào?`,
+        kinds[2],
+        kinds,
+        1,
+        `Đoạn ${seg(id)} giao [${u}, ${v}] nhưng có phần tử nằm ngoài, nên phải xuống hai con.`,
+      );
+    }
     const m = Math.floor((l + r) / 2);
     update(2 * id, l, m, u, v, x);
     update(2 * id + 1, m + 1, r, u, v, x);
@@ -306,6 +364,18 @@ function buildTrace(): TraceStep[] {
         `Đoạn ${seg(id)} nằm trọn trong [${u}, ${v}]: lấy luôn st[${id}] = ${st[id]}` +
           (lz[id] !== 0 ? `. Giá trị này đã gồm phần cộng ${lz[id]} của nhãn nên không cần đẩy.` : '.'),
       );
+      if (!askedGetFull && lz[id] !== 0) {
+        const len = r - l + 1;
+        const raw = st[id] - lz[id] * len;
+        askedGetFull = attachPredict(
+          steps,
+          `Gọi \`get\` tại nút ${id} (đoạn ${seg(id)}) với [u, v] = [${u}, ${v}]. Lời gọi này trả về mấy?`,
+          String(st[id]),
+          [String(raw), String(st[id] + lz[id] * len), String(raw + lz[id])],
+          0,
+          `Đoạn nằm trọn nên trả về st[${id}] = ${st[id]}; st đã gồm phần cộng của nhãn lz[${id}].`,
+        );
+      }
       calls.pop();
       return st[id];
     }
@@ -323,6 +393,21 @@ function buildTrace(): TraceStep[] {
         `Sắp đi xuống con của nút ${id}, nhưng nút này còn nhãn lz = ${t} nên hai con ` +
           `${2 * id}, ${2 * id + 1} đang giữ tổng cũ. Phải đẩy nhãn xuống trước khi dùng chúng.`,
       );
+      if (!askedPush) {
+        askedPush = attachPredict(
+          steps,
+          `Gọi \`get\` tại nút ${id} (đoạn ${seg(id)}) với [u, v] = [${u}, ${v}]. Bước kế tiếp là gì?`,
+          `Đẩy lz[${id}] = ${t} xuống hai con`,
+          [
+            `Lấy luôn st[${id}] = ${st[id]}`,
+            'Xuống hai con, không cần đẩy nhãn',
+            'Trả về 0',
+          ],
+          3,
+          `Đoạn ${seg(id)} chỉ giao một phần nên phải xuống con; lz[${id}] ≠ 0 nên ` +
+            'push đẩy nhãn trước để tổng ở con đúng.',
+        );
+      }
       for (const [c, cl, cr] of [
         [2 * id, l, m0],
         [2 * id + 1, m0 + 1, r],

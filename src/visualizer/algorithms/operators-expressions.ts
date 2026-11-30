@@ -25,6 +25,27 @@ int main() {
 
 const NAMES = ['n', 'tram', 'chuc', 'dv', 't', 'u', 'a'];
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
+/** Số thực viết kiểu Việt Nam, tối đa 2 chữ số thập phân: 4.72 → "4,72". */
+const real = (x: number): string => String(Math.round(x * 100) / 100).replace('.', ',');
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -91,6 +112,16 @@ function buildTrace(): TraceStep[] {
     `tram = ${n} / 100 = ${tram}`,
     { written: 'tram', read: ['n'] },
   );
+  // Điểm dừng: chia nguyên lần đầu (nhiễu: chia thực, làm tròn, nhầm với %).
+  askNext(
+    steps[steps.length - 1],
+    `\`n = ${n}\`. Lệnh \`int tram = n / 100;\` sắp chạy. \`tram\` bằng mấy?`,
+    String(tram),
+    [real(n / 100), String(Math.round(n / 100)), String(n % 100)],
+    1,
+    `n và 100 đều là số nguyên nên ${n} / 100 là chia nguyên: lấy phần nguyên ` +
+      `${tram}, bỏ phần lẻ chứ không làm tròn.`,
+  );
 
   const q = Math.trunc(n / 10);
   snap(
@@ -109,6 +140,16 @@ function buildTrace(): TraceStep[] {
     `chuc = ${q} % 10 = ${chuc}`,
     { written: 'chuc' },
   );
+  // Điểm dừng: phép % (nhiễu: lấy thương, chia thực, nhầm % là phần trăm).
+  askNext(
+    steps[steps.length - 1],
+    `Đã có \`n / 10 = ${q}\`. Máy tính tiếp \`${q} % 10\`. \`chuc\` bằng mấy?`,
+    String(chuc),
+    [String(Math.trunc(q / 10)), real(q / 10)],
+    2,
+    `% là phép lấy phần dư: ${q} = ${Math.trunc(q / 10)} × 10 + ${chuc}, nên ` +
+      `${q} % 10 = ${chuc}. Thương ${Math.trunc(q / 10)} là kết quả của phép /, không phải %.`,
+  );
 
   const dv = n % 10;
   val.dv = String(dv);
@@ -125,6 +166,19 @@ function buildTrace(): TraceStep[] {
     'Phép nhân được ưu tiên hơn phép cộng, nên máy tính 3 × 4 = 12 trước.',
     '2 + 3 * 4 = 2 + 12',
   );
+  // Điểm dừng: thứ tự ưu tiên (nhiễu: tính từ trái sang phải).
+  {
+    const [p, q2, r] = [2, 3, 4];
+    askNext(
+      steps[steps.length - 1],
+      `Lệnh \`int t = ${p} + ${q2} * ${r};\` sắp chạy. Máy tính phép nào trước?`,
+      `\`${q2} * ${r}\` = ${q2 * r}`,
+      [`\`${p} + ${q2}\` = ${p + q2}`, 'Không tính được: máy báo lỗi vì thiếu ngoặc'],
+      0,
+      'Phép nhân, chia, % được ưu tiên hơn cộng, trừ, giống quy tắc trong toán. ' +
+        'Chỉ khi cùng mức ưu tiên máy mới tính từ trái sang phải.',
+    );
+  }
   val.t = '14';
   snap(
     L('int t = 2 + 3 * 4;'),
@@ -188,6 +242,30 @@ function buildTrace(): TraceStep[] {
       `a = ${old} ${sym[op.needle]} = ${a}`,
       { written: 'a', read: [] },
     );
+    // Điểm dừng: gán gộp *= (nhiễu: hiểu thành += hoặc gán thẳng).
+    if (op.needle === 'a *= 2;') {
+      askNext(
+        steps[steps.length - 1],
+        `\`a\` đang là ${old}. Lệnh \`a *= 2;\` sắp chạy. Sau lệnh này \`a\` bằng mấy?`,
+        String(a),
+        [String(old + 2), '2', String(old)],
+        2,
+        `a *= 2 nghĩa là a = a * 2: lấy a cũ (${old}) nhân 2 được ${a}. ` +
+          'Nó không phải cộng thêm 2, cũng không gán a bằng 2.',
+      );
+    }
+    // Điểm dừng: gán gộp %= (nhiễu: chia thực, chia nguyên, quên cập nhật).
+    if (op.needle === 'a %= 3;') {
+      askNext(
+        steps[steps.length - 1],
+        `\`a\` đang là ${old}. Lệnh \`a %= 3;\` sắp chạy. Sau lệnh này \`a\` bằng mấy?`,
+        String(a),
+        [real(old / 3), String(old - 3), String(old)],
+        0,
+        `a %= 3 nghĩa là a = a % 3, lấy phần dư khi chia ${old} cho 3: ` +
+          `${old} = ${Math.trunc(old / 3)} × 3 + ${a}, nên a = ${a}.`,
+      );
+    }
   }
 
   const out = `${tram}${chuc}${dv} ${val.t} ${val.u} ${a}`;

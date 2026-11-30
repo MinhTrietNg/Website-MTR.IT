@@ -32,6 +32,24 @@ vector<int> slidingMin(const vector<int>& a, int k) {
 const A = [4, 2, 12, 3, 8, 5, 7, 1, 6, 9];
 const K = 3;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 /** Đánh dấu riêng cho một bước. */
 interface Marks {
   /** Chỉ số đang so sánh với a[i] (dq.back()). */
@@ -142,6 +160,15 @@ function buildTrace(): TraceStep[] {
     {},
   );
 
+  /** Bước vừa chụp; chỉ trả về khi bước liền trước chưa có câu hỏi. */
+  const askable = (): TraceStep | null =>
+    steps.length >= 2 && !steps[steps.length - 2].predict ? steps[steps.length - 1] : null;
+  let askedCmp = false;
+  let askedKeep = false;
+  let askedPopFront = false;
+  let askedNoPop = false;
+  let popFrontSeen = false;
+
   for (i = 0; i < n; i++) {
     const lo = i - K + 1;
     snap(
@@ -153,24 +180,62 @@ function buildTrace(): TraceStep[] {
     );
 
     // Bật đầu: chỉ số quá cũ.
+    let frontPops = 0;
     while (dq.length > 0 && dq[0] <= i - K) {
+      const back = dq[dq.length - 1];
       const j = dq.shift() as number;
+      frontPops++;
       snap(
         L('dq.pop_front()'),
         `dq.front() = ${j} ≤ i - k = ${i - K}: chỉ số ${j} đã rời cửa sổ [${lo}, ${i}], ` +
           `nên a[${j}] = ${A[j]} không còn được tính dù nó nhỏ. Bật khỏi đầu deque.`,
         { window: true, popped: j },
       );
+      // Điểm dừng: lần đầu bật đầu (nhiễu: giữ vì đang là min, bật nhầm đầu cuối).
+      const st = askable();
+      if (!askedPopFront && frontPops === 1 && st) {
+        askedPopFront = true;
+        askNext(
+          st,
+          `\`i = ${i}\`, \`k = ${K}\`, đầu deque là chỉ số ${j}. Vòng \`while\` bật đầu ` +
+            'kiểm `dq.front() <= i - k`. Chuyện gì xảy ra?',
+          `Bật chỉ số ${j} khỏi đầu deque`,
+          [
+            `Giữ chỉ số ${j} vì a[${j}] = ${A[j]} đang nhỏ nhất`,
+            ...(back !== j ? [`Bật chỉ số ${back} khỏi cuối deque`] : []),
+          ],
+          0,
+          `${j} ≤ ${i} - ${K} = ${i - K} nên chỉ số ${j} nằm ngoài cửa sổ ` +
+            `[${lo}, ${i}]. Dù a[${j}] nhỏ, nó không còn thuộc cửa sổ nên phải bật.`,
+        );
+      }
     }
+    if (frontPops > 0) popFrontSeen = true;
     if (dq.length > 0 && i >= K) {
       snap(
         L('dq.front() <= i - k'),
         `dq.front() = ${dq[0]} > i - k = ${i - K}: phần tử đầu vẫn nằm trong cửa sổ, không bật đầu.`,
         { window: true },
       );
+      // Điểm dừng: không bật đầu, gặp sau khi đã có lần bật đầu (nhiễu: lệch 1 ở biên).
+      const st = askable();
+      if (!askedNoPop && popFrontSeen && frontPops === 0 && st) {
+        askedNoPop = true;
+        askNext(
+          st,
+          `\`i = ${i}\`, \`k = ${K}\`, đầu deque là chỉ số ${dq[0]}. Vòng \`while\` bật ` +
+            'đầu kiểm `dq.front() <= i - k`. Chuyện gì xảy ra?',
+          `Không bật, giữ chỉ số ${dq[0]} ở đầu`,
+          [`Bật chỉ số ${dq[0]} khỏi đầu deque`, 'Bật hết deque vì cửa sổ đã trượt'],
+          2,
+          `Cửa sổ là [${lo}, ${i}] và ${dq[0]} ≥ ${lo}, tức ${dq[0]} > i - k = ${i - K}. ` +
+            'Chỉ số đầu vẫn trong cửa sổ nên giữ lại.',
+        );
+      }
     }
 
     // Bật cuối: phần tử kém hơn a[i].
+    let backPops = 0;
     while (dq.length > 0 && A[dq[dq.length - 1]] >= A[i]) {
       const j = dq[dq.length - 1];
       snap(
@@ -178,7 +243,26 @@ function buildTrace(): TraceStep[] {
         `So sánh cuối deque: a[${j}] = ${A[j]} ≥ a[${i}] = ${A[i]}.`,
         { window: true, cmp: j },
       );
+      // Điểm dừng: lần đầu điều kiện bật cuối đúng (nhiễu: giữ vì vào trước, bật đầu).
+      const st = askable();
+      if (!askedCmp && st) {
+        askedCmp = true;
+        askNext(
+          st,
+          `\`a[${i}] = ${A[i]}\`, cuối deque là chỉ số ${j}. Vòng \`while\` bật cuối ` +
+            'kiểm `a[dq.back()] >= a[i]`. Kết quả?',
+          `Đúng (${A[j]} ≥ ${A[i]}): sắp bật ${j} khỏi cuối`,
+          [
+            `Sai: giữ ${j} vì nó vào trước`,
+            `Chỉ số ${j} đã cũ, bật khỏi đầu deque`,
+          ],
+          1,
+          `a[${j}] = ${A[j]} ≥ a[${i}] = ${A[i]} nên điều kiện đúng. a[${i}] nhỏ hơn ` +
+            `hoặc bằng và ở lại lâu hơn, nên ${j} không bao giờ còn là min.`,
+        );
+      }
       dq.pop();
+      backPops++;
       snap(
         L('dq.pop_back()'),
         `Bật ${j} khỏi cuối: a[${i}] = ${A[i]} vừa nhỏ hơn hoặc bằng vừa ở lại cửa sổ lâu hơn, ` +
@@ -193,6 +277,21 @@ function buildTrace(): TraceStep[] {
         `a[${j}] = ${A[j]} < a[${i}] = ${A[i]}: phần tử cuối nhỏ hơn nên giữ lại, dừng bật cuối.`,
         { window: true, cmp: j },
       );
+      // Điểm dừng: lần đầu dừng bật cuối sau khi đã bật ít nhất một chỉ số.
+      const st = askable();
+      if (!askedKeep && backPops > 0 && st) {
+        askedKeep = true;
+        askNext(
+          st,
+          `Vừa bật một chỉ số khỏi cuối. \`a[${i}] = ${A[i]}\`. Vòng \`while\` bật cuối ` +
+            'kiểm tiếp `a[dq.back()] >= a[i]`. Chuyện gì xảy ra?',
+          `Dừng bật cuối, giữ chỉ số ${j}`,
+          [`Bật tiếp chỉ số ${j}`, `Deque rỗng, đẩy ${i} vào`],
+          2,
+          `Cuối deque giờ là ${j} với a[${j}] = ${A[j]} < ${A[i]}: điều kiện sai nên ` +
+            `vòng while dừng. ${j} vẫn có thể là min sau này.`,
+        );
+      }
     }
 
     dq.push(i);

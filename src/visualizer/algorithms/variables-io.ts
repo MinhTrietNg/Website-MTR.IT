@@ -30,6 +30,24 @@ interface Slot {
 
 const ALL = ['tuoi', 'diem', 'lop', 'a', 'tongInt', 'x', 'tongLL'];
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -49,6 +67,12 @@ function buildTrace(): TraceStep[] {
     if (!s) throw new Error(name);
     s.value = value;
   };
+  const valOf = (name: string): string => {
+    const s = mem.find((m) => m.name === name);
+    if (!s) throw new Error(name);
+    return s.value;
+  };
+  const last = (): TraceStep => steps[steps.length - 1];
 
   /** written: ô vừa ghi; read: ô vừa đọc; bad: ô giữ giá trị sai. */
   const snap = (
@@ -130,6 +154,22 @@ function buildTrace(): TraceStep[] {
     'cin bỏ qua dấu cách rồi đọc tiếp 8.75 vào diem. Vì diem là double nên giữ được cả phần .75.',
     { written: ['diem'] },
   );
+  // Điểm dừng: cin đọc số thực (nhiễu: cắt phần lẻ, làm tròn, đọc cả phần sau).
+  {
+    const d = valOf('diem');
+    const num = Number(d);
+    askNext(
+      last(),
+      `Người dùng gõ \`${valOf('tuoi')} ${d} A\`, \`tuoi\` đã nhận ${valOf('tuoi')}. ` +
+        'cin đọc tiếp vào ' +
+        '`diem` (kiểu `double`). Sau đó `diem` bằng mấy?',
+      d,
+      [String(Math.trunc(num)), String(Math.round(num)), `${d} A`],
+      3,
+      `double chứa được số có phần thập phân nên giữ nguyên ${d}. cin dừng ở ` +
+        'dấu cách, phần sau để dành cho biến kế tiếp.',
+    );
+  }
   setVal('lop', 'A');
   snap(
     cinLine,
@@ -142,6 +182,24 @@ function buildTrace(): TraceStep[] {
     'Lệnh gán chạy vế phải trước: đọc tuoi đang là 13, cộng 1 được 14.',
     { read: ['tuoi'] },
   );
+  // Điểm dừng: lệnh gán tự tham chiếu (nhiễu: hiểu = là "bằng nhau").
+  {
+    const t = Number(valOf('tuoi'));
+    askNext(
+      last(),
+      `\`tuoi\` đang là ${t}. Lệnh \`tuoi = tuoi + 1;\` sắp chạy. ` +
+        'Máy làm gì trước tiên?',
+      `Tính vế phải: ${t} + 1 = ${t + 1}`,
+      [
+        `Báo sai vì ${t} không bằng ${t} + 1`,
+        'Ghi 1 vào tuoi',
+        `Ghi ${t} vào tuoi rồi dừng`,
+      ],
+      1,
+      'Dấu = trong C++ là phép gán: tính vế phải trước rồi ghi kết quả vào biến ' +
+        'bên trái. Nó không phải câu hỏi "có bằng nhau không".',
+    );
+  }
   setVal('tuoi', '14');
   snap(
     L('tuoi = tuoi + 1;'),
@@ -169,6 +227,28 @@ function buildTrace(): TraceStep[] {
       'Máy không hề báo lỗi, đó là chỗ nguy hiểm.',
     { bad: ['tongInt'] },
   );
+  // Điểm dừng: tràn số int. Tràn int có dấu là hành vi không xác định nên chỉ hỏi
+  // định tính "có còn đúng không", không bắt tính ra con số cụ thể.
+  {
+    const av = Number(valOf('a'));
+    const got = valOf('tongInt');
+    // Giá trị lớn nhất của int 4 byte.
+    const INT_MAX = 2 ** 31 - 1;
+    const dung = got === String(2 * av);
+    const coDung = 'Có, máy tự đổi sang kiểu rộng hơn cho vừa';
+    const khongDung = 'Không: int không chứa nổi nên tongInt ra số sai';
+    askNext(
+      last(),
+      `\`a = ${av}\` (int). Phép \`a + a\` đúng ra là ${2 * av}, lớn hơn ` +
+        `$2^{31} - 1 = ${INT_MAX}$. \`tongInt\` có giữ đúng ${2 * av} không?`,
+      dung ? coDung : khongDung,
+      [coDung, khongDung, 'Có, vì a vẫn nằm trong sức chứa của int'],
+      2,
+      'Đây là tràn số: kết quả vượt sức chứa của int nên tongInt bị sai. Chuẩn C++ ' +
+        `không hứa sẽ ra số nào; trên máy thường dùng nó ra ${got}. Máy không báo ` +
+        'lỗi nên em phải tự chọn long long.',
+    );
+  }
 
   declare('x', 'long long', 8, '2000000000');
   snap(
@@ -191,6 +271,26 @@ function buildTrace(): TraceStep[] {
     'cout in lần lượt tuoi, dấu cách, diem, dấu cách, lop rồi xuống dòng: màn hình hiện 14 8.75 A.',
     { read: ['tuoi', 'diem', 'lop'] },
   );
+  // Điểm dừng: dòng in đầu tiên (nhiễu: quên tuoi đã đổi, quên dấu cách, in tên biến).
+  {
+    const tu = valOf('tuoi');
+    const di = valOf('diem');
+    const lo = valOf('lop');
+    askNext(
+      last(),
+      'Lệnh `cout << tuoi << " " << diem << " " << lop` sắp chạy. ' +
+        'Dòng nào được in ra?',
+      screen[screen.length - 1],
+      [
+        `${Number(tu) - 1} ${di} ${lo}`,
+        `${tu}${di}${lo}`,
+        'tuoi diem lop',
+      ],
+      0,
+      `In giá trị hiện tại của từng biến: tuoi đã được tăng lên ${tu}. ` +
+        'Các chuỗi " " nằm giữa mới tạo ra dấu cách.',
+    );
+  }
   screen.push('-294967296');
   snap(
     L('cout << tongInt'),

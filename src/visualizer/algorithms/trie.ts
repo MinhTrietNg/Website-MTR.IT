@@ -102,6 +102,24 @@ const wEdge = (p: string): string => `${wid(p.slice(0, -1))}>${p}`;
 const bEdge = (p: string): string => `${bid(p.slice(0, -1))}>${p}`;
 const bits = (x: number): string => x.toString(2).padStart(B, '0');
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
   // Trie chữ cài bằng mảng con như code C++; nhớ thêm tiền tố của mỗi nút để vẽ.
@@ -154,6 +172,14 @@ function buildTrace(): TraceStep[] {
     }
     steps.push({ line, description, nodes: ns, edges: es, badges, structures, variables: { ...vars } });
   };
+  /** Bước vừa chụp; chỉ trả về khi bước liền trước chưa có câu hỏi. */
+  const askable = (): TraceStep | null =>
+    steps.length >= 2 && !steps[steps.length - 2].predict ? steps[steps.length - 1] : null;
+  let askedReuse = false;
+  let askedCount = false;
+  let askedMiss = false;
+  let askedGreedy = false;
+  let askedForced = false;
 
   snap(
     L('int nxt[MAXN]'),
@@ -197,6 +223,21 @@ function buildTrace(): TraceStep[] {
           : `Nút ${u} của tiền tố "${p}" đã có sẵn (dùng chung với từ trước), nên chỉ đi xuống và tăng ` +
               `cnt[${u}] lên ${cnt[u]}.`,
       );
+      // Điểm dừng: lần đầu đi vào nút có sẵn (nhiễu: tạo nút trùng, quên tăng cnt).
+      const st = askable();
+      if (!askedReuse && !created && st) {
+        askedReuse = true;
+        askNext(
+          st,
+          `Chèn "${s}": đang ở nút ${prev} (tiền tố "${wPre[prev]}"), ký tự kế là ` +
+            `'${ch}'. Chuyện gì xảy ra?`,
+          `Đi xuống nút có sẵn ${u}, cnt[${u}] = ${cnt[u]}`,
+          [`Tạo nút mới cho '${ch}'`, `Đi xuống nút có sẵn ${u}, cnt[${u}] = ${cnt[u] - 1}`],
+          1,
+          `nxt[${prev}][${c}] khác 0 vì từ trước đã tạo cạnh '${ch}', nên dùng chung nút ` +
+            `${u}. cnt[u]++ vẫn chạy vì thêm một từ đi qua tiền tố "${p}".`,
+        );
+      }
     }
     ed[u]++;
     inserted.push(s);
@@ -224,6 +265,21 @@ function buildTrace(): TraceStep[] {
           L('return 0;  // hết nhánh'),
           `Nút ${u} (tiền tố "${wPre[u]}") không có con theo '${ch}', nên không từ nào bắt đầu bằng "${pre}". Trả về 0.`,
         );
+        // Điểm dừng: lần đầu hết nhánh khi tìm (nhiễu: tạo nút như insert, trả cnt nút cha).
+        const st = askable();
+        if (!askedMiss && st) {
+          askedMiss = true;
+          askNext(
+            st,
+            `countPrefix("${p}"): đang ở nút ${u} (tiền tố "${wPre[u]}"), ký tự kế ` +
+              `là '${ch}'. Chuyện gì xảy ra?`,
+            `Không có cạnh '${ch}': trả về 0`,
+            [`Tạo nút mới cho '${ch}' rồi đi tiếp`, `Trả về cnt[${u}] = ${cnt[u]}`],
+            2,
+            `nxt[${u}]['${ch}' - 'a'] = 0 nên u thành 0 và hàm trả về 0 ngay. Hàm tìm ` +
+              'chỉ đọc trie, không tạo nút như insert.',
+          );
+        }
         result = 0;
         break;
       }
@@ -249,6 +305,22 @@ function buildTrace(): TraceStep[] {
         `Dừng ở nút ${u}: cnt[${u}] = ${result} là số từ đi qua nút này, tức có ${result} từ bắt đầu bằng ` +
           `"${p}" (${below.join(', ')}). Không cần duyệt cây con.`,
       );
+      // Điểm dừng: lần đầu trả kết quả (nhiễu: dùng ed thay cnt, dùng cnt nút cha).
+      const st = askable();
+      if (!askedCount && st) {
+        askedCount = true;
+        const parent = nxt.findIndex((row) => row.includes(u));
+        askNext(
+          st,
+          `countPrefix("${p}") đã đi hết "${p}", đang ở nút ${u}. ` +
+            '`return cnt[u];` trả về mấy?',
+          String(result),
+          [String(ed[u]), String(cnt[parent])],
+          0,
+          `cnt[${u}] đếm số từ đã đi qua nút ${u} khi chèn, đúng bằng số từ có tiền tố ` +
+            `"${p}". ed[${u}] = ${ed[u]} chỉ đếm từ kết thúc đúng tại nút này.`,
+        );
+      }
       const naive = inserted.filter((w) => w.startsWith(p)).length;
       if (naive !== result) throw new Error('countPrefix sai');
     }
@@ -314,6 +386,7 @@ function buildTrace(): TraceStep[] {
         .split('')
         .map((ch, i) => ({ label: String(B - 1 - i), value: ch, state: i === B - 1 - k ? 'active' : 'default' }));
       hot[bid(bPre[u])] = 'visited';
+      const oldRes = res;
       if (bt[u][want]) {
         res |= 1 << k;
         u = bt[u][want];
@@ -325,6 +398,21 @@ function buildTrace(): TraceStep[] {
           `Bit ${k} của x là ${b} và có nhánh ${want}, nên đi sang đó. Bit ${k} của x XOR y bằng 1, ` +
             `res = ${bits(res)} = ${res}.`,
         );
+        // Điểm dừng: lần đầu đi được nhánh ngược (nhiễu: đi cùng bit, cộng 1 thay vì 2^k).
+        const st = askable();
+        if (!askedGreedy && st) {
+          askedGreedy = true;
+          askNext(
+            st,
+            `maxXor(${x}): x = ${bits(x)}, xét bit k = ${k} (bit của x là ${b}), ` +
+              `res = ${oldRes}. Đi nhánh nào và res thành mấy?`,
+            `Nhánh ${want}, res = ${res}`,
+            [`Nhánh ${b}, res = ${oldRes}`, `Nhánh ${want}, res = ${oldRes | 1}`],
+            2,
+            `Nút hiện tại có nhánh ${want} (ngược bit x) nên đi sang đó để bit ${k} của ` +
+              `x XOR y bằng 1. Bit k có giá trị $2^{${k}} = ${1 << k}$, nên res = ${res}.`,
+          );
+        }
       } else {
         u = bt[u][b];
         hot[bid(bPre[u])] = 'active';
@@ -335,6 +423,21 @@ function buildTrace(): TraceStep[] {
           `Bit ${k} của x là ${b} nhưng không có nhánh ${want}, nên buộc đi nhánh ${b}. Bit ${k} của kết quả là 0, ` +
             `res giữ nguyên ${res}.`,
         );
+        // Điểm dừng: lần đầu không có nhánh ngược (nhiễu: vẫn cộng bit, dừng sớm).
+        const st = askable();
+        if (!askedForced && st) {
+          askedForced = true;
+          askNext(
+            st,
+            `maxXor(${x}): x = ${bits(x)}, xét bit k = ${k} (bit của x là ${b}), ` +
+              `res = ${oldRes}. Đi nhánh nào và res thành mấy?`,
+            `Nhánh ${b}, res = ${res}`,
+            [`Nhánh ${want}, res = ${oldRes | (1 << k)}`, `Dừng, trả về ${oldRes}`],
+            0,
+            `Nút hiện tại không có nhánh ${want} nên buộc đi nhánh ${b}: bit ${k} của ` +
+              `x XOR y là 0, res giữ ${res}. Vẫn phải đi tiếp tới bit 0.`,
+          );
+        }
       }
     }
     const y = parseInt(bPre[u], 2);

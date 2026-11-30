@@ -63,6 +63,24 @@ const show = (ch: string): string => (ch === '\0' ? '∅' : ch);
 /** Cắt xâu cho vừa ô (tối đa 4 ký tự). */
 const fit = (t: string): string => (t.length <= 4 ? t : `${t.slice(0, 3)}…`);
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 /** Đánh dấu riêng cho một bước của phần dựng mảng hậu tố. */
 interface SaMarks {
   /** Hàng thứ tự đang là pn thay vì p. */
@@ -98,6 +116,7 @@ function buildTrace(): TraceStep[] {
   let pn: number[] = [];
   let k = 0;
   let cls = 0;
+  let askedSame = false;
 
   /** Đoạn độ dài len bắt đầu ở i, dừng sau ký tự canh. */
   const piece = (i: number, len: number): string => {
@@ -207,6 +226,20 @@ function buildTrace(): TraceStep[] {
       'Cùng ký tự thì cùng lớp, ký tự nhỏ hơn thì lớp nhỏ hơn.',
     { classDone: true },
   );
+  // Điểm dừng: số lớp ban đầu (nhiễu: quên ký tự canh, đếm vị trí thay vì ký tự).
+  {
+    const st = steps[steps.length - 1];
+    askNext(
+      st,
+      `p đã sắp ${n} vị trí theo ký tự. Vòng for tăng \`cls\` mỗi khi ` +
+        '`s[p[i]] != s[p[i - 1]]`. Xong vòng, `cls` bằng mấy?',
+      String(cls),
+      [String(new Set(WORD).size), String(n), String(WORD.length)],
+      3,
+      `cls đếm số ký tự khác nhau trong xâu đã thêm ∅: ${[...new Set(s)].map(show).join(', ')}, ` +
+        `tức ${cls} lớp. Ký tự canh ∅ cũng là một lớp riêng.`,
+    );
+  }
 
   for (k = 1; k < n; k <<= 1) {
     snapSa(
@@ -222,6 +255,21 @@ function buildTrace(): TraceStep[] {
         `có nửa sau là p[i]. Vậy pn = [${pn.join(', ')}] đã sắp theo nửa sau.`,
       { showPn: true, showPair: true },
     );
+    // Điểm dừng: vòng nhân đôi đầu tiên, ở hạng cần vòng quanh (nhiễu: quên + n, cộng k).
+    const wrapAt = p.findIndex((v) => v < k);
+    if (k === 1 && wrapAt >= 0) {
+      const v = p[wrapAt];
+      askNext(
+        steps[steps.length - 1],
+        `\`k = ${k}\`, \`n = ${n}\`. Lệnh \`pn[i] = (p[i] - k + n) % n\` chạy cho mọi i. ` +
+          `Ở hạng i = ${wrapAt} có \`p[i] = ${v}\`; \`pn[i]\` bằng mấy?`,
+        String(pn[wrapAt]),
+        [String(v - k), String((v + k) % n), String(v)],
+        1,
+        `${v} - ${k} + ${n} = ${v - k + n}, chia ${n} dư ${pn[wrapAt]}. Cộng n trước khi ` +
+          'lấy dư để không ra số âm: vị trí đi vòng về cuối xâu.',
+      );
+    }
     const cntSorted = pn.slice();
     // Sắp ổn định theo nửa đầu (giữ thứ tự nửa sau khi nửa đầu bằng nhau).
     const np: number[] = [];
@@ -253,6 +301,7 @@ function buildTrace(): TraceStep[] {
       const curPair = [c[p[r]], c[(p[r] + k) % n]];
       const prePair = [c[p[r - 1]], c[(p[r - 1] + k) % n]];
       const diff = curPair[0] !== prePair[0] || curPair[1] !== prePair[1];
+      const clsBefore = cls;
       if (diff) cls++;
       cn[p[r]] = cls - 1;
       const a = `(${curPair.join(', ')})`;
@@ -265,6 +314,21 @@ function buildTrace(): TraceStep[] {
           : `i = ${r}: cặp ${a} = ${b}: hai đoạn "${piece(p[r], 2 * k)}" bằng nhau nên chung lớp ${cls - 1}.`,
         { showPair: true, r },
       );
+      // Điểm dừng: lần đầu hai cặp bằng nhau (nhiễu: luôn tăng cls, lấy lớp = hạng, giữ lớp cũ).
+      const prev = steps[steps.length - 2];
+      if (!askedSame && !diff && !prev.predict) {
+        askedSame = true;
+        askNext(
+          steps[steps.length - 1],
+          `\`k = ${k}\`, xét hạng \`i = ${r}\`, đang có \`cls = ${clsBefore}\`. So cặp ` +
+            '(c[p[i]], c[p[i]+k]) với cặp của hạng i - 1. `cn[p[i]]` bằng mấy?',
+          String(cls - 1),
+          [String(clsBefore), String(r), String(c[p[r]])],
+          2,
+          `Hai cặp đều là ${a} nên hai đoạn bằng nhau: cls không tăng và ` +
+            `cn[${p[r]}] = cls - 1 = ${cls - 1}, chung lớp với hạng trước.`,
+        );
+      }
     }
     c = cn.slice();
     const allDiff = cls === n;
@@ -366,6 +430,10 @@ function buildTrace(): TraceStep[] {
   );
 
   let h = 0;
+  // LCP của bước so trước đó (trước khi giảm k), để hỏi về k được giữ lại.
+  let lastH = 0;
+  let askedJ = false;
+  let askedKeepK = false;
   for (let i = 0; i < m; i++) {
     if (rk[i] === m - 1) {
       h = 0;
@@ -381,8 +449,10 @@ function buildTrace(): TraceStep[] {
     }
     const j = sa[rk[i] + 1];
     const start = h;
+    const prevH = lastH;
     while (i + h < m && j + h < m && WORD[i + h] === WORD[j + h]) h++;
     lcp[rk[i]] = h;
+    lastH = h;
     const kept =
       start > 0
         ? `Bắt đầu từ k = ${start} (giữ lại từ bước trước), không so lại ${start} ký tự đầu. `
@@ -396,6 +466,35 @@ function buildTrace(): TraceStep[] {
       h,
       rk[i],
     );
+    const st = steps[steps.length - 1];
+    const free = !steps[steps.length - 2].predict;
+    if (!askedJ && free) {
+      // Điểm dừng: lần so đầu tiên của Kasai (nhiễu: lấy i + 1, nhầm sa với rk).
+      askedJ = true;
+      askNext(
+        st,
+        `Kasai, \`i = ${i}\`: \`j = sa[rk[i] + 1]\` là hậu tố đứng ngay sau hậu tố ` +
+          `${i} trong sa. Nhìn hàng rk và sa, \`j\` bằng mấy?`,
+        String(j),
+        [String(i + 1), ...(i + 1 < m ? [String(sa[i + 1])] : []), String(rk[i] + 1)],
+        0,
+        `rk[${i}] = ${rk[i]}: hậu tố ${i} đứng hạng ${rk[i]}. Hậu tố đứng sau nó ` +
+          `ở hạng ${rk[i] + 1}, tức j = sa[${rk[i] + 1}] = ${j}.`,
+      );
+    } else if (!askedKeepK && start > 0 && free) {
+      // Điểm dừng: lần đầu Kasai giữ lại k (nhiễu: so lại từ 0, giữ nguyên k cũ).
+      askedKeepK = true;
+      askNext(
+        st,
+        `Bước trước khớp được ${prevH} ký tự. Sang \`i = ${i}\`, vòng \`while\` ` +
+          'bắt đầu so từ `k` bằng mấy?',
+        String(start),
+        ['0', String(prevH), String(prevH + 1)],
+        3,
+        `Sau bước trước, lệnh if (k > 0) k-- giảm k từ ${prevH} còn ${start}. ` +
+          'Bỏ ký tự đầu của hậu tố thì phần chung giảm tối đa 1 ký tự.',
+      );
+    }
     if (h > 0) h--;
   }
 

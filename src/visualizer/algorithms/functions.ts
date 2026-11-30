@@ -48,6 +48,24 @@ const Y = 36;
 const P = 15;
 const Q = 28;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 /** Khung của một lời gọi ucln đang chạy. */
 interface Frame {
   call: string;
@@ -83,6 +101,9 @@ function buildTrace(): TraceStep[] {
   const main: Record<string, number | null> = { x: X, y: Y, g: null, h: null };
   let frame: Frame | null = null;
   let sw: SwapFrame | null = null;
+  // Đã gắn câu hỏi cho lần chia đầu tiên / lần đầu a < b hay chưa.
+  let askedMod = false;
+  let askedSmall = false;
 
   const cell = (name: string, v: number | null, state: CellState): BoardCell => ({
     value: `${name} = ${v === null ? '?' : v}`,
@@ -194,6 +215,37 @@ function buildTrace(): TraceStep[] {
           (oa < ob ? ` Vì ${oa} < ${ob} nên vòng này chỉ đổi chỗ a và b.` : ''),
         { a: 'swap', b: 'swap', r: 'swap' },
       );
+      if (!askedMod && oa >= ob) {
+        // Điểm dừng: lần đầu chạy a % b (nhiễu: lấy thương, chia thực, lấy hiệu).
+        askedMod = true;
+        askNext(
+          steps[steps.length - 1],
+          `Trong \`ucln\`: \`a = ${oa}\`, \`b = ${ob}\`, \`b != 0\` nên vào thân while. ` +
+            'Lệnh `int r = a % b;` cho `r` bằng mấy?',
+          String(f.r),
+          [String(Math.trunc(oa / ob)), String(oa - ob), (oa / ob).toFixed(2).replace('.', ',')],
+          2,
+          `% lấy phần dư: ${oa} = ${Math.trunc(oa / ob)} × ${ob} + ${f.r}, nên r = ${f.r}. ` +
+            `Thương ${Math.trunc(oa / ob)} là kết quả của phép /.`,
+        );
+      } else if (!askedSmall && oa < ob) {
+        // Điểm dừng: lần đầu a < b (nhiễu: nghĩ máy tự lấy số lớn chia số nhỏ).
+        askedSmall = true;
+        askNext(
+          steps[steps.length - 1],
+          `Trong \`ucln\`: \`a = ${oa}\`, \`b = ${ob}\`. Sau một vòng while ` +
+            '(`r = a % b; a = b; b = r;`), `a` và `b` bằng mấy?',
+          `a = ${f.a}, b = ${f.b}`,
+          [
+            `a = ${oa}, b = ${ob % oa}`,
+            `a = ${ob}, b = ${ob % oa}`,
+            `a = ${oa}, b = ${ob}`,
+          ],
+          0,
+          `Vì ${oa} < ${ob} nên ${oa} % ${ob} = ${oa}: r = ${oa}. Rồi a = ${ob}, b = ${oa}, ` +
+            'tức vòng này chỉ đổi chỗ a và b, vòng sau mới chia thật.',
+        );
+      }
     }
     snap(
       [L('while (b != 0)'), L('return a;')],
@@ -244,6 +296,17 @@ function buildTrace(): TraceStep[] {
       `b = ${y0} vào hai ô nhớ mới, tách khỏi x và y.`,
     { a: 'swap', b: 'swap' },
   );
+  // Điểm dừng: lời gọi tham trị (nhiễu: tưởng a, b là chính x, y).
+  askNext(
+    steps[steps.length - 1],
+    `\`x = ${x0}\`, \`y = ${y0}\`. main gọi \`doiTri(x, y)\`, hàm khai báo ` +
+      '`void doiTri(int a, int b)`. a và b là gì?',
+    `Hai ô nhớ mới, chép a = ${x0}, b = ${y0}`,
+    ['Tên khác của chính x và y', `Hai ô nhớ mới, a = ${y0}, b = ${x0}`],
+    1,
+    'Không có dấu & nên a, b là tham trị: máy tạo ô nhớ mới và chép giá trị ' +
+      'theo đúng thứ tự đối số. Sửa a, b không chạm tới x, y.',
+  );
   s1.t = s1.a;
   s1.a = s1.b;
   s1.b = s1.t;
@@ -282,6 +345,17 @@ function buildTrace(): TraceStep[] {
     L('// ghi vào x'),
     `a = b nghĩa là x = y. Ô x của main đổi từ ${oldX} thành ${main.x}.`,
     { x: 'swap', y: 'compare' },
+  );
+  // Điểm dừng: ghi qua tham chiếu (nhiễu: nghĩ chỉ đổi bản sao, nghĩ đã đổi xong).
+  askNext(
+    steps[steps.length - 1],
+    `Trong \`hoanDoi\`: \`t = ${s2.t}\`, x của main là ${oldX}, y là ${main.y}. ` +
+      'Lệnh `a = b;` sắp chạy. Sau đó x và y của main bằng mấy?',
+    `x = ${main.x}, y = ${main.y}`,
+    [`x = ${oldX}, y = ${main.y}`, `x = ${main.y}, y = ${oldX}`, `x = ${oldX}, y = ${oldX}`],
+    3,
+    'a là tham chiếu tới x, nên a = b ghi thẳng giá trị của y vào ô x. ' +
+      'y chưa đổi, lệnh b = t ở dòng sau mới ghi vào y.',
   );
   const oldY = main.y;
   main.y = s2.t;

@@ -36,6 +36,24 @@ int main() {
 
 const n = 6;
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -132,6 +150,23 @@ function buildTrace(): TraceStep[] {
     { i: 0, j: null },
   );
 
+  /** Bước vừa chụp; chỉ trả về khi bước liền trước chưa có câu hỏi. */
+  const askable = (): TraceStep | null =>
+    steps.length >= 2 && !steps[steps.length - 2].predict ? steps[steps.length - 1] : null;
+  // Loại bước vừa chụp và ô vừa gỡ, để nhận ra sự kiện cần hỏi.
+  type Kind = 'start' | 'place' | 'remove' | 'dead';
+  let lastKind = 'start' as Kind;
+  let lastRemoved: [number, number] = [-1, -1];
+  // Đọc qua hàm để TypeScript không giữ kiểu đã thu hẹp sau lời gọi đệ quy.
+  const kindNow = (): Kind => lastKind;
+  const removedNow = (): [number, number] => lastRemoved;
+  let askedPlace = false;
+  let askedDead = false;
+  let askedCascade = false;
+  /** Các cột chưa bị khống chế ở hàng r (theo đánh dấu hiện tại). */
+  const freeCols = (r: number): number[] =>
+    Array.from({ length: n }, (_, c) => c).filter((c) => !attacked(r, c));
+
   // Hàng i: trả về true nếu đặt đủ; ghi bước tại mỗi thao tác đặt/gỡ
   const solve = (i: number): boolean => {
     if (i === n) return true;
@@ -145,6 +180,8 @@ function buildTrace(): TraceStep[] {
       // các cột start..j-1 bị cắt nhánh vì đã bị khống chế
       const cut: number[] = [];
       for (let c = start; c < j; c++) if (attacked(i, c)) cut.push(c);
+      const freeNow = freeCols(i);
+      const prevKind = kindNow();
       col.push(j);
       usedCol[j] = d1[i + j] = d2[i - j + n - 1] = true;
       placements++;
@@ -160,7 +197,34 @@ function buildTrace(): TraceStep[] {
         { i, j },
         { active: [i, j], prunedIn: { row: i, upTo: j } },
       );
+      lastKind = 'place';
+      // Điểm dừng: lần đầu vào hàng mới mà phải bỏ qua ít nhất 2 ô bị khống chế
+      // (nhiễu: lấy ô đầu hàng, lấy ô trống thứ hai).
+      const stPlace = askable();
+      if (!askedPlace && prevKind === 'place' && cut.length >= 2 && stPlace) {
+        askedPlace = true;
+        const later = freeNow.find((c) => c > j);
+        askNext(
+          stPlace,
+          `Vừa đặt hậu ở hàng ${i - 1}, gọi \`solve(${i})\`. Vòng for thử j từ 0 và ` +
+            '`continue` qua ô bị khống chế. Hậu hàng ' +
+            `${i} được đặt ở cột nào?`,
+          `Cột ${j}`,
+          [
+            `Cột ${cut[0]}`,
+            ...(later !== undefined ? [`Cột ${later}`] : []),
+            `Cột ${cut[cut.length - 1]}`,
+          ],
+          1,
+          `Cột ${cut.join(', ')} đã bị cột hoặc đường chéo của hậu phía trên khống chế ` +
+            `nên bị bỏ qua. Cột ${j} là ô an toàn đầu tiên tính từ trái.`,
+        );
+      }
       if (solve(i + 1)) return true;
+      // Gỡ hậu ngay sau khi hàng dưới cũng vừa gỡ: quay lui hai tầng liên tiếp.
+      const below = removedNow();
+      const cascade = kindNow() === 'remove' && below[0] === i + 1;
+      const lowFree = freeCols(i + 1).filter((c) => c < below[1]);
       col.pop();
       usedCol[j] = d1[i + j] = d2[i - j + n - 1] = false;
       snap(
@@ -170,9 +234,31 @@ function buildTrace(): TraceStep[] {
         { i, j },
         { removed: [i, j] },
       );
+      lastKind = 'remove';
+      lastRemoved = [i, j];
+      // Điểm dừng: lần đầu quay lui hai tầng (nhiễu: thử lại từ cột 0, bỏ qua dấu x).
+      const stCascade = askable();
+      if (!askedCascade && cascade && stCascade) {
+        askedCascade = true;
+        const wrong: string[] = [];
+        if (lowFree.length > 0) wrong.push(`Đặt hậu ở (${i + 1}, ${lowFree[0]})`);
+        if (below[1] + 1 < n) wrong.push(`Đặt hậu ở (${i + 1}, ${below[1] + 1})`);
+        wrong.push(`Đặt lại hậu ở (${i + 1}, ${below[1]})`);
+        askNext(
+          stCascade,
+          `Vừa gỡ hậu ở (${i + 1}, ${below[1]}). Vòng for của \`solve(${i + 1})\` ` +
+            'thử tiếp các cột bên phải. Bước kế tiếp là gì?',
+          `Gỡ hậu ở (${i}, ${j})`,
+          wrong,
+          2,
+          `Mọi cột sau ${below[1]} ở hàng ${i + 1} đều bị khống chế nên vòng for hết, ` +
+            `solve(${i + 1}) trả về false. Quay lui lên hàng ${i}: gỡ hậu ở (${i}, ${j}).`,
+        );
+      }
       start = j + 1;
     }
     if (!triedAny) {
+      const colFree = Array.from({ length: n }, (_, c) => c).find((c) => !usedCol[c]);
       snap(
         L('return false;'),
         `Hàng ${i}: cả ${n} ô đều bị khống chế, không có cột nào hợp lệ. ` +
@@ -180,6 +266,25 @@ function buildTrace(): TraceStep[] {
         { i, j: null },
         { deadRow: i },
       );
+      lastKind = 'dead';
+      // Điểm dừng: lần đầu gặp hàng chết (nhiễu: đặt vào ô chỉ trống cột, nhảy hàng).
+      const stDead = askable();
+      if (!askedDead && stDead) {
+        askedDead = true;
+        askNext(
+          stDead,
+          `Vừa đặt hậu ở hàng ${i - 1} và gọi \`solve(${i})\`. Nhìn hàng ${i} trên ` +
+            'bàn cờ. Chuyện gì xảy ra?',
+          `solve(${i}) trả về false, quay lui`,
+          [
+            ...(colFree !== undefined ? [`Đặt hậu ở (${i}, ${colFree})`] : []),
+            `Bỏ qua hàng ${i}, gọi solve(${i + 1})`,
+          ],
+          0,
+          `Cả ${n} ô của hàng ${i} đều mang dấu x (bị cột hoặc chéo khống chế) nên ` +
+            `vòng for không đặt được hậu nào. Mỗi hàng phải có đúng một hậu nên phải quay lui.`,
+        );
+      }
     }
     return false;
   };
@@ -194,6 +299,19 @@ function buildTrace(): TraceStep[] {
       : `Không tìm được cách đặt ${n} hậu.`,
     { i: n, j: null },
   );
+  // Điểm dừng: chạm điều kiện dừng i == n (nhiễu: thử hàng không tồn tại, gỡ tiếp).
+  const stEnd = askable();
+  if (ok && kindNow() === 'place' && stEnd) {
+    askNext(
+      stEnd,
+      `Vừa đặt hậu ở hàng ${n - 1} và gọi \`solve(${n})\`. Chuyện gì xảy ra?`,
+      `i == n: trả về true, xong`,
+      [`Thử đặt hậu ở hàng ${n}`, `Gỡ hậu hàng ${n - 1} để tìm cách khác`],
+      1,
+      `Bàn cờ chỉ có hàng 0..${n - 1}. i == ${n} nghĩa là đã đặt đủ ${n} hậu, ` +
+        'true được trả ngược lên mọi tầng đệ quy và dừng ngay.',
+    );
+  }
   return steps;
 }
 

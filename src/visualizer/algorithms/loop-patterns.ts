@@ -30,6 +30,24 @@ int main() {
 /** Dãy vào, đọc dần từng số; không lưu vào mảng. */
 const INPUT = [3, -1, 4, 8, -6];
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -119,6 +137,13 @@ function buildTrace(): TraceStep[] {
       'mn tạm để 0, nó sẽ được gán bằng số đầu tiên.',
   );
 
+  /** Bước vừa chụp; chỉ trả về khi bước liền trước chưa có câu hỏi. */
+  const askable = (): TraceStep | null =>
+    steps.length >= 2 && !steps[steps.length - 2].predict ? steps[steps.length - 1] : null;
+  let askedNegSum = false;
+  let askedNegEven = false;
+  let askedKeepMn = false;
+
   for (i = 0; i < N; i++) {
     a = INPUT[i];
     snap(
@@ -134,7 +159,23 @@ function buildTrace(): TraceStep[] {
       `Cộng dồn: sum = ${oldSum} + ${a < 0 ? `(${a})` : a} = ${sum}.`,
       'sum',
     );
+    // Điểm dừng: lần đầu cộng số âm (nhiễu: bỏ dấu trừ, gán thay vì cộng).
+    const stSum = askable();
+    if (!askedNegSum && a < 0 && stSum) {
+      askedNegSum = true;
+      askNext(
+        stSum,
+        `\`sum = ${oldSum}\`, vừa đọc \`a = ${a}\`. Sau lệnh \`sum += a;\` thì ` +
+          '`sum` bằng mấy?',
+        String(sum),
+        [String(oldSum - a), String(a), String(oldSum)],
+        1,
+        `sum += a nghĩa là sum = sum + a. Cộng một số âm là trừ đi: ` +
+          `${oldSum} + (${a}) = ${sum}.`,
+      );
+    }
     const even = a % 2 === 0;
+    const oldCnt = cnt;
     if (even) cnt++;
     hist.cnt[i] = String(cnt);
     snap(
@@ -144,6 +185,21 @@ function buildTrace(): TraceStep[] {
         : `${a} % 2 = ${a % 2} ≠ 0 nên ${a} là số lẻ, cnt giữ nguyên ${cnt}.`,
       'cnt',
     );
+    // Điểm dừng: lần đầu gặp số âm chẵn (nhiễu: nghĩ số âm không chẵn được).
+    const stCnt = askable();
+    if (!askedNegEven && a < 0 && even && stCnt) {
+      askedNegEven = true;
+      askNext(
+        stCnt,
+        `\`cnt = ${oldCnt}\`, vừa đọc \`a = ${a}\`. Sau dòng ` +
+          '`if (a % 2 == 0) cnt++;` thì `cnt` bằng mấy?',
+        String(cnt),
+        [String(oldCnt), '1'],
+        2,
+        `${a} % 2 = 0 vì ${a} = (${a / 2}) × 2 + 0. Số âm vẫn có thể chẵn, ` +
+          `nên cnt tăng từ ${oldCnt} lên ${cnt}.`,
+      );
+    }
     const oldMn = mn;
     let msg: string;
     if (i === 0) {
@@ -157,6 +213,37 @@ function buildTrace(): TraceStep[] {
     }
     hist.mn[i] = String(mn);
     snap(L('if (i == 0 || a < mn)'), msg, 'mn');
+    const stMn = askable();
+    if (i === 0 && stMn) {
+      // Điểm dừng: số đầu tiên (nhiễu: bỏ qua i == 0, so a với mn = 0 ban đầu).
+      askNext(
+        stMn,
+        `\`i = ${i}\`, \`a = ${a}\`, \`mn\` đang là ${oldMn}. Sau dòng ` +
+          '`if (i == 0 || a < mn) mn = a;` thì `mn` bằng mấy?',
+        `${mn}, vì i == 0 đúng`,
+        // Nhiễu thứ hai: đúng số nhưng sai lý do (so a với mn tạm thời); chỉ dùng
+        // khi a < mn thật sự sai, để không có hai lựa chọn cùng đúng.
+        a < oldMn
+          ? [`${oldMn}, vì ${a} < ${oldMn} sai`]
+          : [`${oldMn}, vì ${a} < ${oldMn} sai`, `${a}, vì ${a} < ${oldMn} đúng`],
+        1,
+        `i == 0 đúng nên cả điều kiện đúng (|| chỉ cần một vế đúng), mn = ${a}. ` +
+          'Nhờ vậy giá trị tạm 0 không bao giờ được so sánh.',
+      );
+    } else if (!askedKeepMn && i > 0 && mn === oldMn && stMn) {
+      // Điểm dừng: lần đầu mn giữ nguyên (nhiễu: cứ gán mn = a, nhầm sang max).
+      askedKeepMn = true;
+      askNext(
+        stMn,
+        `\`i = ${i}\`, \`a = ${a}\`, \`mn = ${oldMn}\`. Sau dòng ` +
+          '`if (i == 0 || a < mn) mn = a;` thì `mn` bằng mấy?',
+        String(mn),
+        [String(a)],
+        0,
+        `i == 0 sai và ${a} < ${oldMn} cũng sai, nên lệnh mn = a không chạy. ` +
+          `mn giữ nguyên ${oldMn}.`,
+      );
+    }
   }
 
   snap(

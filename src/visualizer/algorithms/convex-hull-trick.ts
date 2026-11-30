@@ -76,7 +76,36 @@ function frac(p: number, q: number): string {
   return `${num(p)}/${q} ≈ ${num(v)}`;
 }
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * (trả về false) nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn
+ * dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): boolean {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return false;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return false;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+  return true;
+}
+
 function buildTrace(): TraceStep[] {
+  // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
+  let askedFront = false;
+  let askedBack = false;
+  let askedDp = false;
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -218,6 +247,20 @@ function buildTrace(): TraceStep[] {
         `So hai đường đầu tại x = ${x}: L${l1.j} cho ${num(at(l1, x))} ≤ L${l0.j} cho ${num(at(l0, x))}.`,
         { showY: true, cmp: [l0.j, l1.j] },
       );
+      if (!askedFront) {
+        askedFront = attachPredict(
+          steps,
+          `Vòng \`while\` bỏ đầu so \`dq[1].at(${x})\` với \`dq[0].at(${x})\`. Kết quả và hành động kế tiếp?`,
+          `L${l1.j} ≤ L${l0.j}: bỏ L${l0.j} khỏi đầu`,
+          [
+            `L${l1.j} > L${l0.j}: dừng, giữ L${l0.j}`,
+            `Bỏ L${l1.j} vì nó mới hơn`,
+          ],
+          0,
+          `Tại x = ${x}: L${l1.j} = ${num(at(l1, x))}, L${l0.j} = ${num(at(l0, x))}; ` +
+            'x chỉ tăng nên đường đầu đã thua thì bỏ hẳn.',
+        );
+      }
       dq.shift();
       removed[l0.j] = true;
       snap(
@@ -247,6 +290,18 @@ function buildTrace(): TraceStep[] {
         `Nghĩa là đoạn cuối là a[${best.j + 1}..${i}].`,
       { showY: true, best: best.j, wrote: i },
     );
+    if (!askedDp && best.j !== 0) {
+      const second = dq.length >= 2 ? at(dq[1], x) + x * x + C : v + C;
+      askedDp = attachPredict(
+        steps,
+        `Deque đã ổn định. Sau bước này \`dp[${i}]\` bằng mấy?`,
+        String(dp[i]),
+        [String(v + x * x), String(second), String(v + x + C)],
+        2,
+        `Đường đầu L${best.j} cho ${num(v)} tại x = ${x}, cộng $x^2 + C$ = ${x * x} + ${C} ` +
+          `được ${dp[i]}.`,
+      );
+    }
 
     const dpi = dp[i] as number;
     const nw: Line = { m: -2 * S[i], b: dpi + S[i] * S[i], j: i };
@@ -257,6 +312,16 @@ function buildTrace(): TraceStep[] {
         `Hệ số góc ${num(nw.m)} nhỏ hơn mọi đường trước nên L${i} sẽ nằm cuối deque.`,
       { fresh: i },
     );
+    if (i === n) {
+      attachPredict(
+        steps,
+        `Tạo đường mới L${i} từ \`dp[${i}]\` vừa tính. Hệ số b của L${i} bằng mấy?`,
+        String(nw.b),
+        [String(dpi), String(dpi - S[i] * S[i]), String(dpi + 2 * S[i])],
+        1,
+        `b = dp[${i}] + S[${i}]² = ${dpi} + ${S[i] * S[i]} = ${nw.b}.`,
+      );
+    }
 
     // Bỏ cuối deque.
     for (;;) {
@@ -280,6 +345,23 @@ function buildTrace(): TraceStep[] {
             `bad = false, giữ L${l2.j}.`,
           { cmp: [l1.j, l2.j], fresh: i },
         );
+        if (!askedBack) {
+          askedBack = attachPredict(
+            steps,
+            // Cho sẵn hai hoành độ giao điểm: chỉ hỏi cách đọc `bad`, không bắt nhẩm phân số.
+            `\`bad(L${l1.j}, L${l2.j}, L${i})\`: giao L${l1.j}–L${i} tại x ≈ ` +
+              `${frac(p13, q13).split(' ').pop()}, giao L${l1.j}–L${l2.j} tại x ≈ ` +
+              `${frac(p12, q12).split(' ').pop()}. Kết quả?`,
+            `bad = false: giữ L${l2.j}, dừng bỏ cuối`,
+            [
+              `bad = true: bỏ L${l2.j}`,
+              `bad = true: bỏ L${l1.j}`,
+            ],
+            2,
+            `bad chỉ đúng khi giao (L${l1.j}, L${i}) ≤ giao (L${l1.j}, L${l2.j}). Ở đây giao với ` +
+              `L${i} đến sau, nên giữa hai giao điểm vẫn có đoạn x mà L${l2.j} thấp nhất.`,
+          );
+        }
         break;
       }
       snap(

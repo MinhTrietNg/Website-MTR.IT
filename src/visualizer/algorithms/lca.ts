@@ -63,8 +63,36 @@ const QUERIES: [number, number][] = [
   [7, 2],
 ];
 
+/**
+ * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
+ * đúng được chèn ở vị trí `pos` giữa các lựa chọn nhiễu đã lọc trùng. Bỏ qua
+ * nếu đây là bước đầu, bước liền trước đã có câu hỏi, hoặc còn dưới 2 lựa chọn.
+ */
+function attachPredict(
+  steps: TraceStep[],
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  pos: number,
+  explain?: string,
+): void {
+  const k = steps.length - 1;
+  if (k <= 0 || steps[k - 1].predict) return;
+  const choices = wrong
+    .filter((w, i) => w !== correct && wrong.indexOf(w) === i)
+    .slice(0, 3);
+  choices.splice(Math.min(pos, choices.length), 0, correct);
+  if (choices.length < 2) return;
+  steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
+  // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
+  let askedBuild = false;
+  let askedLift = false;
+  let askedSame = false;
+  let askedDiff = false;
   const adj: number[][] = Array.from({ length: N + 1 }, () => []);
   const parentOf = Array<number>(N + 1).fill(0);
   for (const [u, v] of RAW) {
@@ -173,6 +201,19 @@ function buildTrace(): TraceStep[] {
         `up[${v}][${k}] = up[up[${v}][${k - 1}]][${k - 1}] = up[${mid}][${k - 1}] = ${up[v][k]}, ` +
           `vì nhảy ${1 << k} bước bằng nhảy ${1 << (k - 1)} bước hai lần.`,
       );
+      // Hỏi ở ô đầu tiên có kết quả khác gốc (tránh ô hiển nhiên bằng 1).
+      if (!askedBuild && k === 1 && up[v][k] !== 1) {
+        askedBuild = true;
+        attachPredict(
+          steps,
+          `Ô kế tiếp: \`up[${v}][${k}]\`. Theo công thức đang tô, ô này bằng mấy?`,
+          String(up[v][k]),
+          [String(mid), String(up[up[v][k]][0]), String(v)],
+          1,
+          `up[${v}][${k - 1}] = ${mid}, rồi nhảy tiếp ${1 << (k - 1)} bước từ ${mid}: ` +
+            `up[${mid}][${k - 1}] = ${up[v][k]}.`,
+        );
+      }
     }
   }
   nodeSt = {};
@@ -210,6 +251,18 @@ function buildTrace(): TraceStep[] {
         L('if (diff >> k & 1) u = up[u][k];'),
         `Bit ${k} của diff bằng 1: u = up[${u}][${k}] = ${nu} (nhảy ${1 << k} bước).`,
       );
+      if (!askedLift && diff > 1) {
+        askedLift = true;
+        attachPredict(
+          steps,
+          `Với \`diff = ${diff}\`, vòng \`for k\` đưa u = ${u} lên. Lần nhảy đầu tiên đưa u tới đỉnh nào?`,
+          String(nu),
+          Array.from({ length: LOG }, (_, j) => String(up[u][j])),
+          0,
+          `diff = ${diff} = ${diff.toString(2)}₂, bit thấp nhất bằng 1 là bit ${k}, ` +
+            `nên u = up[${u}][${k}] = ${nu}.`,
+        );
+      }
       u = nu;
     }
     if (u === v) {
@@ -233,6 +286,22 @@ function buildTrace(): TraceStep[] {
           `up[${u}][${k}] = ${a} ≠ up[${v}][${k}] = ${b}, tức tổ tiên thứ ${1 << k} còn khác nhau nên ` +
             `LCA nằm cao hơn. Nhảy cả hai: u = ${a}, v = ${b}.`,
         );
+        if (!askedDiff) {
+          askedDiff = true;
+          attachPredict(
+            steps,
+            `Xét $k = ${k}$ với u = ${u}, v = ${v}. Bước kế tiếp làm gì?`,
+            `Nhảy cả hai: u = ${a}, v = ${b}`,
+            [
+              `Không nhảy vì u, v đã cùng độ sâu`,
+              `Trả về LCA = ${a}`,
+              `Chỉ nhảy u: u = ${a}`,
+            ],
+            2,
+            `up[${u}][${k}] = ${a} khác up[${v}][${k}] = ${b} nên tổ tiên chung còn ở cao hơn; ` +
+              'nhảy cả hai mà vẫn ở dưới LCA.',
+          );
+        }
         u = a;
         v = b;
       } else {
@@ -241,6 +310,21 @@ function buildTrace(): TraceStep[] {
           `up[${u}][${k}] = up[${v}][${k}] = ${a}: nhảy ${1 << k} bước sẽ tới tổ tiên chung ` +
             '(có thể vượt quá LCA) nên không nhảy.',
         );
+        if (!askedSame) {
+          askedSame = true;
+          attachPredict(
+            steps,
+            `Xét $k = ${k}$ với u = ${u}, v = ${v}. Bước kế tiếp làm gì?`,
+            'Không nhảy vì `up[u][k] == up[v][k]`',
+            [
+              `Nhảy cả hai: u = ${a}, v = ${b}`,
+              `Trả về LCA = ${a}`,
+            ],
+            1,
+            `up[${u}][${k}] = up[${v}][${k}] = ${a} là tổ tiên chung nhưng có thể cao hơn LCA, ` +
+              'nên không nhảy và thử bước nhỏ hơn.',
+          );
+        }
       }
     }
     const ans = up[u][0];

@@ -30,6 +30,24 @@ type Piece =
 
 const CURSOR = '▌';
 
+/**
+ * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
+ * ở vị trí `slot` (lấy dư). Bỏ qua nếu không còn đủ hai lựa chọn.
+ */
+function askNext(
+  step: TraceStep,
+  prompt: string,
+  correct: string,
+  wrong: string[],
+  slot: number,
+  explain: string,
+): void {
+  const choices = [...new Set(wrong)].filter((w) => w !== correct).slice(0, 3);
+  if (choices.length === 0) return;
+  choices.splice(slot % (choices.length + 1), 0, correct);
+  step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
+}
+
 function buildTrace(): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -127,6 +145,17 @@ function buildTrace(): TraceStep[] {
   part = 3;
   const l1 = L('"Xin chao!"');
   snap(l1, print({ kind: 'text', text: 'Xin chao!' }) + ' Con trỏ đứng ngay sau dấu !.', true);
+  // Điểm dừng: lần in chữ đầu tiên (nhiễu: in cả nháy kép, in cả endl).
+  askNext(
+    steps[steps.length - 1],
+    'Phần `cout << "Xin chao!"` sắp chạy, màn hình đang trống. ' +
+      'Màn hình hiện đúng chữ nào?',
+    cur,
+    [`"${cur}"`, `${cur} endl`, `cout << ${cur}`],
+    2,
+    'Dấu nháy kép chỉ đánh dấu chỗ bắt đầu và kết thúc của chữ, máy không in ' +
+      'chúng. endl là lệnh xuống dòng, không phải chữ để in.',
+  );
   snap(
     l1,
     print({ kind: 'newline', how: 'endl' }) +
@@ -137,7 +166,22 @@ function buildTrace(): TraceStep[] {
   part = 4;
   const l2 = L('"Toi hoc C++."');
   snap(l2, print({ kind: 'text', text: 'Toi hoc C++.' }), true);
+  const lineBefore = cur;
   snap(l2, print({ kind: 'newline', how: '\\n' }), true);
+  // Điểm dừng: lần đầu gặp "\n" (nhiễu: in ra hai ký tự \ và n, không xuống dòng).
+  askNext(
+    steps[steps.length - 1],
+    `Dòng ${done.length} đang là \`${lineBefore}\`. Phần \`<< "\\n"\` sắp chạy. ` +
+      'Sau đó con trỏ ở đâu?',
+    `Đầu dòng ${done.length + 1}`,
+    [
+      `Cuối dòng ${done.length}, ngay sau \`${lineBefore}\``,
+      `Cuối dòng ${done.length}, sau hai ký tự \`\\n\` vừa in`,
+    ],
+    0,
+    '"\\n" là một ký tự xuống dòng, máy không in dấu \\ và chữ n ra màn hình. ' +
+      'Nó đưa con trỏ xuống đầu dòng mới, giống endl.',
+  );
 
   part = 5;
   const l3 = L('"12 + 30 = "');
@@ -147,7 +191,21 @@ function buildTrace(): TraceStep[] {
       ' Phần này nằm trong nháy kép nên máy không tính, chỉ chép lại.',
     true,
   );
-  snap(l3, print({ kind: 'sum', a: 12, b: 30 }), true);
+  const sumA = 12;
+  const sumB = 30;
+  const head = cur;
+  snap(l3, print({ kind: 'sum', a: sumA, b: sumB }), true);
+  // Điểm dừng: phép tính không có nháy kép (nhiễu: chép nguyên, ghép chữ số).
+  askNext(
+    steps[steps.length - 1],
+    `Dòng đang viết dở là \`${head}\`. Phần \`<< ${sumA} + ${sumB}\` sắp chạy. ` +
+      'Dòng đó trở thành gì?',
+    cur,
+    [`${head}${sumA} + ${sumB}`, `${head}${sumA}${sumB}`],
+    1,
+    `${sumA} + ${sumB} không nằm trong nháy kép nên máy tính ra ${sumA + sumB} ` +
+      'rồi mới in. Chỉ chữ trong nháy kép mới được chép y nguyên.',
+  );
   snap(l3, print({ kind: 'newline', how: '\\n' }) + ' Lệnh thứ ba xong.', true);
 
   part = 6;
@@ -155,6 +213,17 @@ function buildTrace(): TraceStep[] {
     L('return 0;'),
     'return 0; báo cho máy biết chương trình kết thúc bình thường. ' +
       'Số 0 nghĩa là không có lỗi.',
+  );
+  // Điểm dừng: return 0 (nhiễu: tưởng return in số 0 ra màn hình).
+  askNext(
+    steps[steps.length - 1],
+    `Màn hình đang có ${done.length} dòng. Lệnh \`return 0;\` sắp chạy. ` +
+      'Màn hình thay đổi thế nào?',
+    'Không đổi gì',
+    [`Thêm dòng thứ ${done.length + 1} có số 0`, 'Xóa hết màn hình'],
+    2,
+    'return 0 chỉ báo cho máy biết main kết thúc bình thường. ' +
+      'Muốn in ra màn hình thì phải dùng cout.',
   );
   finished = true;
   snap(

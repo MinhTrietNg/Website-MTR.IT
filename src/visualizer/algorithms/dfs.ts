@@ -80,12 +80,17 @@ function attachPredict(
 
 function buildTrace() {
   const L = lineFinder(code);
-  // Đếm số lần gặp bước "quyết định" để chỉ hỏi ở vài lần (2, 4, 6, 8).
+  // Bước "quyết định" có hai loại (bỏ qua / gọi đệ quy). Bỏ lần đầu tiên, sau đó
+  // hỏi xen kẽ hai loại, mỗi loại tối đa 2 câu, để đáp án không lặp một kiểu.
   let decisions = 0;
+  let asked = 0;
+  let lastKind: 'skip' | 'call' | undefined;
+  const askedOf = { skip: 0, call: 0 };
   const askDecision = (u: string, v: string) => {
     decisions++;
-    if (decisions % 2 !== 0 || decisions > 8) return;
     const skip = visited[v];
+    const kind = skip ? 'skip' : 'call';
+    if (decisions === 1 || kind === lastKind || askedOf[kind] >= 2) return;
     const skipText = `Bỏ qua ${v} (\`continue\`)`;
     const callText = `Gọi \`dfs(${v})\``;
     const backText = `Quay lui khỏi \`dfs(${u})\``;
@@ -94,11 +99,16 @@ function buildTrace() {
       `\`dfs(${u})\` đang xét đỉnh kề ${v}. Bước kế tiếp là gì?`,
       skip ? skipText : callText,
       [skip ? callText : skipText, backText],
-      (decisions / 2) % 3,
+      asked % 3,
       skip
         ? `visited[${v}] đã bằng 1 từ trước, nên lệnh \`continue\` bỏ qua ${v} và xét đỉnh kề kế.`
         : `visited[${v}] = 0 nên DFS đi sâu ngay xuống ${v}, chưa xét các đỉnh kề còn lại của ${u}.`,
     );
+    if (rec.steps[rec.steps.length - 1].predict) {
+      asked++;
+      askedOf[kind]++;
+      lastKind = kind;
+    }
   };
   const adj = buildAdjacency(graph);
   const ids = graph.nodes.map((n) => n.id);
