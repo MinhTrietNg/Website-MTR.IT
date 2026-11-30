@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import CodeBlock from '@/components/topic/CodeBlock';
+import Breadcrumb from '@/components/ui/Breadcrumb';
 import InlineText from '@/components/topic/InlineText';
 import TheoryRenderer from '@/components/topic/TheoryRenderer';
 import { getRoadmap } from '@/content';
@@ -66,12 +67,62 @@ function ladderSteps(st: ExamSubtask): string[] {
   return steps;
 }
 
+/** Loại bước để tô kiểu riêng: các gợi ý chung một kiểu. */
+function stepKind(step: string): string {
+  return step.startsWith('hint-') ? 'hint' : step;
+}
+
 function stepLabel(step: string): string {
   if (step.startsWith('hint-')) return `gợi ý ${Number(step.slice(5)) + 1}`;
   if (step === 'predict') return 'câu đoán';
   if (step === 'key') return 'ý chính';
   if (step === 'pitfalls') return 'bẫy thường gặp';
   return 'lời giải';
+}
+
+/** Biểu tượng ổ khóa nội dòng cho trạng thái chưa mở; chỉ để trang trí. */
+function LockIcon() {
+  return (
+    <svg
+      className="xp-icon"
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+      <path
+        d="M5 7V5a3 3 0 0 1 6 0v2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+    </svg>
+  );
+}
+
+/** Mũi tên chỉ trạng thái đóng/mở của bậc thang; xoay bằng CSS. */
+function Chevron() {
+  return (
+    <svg
+      className="xp-icon xp-chevron"
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M6 3.5 10.5 8 6 12.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 /** Câu đoán một lựa chọn: chọn xong thì hiện đúng/sai và giải thích. */
@@ -241,7 +292,12 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
     if (step === 'pitfalls')
       return (
         <>
-          <p className="xp-step-title">Bẫy thường gặp</p>
+          <p className="xp-step-title">
+            <span className="xp-step__mark" aria-hidden="true">
+              !
+            </span>
+            Bẫy thường gặp
+          </p>
           <ul className="xp-bullets">
             {st.ladder.pitfalls.map((p, i) => (
               <li key={i}>
@@ -279,11 +335,19 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
           disabled={locked}
           onClick={() => setOpen((v) => !v)}
         >
-          <span>
+          <span className="xp-ladder__name">
+            <Chevron />
             Subtask {st.id} · {st.points} điểm
           </span>
-          <span className="xp-muted">
-            {locked ? 'Chốt phiếu để mở' : `${shown}/${steps.length} bước`}
+          <span className="xp-muted xp-ladder__state">
+            {locked ? (
+              <>
+                <LockIcon />
+                Chốt phiếu để mở
+              </>
+            ) : (
+              `${shown}/${steps.length} bước`
+            )}
           </span>
         </button>
       </h3>
@@ -291,7 +355,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
         <div id={panelId} className="xp-ladder__body">
           <ol id={listId} className="xp-steps">
             {steps.slice(0, shown).map((step) => (
-              <li key={step} className="xp-step">
+              <li key={step} className={`xp-step is-${stepKind(step)}`}>
                 {renderStep(step)}
               </li>
             ))}
@@ -339,13 +403,13 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
 
   return (
     <article className="xp container">
-      <nav aria-label="Đường dẫn" className="xp-crumbs">
-        <Link to="/">Trang chủ</Link>
-        <span aria-hidden="true"> / </span>
-        <Link to="/de-thi">Kho đề</Link>
-        <span aria-hidden="true"> / </span>
-        <span aria-current="page">{exam.title}</span>
-      </nav>
+      <Breadcrumb
+        items={[
+          { label: 'Trang chủ', to: '/' },
+          { label: 'Kho đề', to: '/de-thi' },
+          { label: exam.title },
+        ]}
+      />
 
       <header className="xp-head">
         <h1 className="xp-title">{exam.title}</h1>
@@ -464,7 +528,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
             </button>
             <button
               type="button"
-              className="xp-btn xp-btn--ghost xp-btn--sm"
+              className="xp-btn xp-btn--ghost"
               onClick={() =>
                 setSheet((s) => ({ ...s, estimate: [], locked: true, skipped: true }))
               }
@@ -499,20 +563,22 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
         <h2 id="xp-strategy" className="xp-h2">
           Chiến thuật phòng thi
         </h2>
-        <button
-          type="button"
-          className="xp-btn xp-btn--ghost"
-          aria-expanded={stratOpen}
-          aria-controls={stratId}
-          disabled={!sheet.locked}
-          onClick={() => setStratOpen((v) => !v)}
-        >
-          {!sheet.locked
-            ? 'Chốt phiếu để xem chiến thuật'
-            : stratOpen
-              ? 'Ẩn chiến thuật'
-              : 'Xem chiến thuật'}
-        </button>
+        {sheet.locked ? (
+          <button
+            type="button"
+            className="xp-btn xp-btn--ghost xp-btn--fit"
+            aria-expanded={stratOpen}
+            aria-controls={stratId}
+            onClick={() => setStratOpen((v) => !v)}
+          >
+            {stratOpen ? 'Ẩn chiến thuật' : 'Xem chiến thuật'}
+          </button>
+        ) : (
+          <p className="xp-muted xp-locked">
+            <LockIcon />
+            Chốt phiếu để xem chiến thuật.
+          </p>
+        )}
         {stratOpen && sheet.locked && (
           <div id={stratId} className="xp-strategy">
             <ol className="xp-bullets">
@@ -550,6 +616,10 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
                   rel="noopener noreferrer"
                 >
                   Nộp trên {s.oj}
+                  <span className="xp-ext" aria-hidden="true">
+                    ↗
+                  </span>
+                  <span className="visually-hidden"> (mở trang mới)</span>
                 </a>
               </li>
             ))}

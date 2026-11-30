@@ -150,3 +150,10 @@
 .topic-tok-preprocessor { color: var(--tok-preprocessor); }
 .topic-tok-function { color: var(--tok-function); }
 .topic-tok-punct { color: var(--tok-punct); }
+
+/* Màn cảm ứng hẹp: nút sao chép đủ vùng bấm 40px. */
+@media (max-width: 640px) {
+  .topic-code__copy {
+    height: 40px;
+  }
+}

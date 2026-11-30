@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Breadcrumb from '@/components/ui/Breadcrumb';
 import { listExamIds, loadExam } from '@/content/exams';
 import type { ExamProblem } from '@/content/practice-types';
 import { examTotal } from '@/lib/examSheet';
@@ -56,6 +57,7 @@ export default function ExamListPage() {
   return (
     <div className="xp container">
       <header className="xp-head">
+        <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Kho đề' }]} />
         <h1 className="xp-title">Kho đề</h1>
         <p className="xp-muted">
           Mỗi bài có phiếu ước lượng điểm và bậc thang gợi ý theo từng subtask.
