@@ -1,0 +1,162 @@
+{
+  "id": "hsg-hcm-v2-25-bando",
+  "title": "Bản đồ cổ",
+  "contest": {
+    "kind": "hsg12",
+    "region": "TP. Hồ Chí Minh",
+    "year": 2025
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_hcm_v2_25_bando",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Một tấm bản đồ cổ dài $N$ đơn vị có $N + 1$ nếp gấp cách đều nhau, đánh số $0, 1, \\ldots, N$ từ mép trái sang mép phải. Số hiệu này gắn cố định với từng nếp gấp và không đổi khi bản đồ bị gấp lại."
+    },
+    {
+      "type": "p",
+      "text": "Bản đồ được gấp $K$ lần, lần thứ $i$ gấp tại nếp gấp có số hiệu $x_i$. Mỗi lần gấp, phần ngắn hơn trong hai phần hai bên nếp gấp được lật chồng lên phần dài hơn. Nếu hai phần dài bằng nhau thì lật phần bên trái lên phần bên phải, trái và phải tính theo bàn đặt bản đồ. Bỏ qua độ dày của giấy."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc không loại trừ, cũng không nói riêng trường hợp nếp được chọn đang nằm ngay mép trái hoặc mép phải của bản đồ đã gấp. Khi đó một phần dài 0, theo quy tắc trên phần rỗng đó được lật nên bản đồ giữ nguyên. Nếp được chọn cũng có thể đã bị lật xuống dưới từ trước; vẫn gấp tại vị trí nó đang nằm."
+    },
+    {
+      "type": "p",
+      "text": "Sau $K$ lần gấp, bản đồ nằm trên bàn thành một dải, các nếp gấp xếp chồng lên nhau và nhiều nếp có thể cùng một vị trí. Hãy cho biết dải đó có bao nhiêu vị trí nếp gấp, và ở mỗi vị trí có bao nhiêu nếp gấp chồng lên nhau, từ trái sang phải."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu là hai số nguyên $N$ và $K$. Dòng sau chứa $K$ số nguyên $x_i$ với $0 \\le x_i \\le N$, là số hiệu ban đầu của nếp gấp chứ không phải vị trí hiện tại. Bài gốc đọc từ tệp `BANDO.INP`.",
+        "**Output:** dòng đầu là số vị trí nếp gấp trên dải; dòng sau là số nếp gấp tại từng vị trí, từ trái sang phải. Bài gốc ghi ra tệp `BANDO.OUT`.",
+        "**Ràng buộc:** $N \\le 10^6$ và $K \\le 10^6$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** với $N = 7$, $K = 2$ và $x = (3, 2)$, đáp án là `4` rồi `2 3 2 1`. Lần gấp đầu tại nếp 3: phần trái dài 3, phần phải dài 4, nên lật phần trái sang phải."
+    },
+    {
+      "type": "p",
+      "text": "Các nếp 0, 1, 2 rơi vào vị trí 6, 5, 4 và dải chiếm vị trí 3 đến 7. Nếp 2 giờ ở vị trí 4, nên lần gấp thứ hai lật vị trí 3 sang vị trí 5. Dải còn các vị trí 4 đến 7 với 2, 3, 2, 1 nếp gấp."
+    },
+    {
+      "type": "p",
+      "text": "Ví dụ này là căn cứ để hiểu $x_i$ là số hiệu ban đầu: hình minh họa của đề gốc ghi nhãn \"4,2\" tại chỗ gấp lần thứ hai, tức nếp 2 đang nằm ở vị trí 4. Nếu coi $x_i$ là vị trí hiện tại thì lần gấp thứ hai không cho kết quả như trên."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 1024
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_hcm_v2_25_bando"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "dsu"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 30,
+      "constraints": "$N \\le 10^3$, $K \\le 5$",
+      "targetComplexity": "O(N \\cdot K)",
+      "ladder": {
+        "hints": [
+          "Thử tay với ví dụ: sau lần gấp đầu tại nếp 3, nếp số 1 và nếp số 2 nằm ở đâu trên bàn? Số $x_i$ trong đề chỉ vị trí hay chỉ một nếp gấp cụ thể?",
+          "Với $N \\le 1000$ và $K \\le 5$, em có thể lưu vị trí hiện tại của từng nếp gấp rồi cập nhật cả mảng sau mỗi lần gấp. Nếu nếp được chọn để gấp đang ở vị trí $q$ thì một nếp ở vị trí $p$ trong phần bị lật chuyển tới đâu?"
+        ],
+        "predict": {
+          "prompt": "Bản đồ có $N = 4$, các nếp gấp từ 0 đến 4 nằm ở vị trí 0 đến 4 trên bàn. Gấp một lần tại nếp số 2. Sau đó bản đồ chiếm các vị trí nào trên bàn?",
+          "choices": [
+            "Từ vị trí 0 đến 2",
+            "Từ vị trí 2 đến 4",
+            "Từ vị trí 1 đến 3",
+            "Từ vị trí 0 đến 4, vì hai phần bằng nhau thì không gấp"
+          ],
+          "answer": 1,
+          "explain": "Hai phần đều dài 2 nên theo đề lật phần trái sang phải. Các nếp 0 và 1 rơi vào vị trí 4 và 3, dải còn lại phủ vị trí 2 đến 4. Đáp án đầu là kết quả nếu lật nhầm phần phải; hai đáp án còn lại không khớp với phép gấp."
+        },
+        "keyIdea": "Lưu `pos[c]` là vị trí hiện tại trên bàn của nếp gấp $c$ (ban đầu `pos[c] = c`) cùng hai mép của dải, ban đầu `lo = 0` và `hi = N`. Gấp tại nếp $x$ thì đặt $q =$ `pos[x]`; phần trái dài $q -$ `lo`, phần phải dài `hi` $- q$. Nếu phần trái không dài hơn phần phải, mọi nếp ở vị trí $p < q$ chuyển sang $2q - p$ rồi gán `lo = q`. Ngược lại, mọi nếp ở vị trí $p > q$ chuyển sang $2q - p$ rồi gán `hi = q`. Cuối cùng đếm số nếp ở mỗi vị trí từ `lo` đến `hi`; mỗi lần gấp duyệt $N + 1$ nếp nên tổng thời gian là $O(N \\cdot K)$.",
+        "pitfalls": [
+          "$x_i$ là số hiệu ban đầu của nếp gấp, không phải vị trí hiện tại: phải đổi qua `pos[x]` trước mỗi lần gấp, nếu không ví dụ sẽ ra sai.",
+          "Khi hai phần dài bằng nhau phải lật phần trái (điều kiện `<=`). Dùng `<` thì lật nhầm phần phải, dải nằm lệch sang trái và dãy in ra bị đảo: với $N = 4$ gấp tại nếp 2, đáp án đúng là `1 2 2` nhưng chương trình in `2 2 1`. Các lần gấp sau đó còn có thể lệch thêm.",
+          "Nếp được chọn có thể đã bị lật xuống dưới hoặc đang nằm ngay mép dải (một phần dài 0, bản đồ không đổi). Đó vẫn là input hợp lệ: cùng một công thức xử lý được, không cần nhánh riêng hay bỏ qua lần gấp.",
+          "Mọi nếp gấp đều được đếm, kể cả nếp chưa bị lật lần nào: tổng các số ở dòng kết quả luôn bằng $N + 1$, dùng làm phép tự kiểm."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k;\n    cin >> n >> k;\n    vector<int> pos(n + 1);               // vị trí hiện tại trên bàn của từng nếp gấp\n    iota(pos.begin(), pos.end(), 0);\n    int lo = 0, hi = n;                   // hai mép của bản đồ đang đặt trên bàn\n    while (k--) {\n        int x;\n        cin >> x;\n        int q = pos[x];\n        if (q - lo <= hi - q) {           // phần trái ngắn hơn hoặc bằng: lật trái sang phải\n            for (int &p : pos)\n                if (p < q) p = 2 * q - p;\n            lo = q;\n        } else {                          // phần phải ngắn hơn: lật phải sang trái\n            for (int &p : pos)\n                if (p > q) p = 2 * q - p;\n            hi = q;\n        }\n    }\n    vector<int> cnt(n + 1, 0);\n    for (int p : pos) cnt[p]++;\n    cout << hi - lo + 1 << '\\n';\n    for (int p = lo; p <= hi; p++) cout << cnt[p] << (p < hi ? ' ' : '\\n');\n    return 0;\n}\n",
+        "complexity": "O(N \\cdot K)"
+      },
+      "patterns": [
+        "trâu",
+        "mô phỏng",
+        "viet-trau-doi-chieu"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 70,
+      "constraints": "Không có ràng buộc thêm: $N \\le 10^6$, $K \\le 10^6$",
+      "targetComplexity": "O((N + K) \\log N)",
+      "ladder": {
+        "hints": [
+          "Mỗi lần gấp, lời giải trước duyệt cả $N + 1$ nếp gấp, trong khi chỉ phần ngắn hơn thật sự bị lật. Cộng độ dài phần bị lật qua mọi lần gấp thì nhiều nhất được bao nhiêu?",
+          "Hai nếp gấp đã trùng vị trí thì từ đó về sau luôn đi cùng nhau. Em có thể coi chúng là một nhóm và chỉ lưu vị trí của nhóm không? Cấu trúc nào quản lý các nhóm được gộp dần?",
+          "Mỗi nhóm cần một số làm tên gọi. Có cách chọn tên nào để chỉ cần nhìn tên là biết ngay nhóm đang nằm ở vị trí nào trên bàn không?"
+        ],
+        "predict": {
+          "prompt": "Gấp tại nếp đang ở vị trí $q$ và phần trái bị lật, nên vị trí $p < q$ bị lật sang $2q - p$ rồi rời khỏi dải. Ở một lần gấp nào đó về sau, vị trí $p$ này có thể nằm trong phần bị lật và phải duyệt lại không?",
+          "choices": [
+            "Không, vì $p$ đã nằm ngoài dải từ `lo` đến `hi` và dải chỉ co lại",
+            "Có, nếu sau này gấp tại đúng nếp số $p$",
+            "Có, mỗi khi phần trái lại là phần ngắn hơn",
+            "Chỉ khi hai phần dài bằng nhau"
+          ],
+          "answer": 0,
+          "explain": "Sau mỗi lần gấp dải chỉ co lại, không bao giờ mở rộng, nên vị trí đã rời dải không quay lại. Nếp số $p$ không còn ở vị trí $p$; gấp tại nếp đó là gấp tại vị trí hiện tại của nó, nằm trong dải. Vậy mỗi vị trí bị duyệt nhiều nhất một lần và mọi lần lật cộng lại chỉ tốn $O(N)$."
+        },
+        "keyIdea": "Nếp gấp đã chồng lên nhau thì mãi chung vị trí, nên gom chúng thành nhóm bằng DSU có $N + 1$ nút $0, \\ldots, N$. Nút $p$ đại diện cho vị trí $p$ trên bàn. Vì nếp $c$ ban đầu nằm ở vị trí $c$, nút $c$ cũng là điểm xuất phát của nếp $c$. Vị trí còn trên dải là gốc (`par[p] = p`) và `cnt[p]` là số nếp đang nằm ở đó; tên của mỗi nhóm chính là vị trí hiện tại của nhóm. Gấp tại nếp $x$ thì tìm $q =$ `find(x)` rồi chỉ duyệt phần ngắn hơn. Mỗi vị trí $p$ của phần này đặt `par[p] = 2q - p` (mọi thứ ở $p$ giờ nằm ở $2q - p$) và cộng `cnt[p]` vào `cnt[2q - p]`, sau đó cập nhật `lo` hoặc `hi` như st1. Vì sao `find(x)` cho vị trí hiện tại của nếp $x$: mỗi lần nhóm chứa $x$ bị lật, ta thêm đúng một cạnh từ vị trí cũ sang vị trí mới. Đi theo `par` từ nút $x$ là lần lại các vị trí nó từng nằm, và dừng ở gốc, tức vị trí đang còn trên dải. Vị trí $p$ đã bị lật thì rời khỏi dải và không bao giờ bị duyệt lại, nên tổng số vị trí được duyệt qua mọi lần gấp không quá $N$. Cách đếm này gọi là khấu hao (amortized): có lần gấp tốn nhiều, nhưng tổng của mọi lần bị chặn bởi $N$, nên chi phí trung bình mỗi lần là nhỏ. Thêm $K$ lần `find` có nén đường đi, tổng chi phí là $O((N + K) \\log N)$, đủ nhanh cho $10^6$.",
+        "pitfalls": [
+          "`find` đệ quy có thể sâu cỡ $N$ (chuỗi cha dài khi gấp liên tiếp những phần nhỏ) và tràn stack: viết bằng vòng lặp.",
+          "Khi gộp vị trí $p$ vào $2q - p$ phải cộng `cnt[p]` chứ không cộng 1, vì vị trí $p$ đã chứa cả một nhóm nếp gấp.",
+          "Đọc cỡ $10^6$ số bằng `cin` khi chưa tắt đồng bộ với stdio có thể chậm: thêm `ios::sync_with_stdio(false)` và `cin.tie(nullptr)`, hoặc dùng `scanf` và `printf`."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> par, cnt;\n\nint find(int v) {                         // vòng lặp, tránh đệ quy sâu cỡ N\n    int r = v;\n    while (par[r] != r) r = par[r];\n    while (par[v] != r) {\n        int nx = par[v];\n        par[v] = r;\n        v = nx;\n    }\n    return r;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k;\n    cin >> n >> k;\n    par.resize(n + 1);                    // vị trí còn trên bản đồ thì par[p] = p\n    iota(par.begin(), par.end(), 0);\n    cnt.assign(n + 1, 1);                 // số nếp gấp đang nằm ở vị trí p\n    int lo = 0, hi = n;                   // hai mép của bản đồ đang đặt trên bàn\n    while (k--) {\n        int x;\n        cin >> x;\n        int q = find(x);                  // vị trí hiện tại của nếp gấp số x\n        if (q - lo <= hi - q) {           // phần trái ngắn hơn hoặc bằng: lật trái sang phải\n            for (int p = lo; p < q; p++) {\n                par[p] = 2 * q - p;\n                cnt[2 * q - p] += cnt[p];\n            }\n            lo = q;\n        } else {                          // phần phải ngắn hơn: lật phải sang trái\n            for (int p = q + 1; p <= hi; p++) {\n                par[p] = 2 * q - p;\n                cnt[2 * q - p] += cnt[p];\n            }\n            hi = q;\n        }\n    }\n    cout << hi - lo + 1 << '\\n';\n    for (int p = lo; p <= hi; p++) cout << cnt[p] << (p < hi ? ' ' : '\\n');\n    return 0;\n}\n",
+        "diffFrom": "st1",
+        "complexity": "O((N + K) \\log N)"
+      },
+      "patterns": [
+        "mô phỏng",
+        "DSU",
+        "khấu hao"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 15
+      },
+      {
+        "subtask": "st2",
+        "minutes": 45
+      }
+    ],
+    "expectedPoints": 30,
+    "note": "Chỗ dễ mất điểm nhất là hiểu $x_i$ là vị trí hiện tại thay vì số hiệu nếp gấp. Chỗ thứ hai là không nhận ra phần bị lật có tổng độ dài chỉ $O(N)$. Viết mô phỏng ở st1 và đối chiếu với ví dụ trước: 30 điểm này là phần chắc chắn. Với người mới học DSU, st2 cần nhìn ra cùng lúc hai ý (khấu hao và dùng vị trí làm tên nhóm) nên đó là phần thưởng thêm. Hết khoảng 45 phút mà chưa ra thì nộp bản st1 và chuyển bài khác. Ai đã quen DSU có thể lấy đủ 100 điểm trong khoảng 35 phút."
+  }
+}

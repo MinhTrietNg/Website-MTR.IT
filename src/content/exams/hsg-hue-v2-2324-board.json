@@ -1,0 +1,190 @@
+{
+  "id": "hsg-hue-v2-2324-board",
+  "title": "Biến đổi bảng",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Thừa Thiên Huế",
+    "year": 2024
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_board",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Cho một bảng lưới $m \\times n$, mỗi ô được tô đen (`B`) hoặc trắng (`W`). Các hàng đánh số từ 1 đến $m$ từ trên xuống, các cột đánh số từ 1 đến $n$ từ trái sang phải; ô ở hàng $i$, cột $j$ là ô $(i, j)$. Một thao tác chọn một hình vuông $2 \\times 2$ bất kỳ nằm trong bảng rồi đảo màu cả bốn ô của nó: đen thành trắng, trắng thành đen. Cho bảng hiện tại và bảng đích, hãy cho biết có biến được bảng hiện tại thành bảng đích hay không. Nếu được, hãy in ra một dãy gồm không quá 10 000 thao tác."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa hai số nguyên $m$ và $n$. Tiếp theo là $m$ dòng, mỗi dòng một xâu $n$ ký tự `W` hoặc `B` mô tả bảng hiện tại. Cuối cùng là $m$ dòng mô tả bảng đích theo cùng cách. Bài gốc đọc từ tệp `BOARD.INP`.",
+        "**Output:** dòng đầu in `YES` nếu biến đổi được, ngược lại in `NO`. Nếu in `YES`, dòng thứ hai là số thao tác $k$ ($0 \\le k \\le 10\\,000$), rồi $k$ dòng theo thứ tự thực hiện. Mỗi dòng gồm hai số $x$ và $y$: hình vuông được chọn có ô góc trái trên ở hàng $x$, cột $y$ ($1 \\le x < m$, $1 \\le y < n$). Mọi dãy thao tác hợp lệ đều được chấp nhận. Bài gốc ghi ra tệp `BOARD.OUT`.",
+        "**Ràng buộc:** $2 \\le m, n \\le 100$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 1:** $m = n = 2$, bảng hiện tại gồm hai hàng `BW`, `WB`, bảng đích gồm `WB`, `BW`. Đáp án `YES`, một thao tác `1 1`: đảo cả hình vuông là xong."
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 2:** $m = 2$, $n = 3$, bảng hiện tại `BWB`, `WBW`, bảng đích `BBB`, `WWW`. Đáp án `NO`."
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 3:** $m = n = 3$, bảng hiện tại `WWW`, `BWW`, `WWB`, bảng đích `WBB`, `WWB`, `BBB`. Đáp án `YES` với hai thao tác `1 2` rồi `2 1`."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 256
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_board"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [
+    "arrays-2d",
+    "brute-force",
+    "greedy",
+    "constructive-adhoc"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 50,
+      "constraints": "Đáp án chắc chắn là `YES` và có cách biến đổi dùng không quá 1 thao tác; $m, n$ vẫn tới 100",
+      "targetComplexity": "O(m \\cdot n)",
+      "ladder": {
+        "hints": [
+          "Nếu chỉ dùng tối đa một thao tác thì chỉ có hai kiểu đáp án: không làm gì, hoặc làm đúng một lần. Trong mỗi kiểu, hai bảng phải khác nhau ở những ô nào?",
+          "Đánh dấu các ô mà hai bảng khác màu. Thử đặt lần lượt từng hình vuông lên bảng: sau khi đảo, số ô khác màu thay đổi thế nào, và có cần đếm lại cả bảng không?"
+        ],
+        "predict": {
+          "prompt": "Gọi ô **lệch** là ô mà hai bảng khác màu. Sau khi đảo một hình vuông $2 \\times 2$ của bảng hiện tại, bốn ô của hình vuông đó thay đổi trạng thái lệch thế nào?",
+          "choices": [
+            "Cả bốn ô đều thành không lệch",
+            "Chỉ các ô đang lệch bị đổi, các ô còn lại giữ nguyên",
+            "Mỗi ô đổi trạng thái: ô lệch thành không lệch, ô không lệch thành lệch",
+            "Số ô lệch của cả bảng giảm đúng 4"
+          ],
+          "answer": 2,
+          "explain": "Đảo màu một ô làm nó đổi từ khác màu sang cùng màu với bảng đích và ngược lại, bất kể ô đó đang lệch hay không. Vì vậy nếu hình vuông đang có $t$ ô lệch thì số ô lệch của cả bảng thay đổi một lượng $4 - 2t$. Số này giảm 4 chỉ khi $t = 4$ (lựa chọn đầu và cuối chỉ đúng trong trường hợp này), không đổi khi $t = 2$."
+        },
+        "keyIdea": "Theo đề gốc, mọi test của subtask này đều có đáp án `YES`, nên chỉ có hai khả năng: không có ô lệch nào, hoặc các ô lệch đúng là bốn ô của một hình vuông. Đếm số ô lệch `cnt`. Nếu `cnt = 0` thì in `YES` với 0 thao tác. Ngược lại thử từng hình vuông: hình vuông đang có $t$ ô lệch thì sau khi đảo, bảng còn `cnt` $+ 4 - 2t$ ô lệch, tính được trong $O(1)$. Hình vuông nào đưa số này về 0 thì in nó. Nhánh in `NO` ở cuối chương trình không bao giờ chạy với test của subtask này; nó chỉ giữ cho chương trình in đúng định dạng khi gặp test của subtask khác. Tổng cộng $O(m \\cdot n)$.",
+        "pitfalls": [
+          "Hai bảng giống hệt nhau vẫn là `YES`: in `YES`, rồi số `0`, và không có dòng thao tác nào.",
+          "Tọa độ in ra tính từ 1, là ô góc trái trên của hình vuông, theo thứ tự hàng rồi cột. Khi mảng đánh số từ 0, nhớ cộng 1 lúc in; in đảo thành cột rồi hàng là sai, kể cả khi bảng vuông.",
+          "Nếu thử bằng cách đảo thật bốn ô rồi so cả bảng thì phải đảo lại bốn ô đó trước khi thử hình vuông kế tiếp, nếu không các lần thử sẽ chồng lên nhau. Cách này tốn cỡ $10^8$ phép so sánh ở bảng $100 \\times 100$; cập nhật `cnt` theo bốn ô vừa nhanh vừa khỏi phải hoàn tác."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int m, n;\n    scanf(\"%d %d\", &m, &n);\n    vector<string> a(m), b(m);\n    char buf[128];\n    for (auto &s : a) { scanf(\"%s\", buf); s = buf; }\n    for (auto &s : b) { scanf(\"%s\", buf); s = buf; }\n\n    vector<vector<int>> d(m, vector<int>(n));   // 1 nếu hai bảng khác nhau ở ô này\n    int cnt = 0;                                 // số ô còn khác nhau\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) {\n            d[i][j] = a[i][j] != b[i][j];\n            cnt += d[i][j];\n        }\n    if (cnt == 0) {\n        printf(\"YES\\n0\\n\");\n        return 0;\n    }\n    for (int x = 0; x + 1 < m; x++)\n        for (int y = 0; y + 1 < n; y++) {\n            int c = cnt;                         // cnt sau khi đảo hình vuông (x, y)\n            for (int di = 0; di < 2; di++)\n                for (int dj = 0; dj < 2; dj++)\n                    c += d[x + di][y + dj] ? -1 : 1;\n            if (c == 0) {\n                printf(\"YES\\n1\\n%d %d\\n\", x + 1, y + 1);\n                return 0;\n            }\n        }\n    printf(\"NO\\n\");\n    return 0;\n}\n",
+        "complexity": "O(m \\cdot n)"
+      },
+      "patterns": [
+        "vét cạn",
+        "đếm ô lệch"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 30,
+      "constraints": "$m = 2$, $2 \\le n \\le 100$; đáp án có thể là `NO`",
+      "targetComplexity": "O(n)",
+      "ladder": {
+        "hints": [
+          "Với $m = 2$ chỉ có $n-1$ hình vuông, hình vuông góc $(1, j)$ phủ cột $j$ và cột $j+1$. Ô $(1,1)$ nằm trong bao nhiêu hình vuông? Dùng một hình vuông hai lần thì được gì?",
+          "Thử tay với bảng $2 \\times 4$, bắt đầu từ ô $(1,1)$: có mấy lựa chọn cho hình vuông chứa nó? Khi đã chọn xong, ô $(1,2)$ còn nằm trong bao nhiêu hình vuông chưa quyết?"
+        ],
+        "predict": {
+          "prompt": "Bảng $2 \\times 4$, đánh dấu 1 cho ô lệch: hàng 1 là `1001`, hàng 2 là `1001` (chỉ cột 1 và cột 4 lệch). Cần đảo những hình vuông nào (gọi theo ô góc trái trên)?",
+          "choices": [
+            "Không làm được, in `NO`: cột 1 và cột 4 không kề nhau nên không hình vuông nào phủ cả hai",
+            "Hình vuông góc $(1,1)$ và hình vuông góc $(1,3)$",
+            "Hình vuông góc $(1,2)$ và hình vuông góc $(1,3)$",
+            "Cả ba hình vuông góc $(1,1)$, $(1,2)$ và $(1,3)$"
+          ],
+          "answer": 3,
+          "explain": "Ô $(1,1)$ lệch nên buộc dùng hình vuông góc $(1,1)$; lần đảo này làm cột 2 thành lệch, nên buộc dùng góc $(1,2)$; tương tự cột 3 buộc dùng góc $(1,3)$, và lần đảo cuối sửa luôn cột 4. Chọn góc $(1,1)$ và $(1,3)$ thì cột 2 và cột 3 còn lệch; chọn góc $(1,2)$ và $(1,3)$ thì cột 1 và cột 3 còn lệch. Nhận xét đi kèm: dùng các hình vuông liên tiếp từ góc $(1, a)$ tới góc $(1, b-1)$ là đảo trọn cột $a$ và cột $b$, nên hai cột lệch cách xa nhau vẫn sửa được."
+        },
+        "keyIdea": "Hai nhận xét. Thứ nhất, mỗi hình vuông dùng nhiều nhất một lần. Một ô bị đảo bao nhiêu lần chỉ phụ thuộc vào số lần dùng các hình vuông chứa nó, nên thứ tự thao tác không quan trọng, và dùng một hình vuông hai lần thì như không dùng. Thứ hai, ô $(1,1)$ ở góc bảng nên chỉ nằm trong đúng một hình vuông, góc $(1,1)$: ô này lệch thì buộc dùng hình vuông đó, không lệch thì buộc không dùng. Quét $j = 1, \\ldots, n-1$: khi tới cột $j$, các hình vuông góc $(1, j')$ với $j' < j$ đã quyết xong, nên ô $(1, j)$ chỉ còn hình vuông góc $(1, j)$ đổi được và lại bị ép như ô góc. Mọi lựa chọn đều bị ép, nên nếu quét xong mà bảng còn ô lệch (ở cột cuối hoặc ở hàng 2) thì không có cách nào, in `NO`. Chi phí $O(n)$.",
+        "pitfalls": [
+          "Sau khi quét, phải kiểm cả hàng 2 chứ đừng chỉ kiểm hàng 1. Ví dụ bảng $2 \\times 2$ chỉ lệch ở hai ô hàng 2: hàng 1 không lệch nên không đảo gì, hàng 1 đã khớp nhưng đáp án là `NO`. Ở ví dụ 2 của đề, sau khi đảo hình vuông góc $(1,2)$, hai ô còn lệch là $(1,3)$ và $(2,3)$ ở cột cuối.",
+          "Mỗi thao tác đảo cả bốn ô: hai hàng và hai cột liền nhau. Quên đảo hàng 2 hoặc cột kề bên là lỗi hay gặp.",
+          "Phải lưu dãy thao tác vào mảng và chỉ in sau khi kiểm xong, vì in `YES` rồi mới phát hiện `NO` thì bài làm sai."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int m, n;\n    scanf(\"%d %d\", &m, &n);\n    vector<string> a(m), b(m);\n    char buf[128];\n    for (auto &s : a) { scanf(\"%s\", buf); s = buf; }\n    for (auto &s : b) { scanf(\"%s\", buf); s = buf; }\n\n    vector<vector<int>> d(m, vector<int>(n));   // 1 nếu hai bảng khác nhau ở ô này\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) d[i][j] = a[i][j] != b[i][j];\n\n    vector<pair<int, int>> ops;\n    auto flip = [&](int x, int y) {\n        for (int di = 0; di < 2; di++)\n            for (int dj = 0; dj < 2; dj++) d[x + di][y + dj] ^= 1;\n        ops.push_back({x + 1, y + 1});\n    };\n\n    // m = 2: quét các cột từ trái sang phải; ô (0, j) chỉ còn sửa được bằng hình vuông (0, j)\n    for (int j = 0; j + 1 < n; j++)\n        if (d[0][j]) flip(0, j);\n\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++)\n            if (d[i][j]) {\n                printf(\"NO\\n\");\n                return 0;\n            }\n    printf(\"YES\\n%d\\n\", (int)ops.size());\n    for (auto &p : ops) printf(\"%d %d\\n\", p.first, p.second);\n    return 0;\n}\n",
+        "complexity": "O(n)"
+      },
+      "patterns": [
+        "tham lam",
+        "ô góc bị ép",
+        "tham số nhỏ"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 20,
+      "constraints": "Không có ràng buộc thêm: $2 \\le m, n \\le 100$",
+      "targetComplexity": "O(m \\cdot n)",
+      "ladder": {
+        "hints": [
+          "Với nhiều hàng, ô góc $(1,1)$ vẫn chỉ nằm trong một hình vuông. Đọc bảng theo từng hàng, trái sang phải: khi mọi hình vuông có góc trái trên đứng trước một ô đã được quyết, ô đó có còn bị ép như ô góc không?",
+          "Ô $(i, j)$ nằm trong tối đa bốn hình vuông. Trong số đó, hình vuông nào có góc trái trên đứng trước $(i, j)$ theo thứ tự đọc? Sau khi quét hết, những ô nào không còn hình vuông nào để sửa?"
+        ],
+        "predict": {
+          "prompt": "Quét mọi góc $(i, j)$ với $i < m$, $j < n$ theo thứ tự hàng rồi cột, đảo hình vuông góc $(i, j)$ khi ô $(i, j)$ đang lệch. Quét xong, ô lệch còn lại (nếu có) có thể nằm ở đâu?",
+          "choices": [
+            "Ở bất kỳ ô nào của bảng",
+            "Chỉ ở hàng cuối",
+            "Chỉ ở hàng cuối hoặc cột cuối",
+            "Không còn ô lệch nào, vì luôn biến đổi được"
+          ],
+          "answer": 2,
+          "explain": "Ô $(i, j)$ với $i < m$, $j < n$ được làm cho khớp lúc quét tới nó. Hình vuông góc $(i', j')$ chứa ô này khi $i' \\in \\{i-1, i\\}$ và $j' \\in \\{j-1, j\\}$, nên mọi góc quyết sau $(i, j)$ đều không chứa nó và ô giữ nguyên trạng thái khớp. Hàng $m$ và cột $n$ không có góc trái trên nào nên không được sửa lúc quét. Ví dụ 2 của đề còn lệch ở cột cuối; bảng $2 \\times 2$ chỉ lệch ở hàng 2 thì còn lệch ở hàng cuối."
+        },
+        "keyIdea": "Tổng quát hóa cách quét của subtask 2 cho mọi hàng: quét $i = 1, \\ldots, m-1$, trong mỗi hàng quét $j = 1, \\ldots, n-1$. Ô $(i, j)$ nằm trong các hình vuông góc $(i-1, j-1)$, $(i-1, j)$, $(i, j-1)$ và $(i, j)$; ba góc đầu đứng trước $(i, j)$ trong thứ tự đọc nên đã quyết xong. Vì vậy ô $(i, j)$ bị ép như ô góc: lệch thì buộc đảo hình vuông góc $(i, j)$, không lệch thì buộc không đảo. Thứ tự hàng rồi cột chỉ là một cách bảo đảm điều này; quét theo cột rồi hàng cũng đúng. Mọi lựa chọn đều bị ép nên tập hình vuông cần dùng là duy nhất: quét xong mà còn ô lệch (chỉ có thể ở hàng $m$ hoặc cột $n$) thì in `NO`. Mỗi góc được xét đúng một lần và đảo nhiều nhất một lần, nên số thao tác không quá $(m-1)(n-1) \\le 99 \\cdot 99 = 9801 \\le 10\\,000$. Chi phí $O(m \\cdot n)$; so với subtask 2 chỉ thêm vòng ngoài theo $i$.",
+        "pitfalls": [
+          "Không cần tìm kiếm trên các trạng thái bảng hay tối ưu số thao tác: tập hình vuông cần dùng là duy nhất nên dãy quét được đã ngắn nhất. Cách làm dùng lại hình vuông, chẳng hạn quét nhiều lượt cho tới khi hết lệch, dễ vượt 10 000 thao tác.",
+          "Vòng lặp chỉ chạy tới hàng $m-1$ và cột $n-1$, nếu không việc đảo hình vuông sẽ ghi ra ngoài mảng.",
+          "Nếu đảo trực tiếp bảng hiện tại thay vì mảng lệch, lúc quét phải so ô $(i, j)$ ở trạng thái mới với bảng đích. Dùng mảng lệch tính sẵn từ đầu mà không cập nhật sau mỗi lần đảo là sai từ hình vuông thứ hai trở đi."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int m, n;\n    scanf(\"%d %d\", &m, &n);\n    vector<string> a(m), b(m);\n    char buf[128];\n    for (auto &s : a) { scanf(\"%s\", buf); s = buf; }\n    for (auto &s : b) { scanf(\"%s\", buf); s = buf; }\n\n    vector<vector<int>> d(m, vector<int>(n));   // 1 nếu hai bảng khác nhau ở ô này\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) d[i][j] = a[i][j] != b[i][j];\n\n    vector<pair<int, int>> ops;\n    auto flip = [&](int x, int y) {\n        for (int di = 0; di < 2; di++)\n            for (int dj = 0; dj < 2; dj++) d[x + di][y + dj] ^= 1;\n        ops.push_back({x + 1, y + 1});\n    };\n\n    // quét theo thứ tự hàng rồi cột; ô (i, j) chỉ còn sửa được bằng hình vuông (i, j)\n    for (int i = 0; i + 1 < m; i++)\n        for (int j = 0; j + 1 < n; j++)\n            if (d[i][j]) flip(i, j);\n\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++)\n            if (d[i][j]) {\n                printf(\"NO\\n\");\n                return 0;\n            }\n    printf(\"YES\\n%d\\n\", (int)ops.size());\n    for (auto &p : ops) printf(\"%d %d\\n\", p.first, p.second);\n    return 0;\n}\n",
+        "diffFrom": "st2",
+        "complexity": "O(m \\cdot n)"
+      },
+      "patterns": [
+        "tham lam",
+        "ô góc bị ép",
+        "bảng hai chiều"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 10
+      },
+      {
+        "subtask": "st2",
+        "minutes": 12
+      },
+      {
+        "subtask": "st3",
+        "minutes": 8
+      }
+    ],
+    "expectedPoints": 100,
+    "note": "Hai kịch bản. Nếu chưa thấy ngay ý ô góc bị ép, làm subtask 1 trước (khoảng 10 phút cho 50 điểm), rồi thử tay bảng $2 \\times n$ để tìm ra cách quét, sau đó thêm vòng theo hàng cho subtask 3. Nếu đã thấy ý đó, viết thẳng lời giải subtask 3: nó dài cỡ lời giải subtask 1 và ăn trọn 100 điểm, không cần nộp riêng hai subtask đầu. Trong cả hai kịch bản, viết bản trâu duyệt mọi tập hình vuông trên bảng cỡ $4 \\times 4$ (chỉ $2^9$ tập) để so với lời giải quét. Nên tự viết thêm bộ kiểm tra dãy thao tác vì đáp án không duy nhất."
+  }
+}
