@@ -1,0 +1,559 @@
+import { useEffect, useId, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import CodeBlock from '@/components/topic/CodeBlock';
+import InlineText from '@/components/topic/InlineText';
+import TheoryRenderer from '@/components/topic/TheoryRenderer';
+import { getRoadmap } from '@/content';
+import { hasExam, useExam } from '@/content/exams';
+import type {
+  ExamKind,
+  ExamLicense,
+  ExamProblem,
+  ExamSubtask,
+  ExamVerification,
+  QuizQuestion,
+} from '@/content/practice-types';
+import { subjects } from '@/content/subjects';
+import {
+  compareSheet,
+  examTotal,
+  readSheet,
+  sumPoints,
+  toggleId,
+  writeSheet,
+  type ExamSheet,
+} from '@/lib/examSheet';
+import { diffStats, lineDiff } from '@/lib/lineDiff';
+import NotFoundPage from './NotFoundPage';
+import './ExamProblemPage.css';
+
+export const KIND_LABEL: Record<ExamKind, string> = {
+  hsg9: 'HSG lớp 9',
+  hsg12: 'HSG THPT',
+  voi: 'VOI',
+};
+
+const VERIFY_LABEL: Record<ExamVerification, string> = {
+  'test-chinh-thuc': 'Đã chạy test chính thức',
+  'oj-chap-nhan': 'Được OJ chấp nhận',
+  'doi-chieu-trau': 'Đối chiếu với lời giải trâu',
+  'chua-kiem': 'Chưa kiểm chứng',
+};
+
+const LICENSE_LABEL: Record<ExamLicense, string> = {
+  'cc-by': 'CC BY',
+  'cc-by-sa': 'CC BY-SA',
+  'viet-lai': 'Đề viết lại, không dùng nguyên văn',
+  'chi-dan-link': 'Chỉ dẫn link tới đề gốc',
+};
+
+/** Chủ đề có cùng id với mô phỏng (tìm trong mọi chuyên đề), để dẫn link. */
+function findVisualTopic(vizId: string): { href: string; title: string } | null {
+  for (const s of subjects) {
+    const t = getRoadmap(s.id).topics.find((x) => x.id === vizId);
+    if (t) return { href: `/hoc/${s.id}/${t.id}`, title: t.title };
+  }
+  return null;
+}
+
+/** Số bước của bậc thang: các gợi ý, câu đoán, ý chính, bẫy, lời giải. */
+function ladderSteps(st: ExamSubtask): string[] {
+  const steps = st.ladder.hints.map((_, i) => `hint-${i}`);
+  if (st.ladder.predict) steps.push('predict');
+  steps.push('key');
+  if (st.ladder.pitfalls.length) steps.push('pitfalls');
+  steps.push('solution');
+  return steps;
+}
+
+function stepLabel(step: string): string {
+  if (step.startsWith('hint-')) return `gợi ý ${Number(step.slice(5)) + 1}`;
+  if (step === 'predict') return 'câu đoán';
+  if (step === 'key') return 'ý chính';
+  if (step === 'pitfalls') return 'bẫy thường gặp';
+  return 'lời giải';
+}
+
+/** Câu đoán một lựa chọn: chọn xong thì hiện đúng/sai và giải thích. */
+function Predict({
+  q,
+  picked,
+  onPick,
+}: {
+  q: QuizQuestion;
+  picked: number | undefined;
+  onPick: (i: number) => void;
+}) {
+  const done = picked !== undefined;
+  return (
+    <div className="xp-predict">
+      <p className="xp-step-title">Đoán trước</p>
+      <p>
+        <InlineText text={q.prompt} />
+      </p>
+      <ul className="xp-choices">
+        {q.choices.map((c, i) => {
+          const state = !done
+            ? ''
+            : i === q.answer
+              ? 'is-correct'
+              : i === picked
+                ? 'is-wrong'
+                : '';
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                className={`xp-choice ${state}`}
+                disabled={done}
+                aria-pressed={picked === i}
+                onClick={() => onPick(i)}
+              >
+                <span className="xp-choice__mark" aria-hidden="true">
+                  {state === 'is-correct' ? '✓' : state === 'is-wrong' ? '×' : ''}
+                </span>
+                <InlineText text={c} />
+                {state === 'is-correct' && <span className="visually-hidden"> (đáp án)</span>}
+                {state === 'is-wrong' && <span className="visually-hidden"> (em chọn, sai)</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {done && (
+        <p className="xp-explain" role="status">
+          <strong>{picked === q.answer ? 'Đúng rồi. ' : 'Chưa đúng. '}</strong>
+          <InlineText text={q.explain} />
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Code lời giải: mặc định hiện phần thay đổi so với subtask trước (nếu có). */
+function SolutionCode({ st, base }: { st: ExamSubtask; base?: ExamSubtask }) {
+  const [full, setFull] = useState(!base);
+  const diff = useMemo(
+    () => (base ? lineDiff(base.solution.code, st.solution.code) : []),
+    [base, st.solution.code],
+  );
+  const stats = diffStats(diff);
+  const boxId = useId();
+  return (
+    <div className="xp-solution">
+      {base && (
+        <div className="xp-solution__bar">
+          <p className="xp-muted">
+            {full
+              ? 'Toàn bộ code lời giải.'
+              : `Phần thay đổi so với lời giải ${base.id}: +${stats.added} dòng, −${stats.removed} dòng.`}
+          </p>
+          <button
+            type="button"
+            className="xp-btn xp-btn--ghost"
+            aria-expanded={full}
+            aria-controls={boxId}
+            onClick={() => setFull((v) => !v)}
+          >
+            {full ? 'Chỉ xem phần thay đổi' : 'Xem toàn bộ code'}
+          </button>
+        </div>
+      )}
+      <div id={boxId}>
+        {full ? (
+          <CodeBlock source={st.solution.code} title={`Lời giải ${st.id}`} />
+        ) : (
+          <pre className="xp-diff" aria-label={`Phần thay đổi so với ${base?.id}`}>
+            <code>
+              {diff.map((d, i) => (
+                <span key={i} className={`xp-diff__line is-${d.kind}`}>
+                  <span className="xp-diff__sign" aria-hidden="true">
+                    {d.kind === 'add' ? '+' : d.kind === 'del' ? '−' : ' '}
+                  </span>
+                  {d.kind === 'add' && <span className="visually-hidden">Thêm: </span>}
+                  {d.kind === 'del' && <span className="visually-hidden">Bỏ: </span>}
+                  {d.text || ' '}
+                  {'\n'}
+                </span>
+              ))}
+            </code>
+          </pre>
+        )}
+      </div>
+      <p className="xp-muted">
+        Độ phức tạp: <InlineText text={`$${st.solution.complexity.replace(/\$/g, '')}$`} />
+      </p>
+    </div>
+  );
+}
+
+interface LadderProps {
+  st: ExamSubtask;
+  base?: ExamSubtask;
+  locked: boolean;
+  solved: boolean;
+  onSolved: () => void;
+}
+
+/** Bậc thang một subtask: accordion, mở từng bước theo thứ tự. */
+function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
+  const steps = useMemo(() => ladderSteps(st), [st]);
+  const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(0);
+  const [picked, setPicked] = useState<number | undefined>(undefined);
+  const panelId = useId();
+  const listId = useId();
+  const viz = st.visualization ? findVisualTopic(st.visualization) : null;
+  // Câu đoán phải trả lời xong mới mở tiếp.
+  const waiting = steps[shown - 1] === 'predict' && picked === undefined;
+  const next = steps[shown];
+
+  const renderStep = (step: string) => {
+    if (step.startsWith('hint-')) {
+      const i = Number(step.slice(5));
+      return (
+        <>
+          <p className="xp-step-title">Gợi ý {i + 1}</p>
+          <p>
+            <InlineText text={st.ladder.hints[i]} />
+          </p>
+        </>
+      );
+    }
+    if (step === 'predict' && st.ladder.predict)
+      return <Predict q={st.ladder.predict} picked={picked} onPick={setPicked} />;
+    if (step === 'key')
+      return (
+        <>
+          <p className="xp-step-title">Ý chính</p>
+          <p>
+            <InlineText text={st.ladder.keyIdea} />
+          </p>
+        </>
+      );
+    if (step === 'pitfalls')
+      return (
+        <>
+          <p className="xp-step-title">Bẫy thường gặp</p>
+          <ul className="xp-bullets">
+            {st.ladder.pitfalls.map((p, i) => (
+              <li key={i}>
+                <InlineText text={p} />
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    return (
+      <>
+        <p className="xp-step-title">Lời giải</p>
+        <SolutionCode st={st} base={base} />
+        {viz && (
+          <p>
+            Xem mô phỏng ở chủ đề <Link to={viz.href}>{viz.title}</Link>.
+          </p>
+        )}
+        <label className="xp-check">
+          <input type="checkbox" checked={solved} onChange={onSolved} />
+          <span>Em đã tự làm được subtask này</span>
+        </label>
+      </>
+    );
+  };
+
+  return (
+    <li className={`xp-ladder${open ? ' is-open' : ''}`}>
+      <h3 className="xp-ladder__head">
+        <button
+          type="button"
+          className="xp-ladder__toggle"
+          aria-expanded={open}
+          aria-controls={panelId}
+          disabled={locked}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span>
+            Subtask {st.id} · {st.points} điểm
+          </span>
+          <span className="xp-muted">
+            {locked ? 'Chốt phiếu để mở' : `${shown}/${steps.length} bước`}
+          </span>
+        </button>
+      </h3>
+      {open && !locked && (
+        <div id={panelId} className="xp-ladder__body">
+          <ol id={listId} className="xp-steps">
+            {steps.slice(0, shown).map((step) => (
+              <li key={step} className="xp-step">
+                {renderStep(step)}
+              </li>
+            ))}
+          </ol>
+          {next && (
+            <button
+              type="button"
+              className="xp-btn"
+              aria-expanded={false}
+              aria-controls={listId}
+              disabled={waiting}
+              onClick={() => setShown((n) => n + 1)}
+            >
+              Mở {stepLabel(next)}
+            </button>
+          )}
+          {waiting && <p className="xp-muted">Chọn một đáp án để mở bước tiếp.</p>}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function ExamBody({ exam }: { exam: ExamProblem }) {
+  const [sheet, setSheet] = useState<ExamSheet>(() => readSheet(exam.id));
+  const [stratOpen, setStratOpen] = useState(false);
+  const stratId = useId();
+  useEffect(() => writeSheet(exam.id, sheet), [exam.id, sheet]);
+
+  const total = examTotal(exam.subtasks, exam.totalPoints);
+  const estimate = sumPoints(exam.subtasks, sheet.estimate);
+  const cmp = compareSheet(exam.subtasks, sheet);
+  const byId = new Map(exam.subtasks.map((s) => [s.id, s]));
+  const { contest, source, limits } = exam;
+  const showStatement = source.license !== 'chi-dan-link' && exam.statement?.length;
+
+  return (
+    <article className="xp container">
+      <nav aria-label="Đường dẫn" className="xp-crumbs">
+        <Link to="/">Trang chủ</Link>
+        <span aria-hidden="true"> / </span>
+        <Link to="/de-thi">Kho đề</Link>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{exam.title}</span>
+      </nav>
+
+      <header className="xp-head">
+        <h1 className="xp-title">{exam.title}</h1>
+        <p className="xp-muted">
+          {KIND_LABEL[contest.kind]} · {contest.year}
+          {contest.region ? ` · ${contest.region}` : ''}
+        </p>
+        <ul className="xp-tags">
+          <li className="xp-tag">Thời gian {limits.timeMs / 1000} s/test</li>
+          <li className="xp-tag">Bộ nhớ {limits.memoryMb} MB</li>
+          <li className={`xp-tag xp-tag--verify is-${exam.verification}`}>
+            {VERIFY_LABEL[exam.verification]}
+          </li>
+        </ul>
+        <p className="xp-muted">
+          Nguồn:{' '}
+          <a href={source.url} target="_blank" rel="noopener noreferrer">
+            đề gốc
+          </a>{' '}
+          · {LICENSE_LABEL[source.license]}
+        </p>
+      </header>
+
+      <section className="xp-section" aria-labelledby="xp-statement">
+        <h2 id="xp-statement" className="xp-h2">
+          Đề bài
+        </h2>
+        {showStatement ? (
+          <TheoryRenderer sections={[{ heading: '', blocks: exam.statement ?? [] }]} />
+        ) : (
+          <p>
+            Đề không chép lại ở đây. Đọc đề tại{' '}
+            <a href={source.url} target="_blank" rel="noopener noreferrer">
+              trang gốc
+            </a>
+            .
+          </p>
+        )}
+      </section>
+
+      <section className="xp-section" aria-labelledby="xp-subtasks">
+        <h2 id="xp-subtasks" className="xp-h2">
+          Subtask
+        </h2>
+        <div className="xp-table-wrap">
+          <table className="xp-table">
+            <thead>
+              <tr>
+                <th scope="col">Subtask</th>
+                <th scope="col">Điểm</th>
+                <th scope="col">Ràng buộc</th>
+                <th scope="col">Cần đạt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {exam.subtasks.map((st) => (
+                <tr key={st.id}>
+                  <th scope="row">{st.id}</th>
+                  <td>{st.points}</td>
+                  <td>
+                    <InlineText text={st.constraints} />
+                  </td>
+                  <td>
+                    <InlineText text={`$${st.targetComplexity.replace(/\$/g, '')}$`} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="xp-section xp-card" aria-labelledby="xp-sheet">
+        <h2 id="xp-sheet" className="xp-h2">
+          Phiếu ước lượng
+        </h2>
+        <p className="xp-muted">
+          Trước khi xem gợi ý, tích các subtask em nghĩ mình làm được trong phòng thi.
+        </p>
+        <fieldset className="xp-sheet" disabled={sheet.locked}>
+          <legend className="visually-hidden">Subtask em dự kiến làm được</legend>
+          {exam.subtasks.map((st) => (
+            <label key={st.id} className="xp-check">
+              <input
+                type="checkbox"
+                checked={sheet.estimate.includes(st.id)}
+                onChange={() =>
+                  setSheet((s) => ({ ...s, estimate: toggleId(s.estimate, st.id) }))
+                }
+              />
+              <span>
+                {st.id} ({st.points} điểm)
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <p className="xp-total" aria-live="polite">
+          Điểm dự kiến: <strong>{estimate}</strong> / {total}
+        </p>
+        {sheet.locked ? (
+          <p className="xp-muted">
+            {sheet.skipped ? 'Em đã bỏ qua phiếu.' : 'Đã chốt ước lượng.'} Các bậc thang
+            đã mở.
+          </p>
+        ) : (
+          <div className="xp-row">
+            <button
+              type="button"
+              className="xp-btn"
+              onClick={() => setSheet((s) => ({ ...s, locked: true, skipped: false }))}
+            >
+              Chốt ước lượng
+            </button>
+            <button
+              type="button"
+              className="xp-btn xp-btn--ghost xp-btn--sm"
+              onClick={() =>
+                setSheet((s) => ({ ...s, estimate: [], locked: true, skipped: true }))
+              }
+            >
+              Bỏ qua phiếu
+            </button>
+          </div>
+        )}
+      </section>
+
+      <section className="xp-section" aria-labelledby="xp-ladders">
+        <h2 id="xp-ladders" className="xp-h2">
+          Bậc thang từng subtask
+        </h2>
+        <ul className="xp-ladders">
+          {exam.subtasks.map((st) => (
+            <SubtaskLadder
+              key={st.id}
+              st={st}
+              base={st.solution.diffFrom ? byId.get(st.solution.diffFrom) : undefined}
+              locked={!sheet.locked}
+              solved={sheet.solved.includes(st.id)}
+              onSolved={() =>
+                setSheet((s) => ({ ...s, solved: toggleId(s.solved, st.id) }))
+              }
+            />
+          ))}
+        </ul>
+      </section>
+
+      <section className="xp-section xp-card" aria-labelledby="xp-strategy">
+        <h2 id="xp-strategy" className="xp-h2">
+          Chiến thuật phòng thi
+        </h2>
+        <button
+          type="button"
+          className="xp-btn xp-btn--ghost"
+          aria-expanded={stratOpen}
+          aria-controls={stratId}
+          disabled={!sheet.locked}
+          onClick={() => setStratOpen((v) => !v)}
+        >
+          {!sheet.locked
+            ? 'Chốt phiếu để xem chiến thuật'
+            : stratOpen
+              ? 'Ẩn chiến thuật'
+              : 'Xem chiến thuật'}
+        </button>
+        {stratOpen && sheet.locked && (
+          <div id={stratId} className="xp-strategy">
+            <ol className="xp-bullets">
+              {exam.strategy.steps.map((s, i) => (
+                <li key={i}>
+                  Subtask {s.subtask}: {s.minutes} phút
+                  {byId.get(s.subtask) ? ` (${byId.get(s.subtask)?.points} điểm)` : ''}
+                </li>
+              ))}
+            </ol>
+            <p>
+              Điểm kỳ vọng: <strong>{exam.strategy.expectedPoints}</strong> / {total}
+            </p>
+            {exam.strategy.note && (
+              <p className="xp-muted">
+                <InlineText text={exam.strategy.note} />
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      {exam.submit.length > 0 && (
+        <section className="xp-section" aria-labelledby="xp-submit">
+          <h2 id="xp-submit" className="xp-h2">
+            Nộp bài
+          </h2>
+          <ul className="xp-row xp-plain">
+            {exam.submit.map((s) => (
+              <li key={s.url}>
+                <a
+                  className="xp-btn xp-btn--ghost"
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Nộp trên {s.oj}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {sheet.locked && (
+        <p className="xp-compare" aria-live="polite">
+          {sheet.skipped ? 'Không có ước lượng' : `Ước lượng ban đầu: ${cmp.estimated} điểm`}{' '}
+          · Thực tế: {cmp.actual} điểm
+        </p>
+      )}
+    </article>
+  );
+}
+
+/** Trang một bài trong kho đề: `/de-thi/:examId`. */
+export default function ExamProblemPage() {
+  const { examId = '' } = useParams();
+  const exam = useExam(examId);
+  if (!hasExam(examId) || exam === null) return <NotFoundPage />;
+  if (exam === undefined) return <div className="page-loading">Đang tải…</div>;
+  // key: đổi bài thì đọc lại phiếu từ đầu.
+  return <ExamBody key={exam.id} exam={exam} />;
+}

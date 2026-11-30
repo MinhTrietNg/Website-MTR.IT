@@ -105,6 +105,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               Lộ trình
             </button>
             <Link to="/tien-do">Tiến độ của tôi</Link>
+            <Link to="/de-thi">Kho đề</Link>
             {subjects.map((o) => (
               <Link key={o.subject.id} to={`/hoc/${o.subject.id}`}>
                 {o.subject.title}

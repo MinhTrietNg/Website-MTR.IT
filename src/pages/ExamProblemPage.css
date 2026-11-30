@@ -1,0 +1,462 @@
+/* Trang bài thi dạng bậc thang subtask và danh sách kho đề: một cột như trang
+   tiến độ, chỉ dùng token màu. */
+.xp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: calc(52rem + 2 * var(--container-pad));
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+
+.xp *,
+.xp *::before,
+.xp *::after {
+  min-width: 0;
+}
+
+.xp-crumbs {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.xp-crumbs a,
+.xp a {
+  color: var(--accent);
+}
+
+.xp-head,
+.xp-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.xp-title {
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.xp-h2 {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+}
+
+.xp-muted {
+  color: var(--text-muted);
+}
+
+.xp-card {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.xp-tags,
+.xp-plain,
+.xp-ladders,
+.xp-choices,
+.xp-steps,
+.xp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.xp-tag {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.xp-tag--verify.is-test-chinh-thuc,
+.xp-tag--verify.is-oj-chap-nhan {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.xp-tag--verify.is-chua-kiem {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+}
+
+/* ---------- Bảng subtask: cuộn ngang trong khung riêng ---------- */
+.xp-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.xp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.xp-table th,
+.xp-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.xp-table thead th {
+  background: var(--surface-2);
+}
+
+.xp-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* ---------- Phiếu ước lượng ---------- */
+.xp-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.xp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  cursor: pointer;
+}
+
+.xp-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.xp-total {
+  font-size: var(--fs-md);
+}
+
+.xp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------- Nút ---------- */
+.xp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.xp .xp-btn--ghost {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.xp-btn--sm {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.xp-btn:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+}
+
+.xp-btn:disabled,
+.xp-ladder__toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.xp-btn:focus-visible,
+.xp-ladder__toggle:focus-visible,
+.xp-choice:focus-visible,
+.xp-check input:focus-visible,
+.xp a:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+/* ---------- Bậc thang ---------- */
+.xp-ladders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.xp-ladder {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.xp-ladder.is-open {
+  border-color: var(--border-strong);
+}
+
+.xp-ladder__head {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+.xp-ladder__toggle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xp-ladder__toggle .xp-muted {
+  font-weight: 400;
+}
+
+.xp-ladder__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.xp-ladder__body > * {
+  width: 100%;
+}
+
+.xp-ladder__body > .xp-btn {
+  width: auto;
+}
+
+.xp-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.xp-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.xp-step-title {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.xp-bullets {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+/* ---------- Câu đoán ---------- */
+.xp-predict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.xp-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.xp-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xp-choice:disabled {
+  cursor: default;
+}
+
+.xp-choice__mark {
+  flex: 0 0 1.25em;
+  font-weight: 700;
+}
+
+.xp-choice.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.xp-choice.is-correct .xp-choice__mark {
+  color: var(--success);
+}
+
+.xp-choice.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.xp-choice.is-wrong .xp-choice__mark {
+  color: var(--danger);
+}
+
+/* ---------- Lời giải và diff ---------- */
+.xp-solution {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.xp-solution__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.xp-diff {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space-3) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+  line-height: 1.5;
+}
+
+.xp-diff code {
+  display: block;
+  min-width: max-content;
+}
+
+.xp-diff__line {
+  display: block;
+  padding: 0 var(--space-3);
+  white-space: pre;
+}
+
+.xp-diff__line.is-same {
+  color: var(--text-muted);
+}
+
+.xp-diff__line.is-add {
+  background: var(--success-soft);
+}
+
+.xp-diff__line.is-del {
+  background: var(--danger-soft);
+}
+
+.xp-diff__sign {
+  display: inline-block;
+  width: 1.5em;
+  font-weight: 700;
+}
+
+.is-add > .xp-diff__sign {
+  color: var(--success);
+}
+
+.is-del > .xp-diff__sign {
+  color: var(--danger);
+}
+
+.xp-compare {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+/* ---------- Danh sách kho đề ---------- */
+.xp-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.xp-list a {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.xp-list a:hover {
+  border-color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .xp {
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  .xp-card {
+    padding: var(--space-4);
+  }
+
+  .xp-step {
+    padding: var(--space-3);
+  }
+}
