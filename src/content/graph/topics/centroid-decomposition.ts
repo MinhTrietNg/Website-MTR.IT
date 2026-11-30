@@ -26,7 +26,7 @@ const content: TopicContent = {
         {
           type: 'steps',
           items: [
-            'Tính $\\mathit{sz}$ của mảnh hiện tại bằng một lần DFS, bỏ qua các đỉnh đã xóa. Gọi $\\mathit{total}$ là $\\mathit{sz}$ của gốc mảnh.',
+            'Tính $\\mathit{sz}$ của mảnh hiện tại, bỏ qua các đỉnh đã xóa. Cách làm: BFS từ gốc mảnh để lấy thứ tự duyệt, rồi duyệt ngược để mỗi đỉnh cộng $\\mathit{sz}$ của các con. Gọi $\\mathit{total}$ là $\\mathit{sz}$ của gốc mảnh.',
             'Tìm trọng tâm: bắt đầu từ gốc mảnh, nếu có con $v$ với $2 \\cdot \\mathit{sz}[v] > \\mathit{total}$ thì đi xuống $v$. Khi không còn con nào như vậy, đỉnh đang đứng là trọng tâm.',
             'Đếm cặp có khoảng cách đúng $K$ qua trọng tâm $c$: khởi tạo $\\mathit{cnt}[0] = 1$ cho chính $c$. Duyệt lần lượt từng nhánh con và lấy danh sách độ sâu $d$ của nhánh đó. Với mỗi $d$, cộng $\\mathit{cnt}[K - d]$, tức số đỉnh có độ sâu $K - d$ ở các nhánh trước. Xong một nhánh mới thêm các độ sâu của nó vào $\\mathit{cnt}$.',
             'Xóa các ô $\\mathit{cnt}$ đã dùng, đánh dấu $c$ đã xóa, rồi gọi đệ quy cho từng mảnh còn lại.',
@@ -54,7 +54,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'tip',
           title: 'Mẹo cài đặt',
-          text: 'Luôn tính lại $\\mathit{sz}$ cho từng mảnh trước khi tìm trọng tâm, vì $\\mathit{sz}$ cũ là của cây lớn hơn. Khi đếm cặp, chỉ ghép nhánh mới với các nhánh đã duyệt thì sẽ không đếm cặp nằm cùng một nhánh. Dừng DFS thu độ sâu khi $d > K$ để tiết kiệm thời gian.',
+          text: 'Luôn tính lại $\\mathit{sz}$ cho từng mảnh trước khi tìm trọng tâm, vì $\\mathit{sz}$ cũ là của cây lớn hơn. Khi đếm cặp, chỉ ghép nhánh mới với các nhánh đã duyệt thì sẽ không đếm cặp nằm cùng một nhánh. Dừng BFS thu độ sâu khi $d = K$ để tiết kiệm thời gian.',
         },
         {
           type: 'callout',
@@ -64,7 +64,7 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Các hàm `calcSize`, `findCentroid`, `collect` trong code mẫu thứ nhất là đệ quy. Ở lần phân rã đầu, cây đường thẳng với $n$ cỡ $2 \\cdot 10^5$ cho độ sâu đệ quy bằng $n$, dễ tràn stack khi máy chấm giới hạn stack nhỏ. Khi đó viết lại bằng BFS như ở bài HLD: lấy thứ tự duyệt, rồi duyệt ngược để tính kích thước. Các lần phân rã sau chỉ sâu tối đa bằng kích thước của mảnh.',
+          text: 'Viết `findCentroid` hay `collect` bằng DFS đệ quy thì cây đường thẳng cho độ sâu bằng $n$, với stack 1 MB chừng $n = 4 \\cdot 10^4$ đã có thể tràn. Vì vậy cả hai code mẫu đều duyệt bằng BFS như ở bài HLD: lấy thứ tự duyệt, rồi duyệt ngược để tính kích thước. Riêng hàm `decompose` vẫn đệ quy nhưng an toàn. Mỗi lần gọi sâu thêm thì mảnh nhỏ đi ít nhất một nửa, nên độ sâu không quá $\\log_2 n + 1$, khoảng 18 khi $n = 2 \\cdot 10^5$.',
         },
       ],
     },
@@ -74,6 +74,7 @@ const content: TopicContent = {
       title: 'Đếm số cặp đỉnh có khoảng cách đúng K',
       source: `// Input: n K, tiếp theo n-1 dòng "u v" (cạnh của cây, đỉnh từ 1)
 // Output: số cặp đỉnh không thứ tự có khoảng cách đúng K
+// Các hàm duyệt cây dùng BFS nên không tràn stack trên cây đường thẳng.
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -81,39 +82,68 @@ const int N = 200005;
 int n, K;
 vector<int> adj[N];
 bool removed_[N];
-int sz[N];
+int sz[N], par_[N], dep[N];
 long long cnt[N], ans = 0;
 
-int calcSize(int u, int p) {
-    sz[u] = 1;
-    for (int v : adj[u])
-        if (v != p && !removed_[v]) sz[u] += calcSize(v, u);
-    return sz[u];
+// BFS trong mảnh chứa r (bỏ qua đỉnh removed_), trả về thứ tự duyệt
+vector<int> bfsOrder(int r) {
+    vector<int> order = {r};
+    par_[r] = 0;
+    for (size_t i = 0; i < order.size(); i++) {
+        int u = order[i];
+        for (int v : adj[u])
+            if (v != par_[u] && !removed_[v]) { par_[v] = u; order.push_back(v); }
+    }
+    return order;
 }
 
-int findCentroid(int u, int p, int total) {
-    for (int v : adj[u])
-        if (v != p && !removed_[v] && sz[v] * 2 > total)
-            return findCentroid(v, u, total); // nhánh quá nửa thì đi xuống
-    return u;
+int findCentroid(int root) {
+    vector<int> order = bfsOrder(root);
+    for (int i = (int)order.size() - 1; i >= 0; i--) { // duyệt ngược: con xong trước cha
+        int u = order[i];
+        sz[u] = 1;
+        for (int v : adj[u])
+            if (v != par_[u] && !removed_[v]) sz[u] += sz[v];
+    }
+    int total = order.size(), c = root;
+    while (true) { // nhánh quá nửa thì đi xuống
+        int nxt = 0;
+        for (int v : adj[c])
+            if (v != par_[c] && !removed_[v] && sz[v] * 2 > total) nxt = v;
+        if (!nxt) return c;
+        c = nxt;
+    }
 }
 
-void collect(int u, int p, int d, vector<int>& ds) {
-    if (d > K) return; // sâu hơn K thì không ghép được
-    ds.push_back(d);
-    for (int v : adj[u])
-        if (v != p && !removed_[v]) collect(v, u, d + 1, ds);
+// độ sâu (tính từ trọng tâm c) của các đỉnh thuộc nhánh chứa v, chỉ lấy độ sâu <= K
+void collect(int v, int c, vector<int>& ds) {
+    if (K < 1) return;
+    vector<int> q = {v};
+    par_[v] = c;
+    dep[v] = 1;
+    for (size_t i = 0; i < q.size(); i++) {
+        int u = q[i];
+        ds.push_back(dep[u]);
+        if (dep[u] == K) continue; // sâu hơn K thì không ghép được
+        for (int w : adj[u])
+            if (w != par_[u] && !removed_[w]) {
+                par_[w] = u;
+                dep[w] = dep[u] + 1;
+                q.push_back(w);
+            }
+    }
 }
 
+// Đệ quy ở đây an toàn: mỗi tầng mảnh nhỏ đi một nửa nên độ sâu không quá log2(n) + 1
 void decompose(int root) {
-    int c = findCentroid(root, 0, calcSize(root, 0));
+    int c = findCentroid(root);
     removed_[c] = true;
     vector<int> used;
     cnt[0] = 1; // chính trọng tâm, độ sâu 0
     for (int v : adj[c]) {
         if (removed_[v]) continue;
         vector<int> ds;
-        collect(v, c, 1, ds);
+        collect(v, c, ds);
         for (int d : ds)
             if (K - d <= n) ans += cnt[K - d]; // ghép với các nhánh trước
         for (int d : ds) { cnt[d]++; used.push_back(d); }
