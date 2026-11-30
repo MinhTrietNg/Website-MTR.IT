@@ -39,9 +39,15 @@ export interface ScenePalette {
   accent2: string;
   text: string;
   muted: string;
+  /** Màu viền "đã thăm" (đậm hơn màu tô ở chế độ sáng). */
+  visitedLine: string;
+  /** Nền cảnh là màu sáng (chế độ sáng): cảnh 3D đổi cách hòa trộn quầng sáng. */
+  light: boolean;
 }
 
-const TOKEN_KEYS: Record<keyof ScenePalette, string> = {
+type PaletteColorKey = Exclude<keyof ScenePalette, 'light'>;
+
+const TOKEN_KEYS: Record<PaletteColorKey, string> = {
   bg: '--scene-bg',
   edge: '--border-strong',
   node: '--viz-default',
@@ -52,16 +58,67 @@ const TOKEN_KEYS: Record<keyof ScenePalette, string> = {
   accent2: '--accent-2',
   text: '--text',
   muted: '--text-muted',
+  visitedLine: '--viz-visited-line',
 };
+
+/** Độ chói tương đối của màu hex (#rgb hoặc #rrggbb); không đọc được thì trả null. */
+function hexLuminance(hex: string): number | null {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
 
 /** Đọc màu từ tokens; giá trị rỗng sẽ được three hiểu là đen nên có kiểm tra. */
 export function readScenePalette(): ScenePalette {
   const style = getComputedStyle(document.documentElement);
-  const entries = Object.entries(TOKEN_KEYS).map(([key, cssVar]) => {
-    const v = style.getPropertyValue(cssVar).trim();
-    return [key, v || 'gray'];
-  });
-  return Object.fromEntries(entries) as ScenePalette;
+  const read = (cssVar: string) => style.getPropertyValue(cssVar).trim();
+  const colors = Object.fromEntries(
+    Object.entries(TOKEN_KEYS).map(([key, cssVar]) => [key, read(cssVar) || 'gray']),
+  ) as Record<PaletteColorKey, string>;
+  // Token viền chưa có thì dùng màu tô.
+  if (!read('--viz-visited-line')) colors.visitedLine = colors.visited;
+  const lum = hexLuminance(colors.bg);
+  return { ...colors, light: lum !== null && lum > 0.4 };
+}
+
+/**
+ * Số đếm tăng mỗi khi chế độ màu đổi: thuộc tính `data-theme` trên `<html>`
+ * hoặc `prefers-color-scheme` của hệ điều hành. Đưa vào dependency của
+ * `readScenePalette()` để cảnh 3D đọc lại token mà không cần tải lại trang.
+ */
+export function useThemeVersion(): number {
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const bump = () => setVersion((v) => v + 1);
+    const root = document.documentElement;
+    let last = root.getAttribute('data-theme');
+    const observer =
+      typeof MutationObserver === 'undefined'
+        ? null
+        : new MutationObserver(() => {
+            const next = root.getAttribute('data-theme');
+            if (next === last) return;
+            last = next;
+            bump();
+          });
+    observer?.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    const mql =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+    mql?.addEventListener('change', bump);
+    return () => {
+      observer?.disconnect();
+      mql?.removeEventListener('change', bump);
+    };
+  }, []);
+  return version;
 }
 
 /** Theo dõi `prefers-reduced-motion: reduce`. */

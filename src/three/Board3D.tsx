@@ -5,7 +5,7 @@ import type { BoardFrame } from './Board3DScene';
 import type { CameraApi } from './Graph3DScene';
 import SceneBoundary from './SceneBoundary';
 import { MinusIcon, PlusIcon, ResetViewIcon } from './Graph3D';
-import { hasWebGL, readScenePalette, useInView, usePrefersReducedMotion } from './sceneEnv';
+import { hasWebGL, readScenePalette, useInView, usePrefersReducedMotion, useThemeVersion } from './sceneEnv';
 import './Graph3D.css';
 
 // three.js chỉ được tải khi khung 3D thực sự hiển thị.
@@ -87,7 +87,13 @@ export default function Board3D({ topicId, height = 320 }: Board3DProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const cameraApi = useRef<CameraApi | null>(null);
   const inView = useInView(frameRef);
-  const palette = useMemo(() => (webgl ? readScenePalette() : null), [webgl]);
+  // Đọc lại token mỗi khi chế độ sáng/tối đổi.
+  const themeVersion = useThemeVersion();
+  const palette = useMemo(
+    () => (webgl ? readScenePalette() : null),
+    // themeVersion chỉ dùng để kích hoạt đọc lại.
+    [webgl, themeVersion],
+  );
 
   useEffect(() => {
     let alive = true;

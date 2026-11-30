@@ -1,10 +1,11 @@
 import { useMemo, useRef } from 'react';
-import { Canvas, useFrame, type RootState } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { CellState } from '@/visualizer/types';
 import type { Vec3 } from './graphLayout';
 import LoopKick from './LoopKick';
+import PaletteSync from './PaletteSync';
 import { SCENE_DPR, type ScenePalette } from './sceneEnv';
 import {
   AZIMUTH_LIMIT,
@@ -64,8 +65,9 @@ function stateColor(s: CellState, p: ScenePalette): string {
     case 'sorted':
       return p.done;
     default:
-      // Màu nền --viz-default quá tối dưới ánh sáng 3D, dùng chữ phụ cho cột chưa xét.
-      return p.muted;
+      // Nền tối: --viz-default quá tối dưới ánh sáng 3D, dùng chữ phụ cho cột chưa xét.
+      // Nền sáng: chữ phụ lại thành khối gần đen, dùng --viz-default.
+      return p.light ? p.node : p.muted;
   }
 }
 
@@ -173,18 +175,14 @@ export default function Board3DScene({
 
   const clock = useMemo(() => ({ t: 0, frame: reduced ? Math.max(0, frames.length - 1) : 0 }), [frames, reduced]);
 
-  const onCreated = (state: RootState) => {
-    state.gl.setClearColor(new THREE.Color(palette.bg), 1);
-  };
-
   return (
     <Canvas
       frameloop={frameloop}
       dpr={SCENE_DPR}
       camera={{ position: [0, 0, 12], fov: 45, near: 0.1, far: 100 }}
       gl={{ antialias: true, powerPreference: 'low-power' }}
-      onCreated={onCreated}
     >
+      <PaletteSync palette={palette} />
       <ambientLight intensity={0.7} />
       <directionalLight position={[4, 8, 6]} intensity={1.4} />
       <Clock clock={clock} playing={playing && !reduced} count={frames.length} onFrame={onFrame} />

@@ -4,6 +4,7 @@ import SceneBoundary from './SceneBoundary';
 import {
   hasWebGL,
   readScenePalette,
+  useThemeVersion,
   useInView,
   usePrefersReducedMotion,
 } from './sceneEnv';
@@ -57,7 +58,13 @@ function HeroStatic() {
 export default function HeroScene() {
   const reduced = usePrefersReducedMotion();
   const [webgl] = useState(() => hasWebGL());
-  const palette = useMemo(() => (webgl ? readScenePalette() : null), [webgl]);
+  // Đọc lại token mỗi khi chế độ sáng/tối đổi.
+  const themeVersion = useThemeVersion();
+  const palette = useMemo(
+    () => (webgl ? readScenePalette() : null),
+    // themeVersion chỉ dùng để kích hoạt đọc lại.
+    [webgl, themeVersion],
+  );
   const frameRef = useRef<HTMLDivElement>(null);
   const inView = useInView(frameRef);
   const pointer = useRef<PointerState>({ x: 0, y: 0 });

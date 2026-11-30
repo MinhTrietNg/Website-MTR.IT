@@ -7,6 +7,7 @@ import GraphPoster from './GraphPoster';
 import {
   hasWebGL,
   readScenePalette,
+  useThemeVersion,
   useInView,
   usePrefersReducedMotion,
 } from './sceneEnv';
@@ -126,7 +127,13 @@ export default function Graph3D({ graph, height = 320, caption, animate = 'none'
     el.addEventListener('wheel', onWheel, { capture: true, passive: false });
     return () => el.removeEventListener('wheel', onWheel, { capture: true });
   }, []);
-  const palette = useMemo(() => (webgl ? readScenePalette() : null), [webgl]);
+  // Đọc lại token mỗi khi chế độ sáng/tối đổi.
+  const themeVersion = useThemeVersion();
+  const palette = useMemo(
+    () => (webgl ? readScenePalette() : null),
+    // themeVersion chỉ dùng để kích hoạt đọc lại.
+    [webgl, themeVersion],
+  );
 
   const onStep = useCallback((s: number, max: number) => {
     setStep((prev) =>

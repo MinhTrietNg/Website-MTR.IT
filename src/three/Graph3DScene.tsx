@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { VizGraph } from '@/visualizer/types';
 import { bfsLayers, layoutGraph, type Vec3 } from './graphLayout';
 import LoopKick from './LoopKick';
+import PaletteSync from './PaletteSync';
 import { SCENE_DPR, type ScenePalette } from './sceneEnv';
 
 /** Thời lượng một lớp BFS và thời gian giữ trạng thái cuối, giây. */
@@ -179,7 +180,7 @@ function NodeBall({
             opacity={0}
             side={THREE.BackSide}
             depthWrite={false}
-            blending={THREE.AdditiveBlending}
+            blending={palette.light ? THREE.NormalBlending : THREE.AdditiveBlending}
             toneMapped={false}
           />
         </mesh>
@@ -586,10 +587,6 @@ export default function Graph3DScene({
     [resetKey, graph, reduced],
   );
 
-  const onCreated = (state: RootState) => {
-    state.gl.setClearColor(new THREE.Color(palette.bg), 1);
-  };
-
   return (
     <Canvas
       frameloop={frameloop}
@@ -597,8 +594,8 @@ export default function Graph3DScene({
       resize={{ debounce: { scroll: 50, resize: 0 } }}
       camera={{ position: [0, 0, 12.5], fov: FOV, near: 0.1, far: 100 }}
       gl={{ antialias: true, powerPreference: 'low-power' }}
-      onCreated={onCreated}
     >
+      <PaletteSync palette={palette} />
       <TimelineClock
         timeline={timeline}
         playing={playing}

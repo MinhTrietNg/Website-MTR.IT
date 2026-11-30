@@ -21,7 +21,7 @@
   --viz-step-lh: 20px;
   /* Màu suy ra cho trạng thái ô (không có token riêng). */
   --viz-cell-bg: var(--surface-2);
-  --viz-mix: 26%;
+  --viz-mix: 22%;
 
   container: viz / inline-size;
   position: relative;
@@ -527,7 +527,7 @@
 }
 .viz-code__line--active {
   background: color-mix(in srgb, var(--viz-active) 18%, transparent);
-  border-left-color: var(--viz-active);
+  border-left-color: var(--viz-active-line, var(--viz-active));
 }
 .viz-code__num {
   flex: none;
@@ -538,7 +538,7 @@
   user-select: none;
 }
 .viz-code__line--active .viz-code__num {
-  color: var(--viz-active);
+  color: var(--viz-active-line, var(--viz-active));
   font-weight: 700;
 }
 /* Xuống dòng mềm với thụt treo 2ch so với mã. */
@@ -552,29 +552,29 @@
   text-indent: -2ch;
 }
 .viz-tok--keyword {
-  color: var(--accent-2);
+  color: var(--code-keyword, var(--accent-2));
 }
 .viz-tok--type {
-  color: var(--viz-frontier);
+  color: var(--code-type, var(--viz-frontier));
 }
 .viz-tok--number {
-  color: var(--viz-active);
+  color: var(--code-number, var(--viz-active));
 }
 .viz-tok--string {
-  color: var(--viz-done);
+  color: var(--code-string, var(--viz-done));
 }
 .viz-tok--comment {
-  color: var(--text-faint);
+  color: var(--code-comment, var(--text-faint));
   font-style: italic;
 }
 .viz-tok--preprocessor {
-  color: var(--viz-highlight);
+  color: var(--code-preproc, var(--viz-highlight));
 }
 .viz-tok--function {
-  color: var(--accent);
+  color: var(--code-function, var(--accent));
 }
 .viz-tok--punct {
-  color: var(--text-muted);
+  color: var(--code-punct, var(--text-muted));
 }
 
 /* ---------- Đồ thị ---------- */
@@ -598,20 +598,20 @@
     opacity var(--dur-slow) var(--ease);
 }
 .viz-edge--active {
-  stroke: var(--viz-active);
+  stroke: var(--viz-active-line, var(--viz-active));
   stroke-width: 1.2;
 }
 .viz-edge--tree {
-  stroke: var(--viz-done);
+  stroke: var(--viz-done-line, var(--viz-done));
   stroke-width: 1.1;
 }
 .viz-edge--rejected {
-  stroke: var(--viz-rejected);
+  stroke: var(--viz-rejected-line, var(--viz-rejected));
   stroke-dasharray: 1.6 1.2;
   opacity: 0.8;
 }
 .viz-edge--highlight {
-  stroke: var(--viz-highlight);
+  stroke: var(--viz-highlight-line, var(--viz-highlight));
   stroke-width: 1.2;
 }
 .viz-edge--muted {
@@ -623,16 +623,16 @@
   fill: var(--viz-default);
 }
 .viz-arrow--active {
-  fill: var(--viz-active);
+  fill: var(--viz-active-line, var(--viz-active));
 }
 .viz-arrow--tree {
-  fill: var(--viz-done);
+  fill: var(--viz-done-line, var(--viz-done));
 }
 .viz-arrow--rejected {
-  fill: var(--viz-rejected);
+  fill: var(--viz-rejected-line, var(--viz-rejected));
 }
 .viz-arrow--highlight {
-  fill: var(--viz-highlight);
+  fill: var(--viz-highlight-line, var(--viz-highlight));
 }
 .viz-arrow--muted {
   fill: var(--viz-muted);
@@ -649,13 +649,13 @@
   font-weight: 700;
 }
 .viz-weight--active rect {
-  stroke: var(--viz-active);
+  stroke: var(--viz-active-line, var(--viz-active));
 }
 .viz-weight--active text {
-  fill: var(--viz-active);
+  fill: var(--viz-active-line, var(--viz-active));
 }
 .viz-weight--tree rect {
-  stroke: var(--viz-done);
+  stroke: var(--viz-done-line, var(--viz-done));
 }
 .viz-weight--rejected text,
 .viz-weight--muted text {
@@ -679,19 +679,24 @@
 }
 .viz-node--active .viz-node__body {
   fill: var(--viz-active);
-  stroke: var(--text);
+  stroke: var(--viz-active-line, var(--text));
+  stroke-width: 0.5;
 }
 .viz-node--frontier .viz-node__body {
   fill: var(--viz-frontier);
+  stroke: var(--viz-frontier-line, var(--border-strong));
 }
 .viz-node--visited .viz-node__body {
   fill: var(--viz-visited);
+  stroke: var(--viz-visited-line, var(--border-strong));
 }
 .viz-node--done .viz-node__body {
   fill: var(--viz-done);
+  stroke: var(--viz-done-line, var(--border-strong));
 }
 .viz-node--highlight .viz-node__body {
   fill: var(--viz-highlight);
+  stroke: var(--viz-highlight-line, var(--border-strong));
 }
 .viz-node--muted .viz-node__body {
   fill: var(--viz-muted);
@@ -699,16 +704,34 @@
 .viz-node--muted .viz-node__label {
   fill: var(--text);
 }
-.viz-node--active .viz-node__label,
 .viz-node--frontier .viz-node__label,
-.viz-node--visited .viz-node__label,
 .viz-node--done .viz-node__label,
 .viz-node--highlight .viz-node__label {
-  fill: var(--bg);
+  fill: var(--viz-on-state, var(--bg));
+}
+.viz-node--active .viz-node__label {
+  fill: var(--viz-on-active, var(--bg));
+}
+.viz-node--visited .viz-node__label {
+  fill: var(--viz-on-visited, var(--bg));
+}
+/* Ký hiệu phụ không dựa vào màu: vòng ngoài liền cho đỉnh đang xét, nét đứt cho
+   đỉnh đang chờ trong hàng đợi. */
+.viz-node__ring {
+  fill: none;
+  stroke-width: 0.5;
+  pointer-events: none;
+}
+.viz-node--active .viz-node__ring {
+  stroke: var(--viz-active-line, var(--viz-active));
+}
+.viz-node--frontier .viz-node__ring {
+  stroke: var(--viz-frontier-line, var(--viz-frontier));
+  stroke-dasharray: 0.85 0.68;
 }
 .viz-node__pulse {
   fill: none;
-  stroke: var(--viz-active);
+  stroke: var(--viz-active-line, var(--viz-active));
   stroke-width: 0.6;
   transform-box: fill-box;
   transform-origin: center;
@@ -900,15 +923,15 @@
 /* Mỗi trạng thái khác nhau ở cả màu lẫn kiểu viền/dấu (không chỉ dựa vào màu). */
 .viz-bcell--active {
   background: color-mix(in srgb, var(--viz-active) var(--viz-mix), var(--viz-cell-bg));
-  border: 2px solid var(--viz-active);
+  border: 3px solid var(--viz-active-line, var(--viz-active));
 }
 .viz-bcell--compare {
   background: color-mix(in srgb, var(--viz-frontier) var(--viz-mix), var(--viz-cell-bg));
-  border: 2px dashed var(--viz-frontier);
+  border: 2px dashed var(--viz-frontier-line, var(--viz-frontier));
 }
 .viz-bcell--swap {
   background: color-mix(in srgb, var(--viz-highlight) var(--viz-mix), var(--viz-cell-bg));
-  border: 2px solid var(--viz-highlight);
+  border: 2px solid var(--viz-highlight-line, var(--viz-highlight));
 }
 .viz-bcell--window {
   background: var(--accent-soft);
@@ -917,7 +940,7 @@
 }
 .viz-bcell--selected {
   background: color-mix(in srgb, var(--viz-visited) var(--viz-mix), var(--viz-cell-bg));
-  border-color: var(--viz-visited);
+  border-color: var(--viz-visited-line, var(--viz-visited));
 }
 .viz-bcell--selected::after {
   content: '✓';
@@ -926,15 +949,15 @@
   right: 3px;
   font-size: 10px;
   line-height: 1;
-  color: var(--viz-visited);
+  color: var(--viz-visited-line, var(--viz-visited));
 }
 .viz-bcell--sorted {
   background: color-mix(in srgb, var(--viz-done) var(--viz-mix), var(--viz-cell-bg));
-  border-color: var(--viz-done);
+  border-color: var(--viz-done-line, var(--viz-done));
 }
 .viz-bcell--highlight {
   background: color-mix(in srgb, var(--viz-highlight) var(--viz-mix), var(--viz-cell-bg));
-  border: 2px dotted var(--viz-highlight);
+  border: 2px dotted var(--viz-highlight-line, var(--viz-highlight));
 }
 .viz-bcell--muted {
   /* Không dùng opacity (giữ tương phản chữ). */
@@ -985,16 +1008,16 @@
 }
 .viz-bbar.viz-bcell--active .viz-bbar__bar {
   background: var(--viz-active);
-  border-color: var(--viz-active);
+  border-color: var(--viz-active-line, var(--viz-active));
 }
 .viz-bbar.viz-bcell--compare .viz-bbar__bar {
   background: color-mix(in srgb, var(--viz-frontier) 60%, var(--viz-cell-bg));
-  border: 2px dashed var(--viz-frontier);
+  border: 2px dashed var(--viz-frontier-line, var(--viz-frontier));
 }
 .viz-bbar.viz-bcell--swap .viz-bbar__bar,
 .viz-bbar.viz-bcell--highlight .viz-bbar__bar {
   background: var(--viz-highlight);
-  border-color: var(--viz-highlight);
+  border-color: var(--viz-highlight-line, var(--viz-highlight));
 }
 .viz-bbar.viz-bcell--window .viz-bbar__bar {
   background: color-mix(in srgb, var(--accent) 45%, var(--viz-cell-bg));
@@ -1002,11 +1025,11 @@
 }
 .viz-bbar.viz-bcell--selected .viz-bbar__bar {
   background: var(--viz-visited);
-  border-color: var(--viz-visited);
+  border-color: var(--viz-visited-line, var(--viz-visited));
 }
 .viz-bbar.viz-bcell--sorted .viz-bbar__bar {
   background: var(--viz-done);
-  border-color: var(--viz-done);
+  border-color: var(--viz-done-line, var(--viz-done));
 }
 .viz-bbar.viz-bcell--active .viz-bbar__val,
 .viz-bbar.viz-bcell--swap .viz-bbar__val {
@@ -1043,13 +1066,13 @@
   line-height: 14px;
 }
 .viz-ptr--lo {
-  --ptr: var(--viz-frontier);
+  --ptr: var(--viz-frontier-line, var(--viz-frontier));
 }
 .viz-ptr--hi {
   --ptr: var(--accent-2);
 }
 .viz-ptr--mid {
-  --ptr: var(--viz-active);
+  --ptr: var(--viz-active-line, var(--viz-active));
 }
 .viz-ptr__tip {
   width: 0;
@@ -1187,17 +1210,17 @@
   color: var(--accent-2);
 }
 .viz-item--new {
-  border-color: var(--viz-frontier);
+  border-color: var(--viz-frontier-line, var(--viz-frontier));
   background: color-mix(in srgb, var(--viz-frontier) 22%, var(--surface-2));
   animation: viz-pop var(--dur) var(--ease);
 }
 .viz-item--active {
-  border-color: var(--viz-active);
+  border-color: var(--viz-active-line, var(--viz-active));
   background: color-mix(in srgb, var(--viz-active) 25%, var(--surface-2));
 }
 .viz-item--removed {
   border-style: dashed;
-  border-color: var(--viz-rejected);
+  border-color: var(--viz-rejected-line, var(--viz-rejected));
   opacity: 0.55;
   text-decoration: line-through;
 }
@@ -1252,7 +1275,7 @@
 }
 .viz-cell--active .viz-cell__value,
 .viz-cell--new .viz-cell__value {
-  border-color: var(--viz-active);
+  border-color: var(--viz-active-line, var(--viz-active));
   background: color-mix(in srgb, var(--viz-active) 28%, var(--surface-2));
 }
 .viz-cell--removed .viz-cell__value {
@@ -1501,12 +1524,12 @@
   height: 10px;
   border-radius: 50%;
   background: var(--sw);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--sw-line, var(--border-strong));
 }
 .viz-legend__swatch--edge {
   width: 16px;
   height: 0;
-  border-top: 3px solid var(--sw);
+  border-top: 3px solid var(--sw-line, var(--sw));
 }
 .viz-legend__swatch--edge.viz-sw--rejected {
   border-top-style: dashed;
@@ -1531,22 +1554,28 @@
 }
 .viz-sw--active {
   --sw: var(--viz-active);
+  --sw-line: var(--viz-active-line, var(--viz-active));
 }
 .viz-sw--frontier {
   --sw: var(--viz-frontier);
+  --sw-line: var(--viz-frontier-line, var(--viz-frontier));
 }
 .viz-sw--visited {
   --sw: var(--viz-visited);
+  --sw-line: var(--viz-visited-line, var(--viz-visited));
 }
 .viz-sw--done,
 .viz-sw--tree {
   --sw: var(--viz-done);
+  --sw-line: var(--viz-done-line, var(--viz-done));
 }
 .viz-sw--highlight {
   --sw: var(--viz-highlight);
+  --sw-line: var(--viz-highlight-line, var(--viz-highlight));
 }
 .viz-sw--rejected {
   --sw: var(--viz-rejected);
+  --sw-line: var(--viz-rejected-line, var(--viz-rejected));
 }
 .viz-sw--muted {
   --sw: var(--viz-muted);
@@ -1602,7 +1631,7 @@
     text-overflow: ellipsis;
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
-    color: var(--viz-active);
+    color: var(--viz-active-line, var(--viz-active));
   }
   .viz-runline b {
     color: var(--text-faint);

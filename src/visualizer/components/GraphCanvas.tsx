@@ -24,6 +24,8 @@ const {
 /** Cỡ chữ tối thiểu trong đỉnh theo px thật, và trần theo đơn vị viewBox. */
 const LABEL_PX_MIN = 11;
 const LABEL_UNIT_MAX = 4.8;
+/** Bán kính vòng ngoài trừ bán kính đỉnh: khe 4/26 R cộng nửa nét 3/26 R. */
+const RING_OFF = R * (5.5 / 26);
 
 const NODE_TEXT: Record<NodeState, string> = {
   default: 'chưa xét',
@@ -308,6 +310,20 @@ export default function GraphCanvas({
               aria-label={`Đỉnh ${label}: ${NODE_TEXT[st]}${badge ? `, ${badge}` : ''}`}
             >
               {st === 'active' && !pill && <circle className="viz-node__pulse" cx={n.x} cy={n.y} r={R} />}
+              {/* Vòng ngoài: ký hiệu phụ cho đỉnh đang xét / đang chờ (không chỉ dựa vào màu). */}
+              {(st === 'active' || st === 'frontier') &&
+                (pill ? (
+                  <rect
+                    className="viz-node__ring"
+                    x={n.x - pw / 2 - RING_OFF}
+                    y={n.y - R - RING_OFF}
+                    width={pw + 2 * RING_OFF}
+                    height={2 * (R + RING_OFF)}
+                    rx={R + RING_OFF}
+                  />
+                ) : (
+                  <circle className="viz-node__ring" cx={n.x} cy={n.y} r={R + RING_OFF} />
+                ))}
               {pill ? (
                 <rect className="viz-node__body" x={n.x - pw / 2} y={n.y - R} width={pw} height={2 * R} rx={R} />
               ) : (

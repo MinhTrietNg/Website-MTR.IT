@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { hashUnit } from './graphLayout';
 import LoopKick from './LoopKick';
+import PaletteSync from './PaletteSync';
 import { SCENE_DPR, type ScenePalette } from './sceneEnv';
 
 /** Thời gian sóng BFS đi qua một lớp và thời gian nghỉ cuối chu kỳ, giây. */
@@ -97,10 +98,12 @@ function HeroGraphMesh({ palette, reduced, pointer }: Omit<HeroCanvasProps, 'fra
   const colors = useMemo(
     () => ({
       node: new THREE.Color(palette.node),
-      visited: new THREE.Color(palette.visited),
+      // Nền sáng: màu tô "đã thăm" quá nhạt, dùng màu viền đậm hơn.
+      visited: new THREE.Color(palette.light ? palette.visitedLine : palette.visited),
       active: new THREE.Color(palette.active),
       edge: new THREE.Color(palette.edge),
       star: new THREE.Color(palette.text),
+      bg: new THREE.Color(palette.bg),
     }),
     [palette],
   );
@@ -203,7 +206,10 @@ function HeroGraphMesh({ palette, reduced, pointer }: Omit<HeroCanvasProps, 'fra
       const hs = 0.5 + level * 0.3 + pulse * 0.8;
       tmp.m.compose(p, tmp.q, tmp.s.setScalar(hs));
       halo.setMatrixAt(i, tmp.m);
-      tmp.c.copy(c).multiplyScalar(0.25 + level * 0.35 + pulse * 0.6);
+      const glow = 0.25 + level * 0.35 + pulse * 0.6;
+      // Nền sáng: nhạt dần về màu nền thay vì tối dần về đen.
+      if (palette.light) tmp.c.copy(colors.bg).lerp(c, Math.min(glow, 1));
+      else tmp.c.copy(c).multiplyScalar(glow);
       halo.setColorAt(i, tmp.c);
     });
     core.instanceMatrix.needsUpdate = true;
@@ -242,10 +248,11 @@ function HeroGraphMesh({ palette, reduced, pointer }: Omit<HeroCanvasProps, 'fra
         </instancedMesh>
         <instancedMesh ref={halos} args={[undefined, undefined, data.points.length]}>
           <sphereGeometry args={[HALO_R, 16, 10]} />
+          {/* Cộng sáng chỉ hợp nền tối; nền sáng thì quầng thành vệt trắng nên trộn thường. */}
           <meshBasicMaterial
             transparent
-            opacity={0.35}
-            blending={THREE.AdditiveBlending}
+            opacity={palette.light ? 0.22 : 0.35}
+            blending={palette.light ? THREE.NormalBlending : THREE.AdditiveBlending}
             depthWrite={false}
             toneMapped={false}
           />
@@ -264,6 +271,7 @@ export default function HeroCanvas({ palette, reduced, frameloop, pointer }: Her
       camera={{ position: [0, 0, 10], fov: 42, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
     >
+      <PaletteSync palette={palette} clear={false} />
       <HeroGraphMesh palette={palette} reduced={reduced} pointer={pointer} />
       <LoopKick frameloop={frameloop} />
     </Canvas>
