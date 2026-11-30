@@ -756,7 +756,7 @@
       "topic": "dfs-tree",
       "difficulty": "medium",
       "summaryVi": "Bản đồ gồm $n$ thành phố và $m$ con đường hai chiều ($2 \\le n \\le 10^5$, $1 \\le m \\le 3 \\cdot 10^5$). Định hướng mọi con đường thành một chiều sao cho từ mọi thành phố vẫn đi được tới mọi thành phố khác, hoặc báo không thể.",
-      "hintVi": "DFS: cạnh cây hướng xuống, cạnh ngược hướng lên; nếu có cầu thì không thể. Cần xác nhận lại tên đề trước khi đăng.",
+      "hintVi": "DFS: cạnh cây hướng xuống, cạnh ngược hướng lên; nếu có cầu thì không thể.",
       "verified": true
     },
     {

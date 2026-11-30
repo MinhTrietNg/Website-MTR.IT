@@ -67,9 +67,9 @@
       "problem": "cses-1661",
       "recommended": true,
       "tiers": [
-        { "kind": "direction", "text": "Đoạn từ vị trí $l + 1$ tới $r$ có tổng $x$ nghĩa là hai tổng tiền tố $P_r$ và $P_l$ liên hệ thế nào? Phần tử có thể âm thì cửa sổ trượt còn dùng được không?" },
+        { "kind": "direction", "text": "Nếu biết tổng từ đầu mảng tới vị trí $r$ và tổng từ đầu mảng tới vị trí $l$ (với $l < r$), em tính tổng của đoạn nằm giữa hai vị trí đó thế nào? Phần tử có thể âm thì cách nới và thu một đoạn liên tiếp (cửa sổ trượt) còn dùng được không, vì sao?" },
         { "kind": "key-idea", "text": "Đoạn $(l, r]$ có tổng $x$ khi và chỉ khi $P_r - P_l = x$, tức $P_l = P_r - x$. Duyệt $r$ tăng dần và giữ bảng đếm số lần xuất hiện của mỗi giá trị tổng tiền tố đã gặp (tính cả $P_0 = 0$): số đoạn kết thúc tại $r$ là số lần giá trị $P_r - x$ đã xuất hiện. Vì có số âm nên hai con trỏ không dùng được; `map` cho $O(n \\log n)$." },
-        { "kind": "steps", "text": "1) Khởi tạo bảng đếm `cnt` với `cnt[0] = 1`, `pre = 0`, `ans = 0`. 2) Với mỗi phần tử: cộng vào `pre`, cộng số lần đã thấy `pre - x` vào `ans`, rồi mới tăng `cnt[pre]`. 3) In `ans`. Bẫy: quên `cnt[0] = 1` sẽ sót các đoạn bắt đầu từ vị trí 1. Phải cộng `ans` trước khi thêm `pre` hiện tại, nếu không đoạn rỗng bị đếm nhầm khi $x = 0$. Đáp án có thể tới cỡ $10^{10}$ nên dùng `long long`." }
+        { "kind": "steps", "text": "1) Khởi tạo bảng đếm `cnt` (khai báo `map<long long, long long> cnt;`) với `cnt[0] = 1`, `pre = 0`, `ans = 0`. 2) Với mỗi phần tử: cộng vào `pre`, cộng số lần đã thấy `pre - x` vào `ans`, rồi mới tăng `cnt[pre]`. 3) In `ans`. Bẫy: quên `cnt[0] = 1` sẽ sót các đoạn bắt đầu từ vị trí 1. Phải cộng `ans` trước khi thêm `pre` hiện tại, nếu không đoạn rỗng bị đếm nhầm khi $x = 0$. Đáp án có thể tới cỡ $10^{10}$ nên `ans` dùng `long long`; `pre` cũng phải là `long long` vì tổng tiền tố có thể tới $2 \\cdot 10^{14}$." }
       ]
     },
     {

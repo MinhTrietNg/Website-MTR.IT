@@ -87,7 +87,7 @@
       "tiers": [
         { "kind": "direction", "text": "Giá vé dương nhưng khác nhau nên không thể đếm theo số cạnh. Thử xem: trong các thành phố chưa chốt đáp án, thành phố có chi phí tạm thời nhỏ nhất liệu có còn rẻ hơn được nữa không?" },
         { "kind": "key-idea", "text": "Vì mọi giá đều dương, thành phố có `dist` tạm nhỏ nhất đã là tối ưu và có thể chốt. Chốt lần lượt, mỗi lần dùng nó để thả lỏng các cạnh đi ra, lấy thành phố tạm nhỏ nhất bằng `priority_queue`." },
-        { "kind": "steps", "text": "(1) `dist[1] = 0`, các đỉnh khác là vô cùng, đẩy cặp $(0, 1)$ vào hàng đợi ưu tiên nhỏ nhất trước. (2) Lấy ra $(d, v)$; nếu $d > \\text{dist}[v]$ thì bỏ qua. (3) Với mỗi cạnh $v \\to u$ giá $w$: nếu $d + w < \\text{dist}[u]$ thì cập nhật và đẩy vào. (4) In `dist[1..n]`. Độ phức tạp $O((n + m)\\log m)$. Bẫy: dùng `long long` vì tổng có thể tới $2 \\cdot 10^{14}$; cạnh một chiều nên chỉ thêm một cạnh." }
+        { "kind": "steps", "text": "(1) `dist[1] = 0`, các đỉnh khác là vô cùng (ví dụ `4e18`), đẩy cặp $(0, 1)$ vào hàng đợi ưu tiên lấy phần tử nhỏ nhất trước (`priority_queue` của C++ mặc định lấy lớn nhất, nên khai báo kèm `greater<>`). (2) Lấy ra $(d, v)$; nếu $d > \\text{dist}[v]$ thì bỏ qua. (3) Với mỗi cạnh $v \\to u$ giá $w$: nếu $d + w < \\text{dist}[u]$ thì cập nhật và đẩy vào. (4) In `dist[1..n]`. Độ phức tạp $O((n + m)\\log m)$. Bẫy: dùng `long long` vì tổng có thể tới cỡ $10^{14}$; cạnh một chiều nên chỉ thêm một cạnh." }
       ]
     },
     {

@@ -60,7 +60,7 @@
       "tiers": [
         {
           "kind": "direction",
-          "text": "Mỗi cuốn sách chỉ mua được một lần. Nếu đã cân nhắc $i$ cuốn đầu và còn $w$ đồng, số trang nhiều nhất là bao nhiêu? Mua hay không mua cuốn tiếp theo thì khác nhau ra sao?"
+          "text": "Mỗi cuốn sách chỉ mua được một lần, và quyết định mua cuốn này làm thay đổi số tiền còn lại. Để quyết định cho cuốn kế tiếp, em cần nhớ điều gì về những cuốn đã xét?"
         },
         {
           "kind": "key-idea",
