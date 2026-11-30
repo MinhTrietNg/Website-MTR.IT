@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "diag-01",
+      "subject": "cpp-basics",
+      "topic": "loops",
+      "level": 1,
+      "prompt": "Đoạn `int s = 0; for (int i = 1; i <= 10; i += 3) s += i; cout << s;` in ra gì?",
+      "choices": ["22", "12", "55", "10"],
+      "answer": 0,
+      "explain": "Biến $i$ nhận các giá trị 1, 4, 7, 10 nên $s = 1 + 4 + 7 + 10 = 22$. Đáp án 12 là của người bỏ sót $i = 10$ vì tưởng điều kiện là `i < 10`, còn 55 là của người quên bước nhảy 3 và cộng từ 1 tới 10."
+    },
+    {
+      "id": "diag-02",
+      "subject": "cpp-basics",
+      "topic": "arrays",
+      "level": 2,
+      "prompt": "Em muốn đảo ngược mảng `int a[5] = {1, 2, 3, 4, 5}` ngay trong mảng đó bằng `for (int i = 0; i < 5; i++) a[i] = a[4 - i];`. Sau đoạn này, năm phần tử `a[0..4]` theo thứ tự là gì?",
+      "choices": ["5 4 3 2 1", "5 4 3 4 5", "1 2 3 4 5", "5 4 3 2 5"],
+      "answer": 1,
+      "explain": "Mỗi phép gán ghi đè một phần tử mà các bước sau còn cần đọc: tới $i = 3$ thì `a[1]` đã thành 4, và tới $i = 4$ thì `a[0]` đã thành 5. Kết quả là `5 4 3 4 5`. Muốn đảo tại chỗ phải hoán đổi `a[i]` với `a[4 - i]` và chỉ chạy $i$ tới nửa mảng, hoặc ghi sang mảng phụ."
+    },
+    {
+      "id": "diag-03",
+      "subject": "algo-basics",
+      "topic": "complexity",
+      "level": 2,
+      "prompt": "Đoạn `for (int i = 1; i <= n; i *= 2) for (int j = 1; j <= i; j++) c++;` có độ phức tạp thời gian là gì theo $n$?",
+      "choices": [
+        "$O(\\log n)$",
+        "$O(n \\log n)$",
+        "$O(n)$",
+        "$O(n^2)$"
+      ],
+      "answer": 2,
+      "explain": "Vòng ngoài chạy khoảng $\\log n$ lần nhưng vòng trong chạy $i$ lần chứ không phải $n$ lần, nên số phép `c++` là $1 + 2 + 4 + \\dots + n \\approx 2n$ (với $n = 16$ là 31). Đáp án $O(n \\log n)$ là của người nhân số vòng ngoài với cận lớn nhất của vòng trong."
+    },
+    {
+      "id": "diag-04",
+      "subject": "algo-basics",
+      "topic": "prefix-sums",
+      "level": 3,
+      "prompt": "Cho $a[1..6] = 3, 1, 4, 1, 5, 9$ và mảng tổng tiền tố $p[0] = 0$, $p[i] = p[i-1] + a[i]$. Dùng $p$ để tính tổng đoạn $a[3] + a[4] + a[5]$, kết quả là bao nhiêu?",
+      "choices": ["6", "14", "11", "10"],
+      "answer": 3,
+      "explain": "Tổng đoạn $[l, r]$ là $p[r] - p[l-1]$, ở đây $p[5] - p[2] = 14 - 4 = 10$. Viết $p[r] - p[l]$ cho $14 - 8 = 6$ (mất phần tử đầu đoạn), còn 14 là $p[5]$, tức tổng cả đoạn từ đầu mảng."
+    },
+    {
+      "id": "diag-05",
+      "subject": "algo-basics",
+      "topic": "binary-search",
+      "level": 3,
+      "prompt": "Đoạn `int a[8] = {1, 3, 3, 5, 7, 7, 7, 9}; int l = 0, r = 8; while (l < r) { int m = (l + r) / 2; if (a[m] < 7) l = m + 1; else r = m; } cout << l;` in ra gì?",
+      "choices": ["4", "6", "7", "3"],
+      "answer": 0,
+      "explain": "Vòng lặp tìm vị trí đầu tiên có `a[i] >= 7` (giống `lower_bound`). Các giá trị $(l, r)$ lần lượt là $(0, 8)$, $(0, 4)$, $(3, 4)$, $(4, 4)$ nên in ra 4. Vị trí 6 là phần tử 7 cuối cùng, 7 là vị trí sau nó (kết quả của `upper_bound`), còn 3 là phần tử cuối cùng nhỏ hơn 7."
+    },
+    {
+      "id": "diag-06",
+      "subject": "algo-basics",
+      "topic": "greedy",
+      "level": 3,
+      "prompt": "Có 6 đoạn $[1,7]$, $[2,3]$, $[4,5]$, $[5,9]$, $[8,10]$, $[9,14]$. Hai đoạn chỉ chạm nhau ở đầu mút (như $[4,5]$ và $[5,9]$) không tính là giao nhau. Số đoạn nhiều nhất chọn được sao cho đôi một không giao nhau là bao nhiêu?",
+      "choices": ["2", "3", "4", "5"],
+      "answer": 2,
+      "explain": "Sắp theo điểm kết thúc tăng dần rồi lấy đoạn nào không đè lên đoạn đã chọn: $[2,3]$, $[4,5]$, $[5,9]$, $[9,14]$, tức 4 đoạn. Ưu tiên đoạn bắt đầu sớm nhất chọn $[1,7]$ và $[8,10]$ chỉ được 2, ưu tiên đoạn ngắn nhất chọn $[2,3]$, $[4,5]$, $[8,10]$ chỉ được 3."
+    },
+    {
+      "id": "diag-07",
+      "subject": "graph",
+      "topic": "dijkstra",
+      "level": 4,
+      "prompt": "Đồ thị vô hướng có 5 đỉnh với các cạnh (đỉnh - đỉnh: trọng số): 1-5: 10, 1-2: 1, 2-3: 2, 3-5: 3, 1-4: 4, 4-5: 7. Độ dài đường đi ngắn nhất từ đỉnh 1 tới đỉnh 5 là bao nhiêu?",
+      "choices": ["10", "6", "11", "7"],
+      "answer": 1,
+      "explain": "Dijkstra lấy ra lần lượt đỉnh 1 (0), 2 (1), 3 (3), 4 (4), 5 (6), nên $d[5] = 1 + 2 + 3 = 6$. Đường 1-5 trực tiếp có ít cạnh nhất (kết quả của BFS bỏ qua trọng số) nhưng dài 10, còn đường qua đỉnh 4 dài $4 + 7 = 11$."
+    },
+    {
+      "id": "diag-08",
+      "subject": "dp",
+      "topic": "knapsack",
+      "level": 4,
+      "prompt": "Có hai vật $(w, v) = (2, 3)$ và $(3, 4)$, sức chứa $W = 6$, mảng `dp[0..6]` ban đầu bằng 0. Em duyệt từng vật, với mỗi vật cho `j` chạy tăng dần từ $w$ tới $W$ và cập nhật `dp[j] = max(dp[j], dp[j - w] + v)`. Sau khi xử lý cả hai vật, `dp[6]` bằng bao nhiêu?",
+      "choices": ["7", "8", "6", "9"],
+      "answer": 3,
+      "explain": "Sau vật đầu `dp` là 0, 0, 3, 3, 6, 6, 9. Duyệt `j` tăng dần khiến `dp[j - w]` đã chứa chính vật đang xét, nên vật $(2, 3)$ được lấy tới ba lần và `dp[6] = 9`. Đó là lời giải của bài cái túi không giới hạn số lần dùng; với bài 0/1 phải duyệt `j` giảm dần và đáp án đúng là 7 (một vật mỗi loại)."
+    },
+    {
+      "id": "diag-09",
+      "subject": "data-structures",
+      "topic": "segment-tree",
+      "level": 5,
+      "prompt": "Cây đoạn tìm đoạn con có tổng lớn nhất lưu ở mỗi nút bộ bốn số (tổng, tiền tố lớn nhất, hậu tố lớn nhất, đoạn con lớn nhất). Nút trái ứng với `3 -5 4` có $(2, 3, 4, 4)$ và nút phải ứng với `-2 6` có $(4, 4, 6, 6)$. Khi gộp hai nút, đoạn con lớn nhất của nút cha bằng bao nhiêu?",
+      "choices": ["6", "10", "8", "13"],
+      "answer": 2,
+      "explain": "Đoạn tốt nhất hoặc nằm trọn bên trái (4), trọn bên phải (6), hoặc đi qua điểm giữa với tổng hậu tố trái cộng tiền tố phải $= 4 + 4 = 8$, ứng với `4 -2 6`. Đáp án 6 bỏ sót trường hợp đi qua giữa, 10 cộng hai đoạn tốt nhất (không liên tiếp), còn 13 là tổng các số dương."
+    },
+    {
+      "id": "diag-10",
+      "subject": "advanced",
+      "topic": "meet-in-the-middle",
+      "level": 5,
+      "prompt": "Cho $n \\le 40$ số nguyên dương $a_i \\le 10^{12}$ và số $S \\le 4 \\cdot 10^{13}$. Hỏi có tập con nào có tổng đúng bằng $S$ không? Thời gian cho phép 1 giây. Cách nào chạy kịp?",
+      "choices": [
+        "Duyệt mọi tập con, khoảng $2^{40} \\approx 10^{12}$ phép tính",
+        "Chia dãy làm hai nửa 20 số, liệt kê $2^{20}$ tổng của mỗi nửa, sắp xếp rồi ghép bằng hai con trỏ",
+        "Quy hoạch động kiểu cái túi với mảng `dp[0..S]`",
+        "Sắp xếp giảm dần rồi lấy số lớn nhất còn vừa với phần $S$ còn lại"
+      ],
+      "answer": 1,
+      "explain": "Mỗi nửa chỉ có $2^{20} \\approx 10^6$ tổng, ghép lại mất $O(2^{n/2})$ nhân thêm hệ số sắp xếp. Duyệt cả $2^{40}$ thì quá chậm, mảng `dp[0..S]` không chứa nổi $4 \\cdot 10^{13}$ ô, còn tham lam sai (với $a = 5, 4, 3$ và $S = 7$ nó lấy 5 rồi kẹt, trong khi $4 + 3 = 7$)."
+    }
+  ]
+}
