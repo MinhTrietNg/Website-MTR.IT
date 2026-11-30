@@ -1,5 +1,6 @@
 {
   "problems": [
-    { "id": "demo-p1", "title": "Tổng đoạn", "topic": "demo-prefix-sum" }
+    { "id": "demo-p1", "title": "Tổng đoạn", "topic": "demo-prefix-sum" },
+    { "id": "demo-p2", "title": "Cặp có tổng bằng S", "topic": "demo-two-pointers" }
   ]
 }

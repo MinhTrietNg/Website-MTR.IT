@@ -127,8 +127,9 @@ export function checkHints(doc, problemIds) {
     else seen.add(h.problem);
     if (typeof h.recommended !== 'boolean')
       errors.push(`${where}: recommended phải là true/false.`);
-    if (!Array.isArray(h.tiers) || h.tiers.length < 2 || h.tiers.length > 4)
-      return errors.push(`${where}.tiers: cần 2..4 tầng.`);
+    if (!Array.isArray(h.tiers) || h.tiers.length < 2 || h.tiers.length > 3)
+      return errors.push(`${where}.tiers: cần 2..3 tầng.`);
+    // Thứ tự tăng ngặt direction → key-idea → steps, không lặp loại tầng.
     let prev = -1;
     h.tiers.forEach((t, j) => {
       const w = `${where}.tiers[${j}]`;
@@ -136,13 +137,35 @@ export function checkHints(doc, problemIds) {
       const rank = HINT_TIER_KINDS.indexOf(t.kind);
       if (rank < 0)
         errors.push(`${w}.kind: phải là ${HINT_TIER_KINDS.join('/')} (đang là ${fmt(t.kind)}).`);
-      else if (rank < prev)
-        errors.push(`${w}.kind: "${t.kind}" đứng sau tầng sâu hơn; thứ tự là ${HINT_TIER_KINDS.join(' → ')}.`);
+      else if (j === 0 && rank !== 0)
+        errors.push(`${w}.kind: tầng đầu phải là "direction" (đang là ${fmt(t.kind)}).`);
+      else if (rank <= prev)
+        errors.push(`${w}.kind: "${t.kind}" sai thứ tự hoặc bị lặp; thứ tự là ${HINT_TIER_KINDS.join(' → ')}.`);
       else prev = rank;
       checkText(t.text, `${w}.text`, errors);
+      if (t.kind === 'direction' && typeof t.text === 'string') {
+        for (const why of directionLeaks(t.text)) warnings.push(`${w}.text: ${why}.`);
+      }
     });
   });
   return { errors, warnings, stats };
+}
+
+/** Độ dài tối đa (ký tự) của tầng direction trước khi bị nghi lộ lời giải. */
+export const DIRECTION_MAX_CHARS = 220;
+
+/**
+ * Dấu hiệu tầng "hướng đi" lộ lời giải: quá dài, hoặc chứa khối code nhiều
+ * dòng (```...``` hay `...` vắt qua nhiều dòng). Trả về danh sách lý do.
+ */
+export function directionLeaks(text) {
+  const out = [];
+  const len = [...text].length;
+  if (len > DIRECTION_MAX_CHARS)
+    out.push(`tầng direction dài ${len} ký tự (> ${DIRECTION_MAX_CHARS}), dễ lộ lời giải`);
+  if (/```/.test(text) || /`[^`]*\n[^`]*`/.test(text))
+    out.push('tầng direction chứa khối code nhiều dòng, dễ lộ lời giải');
+  return out;
 }
 
 /**
@@ -187,6 +210,12 @@ export function checkTopicExtras(doc, topicIds) {
         errors.push(`${w}.priority: phải là ${EXAM_PRIORITIES.join('/')} (đang là ${fmt(e.priority)}).`);
     });
   });
+  // File extras đã có thì nên phủ mọi chủ đề trong roadmap (thiếu chỉ cảnh báo).
+  const missing = [...topicIds].filter((id) => !seen.has(id));
+  if (missing.length)
+    warnings.push(
+      `${missing.length} chủ đề trong roadmap chưa có trong topic-extras.json: ${missing.join(', ')}.`,
+    );
   return { errors, warnings, stats };
 }
 

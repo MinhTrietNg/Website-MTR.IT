@@ -8,6 +8,14 @@
         { "kind": "key-idea", "text": "Tổng đoạn là hiệu của hai tổng tiền tố." },
         { "kind": "steps", "text": "Dựng `pre`, rồi trả lời `pre[r] - pre[l - 1]`." }
       ]
+    },
+    {
+      "problem": "demo-p2",
+      "recommended": false,
+      "tiers": [
+        { "kind": "direction", "text": "Mảng đã sắp xếp: thử đi từ hai đầu vào giữa." },
+        { "kind": "key-idea", "text": "Tổng nhỏ hơn $S$ thì tăng con trỏ trái, lớn hơn thì giảm con trỏ phải." }
+      ]
     }
   ]
 }

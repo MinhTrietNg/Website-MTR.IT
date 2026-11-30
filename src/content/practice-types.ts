@@ -61,7 +61,10 @@ export interface HintTier {
 export interface ProblemHints {
   /** `Problem.id` trong problems.json của cùng chuyên đề. */
   problem: string;
-  /** 2–4 tầng, `kind` không giảm theo thứ tự direction → key-idea → steps. */
+  /**
+   * 2–3 tầng, `kind` tăng ngặt theo thứ tự direction → key-idea → steps; tầng
+   * đầu luôn là `direction`.
+   */
   tiers: HintTier[];
   /** Bài nên làm (đánh dấu nổi bật trong danh sách). */
   recommended: boolean;
@@ -99,6 +102,15 @@ export interface TopicExtra {
 
 export interface TopicExtrasFile {
   topics: TopicExtra[];
+}
+
+/** Một chủ đề cần cho một kỳ thi, gom trên mọi chuyên đề (`topicsForExam`). */
+export interface ExamTopicEntry {
+  subjectId: string;
+  topicId: string;
+  priority: ExamPriority;
+  /** `TopicExtra.estimatedHours` nếu có, ngược lại `TopicMeta.estimatedHours`. */
+  estimatedHours: number;
 }
 
 // ---------------------------------------------------------------------------

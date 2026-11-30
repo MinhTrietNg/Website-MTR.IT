@@ -7,6 +7,28 @@
         { "kind": "steps", "text": "Bước cụ thể." },
         { "kind": "direction", "text": "Hướng đi đặt sai thứ tự." }
       ]
+    },
+    {
+      "problem": "demo-p1",
+      "recommended": true,
+      "tiers": [
+        {
+          "kind": "direction",
+          "text": "Dựng mảng cộng dồn rồi trả lời ngay, chép luôn đoạn này:\n```\nfor (int i = 1; i <= n; i++)\n  pre[i] = pre[i - 1] + a[i];\n```\nSau đó mỗi truy vấn chỉ cần lấy hiệu hai phần tử của mảng cộng dồn là xong, không cần nghĩ thêm gì."
+        },
+        { "kind": "key-idea", "text": "Tổng đoạn là hiệu hai tổng tiền tố." },
+        { "kind": "key-idea", "text": "Ý chính lặp lại lần hai." }
+      ]
+    },
+    {
+      "problem": "demo-p1",
+      "recommended": false,
+      "tiers": [
+        { "kind": "direction", "text": "Bộ gợi ý thứ hai cho cùng một bài." },
+        { "kind": "key-idea", "text": "Ý chính." },
+        { "kind": "steps", "text": "Bước một." },
+        { "kind": "steps", "text": "Bước hai." }
+      ]
     }
   ]
 }
