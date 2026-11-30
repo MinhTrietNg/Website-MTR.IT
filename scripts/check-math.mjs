@@ -1,7 +1,9 @@
 // Kiểm tra cách trình bày toán học và văn phong của nội dung.
 //
 // Cách dùng:
-//   node scripts/check-math.mjs                      kiểm tra mọi chuyên đề
+//   node scripts/check-math.mjs                      kiểm tra mọi chuyên đề, kho đề
+//                                                    (exams/), sổ tay (playbook/) và
+//                                                    diagnostic.json
 //   node scripts/check-math.mjs <file> [<file>...]   chỉ kiểm tra các file nêu ra
 //   node scripts/check-math.mjs --write-snapshot f   ghi dấu vân tay code mẫu vào f
 //   node scripts/check-math.mjs --snapshot f         báo lỗi nếu code mẫu khác bản ghi f
@@ -484,9 +486,13 @@ function checkRawTs(file, rel) {
   }
 }
 
+// Trường mã nguồn C++ trong JSON (playbook examples[].code, exams solution.code):
+// chuỗi một dòng chứa \n, \t... hợp lệ, không phải văn bản nên bỏ qua.
+const JSON_CODE_FIELD = /"code"\s*:\s*"(?:\\[\s\S]|[^"\\])*"/g;
+
 function checkRawJson(file, rel) {
   const src = readFileSync(file, 'utf8');
-  const lines = src.split('\n');
+  const lines = src.split('\n').map((l) => l.replace(JSON_CODE_FIELD, '"code": ""'));
   lines.forEach((line, i) => {
     for (const r of line.matchAll(/\\+/g)) {
       if (r[0].length % 2 === 0) continue;
@@ -589,6 +595,89 @@ function checkProblems(file) {
   }
 }
 
+const readDoc = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, ''));
+
+/**
+ * Biểu thức độ phức tạp viết không có $ bao ngoài (trang tự bọc `$...$` sau khi bỏ
+ * mọi dấu $): kiểm như một công thức nội dòng độc lập.
+ */
+function checkBareTex(text, where) {
+  if (typeof text !== 'string' || !text.trim()) {
+    errors.push(`${where}: thiếu biểu thức độ phức tạp.`);
+    return;
+  }
+  stringCount++;
+  checkTex(text.replace(/\$/g, '').trim(), where, { kind: 'inline', field: 'complexity' });
+}
+
+/** Câu hỏi trắc nghiệm (QuizQuestion): đề, lựa chọn, giải thích. */
+function checkQuizQuestion(q, where, opts) {
+  if (!q || typeof q !== 'object') return;
+  checkString(q.prompt, `${where}.prompt`, { ...opts, field: 'p' });
+  (q.choices ?? []).forEach((c, i) => checkString(c, `${where}.choices[${i}]`, { ...opts, field: 'table' }));
+  checkString(q.explain, `${where}.explain`, { ...opts, field: 'explain' });
+}
+
+/** exams/<id>.json (ExamProblem); bỏ qua solution.code. */
+function checkExamFile(file) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+  checkRawJson(file, rel);
+  const doc = readDoc(file);
+  const opts = {};
+  checkString(doc.title, `${rel} title`, { field: 'plain' });
+  if (Array.isArray(doc.statement)) checkBlocks(doc.statement, `${rel} statement`, opts);
+  for (const [i, st] of (doc.subtasks ?? []).entries()) {
+    const w = `${rel} subtask ${st.id ?? i}`;
+    checkString(st.constraints, `${w}.constraints`, { ...opts, field: 'p' });
+    checkBareTex(st.targetComplexity, `${w}.targetComplexity`);
+    const ld = st.ladder ?? {};
+    (ld.hints ?? []).forEach((h, k) => checkString(h, `${w}.ladder.hints[${k}]`, { ...opts, field: 'hintVi' }));
+    checkQuizQuestion(ld.predict, `${w}.ladder.predict`, opts);
+    checkString(ld.keyIdea, `${w}.ladder.keyIdea`, { ...opts, field: 'p' });
+    (ld.pitfalls ?? []).forEach((x) => checkString(x, `${w}.ladder.pitfalls`, { ...opts, field: 'pitfalls' }));
+    checkBareTex(st.solution?.complexity, `${w}.solution.complexity`);
+    (st.patterns ?? []).forEach((x) => checkString(x, `${w}.patterns`, { ...opts, field: 'plain' }));
+  }
+  checkString(doc.strategy?.note, `${rel} strategy.note`, { ...opts, field: 'p' });
+}
+
+/** playbook/<id>.json (PlaybookPattern); bỏ qua examples[].code. */
+function checkPlaybookFile(file) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+  checkRawJson(file, rel);
+  const doc = readDoc(file);
+  const opts = {};
+  checkString(doc.title, `${rel} title`, { field: 'plain' });
+  checkString(doc.summary, `${rel} summary`, { ...opts, field: 'p' });
+  (doc.signals ?? []).forEach((x) => checkString(x, `${rel} signals`, { ...opts, field: 'list' }));
+  (doc.idea ?? []).forEach((x) => checkString(x, `${rel} idea`, { ...opts, field: 'p' }));
+  for (const [i, ex] of (doc.examples ?? []).entries()) {
+    const w = `${rel} examples[${i}]`;
+    checkString(ex.statement, `${w}.statement`, { ...opts, field: 'p' });
+    checkString(ex.walkthrough, `${w}.walkthrough`, { ...opts, field: 'explain', codeSource: ex.code });
+    // Độ phức tạp ở playbook là chuỗi có định dạng nội dòng (có thể kèm lời).
+    checkString(ex.complexity, `${w}.complexity`, { ...opts, field: 'complexity' });
+  }
+  (doc.pitfalls ?? []).forEach((x) => checkString(x, `${rel} pitfalls`, { ...opts, field: 'pitfalls' }));
+}
+
+/** diagnostic.json: bài chẩn đoán, mỗi câu theo chuyên đề của nó. */
+function checkDiagnosticFile(file) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+  checkRawJson(file, rel);
+  const doc = readDoc(file);
+  for (const [i, q] of (doc.questions ?? []).entries()) {
+    const opts = { subject: q.subject, strict: isStrict(q.subject, q.topic) };
+    checkQuizQuestion(q, `${rel} ${q.id ?? i}`, opts);
+  }
+}
+
+const EXAMS_DIR = path.join(CONTENT, 'exams');
+const PLAYBOOK_DIR = path.join(CONTENT, 'playbook');
+const DIAGNOSTIC = path.join(CONTENT, 'diagnostic.json');
+const jsonIn = (dir) =>
+  existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => path.join(dir, f)) : [];
+
 /** Với --style và không nêu file: quét chuỗi của mô phỏng và subjects.ts (văn bản thuần). */
 function checkPlainSources() {
   const dir = path.join(ROOT, 'src', 'visualizer', 'algorithms');
@@ -623,6 +712,8 @@ function allFiles() {
     if (existsSync(td))
       for (const f of readdirSync(td)) if (f.endsWith('.ts')) files.push(path.join(td, f));
   }
+  files.push(...jsonIn(EXAMS_DIR), ...jsonIn(PLAYBOOK_DIR));
+  if (existsSync(DIAGNOSTIC)) files.push(DIAGNOSTIC);
   return files;
 }
 
@@ -638,7 +729,10 @@ if (targets.length) {
   }
 }
 for (const f of files) {
-  if (f.endsWith('roadmap.json')) checkRoadmap(f);
+  if (path.dirname(f) === EXAMS_DIR) checkExamFile(f);
+  else if (path.dirname(f) === PLAYBOOK_DIR) checkPlaybookFile(f);
+  else if (f === DIAGNOSTIC) checkDiagnosticFile(f);
+  else if (f.endsWith('roadmap.json')) checkRoadmap(f);
   else if (f.endsWith('problems.json')) checkProblems(f);
   else if (f.endsWith('.ts')) await checkTopicFile(f);
 }
