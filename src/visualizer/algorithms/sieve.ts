@@ -6,7 +6,9 @@ import type {
   StructureItem,
   TraceStep,
 } from '../types';
+import type { VizInputSpec, VizInputValues } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt } from '../customInput';
 
 const code = `const int MAXN = 100;
 bool isPrime[MAXN + 1];
@@ -33,8 +35,24 @@ int sieve(int n) {
 }`;
 
 /** Bảng 0..69: 7 hàng (hàng chục) x 10 cột (hàng đơn vị). */
-const N = 69;
+const SAMPLE_N = 69;
 const COLS = 10;
+
+/** Ô nhập "Dữ liệu của em": sàng tới n. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'n',
+      label: 'Sàng tới n',
+      kind: 'int',
+      default: SAMPLE_N,
+      min: 10,
+      max: 79,
+      rangeWhy: 'vì bảng có 10 cột và tối đa 8 hàng (0 đến 79) để vừa màn hình',
+      hint: 'Một số nguyên từ 10 đến 79.',
+    },
+  ],
+};
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -59,7 +77,8 @@ interface Ptr {
   x: number;
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const N = inputInt(data, 'n', SAMPLE_N);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -119,7 +138,12 @@ function buildTrace(): TraceStep[] {
         rows,
         colLabels: Array.from({ length: COLS }, (_, k) => String(k)),
         caption:
-          'Số trong ô bằng nhãn hàng cộng nhãn cột (hàng 30, cột 7 là ô 37). ' +
+          // Ví dụ phải là một ô có thật trong bảng: n nhỏ hơn 37 thì lấy chính ô n.
+          `Số trong ô bằng nhãn hàng cộng nhãn cột (${
+            N >= 37
+              ? 'hàng 30, cột 7 là ô 37'
+              : `hàng ${Math.floor(N / COLS) * COLS}, cột ${N % COLS} là ô ${N}`
+          }). ` +
           'Ô mờ là số đã bị gạch.',
       },
     });
@@ -307,8 +331,10 @@ function buildTrace(): TraceStep[] {
     for (const x of found) marks.set(x, 'swap');
     snap(
       [L('if (isPrime[i])'), L('primes.push_back(i)'), L('cnt++')],
-      `i chạy từ ${lo} đến ${hi}: các số chưa bị gạch là ${found.join(', ')}, ` +
-        `được thêm vào primes. Giờ cnt = ${cnt}.`,
+      found.length > 0
+        ? `i chạy từ ${lo} đến ${hi}: các số chưa bị gạch là ${found.join(', ')}, ` +
+          `được thêm vào primes. Giờ cnt = ${cnt}.`
+        : `i chạy từ ${lo} đến ${hi}: không có số nào chưa bị gạch, cnt giữ nguyên ${cnt}.`,
       marks,
       [{ label: 'i', x: hi }],
       { i: String(hi), cnt: String(cnt) },
@@ -350,6 +376,7 @@ const sieve: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

@@ -22,10 +22,13 @@ import type {
 
 /** Đúng các mô phỏng được bật nhập dữ liệu. */
 const WITH_INPUT = [
+  'arrays',
   'binary-search',
   'knapsack',
   'lis',
+  'monotonic-stack',
   'prefix-sums',
+  'sieve',
   'sorting-algorithms',
   'two-pointers',
 ];
@@ -67,6 +70,11 @@ describe('phân tích ô nhập', () => {
     expect(parseIntToken('1e3')).toBeNull();
     expect(parseIntToken('')).toBeNull();
     expect(parseIntToken('99999999999999999999')).toBeNull();
+  });
+
+  it('số nguyên quá lớn được báo là quá lớn, không báo sai dạng', () => {
+    expect(errorOf(intField, '99999999999999999999')).toContain('quá lớn');
+    expect(errorOf(intField, 'abc')).toContain('không phải một số nguyên');
   });
 
   it('dãy chấp nhận dấu cách, dấu phẩy, chấm phẩy lẫn nhau', () => {

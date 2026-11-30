@@ -3,15 +3,36 @@ import type {
   BoardView,
   CellState,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputList } from '../customInput';
 
-const code = `#include <iostream>
+/** Ô nhập "Dữ liệu của em": mảng cần tìm số lớn nhất. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Mảng a',
+      kind: 'int-list',
+      default: [4, 9, 2, 9, 5, 11, 3, 11, 7, 6],
+      min: -99,
+      max: 99,
+      minLength: 2,
+      maxLength: 12,
+      hint: '2 đến 12 số từ -99 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+  ],
+};
+
+/** Mã C++ với mảng cho trước (dữ liệu mẫu hoặc dữ liệu của em). */
+const makeCode = (arr: readonly number[]): string => `#include <iostream>
 using namespace std;
 
 int main() {
-    int n = 10;
-    int a[10] = {4, 9, 2, 9, 5, 11, 3, 11, 7, 6};
+    int n = ${arr.length};
+    int a[${arr.length}] = {${arr.join(', ')}};
     int best = a[0];     // giá trị lớn nhất tạm thời
     int pos = 0;         // vị trí (chỉ số) của best
     for (int i = 1; i < n; i++) {
@@ -24,7 +45,8 @@ int main() {
     return 0;
 }`;
 
-const A = [4, 9, 2, 9, 5, 11, 3, 11, 7, 6];
+const SAMPLE_A = [4, 9, 2, 9, 5, 11, 3, 11, 7, 6];
+const code = makeCode(SAMPLE_A);
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -44,8 +66,9 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
-  const lines = code.split('\n');
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputList(data, 'a', SAMPLE_A);
+  const lines = makeCode(A).split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
     if (k < 0) throw new Error(needle);
@@ -112,7 +135,7 @@ function buildTrace(): TraceStep[] {
   };
 
   snap(
-    [L('int n = 10;'), L('int a[10]')],
+    [L('int n = '), L('int a[')],
     `Khai báo mảng a gồm ${n} số. Chỉ số bắt đầu từ 0, không phải từ 1: a[0] = ${A[0]}, ` +
       `a[1] = ${A[1]}, …, a[${n - 1}] = ${A[n - 1]}. Hàng số phía trên là chỉ số.`,
     'default',
@@ -223,8 +246,11 @@ function buildTrace(): TraceStep[] {
   );
   snap(
     [L('cout << "Lon nhat: "'), L('return 0;')],
-    `In ra "Lon nhat: ${best} tai vi tri ${pos}". Số ${best} có ở ô ${pos} và ô 7. ` +
-      `Chương trình in vị trí đầu tiên là ${pos}, vì chỉ cập nhật khi gặp số lớn hơn hẳn best.`,
+    A.lastIndexOf(best) !== pos
+      ? `In ra "Lon nhat: ${best} tai vi tri ${pos}". Số ${best} có ở ô ${pos} và ô ${A.lastIndexOf(best)}. ` +
+          `Chương trình in vị trí đầu tiên là ${pos}, vì chỉ cập nhật khi gặp số lớn hơn hẳn best.`
+      : `In ra "Lon nhat: ${best} tai vi tri ${pos}". Số ${best} chỉ có ở ô ${pos}, ` +
+          'và mọi ô khác đều nhỏ hơn nó.',
     'default',
   );
   // Điểm dừng: dòng in ra (nhiễu: vị trí cuối của best, đếm chỉ số từ 1).
@@ -249,6 +275,8 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor: (data) => makeCode(inputList(data, 'a', SAMPLE_A)),
   buildTrace,
 };
 

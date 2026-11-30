@@ -79,7 +79,7 @@ export function parseField(field: VizInputField, raw: string): FieldResult {
       return { ok: false, error: `Ô này đang trống. Nhập một số nguyên ${rangeText(field)}.` };
     }
     const v = parseIntToken(text);
-    if (v === null && /^-?d+$/.test(text)) {
+    if (v === null && /^-?\d+$/.test(text)) {
       // Đúng là số nguyên nhưng dài quá mức đọc được: báo là quá lớn, không báo sai dạng.
       return { ok: false, error: `Số này quá lớn. Nhập một số nguyên ${rangeText(field)}.` };
     }

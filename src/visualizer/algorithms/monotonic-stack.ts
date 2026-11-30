@@ -7,7 +7,10 @@ import type {
   StructureView,
   TraceStep,
 } from '../types';
+import type { VizInputSpec, VizInputValues } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputList } from '../customInput';
+import { VIZ_LIMITS } from '../constants';
 
 const code = [
   '// nxt[i] = chỉ số phần tử LỚN HƠN gần nhất bên phải a[i], -1 nếu không có',
@@ -43,7 +46,28 @@ const L = (needle: string): number => {
 };
 
 // Dãy 10 số: có hai số 5 bằng nhau và một lần bật liền 4 phần tử
-const A = [2, 7, 3, 1, 5, 5, 4, 9, 6, 8];
+const SAMPLE_A = [2, 7, 3, 1, 5, 5, 4, 9, 6, 8];
+
+/** Ô nhập "Dữ liệu của em": dãy cần tìm phần tử lớn hơn gần nhất. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Dãy a',
+      kind: 'int-list',
+      default: SAMPLE_A,
+      min: 0,
+      max: 99,
+      minLength: 2,
+      maxLength: 12,
+      hint: '2 đến 12 số từ 0 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+  ],
+};
+
+/** Lời dẫn quá dài (dữ liệu của em) thì dùng bản ngắn. */
+const fit = (full: string, short: string): string =>
+  [...full].length <= VIZ_LIMITS.stepDescMax ? full : short;
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -63,7 +87,8 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputList(data, 'a', SAMPLE_A);
   const n = A.length;
   const steps: TraceStep[] = [];
   const nxt: (number | null)[] = new Array<number | null>(n).fill(null);
@@ -201,12 +226,14 @@ function buildTrace(): TraceStep[] {
       if (askHere) askedPop.add(popIdx);
       const slotHere = popIdx === 1 ? 0 : 2;
       popIdx += 1;
+      const popHead =
+        `a[top] = a[${t}] = ${A[t]} < a[${i}] = ${A[i]}: phần tử lớn hơn gần ` +
+        `nhất bên phải của vị trí ${t} là ${i}, vì mọi phần tử nằm giữa hai vị trí ` +
+        `này đều không lớn hơn a[${t}] (nếu có thì ${t} đã bị bật từ trước). Ghi nxt[${t}] = ${i} ` +
+        `rồi bật ${t} khỏi stack.`;
       snap(
         [L('while (!st.empty() && a[st.top()]'), L('nxt[st.top()] = i'), L('st.pop()')],
-        `a[top] = a[${t}] = ${A[t]} < a[${i}] = ${A[i]}: phần tử lớn hơn gần ` +
-          `nhất bên phải của vị trí ${t} là ${i}, vì mọi phần tử nằm giữa hai vị trí ` +
-          `này đều không lớn hơn a[${t}] (nếu có thì ${t} đã bị bật từ trước). Ghi nxt[${t}] = ${i} ` +
-          `rồi bật ${t} khỏi stack. Stack còn ${stackText()}.`,
+        fit(`${popHead} Stack còn ${stackText()}.`, popHead),
         { i, swapA: t, swapNxt: t },
         `i = ${i}: bật ${t}`,
         { ...vars(), popped: String(t) },
@@ -244,8 +271,12 @@ function buildTrace(): TraceStep[] {
     st.push(i);
     snap(
       L('st.push(i)'),
-      `Đẩy ${i} (a = ${A[i]}) lên đỉnh stack để chờ phần tử lớn hơn nó ở phía ` +
-        `sau. Stack là ${stackText()}, vẫn giảm dần từ đáy lên đỉnh.`,
+      fit(
+        `Đẩy ${i} (a = ${A[i]}) lên đỉnh stack để chờ phần tử lớn hơn nó ở phía ` +
+          `sau. Stack là ${stackText()}, vẫn giảm dần từ đáy lên đỉnh.`,
+        `Đẩy ${i} (a = ${A[i]}) lên đỉnh stack để chờ phần tử lớn hơn nó ở phía ` +
+          'sau. Stack vẫn giảm dần từ đáy lên đỉnh.',
+      ),
       { i, stackState: { [st.length - 1]: 'new' } },
       `i = ${i}: đẩy ${i}`,
       vars(),
@@ -300,6 +331,7 @@ const monotonicStack: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

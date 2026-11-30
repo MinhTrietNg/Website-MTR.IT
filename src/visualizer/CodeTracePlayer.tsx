@@ -536,7 +536,9 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   const askP = pendingPrediction(steps, pState);
   // Dải "dòng đang chạy" cho điện thoại khi đang xem tab Dữ liệu.
   const firstLine = Array.isArray(step.line) ? Math.min(...step.line) : step.line;
-  const runLine = { no: firstLine, text: (viz.code.split('\n')[firstLine - 1] ?? '').trim() };
+  // Bài có dữ liệu nằm trong code: hiện code khớp với dữ liệu của em.
+  const shownCode = custom && viz.codeFor ? viz.codeFor(custom) : viz.code;
+  const runLine = { no: firstLine, text: (shownCode.split('\n')[firstLine - 1] ?? '').trim() };
   const cls = [
     'viz-player',
     derived.isBoard ? 'viz-player--board' : 'viz-player--graph',
@@ -571,7 +573,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
         }
       >
         <div className="viz-player__code">
-          <CodePanel code={viz.code} line={step.line} reducedMotion={reducedMotion} />
+          <CodePanel code={shownCode} line={step.line} reducedMotion={reducedMotion} />
         </div>
 
         {legendOpen && (

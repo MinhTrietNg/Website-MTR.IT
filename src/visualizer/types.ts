@@ -170,6 +170,11 @@ export interface AlgorithmVisualization {
    */
   input?: VizInputSpec;
   /**
+   * Mã C++ khi chạy với dữ liệu của em, cho bài mà dữ liệu nằm ngay trong code
+   * (ví dụ khởi tạo mảng). Phải giữ nguyên số dòng so với `code`.
+   */
+  codeFor?: (input: VizInputValues) => string;
+  /**
    * Sinh toàn bộ các bước; phải thuần (không phụ thuộc trạng thái ngoài).
    * Không truyền `input` thì dùng dữ liệu mẫu và trace giữ nguyên như cũ; có
    * `input` thì đó là giá trị đã qua `validateInput` (đúng mọi ràng buộc của `input`).
