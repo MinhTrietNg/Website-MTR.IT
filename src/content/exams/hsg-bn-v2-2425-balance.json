@@ -17,7 +17,7 @@
     },
     {
       "type": "p",
-      "text": "Mỗi thao tác chọn một phần tử rồi tăng nó thêm 1, hoặc giảm nó đi 1 nếu giá trị hiện tại của nó lớn hơn 1 (phần tử không bao giờ xuống dưới 1). Hãy tìm số thao tác ít nhất để dãy trở thành cân bằng."
+      "text": "Mỗi thao tác chọn một phần tử rồi tăng nó thêm 1, hoặc giảm nó đi 1 nếu giá trị hiện tại của nó lớn hơn 1 (phần tử không bao giờ xuống dưới 1). Hãy tìm số thao tác ít nhất để dãy trở thành cân bằng. Nếu dãy đã cân bằng sẵn thì đáp án là 0."
     },
     {
       "type": "list",
@@ -56,7 +56,7 @@
     {
       "id": "st1",
       "points": 15,
-      "constraints": "$n \\le 10$, $a_i \\le 5$",
+      "constraints": "$n \\le 10$, $a_i \\le 5$; gọi $S$ là tổng cả dãy thì $S \\le 50$",
       "targetComplexity": "O(n \\cdot (n + S))",
       "ladder": {
         "hints": [
@@ -74,10 +74,10 @@
           "answer": 0,
           "explain": "Tăng bên trái làm $L$ lớn lên, tiến gần $R$. Hai lựa chọn giữa đều làm hai tổng lệch xa hơn; lựa chọn cuối sai vì tổng cả dãy thay đổi sau mỗi thao tác."
         },
-        "keyIdea": "Thử mọi vị trí cắt $p$ từ 1 đến $n-1$. Với mỗi $p$, tính $L$ và $R$ rồi mô phỏng: nếu $L < R$ thì tăng $L$ thêm 1, ngược lại tăng $R$ thêm 1, đếm đến khi $L = R$. Lấy số bước nhỏ nhất trên mọi $p$. Vì mỗi thao tác chỉ chạm một phần tử nên chênh lệch đổi đúng 1, nên số bước này không thể ít hơn $|L - R|$.",
+        "keyIdea": "Thử mọi vị trí cắt $p$ từ 1 đến $n-1$. Với mỗi $p$, tính tổng trái $L$ và tổng phải $R$ trong $O(n)$. Rồi mô phỏng từng thao tác kéo hai tổng lại gần nhau: nếu $L < R$ thì tăng $L$ thêm 1, ngược lại tăng $R$ thêm 1. Đếm số bước đến khi $L = R$; vòng này chạy không quá $S$ lần, với $S$ là tổng cả dãy. Lấy số bước nhỏ nhất trên mọi $p$. Chạy thử trên `1 2 3 4 5`, ghi số bước ở từng $p$ cạnh $|L - R|$ và xem có quy luật gì.",
         "pitfalls": [
           "Vị trí cắt chạy từ 1 đến $n-1$; cắt ở 0 hoặc $n$ làm một đoạn rỗng, đề không cho.",
-          "Đề cho phép giảm nhưng có điều kiện $a_i > 1$; khi mô phỏng chỉ cần tăng bên nhỏ hơn thì không phải lo điều kiện này.",
+          "Thao tác giảm chỉ hợp lệ khi phần tử đang lớn hơn 1, còn tăng thì luôn hợp lệ. Mô phỏng nào có dùng giảm phải kiểm điều kiện này.",
           "Quên chọn nhỏ nhất qua mọi vị trí cắt mà dừng ở vị trí cắt đầu tiên."
         ]
       },
@@ -101,17 +101,17 @@
           "Mỗi thao tác chỉ đổi một phần tử, nên làm $d$ đổi đi bao nhiêu đơn vị? Từ đó có thể đoán thẳng số thao tác mà không cần đếm từng bước không?"
         ],
         "predict": {
-          "prompt": "Ở một vị trí cắt có $L = 7$ và $R = 12$. Số thao tác ít nhất để $L = R$ là bao nhiêu?",
+          "prompt": "Ở một vị trí cắt có $L = 7$ và $R = 12$, mọi phần tử bên phải đều bằng 1 nên không giảm được. Số thao tác ít nhất để $L = R$ là bao nhiêu?",
           "choices": [
-            "2, vì mỗi thao tác bù cho cả hai bên",
+            "Không làm được, vì bên lớn hơn không giảm được",
             "5",
-            "12",
-            "19"
+            "Nhiều hơn 5, vì phải bù cho việc không được giảm",
+            "12"
           ],
           "answer": 1,
-          "explain": "Mỗi thao tác chỉ chạm một phần tử nên chênh lệch đổi đúng 1, nên cần ít nhất $|7 - 12| = 5$ thao tác. Đạt được ngay bằng cách tăng bên trái 5 lần."
+          "explain": "Không cần giảm bên phải: tăng bên trái 5 lần là đủ. Không thể ít hơn 5 vì mỗi thao tác chỉ đổi hiệu $L - R$ đúng 1. Vậy điều kiện $a_i > 1$ không làm đáp án lớn hơn."
         },
-        "keyIdea": "Với vị trí cắt $p$, cần đúng $|L_p - R_p|$ thao tác. Không thể ít hơn vì mỗi thao tác đổi hiệu $L - R$ đúng 1; luôn đủ vì tăng một phần tử bên tổng nhỏ hơn thì không bao giờ vi phạm điều kiện $a_i > 1$. Đáp án là $\\min_p |L_p - R_p|$. Tính hai tổng bằng hai vòng lặp cho mỗi $p$ thì tổng thời gian là $O(n^2)$, đủ cho $n \\le 1000$.",
+        "keyIdea": "Bảng chạy thử ở subtask trước cho thấy: tại mỗi $p$, số bước ít nhất đúng bằng $|L_p - R_p|$. Cận dưới: mỗi thao tác đổi đúng một phần tử đi 1, nên hiệu $L - R$ đổi đúng 1. Vì vậy không thể dùng ít hơn $|L_p - R_p|$ thao tác. Cận trên: tăng một phần tử bên tổng nhỏ hơn luôn hợp lệ, nên $|L_p - R_p|$ thao tác là đủ. Thao tác giảm không bao giờ cần, nên điều kiện $a_i > 1$ không ảnh hưởng. Đáp án là $\\min_p |L_p - R_p|$. Tính hai tổng bằng hai vòng lặp cho mỗi $p$ thì tổng thời gian là $O(n^2)$, đủ cho $n \\le 1000$.",
         "pitfalls": [
           "Tổng có thể tới khoảng $2 \\times 10^{10}$ khi $n = 1000$, vượt `int`: dùng `long long` cho $L$, $R$ và đáp án.",
           "`abs` của số `long long` phải dùng `llabs` (hoặc `std::abs` với kiểu đúng), nếu không giá trị bị cắt về `int`.",
@@ -149,10 +149,10 @@
           "answer": 0,
           "explain": "`pre[n]` là tổng cả dãy, trừ đi `pre[p]` là $p$ phần tử đầu thì còn đúng $a_{p+1}, \\ldots, a_n$. Lựa chọn thứ hai trừ thiếu một số hạng, các lựa chọn còn lại sai về nghĩa."
         },
-        "keyIdea": "Dùng mảng tiền tố `pre`: $L_p = $ `pre[p]` và $R_p = $ `pre[n] - pre[p]`, mỗi vị trí cắt tính trong $O(1)$ nên cả bài là $O(n)$. Giả thiết đáp án không quá 2 không cần dùng tới: cách này đúng cho mọi test, kể cả subtask 4.",
+        "keyIdea": "Dùng mảng tiền tố `pre`: $L_p = $ `pre[p]` và $R_p = $ `pre[n] - pre[p]`, mỗi vị trí cắt tính trong $O(1)$ nên cả bài là $O(n)$. Ràng buộc đáp án không quá 2 còn mở một lối riêng nhờ chẵn lẻ. Gọi $S$ là tổng cả dãy; hiệu $|L_p - R_p| = |2L_p - S|$ luôn cùng chẵn lẻ với $S$. Nên $S$ lẻ thì đáp án là 1. Nếu $S$ chẵn, đáp án là 0 khi có tiền tố bằng $S/2$, ngược lại là 2. Lối này vẫn phải duyệt tiền tố một lượt nên không nhanh hơn. Công thức tổng quát cũng $O(n)$, dài ngang và đúng cho mọi test, kể cả subtask 4.",
         "pitfalls": [
-          "Mảng `pre` phải là `long long`, tổng tới $4 \\times 10^{12}$.",
-          "Hiệu $|L - R| = |2 \\cdot$ `pre[p]` $-$ `pre[n]`$|$: nhân đôi trên `int` sẽ tràn, giữ mọi thứ ở `long long`.",
+          "Ràng buộc chỉ giới hạn đáp án, không giới hạn $n$ hay $a_i$: mảng `pre` vẫn tới $4 \\times 10^{12}$, phải là `long long`.",
+          "Lối chẵn lẻ chỉ đúng khi đáp án không quá 2; nộp nó cho subtask 4 sẽ sai ở các test có đáp án lớn hơn.",
           "Chỉ số $p$ chạy từ 1 đến $n-1$ trong khi `pre` có $n+1$ phần tử (từ 0 đến $n$)."
         ]
       },
@@ -173,8 +173,8 @@
       "targetComplexity": "O(n)",
       "ladder": {
         "hints": [
-          "Lời giải $O(n)$ trước đã đúng cho mọi $n$. Còn lại là kiểm: nó dùng bao nhiêu bộ nhớ và có kiểu dữ liệu nào chưa đủ rộng với test lớn nhất không?",
-          "Vòng lặp chỉ cần giá trị tiền tố mới nhất và tổng cả dãy. Em có thể bỏ mảng phụ, đọc dữ liệu một lượt không?"
+          "Lời giải $O(n)$ trước đã đúng cho mọi test. Còn lại là kiểm trên test lớn nhất: biến trung gian nào có thể tràn, và đọc $2 \\times 10^5$ số có kịp không?",
+          "Vòng lặp chỉ cần tổng tiền tố mới nhất và tổng cả dãy. Em có thể bỏ mảng tiền tố, chỉ giữ một tổng chạy $L$ không?"
         ],
         "predict": {
           "prompt": "Với $n = 2 \\times 10^5$ và mọi $a_i = 20242024$, tổng cả dãy xấp xỉ bao nhiêu?",
@@ -187,7 +187,7 @@
           "answer": 2,
           "explain": "$2 \\times 10^5 \\times 2 \\times 10^7 = 4 \\times 10^{12}$, vượt xa cả `int` lẫn `unsigned int` (khoảng $4{,}29 \\times 10^9$)."
         },
-        "keyIdea": "Giữ tổng cả dãy $S$ (biến `total`) và tổng đang chạy $L$; ở mỗi vị trí cắt tính $|L - (S - L)|$ và lấy nhỏ nhất. Đây là cùng thuật toán với subtask 3, chỉ bỏ mảng tiền tố. Độ đúng: mỗi thao tác đổi $L - R$ đúng 1 (cận dưới) và tăng bên nhỏ hơn luôn hợp lệ (cận trên), nên điều kiện $a_i > 1$ không bao giờ là trở ngại.",
+        "keyIdea": "Thuật toán giữ nguyên như subtask 3; phần mới chỉ là kiểm test lớn nhất. Giữ tổng cả dãy $S$ (biến `total`) và tổng chạy $L$, bỏ mảng tiền tố. Ở mỗi vị trí cắt tính $|L - (S - L)|$ và lấy nhỏ nhất. Tổng tới $2 \\cdot 10^5 \\times 20242024 \\approx 4 \\cdot 10^{12}$, vượt xa `int`, nên `total`, $L$ và hiệu đều là `long long`. Đọc $2 \\times 10^5$ số bằng `scanf` là đủ nhanh; nếu dùng `cin` thì thêm `ios::sync_with_stdio(false)`.",
         "pitfalls": [
           "Bản thân đáp án không vượt quá $\\max a_i$ (vừa `int`), nhưng $L$, `total` và hiệu $L - (S - L)$ tới $4 \\times 10^{12}$: chỉ một biến trung gian kiểu `int` là tràn.",
           "Phải đọc xong cả dãy để biết `total` trước khi duyệt vị trí cắt (hoặc dùng trực tiếp công thức $|2L - S|$ với $S$ là `total`).",
@@ -225,7 +225,7 @@
         "minutes": 5
       }
     ],
-    "expectedPoints": 85,
-    "note": "Học sinh khá thường mất điểm vì tràn `int` ở subtask 2 trở đi hoặc vì không tin được công thức $\\min_p |L_p - R_p|$ (sợ điều kiện $a_i > 1$). Viết trâu ở st1 rồi so với công thức trên các dãy nhỏ trước khi nộp st4; nếu chắc chắn công thức, có thể viết thẳng lời giải st4 (khoảng 10 dòng) rồi dùng trâu để kiểm."
+    "expectedPoints": 100,
+    "note": "st3 và st4 cùng một lời giải: đã viết được $O(n)$ thì nhận cả 70 điểm. Lối chẵn lẻ ở st3 chỉ đáng dùng khi chưa nghĩ ra tiền tố. Rủi ro lớn nhất là tràn `int`: từ st2 trở đi tổng đều vượt `int`, quên `long long` có thể mất tới 85 điểm. Rủi ro thứ hai là không tin công thức $\\min_p |L_p - R_p|$ vì sợ điều kiện $a_i > 1$. Viết trâu ở st1 rồi so với công thức trên các dãy nhỏ trước khi nộp st4."
   }
 }
