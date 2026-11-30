@@ -22,6 +22,9 @@
 //
 // Giới hạn thời gian: lời giải dùng --time-limit, nếu không có thì `limits.timeMs`
 // của đề, nếu không có nữa thì 5000 ms; gen, brute, checker được max(5000, 2 × mức đó).
+// Mặc định chạy song song (--jobs, mặc định min(12, số lõi)); lời giải vượt giới hạn
+// khi song song được chạy lại một mình với giới hạn thật rồi mới báo quá thời gian.
+// --jobs 1 để chạy tuần tự, đo thời gian chặt như trước.
 // Mọi file biên dịch nằm trong thư mục tạm của hệ điều hành, xóa khi xong (trừ --keep).
 //
 // Mã thoát: 0 nếu không đề nào sai; 1 nếu có đề sai, lỗi biên dịch hoặc lỗi dữ liệu;
@@ -51,9 +54,10 @@ function parseArgs(argv) {
     tests: 300,
     seed: 1,
     root: path.join(ROOT, 'src', 'content'),
-    // Mặc định chạy tuần tự: trên Windows, tạo nhiều tiến trình cùng lúc không
-    // nhanh hơn mà còn làm thời gian đo dao động mạnh (dễ báo nhầm quá thời gian).
-    jobs: 1,
+    // Trên Windows mỗi lần tạo tiến trình tốn ~55 ms nhưng phần lớn là chờ, nên
+    // chạy song song nhanh gấp ~4-5 lần. Thời gian đo khi song song bị phồng, nên
+    // test vượt giới hạn được chạy lại một mình trước khi kết luận quá thời gian.
+    jobs: Math.max(1, Math.min(12, os.availableParallelism())),
     timeLimit: undefined,
     keep: false,
     strict: false,
@@ -166,28 +170,64 @@ async function judge(prep, caseTag, input, expected, got, auxMs) {
  */
 async function stressSubtask(prep, k, opts, solMs, auxMs) {
   const sols = prep.sols.slice(k);
-  return firstFailure(opts.tests, opts.jobs, async (i) => {
+  // Chạy song song thì thời gian thực bị phồng (tạo tiến trình trên Windows tốn
+  // 50+ ms và tranh CPU), nên khi song song chỉ giết ở mức nới rộng; test nào
+  // vượt solMs bị coi là "nghi quá thời gian" và được chạy lại một mình bên dưới.
+  const par = opts.jobs > 1;
+  const killSol = par ? 3 * solMs + 2000 : solMs;
+  const killAux = par ? 2 * auxMs : auxMs;
+  const task = async (i) => {
     const seed = opts.seed + i;
-    const g = await runProgram(prep.gen, [String(k + 1), String(seed)], { timeMs: auxMs });
+    const g = await runProgram(prep.gen, [String(k + 1), String(seed)], { timeMs: killAux });
     if (g.status !== 'ok')
       return { seed, who: 'gen', reason: g.status === 'tle' ? 'quá thời gian' : `thoát mã ${g.code}`, input: '', detail: g.stderr };
     const input = g.stdout;
-    const b = await runProgram(prep.brute, [], { input, timeMs: auxMs });
+    // brute và các lời giải độc lập nhau: chạy cùng lúc rồi mới so
+    const pBrute = runProgram(prep.brute, [], { input, timeMs: killAux });
+    const pSols = sols.map((s) => runProgram(s.exe, [], { input, timeMs: killSol }));
+    const b = await pBrute;
+    const runs = await Promise.all(pSols);
     if (b.status !== 'ok')
       return { seed, who: 'brute', reason: b.status === 'tle' ? 'quá thời gian' : `thoát mã ${b.code}`, input, detail: b.stderr };
-    const runs = await Promise.all(sols.map((s) => runProgram(s.exe, [], { input, timeMs: solMs })));
     for (let j = 0; j < sols.length; j++) {
       const r = runs[j];
       const who = `lời giải ${sols[j].id}`;
-      if (r.status === 'tle')
-        return { seed, who, reason: `quá thời gian (> ${solMs} ms)`, input, expected: b.stdout };
+      if (r.status === 'tle' || r.ms > solMs)
+        return { seed, who, reason: `quá thời gian (> ${solMs} ms)`, input, expected: b.stdout, suspect: j, ms: r.ms };
       if (r.status === 're')
         return { seed, who, reason: `lỗi chạy, thoát mã ${r.code}`, input, expected: b.stdout, got: r.stdout, detail: r.stderr };
       const verdict = await judge(prep, `case-${k + 1}-${i}-${j}`, input, b.stdout, r.stdout, auxMs);
       if (verdict) return { seed, who, reason: verdict, input, expected: b.stdout, got: r.stdout };
     }
     return undefined;
-  });
+  };
+
+  let start = 0;
+  while (start < opts.tests) {
+    const fail = await firstFailure(opts.tests - start, opts.jobs, (i) => task(start + i));
+    if (!fail) return undefined;
+    const index = start + fail.index;
+    const f = fail.value;
+    if (f.suspect === undefined || !par) return { index, value: f };
+    // Lúc này không còn tiến trình nào khác: chạy lại một mình với giới hạn thật,
+    // rồi kiểm tiếp các lời giải còn lại của test đó.
+    let again;
+    for (let j = f.suspect; j < sols.length && !again; j++) {
+      const r = await runProgram(sols[j].exe, [], { input: f.input, timeMs: solMs });
+      const who = `lời giải ${sols[j].id}`;
+      if (r.status === 'tle')
+        again = { seed: f.seed, who, reason: `quá thời gian (> ${solMs} ms, đã chạy lại một mình)`, input: f.input, expected: f.expected };
+      else if (r.status === 're')
+        again = { seed: f.seed, who, reason: `lỗi chạy, thoát mã ${r.code}`, input: f.input, expected: f.expected, got: r.stdout, detail: r.stderr };
+      else {
+        const verdict = await judge(prep, `re-${k + 1}-${index}-${j}`, f.input, f.expected, r.stdout, auxMs);
+        if (verdict) again = { seed: f.seed, who, reason: verdict, input: f.input, expected: f.expected, got: r.stdout };
+      }
+    }
+    if (again) return { index, value: again };
+    start = index + 1;
+  }
+  return undefined;
 }
 
 /** In một phản ví dụ. */
