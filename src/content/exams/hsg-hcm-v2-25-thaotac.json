@@ -100,8 +100,8 @@
       "targetComplexity": "O(N \\cdot A + Q \\cdot A^2)",
       "ladder": {
         "hints": [
-          "Với $a_i \\le 10$ thì nhiều phần tử trong một đoạn phải trùng giá trị. Có bao nhiêu cặp giá trị khác nhau $(u, v)$ có thể xuất hiện?",
-          "Biết một đoạn có bao nhiêu phần tử bằng $u$ và bao nhiêu bằng $v$, cặp giá trị $(u, v)$ đóng góp tổng cộng bao nhiêu? Làm sao lấy các số đếm này cho một đoạn bất kỳ trong $O(1)$ mỗi giá trị?",
+          "Với $a_i \\le 10$, một đoạn dài hơn 10 phần tử chắc chắn có hai phần tử trùng giá trị, và đoạn càng dài thì càng trùng nhiều. Có bao nhiêu cặp giá trị khác nhau $(u, v)$ có thể xuất hiện?",
+          "Các cặp chỉ số có cùng giá trị bị chia và cùng giá trị chia luôn cho cùng một kết quả. Vậy với mỗi giá trị, em cần biết đại lượng nào của đoạn, và lấy đại lượng đó cho một đoạn bất kỳ trong $O(1)$ bằng cách nào?",
           "Đáp án có thể vượt $2 \\cdot 10^9$. Tích nào trong công thức có thể vượt giới hạn của `int`, và nên ép kiểu ở bước nào?"
         ],
         "predict": {
@@ -140,7 +140,7 @@
         "hints": [
           "Lời giải trực tiếp tốn $Q \\cdot N^2$ nên không kịp với $Q = 10^5$. Giá trị tới $10^5$ nên cũng không đếm theo giá trị được. Nhưng $N$ chỉ tới 1000: có bao nhiêu cặp chỉ số $(i, j)$ trên toàn dãy?",
           "Gọi $M[i][j] = a_i \\bmod a_j$. Một truy vấn cần tổng của $M$ trên các cặp có cả hai chỉ số nằm trong cùng một đoạn. Hình dạng của vùng này trong bảng $M$ là gì?",
-          "Khi biết tổng trên mọi hình chữ nhật có một góc ở ô $(1, 1)$, tổng trên một hình chữ nhật bất kỳ lấy ra thế nào? Cẩn thận phần bị trừ hai lần."
+          "Gọi `S[i][j]` là tổng các ô của $M$ có hàng không quá $i$ và cột không quá $j$. Có thể tính `S[i][j]` từ `S[i-1][j]`, `S[i][j-1]` và ô $M[i][j]$ không, và phần nào khi đó bị cộng thừa? Có bảng này rồi thì tổng trên một hình chữ nhật bất kỳ lấy ra thế nào?"
         ],
         "predict": {
           "prompt": "Cho bảng tổng tiền tố hai chiều $S$ với `S[i][j]` là tổng các ô $M[x][y]$ có $x \\le i$ và $y \\le j$. Tổng các ô có $L \\le x \\le R$ và $L \\le y \\le R$ bằng biểu thức nào?",
@@ -153,9 +153,9 @@
           "answer": 2,
           "explain": "Lấy cả khối đến $(R, R)$, trừ phần các hàng trên $L$ và phần các cột trái $L$. Góc trên trái $(L-1, L-1)$ nằm trong cả hai phần bị trừ nên bị trừ hai lần, phải cộng lại một lần. Đáp án đầu dùng `L` thay cho `L-1` nên bỏ mất hàng và cột $L$."
         },
-        "keyIdea": "Với $N \\le 1000$ chỉ có $N^2 = 10^6$ cặp chỉ số trên toàn dãy, nên tính trước tất cả. Đặt $M[i][j] = a_i \\bmod a_j$. Tổng cần tính của truy vấn $(L, R)$ là tổng của $M$ trên hình vuông hàng $L..R$, cột $L..R$. Tổng tiền tố hai chiều: `S[i][j]` là tổng các $M[x][y]$ với $x \\le i$ và $y \\le j$, tính bằng `S[i][j] = S[i-1][j] + S[i][j-1] - S[i-1][j-1] + M[i][j]`. Trừ `S[i-1][j-1]` vì phần chung của hai tổng đầu bị cộng hai lần. Tổng trên hình vuông là `S[R][R] - S[L-1][R] - S[R][L-1] + S[L-1][L-1]`. Dựng bảng tốn $O(N^2)$, mỗi truy vấn tốn $O(1)$. Tổng toàn bảng có thể vượt $4 \\cdot 10^{10}$ nên bảng $S$ dùng `long long`; bảng này chiếm 8 MB.",
+        "keyIdea": "Với $N \\le 1000$ chỉ có $N^2 = 10^6$ cặp chỉ số trên toàn dãy, nên tính trước tất cả. Đặt $M[i][j] = a_i \\bmod a_j$. Tổng cần tính của truy vấn $(L, R)$ là tổng của $M$ trên hình vuông hàng $L..R$, cột $L..R$. Tổng tiền tố hai chiều: `S[i][j]` là tổng các $M[x][y]$ với $x \\le i$ và $y \\le j$, tính bằng `S[i][j] = S[i-1][j] + S[i][j-1] - S[i-1][j-1] + M[i][j]`. Trừ `S[i-1][j-1]` vì phần chung của hai tổng đầu bị cộng hai lần. Ở đây $M$ và $S$ đánh số từ 1 như đề, còn trong code mảng `a` tính từ 0: ô $M[i][j]$ là `a[i-1] % a[j-1]`, nên vòng lặp viết `S[i+1][j+1]` từ `a[i] % a[j]` với $i, j$ chạy từ 0. Tổng trên hình vuông là `S[R][R] - S[L-1][R] - S[R][L-1] + S[L-1][L-1]`. Dựng bảng tốn $O(N^2)$, mỗi truy vấn tốn $O(1)$. Với $a_i$ ngẫu nhiên tới $10^5$, tổng toàn bảng đã cỡ $2 \\cdot 10^{10}$; trường hợp xấu hơn, mọi giá trị nằm trong khoảng $(5 \\cdot 10^4, 10^5]$, cho hơn $4 \\cdot 10^{10}$, và cận trên chắc chắn là $N^2 \\cdot 10^5 = 10^{11}$. Vì vậy bảng $S$ dùng `long long`; bảng này chiếm 8 MB.",
         "pitfalls": [
-          "Bảng $S$ phải kiểu `long long`. Tổng trên toàn dãy với $N = 1000$ và $a_i$ ngẫu nhiên tới $10^5$ cỡ $2 \\cdot 10^{10}$, vượt `int`; khai báo `int` cho đáp án sai ở các truy vấn dài.",
+          "Bảng $S$ phải kiểu `long long`. Tổng trên toàn dãy với $N = 1000$ và $a_i$ ngẫu nhiên tới $10^5$ đã cỡ $2 \\cdot 10^{10}$, trường hợp xấu hơn vượt $4 \\cdot 10^{10}$, đều vượt `int`; khai báo `int` cho đáp án sai ở các truy vấn dài.",
           "Công thức lấy hình chữ nhật phải cộng lại góc `S[L-1][L-1]`. Quên số hạng này thì dãy $(1, 2, 3)$ với truy vấn $(3, 3)$ in $-1$ thay vì 0. Khi $L = 1$ góc này bằng 0 nên các truy vấn bắt đầu từ 1, kể cả ví dụ của đề, không lộ lỗi."
         ]
       },
@@ -176,8 +176,8 @@
       "ladder": {
         "hints": [
           "Bảng $N \\times N$ của lời giải trước có $10^8$ ô, gấp 100 lần bảng của subtask 3. Giá trị chỉ tới 1000. Còn cách duyệt theo cặp giá trị của subtask 2 thì tốn bao nhiêu phép cho một truy vấn?",
-          "Hãy tách tổng theo số chia: cố định một giá trị $v$ làm số chia. Tổng của $a_i \\bmod v$ trên các $i$ nằm trong đoạn có thể tính trước theo vị trí được không?",
-          "Số chia $v$ xuất hiện nhiều lần trong đoạn thì mỗi bản sao tạo thêm một nhóm cặp mới. Mỗi truy vấn cần ghép các số liệu của $v$ lại với nhau thế nào để ra đáp án?"
+          "Cố định một giá trị $v$ làm số chia. Trong phần đáp án có số chia bằng $v$, đại lượng nào phụ thuộc vào đoạn $[L, R]$, đại lượng nào chỉ phụ thuộc vào $v$?",
+          "Với mỗi giá trị $v$, cần biết hai đại lượng nào của đoạn để tính tổng đóng góp của mọi phần tử bằng $v$ khi chúng làm số chia? Có lấy được từng đại lượng cho một đoạn bất kỳ thật nhanh không?"
         ],
         "predict": {
           "prompt": "Đoạn có phần tử 3, 2, 2. Với số chia $v = 2$, tổng của $a_i \\bmod 2$ trên cả ba phần tử là 1. Phần đóng góp của số chia 2 vào đáp án là bao nhiêu?",
@@ -190,7 +190,7 @@
           "answer": 1,
           "explain": "Có hai phần tử bằng 2, mỗi phần tử làm số chia cho cả ba phần tử trong đoạn. Mỗi lần như vậy tổng các dư là 1, nên đóng góp là $2 \\cdot 1 = 2$. Nếu chỉ tính một lần cho giá trị 2 thì được 1, thiếu một bản sao."
         },
-        "keyIdea": "Cách của subtask 2 mỗi truy vấn tốn $A^2 = 10^6$ phép, nhân $Q = 10^4$ truy vấn là $10^{10}$: không kịp. Bảng hai chiều theo vị trí cũng cần $10^8$ ô. Thay vào đó, tách tổng theo giá trị làm số chia $v$. Nếu $v$ xuất hiện $c_v$ lần trong đoạn thì mỗi bản sao là một số chia riêng và cho cùng tổng $T_v = $ tổng các `a[i] % v` với $i$ trong đoạn. Đáp án là tổng của $c_v \\cdot T_v$ trên mọi giá trị $v$ có mặt. Cả $c_v$ lẫn $T_v$ đều là tổng trên một đoạn, nên dùng tổng tiền tố theo vị trí: `cnt[p][v]` là số phần tử bằng $v$ trong $p$ phần tử đầu và `mod[p][v]` là tổng `a[i] % v` trên $p$ phần tử đầu. Dựng hai bảng tốn $N \\cdot A = 10^7$ phép chia. Mỗi truy vấn lấy hiệu hai hàng $R$ và $L - 1$ rồi chạy $v$ từ 1 đến $A$, tốn $O(A)$. Tổng $O((N + Q) \\cdot A)$, cỡ $2 \\cdot 10^7$ phép. Mỗi bảng có khoảng $10^7$ số `int` (40 MB). Giá trị `mod` không quá $10^4 \\cdot 10^3 = 10^7$ nên vừa `int`, nhưng đáp án có thể vượt $4 \\cdot 10^{10}$ nên tổng và tích phải dùng `long long`.",
+        "keyIdea": "Cách của subtask 2 mỗi truy vấn tốn $A^2 = 10^6$ phép, nhân $Q = 10^4$ truy vấn là $10^{10}$: không kịp. Bảng hai chiều theo vị trí cũng cần $10^8$ ô. Thay vào đó, tách tổng theo giá trị làm số chia $v$. Nếu $v$ xuất hiện $c_v$ lần trong đoạn thì mỗi bản sao là một số chia riêng và cho cùng tổng $T_v = $ tổng các `a[i] % v` với $i$ trong đoạn. Đáp án là tổng của $c_v \\cdot T_v$ trên mọi giá trị $v$ có mặt. Cả $c_v$ lẫn $T_v$ đều là tổng trên một đoạn, nên dùng tổng tiền tố theo vị trí: `cnt[p][v]` là số phần tử bằng $v$ trong $p$ phần tử đầu và `mod[p][v]` là tổng `a[i] % v` trên $p$ phần tử đầu. Dựng hai bảng tốn $N \\cdot A = 10^7$ phép chia. Mỗi truy vấn lấy hiệu hai hàng $R$ và $L - 1$ rồi chạy $v$ từ 1 đến $A$, tốn $O(A)$. Tổng $O((N + Q) \\cdot A)$, cỡ $2 \\cdot 10^7$ phép. Mỗi bảng có khoảng $10^7$ số `int` (40 MB). Giá trị `mod` không quá $10^4 \\cdot 10^3 = 10^7$ nên vừa `int`, nhưng đáp án với giá trị ngẫu nhiên đã cỡ $2 \\cdot 10^{10}$, trường hợp xấu hơn vượt $4 \\cdot 10^{10}$, nên tổng và tích phải dùng `long long`.",
         "pitfalls": [
           "Mỗi bản sao của số chia $v$ phải được tính riêng, tức là nhân với số lần xuất hiện $c_v$. Nếu chỉ cộng $T_v$ một lần cho mỗi giá trị có mặt thì dãy $(3, 2, 2)$ với truy vấn $(1, 3)$ in 5 thay vì 6.",
           "Biến tổng phải là `long long`. Trên một đoạn dài 10000 phần tử với giá trị ngẫu nhiên tới 1000, đáp án cỡ $2 \\cdot 10^{10}$ và biến `int` bị tràn.",
@@ -223,6 +223,6 @@
       }
     ],
     "expectedPoints": 60,
-    "note": "Rủi ro mất điểm lớn nhất là hiểu sai tổng. Cặp $(i, j)$ có thứ tự nên phải tính cả hai chiều. Ví dụ của đề vẫn ra đúng khi chỉ tính một chiều, nên phải tự thử dãy hai phần tử như $(3, 2)$. Rủi ro thứ hai là tràn `int` ở st2 và st3: dùng `long long` cho mọi biến tổng và tích. 60 điểm của ba subtask đầu là mục tiêu chính. Subtask st4 là phần thưởng thêm 40 điểm: cần tách tổng theo số chia và dựng tổng tiền tố theo từng giá trị. Làm theo cách của st3 cho st4 cần bảng $10^8$ ô, khoảng 800 MB, sát giới hạn 1 GB và phải thực hiện $10^8$ phép chia, nên không nên thử. Hết thời gian mà chưa đúng thì giữ các bản đã đúng."
+    "note": "Rủi ro mất điểm lớn nhất là hiểu sai tổng. Cặp $(i, j)$ có thứ tự nên phải tính cả hai chiều. Ví dụ của đề vẫn ra đúng khi chỉ tính một chiều, nên phải tự thử dãy hai phần tử như $(3, 2)$. Rủi ro thứ hai là tràn `int` ở st2 và st3: dùng `long long` cho mọi biến tổng và tích. 60 điểm của ba subtask đầu là mục tiêu chính. Sau khi chắc 60 điểm, ai đã quen cách đếm theo giá trị của st2 thì nên thử st4. Subtask này cho thêm 40 điểm mà code chỉ dài hơn st2 vài dòng. Cần tách tổng theo số chia và dựng tổng tiền tố theo từng giá trị. Đừng mở rộng cách của st3 cho st4: bảng $10^8$ ô `long long` chiếm khoảng 800 MB, sát giới hạn 1 GB. Hết thời gian mà chưa đúng thì giữ các bản đã đúng."
   }
 }
