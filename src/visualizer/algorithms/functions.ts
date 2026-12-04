@@ -5,10 +5,59 @@ import type {
   BoardView,
   CellState,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt } from '../customInput';
 
-const code = `#include <iostream>
+const SAMPLE_X = 84;
+const SAMPLE_Y = 36;
+const SAMPLE_P = 15;
+const SAMPLE_Q = 28;
+
+/** Khoảng giá trị chung của bốn số: dương để ucln có nghĩa, tối đa ba chữ số. */
+const NUM = {
+  kind: 'int',
+  min: 1,
+  max: 999,
+  rangeWhy: 'vì ước chung lớn nhất tính trên số nguyên dương, và ô của bảng vừa ba chữ số',
+} as const;
+
+/** Ô nhập "Dữ liệu của em": x, y của main và hai số của lời gọi ucln thứ hai. */
+const input: VizInputSpec = {
+  fields: [
+    { ...NUM, id: 'x', label: 'x trong main', default: SAMPLE_X, hint: 'Từ 1 đến 999.' },
+    {
+      ...NUM,
+      id: 'y',
+      label: 'y trong main',
+      default: SAMPLE_Y,
+      hint: 'Từ 1 đến 999, khác x.',
+    },
+    {
+      ...NUM,
+      id: 'p',
+      label: 'Lời gọi thứ hai: ucln(p, q), số p',
+      default: SAMPLE_P,
+      hint: 'Từ 1 đến 999.',
+    },
+    { ...NUM, id: 'q', label: 'Số q', default: SAMPLE_Q, hint: 'Từ 1 đến 999.' },
+  ],
+  check: (v) => {
+    if (typeof v.x !== 'number' || typeof v.y !== 'number' || v.x !== v.y) return [];
+    const message =
+      `x và y đang cùng bằng ${v.x}. Hãy nhập hai số khác nhau, vì đổi chỗ hai số ` +
+      'bằng nhau thì không nhìn ra được hàm nào đổi thật.';
+    return [
+      { field: 'x', message },
+      { field: 'y', message },
+    ];
+  },
+};
+
+/** Mã C++ với dữ liệu cho trước (dữ liệu mẫu hoặc dữ liệu của em). */
+const makeCode = (x: number, y: number, p: number, q: number): string => `#include <iostream>
 using namespace std;
 
 int ucln(int a, int b) {
@@ -31,11 +80,11 @@ void hoanDoi(int &a, int &b) {    // tham chiếu: a, b là tên khác của x, 
 }
 
 int main() {
-    int x = 84, y = 36;
+    int x = ${x}, y = ${y};
     int g = ucln(x, y);
     cout << "UCLN(" << x << ", " << y << ") = " << g << "\\n";
-    int h = ucln(15, 28);
-    cout << "UCLN(15, 28) = " << h << "\\n";
+    int h = ucln(${p}, ${q});
+    cout << "UCLN(${p}, ${q}) = " << h << "\\n";
     doiTri(x, y);
     cout << "Sau doiTri: " << x << " " << y << "\\n";
     hoanDoi(x, y);
@@ -43,10 +92,7 @@ int main() {
     return 0;
 }`;
 
-const X = 84;
-const Y = 36;
-const P = 15;
-const Q = 28;
+const code = makeCode(SAMPLE_X, SAMPLE_Y, SAMPLE_P, SAMPLE_Q);
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -84,8 +130,12 @@ interface SwapFrame {
   t: number | null;
 }
 
-function buildTrace(): TraceStep[] {
-  const lines = code.split('\n');
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const X = inputInt(data, 'x', SAMPLE_X);
+  const Y = inputInt(data, 'y', SAMPLE_Y);
+  const P = inputInt(data, 'p', SAMPLE_P);
+  const Q = inputInt(data, 'q', SAMPLE_Q);
+  const lines = makeCode(X, Y, P, Q).split('\n');
   const L = (needle: string): number => {
     const found = lines.flatMap((l, k) => (l.includes(needle) ? [k + 1] : []));
     if (found.length !== 1) throw new Error(needle);
@@ -259,7 +309,7 @@ function buildTrace(): TraceStep[] {
   };
 
   snap(
-    L('int x = 84, y = 36;'),
+    L('int x = '),
     `Chương trình bắt đầu ở main. Tạo x = ${X}, y = ${Y}. ` +
       'Hàng main là các biến của main; g và h chưa có giá trị.',
     { x: 'swap', y: 'swap' },
@@ -275,7 +325,7 @@ function buildTrace(): TraceStep[] {
   );
   snap(L('cout << "UCLN(" << x'), `In "UCLN(${X}, ${Y}) = ${main.g}".`);
 
-  const hLine = L('int h = ucln(15, 28);');
+  const hLine = L('int h = ucln(');
   main.h = runCall(P, Q, hLine);
   snap(
     hLine,
@@ -283,7 +333,7 @@ function buildTrace(): TraceStep[] {
       'Viết hàm một lần, gọi được nhiều lần.',
     { h: 'swap' },
   );
-  snap(L('cout << "UCLN(15, 28)'), `In "UCLN(${P}, ${Q}) = ${main.h}".`);
+  snap(L('<< h <<'), `In "UCLN(${P}, ${Q}) = ${main.h}".`);
 
   // ---------- Tham trị: doiTri(x, y) ----------
   const x0 = main.x ?? X;
@@ -381,6 +431,14 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor: (data) =>
+    makeCode(
+      inputInt(data, 'x', SAMPLE_X),
+      inputInt(data, 'y', SAMPLE_Y),
+      inputInt(data, 'p', SAMPLE_P),
+      inputInt(data, 'q', SAMPLE_Q),
+    ),
   buildTrace,
 };
 
