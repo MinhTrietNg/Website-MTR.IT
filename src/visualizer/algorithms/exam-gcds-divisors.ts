@@ -82,7 +82,7 @@ export function traceFor(
     readAll: L('for (int &x : a)'),
     print0: L("cout << total << '\\n';"),
     update: [L('cin >> x >> y'), L('removeValue(a[x]);')],
-    assignAdd: [L('a[x] = y;'), L('add(y);')],
+    assign: [L('a[x] = y;'), L('add(y);')],
     print: L("cout << total << '\\n';", L('add(y);')),
   };
 
@@ -91,7 +91,6 @@ export function traceFor(
   const S = new Array<number>(maxV + 1).fill(0);
   const a = [...A];
   let total = 0;
-  let afterRemove = 0;
   const printed: number[] = [];
 
   const steps: TraceStep[] = [];
@@ -138,12 +137,22 @@ export function traceFor(
     steps[steps.length - 1].predict = { prompt, choices, answer, explain };
   };
 
-  /** Thêm (sign = 1) hoặc bỏ (sign = -1) một phần tử giá trị v ở vị trí idx. */
-  const run = (v: number, idx: number, sign: 1 | -1, tag: string): void => {
+  /**
+   * Thêm (sign = 1) hoặc bỏ (sign = -1) một phần tử giá trị v ở vị trí idx. `pre` là
+   * các dòng và lời dẫn của lệnh đứng ngay trước lời gọi (gán a[x] = y khi cập nhật),
+   * tô cùng bước mở đầu để dòng được tô khớp lúc biến a đổi.
+   */
+  const run = (
+    v: number,
+    idx: number,
+    sign: 1 | -1,
+    tag: string,
+    pre: { lines: number[]; text: string } = { lines: [], text: '' },
+  ): void => {
     const divs = divisorsOf(v);
     push(
-      sign > 0 ? LN.addHead : LN.rmHead,
-      `${sign > 0 ? 'add' : 'removeValue'}(${v}): ${v} có ${divs.length} ước ` +
+      [...pre.lines, ...(sign > 0 ? LN.addHead : LN.rmHead)],
+      `${pre.text}${sign > 0 ? 'add' : 'removeValue'}(${v}): ${v} có ${divs.length} ước ` +
         `${divs.join(', ')}. Chỉ các cột này bị đụng tới, các cột khác giữ nguyên.`,
       board(v, {}),
       { v: String(v), s: '0' },
@@ -188,12 +197,12 @@ export function traceFor(
         sign > 0 ? LN.addPair : LN.rmPair,
         text,
         board(v, { [d]: 'swap' }),
-          { v: String(v), d: String(d), s: String(s) },
+        { v: String(v), d: String(d), s: String(s) },
       );
       if (askWho) {
         askedWho = true;
         ask(
-          `Trước khi thêm ${v}, S[${d}] = ${sBefore}. Số ${sBefore} này do phần tử nào của dãy góp vào?`,
+          `Trước khi thêm ${v}, S[${d}] = ${sBefore}. Giá trị của S[${d}] do những phần tử nào của dãy góp vào?`,
           [
             `Chỉ phần tử ${giver.join(', ')}`,
             `Cả ${others.join(' và ')}`,
@@ -258,12 +267,11 @@ export function traceFor(
       {},
     );
     run(old, idx, -1, t === 0 ? 'rm' : '');
-    afterRemove = total;
     a[idx] = y;
-    run(y, idx, 1, t === 0 ? 'upd' : '');
+    run(y, idx, 1, t === 0 ? 'upd' : '', { lines: LN.assign, text: `a[${x}] = ${y}, rồi ` });
     printed.push(total);
     push(
-      [...LN.assignAdd, LN.print],
+      LN.print,
       `Sau cập nhật ${t + 1}: in total = ${total}.`,
       board(null, {}),
       {},
