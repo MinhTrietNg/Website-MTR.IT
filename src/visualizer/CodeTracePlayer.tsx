@@ -6,6 +6,7 @@ import type {
   CellState,
   StructureView,
   TraceStep,
+  VizGraph,
   VizInputValues,
 } from './types';
 import InputPanel from './components/InputPanel';
@@ -115,6 +116,14 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   const trace = useMemo<TraceStep[] | Error>(() => {
     try {
       return custom ? viz.buildTrace(custom) : viz.buildTrace();
+    } catch (err) {
+      return err instanceof Error ? err : new Error(String(err));
+    }
+  }, [viz, custom]);
+  // Mô phỏng đồ thị nhận dữ liệu riêng: cảnh vẽ đồ thị dựng từ dữ liệu của em.
+  const graph = useMemo<VizGraph | Error>(() => {
+    try {
+      return custom && viz.graphFor ? viz.graphFor(custom) : viz.graph;
     } catch (err) {
       return err instanceof Error ? err : new Error(String(err));
     }
@@ -512,10 +521,10 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     // Gắn một lần cho mỗi player; phím đọc handler mới nhất qua keyRef.
   }, [total]);
 
-  if (!Array.isArray(trace)) {
+  if (!Array.isArray(trace) || graph instanceof Error) {
     return (
       <div className="viz-player viz-player--state" role="alert">
-        Lỗi khi sinh các bước mô phỏng: {trace.message}
+        Lỗi khi sinh các bước mô phỏng: {(Array.isArray(trace) ? (graph as Error) : trace).message}
         {custom && (
           <button type="button" className="viz-btn" onClick={resetInput}>
             Về dữ liệu mẫu
@@ -589,7 +598,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
             <div className={`viz-scene${derived.hasBoard ? ' viz-scene--dual' : ''}`}>
               <div className="viz-scene__graph">
                 <GraphCanvas
-                  graph={viz.graph}
+                  graph={graph}
                   nodes={step.nodes}
                   edges={step.edges}
                   badges={step.badges}
