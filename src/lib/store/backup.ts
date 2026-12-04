@@ -68,6 +68,7 @@ export function exportBackup(store: LocalStore, now: number = Date.now()): Backu
       quizResults: store.snapshot('quizResults'),
       mistakes: store.snapshot('mistakes'),
       reviewCards: store.snapshot('reviewCards'),
+      solvedProblems: store.snapshot('solvedProblems'),
     },
     legacyProgress: store.legacyProgress(),
   };
@@ -135,6 +136,8 @@ export function parseBackup(input: unknown): { backup: Backup; rejected: number 
   const quiz = parseOne('quizResults', raw.quizResults);
   const mistakes = parseOne('mistakes', raw.mistakes);
   const cards = parseOne('reviewCards', raw.reviewCards);
+  // Tệp sao lưu cũ chưa có bộ này: `undefined` được đọc thành bộ rỗng.
+  const solved = parseOne('solvedProblems', raw.solvedProblems);
   const exportedAt = value.exportedAt;
   return {
     backup: {
@@ -146,10 +149,11 @@ export function parseBackup(input: unknown): { backup: Backup; rejected: number 
         quizResults: quiz.records,
         mistakes: mistakes.records,
         reviewCards: cards.records,
+        solvedProblems: solved.records,
       },
       legacyProgress: parseLegacyProgress(value.legacyProgress),
     },
-    rejected: quiz.rejected + mistakes.rejected + cards.rejected,
+    rejected: quiz.rejected + mistakes.rejected + cards.rejected + solved.rejected,
   };
 }
 
@@ -175,6 +179,7 @@ export function importBackup(store: LocalStore, input: unknown): ImportReport {
     quizResults: store.mergeIn('quizResults', c.quizResults),
     mistakes: store.mergeIn('mistakes', c.mistakes),
     reviewCards: store.mergeIn('reviewCards', c.reviewCards),
+    solvedProblems: store.mergeIn('solvedProblems', c.solvedProblems),
   };
   return { stats, rejected, legacyProgress: backup.legacyProgress };
 }
