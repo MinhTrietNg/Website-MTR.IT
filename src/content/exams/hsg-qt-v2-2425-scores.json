@@ -1,0 +1,294 @@
+{
+  "id": "hsg-qt-v2-2425-scores",
+  "title": "SCORES",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Quảng Trị",
+    "year": 2025
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_scores",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Một trò chơi có $N$ màn, đánh số từ 1 đến $N$ theo độ khó tăng dần. Người thiết kế cần gán cho màn thứ $i$ một số điểm thưởng $s_i$. Mỗi $s_i$ là số nguyên từ 1 đến $N$, và màn khó hơn không được ít điểm hơn màn dễ hơn: $s_1 \\le s_2 \\le \\ldots \\le s_N$."
+    },
+    {
+      "type": "p",
+      "text": "Người thiết kế còn muốn ai vượt qua nhiều màn hơn thì luôn có tổng điểm cao hơn, bất kể đó là những màn nào. Cụ thể, với mọi $k$ từ 2 đến $N$, tổng điểm của bất kỳ nhóm $k$ màn nào cũng phải **lớn hơn hẳn** tổng điểm của bất kỳ nhóm nào có ít hơn $k$ màn. Cách gán thỏa cả hai điều kiện gọi là hợp lệ. Hai cách gán khác nhau khi có ít nhất một màn nhận điểm khác nhau."
+    },
+    {
+      "type": "p",
+      "text": "Có $T$ câu hỏi, mỗi câu cho một số $N$. Với mỗi câu, hãy đếm số cách gán hợp lệ rồi in phần dư của số đó khi chia cho $10^9 + 7$."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc viết điều kiện thứ hai khá gọn. Bài này hiểu theo nghĩa \"nhóm bất kỳ\" như trên, vì cách hiểu đó cho đúng ví dụ của đề gốc. Nếu chỉ so $k$ màn đầu với $k - 1$ màn đầu thì điều kiện luôn đúng và kết quả lệch ngay từ ví dụ."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc đọc dữ liệu từ file `SCORES.INP` và ghi ra `SCORES.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn. Bài chưa nộp thử nên chưa biết trang chấm ở link nộp có nhận cách đọc từ bàn phím hay không. Nếu nộp code mẫu mà sai ngay từ test đầu, hãy thêm hai dòng `freopen(\"SCORES.INP\", \"r\", stdin);` và `freopen(\"SCORES.OUT\", \"w\", stdout);` vào đầu hàm `main` rồi nộp lại."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa số nguyên $T$. Mỗi dòng trong $T$ dòng sau chứa một số nguyên $N$.",
+        "**Output:** $T$ dòng, dòng thứ $i$ là số cách gán hợp lệ của câu hỏi thứ $i$, lấy phần dư khi chia cho $10^9 + 7$.",
+        "**Ràng buộc:** $1 \\le T \\le 5$; $2 \\le N \\le 5000$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** với $T = 2$ và hai câu hỏi $N = 5$, $N = 6$, hai dòng cần in là `33` và `66`."
+    },
+    {
+      "type": "p",
+      "text": "Với $N = 5$, dãy $(2, 2, 3, 3, 3)$ hợp lệ. Nhóm 2 màn có tổng nhỏ nhất là $2 + 2 = 4$, lớn hơn mọi nhóm 1 màn (nhiều nhất là 3). Nhóm 3 màn nhỏ nhất có tổng 7, lớn hơn mọi nhóm 2 màn (nhiều nhất là 6). Nhóm 4 màn nhỏ nhất có tổng 10, lớn hơn mọi nhóm 3 màn (nhiều nhất là 9). Ngược lại, dãy $(1, 1, 2, 2, 2)$ không hợp lệ: nhóm hai màn đầu có tổng 2, không lớn hơn hẳn nhóm chỉ gồm màn cuối, cũng có tổng 2."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 256
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_scores"
+    }
+  ],
+  "verification": "chua-kiem",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "backtracking",
+    "dp-intro",
+    "knapsack",
+    "modular-arithmetic"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 20,
+      "constraints": "$T = 1$; $N \\le 15$",
+      "targetComplexity": "O\\left(\\binom{2N-1}{N} \\cdot N^2\\right)",
+      "ladder": {
+        "hints": [
+          "Với $N$ nhỏ, cách chắc ăn nhất là thử hết mọi cách gán. Làm sao sinh lần lượt mọi dãy không giảm mà không bao giờ sinh ra dãy giảm?",
+          "Điều kiện nói về mọi nhóm $k$ màn và mọi nhóm ít màn hơn, nhưng không cần xét từng cặp nhóm. Trong các nhóm $k$ màn, nhóm nào có tổng nhỏ nhất? Trong các nhóm ít hơn $k$ màn, nhóm nào có tổng lớn nhất?",
+          "Với $N = 15$ có bao nhiêu dãy không giảm? Điều kiện với $k = 2$ có giúp bỏ sớm những nhánh nào không?"
+        ],
+        "predict": {
+          "prompt": "Với $N = 5$, dãy $(2, 2, 2, 3, 3)$ vi phạm điều kiện của đề ở giá trị $k$ nào?",
+          "choices": [
+            "$k = 2$",
+            "$k = 3$",
+            "$k = 4$",
+            "Không vi phạm ở $k$ nào"
+          ],
+          "answer": 1,
+          "explain": "Ba màn nhỏ nhất có tổng $2 + 2 + 2 = 6$, còn hai màn lớn nhất có tổng $3 + 3 = 6$. Hai tổng bằng nhau, không lớn hơn hẳn, nên vi phạm ở $k = 3$. Các giá trị khác đều qua: $k = 2$ có $4 > 3$, $k = 4$ có $9 > 8$, $k = 5$ có $12 > 10$."
+        },
+        "keyIdea": "Mọi điểm đều dương, và dãy đã xếp không giảm. Nhóm $k$ màn có tổng nhỏ nhất là $k$ màn đầu, tổng bằng $s_1 + \\ldots + s_k$. Một nhóm ít hơn $k$ màn có tổng lớn nhất khi lấy đủ $k - 1$ màn cuối, vì thêm màn chỉ làm tổng tăng. Vậy điều kiện với $k$ tương đương với một phép so sánh: $s_1 + \\ldots + s_k > s_{N-k+2} + \\ldots + s_N$. Sinh dãy bằng đệ quy: phần tử sau nhận giá trị từ phần tử trước tới $N$, nên dãy luôn không giảm. Số dãy như vậy là $\\binom{2N-1}{N}$, đọc là tổ hợp chập $N$ của $2N - 1$; với $N = 15$ là $77\\,558\\,760$ dãy. Kiểm mỗi dãy tốn tới $O(N^2)$ phép, nhưng phần lớn dãy bị loại ngay ở $k = 2$. Code cắt bớt nhánh nhờ điều kiện $k = 2$: $s_1 + s_2 > s_N \\ge s_i$, nên từ phần tử thứ ba trở đi chỉ thử giá trị tới $s_1 + s_2 - 1$. Số đo ở một máy thử, không phải máy chấm, với $N = 15$: bản không cắt nhánh chạy khoảng 0,57 giây, sát giới hạn 1 giây; bản có cắt nhánh chạy khoảng 0,08 giây. Với $N \\le 15$, đáp án còn nhỏ hơn $10^9 + 7$ rất nhiều, nhưng code vẫn lấy dư lúc in cho thống nhất với các subtask sau. Bản này cũng là bản trâu để đối chiếu mọi lời giải nhanh hơn.",
+        "pitfalls": [
+          "Đề đòi **lớn hơn hẳn**. Nếu chỉ loại dãy khi tổng nhỏ hơn (viết `small < large` thay cho `small <= large`) thì những dãy có hai tổng bằng nhau như $(2, 2, 2, 3, 3)$ lọt vào: $N = 5$ in 38 thay vì 33.",
+          "Hiểu nhầm điều kiện thành \"tổng $k$ màn đầu lớn hơn tổng $k - 1$ màn đầu\" thì mọi dãy không giảm đều hợp lệ, vì điểm luôn dương: $N = 5$ in 126 thay vì 33.",
+          "Chỉ kiểm $k = 2$ là chưa đủ. Dãy $(2, 2, 2, 3, 3)$ qua $k = 2$ nhưng hỏng ở $k = 3$. Bản chỉ kiểm $k = 2$ in 39 thay vì 33 với $N = 5$.",
+          "Nhánh cắt chỉ bỏ những dãy chắc chắn hỏng ở $k = 2$; dãy đi hết vẫn phải kiểm đủ mọi $k$. Nếu cắt nhánh mà quên kiểm lại thì gặp đúng lỗi chỉ kiểm $k = 2$ ở trên."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi N nhưng chỉ chạy kịp khi N <= 15 (subtask 1): số dãy không giảm\n// phải duyệt tăng rất nhanh theo N.\n\nconst long long MOD = 1000000007;\n\nint n;\nvector<int> s;\nlong long cnt;\n\n// Kiểm điều kiện của đề với mọi k: tổng k số nhỏ nhất > tổng k - 1 số lớn nhất\nbool valid() {\n    for (int k = 2; k <= n; k++) {\n        long long small = 0, large = 0;\n        for (int i = 0; i < k; i++) small += s[i];          // k phần tử đầu\n        for (int i = n - k + 1; i < n; i++) large += s[i];  // k - 1 phần tử cuối\n        if (small <= large) return false;                   // phải lớn hơn hẳn\n    }\n    return true;\n}\n\n// Chọn s[i] với giá trị từ lo trở lên, giữ dãy không giảm\nvoid go(int i, int lo) {\n    if (i == n) {\n        if (valid()) cnt++;\n        return;\n    }\n    int hi = n;\n    // k = 2 bắt buộc s[0] + s[1] > s[n-1] >= s[i], nên từ phần tử thứ ba trở đi\n    // không cần thử giá trị lớn hơn s[0] + s[1] - 1\n    if (i >= 2) hi = min(n, s[0] + s[1] - 1);\n    for (int v = lo; v <= hi; v++) {\n        s[i] = v;\n        go(i + 1, v);\n    }\n}\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) {\n        cin >> n;\n        s.assign(n, 0);\n        cnt = 0;\n        go(0, 1);\n        cout << cnt % MOD << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O\\left(\\binom{2N-1}{N} \\cdot N^2\\right)"
+      },
+      "patterns": [
+        "trâu",
+        "viet-trau-doi-chieu",
+        "quay lui cắt nhánh"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 30,
+      "constraints": "$T = 1$; $15 < N \\le 35$",
+      "targetComplexity": "O(N \\cdot R)",
+      "ladder": {
+        "hints": [
+          "Không thể sinh hết mọi dãy không giảm nữa. Hãy tìm cách bỏ một dãy dựng dở ngay khi biết nó không thể hợp lệ. Trong $N - 1$ điều kiện ứng với $k = 2, 3, \\ldots, N$, có điều kiện nào kéo theo tất cả các điều kiện còn lại không?",
+          "Đặt $d_i = s_{i+1} - s_i \\ge 0$ là **khoảng cách** giữa hai màn liền nhau. Trong bất đẳng thức của $k$, chuyển $s_2 + \\ldots + s_k$ sang vế phải rồi ghép thành từng cặp hiệu $s_{N-k+j} - s_j$. Mỗi hiệu như vậy là tổng của những $d_i$ nào?",
+          "Đếm xem mỗi $d_i$ xuất hiện bao nhiêu lần ở vế phải. Thử với $N = 7$ và lần lượt $k = 2, 3, 4, 5$, rồi so các con số giữa các $k$."
+        ],
+        "predict": {
+          "prompt": "Với $N = 7$, điều kiện của giá trị $k$ nào kéo theo mọi điều kiện còn lại?",
+          "choices": [
+            "$k = 2$",
+            "$k = 4$",
+            "$k = 6$",
+            "$k = 7$"
+          ],
+          "answer": 1,
+          "explain": "Viết điều kiện thành $s_1 > {}$ tổng các $d_i$, mỗi $d_i$ nhân với số lần nó xuất hiện. Với $N = 7$, $k = 4$ cho các hệ số $0, 1, 2, 3, 2, 1$ của $d_1, \\ldots, d_6$. Mọi $k$ khác cho hệ số không lớn hơn ở từng vị trí, ví dụ $k = 2$ và $k = 6$ đều cho $0, 1, 1, 1, 1, 1$. Vế phải của $k = 4$ lớn nhất, nên qua được $k = 4$ thì qua được mọi $k$. Còn $k = 7$ luôn đúng: vế phải của nó bằng 0."
+        },
+        "keyIdea": "Viết lại điều kiện của $k$ ở subtask trước thành $s_1 > (s_{N-k+2} - s_2) + (s_{N-k+3} - s_3) + \\ldots + (s_N - s_k)$. Mỗi hiệu trong ngoặc là tổng các khoảng cách $d_i$ nằm giữa hai vị trí, nên vế phải là tổng các $d_i$ nhân với số lần $d_i$ xuất hiện. Đếm cẩn thận thì $d_i$ xuất hiện $\\min(i - 1, k - 1, N - k, N - i)$ lần, hoặc 0 lần nếu số này âm. Chọn $k$ ở giữa, cụ thể là $k = \\lfloor (N + 1) / 2 \\rfloor$ (ký hiệu $\\lfloor x \\rfloor$ là phần nguyên của $x$). Khi đó $\\min(k - 1, N - k)$ lớn nhất, và hệ số của $d_i$ trở thành $w_i = \\min(i - 1, N - i)$, không nhỏ hơn hệ số của mọi $k$ khác. Vì mọi $d_i \\ge 0$, điều kiện của $k$ ở giữa kéo theo mọi điều kiện còn lại. Cả bài chỉ còn hai điều kiện: $s_1 > w_1 d_1 + w_2 d_2 + \\ldots + w_{N-1} d_{N-1}$ và mọi giá trị không quá $N$. Duyệt dãy như subtask trước nhưng cắt nhánh theo điều kiện mới. Cố định $s_1$, dựng dần $s_2, s_3, \\ldots$ và giữ tổng `heavy` của các $w_i d_i$ đã có. Tổng này chỉ tăng, nên khi nó chạm $s_1$ thì dừng thử các giá trị lớn hơn. Mọi dãy dựng dở còn sống đều đi tiếp được tới một dãy hợp lệ, chẳng hạn lặp lại giá trị cuối. Vì vậy số bước không quá $N$ nhân với số cách hợp lệ $R$. Với $N = 35$, $R$ chưa tới 7,2 triệu. Số đo ở một máy thử, không phải máy chấm: $N = 35$ chạy khoảng 0,14 giây, $N = 40$ khoảng 0,3 giây, $N = 45$ khoảng 0,88 giây. Như vậy cách này không đủ cho subtask sau, nơi $N$ lên tới 100.",
+        "pitfalls": [
+          "Lệch chỉ số khi tính hệ số. Với $d_i = s_{i+1} - s_i$ và $i$ tính từ 1, hệ số là $\\min(i - 1, N - i)$. Viết nhầm thành $\\min(i, N - i)$ thì $N = 5$ in 18 thay vì 33.",
+          "Chỉ được `break` vì `heavy` tăng khi giá trị mới tăng. Nếu đổi thứ tự thử, chẳng hạn thử giá trị từ lớn xuống nhỏ, thì phải dùng `continue` thay cho `break`, nếu không sẽ bỏ sót dãy.",
+          "Đừng quên điều kiện thứ hai: mọi giá trị không quá $N$, tức $s_N = s_1 + d_1 + \\ldots + d_{N-1} \\le N$. Trong code, điều kiện này nằm ở cận trên của vòng thử giá trị."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi N nhưng chỉ chạy kịp khi N khoảng 35 trở xuống: số bước tỉ lệ với\n// N nhân số cách hợp lệ, mà số cách hợp lệ tăng rất nhanh theo N.\n\nconst long long MOD = 1000000007;\n\nint n;\nvector<int> w;          // w[i]: số lần khoảng cách s[i+1] - s[i] bị đếm (i từ 1)\nlong long cnt;\n\n// Đã chọn xong s[1..i], s[i] = v; heavy = tổng w[j] * (s[j+1] - s[j]) đến giờ.\n// Điều kiện duy nhất cần giữ: heavy < first (first = s[1]) và mọi giá trị <= n.\nvoid go(int i, int v, int first, int heavy) {\n    if (i == n) {\n        cnt++;\n        return;\n    }\n    for (int nv = v; nv <= n; nv++) {\n        int h = heavy + w[i] * (nv - v);\n        if (h >= first) break;               // nv càng lớn thì h càng lớn\n        go(i + 1, nv, first, h);\n    }\n}\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) {\n        cin >> n;\n        w.assign(n, 0);\n        for (int i = 1; i < n; i++) w[i] = min(i - 1, n - i);\n        cnt = 0;\n        for (int first = 1; first <= n; first++) go(1, first, first, 0);\n        cout << cnt % MOD << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(N \\cdot R)"
+      },
+      "patterns": [
+        "quay lui cắt nhánh",
+        "biến đổi điều kiện",
+        "đổi biến hiệu liên tiếp"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 20,
+      "constraints": "$35 < N \\le 100$",
+      "targetComplexity": "O(T \\cdot N^3)",
+      "ladder": {
+        "hints": [
+          "Số cách hợp lệ giờ quá lớn để đi qua từng dãy. Hãy đếm theo nhóm: gom những dãy mà điều kiện của đề đối xử như nhau.",
+          "Một dãy được xác định hoàn toàn bởi $s_1$ và các khoảng cách $d_1, \\ldots, d_{N-1}$. Hai điều kiện ở subtask trước chỉ phụ thuộc vào $s_1$ và hai tổng nào của các khoảng cách?",
+          "Nếu đã biết $A = w_1 d_1 + \\ldots + w_{N-1} d_{N-1}$ và $B = d_1 + \\ldots + d_{N-1}$, thì $s_1$ được chọn trong đoạn nào? Còn số cách chọn các $d_i$ để ra đúng cặp $(A, B)$ giống bài toán quy hoạch động quen thuộc nào?"
+        ],
+        "predict": {
+          "prompt": "Với $N = 6$, giả sử các khoảng cách cho tổng có trọng số $A = 1$ và tổng thường $B = 2$. Có bao nhiêu cách chọn $s_1$?",
+          "choices": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "answer": 1,
+          "explain": "Cần $s_1 > A$, tức $s_1 \\ge 2$. Cần $s_N = s_1 + B \\le 6$, tức $s_1 \\le 4$. Vậy $s_1 \\in \\{2, 3, 4\\}$, có 3 cách, đúng bằng $N - A - B$. Đáp án 4 quên rằng $s_1$ phải lớn hơn hẳn $A$."
+        },
+        "keyIdea": "Đổi biến: chọn $s_1$ và các khoảng cách $d_1, \\ldots, d_{N-1} \\ge 0$ thay cho chọn cả dãy. Đặt $A = w_1 d_1 + \\ldots + w_{N-1} d_{N-1}$ là tổng có trọng số và $B = d_1 + \\ldots + d_{N-1}$ là tổng thường. Hai điều kiện thành $s_1 \\ge A + 1$ và $s_1 + B \\le N$. Với $A, B$ cố định, $s_1$ có $N - A - B$ cách nếu số này dương, ngược lại không có cách nào. Còn lại là đếm số cách chọn các $d_i$ cho mỗi cặp $(A, B)$ với $A + B \\le N - 1$. Đây là **bài toán cái túi không giới hạn**: mỗi khoảng cách $d_i$ là một món đồ lấy bao nhiêu lần cũng được, mỗi lần lấy làm $A$ tăng $w_i$ và $B$ tăng 1. Gọi `ways[a][b]` là số cách đạt đúng $A = a$, $B = b$. Thêm lần lượt từng món; với mỗi món, duyệt $a, b$ tăng dần và cộng `ways[a - w[i]][b - 1]` vào `ways[a][b]`. Duyệt tăng dần thì ô nguồn đã tính cả những lần lấy món này trước đó, nên một món được lấy nhiều lần. Đáp án là tổng của `ways[a][b] * (N - a - b)`. Có $N - 1$ món, mỗi món duyệt khoảng $N^2 / 2$ ô, nên mỗi câu hỏi tốn khoảng $N^3 / 2$ phép. Số cách hợp lệ vượt $10^9 + 7$ từ $N = 55$, nên phải lấy dư sau mỗi phép cộng. Số đo ở một máy thử, không phải máy chấm, với $T = 5$: các $N$ quanh 100 chạy khoảng 0,09 giây, còn các $N$ quanh 1000 mất khoảng 2,7 giây.",
+        "pitfalls": [
+          "Từ $N = 55$, số cách hợp lệ vượt $10^9 + 7$. Bản quên lấy dư trong bảng và lúc cộng đáp án in `1238685573` thay vì `238685566` với $N = 55$. Từ $N = 194$, số cách thật còn vượt cả giới hạn của `long long`.",
+          "Đếm sai số cách chọn $s_1$. Đoạn hợp lệ là từ $A + 1$ đến $N - B$, gồm $N - A - B$ giá trị. Viết thành $N - A - B + 1$ thì $N = 5$ in 49 thay vì 33.",
+          "Chỉ cần $A + B \\le N - 1$; các ô ngoài vùng này không bao giờ góp vào đáp án. Giới hạn vòng lặp như code giúp giảm một nửa số phép."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi N; mỗi câu hỏi tốn khoảng N^3 / 2 phép nên chỉ kịp khi N cỡ 100.\n\nconst long long MOD = 1000000007;\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) {\n        int n;\n        cin >> n;\n        // ways[a][b]: số cách chọn các khoảng cách d[1..n-1] >= 0 sao cho\n        // tổng có trọng số a = sum w[i] * d[i] và tổng thường b = sum d[i].\n        // Chỉ cần a + b <= n - 1, nên b chạy tới n - 1 - a.\n        vector<vector<long long>> ways(n, vector<long long>(n, 0));\n        ways[0][0] = 1;\n        for (int i = 1; i < n; i++) {\n            int wi = min(i - 1, n - i);\n            // Khoảng cách thứ i lấy bao nhiêu cũng được: mỗi đơn vị cộng wi vào a\n            // và 1 vào b. Duyệt a, b tăng dần để một khoảng cách dùng được nhiều lần.\n            for (int a = wi; a < n; a++)\n                for (int b = 1; a + b < n; b++)\n                    ways[a][b] = (ways[a][b] + ways[a - wi][b - 1]) % MOD;\n        }\n        // Với a, b cố định, s[1] chạy từ a + 1 đến n - b: có n - a - b cách.\n        long long ans = 0;\n        for (int a = 0; a < n; a++)\n            for (int b = 0; a + b < n; b++)\n                ans = (ans + ways[a][b] * (n - a - b)) % MOD;\n        cout << ans << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(T \\cdot N^3)"
+      },
+      "patterns": [
+        "đổi biến hiệu liên tiếp",
+        "cái túi không giới hạn",
+        "đồng dư"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 20,
+      "constraints": "$100 < N \\le 1000$",
+      "targetComplexity": "O(T \\cdot N^2 \\log N)",
+      "ladder": {
+        "hints": [
+          "Nhìn lại công thức đếm của subtask trước: số cách chọn $s_1$ là $N - A - B$. Có thật cần biết riêng $A$ và $B$ không?",
+          "Gộp hai tổng thành một đại lượng $x = A + B$. Mỗi đơn vị của $d_i$ làm $x$ tăng bao nhiêu?",
+          "Với bảng một chiều `g[x]`, khi thêm khoảng cách thứ $i$, giá trị mới của `g[x]` bằng tổng của những ô cũ nào?"
+        ],
+        "predict": {
+          "prompt": "Với $N = 6$, mỗi đơn vị của khoảng cách $d_3$ làm $x = A + B$ tăng bao nhiêu?",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "answer": 2,
+          "explain": "Hệ số $w_3 = \\min(3 - 1, 6 - 3) = 2$, nên mỗi đơn vị của $d_3$ làm $A$ tăng 2 và $B$ tăng 1, tổng cộng $x$ tăng 3. Đáp án 2 quên phần đóng góp vào $B$."
+        },
+        "keyIdea": "Số cách chọn $s_1$ là $N - A - B$, chỉ phụ thuộc vào $x = A + B$. Mỗi đơn vị của $d_i$ làm $x$ tăng $c_i = w_i + 1 = \\min(i, N + 1 - i)$. Gọi `g[x]` là số cách chọn các khoảng cách sao cho $c_1 d_1 + \\ldots + c_{N-1} d_{N-1} = x$; đáp án là tổng của `g[x] * (N - x)` với $x$ từ 0 đến $N - 1$. Bảng hai chiều $N \\times N$ thu lại thành một mảng độ dài $N$. Khi thêm món thứ $i$ có giá $c$, giá trị mới của `g[x]` là tổng các giá trị cũ `g[x]`, `g[x - c]`, `g[x - 2c]`, ... Các số hạng này ứng với $d_i = 0, 1, 2, \\ldots$ Với một món giá $c$, mỗi ô $x$ cộng khoảng $x / c$ số, nên cả món tốn khoảng $N^2 / (2c)$ phép. Các giá $c_i$ chạy từ 1 tới khoảng $N / 2$, mỗi giá xuất hiện nhiều nhất hai lần. Tổng $1 + 1/2 + 1/3 + \\ldots + 1/m$ chỉ cỡ $\\ln m$, nên cả câu hỏi tốn khoảng $N^2 \\ln N$ phép. Số đo ở một máy thử, không phải máy chấm, với $T = 5$: các $N$ quanh 1000 chạy khoảng 0,1 giây, các $N$ bằng 5000 chạy khoảng 0,53 đến 0,59 giây. Như vậy bản này có thể đã kịp cả subtask cuối, nhưng còn ít khoảng trống so với giới hạn 1 giây và chưa được kiểm trên máy chấm.",
+        "pitfalls": [
+          "Quên cộng 1 vào giá, tức chỉ gộp theo $A$, thì khoảng cách đầu và cuối có giá $0$. Vòng `for (int y = x; y >= 0; y -= c)` không bao giờ dừng: với $N = 5$, chương trình chạy mãi tới khi bị ngắt.",
+          "Biến `s` cộng dồn tới khoảng $N$ số, mỗi số nhỏ hơn $10^9 + 7$, nên tổng tới cỡ $5 \\cdot 10^{12}$. Biến này phải là `long long`, và chỉ cần lấy dư một lần sau vòng lặp.",
+          "Phải ghi giá trị mới vào mảng riêng `ng`. Nếu ghi đè thẳng vào `g` (và bỏ `swap`), vòng $x$ tăng dần sẽ cộng cả những ô vừa được cập nhật, nên một món bị đếm lặp: $N = 5$ in 53 thay vì 33."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi N; mỗi câu hỏi tốn khoảng N^2 ln N phép (xem số đo trong bài).\n\nconst long long MOD = 1000000007;\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) {\n        int n;\n        cin >> n;\n        // g[x]: số cách chọn các khoảng cách sao cho sum (w[i] + 1) * d[i] = x\n        vector<long long> g(n, 0), ng(n);\n        g[0] = 1;\n        for (int i = 1; i < n; i++) {\n            int c = min(i - 1, n - i) + 1;       // mỗi đơn vị của d[i] tốn c\n            for (int x = 0; x < n; x++) {\n                long long s = 0;\n                for (int y = x; y >= 0; y -= c)  // d[i] = (x - y) / c đơn vị\n                    s += g[y];\n                ng[x] = s % MOD;\n            }\n            swap(g, ng);\n        }\n        // x = A + B; s[1] chạy từ A + 1 đến n - B: có n - x cách\n        long long ans = 0;\n        for (int x = 0; x < n; x++) ans = (ans + g[x] * (n - x)) % MOD;\n        cout << ans << '\\n';\n    }\n    return 0;\n}\n",
+        "diffFrom": "st3",
+        "complexity": "O(T \\cdot N^2 \\log N)"
+      },
+      "patterns": [
+        "gộp chiều trạng thái",
+        "cái túi không giới hạn",
+        "tổng điều hòa"
+      ]
+    },
+    {
+      "id": "st5",
+      "points": 10,
+      "constraints": "Không có ràng buộc thêm: $T \\le 5$; $N \\le 5000$",
+      "targetComplexity": "O(T \\cdot N^2)",
+      "ladder": {
+        "hints": [
+          "Bản trước tốn thêm thừa số $\\log N$ vì phải cộng từng số đơn vị của $d_i$. Bài toán cái túi mà mỗi món lấy bao nhiêu lần cũng được thường được viết gọn thế nào?",
+          "Nếu duyệt $x$ tăng dần và cộng `g[x - c]` vào `g[x]` ngay trên một mảng, thì lúc đó `g[x - c]` đã tính những cách nào?"
+        ],
+        "predict": {
+          "prompt": "Trong vòng `for (int x = c; x < n; x++) g[x] += g[x - c];`, nếu đổi thành duyệt $x$ giảm dần từ $n - 1$ về $c$ thì mỗi khoảng cách $d_i$ được lấy bao nhiêu đơn vị?",
+          "choices": [
+            "Chỉ 0 hoặc 1 đơn vị",
+            "Bao nhiêu cũng được, kết quả không đổi",
+            "Ít nhất 1 đơn vị",
+            "Đúng 2 đơn vị"
+          ],
+          "answer": 0,
+          "explain": "Duyệt giảm dần thì lúc cộng, `g[x - c]` vẫn là giá trị trước khi thêm món này, nên món chỉ được lấy tối đa một lần. Đó là cái túi 0/1. Duyệt tăng dần thì `g[x - c]` đã gồm các cách có món này, nên món được lấy thêm bao nhiêu lần cũng được."
+        },
+        "keyIdea": "Giữ nguyên mô hình của subtask trước, chỉ đổi cách thêm một món. Với món giá $c$, duyệt $x$ từ $c$ tới $N - 1$ **tăng dần** và làm `g[x] += g[x - c]` ngay trên mảng `g`. Khi tới ô $x$, ô `g[x - c]` đã cập nhật xong, tức đã đếm mọi cách có lấy món này bao nhiêu lần cũng được. Cộng nó vào `g[x]` nghĩa là lấy thêm một đơn vị nữa. Mỗi món chỉ tốn $O(N)$ phép, cả câu hỏi tốn $O(N^2)$, khoảng $2{,}5 \\cdot 10^7$ phép khi $N = 5000$. Các giá trị trong `g` luôn nhỏ hơn $10^9 + 7$ nên thay phép `%` bằng một phép trừ khi vượt. Số đo ở một máy thử, không phải máy chấm, với $T = 5$ và mọi $N = 5000$: chạy khoảng 0,13 giây, kể cả thời gian khởi động chương trình.",
+        "pitfalls": [
+          "Duyệt $x$ giảm dần biến bài thành cái túi 0/1: mỗi khoảng cách chỉ được 0 hoặc 1 đơn vị. Với $N = 5$, bản duyệt giảm dần in 23 thay vì 33.",
+          "Giá trị trong `g` và đáp án phải được lấy dư. Bản không lấy dư dùng `long long` in `1238685573` thay vì `238685566` với $N = 55$. Từ $N = 194$, số cách thật còn vượt cả giới hạn của `long long`.",
+          "Mảng `g` chỉ cần $N$ ô, với chỉ số từ 0 đến $N - 1$, vì $x = A + B \\le N - 1$. Món nào có giá $c \\ge N$ thì vòng lặp tự bỏ qua."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007;\n\nint main() {\n    int t;\n    cin >> t;\n    while (t--) {\n        int n;\n        cin >> n;\n        // g[x]: số cách chọn các khoảng cách sao cho sum (w[i] + 1) * d[i] = x\n        vector<long long> g(n, 0);\n        g[0] = 1;\n        for (int i = 1; i < n; i++) {\n            int c = min(i - 1, n - i) + 1;\n            // Duyệt x tăng dần: g[x - c] đã gồm cả các cách dùng món c,\n            // nên mỗi lần cộng là thêm một đơn vị nữa cho d[i]\n            for (int x = c; x < n; x++) {\n                g[x] += g[x - c];\n                if (g[x] >= MOD) g[x] -= MOD;\n            }\n        }\n        // x = A + B; s[1] chạy từ A + 1 đến n - B: có n - x cách\n        long long ans = 0;\n        for (int x = 0; x < n; x++) ans = (ans + g[x] * (n - x)) % MOD;\n        cout << ans << '\\n';\n    }\n    return 0;\n}\n",
+        "diffFrom": "st4",
+        "complexity": "O(T \\cdot N^2)"
+      },
+      "patterns": [
+        "cái túi không giới hạn",
+        "đồng dư"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 15
+      },
+      {
+        "subtask": "st2",
+        "minutes": 35
+      },
+      {
+        "subtask": "st3",
+        "minutes": 25
+      },
+      {
+        "subtask": "st4",
+        "minutes": 15
+      },
+      {
+        "subtask": "st5",
+        "minutes": 10
+      }
+    ],
+    "expectedPoints": 70,
+    "note": "Viết st1 trước và giữ lại làm bản trâu: nó kiểm đúng điều kiện của đề cho mọi $k$, nên là chuẩn để so mọi bản sau. Bước khó nhất của bài là st2: biến $N - 1$ điều kiện thành một điều kiện duy nhất $s_1 > w_1 d_1 + \\ldots + w_{N-1} d_{N-1}$. Nên kiểm công thức hệ số $w_i$ bằng bản trâu với mọi $N$ từ 2 đến 12 trước khi viết tiếp. Có được điều kiện này thì st3 là một bài cái túi quen thuộc, nên 70 điểm đầu là mục tiêu chắc tay. Từ st3, gộp $A + B$ thành một đại lượng cho st4, rồi đổi chiều vòng lặp cho st5; mỗi bước chỉ sửa vài dòng. Mọi lời giải trong bài đều đúng với mọi $N$, chỉ khác tốc độ. Vì vậy không cần ghép nhiều lời giải và chọn nhánh khi nộp: chỉ nộp bản mạnh nhất đã viết xong, nó vẫn chạy nhanh trên các subtask nhỏ. Rủi ro mất điểm lớn nhất là quên lấy dư, vì số cách vượt $10^9 + 7$ từ $N = 55$. Rủi ro thứ hai là lệch chỉ số khi tính hệ số $w_i$."
+  }
+}
