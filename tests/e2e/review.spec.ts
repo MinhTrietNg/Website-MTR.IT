@@ -104,6 +104,8 @@ test('ôn một buổi bằng bàn phím: sổ lỗi rồi câu hỏi, lưu lị
   await page.keyboard.press('Enter');
   await expect(card.locator('.pp-mistake__note .katex').first()).toBeVisible();
   await expect(card).toContainText('tràn số.');
+  // Thẻ chưa có bậc: ba mức cùng hẹn ngày mai, trang phải nói rõ điều đó.
+  await expect(card.locator('.rv-grade__hint')).toContainText('mức nào cũng hẹn ngày mai');
   await expectNoHorizontalOverflow(page);
   for (const btn of await card.locator('.rv-grade__btn').all()) {
     const box = await btn.boundingBox();
@@ -122,8 +124,21 @@ test('ôn một buổi bằng bàn phím: sổ lỗi rồi câu hỏi, lưu lị
     const check = page.getByRole('button', { name: 'Kiểm tra' });
     await check.focus();
     await page.keyboard.press('Enter');
-    await expect(card.locator('.topic-quiz__verdict')).toBeVisible();
+    const verdict = card.locator('.topic-quiz__verdict');
+    await expect(verdict).toBeVisible();
     await expectNoHorizontalOverflow(page);
+    const grades = card.locator('.rv-grade__btn');
+    if (await verdict.evaluate((el) => el.classList.contains('is-wrong'))) {
+      // Vừa trả lời sai: không được chọn "Nhớ rõ".
+      await expect(grades).toHaveCount(2);
+      await expect(card.getByRole('button', { name: /Nhớ rõ/ })).toHaveCount(0);
+    } else {
+      // Câu làm đúng đứng sẵn ở bậc 3 ngày: ba mức hẹn ba ngày khác nhau.
+      await expect(grades).toHaveCount(3);
+      await expect(grades.nth(0)).toContainText('ôn lại ngày mai');
+      await expect(grades.nth(1)).toContainText('ôn lại sau 3 ngày');
+      await expect(grades.nth(2)).toContainText('ôn lại sau 7 ngày');
+    }
     await page.keyboard.press(i % 2 === 0 ? '1' : '2');
   }
 
@@ -174,4 +189,67 @@ test('xóa mục sổ lỗi thì thẻ của mục đó biến mất', async ({ 
   }, CLIENT);
   await page.reload({ waitUntil: 'load' });
   await expect(status).toHaveText(`Hôm nay có ${before - 1} thẻ đến hạn`);
+});
+
+test('phím 1/2/3: không chấm khi chưa lật thẻ, giữ phím chỉ chấm một thẻ', async ({ page }) => {
+  await seed(page);
+  await page.goto('/#/on-tap', { waitUntil: 'load' });
+  await page.getByRole('button', { name: /Bắt đầu ôn/ }).click();
+  const card = page.locator('.rv-card');
+  await expect(card).toContainText('Thẻ 1/');
+
+  // Mặt trước: phím số không làm gì.
+  for (const key of ['1', '2', '3']) await page.keyboard.press(key);
+  await expect(card).toContainText('Thẻ 1/');
+  await expect(page.getByRole('button', { name: 'Xem ghi chú' })).toBeVisible();
+
+  // Lật thẻ rồi giữ phím 3: lần nhấn lặp không được chấm luôn thẻ kế.
+  await page.getByRole('button', { name: 'Xem ghi chú' }).click();
+  await expect(card.locator('.rv-grade')).toBeVisible();
+  await page.keyboard.down('3');
+  await page.keyboard.down('3');
+  await page.keyboard.down('3');
+  await page.keyboard.up('3');
+  await expect(card).toContainText('Thẻ 2/');
+
+  // Thẻ vừa thay đang ở mặt trước: phím số vẫn không chấm.
+  for (const key of ['1', '2', '3']) await page.keyboard.press(key);
+  await expect(card).toContainText('Thẻ 2/');
+  await expect(card.locator('.rv-grade')).toHaveCount(0);
+  const saved = await page.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('mtr.store.reviewCards') ?? '{}');
+    return Object.keys(doc.records ?? {}).length;
+  });
+  expect(saved).toBe(1);
+});
+
+test('không ghi được lịch xuống máy thì hiện cảnh báo', async ({ page }) => {
+  await seed(page);
+  // Giả lập bộ nhớ đầy riêng cho bộ lịch ôn.
+  await page.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function setItem(key: string, value: string) {
+      if (key === 'mtr.store.reviewCards') throw new DOMException('đầy', 'QuotaExceededError');
+      original.call(this, key, value);
+    };
+  });
+  await page.goto('/#/on-tap', { waitUntil: 'load' });
+  await page.getByRole('button', { name: /Bắt đầu ôn/ }).click();
+  await page.getByRole('button', { name: 'Xem ghi chú' }).click();
+  await expect(page.locator('.rv-session .pp-warn')).toHaveCount(0);
+  await page.getByRole('button', { name: /Nhớ rõ/ }).click();
+  await expect(page.locator('.rv-session .pp-warn')).toContainText('Không lưu được lịch ôn');
+  await expect(page.locator('.rv-card')).toContainText('Thẻ 2/');
+});
+
+test('header ở 900px có mục Ôn tập, ở 768px thì ẩn và không ép nút học tiếp', async ({ page }) => {
+  const link = page.locator('.layout-nav a[href="#/on-tap"]');
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto('/#/on-tap', { waitUntil: 'load' });
+  await expect(link).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.setViewportSize({ width: 768, height: 700 });
+  await expect(link).toBeHidden();
+  await expect(page.locator('.layout-footer a[href="#/on-tap"]')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 });
