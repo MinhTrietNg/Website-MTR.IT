@@ -10,6 +10,7 @@ import { getRoadmap } from '@/content';
 import { listExamIds, loadExam, subtaskSim } from '@/content/exams';
 import { subjects } from '@/content/subjects';
 import { traceFor as bandoTrace } from '@/visualizer/algorithms/exam-bando-dsu';
+import { traceFor as gcdsTrace } from '@/visualizer/algorithms/exam-gcds-divisors';
 import { traceFor as mcharTrace } from '@/visualizer/algorithms/exam-mchar-dp';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
 import type { AlgorithmVisualization, TraceStep } from '@/visualizer/types';
@@ -263,6 +264,68 @@ describe('Bản đồ cổ: DSU khớp cách trâu', () => {
       }
       // Khấu hao: mỗi vị trí bị lật nhiều nhất một lần, dù gấp bao nhiêu lần.
       if (flipped > n) bad.push(`N = ${n}, gấp (${folds.join(', ')}): lật ${flipped} vị trí`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Giá trị GCDS: gom theo ước khớp định nghĩa', () => {
+  /** f(u, v) theo đúng định nghĩa: thử mọi d và cộng tích hai thương. */
+  const f = (u: number, v: number): number => {
+    let s = 0;
+    for (let d = 1; d <= Math.min(u, v); d++) {
+      if (u % d === 0 && v % d === 0) s += (u / d) * (v / d);
+    }
+    return s;
+  };
+  /** Các dòng cần in, tính lại cả dãy sau mỗi cập nhật (cách của subtask 1). */
+  const brute = (a0: number[], ups: [number, number][]): number[] => {
+    const a = [...a0];
+    const gcds = (): number => {
+      let s = 0;
+      for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) s += f(a[i], a[j]);
+      return s;
+    };
+    const out = [gcds()];
+    for (const [x, y] of ups) {
+      a[x - 1] = y;
+      out.push(gcds());
+    }
+    return out;
+  };
+  const printedBy = (a: number[], ups: [number, number][]): number[] => {
+    const trace = gcdsTrace(a, ups);
+    return (trace[trace.length - 1].variables?.['đã in'] ?? '').split(' ').map(Number);
+  };
+
+  it('dữ liệu mẫu của mô phỏng in 55 rồi 41', async () => {
+    const viz = await loadVisualization('exam-gcds-divisors');
+    const trace = viz?.buildTrace() ?? [];
+    const last = trace[trace.length - 1];
+    expect(last.variables?.['đã in']).toBe('55 41');
+    expect(brute([4, 6, 2], [[1, 3]])).toEqual([55, 41]);
+    // Cột S[1] cuối cùng là tổng các phần tử đang có: 3 + 6 + 2.
+    expect(rowValues(last, 'S')[0]).toBe(11);
+  });
+
+  it('dãy một phần tử, giá trị 1 và cập nhật về đúng giá trị cũ', () => {
+    expect(printedBy([7], [[1, 1]])).toEqual([0, 0]);
+    expect(printedBy([1, 1, 1], [[2, 1], [3, 5]])).toEqual(brute([1, 1, 1], [[2, 1], [3, 5]]));
+  });
+
+  it('200 dãy ngẫu nhiên kèm cập nhật, giá trị nhỏ để hay có ước chung', () => {
+    const rand = rng(5150);
+    const bad: string[] = [];
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + rand(7);
+      const top = 2 + rand(t % 2 === 0 ? 12 : 40);
+      const a = Array.from({ length: n }, () => 1 + rand(top));
+      const ups = Array.from({ length: rand(5) }, (): [number, number] => [1 + rand(n), 1 + rand(top)]);
+      const got = printedBy(a, ups);
+      const want = brute(a, ups);
+      if (got.join(' ') !== want.join(' ')) {
+        bad.push(`a = (${a.join(', ')}), cập nhật ${JSON.stringify(ups)}: ${got.join(' ')} / ${want.join(' ')}`);
+      }
     }
     expect(bad).toEqual([]);
   });

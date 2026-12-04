@@ -10,7 +10,7 @@ import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
 import type { AlgorithmVisualization, TraceStep } from '@/visualizer/types';
 
 /** Số bài mô phỏng tối thiểu phải phát hiện được. */
-const MIN_VIZ_COUNT = 47;
+const MIN_VIZ_COUNT = 48;
 
 const ids = listVisualizationIds().sort();
 

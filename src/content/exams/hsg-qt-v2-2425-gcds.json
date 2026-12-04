@@ -269,6 +269,7 @@
         "diffFrom": "st4",
         "complexity": "O(A \\log A + (N + Q) \\cdot D)"
       },
+      "visualization": "exam-gcds-divisors",
       "patterns": [
         "đổi thứ tự tổng",
         "sàng ước",

@@ -8,6 +8,7 @@ const EXAMS = [
   { id: 'hsg-bn-v2-2425-mchar', subtask: 'st2', sim: 'exam-mchar-dp' },
   { id: 'hsg-hcm-v2-25-bando', subtask: 'st2', sim: 'exam-bando-dsu' },
   { id: 'hsg-hue-v2-2324-board', subtask: 'st3', sim: 'exam-board-corner' },
+  { id: 'hsg-qt-v2-2425-gcds', subtask: 'st5', sim: 'exam-gcds-divisors' },
 ];
 
 for (const EXAM of EXAMS) {
