@@ -3,7 +3,16 @@ import type {
   StructureView,
   TraceStep,
   VizGraph,
+  VizInputValues,
 } from '../types';
+import {
+  edgeListField,
+  graphIssues,
+  nodeCountField,
+  readGraphInput,
+  sameGraph,
+} from '../algorithms-shared/graphInput';
+import { graphFromEdges, layoutGraph } from '../algorithms-shared/layout';
 import {
   TraceRecorder,
   arrayView,
@@ -82,8 +91,28 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace() {
+/** Dữ liệu mẫu, ở dạng học sinh nhập: khớp với `graph` ở trên. */
+const SAMPLE = {
+  n: 7,
+  edges: [[1, 3], [1, 5], [2, 3], [2, 4], [3, 6], [3, 5], [4, 6], [5, 7], [6, 7]],
+};
+const edgeId = (u: number, v: number): string => `e${u}${v}`;
+
+/** Đồ thị của dữ liệu đang chạy (chưa có toạ độ). */
+function dataOf(input?: VizInputValues) {
+  const data = readGraphInput(input, SAMPLE, 2);
+  return { data, plain: graphFromEdges(data.n, data.edges, { directed: true, edgeId }) };
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { data, plain } = dataOf(input);
+  // Đúng đồ thị mẫu thì giữ hình vẽ tay; DAG thì xếp theo tầng, có chu trình thì xếp vòng.
+  return sameGraph(data, SAMPLE) ? graph : layoutGraph(plain);
+}
+
+function buildTrace(input?: VizInputValues) {
   const L = lineFinder(code);
+  const graph = dataOf(input).plain;
   const adj = buildAdjacency(graph);
   const ids = graph.nodes.map((n) => n.id);
   const rec = new TraceRecorder(graph);
@@ -105,7 +134,7 @@ function buildTrace() {
     for (const { to: v } of adj.get(u) ?? []) indeg[v]++;
   }
   for (const id of ids) setBadge(id);
-  rec.snap(L('indeg[v]++'), `Đếm bậc vào, với indeg[v] là số cung đi vào v. Các đỉnh có bậc vào 0 là ${ids.filter((id) => indeg[id] === 0).join(', ')}.`, view(), {});
+  rec.snap(L('indeg[v]++'), `Đếm bậc vào, với indeg[v] là số cung đi vào v. ${ids.some((id) => indeg[id] === 0) ? `Các đỉnh có bậc vào 0 là ${ids.filter((id) => indeg[id] === 0).join(', ')}.` : 'Không đỉnh nào có bậc vào 0, nên không có đỉnh nào để bắt đầu.'}`, view(), {});
 
   for (const u of ids) {
     if (indeg[u] === 0) {
@@ -167,7 +196,15 @@ function buildTrace() {
     rec.nodes[u] = 'done';
     rec.snap(L('while (!q.empty())'), `Xong đỉnh ${u}. Queue hiện có ${q.length} phần tử.`, view(), {});
   }
-  rec.snap(L('return order'), `Queue rỗng. Thứ tự topo là ${order.join(', ')}, có đủ ${order.length}/${ids.length} đỉnh nên đồ thị không có chu trình.`, view(), {});
+  if (order.length === ids.length) {
+    rec.snap(L('return order'), `Queue rỗng. Thứ tự topo là ${order.join(', ')}, có đủ ${order.length}/${ids.length} đỉnh nên đồ thị không có chu trình.`, view(), {});
+  } else {
+    // Đồ thị của em có chu trình: các đỉnh trên chu trình (và sau nó) không bao giờ về bậc vào 0.
+    const stuck = ids.filter((id) => !order.includes(id));
+    for (const id of stuck) rec.nodes[id] = 'muted';
+    const got = order.length > 0 ? `order chỉ có ${order.length}/${ids.length} đỉnh (${order.join(', ')})` : `order rỗng (0/${ids.length} đỉnh)`;
+    rec.snap(L('// order.size() < n'), `Queue rỗng nhưng ${got}. Đỉnh ${stuck.join(', ')} còn bậc vào > 0 vì nằm trên một chu trình hoặc đứng sau chu trình. Đồ thị có chu trình nên không có thứ tự topo.`, view(), {});
+  }
   return rec.steps;
 }
 
@@ -176,6 +213,17 @@ const topologicalSort: AlgorithmVisualization = {
   title: 'Sắp xếp topo: thuật toán Kahn',
   code,
   graph,
+  graphFor,
+  input: {
+    fields: [nodeCountField(SAMPLE.n), edgeListField({ sample: SAMPLE.edges, directed: true })],
+    check: (v) =>
+      graphIssues(v, {
+        directed: true,
+        source: false,
+        loopWhy:
+          'Hình vẽ không thể hiện được khuyên. Khuyên cũng là một chu trình; muốn xem thuật toán báo chu trình thì nhập chu trình đi qua ít nhất hai đỉnh, ví dụ hai cung 1 2 và 2 1',
+      }),
+  },
   legend: [
     { kind: 'node', state: 'active', label: 'Đỉnh vừa lấy ra' },
     { kind: 'node', state: 'frontier', label: 'Bậc vào 0, trong queue' },
