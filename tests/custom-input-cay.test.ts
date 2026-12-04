@@ -1,6 +1,6 @@
 /**
  * "Dữ liệu của em" của nhóm mô phỏng cây và cấu trúc dữ liệu: Fenwick, segment
- * tree (thường và lazy), merge sort tree, LCA, HLD.
+ * tree (thường và lazy), merge sort tree, LCA, HLD, trie.
  *
  * Mỗi mô phỏng được kiểm ba việc: trace mẫu (không truyền input) giữ nguyên như
  * trước khi có ô nhập; dữ liệu sai bị chặn với lời giải thích đúng loại lỗi; kết
@@ -26,6 +26,7 @@ const IDS = [
   'merge-sort-tree',
   'lca',
   'heavy-light-decomposition',
+  'trie',
 ] as const;
 type Id = (typeof IDS)[number];
 
@@ -33,7 +34,7 @@ type Id = (typeof IDS)[number];
 const RUNS = 120;
 
 /**
- * Trace mẫu chụp từ nhánh dev TRƯỚC khi các mô phỏng này nhận dữ liệu riêng: số
+ * Trace mẫu chụp từ nhánh dev TRƯỚC khi bảy mô phỏng này nhận dữ liệu riêng: số
  * bước, băm FNV-1a của toàn bộ trace và đáp án các câu "đoán bước kế".
  */
 const SAMPLE_TRACE: Record<Id, { steps: number; hash: string; answers: string[] }> = {
@@ -62,6 +63,17 @@ const SAMPLE_TRACE: Record<Id, { steps: number; hash: string; answers: string[] 
     steps: 38,
     hash: 'fddcef4a',
     answers: ['7', '4', '8/4', '6', '[7, 8]'],
+  },
+  'trie': {
+    steps: 46,
+    hash: 'da3cd02f',
+    answers: [
+      'Đi xuống nút có sẵn 1, cnt[1] = 2',
+      '2',
+      "Không có cạnh 'u': trả về 0",
+      'Nhánh 1, res = 4',
+      'Nhánh 0, res = 4',
+    ],
   },
 };
 
@@ -561,6 +573,51 @@ describe('heavy-light-decomposition', () => {
       expect(steps.find((s) => s.description.includes('là LCA của'))?.description, note).toContain(
         `Đỉnh ${w} là LCA của ${u} và ${v}.`,
       );
+    }
+  });
+});
+
+describe('trie', () => {
+  it('chặn chữ hoa hoặc có dấu, từ quá dài, quá nhiều từ, số ngoài 3 bit', () => {
+    expect(errorsOf('trie', { words: 'to Tea' }).words).toMatch(/"Tea".*chữ cái thường.*ch - 'a'/);
+    expect(errorsOf('trie', { words: 'cây' }).words).toMatch(/chữ cái thường/);
+    expect(errorsOf('trie', { words: 'abcde' }).words).toMatch(/quá 4 tầng|tầng/);
+    expect(errorsOf('trie', { words: 'a b c d e' }).words).toMatch(/từ 1 đến 4 từ/);
+    expect(errorsOf('trie', { prefixes: 'a b c' }).prefixes).toMatch(/từ 1 đến 2 tiền tố/);
+    expect(errorsOf('trie', { nums: '1 8' }).nums).toMatch(/ngoài khoảng cho phép từ 0 đến 7.*B = 3 bit/);
+    expect(errorsOf('trie', { nums: '5' }).nums).toMatch(/từ 2 đến 4 số/);
+    expect(errorsOf('trie', { words: '' }).words).toMatch(/đang trống/);
+  });
+
+  it('đếm tiền tố và cặp XOR lớn nhất khớp vét cạn; cnt mỗi nút là số từ đi qua', () => {
+    const rand = rng(0x7e1);
+    const letters = 'abcz';
+    for (let k = 0; k < RUNS; k++) {
+      // Bảng chữ hẹp để các từ hay chung tiền tố; có lượt từ trùng nhau.
+      const word = () => Array.from({ length: intIn(rand, 1, 4) }, () => letters[intIn(rand, 0, k % 3 === 0 ? 1 : 3)]).join('');
+      const words = Array.from({ length: intIn(rand, 1, 4) }, word);
+      if (k % 10 === 0) words.push(words[0]);
+      const ws = words.slice(0, 4);
+      const prefixes = Array.from({ length: intIn(rand, 1, 2) }, word);
+      const nums = Array.from({ length: intIn(rand, 2, 4) }, () => intIn(rand, 0, 7));
+      const raw = { words: ws.join(' '), prefixes: prefixes.join(' '), nums: nums.join(' ') };
+      const note = JSON.stringify(raw);
+      const { steps, values } = run('trie', raw);
+      commonChecks('trie', steps, values, note);
+      let best = -1;
+      for (let i = 0; i < nums.length; i++) for (let j = i + 1; j < nums.length; j++) best = Math.max(best, nums[i] ^ nums[j]);
+      const counts = prefixes.map((p) => `${ws.filter((w) => w.startsWith(p)).length} từ có tiền tố "${p}"`);
+      const end = last(steps).description;
+      expect(end, note).toContain(`Kết quả: ${counts.join(', ')}. Với {${nums.join(', ')}}, `);
+      expect(end, note).toMatch(new RegExp(`lớn nhất là \\d XOR \\d = ${best}\\. `));
+      // Mỗi tiền tố của các từ có một nút, cnt = số từ đi qua (tính cả từ trùng).
+      for (let i = 0; i < ws.length; i++) {
+        for (let len = 1; len <= ws[i].length; len++) {
+          const pre = ws[i].slice(0, len);
+          const c = ws.filter((w) => w.startsWith(pre)).length;
+          expect(last(steps).badges?.[`w:${pre}`], `${note} "${pre}"`).toMatch(new RegExp(`^c=${c}( |$)`));
+        }
+      }
     }
   });
 });

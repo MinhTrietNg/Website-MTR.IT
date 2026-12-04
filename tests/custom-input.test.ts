@@ -58,6 +58,7 @@ const WITH_INPUT = [
   'sieve',
   'sorting-algorithms',
   'topological-sort',
+  'trie',
   'two-pointers',
 ];
 const SAMPLES = 30;
