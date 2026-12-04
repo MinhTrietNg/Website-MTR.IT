@@ -163,7 +163,7 @@ test('quay lui: đổi số quân hậu, ca không có lời giải vẫn chạy
   await backToSample(o);
 });
 
-test('bao lồi: chặn điểm thẳng hàng, vẽ lại cảnh theo tập điểm của em', async ({ page }) => {
+test('bao lồi: chặn tập thẳng hàng và đoạn sát điểm, chạy điểm nằm trên cạnh', async ({ page }) => {
   const o = await openPanel(page, 'geometry', 'convex-hull');
   const graph = o.player.locator('svg.viz-graph');
   await expect(graph.locator('.viz-node')).toHaveCount(12);
@@ -173,18 +173,22 @@ test('bao lồi: chặn điểm thẳng hàng, vẽ lại cảnh theo tập đi�
   await expect(o.errorOf('pts')).toContainText('Cả 4 điểm đều nằm trên một đường thẳng');
   await expect(o.player.locator('.viz-custom-chip')).toHaveCount(0);
 
-  await o.box('pts').fill('0 0\n4 0\n2 0\n2 8');
-  await expect(o.errorOf('pts')).toContainText('đi qua điểm (2, 0)');
+  // Đoạn đi sát mà không chạm một điểm: bị chặn.
+  await o.box('pts').fill('0 0\n6 1\n12 0\n6 9');
+  await expect(o.errorOf('pts')).toContainText('sát điểm (6, 1)');
 
-  // Tam giác thêm một điểm bên trong: 4 đỉnh trên hình, bước cuối nói rõ điểm trong.
-  await o.box('pts').fill('0 0\n14 0\n7 10\n7 4');
+  // Điểm nằm đúng trên cạnh đáy hình vuông: chạy được, cạnh vẽ thành hai khúc,
+  // bước cuối nói điểm đó nằm trên cạnh nhưng không là đỉnh.
+  await o.box('pts').fill('0 0\n8 0\n8 8\n0 8\n4 0');
   await expect(o.errorOf('pts')).toHaveCount(0);
   await runCustom(o);
-  await expect(graph.locator('.viz-node')).toHaveCount(4);
+  await expect(graph.locator('.viz-node')).toHaveCount(5);
   const total = Number(await o.player.getAttribute('data-total'));
   await o.player.locator('.viz-seek').fill(String(total - 1));
   await expect(o.player).toHaveAttribute('data-step', String(total - 1));
-  await expect(o.player.locator('.viz-player__desc-body')).toContainText('Điểm B nằm bên trong.');
+  await expect(o.player.locator('.viz-player__desc-body')).toContainText(
+    'C nằm trên cạnh nhưng không là đỉnh vì code dùng <= 0.',
+  );
   await expectFits(page, o.player);
 
   await backToSample(o);

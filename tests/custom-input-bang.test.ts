@@ -854,20 +854,91 @@ describe('convex-hull: tập điểm của em', () => {
     ]);
   });
 
-  it('chặn điểm trùng, điểm quá sát, mọi điểm thẳng hàng, đoạn đi qua điểm', () => {
+  it('chặn điểm trùng, điểm quá sát, mọi điểm thẳng hàng, đoạn sát điểm; nêu cả vi phạm khác', () => {
     expect(errorOf('convex-hull', 'pts', '0 0\n5 5\n0 0')).toMatch(
       /^Điểm thứ 3 \(0, 0\) trùng với điểm đầu tiên\. Mỗi điểm chỉ nhập một lần/,
     );
     expect(errorOf('convex-hull', 'pts', '0 0\n5 5\n6 6')).toMatch(
-      /^Điểm thứ 3 \(6, 6\) quá sát điểm thứ 2 \(5, 5\)\. Hai điểm phải lệch nhau ít nhất 2 ô/,
+      /^Điểm thứ 3 \(6, 6\) và điểm thứ 2 \(5, 5\) quá sát nhau\. Hai điểm phải lệch nhau ít nhất 2 ô/,
+    );
+    expect(errorOf('convex-hull', 'pts', '0 0\n5 5\n6 6\n10 0\n11 1')).toMatch(
+      /đè lên nhau trên hình\. Còn 1 cặp quá sát khác: điểm thứ 5 \(11, 1\) và điểm thứ 4 \(10, 0\)\.$/,
     );
     expect(errorOf('convex-hull', 'pts', '0 0\n2 2\n4 4\n8 8')).toMatch(
       /^Cả 4 điểm đều nằm trên một đường thẳng\. Khi đó bao lồi chỉ là một đoạn thẳng/,
     );
-    expect(errorOf('convex-hull', 'pts', '0 0\n4 0\n2 0\n2 8')).toMatch(
-      /đoạn nối \(0, 0\) với \(4, 0\), mà đoạn này đi qua điểm \(2, 0\)/,
+    expect(errorOf('convex-hull', 'pts', '0 0\n6 1\n12 0\n6 9')).toMatch(
+      /^Thuật toán sẽ xét đoạn \(0, 0\)–\(12, 0\) sát điểm \(6, 1\) mà không đi qua đúng điểm đó\./,
     );
-    expect(errorOf('convex-hull', 'pts', '0 0\n6 1\n12 0\n6 9')).toMatch(/đi sát điểm \(6, 1\)/);
+    // Chữ thập tay ngắn: bốn chỗ sát, lời báo nêu chỗ đầu và liệt kê ba chỗ còn lại.
+    expect(errorOf('convex-hull', 'pts', '4 0\n4 2\n4 4\n4 6\n4 8\n0 4\n2 4\n6 4\n8 4')).toMatch(
+      /^Thuật toán sẽ xét đoạn \(2, 4\)–\(4, 0\) sát điểm \(4, 2\).* Còn 3 chỗ khác: đoạn \(4, 8\)–\(6, 4\) sát điểm \(4, 6\); .*\.$/,
+    );
+  });
+
+  // Các hình người học hay thử, có điểm nằm đúng trên cạnh hoặc thẳng hàng một phần.
+  const COMMON: Record<string, string> = {
+    'hình vuông thêm điểm trên cạnh đáy': '0 0\n8 0\n8 8\n0 8\n4 0',
+    'hình vuông và 4 trung điểm cạnh': '0 0\n4 0\n8 0\n8 4\n8 8\n4 8\n0 8\n0 4',
+    'tam giác vuông và trung điểm cạnh huyền': '0 0\n8 0\n0 8\n4 4',
+    'hình thoi và tâm': '4 0\n8 4\n4 8\n0 4\n4 4',
+    'chữ thập': '7 0\n7 3\n7 5\n7 7\n7 10\n0 5\n3 5\n11 5\n14 5',
+    'lưới 3 x 3': '0 0\n4 0\n8 0\n0 4\n4 4\n8 4\n0 8\n4 8\n8 8',
+    'lưới 2 x 3': '0 0\n6 0\n0 4\n6 4\n0 8\n6 8',
+    'ngũ giác hình sao': '7 10\n14 6\n11 0\n3 0\n0 6',
+    'mũi tên': '0 3\n8 3\n8 0\n14 5\n8 10\n8 7\n0 7',
+    'tam giác và 3 trung điểm cạnh': '0 0\n12 0\n6 10\n6 0\n9 5\n3 5',
+    'bảy điểm kiểu sách giáo khoa': '0 2\n6 0\n12 2\n12 8\n6 10\n0 8\n6 5',
+  };
+
+  it('các hình thường gặp có điểm trên cạnh đều chạy được, bao lồi khớp định nghĩa', () => {
+    for (const [name, raw] of Object.entries(COMMON)) {
+      const pts = raw.split('\n').map((l) => l.split(' ').map(Number));
+      const steps = run('convex-hull', { pts: raw });
+      expect(hullOfStep(last(steps)), name).toEqual(hullRef(pts));
+      const g = get('convex-hull').graphFor?.({ pts: pts.flat() });
+      const q = layoutQuality(g?.nodes ?? [], g?.edges ?? []);
+      expect(q.edgeThroughNode, name).toBe(0);
+      expect(q.minNodeDist, name).toBeGreaterThanOrEqual(LAYOUT.nodeGap);
+    }
+  });
+
+  it('điểm nằm đúng trên cạnh: thuật toán đi vào nhánh cross = 0 và bỏ điểm đó', () => {
+    const steps = run('convex-hull', { pts: COMMON['hình vuông thêm điểm trên cạnh đáy'] });
+    // Sắp lại: A(0, 0), B(0, 8), C(4, 0), D(8, 0), E(8, 8); C nằm giữa A và D.
+    expect(story(steps)).toContain('cross(A, C, D) = 0, ba điểm thẳng hàng: C nằm ngay trên đường thẳng AD');
+    expect(steps.some((s) => s.variables?.cross === '0')).toBe(true);
+    expect(hullOfStep(last(steps))).toEqual(['A', 'B', 'D', 'E']);
+    expect(last(steps).description).toContain('C nằm trên cạnh nhưng không là đỉnh vì code dùng <= 0.');
+    // Cạnh AD được vẽ thành hai khúc A-C và C-D, cùng tô là cạnh bao lồi.
+    expect(last(steps).edges).toMatchObject({ 'A-C': 'highlight', 'C-D': 'highlight' });
+    expect(last(steps).nodes.C).toBe('visited');
+    const mid = run('convex-hull', { pts: COMMON['hình vuông và 4 trung điểm cạnh'] });
+    expect(hullOfStep(last(mid))).toHaveLength(4);
+    expect(last(mid).description).toMatch(/nằm trên cạnh nhưng không là đỉnh/);
+    expect(last(mid).description).not.toMatch(/nằm bên trong/);
+    const center = run('convex-hull', { pts: COMMON['hình thoi và tâm'] });
+    expect(last(center).description).toContain('Điểm C nằm bên trong.');
+  });
+
+  it('mọi cạnh của cảnh đều được trace dùng tới, và ngược lại', () => {
+    const viz = get('convex-hull');
+    const spec = specOf('convex-hull');
+    const rand = rng(77);
+    const sets = [...Object.values(COMMON)];
+    for (let t = 0; t < 3000 && sets.length < 60; t++) {
+      const n = 3 + Math.floor(rand() * 6);
+      const raw = Array.from({ length: n }, () => `${Math.floor(rand() * 15)} ${Math.floor(rand() * 11)}`).join('\n');
+      if (validateInput(spec, { pts: raw }).values) sets.push(raw);
+    }
+    for (const raw of sets) {
+      const values = validateInput(spec, { pts: raw }).values;
+      if (!values) throw new Error(raw);
+      const steps = viz.buildTrace(values);
+      const used = new Set(steps.flatMap((s) => Object.entries(s.edges).filter(([, st]) => st !== 'muted').map(([k]) => k)));
+      const drawn = new Set(viz.graphFor?.(values).edges.map((e) => e.id));
+      expect([...used].sort(), raw).toEqual([...drawn].sort());
+    }
   });
 
   it('chặn ít hơn 3 điểm, nhiều hơn 12 điểm, toạ độ ngoài khung', () => {

@@ -12,7 +12,7 @@ import type {
   VizNode,
 } from '../types';
 import { inputTuples, toTuples } from '../customInput';
-import { LAYOUT } from '../algorithms-shared/layout';
+import { layoutQuality } from '../algorithms-shared/layout';
 import { VIZ_LIMITS } from '../constants';
 
 const code = [
@@ -78,6 +78,49 @@ const toNode = (p: Pt, id: string): VizNode => ({
   y: Math.round((64 - p.y * 5.8) * 10) / 10,
 });
 
+/** Các mốc của monotone chain, theo đúng thứ tự code chạy. */
+interface ChainHooks {
+  /** Sắp bật b khỏi h vì cross(a, b, i) = c ≤ 0 (h vẫn còn b). */
+  pop?: (a: number, b: number, i: number, c: number, upper: boolean) => void;
+  /** Vừa thêm i vào h; prev là đỉnh trước đó (-1 khi h rỗng), okCross là cross > 0 nếu có. */
+  push?: (prev: number, i: number, okCross: number | null, upper: boolean) => void;
+  /** Nửa dưới xong, có `lowerCount` điểm trong h. */
+  mid?: (lowerCount: number) => void;
+}
+
+/**
+ * Chạy monotone chain trên các điểm đã sắp, gọi `hooks` ở từng mốc và trả về h
+ * trước lệnh resize. Cả tập cạnh của cảnh lẫn trace đều đi qua hàm này, nên hai
+ * bên luôn xét cùng các đoạn.
+ */
+function monotoneChain(PTS: readonly Pt[], h: number[], hooks: ChainHooks): number[] {
+  const N = PTS.length;
+  const pass = (order: number[], lim: number, upper: boolean) => {
+    for (const i of order) {
+      let okCross: number | null = null;
+      while (h.length >= lim) {
+        const a = h[h.length - 2];
+        const b = h[h.length - 1];
+        const c = crossOf(PTS[a], PTS[b], PTS[i]);
+        if (c > 0) {
+          okCross = c;
+          break;
+        }
+        hooks.pop?.(a, b, i, c, upper);
+        h.pop();
+      }
+      const prev = h.length > 0 ? h[h.length - 1] : -1;
+      h.push(i);
+      hooks.push?.(prev, i, okCross, upper);
+    }
+  };
+  pass(Array.from({ length: N }, (_, i) => i), 2, false);
+  const lowerCount = h.length;
+  hooks.mid?.(lowerCount);
+  pass(Array.from({ length: N - 1 }, (_, i) => N - 2 - i), lowerCount + 1, true);
+  return h;
+}
+
 /** Tập điểm đã sắp theo (x, y), cùng nhãn A, B, C... theo thứ tự đó. */
 interface Hull {
   PTS: Pt[];
@@ -85,6 +128,13 @@ interface Hull {
   NAME: string[];
   EDGES: VizEdge[];
   NODES: VizNode[];
+  /** "A(0, 5)". */
+  fmt: (i: number) => string;
+  /**
+   * Id các cạnh vẽ đoạn a–b: tách tại mọi điểm nằm đúng trên đoạn, để không
+   * cạnh nào đi xuyên qua một chấm tròn (cùng đường thẳng nên nhìn vẫn là một đoạn).
+   */
+  pieces: (a: number, b: number) => string[];
 }
 
 function hullOf(rows: readonly (readonly number[])[]): Hull {
@@ -93,39 +143,40 @@ function hullOf(rows: readonly (readonly number[])[]): Hull {
     .sort((a, b) => a.x - b.x || a.y - b.y);
   const N = PTS.length;
   const NAME = PTS.map((_, i) => String.fromCharCode(65 + i));
-  const EDGES = collectEdges(PTS, NAME);
-  const NODES = PTS.map((p, i) => toNode(p, NAME[i]));
-  return { PTS, N, NAME, EDGES, NODES };
-}
-
-// Mọi cạnh ứng viên mà monotone chain từng xét (khai báo sẵn, ban đầu muted).
-function collectEdges(PTS: readonly Pt[], NAME: readonly string[]): VizEdge[] {
-  const N = PTS.length;
-  const cross = crossOf;
   const eid = (a: number, b: number): string =>
     a < b ? `${NAME[a]}-${NAME[b]}` : `${NAME[b]}-${NAME[a]}`;
+  const fmt = (i: number): string => `${NAME[i]}(${PTS[i].x}, ${PTS[i].y})`;
+  // Điểm sắp theo (x, y) nên điểm nằm giữa a và b trên đoạn có chỉ số nằm giữa.
+  const split = (a: number, b: number): number[] => {
+    const [lo, hi] = a < b ? [a, b] : [b, a];
+    const chain = [lo];
+    for (let c = lo + 1; c < hi; c++) {
+      if (crossOf(PTS[lo], PTS[hi], PTS[c]) === 0) chain.push(c);
+    }
+    chain.push(hi);
+    return chain;
+  };
+  const pieces = (a: number, b: number): string[] => {
+    const chain = split(a, b);
+    return chain.slice(1).map((c, k) => eid(chain[k], c));
+  };
+  // Mọi đoạn mà monotone chain từng xét (khai báo sẵn, ban đầu muted).
   const seen = new Map<string, VizEdge>();
   const add = (a: number, b: number) => {
-    const id = eid(a, b);
-    if (!seen.has(id)) {
-      seen.set(id, { id, from: NAME[Math.min(a, b)], to: NAME[Math.max(a, b)] });
+    const chain = split(a, b);
+    for (let k = 0; k + 1 < chain.length; k++) {
+      const id = eid(chain[k], chain[k + 1]);
+      if (!seen.has(id)) seen.set(id, { id, from: NAME[chain[k]], to: NAME[chain[k + 1]] });
     }
   };
-  const h: number[] = [];
-  const pass = (order: number[], lim: number) => {
-    for (const i of order) {
-      while (h.length >= lim) {
-        add(h[h.length - 1], i);
-        if (cross(PTS[h[h.length - 2]], PTS[h[h.length - 1]], PTS[i]) <= 0) h.pop();
-        else break;
-      }
-      if (h.length >= 1) add(h[h.length - 1], i);
-      h.push(i);
-    }
-  };
-  pass(Array.from({ length: N }, (_, i) => i), 2);
-  pass(Array.from({ length: N - 1 }, (_, i) => N - 2 - i), h.length + 1);
-  return [...seen.values()];
+  monotoneChain(PTS, [], {
+    pop: (_a, b, i) => add(b, i),
+    push: (prev, i) => {
+      if (prev >= 0) add(prev, i);
+    },
+  });
+  const NODES = PTS.map((p, i) => toNode(p, NAME[i]));
+  return { PTS, N, NAME, EDGES: [...seen.values()], NODES, fmt, pieces };
 }
 
 const SAMPLE_HULL = hullOf(SAMPLE);
@@ -149,41 +200,60 @@ const pointsField: VizIntTuplesField = {
     'vì cần ít nhất 3 điểm mới có bao lồi là một đa giác, còn nhiều hơn 12 điểm thì ' +
     'hình quá chật ở màn hình nhỏ',
   hint:
-    'Mỗi dòng một điểm "x y", x từ 0 đến 14, y từ 0 đến 10, 3 đến 12 điểm. ' +
-    'Hai điểm phải lệch nhau ít nhất 2 ô theo x hoặc theo y.',
+    'Mỗi dòng một điểm "x y" (không gõ dấu ngoặc), x từ 0 đến 14, y từ 0 đến 10, ' +
+    '3 đến 12 điểm. Hai điểm lệch nhau ít nhất 2 ô theo x hoặc theo y; đoạn nối hai ' +
+    'điểm không được đi sát một điểm thứ ba (nằm đúng trên đoạn thì được). ' +
+    'Nên bắt đầu với 4 đến 6 điểm.',
 };
 
 const ordinal = (k: number): string => (k === 1 ? 'đầu tiên' : `thứ ${k}`);
 const show = (p: readonly number[]): string => `(${p[0]}, ${p[1]})`;
 
+/** Câu "Còn n chỗ khác: x, y..." cho các vi phạm sau vi phạm đầu tiên (nêu tối đa 3). */
+function moreText(rest: readonly string[], noun: string): string {
+  if (rest.length === 0) return '';
+  const shown = rest.slice(0, 3).join('; ');
+  return ` Còn ${rest.length} ${noun} khác: ${shown}${rest.length > 3 ? '; ...' : ''}.`;
+}
+
 /**
  * Ràng buộc giữa các điểm: không trùng, không quá sát (hai đỉnh đè nhau trên
- * hình), không thẳng hàng hết, và không có đoạn nào thuật toán xét đi sát qua
- * một điểm khác (đoạn đó sẽ che điểm, học sinh không nhìn ra).
+ * hình), không thẳng hàng hết, và không có đoạn nào thuật toán xét đi sát một
+ * điểm khác mà không chạm (đoạn đó sẽ che điểm, học sinh không nhìn ra). Điểm
+ * nằm đúng trên đoạn thì được: cảnh vẽ đoạn thành các khúc nối qua điểm đó.
  */
 function pointIssues(v: Partial<VizInputValues>): VizInputIssue[] {
   const rows = toTuples(v.pts, 2);
   if (rows.length < 3) return [];
   const issue = (message: string): VizInputIssue[] => [{ field: 'pts', message }];
+  const same: string[] = [];
+  const near: string[] = [];
   for (let j = 1; j < rows.length; j++) {
     for (let i = 0; i < j; i++) {
       const dx = Math.abs(rows[i][0] - rows[j][0]);
       const dy = Math.abs(rows[i][1] - rows[j][1]);
       if (dx === 0 && dy === 0) {
-        return issue(
-          `Điểm ${ordinal(j + 1)} ${show(rows[j])} trùng với điểm ${ordinal(i + 1)}. ` +
-            'Mỗi điểm chỉ nhập một lần, vì hai điểm trùng nhau vẽ thành một chấm và ' +
-            'phép so sánh khi sắp xếp không tách được chúng.',
-        );
-      }
-      if (dx < 2 && dy < 2) {
-        return issue(
-          `Điểm ${ordinal(j + 1)} ${show(rows[j])} quá sát điểm ${ordinal(i + 1)} ` +
-            `${show(rows[i])}. Hai điểm phải lệch nhau ít nhất 2 ô theo x hoặc theo y, ` +
-            'vì sát hơn thì hai chấm tròn đè lên nhau trên hình.',
-        );
+        same.push(`điểm ${ordinal(j + 1)} ${show(rows[j])} trùng với điểm ${ordinal(i + 1)}`);
+      } else if (dx < 2 && dy < 2) {
+        near.push(`điểm ${ordinal(j + 1)} ${show(rows[j])} và điểm ${ordinal(i + 1)} ${show(rows[i])}`);
       }
     }
+  }
+  if (same.length > 0) {
+    const first = same[0];
+    return issue(
+      `${first[0].toUpperCase()}${first.slice(1)}. Mỗi điểm chỉ nhập một lần, vì hai ` +
+        'điểm trùng nhau vẽ thành một chấm và phép so sánh khi sắp xếp không tách được ' +
+        `chúng.${moreText(same.slice(1), 'chỗ trùng')}`,
+    );
+  }
+  if (near.length > 0) {
+    const first = near[0];
+    return issue(
+      `${first[0].toUpperCase()}${first.slice(1)} quá sát nhau. Hai điểm phải lệch nhau ` +
+        'ít nhất 2 ô theo x hoặc theo y, vì sát hơn thì hai chấm tròn đè lên nhau trên ' +
+        `hình.${moreText(near.slice(1), 'cặp quá sát')}`,
+    );
   }
   const [o, a] = rows;
   const P = (r: readonly number[]): Pt => ({ x: r[0], y: r[1] });
@@ -194,38 +264,29 @@ function pointIssues(v: Partial<VizInputValues>): VizInputIssue[] {
         'đường thẳng đó.',
     );
   }
+  // Đo bằng chính bộ kiểm bố cục của cảnh, từng khúc với từng điểm.
   const g = hullOf(rows);
   const at = new Map(g.NODES.map((n, i) => [n.id, i]));
+  const hits: string[] = [];
   for (const e of g.EDGES) {
     const a1 = at.get(e.from) as number;
     const b1 = at.get(e.to) as number;
-    const A = g.NODES[a1];
-    const B = g.NODES[b1];
     for (let c = 0; c < g.N; c++) {
       if (c === a1 || c === b1) continue;
-      const C = g.NODES[c];
-      if (segDist(C, A, B) >= LAYOUT.edgeClear) continue;
-      const pa = g.PTS[a1];
-      const pb = g.PTS[b1];
-      const pc = g.PTS[c];
-      return issue(
-        `Thuật toán sẽ xét đoạn nối (${pa.x}, ${pa.y}) với (${pb.x}, ${pb.y}), mà đoạn ` +
-          `này đi ${crossOf(pa, pb, pc) === 0 ? 'qua' : 'sát'} điểm (${pc.x}, ${pc.y}). ` +
-          'Trên hình đoạn đó sẽ che điểm này nên em khó theo dõi; em dời một trong ba ' +
-          'điểm đi một ô.',
-      );
+      const q = layoutQuality([g.NODES[a1], g.NODES[b1], g.NODES[c]], [e]);
+      if (q.edgeThroughNode === 0) continue;
+      const [pa, pb, pc] = [g.PTS[a1], g.PTS[b1], g.PTS[c]];
+      hits.push(`đoạn (${pa.x}, ${pa.y})–(${pb.x}, ${pb.y}) sát điểm (${pc.x}, ${pc.y})`);
     }
   }
+  if (hits.length > 0) {
+    return issue(
+      `Thuật toán sẽ xét ${hits[0]} mà không đi qua đúng điểm đó. Trên hình đoạn sẽ che ` +
+        'điểm này nên em khó theo dõi; em dời một trong ba điểm đi một ô (hoặc đặt điểm ' +
+        `nằm đúng trên đoạn).${moreText(hits.slice(1), 'chỗ')}`,
+    );
+  }
   return [];
-}
-
-/** Khoảng cách từ C tới đoạn AB, cùng cách đo với kiểm tra bố cục của cảnh. */
-function segDist(C: VizNode, A: VizNode, B: VizNode): number {
-  const dx = B.x - A.x;
-  const dy = B.y - A.y;
-  const len2 = dx * dx + dy * dy;
-  const t = len2 === 0 ? 0 : Math.min(1, Math.max(0, ((C.x - A.x) * dx + (C.y - A.y) * dy) / len2));
-  return Math.hypot(C.x - (A.x + t * dx), C.y - (A.y + t * dy));
 }
 
 const hullFor = (input?: VizInputValues): Hull =>
@@ -272,11 +333,11 @@ function attachPredict(
 }
 
 function buildTrace(input?: VizInputValues): TraceStep[] {
-  const { PTS, N, NAME, EDGES } = hullFor(input);
-  const cross = crossOf;
-  const eid = (a: number, b: number): string =>
-    a < b ? `${NAME[a]}-${NAME[b]}` : `${NAME[b]}-${NAME[a]}`;
-  const fmt = (i: number): string => `${NAME[i]}(${PTS[i].x}, ${PTS[i].y})`;
+  const { PTS, N, NAME, EDGES, fmt, pieces } = hullFor(input);
+  /** Tô mọi khúc của đoạn a–b. */
+  const paint = (into: Record<string, EdgeState>, a: number, b: number, st: EdgeState) => {
+    for (const id of pieces(a, b)) into[id] = st;
+  };
   const last = NAME[N - 1];
   const steps: TraceStep[] = [];
   // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
@@ -304,9 +365,9 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
     const edges: Record<string, EdgeState> = {};
     for (const e of EDGES) edges[e.id] = 'muted';
     for (let k = 0; k + 1 < h.length; k++) {
-      edges[eid(h[k], h[k + 1])] = final ? 'highlight' : 'tree';
+      paint(edges, h[k], h[k + 1], final ? 'highlight' : 'tree');
     }
-    if (final && h.length > 1) edges[eid(h[h.length - 1], h[0])] = 'highlight';
+    if (final && h.length > 1) paint(edges, h[h.length - 1], h[0], 'highlight');
     Object.assign(edges, extraEdge);
     const badges: Record<string, string> = {};
     for (let i = 0; i < N; i++) badges[NAME[i]] = `(${PTS[i].x},${PTS[i].y})`;
@@ -346,117 +407,124 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
       `rồi nửa trên từ ${last} về A. Đi dọc chuỗi, ba điểm liên tiếp bất kỳ phải luôn quay trái.`,
   );
 
-  // Một lượt duyệt: lim = 2 cho nửa dưới, t = k + 1 cho nửa trên.
-  const pass = (order: number[], lim: number, upper: boolean) => {
-    const pushLine = L(upper ? '// thêm vào nửa trên' : '// thêm vào nửa dưới');
-    const whileLine = L(upper ? 'while (k >= t' : 'while (k >= 2');
-    for (const i of order) {
-      let okCross: number | null = null;
-      let popsThisI = 0;
-      let lastCross = 0;
-      while (h.length >= lim) {
-        const a = h[h.length - 2];
-        const b = h[h.length - 1];
-        const c = cross(PTS[a], PTS[b], PTS[i]);
-        if (c > 0) {
-          okCross = c;
-          break;
-        }
-        extraNode = { [NAME[i]]: 'active', [NAME[b]]: 'muted' };
-        extraEdge = { [eid(a, b)]: 'rejected', [eid(b, i)]: 'rejected' };
-        stackState = { [h.length - 1]: 'removed' };
-        vars = { i: NAME[i], k: String(h.length), cross: String(c) };
-        snap(
-          whileLine,
-          `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c}` +
-            `${c === 0 ? ', ba điểm thẳng hàng' : ' < 0, quay phải'}: ` +
-            `${NAME[b]} nằm ${c === 0 ? 'ngay trên' : upper ? 'phía dưới' : 'phía trên'} đường thẳng ` +
-            `${NAME[a]}${NAME[i]} nên không thể là đỉnh của ${upper ? 'nửa trên' : 'nửa dưới'}. ` +
-            `Bật ${NAME[b]} khỏi h (k--).`,
-        );
-        popTotal++;
-        popsThisI++;
-        const tail = `${NAME[a]}, ${NAME[b]}`;
-        if (popTotal === 1) {
-          attachPredict(
-            steps,
-            `Xét điểm ${NAME[i]}; hai đỉnh cuối của h là ${tail}. Bước kế tiếp là gì?`,
-            `Bật ${NAME[b]} khỏi h`,
-            [`Thêm ${NAME[i]}, giữ ${NAME[b]}`, `Bật ${NAME[a]} khỏi h`],
-            0,
-            `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c} ≤ 0 (quay phải) nên ${NAME[b]} ` +
-              `không thể là đỉnh của ${upper ? 'nửa trên' : 'nửa dưới'}.`,
-          );
-        } else if (popsThisI === 2 && !askedCross) {
-          askedCross = true;
-          const ao = { x: PTS[b].x - PTS[a].x, y: PTS[b].y - PTS[a].y };
-          const bo = { x: PTS[i].x - PTS[a].x, y: PTS[i].y - PTS[a].y };
-          attachPredict(
-            steps,
-            `Vòng \`while\` tính tiếp \`cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]})\`. Giá trị bằng mấy?`,
-            String(c),
-            [String(-c), String(lastCross), String(ao.x * bo.y + ao.y * bo.x)],
-            3,
-            `(${ao.x})·(${bo.y}) − (${ao.y})·(${bo.x}) = ${c}` +
-              `${c <= 0 ? ' ≤ 0 nên bật tiếp ' + NAME[b] : ' > 0 nên dừng bật'}.`,
-          );
-        } else if (upper && !askedUpper) {
-          askedUpper = true;
-          attachPredict(
-            steps,
-            `Nửa trên, xét điểm ${NAME[i]}; hai đỉnh cuối của h là ${tail}. Điểm nào bị loại khỏi h ở bước kế?`,
-            NAME[b],
-            [NAME[a], NAME[i], `Không điểm nào: thêm ${NAME[i]}`],
-            1,
-            `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c} ≤ 0: ${NAME[b]} nằm dưới đường ` +
+  // Số lần bật và cross gần nhất của điểm i đang xét (đặt lại sau mỗi lần thêm).
+  let popsThisI = 0;
+  let lastCross = 0;
+  /** Dòng code của lệnh thêm và vòng while ở mỗi nửa. */
+  const lines2 = (upper: boolean) => ({
+    pushLine: L(upper ? '// thêm vào nửa trên' : '// thêm vào nửa dưới'),
+    whileLine: L(upper ? 'while (k >= t' : 'while (k >= 2'),
+  });
+  // Bật b khỏi h (monotone chain gọi trước khi pop, nên h vẫn còn b).
+  const onPop = (a: number, b: number, i: number, c: number, upper: boolean) => {
+    const half = upper ? 'nửa trên' : 'nửa dưới';
+    extraNode = { [NAME[i]]: 'active', [NAME[b]]: 'muted' };
+    extraEdge = {};
+    paint(extraEdge, a, b, 'rejected');
+    paint(extraEdge, b, i, 'rejected');
+    stackState = { [h.length - 1]: 'removed' };
+    vars = { i: NAME[i], k: String(h.length), cross: String(c) };
+    snap(
+      lines2(upper).whileLine,
+      `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c}` +
+        `${c === 0 ? ', ba điểm thẳng hàng' : ' < 0, quay phải'}: ` +
+        `${NAME[b]} nằm ${c === 0 ? 'ngay trên' : upper ? 'phía dưới' : 'phía trên'} đường thẳng ` +
+        `${NAME[a]}${NAME[i]} nên không thể là đỉnh của ${half}. ` +
+        `Bật ${NAME[b]} khỏi h (k--).`,
+    );
+    popTotal++;
+    popsThisI++;
+    const tail = `${NAME[a]}, ${NAME[b]}`;
+    const triple = `cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]}) = ${c}`;
+    if (popTotal === 1) {
+      attachPredict(
+        steps,
+        `Xét điểm ${NAME[i]}; hai đỉnh cuối của h là ${tail}. Bước kế tiếp là gì?`,
+        `Bật ${NAME[b]} khỏi h`,
+        [`Thêm ${NAME[i]}, giữ ${NAME[b]}`, `Bật ${NAME[a]} khỏi h`],
+        0,
+        c === 0
+          ? `${triple} (ba điểm thẳng hàng): ${NAME[b]} nằm ngay trên đoạn ${NAME[a]}${NAME[i]}, ` +
+              `mà code dùng <= 0 nên bỏ ${NAME[b]}, không giữ điểm nằm giữa cạnh.`
+          : `${triple} ≤ 0 (quay phải) nên ${NAME[b]} không thể là đỉnh của ${half}.`,
+      );
+    } else if (popsThisI === 2 && !askedCross) {
+      askedCross = true;
+      const ao = { x: PTS[b].x - PTS[a].x, y: PTS[b].y - PTS[a].y };
+      const bo = { x: PTS[i].x - PTS[a].x, y: PTS[i].y - PTS[a].y };
+      attachPredict(
+        steps,
+        `Vòng \`while\` tính tiếp \`cross(${NAME[a]}, ${NAME[b]}, ${NAME[i]})\`. Giá trị bằng mấy?`,
+        String(c),
+        [String(-c), String(lastCross), String(ao.x * bo.y + ao.y * bo.x)],
+        3,
+        `(${ao.x})·(${bo.y}) − (${ao.y})·(${bo.x}) = ${c}` +
+          `${c <= 0 ? ' ≤ 0 nên bật tiếp ' + NAME[b] : ' > 0 nên dừng bật'}.`,
+      );
+    } else if (upper && !askedUpper) {
+      askedUpper = true;
+      attachPredict(
+        steps,
+        `Nửa trên, xét điểm ${NAME[i]}; hai đỉnh cuối của h là ${tail}. Điểm nào bị loại khỏi h ở bước kế?`,
+        NAME[b],
+        [NAME[a], NAME[i], `Không điểm nào: thêm ${NAME[i]}`],
+        1,
+        c === 0
+          ? `${triple}: ${NAME[b]} nằm ngay trên đoạn ${NAME[a]}${NAME[i]}, mà code dùng <= 0 ` +
+              'nên vẫn bật dù vừa được thêm.'
+          : `${triple} ≤ 0: ${NAME[b]} nằm dưới đường ` +
               `${NAME[a]}${NAME[i]}, nên bị bật dù vừa được thêm.`,
-          );
-        }
-        lastCross = c;
-        h.pop();
-        processed.add(b);
-      }
-      const prev = h.length > 0 ? h[h.length - 1] : -1;
-      h.push(i);
-      processed.add(i);
-      extraNode = { [NAME[i]]: 'active' };
-      extraEdge = prev >= 0 ? { [eid(prev, i)]: 'active' } : {};
-      stackState = { [h.length - 1]: 'new' };
-      vars = { i: NAME[i], k: String(h.length) };
-      if (okCross !== null) vars.cross = String(okCross);
-      let why: string;
-      if (prev < 0) why = `Chuỗi rỗng: thêm điểm đầu tiên ${fmt(i)}.`;
-      else if (okCross !== null) {
-        const a = h[h.length - 3];
-        why =
-          `cross(${NAME[a]}, ${NAME[prev]}, ${NAME[i]}) = ${okCross} > 0: đi ${NAME[a]} → ${NAME[prev]} → ` +
-          `${NAME[i]} là quay trái, nên giữ ${NAME[prev]} và thêm ${fmt(i)} (k = ${h.length}).`;
-      } else if (upper) {
-        why =
-          `k < t nên không được bật thêm, vì h chỉ còn các điểm của nửa dưới. Thêm ${fmt(i)}, ` +
-          `nối ${NAME[prev]}${NAME[i]} (k = ${h.length}).`;
-      } else {
-        why =
-          `h mới có 1 điểm (${NAME[prev]}), chưa đủ ba điểm để xét hướng quay. ` +
-          `Thêm ${fmt(i)} (k = ${h.length}).`;
-      }
-      snap(pushLine, why);
+      );
     }
+    lastCross = c;
+    processed.add(b);
   };
 
-  pass(Array.from({ length: N }, (_, i) => i), 2, false);
-  const lowerCount = h.length;
-  const t = lowerCount + 1;
-  extraNode = {};
-  extraEdge = {};
-  stackState = {};
-  vars = { k: String(lowerCount), t: String(t) };
-  snap(
-    L('for (int i = n - 2, t = k + 1;'),
-    `Nửa dưới xong: ${h.map((v) => NAME[v]).join(' → ')} (k = ${lowerCount}). Nửa trên đi từ ` +
-      `${NAME[N - 2]} về A, với t = k + 1 = ${t}. Chỉ bật điểm khi k ≥ t, để không phá nửa dưới đã chốt.`,
-  );
-  pass(Array.from({ length: N - 1 }, (_, i) => N - 2 - i), t, true);
+  // Vừa thêm i vào h (h đã có i ở cuối).
+  const onPush = (prev: number, i: number, okCross: number | null, upper: boolean) => {
+    popsThisI = 0;
+    lastCross = 0;
+    processed.add(i);
+    extraNode = { [NAME[i]]: 'active' };
+    extraEdge = {};
+    if (prev >= 0) paint(extraEdge, prev, i, 'active');
+    stackState = { [h.length - 1]: 'new' };
+    vars = { i: NAME[i], k: String(h.length) };
+    if (okCross !== null) vars.cross = String(okCross);
+    let why: string;
+    if (prev < 0) why = `Chuỗi rỗng: thêm điểm đầu tiên ${fmt(i)}.`;
+    else if (okCross !== null) {
+      const a = h[h.length - 3];
+      why =
+        `cross(${NAME[a]}, ${NAME[prev]}, ${NAME[i]}) = ${okCross} > 0: đi ${NAME[a]} → ${NAME[prev]} → ` +
+        `${NAME[i]} là quay trái, nên giữ ${NAME[prev]} và thêm ${fmt(i)} (k = ${h.length}).`;
+    } else if (upper) {
+      why =
+        `k < t nên không được bật thêm, vì h chỉ còn các điểm của nửa dưới. Thêm ${fmt(i)}, ` +
+        `nối ${NAME[prev]}${NAME[i]} (k = ${h.length}).`;
+    } else {
+      why =
+        `h mới có 1 điểm (${NAME[prev]}), chưa đủ ba điểm để xét hướng quay. ` +
+        `Thêm ${fmt(i)} (k = ${h.length}).`;
+    }
+    snap(lines2(upper).pushLine, why);
+  };
+
+  // Nửa dưới xong: t = k + 1 cho nửa trên.
+  const onMid = (lowerCount: number) => {
+    const t = lowerCount + 1;
+    extraNode = {};
+    extraEdge = {};
+    stackState = {};
+    vars = { k: String(lowerCount), t: String(t) };
+    snap(
+      L('for (int i = n - 2, t = k + 1;'),
+      `Nửa dưới xong: ${h.map((v) => NAME[v]).join(' → ')} (k = ${lowerCount}). Nửa trên đi từ ` +
+        `${NAME[N - 2]} về A, với t = k + 1 = ${t}. Chỉ bật điểm khi k ≥ t, để không phá nửa dưới đã chốt.`,
+    );
+  };
+
+  monotoneChain(PTS, h, { pop: onPop, push: onPush, mid: onMid });
 
   // h.resize(k - 1): bỏ bản sao của A ở cuối.
   extraNode = {};
@@ -485,7 +553,16 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
   h.pop();
   stackState = {};
   final = true;
-  const inner = Array.from({ length: N }, (_, i) => i).filter((i) => !h.includes(i));
+  // Điểm không phải đỉnh: nằm đúng trên một cạnh bao lồi (bị bỏ vì code dùng <= 0)
+  // hoặc nằm hẳn bên trong.
+  const notHull = Array.from({ length: N }, (_, i) => i).filter((i) => !h.includes(i));
+  const onEdge = (c: number): boolean =>
+    h.some((u, k) => {
+      const ids = pieces(u, h[(k + 1) % h.length]);
+      return ids.length > 1 && ids.some((id) => id.split('-').includes(NAME[c]));
+    });
+  const border = notHull.filter(onEdge);
+  const inner = notHull.filter((i) => !onEdge(i));
   let area2 = 0;
   for (let k = 0; k < h.length; k++) {
     const p = PTS[h[k]];
@@ -493,21 +570,28 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
     area2 += p.x * q.y - p.y * q.x;
   }
   vars = { k: String(h.length) };
+  const names = (ids: number[]): string => ids.map((v) => NAME[v]).join(', ');
   const insideText =
     inner.length === 0
-      ? 'Không có điểm nào nằm bên trong.'
-      : `${inner.length === 1 ? 'Điểm' : 'Các điểm'} ${inner.map((v) => NAME[v]).join(', ')} nằm bên trong.`;
-  const summary =
+      ? border.length === 0
+        ? 'Không có điểm nào nằm bên trong.'
+        : ''
+      : `${inner.length === 1 ? 'Điểm' : 'Các điểm'} ${names(inner)} nằm bên trong.`;
+  const borderText =
+    border.length === 0
+      ? ''
+      : `${names(border)} nằm trên cạnh nhưng không là đỉnh vì code dùng <= 0.`;
+  const head =
     `Bao lồi theo chiều ngược kim đồng hồ: ${h.map((v) => NAME[v]).join(' → ')} (${h.length} đỉnh). ` +
-    `${insideText} Diện tích tính bằng công thức ` +
-    `shoelace là ${area2}/2 = ${String(area2 / 2).replace('.', ',')}. Độ phức tạp O(n log n) do bước ` +
-    'sắp xếp';
-  // Bao lồi nhiều đỉnh làm lời dẫn dài: khi đó bỏ ý phụ về số lần vào ra của mỗi điểm.
-  const tail = '; mỗi điểm vào và ra khỏi h tối đa hai lần.';
-  snap(
-    L('return h;'),
-    summary.length + tail.length <= VIZ_LIMITS.stepDescMax ? summary + tail : `${summary}.`,
-  );
+    [insideText, borderText].filter(Boolean).join(' ');
+  const area = `${head} Diện tích tính bằng công thức shoelace là ${area2}/2 = ${String(area2 / 2).replace('.', ',')}.`;
+  // Bao lồi nhiều đỉnh làm lời dẫn dài: khi đó bỏ dần các ý phụ ở cuối.
+  const options = [
+    `${area} Độ phức tạp O(n log n) do bước sắp xếp; mỗi điểm vào và ra khỏi h tối đa hai lần.`,
+    `${area} Độ phức tạp O(n log n) do bước sắp xếp.`,
+    area,
+  ];
+  snap(L('return h;'), options.find((s) => s.length <= VIZ_LIMITS.stepDescMax) ?? options[2]);
   return steps;
 }
 
