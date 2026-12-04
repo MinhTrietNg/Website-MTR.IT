@@ -6,7 +6,9 @@ import type {
   StructureItem,
   TraceStep,
 } from '../types';
+import type { VizInputSpec, VizInputValues } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt, inputList } from '../customInput';
 
 const code = `// Min của mọi cửa sổ độ dài k trên a[0..n-1] trong O(n)
 vector<int> slidingMin(const vector<int>& a, int k) {
@@ -29,8 +31,47 @@ vector<int> slidingMin(const vector<int>& a, int k) {
 }
 // Max cửa sổ: đổi điều kiện bật cuối thành a[dq.back()] <= a[i]`;
 
-const A = [4, 2, 12, 3, 8, 5, 7, 1, 6, 9];
-const K = 3;
+const SAMPLE_A = [4, 2, 12, 3, 8, 5, 7, 1, 6, 9];
+const SAMPLE_K = 3;
+
+/** Ô nhập "Dữ liệu của em": dãy a và độ dài cửa sổ k. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Dãy a',
+      kind: 'int-list',
+      default: SAMPLE_A,
+      min: 0,
+      max: 99,
+      minLength: 2,
+      maxLength: 12,
+      hint: '2 đến 12 số từ 0 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+    {
+      id: 'k',
+      label: 'Độ dài cửa sổ k',
+      kind: 'int',
+      default: SAMPLE_K,
+      min: 1,
+      max: 12,
+      rangeWhy: 'vì cửa sổ có ít nhất 1 phần tử và dãy a dài nhiều nhất 12',
+      hint: 'Từ 1 tới n (số phần tử của a).',
+    },
+  ],
+  check: (v) => {
+    const { a, k } = v;
+    if (!Array.isArray(a) || typeof k !== 'number' || k <= a.length) return [];
+    return [
+      {
+        field: 'k',
+        message:
+          `k phải ≤ n = ${a.length} vì a chỉ có ${a.length} phần tử, ` +
+          `không có cửa sổ nào đủ ${k} phần tử.`,
+      },
+    ];
+  },
+};
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -64,7 +105,9 @@ interface Marks {
   window?: boolean;
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputList(data, 'a', SAMPLE_A);
+  const K = inputInt(data, 'k', SAMPLE_K);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -337,6 +380,7 @@ const monotonicQueue: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

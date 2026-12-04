@@ -7,7 +7,10 @@ import type {
   StructureView,
   TraceStep,
   VizGraph,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
+import { inputInt, inputList } from '../customInput';
 
 const code = `// Max-heap trên mảng, gốc ở h[1]; con của i là 2i và 2i+1
 int h[N], sz = 0;
@@ -43,8 +46,58 @@ int main() {
 
 /** Số ô tối đa của heap trong ví dụ (vị trí 1..CAP). */
 const CAP = 6;
-const INPUT = [4, 7, 2, 9, 5, 8];
-const POPS = 3;
+const SAMPLE_XS = [4, 7, 2, 9, 5, 8];
+const SAMPLE_POPS = 3;
+
+/** Ô nhập "Dữ liệu của em": các số lần lượt push và số lần pop sau đó. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'xs',
+      label: 'Các số lần lượt push',
+      kind: 'int-list',
+      default: SAMPLE_XS,
+      min: 0,
+      max: 99,
+      rangeWhy: 'vì nhãn cạnh mỗi nút của cây chỉ đủ chỗ cho hai chữ số',
+      minLength: 2,
+      maxLength: CAP,
+      lengthWhy: `vì cây vẽ sẵn ${CAP} nút (ba tầng), và cần ít nhất 2 số để có một lần so sánh`,
+      hint: `2 đến ${CAP} số từ 0 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.`,
+    },
+    {
+      id: 'pops',
+      label: 'Số lần pop',
+      kind: 'int',
+      default: SAMPLE_POPS,
+      min: 1,
+      max: CAP,
+      rangeWhy: `vì heap chứa nhiều nhất ${CAP} số`,
+      hint: 'Từ 1 tới số lượng số đã push.',
+    },
+  ],
+  check: (v) => {
+    const { xs, pops } = v;
+    if (!Array.isArray(xs) || typeof pops !== 'number' || pops <= xs.length) return [];
+    return [
+      {
+        field: 'pops',
+        message:
+          `Số lần pop phải ≤ ${xs.length} vì heap chỉ có ${xs.length} số; ` +
+          'pop trên heap rỗng là lỗi (code không kiểm sz > 0).',
+      },
+    ];
+  },
+};
+
+/** Khung code khi chạy với dữ liệu của em: hàm main dùng đúng dãy và số lần pop đã nhập. */
+function codeFor(data: VizInputValues): string {
+  const xs = inputList(data, 'xs', SAMPLE_XS);
+  const pops = inputInt(data, 'pops', SAMPLE_POPS);
+  return code
+    .replace(`{${SAMPLE_XS.join(', ')}}`, `{${xs.join(', ')}}`)
+    .replace(`t < ${SAMPLE_POPS};`, `t < ${pops};`);
+}
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -98,7 +151,9 @@ interface Marks {
   edge?: { child: number; state: EdgeState };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const INPUT = inputList(data, 'xs', SAMPLE_XS);
+  const POPS = inputInt(data, 'pops', SAMPLE_POPS);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -282,10 +337,15 @@ function buildTrace(): TraceStep[] {
       { top: String(top) },
     );
     const last = sz;
-    // Ứng viên nhiễu: con lớn hơn của gốc (nhầm "đưa con lớn lên").
+    // Ứng viên nhiễu: con lớn hơn của gốc (nhầm "đưa con lớn lên"). Con nào
+    // chính là lá cuối thì không dùng làm nhiễu, vì đó là đáp án đúng.
     const bigKid = last >= 3 ? (h[3] > h[2] ? 3 : 2) : -1;
-    const bigKidText = bigKid > 0 ? `con lớn hơn h[${bigKid}] = ${h[bigKid]}` : '';
-    const kid2Text = last >= 2 ? `h[2] = ${h[2]}` : '';
+    const bigKidText =
+      bigKid > 0 && bigKid !== last
+        ? `con ${h[2] === h[3] ? '' : 'lớn hơn '}h[${bigKid}] = ${h[bigKid]}`
+        : '';
+    const otherKid = bigKid === 2 ? 3 : 2;
+    const kid2Text = bigKid > 0 && otherKid !== last ? `h[${otherKid}] = ${h[otherKid]}` : '';
     h[1] = h[sz];
     sz--;
     popped.push(top);
@@ -295,7 +355,7 @@ function buildTrace(): TraceStep[] {
         ? `Heap chỉ còn một phần tử nên chỉ cần giảm sz về 0.`
         : `Bỏ gốc đi sẽ để lại một ô trống ở đỉnh cây, nên lấy lá cuối h[${last}] = ${h[1]} đè lên gốc và giảm sz còn ${sz}. ` +
             `Cây vẫn đầy đủ nhưng gốc ${h[1]} có thể nhỏ hơn con, nên cần sift-down.`,
-      { active: 1, swapped: [1, 1], justPopped: true },
+      last === 1 ? { justPopped: true } : { active: 1, swapped: [1, 1], justPopped: true },
       { top: String(top), i: '1' },
     );
     if (t === 0 && bigKid > 0) {
@@ -303,7 +363,7 @@ function buildTrace(): TraceStep[] {
         steps[steps.length - 1],
         `pop() lấy gốc \`${top}\` ra. Phần tử nào được đưa lên gốc \`h[1]\`?`,
         `lá cuối h[${last}] = ${h[1]}`,
-        [bigKidText, kid2Text],
+        [bigKidText, kid2Text].filter((w) => w !== ''),
         1,
         `Đưa lá cuối h[${last}] lên gốc rồi giảm sz thì cây vẫn đầy đủ từ trái ` +
           'sang phải; sau đó mới sift-down.',
@@ -311,6 +371,15 @@ function buildTrace(): TraceStep[] {
     }
     let i = 1;
     while (true) {
+      if (sz === 0) {
+        snap(
+          L('while (2 * i <= sz)'),
+          `Heap đã rỗng (sz = 0) nên không có gì để sift-down. Trả về ${top}.`,
+          {},
+          { top: String(top), i: '1' },
+        );
+        break;
+      }
       if (2 * i > sz) {
         snap(
           L('while (2 * i <= sz)'),
@@ -394,8 +463,13 @@ function buildTrace(): TraceStep[] {
   const rest = h.slice(1, sz + 1);
   snap(
     L('return top'),
-    `Kết thúc: ba lần pop() in ra ${popped.join(' ')} theo thứ tự giảm dần, đúng như priority_queue<int>. ` +
-      `Heap còn ${sz} phần tử h[1..${sz}] = [${rest.join(', ')}], gốc ${h[1]} là lớn nhất. ` +
+    (POPS === 1
+      ? `Kết thúc: pop() in ra ${popped[0]}, phần tử lớn nhất, đúng như priority_queue<int>. `
+      : `Kết thúc: ${POPS === 3 ? 'ba' : POPS} lần pop() in ra ${popped.join(' ')} theo thứ tự ` +
+        `${new Set(popped).size === popped.length ? 'giảm dần' : 'không tăng'}, đúng như priority_queue<int>. `) +
+      (sz > 0
+        ? `Heap còn ${sz} phần tử h[1..${sz}] = [${rest.join(', ')}], gốc ${h[1]} là lớn nhất. `
+        : 'Heap đã rỗng (sz = 0). ') +
       'Mỗi push/pop chỉ đi một đường từ lá tới gốc nên tốn O(log n).',
     {},
     {},
@@ -408,6 +482,8 @@ const heap: AlgorithmVisualization = {
   title: 'Hàng đợi ưu tiên (priority_queue) và heap',
   code,
   graph,
+  input,
+  codeFor,
   legend: [
     { kind: 'node', state: 'active', label: 'Phần tử đang di chuyển (i)' },
     { kind: 'node', state: 'frontier', label: 'Đang so sánh' },

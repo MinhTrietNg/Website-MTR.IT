@@ -27,9 +27,15 @@ import type {
 /** Đúng các mô phỏng được bật nhập dữ liệu. */
 const WITH_INPUT = [
   'arrays',
+  'arrays-2d',
   'binary-search',
+  'heap',
+  'interval-dp',
+  'kmp',
   'knapsack',
+  'lcs-edit-distance',
   'lis',
+  'monotonic-queue',
   'monotonic-stack',
   'prefix-sums',
   'sieve',
@@ -479,6 +485,14 @@ function predictAnswerIssues(steps: readonly TraceStep[]): string[] {
   return issues;
 }
 
+/** Chạy mô phỏng với chuỗi nhập cho trước (phải hợp lệ). */
+function runWith(viz: AlgorithmVisualization, raw: Record<string, string>): TraceStep[] {
+  const spec = viz.input as VizInputSpec;
+  const r = validateInput(spec, { ...defaultRaw(spec), ...raw });
+  expect(r.errors, JSON.stringify(raw)).toEqual({});
+  return viz.buildTrace(r.values);
+}
+
 describe('mô phỏng có "Dữ liệu của em"', () => {
   const vizs = new Map<string, AlgorithmVisualization>();
   beforeAll(async () => {
@@ -504,6 +518,117 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     expect(Object.keys(bad).sort()).toEqual(['W', 'w']);
     expect(bad.w).not.toMatch(/dấu trừ/);
     expect(bad.W).not.toMatch(/dấu trừ/);
+  });
+
+  it('kmp: tìm đúng mọi vị trí, kể cả chồng nhau và khi không có', () => {
+    const viz = vizs.get('kmp') as AlgorithmVisualization;
+    const found = (t: string, p: string) => {
+      const steps = runWith(viz, { t, p });
+      return {
+        res: steps[steps.length - 1].structures[0].items.map((x) => x.label),
+        last: steps[steps.length - 1].description,
+        cols: steps[0].board?.rows[0].cells.length,
+      };
+    };
+    expect(found('abababca', 'aba')).toMatchObject({ res: ['0', '2'], cols: 8 });
+    expect(found('abcabcab', 'cab').res).toEqual(['2', '5']);
+    expect(found('aaaa', 'aa').res).toEqual(['0', '1', '2']);
+    const none = found('aaaa', 'b');
+    expect(none.res).toEqual([]);
+    expect(none.last).toMatch(/không xuất hiện/);
+    expect(viz.codeFor?.({ t: 'aaaa', p: 'b' })).toContain('kmpSearch("aaaa", "b")');
+    const spec = viz.input as VizInputSpec;
+    expect(validateInput(spec, { t: 'ab', p: 'abc' }).errors.p).toMatch(
+      /Mẫu p \(3 ký tự\) phải không dài hơn văn bản t \(2 ký tự\)/,
+    );
+    expect(validateInput(spec, { t: 'a b', p: 'a' }).errors.t).toMatch(/dấu cách/);
+  });
+
+  it('lcs-edit-distance: độ dài và xâu con chung đúng, kể cả khi không có ký tự chung', () => {
+    const viz = vizs.get('lcs-edit-distance') as AlgorithmVisualization;
+    const last = (a: string, b: string) => {
+      const steps = runWith(viz, { a, b });
+      return steps[steps.length - 1];
+    };
+    expect(last('AGGTAB', 'GXTXAYB').variables).toMatchObject({ res: '"GTAB"', 'dp[n][m]': '4' });
+    const none = last('ABC', 'XYZ');
+    expect(none.variables).toMatchObject({ res: '""', 'dp[n][m]': '0' });
+    expect(none.description).toMatch(/LCS dài 0/);
+    expect(viz.codeFor?.({ a: 'ABC', b: 'XYZ' }).split('\n')[0]).toContain('a = "ABC" (hàng), b = "XYZ"');
+  });
+
+  it('heap: pop ra theo thứ tự không tăng, pop hết thì heap rỗng', () => {
+    const viz = vizs.get('heap') as AlgorithmVisualization;
+    const steps = runWith(viz, { xs: '5 1 5 9', pops: '4' });
+    const end = steps[steps.length - 1];
+    expect(end.structures[0].items.map((x) => x.label)).toEqual(['9', '5', '5', '1']);
+    expect(end.description).toMatch(/4 lần pop\(\) in ra 9 5 5 1 theo thứ tự không tăng/);
+    expect(end.description).toMatch(/Heap đã rỗng/);
+    expect(steps.some((s) => /undefined|NaN/.test(s.description))).toBe(false);
+    const code = viz.codeFor?.({ xs: [5, 1, 5, 9], pops: 4 }) ?? '';
+    expect(code).toContain('for (int x : {5, 1, 5, 9}) push(x);');
+    expect(code).toContain('t < 4;');
+    const spec = viz.input as VizInputSpec;
+    expect(validateInput(spec, { xs: '1 2', pops: '3' }).errors.pops).toMatch(/Số lần pop phải ≤ 2/);
+  });
+
+  it('interval-dp: chi phí gộp nhỏ nhất đúng với dãy nhập', () => {
+    const viz = vizs.get('interval-dp') as AlgorithmVisualization;
+    const ans = (a: string) => {
+      const steps = runWith(viz, { a });
+      return steps[steps.length - 1].variables?.ans;
+    };
+    expect(ans('1 2 3')).toBe('9');
+    expect(ans('4 4')).toBe('8');
+    expect(ans('6 4 4 6')).toBe('40');
+  });
+
+  it('monotonic-queue: min từng cửa sổ đúng với k = 1, k = n và k ở giữa', () => {
+    const viz = vizs.get('monotonic-queue') as AlgorithmVisualization;
+    const mins = (a: string, k: string) => {
+      const steps = runWith(viz, { a, k });
+      return steps[steps.length - 1].board?.rows[2].cells.map((c) => c.value).filter(Boolean);
+    };
+    expect(mins('3 1 2', '1')).toEqual(['3', '1', '2']);
+    expect(mins('3 1 2', '3')).toEqual(['1']);
+    expect(mins('5 5 4 6 7', '2')).toEqual(['5', '4', '4', '6']);
+    const spec = viz.input as VizInputSpec;
+    expect(validateInput(spec, { a: '1 2', k: '3' }).errors.k).toMatch(/k phải ≤ n = 2/);
+  });
+
+  it('arrays-2d: tổng từng hàng và hàng lớn nhất đúng, code in đúng bảng đã nhập', () => {
+    const viz = vizs.get('arrays-2d') as AlgorithmVisualization;
+    const steps = runWith(viz, { a: '1 2 3 4\n9 9 9 9\n9 9 9 9' });
+    const screen = steps[steps.length - 1].structures[0].items.map((x) => x.label);
+    // Hai hàng bằng nhau: code dùng > nên giữ hàng gặp trước.
+    expect(screen).toEqual(['Hang 0: 10', 'Hang 1: 36', 'Hang 2: 36', 'Hang lon nhat: 1']);
+    // Hàng nhập trùng một hàng mẫu vẫn được in đúng chỗ.
+    const code = viz.codeFor?.({ a: [5, 9, 2, 6, 5, 3, 5, 8, 0, 0, 0, 0] }) ?? '';
+    expect(code).toContain('int a[3][4] = {{5, 9, 2, 6},');
+    expect(code).toContain('{5, 3, 5, 8},');
+    expect(code).toContain('{0, 0, 0, 0}};');
+    const spec = viz.input as VizInputSpec;
+    expect(validateInput(spec, { a: '1 2 3 4\n5 6 7\n1 1 1 1' }).errors.a).toBe(
+      'Hàng thứ 2 có 3 số, nhưng mỗi hàng cần đúng 4 số.',
+    );
+    expect(validateInput(spec, { a: '1 2 3 4\n5 6 7 8' }).errors.a).toMatch(
+      /Cần đúng 3 hàng vì code khai báo int a\[3\]\[4\]/,
+    );
+  });
+
+  it('prefix-sums: lưới và truy vấn 2D của em, kể cả truy vấn chạm cột 1', () => {
+    const viz = vizs.get('prefix-sums') as AlgorithmVisualization;
+    const grid = Array.from({ length: 6 }, (_, i) =>
+      Array.from({ length: 6 }, (_, j) => (i + j) % 10).join(' '),
+    ).join('\n');
+    const steps = runWith(viz, { g: grid, q: '2 1 3 2' });
+    // Hàng 2..3, cột 1..2 của lưới (i + j) % 10 (đếm từ 0): 1 + 2 + 2 + 3 = 8.
+    expect(steps.some((s) => /Kết quả truy vấn hai chiều 1 là 8\./.test(s.description))).toBe(true);
+    expect(steps.some((s) => /đến 0|undefined|NaN/.test(s.description))).toBe(false);
+    const spec = viz.input as VizInputSpec;
+    const bad = validateInput(spec, { ...defaultRaw(spec), q: '3 1 2 2' }).errors;
+    expect(bad.q).toMatch(/x1 phải ≤ x2/);
+    expect(validateInput(spec, { ...defaultRaw(spec), q: '1 1 2' }).errors.q).toMatch(/Cần đúng 4 số/);
   });
 
   for (const id of WITH_INPUT) {
