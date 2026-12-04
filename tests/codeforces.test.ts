@@ -6,6 +6,7 @@ import {
   clearHandle,
   codeforcesProblems,
   createSingleFlight,
+  describeForget,
   describeSync,
   fetchAccepted,
   matchSolved,
@@ -13,6 +14,7 @@ import {
   parseUserStatus,
   problemKeyFromUrl,
   readHandle,
+  removeSynced,
   syncFailureMessage,
   syncSolved,
   userStatusUrl,
@@ -248,10 +250,12 @@ describe('tra bài nộp bằng fetch giả', () => {
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
     });
+    expect(calls[0].init.redirect).toBe('error');
     expect(Object.keys(calls[0].init).sort()).toEqual([
       'cache',
       'credentials',
       'method',
+      'redirect',
       'referrerPolicy',
       'signal',
     ]);
@@ -386,6 +390,22 @@ describe('tra bài nộp bằng fetch giả', () => {
     expect(out.ok && [...out.accepted].sort()).toEqual(['1472/E', '4/A', '958/E2']);
   });
 
+  it('không có luồng: trần tính theo byte, không theo số ký tự', async () => {
+    const body = JSON.stringify({ status: 'OK', result: [], comment: 'ếếếếếếếếếế' });
+    const bytes = new TextEncoder().encode(body).byteLength;
+    expect(bytes).toBeGreaterThan(body.length);
+    const over = await fetchAccepted('tourist', {
+      fetchImpl: fakeFetch(200, body).impl,
+      maxBytes: bytes - 1,
+    });
+    expect(over).toEqual({ ok: false, error: 'too-large' });
+    const fit = await fetchAccepted('tourist', {
+      fetchImpl: fakeFetch(200, body).impl,
+      maxBytes: bytes,
+    });
+    expect(fit.ok).toBe(true);
+  });
+
   it('không có luồng: thân quá dài vẫn bị từ chối', async () => {
     const out = await fetchAccepted('tourist', {
       fetchImpl: fakeFetch(200, JSON.stringify(OK_BODY)).impl,
@@ -484,6 +504,49 @@ describe('khớp bài và hợp nhất vào tiến độ', () => {
     // Lần đồng bộ sau không khớp bài nào cũng không làm mất gì.
     mergeSolved(store, [], 6_000);
     expect(store.list('solvedProblems')).toHaveLength(3);
+  });
+
+  it('gỡ handle: bỏ dấu do đồng bộ tạo ra, giữ dấu học sinh tự tích', () => {
+    const store = newStore();
+    const manual = {
+      subjectId: 'algo-basics',
+      problemId: 'codeforces-816B',
+      via: 'manual' as const,
+      solvedAt: 100,
+    };
+    const manualMatched = { ...manual, problemId: 'codeforces-1472E' };
+    store.put('solvedProblems', 'algo-basics/codeforces-816B', manual);
+    store.put('solvedProblems', 'algo-basics/codeforces-1472E', manualMatched);
+    // Handle gõ nhầm: thêm một dấu `codeforces` (958E2), còn 1472E đã có dấu tự tích.
+    mergeSolved(store, matchSolved(accepted, SITE), 5_000);
+    expect(store.list('solvedProblems')).toHaveLength(3);
+
+    expect(removeSynced(store)).toBe(1);
+    expect(store.list('solvedProblems').map((r) => r.data)).toEqual([
+      manualMatched,
+      manual,
+    ]);
+    // Gỡ lần nữa không còn gì để gỡ.
+    expect(removeSynced(store)).toBe(0);
+    expect(describeForget(1)).toMatch(/bỏ 1 dấu lấy từ Codeforces/);
+    expect(describeForget(0)).toBe('Đã gỡ handle khỏi máy này.');
+  });
+
+  it('gỡ rồi nối lại handle của mình: dấu được đánh lại; việc gỡ lan qua sao lưu', () => {
+    const store = newStore();
+    mergeSolved(store, matchSolved(accepted, SITE), 5_000);
+    const other = new LocalStore({ storage: new MemoryStorage(), clientId: 'c2' });
+    importBackup(other, exportBackup(store));
+    expect(other.list('solvedProblems')).toHaveLength(2);
+
+    expect(removeSynced(store)).toBe(2);
+    expect(store.list('solvedProblems')).toEqual([]);
+    importBackup(other, exportBackup(store));
+    expect(other.list('solvedProblems')).toEqual([]);
+
+    const again = mergeSolved(store, matchSolved(accepted, SITE), 9_000);
+    expect(again.added).toHaveLength(2);
+    expect(store.list('solvedProblems')).toHaveLength(2);
   });
 
   it('đồng bộ lỗi thì kho không đổi', async () => {

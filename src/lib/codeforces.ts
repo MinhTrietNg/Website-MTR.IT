@@ -3,11 +3,18 @@
  * với bài luyện của trang và hợp nhất vào kho "bài đã qua".
  *
  * Không đụng DOM; hàm gọi mạng nhận `fetch` qua tham số để test bằng dữ liệu
- * giả. Thứ duy nhất rời khỏi máy là handle, gửi tới đúng một địa chỉ
- * (`CF_USER_STATUS_ENDPOINT`), không kèm cookie hay địa chỉ trang đang mở.
+ * giả.
+ *
+ * Dữ liệu duy nhất trang chủ động gửi đi là handle, tới đúng một địa chỉ
+ * (`CF_USER_STATUS_ENDPOINT`), không kèm cookie, không kèm `Referer` (đường
+ * dẫn trang đang mở) và không đi theo chuyển hướng. Vì là yêu cầu khác nguồn,
+ * trình duyệt vẫn tự kèm tiêu đề `Origin` (tên miền của trang), và Codeforces
+ * thấy địa chỉ IP cùng loại trình duyệt như mọi lần truy cập web; phần này
+ * trang không tắt được.
  */
 import {
   solvedProblemId,
+  type LiveRecord,
   type SolvedProblem,
   type StorageLike,
 } from '@/lib/store';
@@ -170,7 +177,8 @@ export function cfErrorMessage(kind: CfErrorKind, handle: string): string {
       );
     case 'bad-response':
       return (
-        'Codeforces trả về dữ liệu trang không đọc được (có thể bên đó đang bảo trì). ' +
+        'Codeforces trả về dữ liệu mà trang này không đọc được (có thể bên đó đang ' +
+        'bảo trì). ' +
         'Em thử lại sau.'
       );
     case 'api-error':
@@ -260,6 +268,7 @@ export type FetchLike = (
     credentials: 'omit';
     referrerPolicy: 'no-referrer';
     cache: 'no-store';
+    redirect: 'error';
   },
 ) => Promise<FetchResponseLike>;
 
@@ -312,7 +321,7 @@ async function readCapped(
   if (!reader) {
     // Môi trường không có luồng: chỉ kiểm được sau khi đã đọc xong.
     const text = await res.text();
-    return text.length > maxBytes ? null : text;
+    return new TextEncoder().encode(text).byteLength > maxBytes ? null : text;
   }
   const decoder = new TextDecoder();
   let size = 0;
@@ -369,6 +378,8 @@ export async function fetchAccepted(
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       cache: 'no-store',
+      // Bị chuyển hướng thì dừng (thành lỗi mạng), để handle không đi tới nơi khác.
+      redirect: 'error',
     });
     const body = await readCapped(res, options.maxBytes ?? CF_MAX_BYTES, controller);
     return { done: true, status: res.status, body };
@@ -453,6 +464,10 @@ export interface SolvedMerge<P> {
  * đã có dấu (học sinh tự tích hay lần đồng bộ trước) được giữ nguyên, kể cả
  * khi lần này Codeforces không còn liệt kê bài đó.
  *
+ * Bài có dấu đã bị gỡ (bản ghi xóa mềm) được coi như chưa có dấu: nếu
+ * Codeforces vẫn báo đã nộp đúng thì lần đồng bộ này đánh dấu lại. Đây là
+ * chủ ý, để gỡ handle nhầm rồi nối lại handle của mình vẫn nhận đủ dấu.
+ *
  * Raises
  * ------
  * Error
@@ -483,6 +498,45 @@ export function mergeSolved<P extends SiteProblem>(
     added.push(p);
   }
   return { added, kept };
+}
+
+/** Phần của kho mà việc gỡ dấu cần. */
+export interface SyncedStoreLike {
+  list(name: 'solvedProblems'): Array<LiveRecord<SolvedProblem>>;
+  remove(name: 'solvedProblems', id: string): boolean;
+}
+
+/**
+ * Gỡ mọi dấu do đồng bộ Codeforces tạo ra (`via: 'codeforces'`), dùng khi gỡ
+ * handle để dấu lấy từ một handle gõ nhầm không ở lại. Dấu học sinh tự tích
+ * (`via: 'manual'`) không bị đụng tới.
+ *
+ * Returns
+ * -------
+ * int
+ *     Số dấu đã gỡ.
+ *
+ * Raises
+ * ------
+ * Error
+ *     Kho không ghi được; các dấu gỡ trước đó vẫn đã gỡ.
+ */
+export function removeSynced(store: SyncedStoreLike): number {
+  let removed = 0;
+  for (const rec of store.list('solvedProblems')) {
+    if (rec.data.via !== 'codeforces') continue;
+    if (store.remove('solvedProblems', rec.id)) removed += 1;
+  }
+  return removed;
+}
+
+/** Câu báo sau khi gỡ handle. */
+export function describeForget(removed: number): string {
+  if (removed === 0) return 'Đã gỡ handle khỏi máy này.';
+  return (
+    `Đã gỡ handle khỏi máy này và bỏ ${removed} dấu lấy từ Codeforces. ` +
+    'Dấu em tự đánh không đổi.'
+  );
 }
 
 /**
@@ -584,7 +638,12 @@ export function syncFailureMessage(reason: SyncFailure, handle: string): string 
       'Em kiểm tra mạng rồi tải lại trang.'
     );
   }
-  if (reason === 'store') return 'Không ghi được kết quả vào dữ liệu trên máy này.';
+  if (reason === 'store') {
+    return (
+      'Không ghi được hết kết quả vào dữ liệu trên máy này; có thể một số bài đã ' +
+      'kịp đánh dấu.'
+    );
+  }
   return cfErrorMessage(reason, handle);
 }
 
