@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BackupPanel from '@/components/progress/BackupPanel';
+import CodeforcesSync from '@/components/progress/CodeforcesSync';
 import MistakeLog from '@/components/progress/MistakeLog';
 import { getTopicIndex, topicHref } from '@/components/progress/topicIndex';
 import { useAllProgress } from '@/lib/progress';
@@ -44,7 +45,8 @@ function Bar({ percent }: { percent: number }) {
 
 /**
  * Trang "Tiến độ của tôi": tiến độ theo chuyên đề, kết quả câu hỏi cuối bài,
- * sổ lỗi cá nhân và sao lưu. Mọi dữ liệu nằm trên máy người học.
+ * bài luyện đã qua (nối handle Codeforces), sổ lỗi cá nhân và sao lưu. Mọi dữ
+ * liệu nằm trên máy người học.
  */
 export default function ProgressPage() {
   const store = useMemo(() => getLocalStore(), []);
@@ -198,6 +200,13 @@ export default function ProgressPage() {
             )}
           </>
         )}
+      </section>
+
+      <section className="pp-section" aria-labelledby="pp-cf">
+        <h2 id="pp-cf" className="pp-h2">
+          Bài luyện trên Codeforces
+        </h2>
+        <CodeforcesSync store={store} index={index} version={version} onChange={refresh} />
       </section>
 
       <section className="pp-section" aria-labelledby="pp-log">
