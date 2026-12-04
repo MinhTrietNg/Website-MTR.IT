@@ -3,15 +3,13 @@ import { Link } from 'react-router-dom';
 import { loadProblems } from '@/content';
 import type { Problem } from '@/content/types';
 import {
-  cfErrorMessage,
   checkHandle,
   clearHandle,
-  codeforcesProblems,
+  createSingleFlight,
   describeSync,
-  fetchAccepted,
-  matchSolved,
-  mergeSolved,
   readHandle,
+  syncFailureMessage,
+  syncSolved,
   writeHandle,
 } from '@/lib/codeforces';
 import {
@@ -80,6 +78,7 @@ export default function CodeforcesSync({
     () => new Map(),
   );
   const inputRef = useRef<HTMLInputElement>(null);
+  const runOnce = useMemo(() => createSingleFlight(), []);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -119,9 +118,8 @@ export default function CodeforcesSync({
 
   const fail = (text: string) => setMessage({ tone: 'error', text: `${text} ${KEEP}` });
 
-  const sync = async (e: FormEvent) => {
+  const sync = (e: FormEvent) => {
     e.preventDefault();
-    if (busy) return;
     const check = checkHandle(value);
     if (!check.ok) {
       setMessage({ tone: 'error', text: check.message });
@@ -133,34 +131,31 @@ export default function CodeforcesSync({
       return;
     }
     const handle = check.handle;
-    setValue(handle);
-    setBusy(true);
-    setMessage(null);
-    try {
-      const status = await fetchAccepted(handle);
-      if (!alive.current) return;
-      if (!status.ok) {
-        fail(cfErrorMessage(status.error, handle));
-        return;
-      }
-      // Chỉ lưu handle mà Codeforces đã nhận, để không nhớ một tên gõ nhầm.
-      writeHandle(storage, handle);
-      setSaved(handle);
-      const all = await loadCatalog(index.subjects.map((s) => s.id));
-      if (!alive.current) return;
-      const total = codeforcesProblems(all).length;
-      const matched = matchSolved(status.accepted, all);
-      const merged = mergeSolved(store, matched, Date.now());
-      setMessage({
-        tone: 'ok',
-        text: describeSync(merged.added.length, matched.length, total),
+    // Chốt nằm ngoài state nên hai lần bấm liền nhau cũng chỉ gửi một yêu cầu.
+    void runOnce(async () => {
+      setValue(handle);
+      setBusy(true);
+      setMessage(null);
+      const out = await syncSolved({
+        handle,
+        loadProblems: () => loadCatalog(index.subjects.map((s) => s.id)),
+        store,
+        // Chỉ lưu handle mà Codeforces đã nhận, để không nhớ một tên gõ nhầm.
+        onAccepted: (h) => {
+          writeHandle(storage, h);
+          if (alive.current) setSaved(h);
+        },
+        now: Date.now,
       });
-      onChange();
-    } catch {
-      if (alive.current) fail('Không ghi được kết quả vào dữ liệu trên máy này.');
-    } finally {
-      if (alive.current) setBusy(false);
-    }
+      if (!alive.current) return;
+      setBusy(false);
+      if (out.ok) {
+        setMessage({ tone: 'ok', text: describeSync(out.added, out.matched, out.total) });
+        onChange();
+      } else {
+        fail(syncFailureMessage(out.reason, handle));
+      }
+    });
   };
 
   const forget = () => {
@@ -180,7 +175,7 @@ export default function CodeforcesSync({
         Nhập handle Codeforces rồi bấm nút: trang tra những bài em đã nộp đúng và đánh
         dấu các bài luyện trùng với bài trên trang. Chỉ thêm dấu, không gỡ dấu nào.
       </p>
-      <form className="pp-cf__form" onSubmit={(e) => void sync(e)} noValidate>
+      <form className="pp-cf__form" onSubmit={sync} noValidate>
         <div className="pp-field">
           <label className="pp-label" htmlFor={`${uid}-handle`}>
             Handle Codeforces
