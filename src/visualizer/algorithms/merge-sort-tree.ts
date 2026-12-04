@@ -1,3 +1,4 @@
+import { inputList, inputTuples, toTuples } from '../customInput';
 import type {
   AlgorithmVisualization,
   BoardCell,
@@ -6,6 +7,10 @@ import type {
   NodeState,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputIssue,
+  VizInputSpec,
+  VizInputValues,
   VizNode,
 } from '../types';
 
@@ -50,46 +55,144 @@ const L = (needle: string): number => {
   return i + 1;
 };
 
-const N = 8;
-/** a[1..8] theo đúng ví dụ của bài học; a[0] không dùng. */
-const A = [0, 5, 2, 6, 1, 4, 3, 2, 7];
-/** Hai truy vấn (l, r, k); truy vấn đầu là ví dụ chạy tay trong bài học. */
-const QUERIES: [number, number, number][] = [
-  [2, 7, 3],
-  [1, 6, 4],
-];
-
-// Đoạn [lo, hi] của từng nút, theo đúng cách chia của build.
-const SEG: Record<number, [number, number]> = {};
-const fillSeg = (v: number, lo: number, hi: number) => {
-  SEG[v] = [lo, hi];
-  if (lo === hi) return;
-  const mid = Math.floor((lo + hi) / 2);
-  fillSeg(2 * v, lo, mid);
-  fillSeg(2 * v + 1, mid + 1, hi);
+/**
+ * Dữ liệu mẫu, ở dạng học sinh nhập: a[1..8] theo đúng ví dụ của bài học và hai
+ * truy vấn (l, r, k); truy vấn đầu là ví dụ chạy tay trong bài học.
+ */
+const SAMPLE = {
+  a: [5, 2, 6, 1, 4, 3, 2, 7],
+  queries: [
+    [2, 7, 3],
+    [1, 6, 4],
+  ],
 };
-fillSeg(1, 1, N);
-const IDS = Object.keys(SEG)
-  .map(Number)
-  .sort((x, y) => x - y);
+/** Số phần tử tối đa: badge của gốc ghi cả dãy đã sắp, 8 số là vừa bề ngang điện thoại. */
+const N_MAX = 8;
 
-const segLabel = (v: number): string => {
-  const [lo, hi] = SEG[v];
-  return lo === hi ? String(lo) : `${lo}-${hi}`;
+/** Dữ liệu của lượt chạy: dữ liệu của em, hoặc dữ liệu mẫu khi không truyền `input`. */
+function dataOf(input?: VizInputValues) {
+  return {
+    a: inputList(input, 'a', SAMPLE.a),
+    queries: inputTuples(input, 'queries', 3, SAMPLE.queries) as [number, number, number][],
+  };
+}
+
+/**
+ * Hình cây của mảng a[1..n]: đoạn [lo, hi] của từng nút (theo đúng cách chia của
+ * build), danh sách id nút và cảnh vẽ. Lá cách đều trên x 6..94, nút trong nằm
+ * giữa đoạn của nó.
+ */
+function shapeOf(N: number) {
+  const SEG: Record<number, [number, number]> = {};
+  const fillSeg = (v: number, lo: number, hi: number) => {
+    SEG[v] = [lo, hi];
+    if (lo === hi) return;
+    const mid = Math.floor((lo + hi) / 2);
+    fillSeg(2 * v, lo, mid);
+    fillSeg(2 * v + 1, mid + 1, hi);
+  };
+  fillSeg(1, 1, N);
+  const IDS = Object.keys(SEG)
+    .map(Number)
+    .sort((x, y) => x - y);
+  const segLabel = (v: number): string => {
+    const [lo, hi] = SEG[v];
+    return lo === hi ? String(lo) : `${lo}-${hi}`;
+  };
+  const nodes: VizNode[] = IDS.map((v) => {
+    const d = Math.floor(Math.log2(v));
+    const [lo, hi] = SEG[v];
+    const x = 6 + ((lo + hi) / 2 - 1) * (88 / (N - 1));
+    return { id: String(v), label: segLabel(v), x: Math.round(x * 10) / 10, y: 8 + d * 17 };
+  });
+  const edges: VizEdge[] = IDS.filter((v) => v > 1).map((v) => ({
+    id: `${v >> 1}-${v}`,
+    from: String(v >> 1),
+    to: String(v),
+  }));
+  const graph: VizGraph = { directed: false, nodes, edges };
+  return { SEG, IDS, edges, graph };
+}
+
+const graph = shapeOf(SAMPLE.a.length).graph;
+
+/** Code với dữ liệu của em: chỉ bốn dòng main đổi, số dòng giữ nguyên. */
+function codeFor(input: VizInputValues): string {
+  const { a, queries } = dataOf(input);
+  const n = a.length;
+  const out = code.split('\n');
+  const at = out.indexOf('// main: a[1..8] = {5, 2, 6, 1, 4, 3, 2, 7};');
+  out[at] = `// main: a[1..${n}] = {${a.join(', ')}};`;
+  out[at + 1] = `// build(1, 1, ${n});`;
+  for (let k = 0; k < 2; k++) {
+    const q = queries[k];
+    out[at + 2 + k] = q ? `// query(1, 1, ${n}, ${q.join(', ')});` : '';
+  }
+  return out.join('\n');
+}
+
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Mảng a (a[1] đến a[n])',
+      kind: 'int-list',
+      default: SAMPLE.a,
+      min: 0,
+      max: 9,
+      rangeWhy: 'vì badge mỗi nút ghi cả dãy đã sắp, số một chữ số mới vừa chỗ',
+      minLength: 2,
+      maxLength: N_MAX,
+      lengthWhy: `vì badge của gốc ghi đủ n số, quá ${N_MAX} số thì tràn bề ngang điện thoại`,
+      hint: `2 đến ${N_MAX} số từ 0 đến 9; n là số phần tử em nhập.`,
+    },
+    {
+      id: 'queries',
+      label: 'Truy vấn: mỗi dòng "l r k"',
+      kind: 'int-tuples',
+      size: 3,
+      noun: 'truy vấn',
+      default: SAMPLE.queries,
+      min: 1,
+      max: N_MAX,
+      rangeWhy: `vì mảng a đánh số từ 1 và có nhiều nhất ${N_MAX} phần tử`,
+      parts: [
+        { name: 'l' },
+        { name: 'r' },
+        { name: 'k', min: 0, max: 9, rangeWhy: 'vì mọi a[i] nằm trong 0..9 nên k ngoài khoảng này không có gì để đếm' },
+      ],
+      minLength: 1,
+      maxLength: 2,
+      lengthWhy: 'vì code main có chỗ cho hai lời gọi query',
+      hint: 'Mỗi dòng một truy vấn: đếm số phần tử ≤ k trong a[l..r], cần 1 ≤ l ≤ r ≤ n. Một hoặc hai dòng.',
+    },
+  ],
+  check: (v) => {
+    const issues: VizInputIssue[] = [];
+    if (!Array.isArray(v.queries)) return issues;
+    const n = Array.isArray(v.a) ? v.a.length : undefined;
+    const qs = toTuples(v.queries, 3);
+    for (let k = 0; k < qs.length; k++) {
+      const [l, r] = qs[k];
+      const name = k === 0 ? 'Truy vấn đầu tiên' : `Truy vấn thứ ${k + 1}`;
+      if (l > r) {
+        issues.push({
+          field: 'queries',
+          message: `${name} (${qs[k].join(' ')}): l phải ≤ r để đoạn a[l..r] có ít nhất một phần tử; đang có l = ${l} > r = ${r}.`,
+        });
+        break;
+      }
+      if (n !== undefined && r > n) {
+        issues.push({
+          field: 'queries',
+          message: `${name} (${qs[k].join(' ')}): r = ${r} vượt n = ${n}, mảng a em nhập không có a[${r}].`,
+        });
+        break;
+      }
+    }
+    return issues;
+  },
 };
-
-// Lá cách đều trên x 6..94, nút trong nằm giữa đoạn của nó.
-const nodes: VizNode[] = IDS.map((v) => {
-  const d = Math.floor(Math.log2(v));
-  const [lo, hi] = SEG[v];
-  const x = 6 + ((lo + hi) / 2 - 1) * (88 / (N - 1));
-  return { id: String(v), label: segLabel(v), x: Math.round(x * 10) / 10, y: 8 + d * 17 };
-});
-const edges: VizEdge[] = IDS.filter((v) => v > 1).map((v) => ({
-  id: `${v >> 1}-${v}`,
-  from: String(v >> 1),
-  to: String(v),
-}));
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -119,7 +222,16 @@ function attachPredict(
 /** Ba cách phân loại nút trong truy vấn, dùng làm lựa chọn câu hỏi. */
 const KIND = ['Ngoài đoạn: trả về 0', 'Nằm trọn: tìm nhị phân', 'Cắt dở: gọi xuống hai con'];
 
-function buildTrace(): TraceStep[] {
+/** Số đếm bằng chữ cho câu mở đầu ("Tám lá"), n từ 2 đến 8. */
+const COUNT_WORD = ['', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám'];
+
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const data = dataOf(input);
+  const N = data.a.length;
+  /** a[1..n]; a[0] không dùng. */
+  const A = [0, ...data.a];
+  const QUERIES = data.queries;
+  const { SEG, IDS, edges } = shapeOf(N);
   const steps: TraceStep[] = [];
   // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
   let askedMerge = false;
@@ -212,7 +324,7 @@ function buildTrace(): TraceStep[] {
         colLabels: Array.from({ length: N }, (_, i) => String(i + 1)),
         caption: inQuery
           ? `Truy vấn l = ${QL}, r = ${QR}, k = ${QK}`
-          : 'Dãy a[1..8] và dãy đã sắp của nút đang xét',
+          : `Dãy a[1..${N}] và dãy đã sắp của nút đang xét`,
       },
     });
   };
@@ -265,20 +377,25 @@ function buildTrace(): TraceStep[] {
     }
     stack.pop();
   };
-  // Lá được tính trước để cảnh rút gọn: một bước cho cả tám lá.
+  // Lá được tính trước để cảnh rút gọn: một bước cho mọi lá.
   for (const v of IDS) if (SEG[v][0] === SEG[v][1]) t[v] = [A[SEG[v][0]]];
   focus = -1;
   snap(
     L('if (lo == hi) { t[v] = {a[lo]}; return; }'),
-    'Tám lá, mỗi lá giữ đúng một phần tử a[lo]. Dãy một phần tử luôn đã sắp.',
+    `${COUNT_WORD[N]} lá, mỗi lá giữ đúng một phần tử a[lo]. Dãy một phần tử luôn đã sắp.`,
   );
   for (const v of IDS) if (SEG[v][0] !== SEG[v][1]) delete t[v];
   build(1);
   focus = -1;
   vars = {};
+  // n là lũy thừa của 2 thì mọi lá cùng tầng và tầng nào cũng chứa đủ n phần tử.
+  const levels = Math.floor(Math.log2(IDS[IDS.length - 1])) + 1;
   snap(
     L('void build(int v, int lo, int hi)'),
-    'Dựng xong. Mỗi tầng chứa đúng 8 phần tử, cây có 4 tầng, nên bộ nhớ là O(n log n).',
+    (N & (N - 1)) === 0
+      ? `Dựng xong. Mỗi tầng chứa đúng ${N} phần tử, cây có ${levels} tầng, nên bộ nhớ là O(n log n).`
+      : `Dựng xong. Cây có ${levels} tầng, mỗi tầng chứa nhiều nhất ${N} phần tử (tầng cuối chỉ có ` +
+          'các lá sâu nhất), nên bộ nhớ là O(n log n).',
   );
 
   // Truy vấn đếm số phần tử <= k trên [l, r].
@@ -380,13 +497,20 @@ function buildTrace(): TraceStep[] {
     focus = -1;
     ub = -1;
     vars = { l: String(QL), r: String(QR), k: String(QK), 'đã đếm': '0' };
+    // Nút lớn nhất nằm trọn trong [l, r] mà cha của nó không nằm trọn (nút sẽ được lấy).
+    const inside = (v: number) => QL <= SEG[v][0] && SEG[v][1] <= QR;
+    const biggest = Math.max(
+      ...IDS.filter((v) => inside(v) && (v === 1 || !inside(v >> 1))).map((v) => SEG[v][1] - SEG[v][0] + 1),
+    );
     snap(
       L('int query(int v, int lo, int hi,'),
       qi === 0
         ? `Truy vấn: a[${QL}..${QR}] có bao nhiêu phần tử ≤ ${QK}? Chỉ tìm kiếm nhị phân ` +
             'trên nút nằm trọn trong đoạn.'
-        : `Truy vấn thứ hai: a[${QL}..${QR}] có bao nhiêu phần tử ≤ ${QK}? Lần này có một ` +
-            'nút giữ tới 4 phần tử mà chỉ cần một lần tìm kiếm nhị phân.',
+        : `Truy vấn thứ hai: a[${QL}..${QR}] có bao nhiêu phần tử ≤ ${QK}?` +
+            (biggest > 1
+              ? ` Lần này có một nút giữ tới ${biggest} phần tử mà chỉ cần một lần tìm kiếm nhị phân.`
+              : ' Đoạn này chỉ ghép được từ các lá, mỗi lá một lần tìm.'),
     );
     const ans = query(1);
     focus = -1;
@@ -407,7 +531,10 @@ const viz: AlgorithmVisualization = {
   id: 'merge-sort-tree',
   title: 'Cây sắp xếp trộn: đếm phần tử ≤ k',
   code,
-  graph: { directed: false, nodes, edges },
+  graph,
+  graphFor: (input) => shapeOf(dataOf(input).a.length).graph,
+  input,
+  codeFor,
   legend: [
     { kind: 'node', state: 'active', label: 'Nút đang xét' },
     { kind: 'node', state: 'frontier', label: 'Lời gọi đang mở' },

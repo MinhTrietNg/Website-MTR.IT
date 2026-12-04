@@ -1,3 +1,4 @@
+import { inputInt, inputList } from '../customInput';
 import type {
   AlgorithmVisualization,
   BoardCell,
@@ -7,6 +8,10 @@ import type {
   StructureView,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputIssue,
+  VizInputSpec,
+  VizInputValues,
   VizNode,
 } from '../types';
 
@@ -57,49 +62,143 @@ const L = (needle: string, from = 0): number => {
 const UPD = L('void update');
 const GET = L('long long get');
 
-const A0 = [5, 3, 7, 2, 6, 1, 4, 8];
-const N = A0.length;
-const UPD_U = 2;
-const UPD_V = 6;
-const UPD_X = 2;
-const Q_U = 3;
-const Q_V = 5;
+/**
+ * Dữ liệu mẫu, ở dạng học sinh nhập: mảng a[0..n-1], phép cộng x vào đoạn
+ * [u1, v1] rồi truy vấn tổng đoạn [u2, v2].
+ */
+const SAMPLE = { a: [5, 3, 7, 2, 6, 1, 4, 8], u1: 2, v1: 6, x: 2, u2: 3, v2: 5 };
+/**
+ * Số phần tử tối đa. Cảnh này chật nhất trong nhóm cây (nút nhỏ, badge "s=13 +2"
+ * cạnh từng nút) nên giữ đúng cỡ của bài mẫu, không cho cây lớn hơn; giá trị nhỏ
+ * (một chữ số) để badge không dài hơn badge của mẫu.
+ */
+const N_MAX = 8;
 
-// Đoạn [l, r] và vị trí của từng nút id = 1..15.
-const segL: number[] = Array<number>(16).fill(0);
-const segR: number[] = Array<number>(16).fill(0);
-const depthOf: number[] = Array<number>(16).fill(0);
-(function mark(id: number, l: number, r: number, d: number): void {
-  segL[id] = l;
-  segR[id] = r;
-  depthOf[id] = d;
-  if (l === r) return;
-  const m = Math.floor((l + r) / 2);
-  mark(2 * id, l, m, d + 1);
-  mark(2 * id + 1, m + 1, r, d + 1);
-})(1, 0, N - 1, 0);
+/** Dữ liệu của lượt chạy: dữ liệu của em, hoặc dữ liệu mẫu khi không truyền `input`. */
+function dataOf(input?: VizInputValues) {
+  return {
+    a: inputList(input, 'a', SAMPLE.a),
+    u1: inputInt(input, 'u1', SAMPLE.u1),
+    v1: inputInt(input, 'v1', SAMPLE.v1),
+    x: inputInt(input, 'x', SAMPLE.x),
+    u2: inputInt(input, 'u2', SAMPLE.u2),
+    v2: inputInt(input, 'v2', SAMPLE.v2),
+  };
+}
 
 // Tầng sát nhau hơn để cây thấp, vẽ to hơn trong cảnh kép (cây + mảng).
 const LEVEL_Y = [8, 23, 38, 53];
-const nodes: VizNode[] = [];
-for (let id = 1; id <= 15; id++) {
-  const l = segL[id];
-  const r = segR[id];
-  // Lá cách đều 16 đơn vị (đủ chỗ cho nhãn phụ); nút trong nằm giữa đoạn lá nó quản lý.
-  const x = 8 + ((l + r) / 2) * 16;
-  nodes.push({
-    id: String(id),
-    label: l === r ? `a[${l}]` : `${l}-${r}`,
-    x,
-    y: LEVEL_Y[depthOf[id]],
+
+/**
+ * Hình cây của mảng n phần tử (n ≤ 8 nên id nút ≤ 15 và cây có tối đa 4 tầng):
+ * đoạn [l, r], độ sâu của từng nút, danh sách id và cảnh vẽ.
+ */
+function shapeOf(N: number) {
+  const segL: number[] = Array<number>(16).fill(0);
+  const segR: number[] = Array<number>(16).fill(0);
+  const depthOf: number[] = Array<number>(16).fill(0);
+  const IDS: number[] = [];
+  (function mark(id: number, l: number, r: number, d: number): void {
+    segL[id] = l;
+    segR[id] = r;
+    depthOf[id] = d;
+    IDS.push(id);
+    if (l === r) return;
+    const m = Math.floor((l + r) / 2);
+    mark(2 * id, l, m, d + 1);
+    mark(2 * id + 1, m + 1, r, d + 1);
+  })(1, 0, N - 1, 0);
+  IDS.sort((p, q) => p - q);
+  const nodes: VizNode[] = IDS.map((id) => {
+    const l = segL[id];
+    const r = segR[id];
+    // Lá cách đều 16 đơn vị (đủ chỗ cho nhãn phụ); nút trong nằm giữa đoạn lá nó quản lý.
+    const x = 8 + ((l + r) / 2) * 16;
+    return { id: String(id), label: l === r ? `a[${l}]` : `${l}-${r}`, x, y: LEVEL_Y[depthOf[id]] };
   });
+  const edges: VizEdge[] = IDS.filter((id) => id > 1).map((id) => {
+    const p = Math.floor(id / 2);
+    return { id: `${p}-${id}`, from: String(p), to: String(id) };
+  });
+  const graph: VizGraph = { directed: false, nodes, edges };
+  return { segL, segR, depthOf, IDS, edges, graph };
 }
-const edges: VizEdge[] = [];
-for (let id = 2; id <= 15; id++) {
-  const p = Math.floor(id / 2);
-  edges.push({ id: `${p}-${id}`, from: String(p), to: String(id) });
-}
+
+const graph = shapeOf(SAMPLE.a.length).graph;
 const eid = (c: number): string => `${Math.floor(c / 2)}-${c}`;
+
+/** Một ô chỉ số 0..n-1 của "Dữ liệu của em". */
+const indexField = (id: string, label: string, sample: number, hint?: string) => ({
+  id,
+  label,
+  kind: 'int' as const,
+  default: sample,
+  min: 0,
+  max: N_MAX - 1,
+  rangeWhy: `vì mảng a đánh số từ 0 và có nhiều nhất ${N_MAX} phần tử`,
+  hint,
+});
+
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Mảng a (a[0] đến a[n-1])',
+      kind: 'int-list',
+      default: SAMPLE.a,
+      min: 0,
+      max: 9,
+      rangeWhy: 'vì badge "s=… +…" cạnh mỗi nút chỉ đủ chỗ khi mỗi phần tử có một chữ số',
+      minLength: 2,
+      maxLength: N_MAX,
+      lengthWhy: `vì cây ${N_MAX} lá đã kín bề ngang màn hình điện thoại, thêm lá thì nhãn chồng lên nhau`,
+      hint: `2 đến ${N_MAX} số từ 0 đến 9; n là số phần tử em nhập.`,
+    },
+    indexField('u1', 'Cộng đoạn: u', SAMPLE.u1, 'update cộng x cho a[u..v], cần u ≤ v ≤ n - 1.'),
+    indexField('v1', 'Cộng đoạn: v', SAMPLE.v1),
+    {
+      id: 'x',
+      label: 'Cộng đoạn: x',
+      kind: 'int',
+      default: SAMPLE.x,
+      min: 1,
+      max: 9,
+      rangeWhy: 'vì nhãn lazy ghi dạng "+x" cạnh nút, cần là số dương một chữ số',
+    },
+    indexField('u2', 'Truy vấn tổng: u', SAMPLE.u2, 'get trả về a[u] + ... + a[v] sau phép cộng, cần u ≤ v ≤ n - 1.'),
+    indexField('v2', 'Truy vấn tổng: v', SAMPLE.v2),
+  ],
+  check: (v) => {
+    const issues: VizInputIssue[] = [];
+    const n = Array.isArray(v.a) ? v.a.length : undefined;
+    const pairs: [string, string, string][] = [
+      ['u1', 'v1', 'Đoạn cộng'],
+      ['u2', 'v2', 'Đoạn truy vấn'],
+    ];
+    for (const [uId, vId, what] of pairs) {
+      const u = v[uId];
+      const w = v[vId];
+      if (n !== undefined && typeof w === 'number' && w > n - 1) {
+        issues.push({
+          field: vId,
+          message: `${what} kết thúc ở v = ${w} nhưng a em nhập chỉ có n = ${n} phần tử, đánh số từ 0 đến ${n - 1}.`,
+        });
+      } else if (n !== undefined && typeof u === 'number' && u > n - 1) {
+        issues.push({
+          field: uId,
+          message: `${what} bắt đầu ở u = ${u} nhưng a em nhập chỉ có n = ${n} phần tử, đánh số từ 0 đến ${n - 1}.`,
+        });
+      }
+      if (typeof u === 'number' && typeof w === 'number' && u > w) {
+        issues.push({
+          field: uId,
+          message: `u phải ≤ v để đoạn [u, v] có ít nhất một phần tử; đang có u = ${u} > v = ${w}.`,
+        });
+      }
+    }
+    return issues;
+  },
+};
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -126,7 +225,13 @@ function attachPredict(
   return true;
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const data = dataOf(input);
+  const A0 = data.a;
+  const N = A0.length;
+  const { segL, segR, depthOf, IDS, edges } = shapeOf(N);
+  const [UPD_U, UPD_V, UPD_X] = [data.u1, data.v1, data.x];
+  const [Q_U, Q_V] = [data.u2, data.v2];
   const steps: TraceStep[] = [];
   // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
   let askedApply = false;
@@ -147,7 +252,7 @@ function buildTrace(): TraceStep[] {
     const ns: Record<string, NodeState> = {};
     const es: Record<string, EdgeState> = {};
     const badges: Record<string, string> = {};
-    for (let id = 1; id <= 15; id++) {
+    for (const id of IDS) {
       const k = String(id);
       let s: NodeState = built.has(id) ? 'default' : 'muted';
       if (opNode[k]) s = opNode[k];
@@ -188,8 +293,7 @@ function buildTrace(): TraceStep[] {
       {
         kind: 'array',
         title: 'lz[id] khác 0',
-        items: Array.from({ length: 15 }, (_, i) => i + 1)
-          .filter((id) => lz[id] !== 0)
+        items: IDS.filter((id) => lz[id] !== 0)
           .map((id) => ({ label: String(id), value: `+${lz[id]}` })),
       },
     ];
@@ -240,7 +344,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int a[8]'),
-    `Mảng a = [${A0.join(', ')}]. Segment tree có 8 lá, mỗi nút giữ tổng của một đoạn. ` +
+    `Mảng a = [${A0.join(', ')}]. Segment tree có ${N} lá, mỗi nút giữ tổng của một đoạn. ` +
       'Nút id có hai con 2 × id và 2 × id + 1. Mảng lz[id] giữ lượng cộng thêm chưa kịp đẩy xuống con. ' +
       'Bản này chỉ có cộng đoạn; bản có cả gán đoạn nằm ở tab Code mẫu.',
   );
@@ -335,11 +439,15 @@ function buildTrace(): TraceStep[] {
   for (let i = UPD_U; i <= UPD_V; i++) real[i] += UPD_X;
   cur = 0;
   vars = { u: String(UPD_U), v: String(UPD_V), x: String(UPD_X) };
-  const tagged = Array.from({ length: 15 }, (_, i) => i + 1).filter((id) => lz[id] !== 0);
+  const tagged = IDS.filter((id) => lz[id] !== 0);
+  const taggedInner = tagged.filter((id) => segL[id] < segR[id]);
   snap(
     L('st[id] = st[2 * id]', UPD),
     `Xong thao tác cộng ${UPD_X} trên đoạn [${UPD_U}, ${UPD_V}], mảng a thật giờ là [${real.join(', ')}]. ` +
-      `Chỉ các nút ${tagged.join(', ')} mang nhãn, còn các con của chúng vẫn giữ giá trị cũ.`,
+      (taggedInner.length === 0
+        ? `Nhãn chỉ nằm ở lá ${tagged.join(', ')}, lá không có con nên không bao giờ phải đẩy tiếp.`
+        : `Chỉ ${tagged.length > 1 ? 'các nút' : 'nút'} ${tagged.join(', ')} mang nhãn, ` +
+          `còn các con của ${taggedInner.length > 1 || tagged.length > 1 ? 'chúng' : 'nó'} vẫn giữ giá trị cũ.`),
   );
 
   // ---------- Giai đoạn 3: truy vấn tổng [u, v] ----------
@@ -454,7 +562,9 @@ const viz: AlgorithmVisualization = {
   id: 'segment-tree-lazy',
   title: 'Segment tree lan truyền lười (lazy propagation): bản chỉ có cộng đoạn',
   code,
-  graph: { directed: false, nodes, edges },
+  graph,
+  graphFor: (input) => shapeOf(dataOf(input).a.length).graph,
+  input,
   legend: [
     { kind: 'node', state: 'active', label: 'Đang xét' },
     { kind: 'node', state: 'highlight', label: 'Có lz (s=13 +2: lz=2)' },
