@@ -1,4 +1,13 @@
-import type { AlgorithmVisualization, BoardRow, CellState, TraceStep } from '../types';
+import { inputInt, inputList } from '../customInput';
+import type {
+  AlgorithmVisualization,
+  BoardRow,
+  CellState,
+  TraceStep,
+  VizInputIssue,
+  VizInputSpec,
+  VizInputValues,
+} from '../types';
 import { EMPTY_GRAPH } from '../types';
 
 const code = [
@@ -39,14 +48,118 @@ const L = (needle: string): number => {
   return k + 1;
 };
 
-const N = 12;
-// Mảng gốc, đánh số từ 1 (a[0] bỏ trống).
-const A0 = [0, 5, 2, 7, 1, 4, 6, 3, 8, 2, 5, 1, 9];
+/** Dữ liệu mẫu, ở dạng học sinh nhập: a[1..n] (a[0] bỏ trống) và ba thao tác. */
+const SAMPLE = { a: [5, 2, 7, 1, 4, 6, 3, 8, 2, 5, 1, 9], q: 11, pos: 5, delta: 3, l: 3, r: 10 };
+/** Số phần tử tối đa: bảng có một cột cho mỗi ô bit[i]. */
+const N_MAX = 12;
+
+/** Dữ liệu của lượt chạy: dữ liệu của em, hoặc dữ liệu mẫu khi không truyền `input`. */
+function dataOf(input?: VizInputValues) {
+  return {
+    a: inputList(input, 'a', SAMPLE.a),
+    q: inputInt(input, 'q', SAMPLE.q),
+    pos: inputInt(input, 'pos', SAMPLE.pos),
+    delta: inputInt(input, 'delta', SAMPLE.delta),
+    l: inputInt(input, 'l', SAMPLE.l),
+    r: inputInt(input, 'r', SAMPLE.r),
+  };
+}
 
 const lowbit = (i: number): number => i & -i;
 const segText = (i: number): string =>
   lowbit(i) === 1 ? String(i) : `${i - lowbit(i) + 1}-${i}`;
 const segOf = (i: number): string => `[${i - lowbit(i) + 1}, ${i}]`;
+/** "a[3]", "a[3] + a[4]" hoặc "a[3] + ... + a[8]". */
+const sumText = (l: number, r: number): string =>
+  l === r ? `a[${l}]` : r === l + 1 ? `a[${l}] + a[${r}]` : `a[${l}] + ... + a[${r}]`;
+/** "+= 3" hoặc "-= 3" theo dấu của delta. */
+const addText = (d: number): string => (d >= 0 ? `+= ${d}` : `-= ${-d}`);
+
+/** Code với dữ liệu của em: chỉ hai dòng main đổi, số dòng giữ nguyên. */
+function codeFor(input: VizInputValues): string {
+  const d = dataOf(input);
+  return code
+    .replace('// main: n = 12;', `// main: n = ${d.a.length};`)
+    .replace(
+      '//       query(11); update(5, 3); rangeSum(3, 10);',
+      `//       query(${d.q}); update(${d.pos}, ${d.delta}); rangeSum(${d.l}, ${d.r});`,
+    );
+}
+
+/** Một ô chỉ số 1..n của "Dữ liệu của em". */
+const indexField = (id: string, label: string, sample: number, hint: string) => ({
+  id,
+  label,
+  kind: 'int' as const,
+  default: sample,
+  min: 1,
+  max: N_MAX,
+  rangeWhy: `vì mảng a đánh số từ 1 và có nhiều nhất ${N_MAX} phần tử`,
+  hint,
+});
+
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Mảng a (a[1] đến a[n])',
+      kind: 'int-list',
+      default: SAMPLE.a,
+      min: -9,
+      max: 20,
+      rangeWhy: 'để mỗi ô của bảng chỉ cần nhiều nhất 3 ký tự',
+      minLength: 2,
+      maxLength: N_MAX,
+      lengthWhy: `vì bảng có ${N_MAX} cột, mỗi cột ứng với một ô bit[i]`,
+      hint: `2 đến ${N_MAX} số từ -9 đến 20, cách nhau bằng dấu cách; n là số phần tử em nhập.`,
+    },
+    indexField('q', 'Tổng tiền tố: q của query(q)', SAMPLE.q, 'Tính a[1] + ... + a[q], cần q ≤ n.'),
+    indexField('pos', 'Cập nhật: i của update(i, delta)', SAMPLE.pos, 'Vị trí được cộng thêm, cần i ≤ n.'),
+    {
+      id: 'delta',
+      label: 'Cập nhật: delta của update(i, delta)',
+      kind: 'int',
+      default: SAMPLE.delta,
+      min: -9,
+      max: 9,
+      rangeWhy: 'để giá trị trong bảng vẫn ngắn',
+      hint: 'a[i] += delta; delta âm là trừ bớt.',
+    },
+    indexField('l', 'Tổng đoạn: l của rangeSum(l, r)', SAMPLE.l, 'Đầu đoạn, 1 ≤ l ≤ r.'),
+    indexField('r', 'Tổng đoạn: r của rangeSum(l, r)', SAMPLE.r, 'Cuối đoạn, r ≤ n.'),
+  ],
+  check: (v) => {
+    const issues: VizInputIssue[] = [];
+    const n = Array.isArray(v.a) ? v.a.length : undefined;
+    const need: Record<string, string> = {
+      q: 'query(q) cần q ≤ n',
+      pos: 'update(i, delta) cần i ≤ n',
+      r: 'rangeSum(l, r) cần r ≤ n',
+    };
+    for (const id of ['q', 'pos', 'r']) {
+      const x = v[id];
+      if (n !== undefined && typeof x === 'number' && x > n) {
+        issues.push({
+          field: id,
+          message: `${need[id]}: mảng a em nhập có n = ${n} phần tử nên không có a[${x}].`,
+        });
+      }
+    }
+    if (v.delta === 0) {
+      issues.push({
+        field: 'delta',
+        message: 'delta = 0 thì update không làm đổi ô bit nào; hãy chọn delta khác 0 để thấy các ô thay đổi.',
+      });
+    }
+    if (typeof v.l === 'number' && typeof v.r === 'number' && v.l > v.r) {
+      issues.push({
+        field: 'l',
+        message: `l phải ≤ r để đoạn a[l..r] có ít nhất một phần tử; đang có l = ${v.l} > r = ${v.r}.`,
+      });
+    }
+    return issues;
+  },
+};
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -77,9 +190,11 @@ interface Frame {
   caption?: string;
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const data = dataOf(input);
+  const N = data.a.length;
   const steps: TraceStep[] = [];
-  const a = A0.slice();
+  const a = [0, ...data.a];
   const bit = Array<number>(N + 1).fill(0);
   const cols = Array.from({ length: N }, (_, k) => String(k + 1));
   let queryAdds = 0; // số bước s += bit[i] đã ghi, để chọn điểm dừng
@@ -120,17 +235,21 @@ function buildTrace(): TraceStep[] {
     });
   };
 
-  // Giới thiệu lowbit qua ví dụ i = 12.
+  // Giới thiệu lowbit qua ví dụ i0: ô cuối nếu nó phụ trách hơn một phần tử, không thì ô
+  // ngay trước (n ≥ 2 nên luôn có).
+  const i0 = lowbit(N) > 1 ? N : N - 1;
   {
     const aP: Paint = {};
-    range(aP, 9, 12, 'window');
+    range(aP, i0 - lowbit(i0) + 1, i0, 'window');
     snap(
       L('int lowbit'),
-      'Bốn phần: xây BIT, query(11), update a[5] += 3, rồi tổng đoạn [3, 10]. ' +
+      `Bốn phần: xây BIT, query(${data.q}), update a[${data.pos}] ${addText(data.delta)}, ` +
+        `rồi tổng đoạn [${data.l}, ${data.r}]. ` +
         'lowbit(i) = i & (-i) là bit 1 thấp nhất của i: ' +
-        '12 = 1100₂ nên lowbit(12) = 4, ô bit[12] phụ trách a[9..12]. Hàng "đoạn" ghi ' +
+        `${i0} = ${i0.toString(2)}₂ nên lowbit(${i0}) = ${lowbit(i0)}, ô bit[${i0}] phụ trách ` +
+        `a[${i0 - lowbit(i0) + 1}..${i0}]. Hàng "đoạn" ghi ` +
         'đoạn từng ô bit phụ trách; ban đầu mọi bit[i] = 0.',
-      { a: aP, seg: { 12: 'highlight' }, vars: { i: '12', 'lowbit(i)': '4' } },
+      { a: aP, seg: { [i0]: 'highlight' }, vars: { i: String(i0), 'lowbit(i)': String(lowbit(i0)) } },
     );
   }
 
@@ -182,16 +301,39 @@ function buildTrace(): TraceStep[] {
       );
     }
   }
-  snap(
-    L('update(i, a[i]);'),
-    `Xây xong BIT bằng ${N} lần update, mỗi lần O(log n). Ví dụ bit[8] = a[1] + ... + a[8] = ${bit[8]}, bit[12] = a[9] + ... + a[12] = ${bit[12]}.`,
-    { seg: { 8: 'highlight', 12: 'highlight' }, bit: { 8: 'selected', 12: 'selected' } },
-  );
+  {
+    // Hai ô ví dụ: ô lũy thừa của 2 lớn nhất (phụ trách cả tiền tố) và ô của phần giới thiệu.
+    let p2 = 1;
+    while (p2 * 2 <= N) p2 *= 2;
+    const ex = [...new Set([p2, i0])];
+    const seg: Paint = {};
+    const bP: Paint = {};
+    for (const i of ex) {
+      seg[i] = 'highlight';
+      bP[i] = 'selected';
+    }
+    snap(
+      L('update(i, a[i]);'),
+      `Xây xong BIT bằng ${N} lần update, mỗi lần O(log n). Ví dụ ` +
+        `${ex.map((i) => `bit[${i}] = ${sumText(i - lowbit(i) + 1, i)} = ${bit[i]}`).join(', ')}.`,
+      { seg, bit: bP },
+    );
+  }
 
   // Tổng tiền tố: nhảy i -= lowbit(i), ghi lại các ô đã cộng.
   const runQuery = (q: number, tag: string, base: Paint): number => {
     let s = 0;
     const taken: number[] = [];
+    if (q === 0) {
+      // rangeSum(1, r) gọi query(0): vòng lặp không chạy lần nào.
+      snap(
+        L('for (; i > 0; i -= lowbit(i))'),
+        `${tag}query(0): l = 1 nên phần cần trừ là tổng rỗng. s = 0 và i = 0 nên vòng lặp ` +
+          'không chạy lần nào, trả về 0.',
+        { a: { ...base }, vars: { i: '0', s: '0' }, caption: 'query(0)' },
+      );
+      return 0;
+    }
     snap(L('int s = 0;'), `${tag}query(${q}): cần tổng a[1..${q}]. Bắt đầu s = 0, i = ${q}.`, {
       a: { ...base },
       ptr: q,
@@ -252,15 +394,14 @@ function buildTrace(): TraceStep[] {
     return s;
   };
 
-  const q11 = runQuery(11, '', {});
+  const q11 = runQuery(data.q, '', {});
 
-  // Cập nhật điểm: a[5] += 3.
-  const pos = 5;
-  const delta = 3;
+  // Cập nhật điểm: a[pos] += delta.
+  const { pos, delta } = data;
   a[pos] += delta;
   snap(
     L('void update'),
-    `update(${pos}, ${delta}): a[${pos}] tăng ${delta} thành ${a[pos]}. Phải sửa mọi ô bit có đoạn chứa vị trí ${pos}; đi lên bằng i += lowbit(i).`,
+    `update(${pos}, ${delta}): a[${pos}] ${delta >= 0 ? 'tăng' : 'giảm'} ${Math.abs(delta)} thành ${a[pos]}. Phải sửa mọi ô bit có đoạn chứa vị trí ${pos}; đi lên bằng i += lowbit(i).`,
     { a: { [pos]: 'swap' }, ptr: pos, vars: { i: String(pos), delta: String(delta) }, caption: `update(${pos}, ${delta})` },
   );
   {
@@ -308,14 +449,15 @@ function buildTrace(): TraceStep[] {
     );
   }
 
-  // Tổng đoạn [3, 10] = query(10) - query(2).
-  const l = 3;
-  const r = 10;
+  // Tổng đoạn [l, r] = query(r) - query(l - 1).
+  const { l, r } = data;
   const win: Paint = {};
   range(win, l, r, 'window');
   snap(
     L('return query(r) - query(l - 1);'),
-    `rangeSum(${l}, ${r}): tổng a[${l}..${r}] = tổng a[1..${r}] trừ tổng a[1..${l - 1}], nên gọi query(${r}) và query(${l - 1}).`,
+    l > 1
+      ? `rangeSum(${l}, ${r}): tổng a[${l}..${r}] = tổng a[1..${r}] trừ tổng a[1..${l - 1}], nên gọi query(${r}) và query(${l - 1}).`
+      : `rangeSum(1, ${r}): đoạn bắt đầu từ 1 nên tổng a[1..${r}] chính là query(${r}); code vẫn gọi query(${r}) rồi trừ query(0) = 0.`,
     { a: win, vars: { l: String(l), r: String(r) }, caption: `rangeSum(${l}, ${r})` },
   );
   const qr = runQuery(r, `rangeSum(${l}, ${r}) gọi `, {});
@@ -327,7 +469,10 @@ function buildTrace(): TraceStep[] {
     range(aP, l, r, 'selected');
     snap(
       L('return query(r) - query(l - 1);'),
-      `rangeSum(${l}, ${r}) = query(${r}) - query(${l - 1}) = ${qr} - ${ql} = ${ans}, đúng bằng a[${l}] + ... + a[${r}] (đã tính cả a[${pos}] mới = ${a[pos]}).`,
+      `rangeSum(${l}, ${r}) = query(${r}) - query(${l - 1}) = ${qr} - ${ql} = ${ans}, đúng bằng ${sumText(l, r)}` +
+        (l <= pos && pos <= r
+          ? ` (đã tính cả a[${pos}] mới = ${a[pos]}).`
+          : `. a[${pos}] vừa đổi nằm ngoài đoạn nên không ảnh hưởng.`),
       { a: aP, vars: { l: String(l), r: String(r), kq: String(ans) }, caption: `rangeSum(${l}, ${r})` },
     );
     // Điểm dừng: kết quả rangeSum (nhiễu: trừ query(l), cộng thay trừ).
@@ -346,7 +491,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('// main'),
-    `Tổng kết: query(11) = ${q11}; sau update(${pos}, ${delta}) thì rangeSum(${l}, ${r}) = ${ans}. Mỗi thao tác chỉ đi qua tối đa ⌈log₂ n⌉ + 1 ô, vì mỗi bước thêm hoặc xóa một bit thấp nhất của i.`,
+    `Tổng kết: query(${data.q}) = ${q11}; sau update(${pos}, ${delta}) thì rangeSum(${l}, ${r}) = ${ans}. Mỗi thao tác chỉ đi qua tối đa ⌈log₂ n⌉ + 1 ô, vì mỗi bước thêm hoặc xóa một bit thấp nhất của i.`,
     { caption: 'Mỗi thao tác O(log n)' },
   );
 
@@ -359,6 +504,8 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor,
   buildTrace,
 };
 

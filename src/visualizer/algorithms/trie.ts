@@ -1,3 +1,5 @@
+import { inputList, inputWords, TEXT_ALPHABET } from '../customInput';
+import { layoutNodes } from '../algorithms-shared/layout';
 import type {
   AlgorithmVisualization,
   EdgeState,
@@ -5,6 +7,9 @@ import type {
   StructureView,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputSpec,
+  VizInputValues,
   VizNode,
 } from '../types';
 
@@ -101,6 +106,117 @@ const edges: VizEdge[] = [
 const wEdge = (p: string): string => `${wid(p.slice(0, -1))}>${p}`;
 const bEdge = (p: string): string => `${bid(p.slice(0, -1))}>${p}`;
 const bits = (x: number): string => x.toString(2).padStart(B, '0');
+const graph: VizGraph = { directed: true, nodes, edges };
+
+/**
+ * Giới hạn của "Dữ liệu của em": cây chữ tối đa 4 tầng (tính gốc) và tổng số lá ≤ 8.
+ * Ở màn 360px, cây chữ 4 tầng dưới gốc có 3–4 nhánh thì nhãn c=… của nhánh giữa
+ * không còn chỗ, đè lên nút; 3 tầng thì mọi nhãn còn chỗ đặt.
+ */
+const LIMIT = { words: 4, wordLen: 3, prefixes: 2, nums: 4 } as const;
+
+/** Dữ liệu của lượt chạy: dữ liệu của em, hoặc dữ liệu mẫu khi không truyền `input`. */
+function dataOf(input?: VizInputValues) {
+  return {
+    words: inputWords(input, 'words', WORDS),
+    prefixes: inputWords(input, 'prefixes', PREFIXES),
+    nums: inputList(input, 'nums', NUMS),
+  };
+}
+
+/** Mọi tiền tố khác rỗng của các xâu, không trùng, theo thứ tự từ điển (con trái là chữ nhỏ hơn). */
+function prefixesOf(strs: readonly string[]): string[] {
+  const all = new Set<string>();
+  for (const s of strs) for (let k = 1; k <= s.length; k++) all.add(s.slice(0, k));
+  return [...all].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+}
+
+/**
+ * Cảnh của dữ liệu đang chạy: mọi nút mà hai trie sẽ tạo (vẽ mờ tới khi được tạo).
+ * Dữ liệu mẫu giữ hình vẽ tay; dữ liệu khác thì xếp hai cây cạnh nhau, trie chữ
+ * bên trái, trie nhị phân bên phải, vẽ từ trên xuống.
+ *
+ * Parameters
+ * ----------
+ * data : dữ liệu đang chạy.
+ * place : tính toạ độ (false: mọi nút ở (0, 0), đủ cho `buildTrace`).
+ */
+function sceneOf(data: ReturnType<typeof dataOf>, place: boolean): VizGraph {
+  const same = (x: readonly (string | number)[], y: readonly (string | number)[]) =>
+    x.length === y.length && x.every((v, i) => v === y[i]);
+  if (same(data.words, WORDS) && same(data.nums, NUMS)) return graph;
+  const wp = prefixesOf(data.words);
+  const bp = prefixesOf(data.nums.map(bits));
+  const ns: VizNode[] = [
+    { id: wid(''), label: 'gốc', x: 0, y: 0 },
+    ...wp.map((p) => ({ id: wid(p), label: p[p.length - 1], x: 0, y: 0 })),
+    { id: bid(''), label: 'gốc', x: 0, y: 0 },
+    ...bp.map((p) => ({ id: bid(p), label: p[p.length - 1], x: 0, y: 0 })),
+  ];
+  const es: VizEdge[] = [
+    ...wp.map((p) => ({ id: wEdge(p), from: wid(p.slice(0, -1)), to: wid(p) })),
+    ...bp.map((p) => ({ id: bEdge(p), from: bid(p.slice(0, -1)), to: bid(p) })),
+  ];
+  if (!place) return { directed: true, nodes: ns, edges: es };
+  const at = layoutNodes(
+    ns.map((v) => v.id),
+    es,
+    { mode: 'tree', root: [wid(''), bid('')] },
+  );
+  // Tách hai cây thêm một khoảng để thấy rõ là hai trie riêng.
+  const GAP = 8;
+  return {
+    directed: true,
+    nodes: ns.map((v, i) => ({ ...v, x: at[i].x + (v.id.startsWith('b:') ? GAP : 0), y: at[i].y })),
+    edges: es,
+  };
+}
+
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'words',
+      label: 'Các từ chèn vào trie',
+      kind: 'text-list',
+      default: WORDS,
+      noun: 'từ',
+      minLength: 1,
+      maxLength: LIMIT.words,
+      lengthWhy: 'để cây chữ vừa màn hình điện thoại',
+      itemMaxLength: LIMIT.wordLen,
+      itemLengthWhy: `vì mỗi ký tự là một tầng của cây, quá ${LIMIT.wordLen} tầng thì nhãn c=… đè lên nút ở màn điện thoại`,
+      alphabet: { ...TEXT_ALPHABET.lower, why: "vì code đổi ký tự thành chỉ số bằng ch - 'a' (26 nhánh a đến z)" },
+      hint: `1 đến ${LIMIT.words} từ, mỗi từ 1 đến ${LIMIT.wordLen} chữ thường a đến z, cách nhau bằng dấu cách.`,
+    },
+    {
+      id: 'prefixes',
+      label: 'Tiền tố cần đếm: countPrefix(p)',
+      kind: 'text-list',
+      default: PREFIXES,
+      noun: 'tiền tố',
+      minLength: 1,
+      maxLength: LIMIT.prefixes,
+      lengthWhy: 'vì hai lần tìm đã đủ thấy cả lúc tìm thấy và lúc hết nhánh',
+      itemMaxLength: LIMIT.wordLen,
+      itemLengthWhy: `vì cây chữ cao nhiều nhất ${LIMIT.wordLen} tầng`,
+      alphabet: { ...TEXT_ALPHABET.lower, why: "vì code đổi ký tự thành chỉ số bằng ch - 'a'" },
+      hint: 'Một hoặc hai tiền tố; tiền tố không có trong cây thì hàm trả về 0.',
+    },
+    {
+      id: 'nums',
+      label: 'Các số cho trie nhị phân (tìm cặp XOR lớn nhất)',
+      kind: 'int-list',
+      default: NUMS,
+      min: 0,
+      max: (1 << B) - 1,
+      rangeWhy: `vì code dùng B = ${B} bit, chỉ biểu diễn được số từ 0 đến ${(1 << B) - 1}`,
+      minLength: 2,
+      maxLength: LIMIT.nums,
+      lengthWhy: 'vì cần ít nhất 2 số mới có một cặp, và trie nhị phân bên phải chỉ đủ chỗ cho 4 lá',
+      hint: `2 đến ${LIMIT.nums} số từ 0 đến ${(1 << B) - 1}, cách nhau bằng dấu cách.`,
+    },
+  ],
+};
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -120,7 +236,14 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const data = dataOf(input);
+  const { words: WORDS, prefixes: PREFIXES, nums: NUMS } = data;
+  const scene = sceneOf(data, false);
+  const { nodes, edges } = scene;
+  // Dữ liệu mẫu giữ nhãn cuối từ dạng c=1 · "từ" như trước. Dữ liệu riêng có tới 4 lá
+  // tầng 4 đứng sát nhau, nhãn dài đè lên nút ở màn 360px, nên chỉ ghi c=1✓.
+  const sample = scene === graph;
   const steps: TraceStep[] = [];
   // Trie chữ cài bằng mảng con như code C++; nhớ thêm tiền tố của mỗi nút để vẽ.
   const nxt: number[][] = [Array<number>(26).fill(0)];
@@ -147,7 +270,8 @@ function buildTrace(): TraceStep[] {
     for (const e of edges) es[e.id] = exists.has(e.to) ? 'default' : 'muted';
     for (let u = 1; u < wPre.length; u++) {
       const p = wPre[u];
-      badges[wid(p)] = ed[u] > 0 ? `c=${cnt[u]} · "${p}"` : `c=${cnt[u]}`;
+      const end = sample ? ` · "${p}"` : '✓';
+      badges[wid(p)] = ed[u] > 0 ? `c=${cnt[u]}${end}` : `c=${cnt[u]}`;
     }
     for (let u = 1; u < bPre.length; u++) {
       const p = bPre[u];
@@ -242,7 +366,11 @@ function buildTrace(): TraceStep[] {
     ed[u]++;
     inserted.push(s);
     hot[wid(s)] = 'highlight';
-    snap(L('ed[u]++;'), `Hết xâu "${s}": đánh dấu ed[${u}] = ${ed[u]}, nghĩa là có một từ kết thúc đúng tại nút ${u}.`);
+    snap(
+      L('ed[u]++;'),
+      `Hết xâu "${s}": đánh dấu ed[${u}] = ${ed[u]}, nghĩa là có một từ kết thúc đúng tại nút ${u}.` +
+        (sample ? '' : ` Nhãn của nút thêm dấu ✓ (c=${cnt[u]}✓); đọc chữ từ gốc xuống nút này là ra "${s}".`),
+    );
   }
 
   // ---------- Đếm từ có tiền tố ----------
@@ -492,7 +620,9 @@ const viz: AlgorithmVisualization = {
   id: 'trie',
   title: 'Trie (cây tiền tố) và trie nhị phân',
   code,
-  graph: { directed: true, nodes, edges },
+  graph,
+  graphFor: (input) => sceneOf(dataOf(input), true),
+  input,
   legend: [
     { kind: 'node', state: 'active', label: 'Nút u hiện tại' },
     { kind: 'node', state: 'visited', label: 'Nút đã đi qua' },

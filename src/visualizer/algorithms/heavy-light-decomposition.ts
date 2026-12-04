@@ -1,3 +1,5 @@
+import { inputInt, inputList } from '../customInput';
+import { layoutGraph } from '../algorithms-shared/layout';
 import type {
   AlgorithmVisualization,
   BoardCell,
@@ -5,8 +7,13 @@ import type {
   EdgeState,
   NodeState,
   TraceStep,
-  VizEdge,
+  VizGraph,
+  VizInputIssue,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
+// Cùng cách nhập cây bằng mảng cha với bài LCA, nên dùng chung phần đọc và kiểm.
+import { parentIssue, plainGraph, treeOf } from './lca';
 
 const code = [
   'vector<int> adj[N];',
@@ -56,15 +63,106 @@ const L = (needle: string): number => {
   return i + 1;
 };
 
-const N = 11;
-/** Cạnh cha -> con của cây gốc 1, con xếp theo chỉ số tăng dần. */
-const RAW: [number, number][] = [
-  [1, 2], [1, 3], [2, 4], [2, 5], [3, 6], [4, 7], [4, 8], [5, 9], [6, 10], [6, 11],
-];
-const QU = 8;
-const QV = 11;
+/** Số đỉnh tối đa: cây 12 đỉnh còn đọc rõ badge head/pos ở màn 360px. */
+const N_MAX = 12;
+/**
+ * Dữ liệu mẫu, ở dạng học sinh nhập: mảng cha p[1..n] (gốc ghi 0) của cây gốc 1
+ * với các cạnh 1-2, 1-3, 2-4, 2-5, 3-6, 4-7, 4-8, 5-9, 6-10, 6-11, và truy vấn
+ * đường 8–11.
+ */
+const SAMPLE = { p: [0, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6], u: 8, v: 11 };
 const edgeId = (p: number, c: number): string => `${p}-${c}`;
-const edges: VizEdge[] = RAW.map(([u, v]) => ({ id: edgeId(u, v), from: String(u), to: String(v) }));
+
+/** Dữ liệu của lượt chạy: dữ liệu của em, hoặc dữ liệu mẫu khi không truyền `input`. */
+function dataOf(input?: VizInputValues) {
+  const p = inputList(input, 'p', SAMPLE.p);
+  return { p, tree: treeOf(p), u: inputInt(input, 'u', SAMPLE.u), v: inputInt(input, 'v', SAMPLE.v) };
+}
+
+const graph: VizGraph = {
+  directed: false,
+  nodes: [
+    { id: '1', x: 50, y: 8 },
+    { id: '2', x: 28, y: 24 },
+    { id: '3', x: 72, y: 24 },
+    { id: '4', x: 16, y: 40 },
+    { id: '5', x: 40, y: 40 },
+    { id: '6', x: 72, y: 40 },
+    { id: '7', x: 8, y: 58 },
+    { id: '8', x: 24, y: 58 },
+    { id: '9', x: 40, y: 58 },
+    { id: '10', x: 62, y: 58 },
+    { id: '11', x: 82, y: 58 },
+  ],
+  edges: plainGraph(treeOf(SAMPLE.p)).edges,
+};
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { p, tree } = dataOf(input);
+  // Đúng cây mẫu thì giữ hình vẽ tay; khác thì xếp theo tầng từ gốc, vẽ từ trên xuống.
+  if (JSON.stringify(p) === JSON.stringify(SAMPLE.p)) return graph;
+  return layoutGraph(plainGraph(tree), { mode: 'tree', root: String(tree.root) });
+}
+
+/** Code với dữ liệu của em: chỉ dòng main đổi (gốc và truy vấn), số dòng giữ nguyên. */
+function codeFor(input: VizInputValues): string {
+  const { tree, u, v } = dataOf(input);
+  const r = tree.root;
+  return code.replace(
+    '// main: dfs1(1); dfs2(1, 1); pathSegs(8, 11);',
+    `// main: dfs1(${r}); dfs2(${r}, ${r}); pathSegs(${u}, ${v});`,
+  );
+}
+
+/** Ô một đầu của đường cần tách. */
+const endField = (id: string, label: string, sample: number) => ({
+  id,
+  label,
+  kind: 'int' as const,
+  default: sample,
+  min: 1,
+  max: N_MAX,
+  rangeWhy: `vì cây có nhiều nhất ${N_MAX} đỉnh, đánh số từ 1`,
+});
+
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'p',
+      label: 'Mảng cha p[1..n] (gốc ghi 0)',
+      kind: 'int-list',
+      default: SAMPLE.p,
+      min: 0,
+      max: N_MAX,
+      rangeWhy: `vì cây có nhiều nhất ${N_MAX} đỉnh, đánh số từ 1; số 0 dành cho gốc`,
+      minLength: 2,
+      maxLength: N_MAX,
+      lengthWhy: `vì mảng pos có một ô cho mỗi đỉnh, quá ${N_MAX} ô thì bảng và badge head/pos chật trên điện thoại`,
+      hint:
+        'Số thứ v là cha của đỉnh v; đúng một đỉnh ghi 0, đó là gốc. ' +
+        'Ví dụ 0 1 1 2: gốc 1, cha của 2 và 3 là 1, cha của 4 là 2. n là số phần tử em nhập.',
+    },
+    { ...endField('u', 'Đường cần tách: đỉnh u', SAMPLE.u), hint: 'pathSegs(u, v) tách đường đi từ u tới v.' },
+    endField('v', 'Đường cần tách: đỉnh v', SAMPLE.v),
+  ],
+  check: (v) => {
+    const issues: VizInputIssue[] = [];
+    if (!Array.isArray(v.p)) return issues;
+    const n = v.p.length;
+    const bad = parentIssue(v.p);
+    if (bad) issues.push({ field: 'p', message: bad });
+    for (const id of ['u', 'v']) {
+      const x = v[id];
+      if (typeof x === 'number' && x > n) {
+        issues.push({
+          field: id,
+          message: `Đỉnh ${id} = ${x} không có trong cây: cây em nhập có n = ${n} đỉnh, đánh số từ 1 đến ${n}.`,
+        });
+      }
+    }
+    return issues;
+  },
+};
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -89,7 +187,13 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const data = dataOf(input);
+  const N = data.tree.n;
+  const ROOT = data.tree.root;
+  const QU = data.u;
+  const QV = data.v;
+  const edges = plainGraph(data.tree).edges;
   const steps: TraceStep[] = [];
   // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
   let askedTie = false;
@@ -98,7 +202,7 @@ function buildTrace(): TraceStep[] {
   let askedSeg = false;
   let segCount = 0;
   const adj: number[][] = Array.from({ length: N + 1 }, () => []);
-  for (const [u, v] of RAW) {
+  for (const [u, v] of data.tree.links) {
     adj[u].push(v);
     adj[v].push(u);
   }
@@ -207,7 +311,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('vector<int> adj[N];'),
-    `Cây ${N} đỉnh, gốc 1. Mục tiêu: cắt cây thành các chuỗi nặng để mọi đường đi chỉ cắt ` +
+    `Cây ${N} đỉnh, gốc ${ROOT}. Mục tiêu: cắt cây thành các chuỗi nặng để mọi đường đi chỉ cắt ` +
       'qua ít chuỗi, mỗi chuỗi là một đoạn liên tiếp trên mảng.',
   );
 
@@ -268,7 +372,7 @@ function buildTrace(): TraceStep[] {
     }
     callStack.pop();
   };
-  dfs1(1);
+  dfs1(ROOT);
   nodeSt = {};
   vars = {};
   snap(
@@ -289,14 +393,14 @@ function buildTrace(): TraceStep[] {
     vars = { u: String(u), h: String(h), 'pos[u]': String(pos[u]), cur: String(cur) };
     const p = par[u];
     let why: string;
-    if (u === 1) why = 'Gốc mở chuỗi đầu tiên.';
+    if (u === ROOT) why = 'Gốc mở chuỗi đầu tiên.';
     else if (h === u) why = `${u} là con nhẹ của ${p} nên mở chuỗi mới, head[${u}] = ${u}.`;
     else why = `${u} là con nặng của ${p} nên nối tiếp chuỗi của ${p}, head[${u}] = ${h}.`;
     snap(
       L('head[u] = h; pos[u] = cur++;'),
       `${why} pos[${u}] = ${pos[u]}. Badge ghi head/pos = ${h}/${pos[u]}.`,
     );
-    if (!askedLight && u !== 1 && h === u) {
+    if (!askedLight && u !== ROOT && h === u) {
       askedLight = true;
       const hp = head[p];
       attachPredict(
@@ -313,7 +417,7 @@ function buildTrace(): TraceStep[] {
     for (const v of adj[u]) if (v !== par[u] && v !== heavy[u]) dfs2(v, v);
     callStack.pop();
   };
-  dfs2(1, 1);
+  dfs2(ROOT, ROOT);
 
   // Liệt kê các chuỗi theo thứ tự pos.
   const chains: string[] = [];
@@ -443,7 +547,9 @@ function buildTrace(): TraceStep[] {
   uvState();
   snap(
     L('while (head[u] != head[v])'),
-    `head[${u}] = head[${v}] = ${head[u]}: hai đỉnh đã cùng một chuỗi, thoát vòng lặp.`,
+    u === v
+      ? `u = v = ${u}: hai đầu đã là cùng một đỉnh nên hiển nhiên head[u] = head[v], thoát vòng lặp.`
+      : `head[${u}] = head[${v}] = ${head[u]}: hai đỉnh đã cùng một chuỗi, thoát vòng lặp.`,
   );
   if (dep[u] > dep[v]) {
     const ou = u;
@@ -487,23 +593,10 @@ const viz: AlgorithmVisualization = {
   id: 'heavy-light-decomposition',
   title: 'Phân rã nặng nhẹ (HLD)',
   code,
-  graph: {
-    directed: false,
-    nodes: [
-      { id: '1', x: 50, y: 8 },
-      { id: '2', x: 28, y: 24 },
-      { id: '3', x: 72, y: 24 },
-      { id: '4', x: 16, y: 40 },
-      { id: '5', x: 40, y: 40 },
-      { id: '6', x: 72, y: 40 },
-      { id: '7', x: 8, y: 58 },
-      { id: '8', x: 24, y: 58 },
-      { id: '9', x: 40, y: 58 },
-      { id: '10', x: 62, y: 58 },
-      { id: '11', x: 82, y: 58 },
-    ],
-    edges,
-  },
+  graph,
+  graphFor,
+  input,
+  codeFor,
   legend: [
     { kind: 'node', state: 'active', label: 'Đỉnh đang xử lý hoặc u' },
     { kind: 'node', state: 'frontier', label: 'Lời gọi đang mở hoặc v' },
