@@ -20,6 +20,7 @@ import {
 } from '@/lib/schedule';
 import {
   PRIORITY_LABEL,
+  appliedHours,
   currentWeek,
   droppedHigh,
   formatHours,
@@ -201,8 +202,7 @@ export default function PathSchedule({
   const isDone = (s: string, t: string) => getDone(s).has(t);
   const canSlow = now.status !== 'sau';
   const nowWeek = now.status !== 'sau' ? schedule.weeks[now.index - 1] : undefined;
-  // Số giờ đang áp dụng: sức chứa của tuần hiện tại (đã tính các lần giảm).
-  const activeHours = nowWeek?.capacity ?? profile.hoursPerWeek;
+  const activeHours = appliedHours(schedule, now, profile.hoursPerWeek);
 
   const save = (next: LearnerProfile, msg: string) => {
     writeProfile(next);

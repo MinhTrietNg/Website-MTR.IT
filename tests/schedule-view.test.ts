@@ -7,6 +7,7 @@ import {
 } from '@/lib/learnerProfile';
 import { buildSchedule, slowDown, type ScheduleTopic } from '@/lib/schedule';
 import {
+  appliedHours,
   currentWeek,
   doneTopicKeys,
   droppedHigh,
@@ -122,6 +123,27 @@ describe('currentWeek', () => {
   it('sau tuần cuối: giữ tuần cuối, báo trạng thái sau', () => {
     expect(currentWeek(start, 4, at(28))).toEqual({ index: 4, status: 'sau' });
     expect(currentWeek(start, 4, at(400))).toEqual({ index: 4, status: 'sau' });
+  });
+});
+
+describe('appliedHours', () => {
+  const p = { ...PROFILE, weeks: 4, hoursPerWeek: 4, slowDowns: [3] };
+  const { schedule } = scheduleForProfile(p, TOPICS);
+
+  it('trước lần giảm là giờ gốc, từ tuần giảm là 75%', () => {
+    expect(appliedHours(schedule, { index: 2, status: 'trong' }, 4)).toBe(4);
+    expect(appliedHours(schedule, { index: 3, status: 'trong' }, 4)).toBe(3);
+  });
+
+  it('qua tuần cuối vẫn lấy giờ đã giảm của tuần cuối', () => {
+    const late = currentWeek('2026-01-01', 4, new Date('2027-01-01'));
+    expect(late.status).toBe('sau');
+    expect(appliedHours(schedule, late, 4)).toBe(3);
+  });
+
+  it('lịch không có tuần nào thì trả giờ của hồ sơ', () => {
+    const empty = buildSchedule(scheduleInputFromProfile({ ...PROFILE, weeks: 0 }, TOPICS));
+    expect(appliedHours(empty, { index: 1, status: 'truoc' }, 5)).toBe(5);
   });
 });
 
