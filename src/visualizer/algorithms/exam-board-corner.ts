@@ -30,9 +30,9 @@ for (int i = 0; i + 1 < m; i++)
 
 for (int i = 0; i < m; i++)
     for (int j = 0; j < n; j++)
-        if (d[i][j]) { printf("NO"); return 0; }
-printf("YES %d", (int)ops.size());
-for (auto &p : ops) printf("%d %d", p.first, p.second);`;
+        if (d[i][j]) { printf("NO\\n"); return 0; }
+printf("YES\\n%d\\n", (int)ops.size());
+for (auto &p : ops) printf("%d %d\\n", p.first, p.second);`;
 
 /** Bảng lệch thứ nhất (3 × 4): biến đổi được bằng ba thao tác. */
 const GRID_YES = [
@@ -68,8 +68,8 @@ function buildTrace(): TraceStep[] {
     flip: [L('d[x + di][y + dj] ^= 1'), L('ops.push_back')],
     scan: [L('// quét hàng rồi cột'), L('if (d[i][j]) flip(i, j)')],
     test: L('if (d[i][j]) flip(i, j)'),
-    no: L('printf("NO")'),
-    yes: [L('printf("YES %d"'), L('for (auto &p : ops)')],
+    no: L('printf("NO'),
+    yes: [L('printf("YES'), L('for (auto &p : ops)')],
   };
 
   const steps: TraceStep[] = [];
@@ -143,13 +143,12 @@ function buildTrace(): TraceStep[] {
   // ================= Bảng thứ nhất: biến đổi được =================
   load(
     GRID_YES,
-    'Bảng d: số 1 là ô lệch (hai bảng khác màu), số 0 là ô khớp. Ô đã chốt (xem chú ' +
-      'giải) không còn hình vuông nào đụng tới.',
+    'Số 1: ô lệch (hai bảng khác màu), số 0: ô khớp',
   );
   push(
     LN.d,
-    'Bảng d ghi 1 ở ô mà bảng hiện tại khác bảng đích (ô lệch). Mỗi thao tác đảo cả 4 ô ' +
-      'của một hình vuông 2 × 2. Cần đưa mọi ô của d về 0.',
+    'Bảng d ghi 1 ở ô lệch (hai bảng khác màu). Mỗi thao tác đảo 4 ô của một hình vuông ' +
+      '2 × 2. Chỉ số theo code, tính từ 0; cộng 1 thì ra tọa độ của đề.',
     {},
     {},
   );
@@ -159,16 +158,16 @@ function buildTrace(): TraceStep[] {
     marks[key(0, 0)] = 'active';
     push(
       LN.scan,
-      'Ô góc d[0][0] chỉ nằm trong đúng một hình vuông, góc (0, 0). Ô này lệch nên buộc ' +
-        'phải đảo hình vuông đó, không có lựa chọn nào khác.',
+      'Ô góc d[0][0], tức ô (1, 1) của đề, chỉ nằm trong đúng một hình vuông, góc (0, 0). ' +
+        'Ô này lệch nên buộc phải đảo hình vuông đó.',
       marks,
       at(0, 0),
     );
   }
   push(
     LN.flip,
-    'Đảo hình vuông góc (0, 0): bốn ô đổi giữa 0 và 1, ghi thao tác 1 1 vì đề đánh số ' +
-      'từ 1. Ô (0, 0) đã khớp và không hình vuông nào về sau chứa nó.',
+    'Đảo hình vuông góc (0, 0): bốn ô đổi giữa 0 và 1, ghi thao tác 1 1 theo cách đánh ' +
+      'số từ 1 của đề. Ô (0, 0) đã khớp, về sau không hình vuông nào chứa nó.',
     doFlip(0, 0),
     at(0, 0),
     true,
@@ -259,14 +258,13 @@ function buildTrace(): TraceStep[] {
   // ================= Bảng thứ hai: không biến đổi được =================
   load(
     GRID_NO,
-    'Ví dụ 2 của đề (2 × 3): hiện tại là BWB, WBW và đích là BBB, WWW, nên lúc đầu chỉ ' +
-      'lệch ở cột giữa.',
+    'Ví dụ 2 của đề: lúc đầu chỉ lệch ở cột giữa',
   );
   settled.add(key(0, 0));
   push(
     LN.test,
-    'Bảng thứ hai là ví dụ 2 của đề, chỉ lệch ở cột giữa. d[0][0] = 0 nên buộc không ' +
-      'đảo hình vuông góc (0, 0).',
+    'Bảng thứ hai là ví dụ 2 của đề (BWB, WBW thành BBB, WWW), chỉ lệch ở cột giữa. ' +
+      'd[0][0] = 0 nên buộc không đảo hình vuông góc (0, 0).',
     { [key(0, 0)]: 'active' },
     at(0, 0),
   );

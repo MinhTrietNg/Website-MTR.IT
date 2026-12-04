@@ -43,15 +43,15 @@ while (k--) {
         hi = q;
     }
 }
-cout << hi - lo + 1;
-for (int p = lo; p <= hi; p++) cout << cnt[p];`;
+cout << hi - lo + 1 << '\\n';
+for (int p = lo; p <= hi; p++) cout << cnt[p] << (p < hi ? ' ' : '\\n');`;
 
 /** Bản đồ dài 8 đơn vị, gấp bốn lần tại các nếp có số hiệu ban đầu dưới đây. */
-const N = 8;
-const FOLDS = [3, 1, 3, 2];
+const SAMPLE_N = 8;
+const SAMPLE_FOLDS = [3, 1, 3, 2];
 
 /** Đáp án theo cách trâu của subtask 1: lưu vị trí của từng nếp gấp. */
-function bruteCounts(): number[] {
+function bruteCounts(N: number, FOLDS: readonly number[]): number[] {
   const pos = Array.from({ length: N + 1 }, (_, c) => c);
   let lo = 0;
   let hi = N;
@@ -70,7 +70,11 @@ function bruteCounts(): number[] {
   return out;
 }
 
-function buildTrace(): TraceStep[] {
+/**
+ * Sinh trace cho bản đồ dài `N`, gấp lần lượt tại các nếp `FOLDS`. Tách tham số
+ * để test đối chiếu `cnt` với cách trâu trên nhiều dãy gấp; trang chỉ dùng dữ liệu mẫu.
+ */
+export function traceFor(N: number, FOLDS: readonly number[]): TraceStep[] {
   const lines = code.split('\n');
   const L = (needle: string, from = 0): number => {
     const k = lines.findIndex((l, idx) => idx >= from && l.includes(needle));
@@ -121,9 +125,7 @@ function buildTrace(): TraceStep[] {
         },
       ],
       colLabels: par.map((_, p) => String(p)),
-      caption:
-        'Mỗi cột là một vị trí p trên bàn. Ô mờ là vị trí đã rời dải; par của nó chỉ ' +
-        'sang chỗ nó được lật tới.',
+      caption: 'Cột là vị trí trên bàn; ô gạch chéo đã rời dải',
     };
   };
   const push = (
@@ -216,7 +218,8 @@ function buildTrace(): TraceStep[] {
       flipLeft ? LN.ifLeft : [LN.ifLeft, LN.elseRight],
       `Trái dài q - lo = ${leftLen}, phải dài hi - q = ${rightLen}. ` +
         (flipLeft
-          ? `Trái không dài hơn nên lật trái: chỉ duyệt ${range}, không phải cả dải.`
+          ? `${leftLen === rightLen ? 'Bằng nhau thì theo đề lật trái' : 'Trái ngắn hơn nên lật trái'}` +
+            `: chỉ duyệt ${range}, không phải cả dải.`
           : `Phải ngắn hơn nên lật phải: chỉ duyệt ${range}, không phải cả dải.`),
       board(win, win, [{ index: q, label: 'q' }]),
       vars({ x: String(x), q: String(q) }),
@@ -273,7 +276,7 @@ function buildTrace(): TraceStep[] {
   });
 
   const result = cnt.slice(lo, hi + 1);
-  if (result.join(' ') !== bruteCounts().join(' ')) throw new Error('lệch với cách trâu');
+  if (result.join(' ') !== bruteCounts(N, FOLDS).join(' ')) throw new Error('lệch với cách trâu');
   const done: Record<number, CellState> = {};
   for (let p = lo; p <= hi; p++) done[p] = 'selected';
   push(
@@ -294,7 +297,7 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
-  buildTrace,
+  buildTrace: () => traceFor(SAMPLE_N, SAMPLE_FOLDS),
 };
 
 export default viz;

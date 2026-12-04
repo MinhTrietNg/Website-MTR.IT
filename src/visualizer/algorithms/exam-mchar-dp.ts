@@ -30,7 +30,7 @@ for (int i = 0; i < n; i++) {
     }
     ans = max(ans, D2[i]);
 }
-cout << ans;`;
+cout << ans << '\\n';`;
 
 /** Độ cao mẫu: cây 0 cao hơn cây 1 ngay từ đầu, cây 1 và cây 5 cùng độ cao. */
 const H = [3, 1, 4, 2, 5, 1];
@@ -41,7 +41,11 @@ const STATES: StateName[] = ['A', 'D1', 'U2', 'D2'];
 /** Đánh dấu ô theo "tên hàng:cột". */
 type Marks = Record<string, CellState>;
 
-function buildTrace(): TraceStep[] {
+/**
+ * Sinh trace cho dãy độ cao `H`. Tách tham số để test đối chiếu `ans` với vét cạn
+ * trên nhiều dãy; trang chỉ dùng dữ liệu mẫu.
+ */
+export function traceFor(H: readonly number[]): TraceStep[] {
   const n = H.length;
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -96,9 +100,7 @@ function buildTrace(): TraceStep[] {
     return {
       rows: [{ label: 'h', cells: hCells }, ...rows],
       colLabels: H.map((_, k) => String(k)),
-      caption:
-        'A: đi lên đầu, D1: đi xuống đầu, U2: đi lên sau, D2: đi xuống cuối. ' +
-        'Số 0 nghĩa là chưa có dãy nào như vậy.',
+      caption: 'A, U2: đi lên lần 1, 2 · D1, D2: đi xuống lần 1, 2',
     };
   };
   const push = (
@@ -122,8 +124,8 @@ function buildTrace(): TraceStep[] {
 
   push(
     LN.init,
-    'Mỗi cây giữ bốn số: dãy dài nhất kết thúc ở nó khi nó thuộc đoạn A, D1, U2 hoặc ' +
-      'D2. A khởi tạo 1, ba hàng kia 0.',
+    'Cây đánh số từ 0 như code. Mỗi cây giữ bốn số: dãy dài nhất kết thúc ở nó khi nó ' +
+      'thuộc đoạn A, D1, U2 hoặc D2. Số 0 là chưa có dãy; A khởi tạo 1.',
     board({}, {}),
     { ans: '0' },
   );
@@ -154,8 +156,10 @@ function buildTrace(): TraceStep[] {
           marks[`${src}:${j}`] = 'compare';
           const old = val.U2[i];
           if (raise('U2', i, m + 1, chain[src][j])) marks[`U2:${i}`] = 'swap';
+          // Nguồn D1: cây j là đáy. Nguồn U2: cây j đã ở đoạn đi lên sau, chỉ đi tiếp.
+          const why = src === 'D1' ? `cây ${j} làm đáy được` : `cây ${j} đang đi lên lần hai`;
           tail =
-            `${src}[${j}] = ${m} nên cây ${j} làm đáy được: ` +
+            `${src}[${j}] = ${m} nên ${why}: ` +
             `U2[${i}] = max(${old}, ${m} + 1) = ${val.U2[i]}.`;
         } else {
           tail = `D1[${j}] và U2[${j}] đều 0, chưa có đáy nên U2[${i}] giữ ${val.U2[i]}.`;
@@ -279,7 +283,7 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
-  buildTrace,
+  buildTrace: () => traceFor(H),
 };
 
 export default viz;
