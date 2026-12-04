@@ -128,10 +128,26 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       return err instanceof Error ? err : new Error(String(err));
     }
   }, [viz, custom]);
-  // DEV: cảnh báo khi mô tả bước hoặc bảng vượt giới hạn khuyến nghị.
+  // DEV: cảnh báo khi mô tả bước hoặc bảng vượt giới hạn khuyến nghị, và khi trace
+  // của dữ liệu riêng nhắc tới đỉnh hoặc cạnh không có trong đồ thị đang vẽ (graphFor lệch id với
+  // buildTrace thì đỉnh, cạnh đó lặng lẽ không đổi màu).
   useEffect(() => {
+    if (import.meta.env.DEV && custom && viz.graphFor && Array.isArray(trace) && !(graph instanceof Error)) {
+      const nodeIds = new Set(graph.nodes.map((n) => n.id));
+      const edgeIds = new Set(graph.edges.map((e) => e.id));
+      const lost = new Set<string>();
+      for (const s of trace) {
+        for (const id of [...Object.keys(s.nodes ?? {}), ...Object.keys(s.badges ?? {})]) {
+          if (!nodeIds.has(id)) lost.add(`đỉnh ${id}`);
+        }
+        for (const id of Object.keys(s.edges ?? {})) if (!edgeIds.has(id)) lost.add(`cạnh ${id}`);
+      }
+      if (lost.size > 0) {
+        console.warn(`[VIZ_GRAPH] ${viz.id}: trace dùng id không có trong đồ thị: ${[...lost].join(', ')}`);
+      }
+    }
     if (Array.isArray(trace)) checkVizLimits(viz.id, trace);
-  }, [viz.id, trace]);
+  }, [viz, trace, graph, custom]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
@@ -521,10 +537,11 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     // Gắn một lần cho mỗi player; phím đọc handler mới nhất qua keyRef.
   }, [total]);
 
-  if (!Array.isArray(trace) || graph instanceof Error) {
+  const failure = !Array.isArray(trace) ? trace : graph instanceof Error ? graph : null;
+  if (failure || !Array.isArray(trace) || graph instanceof Error) {
     return (
       <div className="viz-player viz-player--state" role="alert">
-        Lỗi khi sinh các bước mô phỏng: {(Array.isArray(trace) ? (graph as Error) : trace).message}
+        Lỗi khi sinh các bước mô phỏng: {failure?.message}
         {custom && (
           <button type="button" className="viz-btn" onClick={resetInput}>
             Về dữ liệu mẫu
