@@ -20,8 +20,12 @@
  *
  * 3. Chọn biến thể bằng `mode`:
  *
- *    - 'auto' (mặc định): thử bố cục theo tầng, không sạch thì xếp vòng. Luôn
- *      bảo đảm không chồng đỉnh và không cạnh nào đi xuyên qua một đỉnh khác.
+ *    - 'auto' (mặc định): thử bố cục theo tầng; không sạch, quá rối hoặc quá cao
+ *      thì xếp vòng. Kết quả được kiểm lại bằng đúng phép đo của `layoutQuality`
+ *      (không chồng đỉnh, không cạnh nào đi sát hay xuyên qua một đỉnh khác); còn
+ *      vi phạm thì vòng được nới rộng dần tới khi sạch (tối đa `RING_GROW_MAX`
+ *      lần, mỗi lần 15%). Các đỉnh trên elip ở vị trí lồi nên nới vòng luôn làm
+ *      tăng khoảng hở; test kiểm điều này trên đồ thị ngẫu nhiên tới 10 đỉnh.
  *    - 'ring': xếp các đỉnh trên một hình elip, thứ tự chọn sao cho ít cạnh cắt
  *      nhau nhất. Hợp với đồ thị có chu trình, đồ thị dày.
  *    - 'layered': xếp theo tầng. Đồ thị có hướng không chu trình (DAG) thì tầng
@@ -33,6 +37,16 @@
  *      danh sách (cạnh viết trước thì con nằm bên trái), nên muốn "con trái,
  *      con phải" đúng chỗ thì viết cạnh tới con trái trước. Truyền `root` là
  *      gốc; đỉnh không nối tới gốc nào được coi là gốc của một cây riêng.
+ *      Đầu vào không phải cây (có cạnh thừa tạo chu trình) vẫn chạy: bố cục chỉ
+ *      theo cây BFS từ gốc, cạnh thừa không tham gia nên CÓ THỂ đi xuyên qua một
+ *      đỉnh khác. Chỉ bảo đảm không chồng đỉnh và cạnh cha - con không xuyên đỉnh.
+ *
+ *    Ba biến thể 'ring', 'layered', 'tree' không tự kiểm lại như 'auto'; test
+ *    kiểm 'ring' và 'tree' sạch trên dữ liệu ngẫu nhiên, còn 'layered' chỉ bảo
+ *    đảm không chồng đỉnh (cạnh nhảy tầng có thể đi sát một đỉnh).
+ *
+ *    `root` không có trong `ids` thì bị bỏ qua (coi như không truyền); `ids` rỗng
+ *    thì trả về mảng rỗng.
  *
  *    `flow` là hướng của các tầng: 'right' (tầng 0 ở bên trái, mặc định của
  *    'auto' và 'layered') hoặc 'down' (tầng 0 ở trên cùng, mặc định của 'tree').
@@ -47,8 +61,16 @@
  * 0..70 theo y, tâm ở (50, 35)). Đồ thị lớn (nhiều lá, nhiều tầng) thì toạ độ
  * vượt ra ngoài khoảng đó để các đỉnh không chồng nhau; cảnh đồ thị tự co khung
  * nhìn theo các đỉnh nên vẫn vẽ đủ, chỉ là mỗi đỉnh nhỏ đi. Vì vậy vẫn phải
- * giới hạn cỡ dữ liệu ở ô nhập (khoảng 8 đến 10 đỉnh cho đồ thị thường, 15 lá
- * cho cây) để chữ còn đọc được trên điện thoại.
+ * giới hạn cỡ dữ liệu ở ô nhập (8 đỉnh cho đồ thị thường, 15 lá cho cây) để chữ
+ * còn đọc được trên điện thoại.
+ *
+ * CHI PHÍ. 'tree' và 'layered' trên cây gần như tức thời. 'auto' và 'ring' tìm thứ
+ * tự trên vòng bằng cách duyệt hết khi có nhiều nhất `RING_EXACT_MAX` = 8 đỉnh
+ * (7! thứ tự, mỗi thứ tự đếm cặp cạnh cắt nhau): vài mili giây tới khoảng 0,1
+ * giây cho 8 đỉnh 12 cạnh. Nhiều đỉnh hơn thì chỉ đổi chỗ từng cặp (nhanh nhưng
+ * không tối ưu). 'auto' chỉ tính xếp vòng khi bố cục theo tầng không dùng được
+ * hoặc còn cạnh cắt nhau. Đừng gọi 'auto' / 'ring' trong vòng lặp vẽ; gọi một lần
+ * mỗi bộ dữ liệu (player đã nhớ kết quả `graphFor` theo dữ liệu nhập).
  *
  * Kiểm chất lượng một bố cục (trong test) bằng `layoutQuality`.
  */
@@ -98,7 +120,20 @@ export const LAYOUT = {
 } as const;
 
 /** Số đỉnh tối đa còn duyệt hết mọi thứ tự trên vòng; nhiều hơn thì cải thiện dần. */
-const RING_EXACT_MAX = 9;
+const RING_EXACT_MAX = 8;
+/** Số lần tối đa nới vòng (mỗi lần 15%) khi 'auto' kiểm lại thấy còn chạm. */
+const RING_GROW_MAX = 12;
+/**
+ * Bề dọc tối đa (khoảng cách giữa tâm đỉnh cao nhất và thấp nhất) của bố cục theo
+ * tầng mà 'auto' còn nhận, cũng là bề dọc của vòng tới 7 đỉnh. Trên điện thoại cảnh
+ * bị giới hạn bởi chiều cao, nên bố cục càng cao thì đỉnh và nhãn trọng số càng
+ * nhỏ. Đồ thị mẫu vẽ tay có bề dọc 42, nhưng khi chạy dữ liệu riêng thẻ mô tả cao
+ * hơn làm cảnh thấp đi khoảng 8% (168px so với 182px ở màn 360x640), nên bố cục
+ * tự động phải thấp hơn mẫu thì chữ mới không nhỏ hơn mẫu.
+ */
+const AUTO_HEIGHT_MAX = 37;
+/** Bán trục ngang tối thiểu của vòng từ 5 đỉnh: cảnh rộng hơn cao nên trải ngang không làm chữ nhỏ đi. */
+const RING_RX_MIN = 38;
 /** Số cách xếp tối đa của một tầng còn duyệt hết. */
 const LAYER_TRIES_MAX = 4000;
 
@@ -277,18 +312,22 @@ function ringSlots(n: number, links: readonly Pair[], anchor: number): number[] 
   return slot;
 }
 
-function placeRing(n: number, links: readonly Pair[], anchor: number): Placed {
+function placeRing(n: number, links: readonly Pair[], anchor: number, grow = 1): Placed {
   if (n === 1) return { xs: [CX], ys: [CY] };
   const slot = ringSlots(n, links, anchor);
   // Bán trục dọc đủ lớn để hai đỉnh kề không chạm nhau và dây cung nối hai đỉnh
-  // cách một vị trí không đi sát đỉnh nằm giữa.
+  // cách một vị trí không đi sát đỉnh nằm giữa; không lớn hơn mức cần (tới 7 đỉnh
+  // thì bề dọc của vòng không quá AUTO_HEIGHT_MAX, 8 đỉnh cần khoảng 41,3) để đỉnh
+  // và nhãn không bị nhỏ.
   const step = (2 * Math.PI) / n;
-  const ry = Math.max(
-    Math.min(25, 7.5 + 3 * n),
-    (LAYOUT.nodeGap / 2 + 0.2) / Math.sin(step / 2),
-    n >= 5 ? (LAYOUT.edgeClear + 0.4) / (1 - Math.cos(step)) : 0,
-  );
-  const rx = ry * 1.6;
+  const ry =
+    grow *
+    Math.max(
+      Math.min(AUTO_HEIGHT_MAX / 2, 7.5 + 3 * n),
+      (LAYOUT.nodeGap / 2 + 0.2) / Math.sin(step / 2),
+      n >= 5 ? (LAYOUT.edgeClear + 0.05) / (1 - Math.cos(step)) : 0,
+    );
+  const rx = n >= 5 ? Math.max(ry * 1.6, RING_RX_MIN * grow) : ry * 1.6;
   const xs: number[] = [];
   const ys: number[] = [];
   for (let v = 0; v < n; v++) {
@@ -539,6 +578,21 @@ function placeTree(
   return placed;
 }
 
+/** Khoảng cách giữa giá trị lớn nhất và nhỏ nhất. */
+function spanOf(values: readonly number[]): number {
+  return Math.max(...values) - Math.min(...values);
+}
+
+/** Bố cục đạt: không chồng đỉnh và không cạnh nào đi sát hay xuyên qua đỉnh khác. */
+function isClean(p: Placed, links: readonly Pair[]): boolean {
+  for (let i = 0; i < p.xs.length; i++) {
+    for (let j = i + 1; j < p.xs.length; j++) {
+      if (Math.hypot(p.xs[i] - p.xs[j], p.ys[i] - p.ys[j]) < LAYOUT.nodeGap) return false;
+    }
+  }
+  return scoreOf(p, links)[0] === 0;
+}
+
 // ---------------------------------------------------------------------------
 // Hàm công khai
 // ---------------------------------------------------------------------------
@@ -584,17 +638,24 @@ export function layoutNodes(
       if (options.directed && !dag) placed = placeRing(n, pairs, anchor);
       else placed = placeLayers(dag ?? bfsLayers(n, pairs, roots), pairs, flow).placed;
     } else {
-      // Tự chọn: nhận bố cục theo tầng khi nó sạch và không rối hơn xếp vòng.
-      const ring = placeRing(n, pairs, anchor);
-      const ringScore = scoreOf(ring, pairs);
-      placed = ring;
+      // Tự chọn: nhận bố cục theo tầng khi nó sạch, không quá cao và không rối hơn
+      // xếp vòng. Xếp vòng tốn công nên chỉ tính khi cần so số cạnh cắt nhau.
+      let ring: Placed | null = null;
+      const ringOf = (): Placed => (ring ??= placeRing(n, pairs, anchor));
+      let chosen: Placed | null = null;
       const tries = dag ? [dag, bfsLayers(n, pairs, roots)] : [bfsLayers(n, pairs, roots)];
       for (const layer of tries) {
         const found = placeLayers(layer, pairs, flow);
-        if (found.score[0] === 0 && found.widest <= 5 && found.score[1] <= ringScore[1]) {
-          placed = found.placed;
-          break;
-        }
+        if (found.score[0] > 0 || found.widest > 5) continue;
+        if (flow === 'right' && spanOf(found.placed.ys) > AUTO_HEIGHT_MAX) continue;
+        if (found.score[1] > 0 && found.score[1] > scoreOf(ringOf(), pairs)[1]) continue;
+        chosen = found.placed;
+        break;
+      }
+      placed = chosen ?? ringOf();
+      // Kiểm lại bằng đúng phép đo của layoutQuality; còn chạm thì nới vòng dần.
+      for (let k = 1; k <= RING_GROW_MAX && !isClean(placed, pairs); k++) {
+        placed = placeRing(n, pairs, anchor, 1.15 ** k);
       }
     }
   }

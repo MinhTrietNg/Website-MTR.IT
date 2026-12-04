@@ -93,8 +93,56 @@ describe('bố cục tự động của đồ thị', () => {
         }
       }
     }
-    // Duyệt hết thứ tự trên vòng tới 9 đỉnh nên mất vài giây: nới thời hạn cho máy chậm.
-  }, 30_000);
+  });
+
+  it('auto trong giới hạn ô nhập (12 cạnh): bề dọc không quá 37 tới 7 đỉnh, không quá 42 ở 8 đỉnh', () => {
+    // Trên điện thoại cảnh bị giới hạn bởi chiều cao: bố cục cao hơn thì đỉnh và nhãn
+    // trọng số nhỏ đi. Đồ thị mẫu vẽ tay có bề dọc 42; dữ liệu riêng làm cảnh thấp đi
+    // khoảng 8% nên đồ thị có trọng số (tối đa 7 đỉnh) phải thấp hơn mẫu.
+    const rand = rng(53);
+    for (let k = 0; k < 240; k++) {
+      const n = k < 80 ? 7 : k < 120 ? 8 : 2 + Math.floor(rand() * 7);
+      const ids = idsOf(n);
+      const links = randomLinks(n, Math.min((n * (n - 1)) / 2, 1 + Math.floor(rand() * 12)), rand);
+      for (const directed of [false, true]) {
+        const nodes = layoutNodes(ids, links, { directed, root: '1' });
+        const ys = nodes.map((v) => v.y);
+        const note = `n=${n} directed=${directed} ${JSON.stringify(links.map((l) => `${l.from}-${l.to}`))}`;
+        expect(Math.max(...ys) - Math.min(...ys), note).toBeLessThanOrEqual(n <= 7 ? 37 : 42);
+        expectClean(ids, links, nodes, note);
+      }
+    }
+  });
+
+  it('đầu vào biên: ids rỗng, root không có trong ids, cạnh có đầu mút lạ', () => {
+    expect(layoutNodes([], [])).toEqual([]);
+    expect(layoutNodes([], [{ from: '1', to: '2' }], { mode: 'tree', root: '1' })).toEqual([]);
+    const ids = idsOf(5);
+    const links = randomTree(5, rng(3));
+    for (const mode of ['auto', 'ring', 'layered', 'tree'] as const) {
+      // root lạ bị bỏ qua: kết quả giống hệt khi không truyền root.
+      expect(layoutNodes(ids, links, { mode, root: 'x' }), mode).toEqual(layoutNodes(ids, links, { mode }));
+      expect(layoutNodes(ids, links, { mode, root: ['x', '2'] }), mode).toEqual(layoutNodes(ids, links, { mode, root: '2' }));
+      // Cạnh nhắc tới đỉnh không có trong ids bị bỏ qua.
+      const extra = [...links, { from: '1', to: '99' }];
+      expect(layoutNodes(ids, extra, { mode }), mode).toEqual(layoutNodes(ids, links, { mode }));
+    }
+  });
+
+  it('tree trên đồ thị không phải cây: chỉ bảo đảm không chồng đỉnh và cạnh cây không xuyên đỉnh', () => {
+    // Cây 1-2, 1-3, 2-4, 2-5, 3-6 thêm cạnh thừa 4-6 (tạo chu trình) và 5-3.
+    const tree: LayoutLink[] = [
+      { from: '1', to: '2' }, { from: '1', to: '3' }, { from: '2', to: '4' }, { from: '2', to: '5' }, { from: '3', to: '6' },
+    ];
+    const extra: LayoutLink[] = [{ from: '4', to: '6' }, { from: '5', to: '3' }];
+    const ids = idsOf(6);
+    const nodes = layoutNodes(ids, [...tree, ...extra], { mode: 'tree', root: '1' });
+    // Cạnh thừa không tham gia bố cục: toạ độ giống hệt khi chỉ có cây.
+    expect(nodes).toEqual(layoutNodes(ids, tree, { mode: 'tree', root: '1' }));
+    expectClean(ids, tree, nodes, 'cạnh cây');
+    // Cạnh thừa 4-6 nằm ngang cùng tầng lá nên đi xuyên qua đỉnh 5: hợp đồng cho phép.
+    expect(layoutQuality(nodes, extra).edgeThroughNode).toBeGreaterThan(0);
+  });
 
   it('ring: đồ thị vòng và đồ thị phẳng nhỏ không có cạnh cắt nhau', () => {
     const cycle = idsOf(7).map((id, i, all) => ({ from: id, to: all[(i + 1) % all.length] }));
