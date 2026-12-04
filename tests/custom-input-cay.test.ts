@@ -145,7 +145,9 @@ function traceIssues(steps: readonly TraceStep[]): string[] {
     const p = s.predict;
     if (!p) return;
     if (p.choices.length < 2 || p.choices.length > 4) issues.push(`b${k}: ${p.choices.length} lựa chọn`);
-    if (new Set(p.choices).size !== p.choices.length) issues.push(`b${k}: lựa chọn trùng`);
+    // Các lựa chọn khác nhau từng đôi, kể cả khi chỉ khác khoảng trắng hay hoa thường.
+    const norm = p.choices.map((c) => c.trim().replace(/\s+/g, ' ').toLowerCase());
+    if (new Set(norm).size !== p.choices.length) issues.push(`b${k}: lựa chọn trùng ${JSON.stringify(p.choices)}`);
     if (!Number.isInteger(p.answer) || p.answer < 0 || p.answer >= p.choices.length) {
       issues.push(`b${k}: answer ${p.answer} không hợp lệ`);
     }
