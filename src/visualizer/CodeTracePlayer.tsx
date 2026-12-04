@@ -113,6 +113,44 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   const [custom, setCustom] = useState<VizInputValues | null>(null);
   const [inputOpen, setInputOpen] = useState(false);
   const inputPanelId = useId();
+  // Lời báo lỗi của bảng nhập hiện ra SAU khi ô lỗi đã được focus và cuộn vào vùng
+  // nhìn, nên có thể rơi ra sau tiêu đề hoặc hàng nút dính của tấm nhập (màn thấp).
+  // Mỗi khi một lời báo xuất hiện, cuộn tấm vừa đủ để lời báo của ô đang focus (không
+  // có thì lời báo đầu tiên) nằm trọn giữa tiêu đề và hàng nút.
+  const watchInputErrors = useCallback((layer: HTMLDivElement | null) => {
+    if (!layer || typeof MutationObserver === 'undefined') return;
+    const reveal = () => {
+      const focused = document.activeElement?.closest('.viz-input__field');
+      const err =
+        focused?.querySelector<HTMLElement>('.viz-input__error') ??
+        layer.querySelector<HTMLElement>('.viz-input__error');
+      const form = err?.closest<HTMLElement>('form.viz-input');
+      if (!err || !form) return;
+      const box = form.getBoundingClientRect();
+      let top = box.top;
+      let bottom = box.bottom;
+      const edge = (sel: string) => {
+        const bar = form.querySelector<HTMLElement>(sel);
+        return bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect() : null;
+      };
+      const head = edge('.viz-input__head');
+      const actions = edge('.viz-input__actions');
+      if (head) top = Math.max(top, head.bottom);
+      if (actions) bottom = Math.min(bottom, actions.top);
+      const r = err.getBoundingClientRect();
+      const gap = 4;
+      if (r.top < top + gap) form.scrollTop -= top + gap - r.top;
+      else if (r.bottom > bottom - gap) form.scrollTop += Math.min(r.bottom - bottom + gap, r.top - top - gap);
+    };
+    const observer = new MutationObserver((records) => {
+      const added = records.some((m) =>
+        [...m.addedNodes].some((n) => n instanceof HTMLElement && n.matches('.viz-input__error')),
+      );
+      if (added) reveal();
+    });
+    observer.observe(layer, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
   const trace = useMemo<TraceStep[] | Error>(() => {
     try {
       return custom ? viz.buildTrace(custom) : viz.buildTrace();
@@ -778,7 +816,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
         </div>
       </div>
       {viz.input && inputOpen && (
-        <div id={inputPanelId} className="viz-input-layer">
+        <div id={inputPanelId} className="viz-input-layer" ref={watchInputErrors}>
           <InputPanel
             spec={viz.input}
             applied={custom}
