@@ -9,6 +9,10 @@ import type {
   VizInputSpec,
   VizInputValue,
   VizInputValues,
+  VizIntField,
+  VizIntListField,
+  VizIntTuplesField,
+  VizTextField,
 } from './types';
 
 /** Kết quả đọc một ô: có giá trị hoặc có lỗi (không bao giờ cả hai). */
@@ -28,18 +32,50 @@ export interface InputResult {
 const INT_RE = /^-?\d+$/;
 /** Dấu phân cách giữa các số của một dãy. */
 const SEP_RE = /[\s,;]+/;
+/** Dấu ngăn giữa các bộ số: xuống dòng hoặc chấm phẩy. */
+const GROUP_RE = /[;\n]+/;
+/** Dấu phân cách giữa các số trong cùng một bộ. */
+const IN_GROUP_RE = /[\s,]+/;
+
+/** Lý do mặc định của giới hạn số lượng khi ô không nêu lý do riêng. */
+const FIT_WHY = 'để mô phỏng vừa màn hình và không quá dài';
+
+const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const LOWER = 'abcdefghijklmnopqrstuvwxyz';
+
+/** Vài bảng chữ cái dùng sẵn cho ô `text` (gán vào `alphabet`, thêm `why` nếu cần). */
+export const TEXT_ALPHABET = {
+  upper: { chars: UPPER, name: 'chữ cái in hoa không dấu (A đến Z)' },
+  lower: { chars: LOWER, name: 'chữ cái thường không dấu (a đến z)' },
+  alnum: { chars: `${UPPER}${LOWER}0123456789`, name: 'chữ cái không dấu và chữ số' },
+} as const;
 
 /** Thứ tự kiểu "thứ 3" (đếm từ 1) cho lời báo lỗi. */
 function nth(k: number): string {
   return k === 1 ? 'đầu tiên' : `thứ ${k}`;
 }
 
-function rangeText(f: VizInputField): string {
+function rangeText(f: { min: number; max: number }): string {
   return `từ ${f.min} đến ${f.max}`;
 }
 
+/** Viết hoa chữ đầu (đầu câu của lời báo lỗi). */
+function cap(text: string): string {
+  return text === '' ? text : `${text[0].toUpperCase()}${text.slice(1)}`;
+}
+
 function withWhy(msg: string, why?: string): string {
-  return why ? `${msg} ${why[0].toUpperCase()}${why.slice(1)}.` : msg;
+  return why ? `${msg} ${cap(why)}.` : msg;
+}
+
+/** "đúng 4" hoặc "từ 2 đến 5", cho lời báo lỗi về số lượng. */
+function countText(lo: number, hi: number): string {
+  return lo === hi ? `đúng ${lo}` : `từ ${lo} đến ${hi}`;
+}
+
+/** Chỉ nhắc dấu trừ khi miền giá trị có số âm. */
+function digitsText(allowNegative: boolean): string {
+  return allowNegative ? 'chữ số, có thể có dấu trừ ở đầu' : 'chữ số';
 }
 
 /**
@@ -57,54 +93,42 @@ export function parseIntToken(token: string): number | null {
   return Number.isSafeInteger(v) ? v : null;
 }
 
-/**
- * Đọc và kiểm một ô nhập.
- *
- * Parameters
- * ----------
- * field : mô tả ô (kiểu, giới hạn, ràng buộc).
- * raw : chuỗi học sinh gõ.
- *
- * Returns
- * -------
- * FieldResult
- *     Giá trị đã đọc, hoặc lời báo lỗi tiếng Việt nêu chỗ sai và lý do.
- */
-export function parseField(field: VizInputField, raw: string): FieldResult {
-  const text = raw.trim();
-  // Chỉ nhắc dấu trừ khi miền giá trị của ô có số âm.
-  const digits = field.min < 0 ? 'chữ số, có thể có dấu trừ ở đầu' : 'chữ số';
-  if (field.kind === 'int') {
-    if (text === '') {
-      return { ok: false, error: `Ô này đang trống. Nhập một số nguyên ${rangeText(field)}.` };
-    }
-    const v = parseIntToken(text);
-    if (v === null && /^-?\d+$/.test(text)) {
-      // Đúng là số nguyên nhưng dài quá mức đọc được: báo là quá lớn, không báo sai dạng.
-      return { ok: false, error: `Số này quá lớn. Nhập một số nguyên ${rangeText(field)}.` };
-    }
-    if (v === null) {
-      return {
-        ok: false,
-        error: `"${text}" không phải một số nguyên. Chỉ gõ ${digits}, ${rangeText(field)}.`,
-      };
-    }
-    if (v < field.min || v > field.max) {
-      return {
-        ok: false,
-        error: withWhy(`${v} nằm ngoài khoảng cho phép ${rangeText(field)}.`, field.rangeWhy),
-      };
-    }
-    return { ok: true, value: v };
+function parseInt1(field: VizIntField, text: string): FieldResult {
+  const digits = digitsText(field.min < 0);
+  if (text === '') {
+    return { ok: false, error: `Ô này đang trống. Nhập một số nguyên ${rangeText(field)}.` };
   }
+  const v = parseIntToken(text);
+  if (v === null && /^-?\d+$/.test(text)) {
+    // Đúng là số nguyên nhưng dài quá mức đọc được: báo là quá lớn, không báo sai dạng.
+    return { ok: false, error: `Số này quá lớn. Nhập một số nguyên ${rangeText(field)}.` };
+  }
+  if (v === null) {
+    return {
+      ok: false,
+      error: `"${text}" không phải một số nguyên. Chỉ gõ ${digits}, ${rangeText(field)}.`,
+    };
+  }
+  if (v < field.min || v > field.max) {
+    return {
+      ok: false,
+      error: withWhy(`${v} nằm ngoài khoảng cho phép ${rangeText(field)}.`, field.rangeWhy),
+    };
+  }
+  return { ok: true, value: v };
+}
 
+function parseList(field: VizIntListField, text: string): FieldResult {
+  const digits = digitsText(field.min < 0);
   const minLen = field.minLength ?? 1;
   const maxLen = field.maxLength ?? Number.POSITIVE_INFINITY;
   const tokens = text === '' ? [] : text.split(SEP_RE).filter((t) => t !== '');
   if (tokens.length === 0) {
     return {
       ok: false,
-      error: `Ô này đang trống. Nhập ${minLen} đến ${maxLen} số, cách nhau bằng dấu cách hoặc dấu phẩy.`,
+      error:
+        `Ô này đang trống. Nhập ${minLen === maxLen ? `đúng ${minLen}` : `${minLen} đến ${maxLen}`} số, ` +
+        'cách nhau bằng dấu cách hoặc dấu phẩy.',
     };
   }
   const values: number[] = [];
@@ -124,7 +148,7 @@ export function parseField(field: VizInputField, raw: string): FieldResult {
     return {
       ok: false,
       error:
-        `Cần từ ${minLen} đến ${maxLen} số để mô phỏng vừa màn hình và không quá dài; ` +
+        `Cần ${countText(minLen, maxLen)} số ${field.lengthWhy ?? FIT_WHY}; ` +
         `em đang nhập ${values.length} số.`,
     };
   }
@@ -153,6 +177,174 @@ export function parseField(field: VizInputField, raw: string): FieldResult {
     }
   }
   return { ok: true, value: values };
+}
+
+/** Cách gọi một ký tự trong lời báo lỗi (dấu cách không nhìn thấy nên gọi tên). */
+function charName(ch: string): string {
+  return ch === ' ' ? 'dấu cách' : `"${ch}"`;
+}
+
+function parseText(field: VizTextField, text: string): FieldResult {
+  const { alphabet, minLength, maxLength } = field;
+  const folded =
+    field.fold === 'upper' ? text.toUpperCase() : field.fold === 'lower' ? text.toLowerCase() : text;
+  const chars = [...folded];
+  if (chars.length === 0) {
+    return {
+      ok: false,
+      error:
+        `Ô này đang trống. Nhập một xâu ${countText(minLength, maxLength)} ký tự, ` +
+        `chỉ gồm ${alphabet.name}.`,
+    };
+  }
+  const allowed = new Set([...alphabet.chars]);
+  for (let k = 0; k < chars.length; k++) {
+    if (!allowed.has(chars[k])) {
+      return {
+        ok: false,
+        error: withWhy(
+          `Ký tự ${nth(k + 1)} (${charName(chars[k])}) không dùng được: ` +
+            `xâu chỉ gồm ${alphabet.name}.`,
+          alphabet.why,
+        ),
+      };
+    }
+  }
+  if (chars.length < minLength || chars.length > maxLength) {
+    return {
+      ok: false,
+      error: withWhy(
+        `Cần ${countText(minLength, maxLength)} ký tự; em đang nhập ${chars.length} ký tự.`,
+        field.lengthWhy,
+      ),
+    };
+  }
+  return { ok: true, value: folded };
+}
+
+function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
+  const k = field.size;
+  const noun = field.noun ?? 'bộ';
+  const parts = field.parts ?? [];
+  const partRange = (p: number): { min: number; max: number; why?: string } => ({
+    min: parts[p]?.min ?? field.min,
+    max: parts[p]?.max ?? field.max,
+    why: parts[p]?.rangeWhy ?? field.rangeWhy,
+  });
+  const names = parts.map((p) => p.name ?? '');
+  const shape =
+    names.length === k && names.every((x) => x !== '') ? ` (${names.join(' ')})` : '';
+  let negative = field.min < 0;
+  for (let p = 0; p < k; p++) negative = negative || partRange(p).min < 0;
+  const digits = digitsText(negative);
+  const minLen = field.minLength ?? 1;
+  const maxLen = field.maxLength ?? Number.POSITIVE_INFINITY;
+
+  // Có xuống dòng hoặc chấm phẩy: học sinh tự ngăn từng bộ, kiểm từng bộ một.
+  const explicit = GROUP_RE.test(text);
+  const rawGroups = (explicit ? text.split(GROUP_RE) : [text])
+    .map((g) => g.split(IN_GROUP_RE).filter((t) => t !== ''))
+    .filter((g) => g.length > 0);
+  if (rawGroups.length === 0) {
+    return {
+      ok: false,
+      error: `Ô này đang trống. Nhập mỗi ${noun} ${k} số${shape} trên một dòng.`,
+    };
+  }
+  const groups: number[][] = [];
+  let seen = 0; // số lượng số đã đọc, để nêu vị trí khi gõ liền một mạch
+  for (let g = 0; g < rawGroups.length; g++) {
+    const nums: number[] = [];
+    for (const token of rawGroups[g]) {
+      seen++;
+      const v = parseIntToken(token);
+      if (v === null) {
+        const where = explicit ? `ở ${noun} ${nth(g + 1)}` : `số ${nth(seen)}`;
+        return {
+          ok: false,
+          error:
+            `"${token}" (${where}) không phải số nguyên. Mỗi số chỉ gồm ${digits}; ` +
+            `mỗi ${noun} gồm ${k} số${shape} trên một dòng.`,
+        };
+      }
+      nums.push(v);
+    }
+    if (explicit) {
+      if (nums.length !== k) {
+        return {
+          ok: false,
+          error:
+            `${cap(noun)} ${nth(g + 1)} có ${nums.length} số, nhưng mỗi ${noun} ` +
+            `cần đúng ${k} số${shape}.`,
+        };
+      }
+      groups.push(nums);
+      continue;
+    }
+    // Gõ liền một mạch: chia lần lượt thành từng bộ k số.
+    if (nums.length % k !== 0) {
+      const full = Math.floor(nums.length / k);
+      return {
+        ok: false,
+        error:
+          `Mỗi ${noun} cần đúng ${k} số${shape} nhưng em nhập ${nums.length} số, không chia ` +
+          `hết cho ${k}: ${noun} ${nth(full + 1)} mới có ${nums.length % k} số.`,
+      };
+    }
+    for (let at = 0; at < nums.length; at += k) groups.push(nums.slice(at, at + k));
+  }
+  if (groups.length < minLen || groups.length > maxLen) {
+    return {
+      ok: false,
+      error:
+        `Cần ${countText(minLen, maxLen)} ${noun} ${field.lengthWhy ?? FIT_WHY}; ` +
+        `em đang nhập ${groups.length} ${noun}.`,
+    };
+  }
+  for (let g = 0; g < groups.length; g++) {
+    for (let p = 0; p < k; p++) {
+      const v = groups[g][p];
+      const r = partRange(p);
+      if (v < r.min || v > r.max) {
+        const what = names[p] ? `${names[p]} = ${v}` : `số ${nth(p + 1)} (${v})`;
+        return {
+          ok: false,
+          error: withWhy(
+            `${cap(noun)} ${nth(g + 1)}: ${what} nằm ngoài khoảng cho phép ${rangeText(r)}.`,
+            r.why,
+          ),
+        };
+      }
+    }
+  }
+  return { ok: true, value: groups.flat() };
+}
+
+/**
+ * Đọc và kiểm một ô nhập.
+ *
+ * Parameters
+ * ----------
+ * field : mô tả ô (kiểu, giới hạn, ràng buộc).
+ * raw : chuỗi học sinh gõ.
+ *
+ * Returns
+ * -------
+ * FieldResult
+ *     Giá trị đã đọc, hoặc lời báo lỗi tiếng Việt nêu chỗ sai và lý do.
+ */
+export function parseField(field: VizInputField, raw: string): FieldResult {
+  const text = raw.trim();
+  switch (field.kind) {
+    case 'int':
+      return parseInt1(field, text);
+    case 'int-list':
+      return parseList(field, text);
+    case 'text':
+      return parseText(field, text);
+    case 'int-tuples':
+      return parseTuples(field, text);
+  }
 }
 
 /**
@@ -185,21 +377,51 @@ export function validateInput(spec: VizInputSpec, raw: Record<string, string>): 
   return { values, errors };
 }
 
-/** Giá trị → chuỗi hiển thị trong ô nhập (dãy cách nhau bằng dấu cách). */
-export function formatInputValue(value: VizInputValue): string {
+/**
+ * Tách một dãy phẳng thành các bộ `size` số (giá trị của ô `int-tuples`).
+ *
+ * Returns
+ * -------
+ * number[][]
+ *     Các bộ theo thứ tự nhập; mảng rỗng khi `flat` không phải một dãy số (ô
+ *     đang lỗi nên vắng mặt trong `check`).
+ */
+export function toTuples(flat: VizInputValue | undefined, size: number): number[][] {
+  if (!Array.isArray(flat)) return [];
+  const out: number[][] = [];
+  for (let at = 0; at + size <= flat.length; at += size) out.push(flat.slice(at, at + size));
+  return out;
+}
+
+/**
+ * Giá trị → chuỗi hiển thị trong ô nhập: dãy cách nhau bằng dấu cách; truyền
+ * `field` kiểu `int-tuples` thì mỗi bộ nằm trên một dòng.
+ */
+export function formatInputValue(value: VizInputValue, field?: VizInputField): string {
+  if (field?.kind === 'int-tuples') {
+    return toTuples(value, field.size)
+      .map((t) => t.join(' '))
+      .join('\n');
+  }
   return Array.isArray(value) ? value.join(' ') : String(value);
+}
+
+/** Dữ liệu mẫu của một ô, ở đúng dạng `validateInput` trả về (bản sao). */
+function defaultValue(field: VizInputField): VizInputValue {
+  if (field.kind === 'int-tuples') return field.default.flat();
+  return Array.isArray(field.default) ? [...field.default] : field.default;
 }
 
 /** Chuỗi mẫu của mọi ô, theo id. */
 export function defaultRaw(spec: VizInputSpec): Record<string, string> {
-  return Object.fromEntries(spec.fields.map((f) => [f.id, formatInputValue(f.default)]));
+  return Object.fromEntries(
+    spec.fields.map((f) => [f.id, formatInputValue(defaultValue(f), f)]),
+  );
 }
 
 /** Dữ liệu mẫu của mọi ô, theo id. */
 export function defaultValues(spec: VizInputSpec): VizInputValues {
-  return Object.fromEntries(
-    spec.fields.map((f) => [f.id, Array.isArray(f.default) ? [...f.default] : f.default]),
-  );
+  return Object.fromEntries(spec.fields.map((f) => [f.id, defaultValue(f)]));
 }
 
 /** Đọc một ô dạng số từ dữ liệu đã kiểm; thiếu thì dùng `fallback`. */
@@ -216,4 +438,24 @@ export function inputList(
 ): number[] {
   const v = input?.[id];
   return Array.isArray(v) ? [...v] : [...fallback];
+}
+
+/** Đọc một ô dạng xâu từ dữ liệu đã kiểm; thiếu thì dùng `fallback`. */
+export function inputText(input: VizInputValues | undefined, id: string, fallback: string): string {
+  const v = input?.[id];
+  return typeof v === 'string' ? v : fallback;
+}
+
+/**
+ * Đọc một ô nhiều bộ số từ dữ liệu đã kiểm, tách thành từng bộ `size` số (bản
+ * sao); thiếu thì dùng `fallback`.
+ */
+export function inputTuples(
+  input: VizInputValues | undefined,
+  id: string,
+  size: number,
+  fallback: readonly (readonly number[])[],
+): number[][] {
+  const v = input?.[id];
+  return Array.isArray(v) ? toTuples(v, size) : fallback.map((t) => [...t]);
 }

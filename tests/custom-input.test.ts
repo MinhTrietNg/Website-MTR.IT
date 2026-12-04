@@ -9,7 +9,11 @@ import {
   defaultValues,
   formatInputValue,
   parseField,
+  inputText,
+  inputTuples,
   parseIntToken,
+  TEXT_ALPHABET,
+  toTuples,
   validateInput,
 } from '@/visualizer/customInput';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
@@ -33,6 +37,19 @@ const WITH_INPUT = [
   'two-pointers',
 ];
 const SAMPLES = 30;
+/**
+ * Các mô phỏng được kiểm thêm: đáp án số của câu "đoán bước kế" phải hiện ra ở
+ * bước mang câu hỏi, với cả dữ liệu ngẫu nhiên.
+ */
+const PREDICT_CHECKED = new Set([
+  'arrays-2d',
+  'heap',
+  'interval-dp',
+  'kmp',
+  'lcs-edit-distance',
+  'monotonic-queue',
+  'prefix-sums',
+]);
 
 const listField: VizInputField = {
   id: 'a',
@@ -53,6 +70,50 @@ const intField: VizInputField = {
   min: 1,
   max: 9,
   rangeWhy: 'vì bảng chỉ có 9 cột',
+};
+
+const textField: VizInputField = {
+  id: 's',
+  label: 's',
+  kind: 'text',
+  default: 'abab',
+  minLength: 2,
+  maxLength: 6,
+  lengthWhy: 'vì bảng chỉ có 6 cột',
+  alphabet: { ...TEXT_ALPHABET.lower, why: 'vì code đổi ký tự thành chỉ số bằng c - \'a\'' },
+};
+const edgeField: VizInputField = {
+  id: 'edges',
+  label: 'Danh sách cạnh',
+  kind: 'int-tuples',
+  size: 3,
+  noun: 'cạnh',
+  default: [
+    [1, 2, 7],
+    [2, 3, 4],
+  ],
+  min: 1,
+  max: 5,
+  rangeWhy: 'vì đồ thị có 5 đỉnh',
+  parts: [{ name: 'u' }, { name: 'v' }, { name: 'w', min: 0, max: 99, rangeWhy: 'vì nhãn cạnh vừa hai chữ số' }],
+  minLength: 1,
+  maxLength: 4,
+};
+const gridField: VizInputField = {
+  id: 'g',
+  label: 'Lưới',
+  kind: 'int-tuples',
+  size: 2,
+  noun: 'hàng',
+  default: [
+    [1, 2],
+    [3, 4],
+  ],
+  min: -9,
+  max: 9,
+  minLength: 2,
+  maxLength: 2,
+  lengthWhy: 'vì code khai báo int g[2][2]',
 };
 
 function errorOf(field: VizInputField, raw: string): string {
@@ -138,6 +199,168 @@ describe('phân tích ô nhập', () => {
     expect(validateInput(spec, defaultRaw(spec)).values).toEqual(defaultValues(spec));
     expect(formatInputValue([4, -1])).toBe('4 -1');
   });
+
+  it('dãy cần đúng một số lượng thì báo "đúng", kèm lý do riêng nếu có', () => {
+    const four: VizInputField = {
+      ...listField,
+      sorted: undefined,
+      minLength: 4,
+      maxLength: 4,
+      lengthWhy: 'vì hình chữ nhật cho bằng hai góc',
+    };
+    expect(errorOf(four, '1 2 3')).toBe(
+      'Cần đúng 4 số vì hình chữ nhật cho bằng hai góc; em đang nhập 3 số.',
+    );
+    expect(errorOf(four, '')).toMatch(/Nhập đúng 4 số/);
+  });
+});
+
+describe('ô nhập xâu ký tự', () => {
+  it('đọc xâu, bỏ khoảng trắng hai đầu, giữ nguyên hoa thường', () => {
+    expect(parseField(textField, '  abca ')).toEqual({ ok: true, value: 'abca' });
+    expect(parseField({ ...textField, alphabet: TEXT_ALPHABET.alnum }, 'aB9')).toEqual({
+      ok: true,
+      value: 'aB9',
+    });
+  });
+
+  it('đổi hoa thường trước khi kiểm khi ô khai báo fold', () => {
+    expect(parseField({ ...textField, fold: 'lower' }, 'AbC')).toEqual({ ok: true, value: 'abc' });
+    expect(parseField({ ...textField, alphabet: TEXT_ALPHABET.upper, fold: 'upper' }, 'abc')).toEqual(
+      { ok: true, value: 'ABC' },
+    );
+  });
+
+  it('báo ký tự ngoài bảng chữ cái: vị trí, ký tự và lý do', () => {
+    expect(errorOf(textField, 'abXa')).toBe(
+      'Ký tự thứ 3 ("X") không dùng được: xâu chỉ gồm chữ cái thường không dấu (a đến z). ' +
+        "Vì code đổi ký tự thành chỉ số bằng c - 'a'.",
+    );
+    expect(errorOf(textField, 'ab cd')).toMatch(/Ký tự thứ 3 \(dấu cách\) không dùng được/);
+    expect(errorOf(textField, 'ắb')).toMatch(/Ký tự đầu tiên \("ắ"\)/);
+  });
+
+  it('báo độ dài ngoài giới hạn kèm lý do, và ô trống', () => {
+    expect(errorOf(textField, 'a')).toBe(
+      'Cần từ 2 đến 6 ký tự; em đang nhập 1 ký tự. Vì bảng chỉ có 6 cột.',
+    );
+    expect(errorOf(textField, 'abcdefg')).toMatch(/em đang nhập 7 ký tự/);
+    expect(errorOf(textField, '   ')).toMatch(
+      /Ô này đang trống\. Nhập một xâu từ 2 đến 6 ký tự, chỉ gồm chữ cái thường/,
+    );
+  });
+
+  it('chuỗi mẫu đọc lại đúng dữ liệu mẫu, đọc bằng inputText', () => {
+    const spec: VizInputSpec = { fields: [textField] };
+    expect(defaultRaw(spec)).toEqual({ s: 'abab' });
+    const values = validateInput(spec, defaultRaw(spec)).values;
+    expect(values).toEqual({ s: 'abab' });
+    expect(inputText(values, 's', 'zz')).toBe('abab');
+    expect(inputText(undefined, 's', 'zz')).toBe('zz');
+    expect(inputText({ s: 3 }, 's', 'zz')).toBe('zz');
+  });
+});
+
+describe('ô nhập nhiều bộ số', () => {
+  it('đọc mỗi bộ một dòng, hoặc ngăn bằng chấm phẩy, hoặc gõ liền một mạch', () => {
+    const want = { ok: true, value: [1, 2, 7, 2, 3, 4] };
+    expect(parseField(edgeField, '1 2 7\n2 3 4')).toEqual(want);
+    expect(parseField(edgeField, ' 1 2 7 ;2, 3, 4;\n')).toEqual(want);
+    expect(parseField(edgeField, '1 2 7 2 3 4')).toEqual(want);
+    expect(parseField(edgeField, '1,2,7,2,3,4')).toEqual(want);
+    expect(parseField(edgeField, '1 2 7\r\n\r\n2 3 4\r\n')).toEqual(want);
+  });
+
+  it('giá trị là dãy phẳng, tách lại thành từng bộ bằng toTuples và inputTuples', () => {
+    const spec: VizInputSpec = { fields: [edgeField] };
+    const values = validateInput(spec, { edges: '1 2 7\n2 3 4' }).values;
+    expect(toTuples(values?.edges, 3)).toEqual([
+      [1, 2, 7],
+      [2, 3, 4],
+    ]);
+    expect(inputTuples(values, 'edges', 3, [])).toEqual([
+      [1, 2, 7],
+      [2, 3, 4],
+    ]);
+    const sample = [[9, 9, 9]];
+    const copy = inputTuples(undefined, 'edges', 3, sample);
+    expect(copy).toEqual(sample);
+    expect(copy[0]).not.toBe(sample[0]);
+    expect(toTuples(undefined, 3)).toEqual([]);
+  });
+
+  it('gõ liền mà số lượng số không chia hết cho k: nêu bộ đang thiếu', () => {
+    expect(errorOf(edgeField, '1 2 7 2 3')).toBe(
+      'Mỗi cạnh cần đúng 3 số (u v w) nhưng em nhập 5 số, không chia hết cho 3: ' +
+        'cạnh thứ 2 mới có 2 số.',
+    );
+    expect(errorOf(edgeField, '1 2')).toMatch(/cạnh đầu tiên mới có 2 số/);
+    expect(errorOf(gridField, '1 2 3')).toMatch(/Mỗi hàng cần đúng 2 số nhưng em nhập 3 số/);
+  });
+
+  it('mỗi bộ một dòng: nêu đúng bộ thừa hoặc thiếu số', () => {
+    expect(errorOf(edgeField, '1 2 7\n2 3\n3 4 1')).toBe(
+      'Cạnh thứ 2 có 2 số, nhưng mỗi cạnh cần đúng 3 số (u v w).',
+    );
+    expect(errorOf(edgeField, '1 2 7 9; 2 3 4')).toMatch(/^Cạnh đầu tiên có 4 số/);
+    // Tổng số lượng số vẫn chia hết cho 3 nhưng từng dòng thì sai.
+    expect(errorOf(edgeField, '1 2\n7 2 3 4')).toMatch(/^Cạnh đầu tiên có 2 số/);
+  });
+
+  it('báo số không hợp lệ kèm vị trí', () => {
+    expect(errorOf(edgeField, '1 2 7\n2 x 4')).toMatch(/"x" \(ở cạnh thứ 2\) không phải số nguyên/);
+    expect(errorOf(edgeField, '1 2 7 2 x 4')).toMatch(/"x" \(số thứ 5\) không phải số nguyên/);
+    expect(errorOf(edgeField, '1 2 7\n2 x 4')).not.toMatch(/dấu trừ/);
+    expect(errorOf(gridField, '1 x')).toMatch(/dấu trừ/);
+  });
+
+  it('báo giá trị ngoài khoảng theo từng vị trí trong bộ, kèm lý do', () => {
+    expect(errorOf(edgeField, '1 2 7\n6 3 4')).toBe(
+      'Cạnh thứ 2: u = 6 nằm ngoài khoảng cho phép từ 1 đến 5. Vì đồ thị có 5 đỉnh.',
+    );
+    expect(errorOf(edgeField, '1 2 100')).toBe(
+      'Cạnh đầu tiên: w = 100 nằm ngoài khoảng cho phép từ 0 đến 99. Vì nhãn cạnh vừa hai chữ số.',
+    );
+    // Trọng số 0 hợp lệ dù đỉnh phải từ 1.
+    expect(parseField(edgeField, '1 2 0').ok).toBe(true);
+    expect(errorOf(gridField, '1 2\n3 10')).toBe(
+      'Hàng thứ 2: số thứ 2 (10) nằm ngoài khoảng cho phép từ -9 đến 9.',
+    );
+  });
+
+  it('báo số bộ ngoài giới hạn và ô trống', () => {
+    expect(errorOf(edgeField, '1 2 3\n1 2 3\n1 2 3\n1 2 3\n1 2 3')).toBe(
+      'Cần từ 1 đến 4 cạnh để mô phỏng vừa màn hình và không quá dài; em đang nhập 5 cạnh.',
+    );
+    expect(errorOf(gridField, '1 2')).toBe(
+      'Cần đúng 2 hàng vì code khai báo int g[2][2]; em đang nhập 1 hàng.',
+    );
+    expect(errorOf(edgeField, ' \n ')).toBe(
+      'Ô này đang trống. Nhập mỗi cạnh 3 số (u v w) trên một dòng.',
+    );
+  });
+
+  it('chuỗi mẫu mỗi bộ một dòng và đọc lại đúng dữ liệu mẫu', () => {
+    const spec: VizInputSpec = { fields: [edgeField, gridField] };
+    expect(defaultRaw(spec)).toEqual({ edges: '1 2 7\n2 3 4', g: '1 2\n3 4' });
+    expect(defaultValues(spec)).toEqual({ edges: [1, 2, 7, 2, 3, 4], g: [1, 2, 3, 4] });
+    expect(validateInput(spec, defaultRaw(spec)).values).toEqual(defaultValues(spec));
+    expect(formatInputValue([1, 2, 3, 4], gridField)).toBe('1 2\n3 4');
+  });
+
+  it('ràng buộc giữa các bộ viết được trong check bằng toTuples', () => {
+    const spec: VizInputSpec = {
+      fields: [edgeField],
+      check: (v) =>
+        toTuples(v.edges, 3).flatMap(([u, w], k) =>
+          u === w ? [{ field: 'edges', message: `Cạnh thứ ${k + 1} nối một đỉnh với chính nó.` }] : [],
+        ),
+    };
+    expect(validateInput(spec, { edges: '1 2 3\n4 4 1' }).errors).toEqual({
+      edges: 'Cạnh thứ 2 nối một đỉnh với chính nó.',
+    });
+    expect(validateInput(spec, { edges: '1 2 3' }).values).toEqual({ edges: [1, 2, 3] });
+  });
 });
 
 /** Bộ sinh số giả ngẫu nhiên có seed (mulberry32). */
@@ -159,17 +382,35 @@ function randomRaw(spec: VizInputSpec, rand: () => number): Record<string, strin
   for (const f of spec.fields) {
     // Thu hẹp khoảng giá trị ở một số lượt để có nhiều số lặp lại.
     const narrow = rand() < 0.3;
+    const pickLen = (minLen = 1, maxLen = 12) => {
+      const r = rand();
+      return r < 0.2 ? minLen : r < 0.5 ? maxLen : int(minLen, maxLen);
+    };
+    if (f.kind === 'text') {
+      // Bảng chữ cái hẹp (2 hoặc 3 ký tự) ở phần lớn lượt để có nhiều ký tự trùng nhau.
+      const all = [...f.alphabet.chars];
+      const pool = rand() < 0.7 ? all.slice(0, narrow ? 2 : 3) : all;
+      raw[f.id] = Array.from({ length: pickLen(f.minLength, f.maxLength) }, () => pool[int(0, pool.length - 1)]).join('');
+      continue;
+    }
     const lo = f.min;
     const hi = narrow ? Math.min(f.max, f.min + 5) : f.max;
     if (f.kind === 'int') {
       raw[f.id] = String(int(lo, hi));
       continue;
     }
-    const minLen = f.minLength ?? 1;
-    const maxLen = f.maxLength ?? 12;
-    const r = rand();
-    const len = r < 0.2 ? minLen : r < 0.5 ? maxLen : int(minLen, maxLen);
-    const xs = Array.from({ length: len }, () => int(lo, hi));
+    if (f.kind === 'int-tuples') {
+      const rows = Array.from({ length: pickLen(f.minLength, f.maxLength) }, () =>
+        Array.from({ length: f.size }, (_, p) => {
+          const pLo = f.parts?.[p]?.min ?? lo;
+          const pHi = f.parts?.[p]?.max ?? f.max;
+          return int(pLo, narrow ? Math.min(pHi, pLo + 5) : pHi);
+        }).join(' '),
+      );
+      raw[f.id] = rows.join(rand() < 0.5 ? '\n' : '; ');
+      continue;
+    }
+    const xs = Array.from({ length: pickLen(f.minLength, f.maxLength) }, () => int(lo, hi));
     if (f.sorted) xs.sort((p, q) => p - q);
     raw[f.id] = xs.join(rand() < 0.5 ? ' ' : ', ');
   }
@@ -206,6 +447,38 @@ function traceIssues(steps: readonly TraceStep[]): string[] {
   return issues;
 }
 
+/** Mọi chữ hiển thị trạng thái của một bước, để dò con số của đáp án. */
+function stateText(step: TraceStep): string {
+  const parts: string[] = [step.description, step.board?.caption ?? ''];
+  parts.push(...Object.values(step.variables ?? {}), ...Object.values(step.badges ?? {}));
+  for (const st of step.structures) {
+    for (const item of st.items) parts.push(item.label, item.value ?? '');
+  }
+  for (const row of step.board?.rows ?? []) {
+    for (const cell of row.cells) parts.push(cell.value);
+  }
+  return parts.join(' \n ').replace(/−/g, '-');
+}
+
+/**
+ * Câu "đoán bước kế" có đáp án là một con số thì con số đó phải hiện ra ở bước
+ * mang câu hỏi (bước được hiện sau khi trả lời); rỗng khi ổn.
+ */
+function predictAnswerIssues(steps: readonly TraceStep[]): string[] {
+  const issues: string[] = [];
+  steps.forEach((s, k) => {
+    const answer = s.predict?.choices[s.predict.answer]?.trim() ?? '';
+    if (!/^-?\d+$/.test(answer)) return;
+    const shown = new Set<number>();
+    for (const m of stateText(s).matchAll(/(-?)(\d+)/g)) {
+      shown.add(Number(m[2]));
+      if (m[1] === '-') shown.add(-Number(m[2]));
+    }
+    if (!shown.has(Number(answer))) issues.push(`b${k}: đáp án ${answer} không hiện trong bước`);
+  });
+  return issues;
+}
+
 describe('mô phỏng có "Dữ liệu của em"', () => {
   const vizs = new Map<string, AlgorithmVisualization>();
   beforeAll(async () => {
@@ -215,7 +488,7 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     }
   });
 
-  it('đúng 6 mô phỏng bật ô nhập', () => {
+  it(`đúng ${WITH_INPUT.length} mô phỏng bật ô nhập`, () => {
     const ids = [...vizs.values()].filter((v) => v.input).map((v) => v.id).sort();
     expect(ids).toEqual(WITH_INPUT);
   });
@@ -260,6 +533,14 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
             steps = viz.buildTrace(r.values);
           }, JSON.stringify(raw)).not.toThrow();
           expect(traceIssues(steps), JSON.stringify(raw)).toEqual([]);
+          if (PREDICT_CHECKED.has(id)) {
+            expect(predictAnswerIssues(steps), JSON.stringify(raw)).toEqual([]);
+          }
+          if (viz.codeFor) {
+            // Dữ liệu nằm trong code: khung code phải giữ nguyên số dòng.
+            const shown = viz.codeFor(r.values);
+            expect(shown.split('\n').length, JSON.stringify(raw)).toBe(viz.code.split('\n').length);
+          }
         }
       });
     });

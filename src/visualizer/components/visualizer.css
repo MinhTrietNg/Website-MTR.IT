@@ -2072,6 +2072,13 @@
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
 }
+/* Vùng nhập nhiều dòng (mỗi bộ số một dòng): cao theo số dòng, kéo giãn được theo chiều dọc. */
+.viz-input__box--rows {
+  min-height: 0;
+  padding: var(--space-2);
+  line-height: var(--lh-body);
+  resize: vertical;
+}
 .viz-input__box:focus-visible {
   outline: var(--focus-outline, 2px solid var(--accent));
   outline-offset: 1px;
@@ -2127,10 +2134,14 @@
     background: var(--bg-elevated);
     box-shadow: var(--shadow);
   }
+  /* Tiêu đề dính sát mép trên của tấm (phủ luôn phần đệm), để khi cuộn bảng nhiều ô
+     thì nội dung không lộ ra phía trên tiêu đề. */
   .viz-input__head {
     position: sticky;
-    top: 0;
+    top: calc(-1 * var(--space-3));
     z-index: 1;
+    margin-top: calc(-1 * var(--space-3));
+    padding-top: var(--space-3);
     background: var(--bg-elevated);
   }
   .viz-input__actions {

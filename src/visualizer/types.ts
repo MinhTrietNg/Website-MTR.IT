@@ -165,8 +165,8 @@ export interface AlgorithmVisualization {
   graph: VizGraph;
   legend?: LegendItem[];
   /**
-   * Cho học sinh nhập dữ liệu riêng (chỉ mô phỏng dạng mảng/bảng). Bỏ trống thì
-   * player không hiện nút "Dữ liệu của em".
+   * Cho học sinh nhập dữ liệu riêng. Bỏ trống thì player không hiện nút "Dữ liệu
+   * của em". Cách khai báo từng kiểu ô: xem `VizInputField`.
    */
   input?: VizInputSpec;
   /**
@@ -182,32 +182,141 @@ export interface AlgorithmVisualization {
   buildTrace: (input?: VizInputValues) => TraceStep[];
 }
 
-/** Giá trị của một ô nhập: một số nguyên hoặc một dãy số nguyên. */
-export type VizInputValue = number | number[];
+/**
+ * Giá trị của một ô nhập, theo `kind` của ô: `int` → number, `int-list` →
+ * number[], `text` → string, `int-tuples` → number[] gồm mọi bộ nối liền nhau
+ * (tách lại thành từng bộ bằng `inputTuples` hoặc `toTuples`).
+ */
+export type VizInputValue = number | number[] | string;
 /** Dữ liệu học sinh nhập, theo `VizInputField.id`. */
 export type VizInputValues = Record<string, VizInputValue>;
 
-/** Một ô nhập dữ liệu của mô phỏng. */
-export interface VizInputField {
+/** Phần chung của mọi kiểu ô nhập. */
+interface VizInputFieldBase {
   id: string;
   /** Nhãn hiển thị cạnh ô, ví dụ "Mảng a (đã sắp tăng dần)". */
   label: string;
-  kind: 'int' | 'int-list';
-  /** Dữ liệu mẫu đang dùng khi không nhập gì (khớp hằng số trong file mô phỏng). */
-  default: VizInputValue;
+  /** Gợi ý ngắn dưới ô, ví dụ "3 đến 12 số, cách nhau bằng dấu cách hoặc dấu phẩy". */
+  hint?: string;
+}
+
+/** Khoảng giá trị của một số, dùng chung cho các kiểu ô chứa số. */
+interface VizIntRange {
   /** Khoảng giá trị cho phép của mỗi số (gồm cả hai đầu). */
   min: number;
   max: number;
   /** Lý do của khoảng giá trị, nối sau lời báo lỗi, ví dụ "vì code chỉ đúng khi mọi a[i] > 0". */
   rangeWhy?: string;
-  /** Độ dài cho phép của dãy (chỉ với `int-list`); giữ cảnh không vỡ. */
+}
+
+/** Ô một số nguyên. Đọc trong `buildTrace` bằng `inputInt`. */
+export interface VizIntField extends VizInputFieldBase, VizIntRange {
+  kind: 'int';
+  /** Dữ liệu mẫu đang dùng khi không nhập gì (khớp hằng số trong file mô phỏng). */
+  default: number;
+}
+
+/** Ô một dãy số nguyên. Đọc trong `buildTrace` bằng `inputList`. */
+export interface VizIntListField extends VizInputFieldBase, VizIntRange {
+  kind: 'int-list';
+  default: number[];
+  /** Số phần tử cho phép; giữ cảnh không vỡ. Hai số bằng nhau: đúng chừng đó số. */
   minLength?: number;
   maxLength?: number;
+  /** Lý do của giới hạn số phần tử, ví dụ "vì code khai báo đúng 4 biến"; mặc định "để mô phỏng vừa màn hình và không quá dài". */
+  lengthWhy?: string;
   /** Dãy phải sắp không giảm; `why` giải thích vì sao, nối vào lời báo lỗi. */
   sorted?: { why: string };
-  /** Gợi ý ngắn dưới ô, ví dụ "3 đến 12 số, cách nhau bằng dấu cách hoặc dấu phẩy". */
-  hint?: string;
 }
+
+/**
+ * Ô một xâu ký tự. Đọc trong `buildTrace` bằng `inputText`.
+ *
+ * Ví dụ (xâu mẫu của bài so khớp):
+ *
+ *     { id: 'p', label: 'Mẫu p', kind: 'text', default: 'ABAB',
+ *       minLength: 1, maxLength: 10, lengthWhy: 'để bảng vừa màn hình',
+ *       alphabet: TEXT_ALPHABET.alnum }
+ *
+ * Khoảng trắng ở hai đầu bị bỏ; khoảng trắng ở giữa là một ký tự và chỉ hợp lệ
+ * khi `alphabet.chars` có dấu cách.
+ */
+export interface VizTextField extends VizInputFieldBase {
+  kind: 'text';
+  default: string;
+  /** Số ký tự cho phép (gồm cả hai đầu). */
+  minLength: number;
+  maxLength: number;
+  /** Lý do của giới hạn độ dài, nối sau lời báo lỗi, ví dụ "để bảng không quá 8 hàng". */
+  lengthWhy?: string;
+  /** Bảng chữ cái cho phép; có sẵn vài bảng trong `TEXT_ALPHABET` của customInput. */
+  alphabet: {
+    /** Mọi ký tự được phép, viết liền, ví dụ "ab" hoặc "()[]". */
+    chars: string;
+    /** Tên bảng chữ cái trong lời báo lỗi, ví dụ "chữ cái thường a–z". */
+    name: string;
+    /** Lý do, nối sau lời báo lỗi, ví dụ "vì mỗi ô bảng chỉ hiện một ký tự". */
+    why?: string;
+  };
+  /** Đổi xâu sang chữ hoa/chữ thường trước khi kiểm (bài không phân biệt hoa thường). */
+  fold?: 'upper' | 'lower';
+}
+
+/**
+ * Ô nhiều bộ số, mỗi bộ đúng `size` số: danh sách cạnh `u v` (size 2) hoặc
+ * `u v w` (size 3), lưới 2D nhập theo hàng (size = số cột). Ô này hiện thành
+ * vùng nhập nhiều dòng. Giá trị sau khi kiểm là một dãy phẳng (các bộ nối liền
+ * nhau): đọc trong `buildTrace` bằng `inputTuples(input, id, size, mẫu)`, còn
+ * trong `VizInputSpec.check` thì tách bằng `toTuples(v.edges, size)`.
+ *
+ * Học sinh gõ mỗi bộ một dòng (hoặc ngăn các bộ bằng dấu `;`); khi đó bộ nào
+ * thừa thiếu số sẽ bị báo đúng tên. Gõ liền một mạch cũng được: số được chia
+ * lần lượt thành từng bộ và báo lỗi khi bộ cuối chưa đủ.
+ *
+ * Ví dụ danh sách cạnh có trọng số của đồ thị 6 đỉnh:
+ *
+ *     { id: 'edges', label: 'Danh sách cạnh', kind: 'int-tuples', size: 3,
+ *       noun: 'cạnh', default: [[1, 2, 7], [2, 3, 4]],
+ *       min: 1, max: 6, rangeWhy: 'vì đồ thị có 6 đỉnh',
+ *       parts: [{ name: 'u' }, { name: 'v' }, { name: 'w', min: 0, max: 99 }],
+ *       minLength: 1, maxLength: 9 }
+ *
+ * Ràng buộc giữa các bộ (cạnh trùng, u ≠ v, đồ thị liên thông...) viết trong
+ * `VizInputSpec.check`.
+ */
+export interface VizIntTuplesField extends VizInputFieldBase, VizIntRange {
+  kind: 'int-tuples';
+  /** Dữ liệu mẫu, viết theo từng bộ cho dễ đọc. */
+  default: number[][];
+  /** Số lượng số của mỗi bộ (k ≥ 1). */
+  size: number;
+  /** Tên gọi một bộ trong lời báo lỗi: "cạnh", "hàng"... Mặc định "bộ". */
+  noun?: string;
+  /**
+   * Tên và khoảng giá trị riêng của từng vị trí trong bộ (theo thứ tự); vị trí
+   * không nêu `min`/`max` thì dùng `min`/`max` chung của ô.
+   */
+  parts?: { name?: string; min?: number; max?: number; rangeWhy?: string }[];
+  /** Số bộ cho phép; giữ cảnh không vỡ. Hai số bằng nhau: đúng chừng đó bộ. */
+  minLength?: number;
+  maxLength?: number;
+  /** Lý do của giới hạn số bộ; mặc định "để mô phỏng vừa màn hình và không quá dài". */
+  lengthWhy?: string;
+}
+
+/**
+ * Một ô nhập dữ liệu của mô phỏng. Chọn kiểu bằng `kind`:
+ *
+ * - `int`: một số nguyên;
+ * - `int-list`: một dãy số nguyên;
+ * - `text`: một xâu ký tự trong bảng chữ cái cho trước;
+ * - `int-tuples`: nhiều bộ số cùng cỡ (danh sách cạnh, lưới 2D theo hàng).
+ *
+ * Mọi giới hạn nên kèm lý do (`rangeWhy`, `lengthWhy`, `alphabet.why`) để lời
+ * báo lỗi giải thích được vì sao. Thêm mô phỏng mới chỉ cần khai báo `input`
+ * và đọc giá trị trong `buildTrace`; không phải sửa player hay bảng nhập.
+ */
+export type VizInputField = VizIntField | VizIntListField | VizTextField | VizIntTuplesField;
 
 /** Lỗi gắn với một ô nhập. */
 export interface VizInputIssue {
