@@ -122,6 +122,54 @@ test('sắp xếp tô-pô: đồ thị có chu trình vẫn chạy và mô phỏ
   await expect(player.locator('.viz-player__desc-body')).toContainText('có chu trình');
 });
 
+/**
+ * Số px của lời báo lỗi bị che: bởi tiêu đề dính trên, hàng nút dính đáy của tấm nhập,
+ * mép vùng cuộn của tấm hoặc mép khung nhìn. 0 là đọc được trọn lời báo.
+ */
+function errorHidden(error: Locator): Promise<number> {
+  return error.evaluate((el) => {
+    const form = el.closest('form.viz-input') as HTMLElement;
+    const r = el.getBoundingClientRect();
+    const f = form.getBoundingClientRect();
+    let top = Math.max(f.top, 0);
+    let bottom = Math.min(f.bottom, window.innerHeight);
+    for (const sel of ['.viz-input__head', '.viz-input__actions']) {
+      const bar = form.querySelector(sel) as HTMLElement | null;
+      if (!bar || getComputedStyle(bar).position !== 'sticky') continue;
+      const b = bar.getBoundingClientRect();
+      if (sel === '.viz-input__head') top = Math.max(top, b.bottom);
+      else bottom = Math.min(bottom, b.top);
+    }
+    return Math.round(Math.max(0, top - r.top) + Math.max(0, r.bottom - bottom));
+  });
+}
+
+test('lời báo lỗi đọc được trọn ở màn thấp 360x640, không bị hàng nút che', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  const cases = [
+    { topic: 'bfs', edges: '1 2\n2 3\n3 4\n2 5', s: '1', text: 'đỉnh 5 không có trong đồ thị' },
+    { topic: 'bellman-ford', edges: '1 2 3\n2 3 4\n3 4 -2\n2 5 1', s: '1', text: 'đỉnh 5 không có trong đồ thị' },
+    { topic: 'dijkstra', edges: '1 2 3\n2 3 4\n3 4 -2', s: '1', text: 'là số âm' },
+    // Lỗi ở ô cuối bảng (đỉnh xuất phát) sau một ô danh sách cạnh dài.
+    { topic: 'dfs', edges: '1 2\n2 3\n3 4\n4 1\n1 3\n2 4', s: '7', text: 's = 7 không có trong đồ thị' },
+  ];
+  for (const c of cases) {
+    const player = await openPlayer(page, c.topic);
+    const { panel, ints, edges, run } = await openPanel(player);
+    await ints.nth(0).fill('4');
+    await edges.fill(c.edges);
+    await ints.nth(1).fill(c.s);
+    await run.click();
+    const error = panel.locator('.viz-input__error');
+    await expect(error, c.topic).toHaveCount(1);
+    await expect(error, c.topic).toContainText(c.text);
+    // Chờ trình duyệt cuộn ô lỗi vào vùng nhìn rồi mới đo.
+    await expect.poll(() => errorHidden(error), { message: `${c.topic}: số px lời báo bị che` }).toBe(0);
+    await page.waitForTimeout(400);
+    expect(await errorHidden(error), `${c.topic}: sau khi cuộn xong`).toBe(0);
+  }
+});
+
 test('thanh điều khiển nằm trọn trong player ở màn 360px và 320px', async ({ page }) => {
   for (const width of [360, 320]) {
     await page.setViewportSize({ width, height: 640 });

@@ -2148,6 +2148,16 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+/* Lời báo lỗi hiện ngay dưới nhãn, phía trên ô nhập (thứ tự trong DOM vẫn là nhãn, ô,
+   gợi ý, lỗi). Ô lỗi được đặt focus nên trình duyệt cuộn ô vào vùng nhìn; lời báo nằm
+   sát mép trên của ô nên theo vào cùng. Trước đây lời báo nằm dưới ô nhiều dòng và
+   gợi ý, trên màn thấp (360x640) nó rơi xuống sau hàng nút dính đáy, không đọc được. */
+.viz-input__label {
+  order: -2;
+}
+.viz-input__error {
+  order: -1;
+}
 .viz-input__actions {
   display: flex;
   flex-wrap: wrap;
@@ -2175,6 +2185,9 @@
   }
   .viz-input {
     padding-bottom: 0;
+    /* Tiêu đề dính trên và hàng nút dính đáy che một phần vùng cuộn: chừa hai dải đó
+       ra khi trình duyệt cuộn ô đang focus vào vùng nhìn. */
+    scroll-padding: 56px 0 96px;
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--bg-elevated);
@@ -2204,6 +2217,10 @@
   }
   .viz-input__actions .viz-btn {
     min-height: 44px;
+  }
+  /* Ô lỗi cuộn lên sát mép trên thì vẫn chừa chỗ cho lời báo lỗi nằm ngay trên nó. */
+  .viz-input__box[aria-invalid='true'] {
+    scroll-margin-top: 104px;
   }
 }
 
