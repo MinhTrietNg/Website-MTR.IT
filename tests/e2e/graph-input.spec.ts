@@ -145,7 +145,6 @@ function errorHidden(error: Locator): Promise<number> {
 }
 
 test('lời báo lỗi đọc được trọn ở màn thấp 360x640, không bị hàng nút che', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 });
   const cases = [
     { topic: 'bfs', edges: '1 2\n2 3\n3 4\n2 5', s: '1', text: 'đỉnh 5 không có trong đồ thị' },
     { topic: 'bellman-ford', edges: '1 2 3\n2 3 4\n3 4 -2\n2 5 1', s: '1', text: 'đỉnh 5 không có trong đồ thị' },
@@ -153,7 +152,10 @@ test('lời báo lỗi đọc được trọn ở màn thấp 360x640, không b�
     // Lỗi ở ô cuối bảng (đỉnh xuất phát) sau một ô danh sách cạnh dài.
     { topic: 'dfs', edges: '1 2\n2 3\n3 4\n4 1\n1 3\n2 4', s: '7', text: 's = 7 không có trong đồ thị' },
   ];
-  for (const c of cases) {
+  // Thêm hai khung thấp hơn: phông chữ mỗi máy một khác nên chỗ ô nhập phải cuộn cũng khác;
+  // lời báo phải đọc được dù ô lỗi nằm ở đâu trong vùng cuộn của tấm nhập.
+  for (const height of [640, 560, 480]) for (const c of cases) {
+    await page.setViewportSize({ width: 360, height });
     const player = await openPlayer(page, c.topic);
     const { panel, ints, edges, run } = await openPanel(player);
     await ints.nth(0).fill('4');
@@ -164,9 +166,9 @@ test('lời báo lỗi đọc được trọn ở màn thấp 360x640, không b�
     await expect(error, c.topic).toHaveCount(1);
     await expect(error, c.topic).toContainText(c.text);
     // Chờ trình duyệt cuộn ô lỗi vào vùng nhìn rồi mới đo.
-    await expect.poll(() => errorHidden(error), { message: `${c.topic}: số px lời báo bị che` }).toBe(0);
+    await expect.poll(() => errorHidden(error), { message: `${c.topic} ở 360x${height}: số px lời báo bị che` }).toBe(0);
     await page.waitForTimeout(400);
-    expect(await errorHidden(error), `${c.topic}: sau khi cuộn xong`).toBe(0);
+    expect(await errorHidden(error), `${c.topic} ở 360x${height}: sau khi cuộn xong`).toBe(0);
   }
 });
 

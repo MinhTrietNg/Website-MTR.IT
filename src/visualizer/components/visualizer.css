@@ -2155,8 +2155,23 @@
 .viz-input__label {
   order: -2;
 }
+/* Ô được focus TRƯỚC khi lời báo hiện ra, rồi lời báo mới chèn vào phía trên ô. Hai
+   lớp giữ cho lời báo luôn đọc được:
+   - tấm nhập tắt neo cuộn (overflow-anchor), nên lời báo chiếm đúng chỗ mép trên của ô
+     vừa được cuộn vào vùng nhìn và đẩy ô xuống, thay vì bị trình duyệt giữ nguyên vị
+     trí ô rồi đẩy lời báo khuất lên trên;
+   - lời báo dính (sticky) vào hai mép của vùng nhìn thấy được trong tấm, nên khi cuộn
+     mà ô còn trong tầm mắt thì lời báo vẫn nằm trong vùng nhìn (đè tạm lên mép ô). */
+.viz-input {
+  overflow-anchor: none;
+}
 .viz-input__error {
   order: -1;
+  position: sticky;
+  top: var(--viz-input-top, 0px);
+  bottom: var(--viz-input-bottom, 0px);
+  /* Nền đặc để khi đè lên ô thì chữ của ô không lộ qua. */
+  background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--viz-input-bg, var(--surface));
 }
 .viz-input__actions {
   display: flex;
@@ -2186,8 +2201,11 @@
   .viz-input {
     padding-bottom: 0;
     /* Tiêu đề dính trên và hàng nút dính đáy che một phần vùng cuộn: chừa hai dải đó
-       ra khi trình duyệt cuộn ô đang focus vào vùng nhìn. */
-    scroll-padding: 56px 0 96px;
+       ra khi trình duyệt cuộn ô đang focus vào vùng nhìn, và khi lời báo lỗi dính mép. */
+    --viz-input-top: 56px;
+    --viz-input-bottom: 96px;
+    --viz-input-bg: var(--bg-elevated);
+    scroll-padding: var(--viz-input-top) 0 var(--viz-input-bottom);
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--bg-elevated);
