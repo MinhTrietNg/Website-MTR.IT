@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BackupError,
+  COLLECTION_NAMES,
   DAY_MS,
   LocalStore,
   MemoryStorage,
@@ -18,6 +19,7 @@ import {
   newReviewCard,
   parseBackup,
   schedule,
+  validateSolvedProblem,
   type Collection,
   type MistakeEntry,
   type ReviewCard,
@@ -356,6 +358,12 @@ describe('xuất / nhập', () => {
     c.set(1_500);
     store.remove('mistakes', 'm2');
     store.put('reviewCards', 'c1', newReviewCard({ kind: 'mistake', mistakeId: 'm1' }, 1_000));
+    store.put('solvedProblems', 'ds/codeforces-4A', {
+      subjectId: 'ds',
+      problemId: 'codeforces-4A',
+      via: 'manual',
+      solvedAt: 950,
+    });
     return { store, storage };
   }
 
@@ -366,7 +374,7 @@ describe('xuất / nhập', () => {
     const report = importBackup(target, json);
     expect(report.rejected).toBe(0);
     expect(report.stats.mistakes).toEqual({ added: 2, updated: 0, unchanged: 0 });
-    for (const name of ['quizResults', 'mistakes', 'reviewCards'] as const) {
+    for (const name of COLLECTION_NAMES) {
       expect(target.snapshot(name)).toEqual(store.snapshot(name));
     }
     expect(report.legacyProgress).toEqual({
@@ -377,6 +385,28 @@ describe('xuất / nhập', () => {
     const again = importBackup(target, json);
     expect(again.stats.mistakes).toEqual({ added: 0, updated: 0, unchanged: 2 });
     expect(parseBackup(json).backup).toEqual(exportBackup(store, 7_777));
+  });
+
+  it('tệp sao lưu cũ chưa có bài đã qua: vẫn nhập được, không mất dấu đang có', () => {
+    const { store } = seeded();
+    const old = JSON.parse(JSON.stringify(exportBackup(store))) as {
+      collections: Record<string, unknown>;
+    };
+    delete old.collections.solvedProblems;
+    const report = importBackup(store, old);
+    expect(report.rejected).toBe(0);
+    expect(report.stats.solvedProblems).toEqual({ added: 0, updated: 0, unchanged: 1 });
+    expect(store.get('solvedProblems', 'ds/codeforces-4A')?.via).toBe('manual');
+  });
+
+  it('bài đã qua: từ chối cách đánh dấu lạ hoặc thiếu trường', () => {
+    const store = new LocalStore({ storage: new MemoryStorage(), clientId: A });
+    const good = { subjectId: 'ds', problemId: 'p', via: 'codeforces', solvedAt: 1 };
+    expect(validateSolvedProblem(good)).toEqual(good);
+    for (const bad of [{ ...good, via: 'khac' }, { ...good, problemId: '' }, null, []]) {
+      expect(validateSolvedProblem(bad)).toBeNull();
+      expect(() => store.put('solvedProblems', 'x', bad as never)).toThrow(TypeError);
+    }
   });
 
   it('nhập là hợp nhất: không đè bản cục bộ mới hơn', () => {

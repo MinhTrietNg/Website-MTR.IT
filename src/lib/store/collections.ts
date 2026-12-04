@@ -1,5 +1,6 @@
 /**
- * Ba bộ sưu tập có kiểu: kết quả câu hỏi cuối bài, sổ lỗi, thẻ ôn cách quãng.
+ * Các bộ sưu tập có kiểu: kết quả câu hỏi cuối bài, sổ lỗi, thẻ ôn cách quãng,
+ * bài luyện đã qua.
  *
  * Mỗi bộ có một hàm kiểm tra dữ liệu thô (từ localStorage hoặc tệp sao lưu)
  * để dữ liệu hỏng bị loại từng bản ghi thay vì làm hỏng cả bộ.
@@ -72,6 +73,22 @@ export interface ReviewCard {
   streak: number;
 }
 
+/* ---------- Bài luyện đã qua ---------- */
+
+/** Cách đánh dấu: học sinh tự tích, hoặc đối chiếu bài nộp trên Codeforces. */
+export const SOLVED_VIA = ['manual', 'codeforces'] as const;
+export type SolvedVia = (typeof SOLVED_VIA)[number];
+
+/** Một bài luyện đã qua. Id bản ghi: `solvedProblemId(...)`. */
+export interface SolvedProblem {
+  subjectId: string;
+  /** `Problem.id` trong problems.json của chuyên đề. */
+  problemId: string;
+  via: SolvedVia;
+  /** Thời điểm đánh dấu, ms. */
+  solvedAt: number;
+}
+
 /* ---------- Bảng bộ sưu tập ---------- */
 
 /** Ánh xạ tên bộ sưu tập → kiểu dữ liệu của bản ghi. */
@@ -79,6 +96,7 @@ export interface CollectionMap {
   quizResults: QuizResult;
   mistakes: MistakeEntry;
   reviewCards: ReviewCard;
+  solvedProblems: SolvedProblem;
 }
 export type CollectionName = keyof CollectionMap;
 
@@ -86,6 +104,7 @@ export const COLLECTION_NAMES: readonly CollectionName[] = [
   'quizResults',
   'mistakes',
   'reviewCards',
+  'solvedProblems',
 ];
 
 /* ---------- Kiểm tra dữ liệu ---------- */
@@ -160,11 +179,21 @@ export const validateReviewCard: Validator<ReviewCard> = (v) => {
   return { ref, dueAt, intervalDays, streak };
 };
 
+/** Kiểm tra `SolvedProblem`. */
+export const validateSolvedProblem: Validator<SolvedProblem> = (v) => {
+  if (!isObj(v)) return null;
+  const { subjectId, problemId, via, solvedAt } = v;
+  if (!isNonEmptyStr(subjectId) || !isNonEmptyStr(problemId)) return null;
+  if (!isOneOf(SOLVED_VIA, via) || !isTime(solvedAt)) return null;
+  return { subjectId, problemId, via, solvedAt };
+};
+
 /** Bộ kiểm tra theo tên bộ sưu tập. */
 export const VALIDATORS: { readonly [K in CollectionName]: Validator<CollectionMap[K]> } = {
   quizResults: validateQuizResult,
   mistakes: validateMistake,
   reviewCards: validateReviewCard,
+  solvedProblems: validateSolvedProblem,
 };
 
 /* ---------- Hàm thuần tạo dữ liệu ---------- */
@@ -172,6 +201,11 @@ export const VALIDATORS: { readonly [K in CollectionName]: Validator<CollectionM
 /** Id bản ghi kết quả câu hỏi của một chủ đề. */
 export function quizResultId(subjectId: string, topicId: string): string {
   return `${subjectId}/${topicId}`;
+}
+
+/** Id bản ghi bài luyện đã qua của một bài trong một chuyên đề. */
+export function solvedProblemId(subjectId: string, problemId: string): string {
+  return `${subjectId}/${problemId}`;
 }
 
 /**
