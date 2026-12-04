@@ -4,15 +4,48 @@ import type {
   BoardView,
   CellState,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt } from '../customInput';
 
-const code = `#include <iostream>
+const SAMPLE_N1 = 5;
+const SAMPLE_N2 = 4096;
+
+/** Ô nhập "Dữ liệu của em": n của vòng for và số đem đếm chữ số ở vòng while. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'n',
+      label: 'Phần 1: n (tính 1 + 2 + ... + n)',
+      kind: 'int',
+      default: SAMPLE_N1,
+      min: 1,
+      max: 10,
+      rangeWhy: 'vì mỗi vòng lặp là một cột của bảng, nhiều hơn 10 cột thì không vừa màn hình',
+      hint: 'Một số nguyên từ 1 đến 10.',
+    },
+    {
+      id: 'm',
+      label: 'Phần 2: số cần đếm chữ số',
+      kind: 'int',
+      default: SAMPLE_N2,
+      min: 0,
+      max: 99999,
+      rangeWhy: 'vì mỗi chữ số là một vòng while, bảng chỉ vừa 5 vòng',
+      hint: 'Một số nguyên từ 0 đến 99999. Thử số 0 để xem ca đặc biệt.',
+    },
+  ],
+};
+
+/** Mã C++ với dữ liệu cho trước (dữ liệu mẫu hoặc dữ liệu của em). */
+const makeCode = (n1: number, n2: number): string => `#include <iostream>
 using namespace std;
 
 int main() {
     // Phần 1: vòng for tính s = 1 + 2 + ... + n
-    int n = 5;
+    int n = ${n1};
     int s = 0;
     for (int i = 1; i <= n; i++) {
         s += i;          // nghĩa là s = s + i
@@ -20,7 +53,7 @@ int main() {
     cout << "Tong = " << s << "\\n";
 
     // Phần 2: vòng while đếm chữ số của n
-    n = 4096;            // dùng lại biến n
+    n = ${n2};            // dùng lại biến n
     int cnt = 0;
     while (n > 0) {
         n /= 10;         // nghĩa là n = n / 10: bỏ chữ số cuối
@@ -30,8 +63,7 @@ int main() {
     return 0;
 }`;
 
-const N1 = 5;
-const N2 = 4096;
+const code = makeCode(SAMPLE_N1, SAMPLE_N2);
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -51,8 +83,10 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
-  const lines = code.split('\n');
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const N1 = inputInt(data, 'n', SAMPLE_N1);
+  const N2 = inputInt(data, 'm', SAMPLE_N2);
+  const lines = makeCode(N1, N2).split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
     if (k < 0) throw new Error(needle);
@@ -119,7 +153,7 @@ function buildTrace(): TraceStep[] {
   let loopEnded = false;
 
   push(
-    [L('int n = 5;'), L('int s = 0;')],
+    [L('int n = '), L('int s = 0;')],
     `Tạo hai biến: n = ${N1} (tính tổng từ 1 đến ${N1}) và s = 0. Biến s giữ tổng ` +
       'đang cộng dồn. Ban đầu chưa cộng số nào nên s bằng 0.',
     board1('default'),
@@ -205,11 +239,12 @@ function buildTrace(): TraceStep[] {
   // ---------- Phần 2: while ----------
   let n = N2;
   let cnt = 0;
-  const nHist: (number | null)[] = [N2, null, null, null, null];
-  const cHist: (number | null)[] = [0, null, null, null, null];
+  const digits = String(N2).split('');
+  // Cột "đầu" rồi mỗi chữ số một vòng (số 0 không chạy vòng nào, vẫn chừa một cột).
+  const nHist: (number | null)[] = [N2, ...digits.map(() => null)];
+  const cHist: (number | null)[] = [0, ...digits.map(() => null)];
   let round = 0; // số vòng while đã chạy xong
   let askedZero = false;
-  const digits = String(N2).split('');
   const board2 = (mark: 'n' | 'cnt' | 'cond' | 'none', caption = ''): BoardView => {
     const removed = round; // số chữ số cuối đã bị bỏ
     const hist = (arr: (number | null)[], isMark: boolean): BoardRow['cells'] =>
@@ -242,7 +277,7 @@ function buildTrace(): TraceStep[] {
         { label: 'n', cells: hist(nHist, mark === 'n') },
         { label: 'cnt', cells: hist(cHist, mark === 'cnt') },
       ],
-      colLabels: ['đầu', 'vòng 1', 'vòng 2', 'vòng 3', 'vòng 4'],
+      colLabels: ['đầu', ...digits.map((_, k) => `vòng ${k + 1}`)],
       caption: caption || `n = ${n} · cnt = ${cnt}`,
     };
   };
@@ -253,8 +288,8 @@ function buildTrace(): TraceStep[] {
   });
 
   push(
-    [L('n = 4096;'), L('int cnt = 0;')],
-    `Phần 2: gán lại n = ${N2} (giá trị cũ 5 bị ghi đè) và tạo ` +
+    [L('// dùng lại biến n'), L('int cnt = 0;')],
+    `Phần 2: gán lại n = ${N2} (giá trị cũ ${N1} bị ghi đè) và tạo ` +
       'cnt = 0 để đếm số chữ số. Cách làm: bỏ dần chữ số cuối của n và đếm, ' +
       'tới khi n hết chữ số (n = 0) thì dừng.',
     board2('none'),
@@ -289,13 +324,16 @@ function buildTrace(): TraceStep[] {
       push(
         L('while (n > 0)'),
         `Kiểm điều kiện n > 0: ${n} > 0 sai, nên vòng while dừng. ` +
-          `Thân vòng đã chạy ${round} lần, mỗi lần bỏ đúng một chữ số.`,
+          (round === 0
+            ? 'Thân vòng không chạy lần nào, vì while kiểm điều kiện trước khi vào thân.'
+            : `Thân vòng đã chạy ${round} lần, mỗi lần bỏ đúng một chữ số.`),
         board2('none', `n = 0: thoát vòng while · cnt = ${cnt}`),
         vars2(),
       );
       askNext(
         steps[steps.length - 1],
-        `Sau vòng ${round}, \`n = ${n}\`. Máy kiểm \`while (n > 0)\`. ` +
+        (round === 0 ? `Ngay từ đầu \`n = ${n}\`. ` : `Sau vòng ${round}, \`n = ${n}\`. `) +
+          'Máy kiểm `while (n > 0)`. ' +
           'Chuyện gì xảy ra?',
         n > 0 ? 'Chạy thêm một vòng nữa' : 'Vòng while dừng',
         [n > 0 ? 'Vòng while dừng' : 'Chạy thêm một vòng nữa'],
@@ -314,7 +352,9 @@ function buildTrace(): TraceStep[] {
       L('n /= 10;'),
       round === 1
         ? `n /= 10 nghĩa là n = n / 10. Chia hai số nguyên thì C++ bỏ phần lẻ: ` +
-            `${old} / 10 = ${n} (không phải ${(old / 10).toFixed(1).replace('.', ',')}). ` +
+            `${old} / 10 = ${n}` +
+            // Chia hết thì không có phần lẻ để đem ra so.
+            (old % 10 === 0 ? '. ' : ` (không phải ${(old / 10).toFixed(1).replace('.', ',')}). `) +
             `Chữ số cuối ${old % 10} bị bỏ đi.`
         : `n = ${old} / 10 = ${n}, bỏ chữ số cuối ${old % 10}.`,
       board2('n'),
@@ -327,9 +367,11 @@ function buildTrace(): TraceStep[] {
         `Lệnh \`n /= 10\` sắp chạy với \`n = ${old}\`. Sau lệnh này \`n\` bằng mấy?`,
         String(n),
         [
-          (old / 10).toFixed(1).replace('.', ','),
+          // Chia hết thì "409,0" cũng là đáp án đúng nên không dùng làm nhiễu.
+          ...(old % 10 === 0 ? [] : [(old / 10).toFixed(1).replace('.', ',')]),
           String(Math.round(old / 10)),
           String(old % 10),
+          String(old - 10),
         ],
         0,
         `n và 10 đều là số nguyên nên phép chia bỏ phần lẻ: ${old} / 10 = ${n}. ` +
@@ -351,9 +393,12 @@ function buildTrace(): TraceStep[] {
   }
   push(
     [L('cout << "So chu so = "'), L('return 0;')],
-    `In ra "So chu so = ${cnt}": số ${N2} có ${cnt} chữ số. Hàng "n" cho thấy ` +
-      `n lần lượt là ${nHist.join(', ')}, mỗi vòng ngắn đi một chữ số. ` +
-      'Lưu ý: nếu ban đầu n = 0 thì vòng while không chạy lần nào và cnt = 0.',
+    N2 === 0
+      ? 'In ra "So chu so = 0", dù số 0 viết ra có 1 chữ số. Vòng while không chạy lần nào ' +
+        'nên cnt vẫn là 0. Đây là ca đặc biệt: muốn đúng thì phải xử lý riêng khi n = 0.'
+      : `In ra "So chu so = ${cnt}": số ${N2} có ${cnt} chữ số. Hàng "n" cho thấy ` +
+        `n lần lượt là ${nHist.join(', ')}, mỗi vòng ngắn đi một chữ số. ` +
+        'Lưu ý: nếu ban đầu n = 0 thì vòng while không chạy lần nào và cnt = 0.',
     board2('none', `Kết quả phần 2: cnt = ${cnt}`),
     vars2(),
   );
@@ -366,6 +411,9 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor: (data) =>
+    makeCode(inputInt(data, 'n', SAMPLE_N1), inputInt(data, 'm', SAMPLE_N2)),
   buildTrace,
 };
 
