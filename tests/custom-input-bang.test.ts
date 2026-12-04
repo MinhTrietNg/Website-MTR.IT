@@ -551,13 +551,13 @@ describe('functions: x, y và lời gọi ucln thứ hai', () => {
     expect(code).toContain('cout << "UCLN(4, 6) = " << h');
   });
 
-  it('x bằng y bị chặn ở cả hai ô, kèm lý do', () => {
+  it('x bằng y bị chặn bằng một lời báo dưới ô y, kèm lý do', () => {
     const spec = specOf('functions');
     const r = validateInput(spec, { ...defaultRaw(spec), x: '12', y: '12' });
     expect(r.values).toBeUndefined();
-    expect(Object.keys(r.errors).sort()).toEqual(['x', 'y']);
-    expect(r.errors.x).toContain('x và y đang cùng bằng 12');
-    expect(r.errors.x).toContain('không nhìn ra được hàm nào đổi thật');
+    expect(Object.keys(r.errors)).toEqual(['y']);
+    expect(r.errors.y).toContain('y đang bằng x (cùng bằng 12)');
+    expect(r.errors.y).toContain('không nhìn ra được hàm nào đổi thật');
     // p bằng q thì không sao: ucln(p, p) = p.
     expect(last(run('functions', { p: '8', q: '8' })).variables?.h).toBe('8');
   });
@@ -588,7 +588,14 @@ describe('recursion: độ dài dãy nhị phân', () => {
     const firstGen = (steps: readonly TraceStep[]) =>
       steps.findIndex((s) => s.description.startsWith('Sang phần 2'));
     const other = run('recursion', { n: '1' });
-    expect(other.slice(0, firstGen(other))).toEqual(base.slice(0, firstGen(base)));
+    const k = firstGen(other);
+    expect(k).toBe(firstGen(base));
+    expect(other.slice(1, k)).toEqual(base.slice(1, k));
+    // Bước đầu thêm đúng một câu báo phần của em bắt đầu từ đâu.
+    expect(other[0]).toEqual({
+      ...base[0],
+      description: `${base[0].description} Phần 1 giống mẫu; phần dãy nhị phân với n = 1 của em bắt đầu từ bước ${k + 1}.`,
+    });
   });
 
   it('chặn n ngoài 1..4 kèm lý do', () => {
@@ -950,5 +957,36 @@ describe('convex-hull: tập điểm của em', () => {
     );
     expect(errorOf('convex-hull', 'pts', '0 0\n14 0\n7 11')).toMatch(/y = 11 nằm ngoài khoảng cho phép từ 0 đến 10/);
     expect(errorOf('convex-hull', 'pts', '0 0\n14 0\n7')).toMatch(/điểm/);
+  });
+});
+
+describe('các chỗ chỉnh chữ theo review', () => {
+  it('strings-basic: dấu câu được giải thích riêng, không gọi là chữ có dấu', () => {
+    expect(errorOf('strings-basic', 's', 'a,b')).toMatch(
+      /Ký tự thứ 2 \(","\) không dùng được.*dấu câu thì có trong bảng mã nhưng mô phỏng không nhận để bảng gọn/,
+    );
+    expect(specOf('strings-basic').fields[0].hint).toContain('dấu cách ở giữa');
+  });
+
+  it('backtracking: không nói "0 lựa chọn bị cắt" khi n = 1', () => {
+    expect(last(run('backtracking', { n: '1' })).description).not.toContain('Có 0 lựa chọn');
+    expect(last(run('backtracking', { n: '4' })).description).toMatch(/Có \d+ lựa chọn bị cắt ngay/);
+  });
+
+  it('loop-patterns: số đầu âm thì nhiễu không phải một phép so sánh sai hiển nhiên', () => {
+    const choices = run('loop-patterns', { a: '-1' }).flatMap((s) => s.predict?.choices ?? []);
+    expect(choices).toContain('0, vì mn đã có giá trị 0 từ trước');
+    expect(choices).not.toContain('0, vì -1 < 0 sai');
+  });
+
+  it('convex-hull-trick: hai đường bằng nhau tại x thì nói "không cao hơn"', () => {
+    const text = story(run('convex-hull-trick', { a: '5 1 9', c: '10' }));
+    expect(text).toContain('không cao hơn L0 với mọi x ≥ 6');
+    expect(text).not.toContain('luôn thấp hơn L0 với mọi x ≥ 6');
+  });
+
+  it('recursion: n bằng mẫu thì trace giữ nguyên, khác mẫu thì bước đầu báo phần của em', () => {
+    expect(run('recursion', { n: '3' })[0].description).not.toContain('của em bắt đầu');
+    expect(run('recursion', { n: '2' })[0].description).toMatch(/của em bắt đầu từ bước \d+\.$/);
   });
 });

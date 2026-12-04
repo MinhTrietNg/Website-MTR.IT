@@ -25,9 +25,13 @@ const input: VizInputSpec = {
       alphabet: {
         chars: `${TEXT_ALPHABET.alnum.chars} `,
         name: 'chữ cái không dấu, chữ số và dấu cách',
-        why: 'vì code so sánh theo bảng mã ASCII, trong đó chữ có dấu không phải một ký tự',
+        why:
+          'vì code so sánh theo bảng mã ASCII, trong đó chữ có dấu không phải một ký tự; ' +
+          'dấu câu thì có trong bảng mã nhưng mô phỏng không nhận để bảng gọn',
       },
-      hint: '1 đến 13 ký tự: chữ cái không dấu, chữ số, dấu cách. Ví dụ: Tin Hoc 10',
+      hint:
+        '1 đến 13 ký tự: chữ cái không dấu, chữ số, dấu cách ở giữa (dấu cách ở đầu ' +
+        'và cuối được bỏ đi). Ví dụ: Tin Hoc 10',
     },
   ],
 };

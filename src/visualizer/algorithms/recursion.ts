@@ -427,6 +427,17 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
     `Hoàn tất: đã in đủ ${printed.length} = 2${sup(BITS)} dãy theo thứ tự ${order}. ` +
       'Mỗi tầng đệ quy chọn một bit, chọn xong thì quay lui để đổi lựa chọn. Thuật toán quay lui luôn theo khung này.',
   );
+  if (data && BITS !== SAMPLE_BITS) {
+    // Phần 1 giống hệt mẫu: báo ngay ở bước đầu là dữ liệu của em bắt đầu từ đâu.
+    // n bằng mẫu thì cả trace là trace mẫu, không cần báo.
+    const part2 = steps.findIndex((s) => s.description.startsWith('Sang phần 2'));
+    steps[0] = {
+      ...steps[0],
+      description:
+        `${steps[0].description} Phần 1 giống mẫu; phần dãy nhị phân với n = ${BITS} ` +
+        `của em bắt đầu từ bước ${part2 + 1}.`,
+    };
+  }
   return steps;
 }
 

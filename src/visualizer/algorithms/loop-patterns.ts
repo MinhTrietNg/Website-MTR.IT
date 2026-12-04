@@ -250,8 +250,10 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
         `${mn}, vì i == 0 đúng`,
         // Nhiễu thứ hai: đúng số nhưng sai lý do (so a với mn tạm thời); chỉ dùng
         // khi a < mn thật sự sai, để không có hai lựa chọn cùng đúng.
+        // Số đầu âm thì "a < mn sai" là phép so sánh sai hiển nhiên; thay bằng nhiễu
+        // nhầm rằng mn giữ giá trị tạm.
         a < oldMn
-          ? [`${oldMn}, vì ${a} < ${oldMn} sai`]
+          ? [`${oldMn}, vì mn đã có giá trị ${oldMn} từ trước`]
           : [`${oldMn}, vì ${a} < ${oldMn} sai`, `${a}, vì ${a} < ${oldMn} đúng`],
         1,
         `i == 0 đúng nên cả điều kiện đúng (|| chỉ cần một vế đúng), mn = ${a}. ` +

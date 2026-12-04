@@ -301,7 +301,9 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
       snap(
         L('dq.pop_front()'),
         `Bỏ L${l0.j}. L${l1.j} có m = ${num(l1.m)} < ${num(l0.m)} nên khi x tăng nó giảm nhanh hơn, ` +
-          `luôn thấp hơn L${l0.j} với mọi x ≥ ${x}. Các truy vấn sau có x lớn hơn nên không cần L${l0.j}.`,
+          // Hai đường bằng nhau đúng tại x thì chỉ nói "không cao hơn".
+          `${at(l1, x) === at(l0, x) ? 'không cao hơn' : 'luôn thấp hơn'} L${l0.j} với mọi x ≥ ${x}. ` +
+          `Các truy vấn sau có x lớn hơn nên không cần L${l0.j}.`,
         { showY: true, popped: l0.j },
       );
     }

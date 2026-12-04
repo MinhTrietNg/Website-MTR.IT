@@ -46,13 +46,11 @@ const input: VizInputSpec = {
   ],
   check: (v) => {
     if (typeof v.x !== 'number' || typeof v.y !== 'number' || v.x !== v.y) return [];
+    // Một lời báo dưới ô y là đủ: lặp lại dưới cả hai ô thì chiếm nửa bảng nhập ở 360px.
     const message =
-      `x và y đang cùng bằng ${v.x}. Hãy nhập hai số khác nhau, vì đổi chỗ hai số ` +
+      `y đang bằng x (cùng bằng ${v.x}). Hãy nhập hai số khác nhau, vì đổi chỗ hai số ` +
       'bằng nhau thì không nhìn ra được hàm nào đổi thật.';
-    return [
-      { field: 'x', message },
-      { field: 'y', message },
-    ];
+    return [{ field: 'y', message }];
   },
 };
 

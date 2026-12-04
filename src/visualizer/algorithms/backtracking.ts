@@ -25,7 +25,7 @@ const input: VizInputSpec = {
       min: 1,
       max: 7,
       rangeWhy:
-        'vì với n = 8 máy phải đặt thử hơn 100 lần mới xong, mô phỏng quá dài và bàn cờ không vừa màn hình',
+        'vì với n = 8 máy phải đặt thử hơn 100 lần mới xong, mô phỏng quá dài',
       hint: 'Một số nguyên từ 1 đến 7. Thử n = 2 hoặc n = 3 để xem ca không có lời giải.',
     },
   ],
@@ -318,7 +318,9 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
     ok ? L('if (i == n) return true;') : L('return false;'),
     ok
       ? `Đã đặt đủ ${n} hậu: col = [${col.join(', ')}]. Chỉ mất ${placements} lần đặt hậu. ` +
-          `Có ${pruned} lựa chọn bị cắt ngay nhờ mảng đánh dấu cột và chéo, mỗi lần kiểm tra O(1). ` +
+          (pruned > 0
+            ? `Có ${pruned} lựa chọn bị cắt ngay nhờ mảng đánh dấu cột và chéo, mỗi lần kiểm tra O(1). `
+            : '') +
           `Duyệt vét cạn phải xét ${Math.pow(n, n)} cấu hình (mỗi hàng chọn một trong ${n} cột).`
       : `Hàng 0 đã thử hết ${n} cột mà lần nào cũng phải gỡ: solve(0) trả về false. ` +
           `Bàn ${n} × ${n} không có cách đặt ${n} hậu; quay lui đã thử ${placements} lần đặt ` +
