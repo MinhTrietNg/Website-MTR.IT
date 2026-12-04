@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { ExamProblem } from './practice-types';
+import { hasVisualization } from '@/visualizer/registry';
+import { getRoadmap } from './index';
+import type { ExamProblem, ExamSubtask } from './practice-types';
+import { subjects } from './subjects';
 
 /**
  * Bộ nạp kho đề: `src/content/exams/<id>.json` (tên file = id), nạp lười theo
@@ -71,4 +74,30 @@ export function useExam(id: string): ExamProblem | null | undefined {
   }, [id]);
   if (!hasExam(id)) return null;
   return state?.key === id ? state.exam : undefined;
+}
+
+/** Chủ đề có cùng id với mô phỏng (tìm trong mọi chuyên đề), để dẫn link. */
+function findVisualTopic(vizId: string): { href: string; title: string } | null {
+  for (const s of subjects) {
+    const t = getRoadmap(s.id).topics.find((x) => x.id === vizId);
+    if (t) return { href: `/hoc/${s.id}/${t.id}`, title: t.title };
+  }
+  return null;
+}
+
+/**
+ * Cách trang bài thi hiện mô phỏng của một subtask. Id trùng một chủ đề thì dẫn
+ * link sang chủ đề đó (`topic`); id có file mô phỏng nhưng không trùng chủ đề nào
+ * (các file `exam-*.ts`) thì chạy ngay trong bậc thang (`simId`). Không bao giờ
+ * có cả hai.
+ */
+export function subtaskSim(st: Pick<ExamSubtask, 'visualization'>): {
+  topic: { href: string; title: string } | null;
+  simId: string | null;
+} {
+  const id = st.visualization;
+  if (!id) return { topic: null, simId: null };
+  const topic = findVisualTopic(id);
+  if (topic) return { topic, simId: null };
+  return { topic: null, simId: hasVisualization(id) ? id : null };
 }

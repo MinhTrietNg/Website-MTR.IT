@@ -7,8 +7,10 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getRoadmap } from '@/content';
-import { listExamIds, loadExam } from '@/content/exams';
+import { listExamIds, loadExam, subtaskSim } from '@/content/exams';
 import { subjects } from '@/content/subjects';
+import { traceFor as bandoTrace } from '@/visualizer/algorithms/exam-bando-dsu';
+import { traceFor as mcharTrace } from '@/visualizer/algorithms/exam-mchar-dp';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
 import type { AlgorithmVisualization, TraceStep } from '@/visualizer/types';
 
@@ -16,6 +18,8 @@ import type { AlgorithmVisualization, TraceStep } from '@/visualizer/types';
 const DESC_MAX = 160;
 const PREDICT_MIN = 2;
 const PREDICT_MAX = 4;
+/** Chú thích bảng hiện trên một dòng; dài hơn mức này thì bị cắt ở màn 360px. */
+const CAPTION_MAX = 50;
 
 const topicIds = new Set(
   subjects.flatMap((s) => getRoadmap(s.id).topics.map((t) => t.id)),
@@ -84,6 +88,13 @@ describe.each(examSimIds)('mô phỏng kho đề %s', (id) => {
     expect(tooLong).toEqual([]);
   });
 
+  it(`chú thích bảng không quá ${CAPTION_MAX} ký tự`, () => {
+    const tooLong = [...new Set(trace.map((s) => s.board?.caption ?? ''))]
+      .filter((c) => [...c].length > CAPTION_MAX)
+      .map((c) => `${[...c].length} ký tự: ${c}`);
+    expect(tooLong).toEqual([]);
+  });
+
   it(`có ${PREDICT_MIN}–${PREDICT_MAX} điểm dừng đoán bước kế, câu nào cũng có giải thích`, () => {
     const preds = trace.flatMap((s) => (s.predict ? [s.predict] : []));
     expect(preds.length).toBeGreaterThanOrEqual(PREDICT_MIN);
@@ -92,12 +103,13 @@ describe.each(examSimIds)('mô phỏng kho đề %s', (id) => {
   });
 });
 
-/** Biến theo dõi ở bước cuối của một mô phỏng. */
-async function finalStep(id: string): Promise<TraceStep> {
-  const viz = await loadVisualization(id);
-  if (!viz) throw new Error(`Không nạp được mô phỏng ${id}`);
-  const trace = viz.buildTrace();
-  return trace[trace.length - 1];
+/** Sinh số giả ngẫu nhiên có hạt giống cố định, để test chạy lần nào cũng như nhau. */
+function rng(seed: number): (n: number) => number {
+  let x = seed >>> 0;
+  return (n) => {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    return Math.floor((x / 2 ** 32) * n);
+  };
 }
 
 /** Giá trị số của một hàng trong bảng ở một bước. */
@@ -107,46 +119,157 @@ function rowValues(step: TraceStep, label: string): number[] {
   return row.cells.map((c) => Number(c.value));
 }
 
-describe('đáp án của dữ liệu mẫu', () => {
-  it('Chữ M: ans khớp với vét cạn mọi cách chọn cây', async () => {
-    const last = await finalStep('exam-mchar-dp');
-    const h = rowValues(last, 'h');
-    /** Đúng bốn đoạn nghiêm ngặt lên, xuống, lên, xuống (đổi chiều đúng ba lần). */
-    const isM = (v: number[]): boolean => {
-      let seg = 0;
-      for (let k = 1; k < v.length; k++) {
-        if (v[k] === v[k - 1]) return false;
-        const up = v[k] > v[k - 1];
-        const wantUp = seg % 2 === 0;
-        if (k === 1) {
-          if (!up) return false;
-        } else if (up !== wantUp) {
-          seg++;
-        }
+describe('trang bài thi chọn cách hiện mô phỏng', () => {
+  it('id trùng chủ đề thì dẫn link, không hiện nút mô phỏng', () => {
+    const { topic, simId } = subtaskSim({ visualization: 'prefix-sums' });
+    expect(topic?.href).toBe('/hoc/algo-basics/prefix-sums');
+    expect(simId).toBeNull();
+  });
+
+  it('id riêng của kho đề thì chạy trong bậc thang, không dẫn link', () => {
+    expect(subtaskSim({ visualization: 'exam-bando-dsu' })).toEqual({
+      topic: null,
+      simId: 'exam-bando-dsu',
+    });
+  });
+
+  it('không khai báo hoặc id không có file thì không hiện gì', () => {
+    expect(subtaskSim({})).toEqual({ topic: null, simId: null });
+    expect(subtaskSim({ visualization: 'khong-co-mo-phong' })).toEqual({
+      topic: null,
+      simId: null,
+    });
+  });
+});
+
+describe('Chữ M: quy hoạch động khớp vét cạn', () => {
+  /** Đúng bốn đoạn nghiêm ngặt lên, xuống, lên, xuống (đổi chiều đúng ba lần). */
+  const isM = (v: number[]): boolean => {
+    let turns = 0;
+    for (let k = 1; k < v.length; k++) {
+      if (v[k] === v[k - 1]) return false;
+      const up = v[k] > v[k - 1];
+      if (k === 1) {
+        if (!up) return false;
+      } else if (up !== (turns % 2 === 0)) {
+        turns++;
       }
-      return v.length >= 5 && seg === 3;
-    };
+    }
+    return turns === 3;
+  };
+  /** Chữ M dài nhất, thử mọi cách chọn cây. */
+  const brute = (h: number[]): number => {
     let best = 0;
     for (let mask = 1; mask < 1 << h.length; mask++) {
       const v = h.filter((_, k) => (mask >> k) & 1);
-      if (isM(v)) best = Math.max(best, v.length);
+      if (v.length > best && isM(v)) best = v.length;
     }
-    expect(best).toBeGreaterThan(0);
-    expect(Number(last.variables?.ans)).toBe(best);
+    return best;
+  };
+  const ansOf = (h: number[]): number => {
+    const trace = mcharTrace(h);
+    return Number(trace[trace.length - 1].variables?.ans);
+  };
+
+  it('ba ví dụ của đề và hai ca bẫy trong bậc thang', () => {
+    expect(ansOf([1, 1, 2, 1, 2, 1])).toBe(5);
+    expect(ansOf([1, 2, 1, 2])).toBe(0);
+    expect(ansOf([3, 2, 1, 2, 1, 3, 1])).toBe(5);
+    expect(ansOf([1, 2, 1, 2, 1])).toBe(5);
   });
 
-  it('Bản đồ cổ: tổng số nếp trên dải bằng N + 1', async () => {
-    const last = await finalStep('exam-bando-dsu');
+  it('dữ liệu mẫu của mô phỏng', async () => {
+    const viz = await loadVisualization('exam-mchar-dp');
+    const trace = viz?.buildTrace() ?? [];
+    const last = trace[trace.length - 1];
+    const h = rowValues(last, 'h');
+    expect(brute(h)).toBeGreaterThan(0);
+    expect(Number(last.variables?.ans)).toBe(brute(h));
+  });
+
+  it('200 dãy ngẫu nhiên dài 1 đến 11, độ cao nhỏ để hay trùng nhau', () => {
+    const rand = rng(20240901);
+    const bad: string[] = [];
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + rand(11);
+      const top = 2 + rand(5);
+      const h = Array.from({ length: n }, () => 1 + rand(top));
+      const got = ansOf(h);
+      const want = brute(h);
+      if (got !== want) bad.push(`h = (${h.join(', ')}): mô phỏng ${got}, vét cạn ${want}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Bản đồ cổ: DSU khớp cách trâu', () => {
+  /**
+   * Cách trâu của subtask 1, viết độc lập với file mô phỏng: lưu vị trí của từng
+   * nếp gấp và dời cả phần bị lật sau mỗi lần gấp.
+   */
+  const brute = (n: number, folds: number[]): number[] => {
+    const pos = Array.from({ length: n + 1 }, (_, c) => c);
+    let lo = 0;
+    let hi = n;
+    for (const x of folds) {
+      const q = pos[x];
+      const left = q - lo <= hi - q;
+      for (let c = 0; c <= n; c++) {
+        if (left ? pos[c] < q : pos[c] > q) pos[c] = 2 * q - pos[c];
+      }
+      if (left) lo = q;
+      else hi = q;
+    }
+    const out: number[] = [];
+    for (let p = lo; p <= hi; p++) out.push(pos.filter((v) => v === p).length);
+    return out;
+  };
+  /** Số nếp ở từng vị trí còn trên dải và số vị trí đã lật, đọc từ bước cuối. */
+  const run = (n: number, folds: number[]): { strip: number[]; flipped: number } => {
+    const trace = bandoTrace(n, folds);
+    const last = trace[trace.length - 1];
     const cnt = rowValues(last, 'cnt');
     const lo = Number(last.variables?.lo);
     const hi = Number(last.variables?.hi);
-    const onStrip = cnt.slice(lo, hi + 1);
-    expect(onStrip.reduce((s, x) => s + x, 0)).toBe(cnt.length);
-    // Số vị trí bị lật qua mọi lần gấp không vượt N (lập luận khấu hao).
-    expect(Number(last.variables?.['đã lật'])).toBeLessThanOrEqual(cnt.length - 1);
+    return { strip: cnt.slice(lo, hi + 1), flipped: Number(last.variables?.['đã lật']) };
+  };
+
+  it('ví dụ của đề: N = 7, gấp tại nếp 3 rồi nếp 2', () => {
+    expect(run(7, [3, 2]).strip).toEqual([2, 3, 2, 1]);
   });
 
-  it('Biến đổi bảng: bảng đầu về 0 hết, bảng ví dụ 2 còn ô lệch', async () => {
+  it('dữ liệu mẫu của mô phỏng ra 5 4', () => {
+    expect(run(8, [3, 1, 3, 2]).strip).toEqual([5, 4]);
+  });
+
+  it('gấp ở mép và gấp lặp lại cùng một nếp không đổi dải', () => {
+    expect(run(4, [0, 4, 0]).strip).toEqual([1, 1, 1, 1, 1]);
+    expect(run(6, [2, 2, 2]).strip).toEqual(brute(6, [2, 2, 2]));
+  });
+
+  it('300 dãy gấp ngẫu nhiên, có dãy dài và nếp lặp lại', () => {
+    const rand = rng(77);
+    const bad: string[] = [];
+    for (let t = 0; t < 300; t++) {
+      const n = 1 + rand(t % 3 === 0 ? 40 : 10);
+      const k = 1 + rand(t % 3 === 0 ? 30 : 8);
+      // Một phần ba số ca chỉ gấp quanh vài nếp để nếp lặp lại và chuỗi par dài.
+      const pool = t % 3 === 1 ? 1 + rand(3) : n + 1;
+      const folds = Array.from({ length: k }, () => rand(Math.min(pool, n + 1)));
+      const { strip, flipped } = run(n, folds);
+      const want = brute(n, folds);
+      if (strip.join(' ') !== want.join(' ')) {
+        bad.push(`N = ${n}, gấp (${folds.join(', ')}): DSU ${strip.join(' ')}, trâu ${want.join(' ')}`);
+      }
+      // Khấu hao: mỗi vị trí bị lật nhiều nhất một lần, dù gấp bao nhiêu lần.
+      if (flipped > n) bad.push(`N = ${n}, gấp (${folds.join(', ')}): lật ${flipped} vị trí`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Biến đổi bảng: đáp án của hai bảng mẫu', () => {
+  it('bảng đầu về 0 hết, bảng ví dụ 2 còn ô lệch', async () => {
     const viz = await loadVisualization('exam-board-corner');
     if (!viz) throw new Error('Không nạp được mô phỏng exam-board-corner');
     const trace = viz.buildTrace();
@@ -155,7 +278,8 @@ describe('đáp án của dữ liệu mẫu', () => {
     const yes = trace.find((s) => s.description.includes('In YES'));
     const no = trace[trace.length - 1];
     expect(yes && wrong(yes)).toBe(0);
+    expect(yes?.structures[0].items.map((i) => i.label)).toEqual(['1 1', '1 3', '2 2']);
     expect(no.description).toContain('in NO');
-    expect(wrong(no)).toBeGreaterThan(0);
+    expect(wrong(no)).toBe(2);
   });
 });

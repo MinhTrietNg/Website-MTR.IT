@@ -4,8 +4,7 @@ import CodeBlock from '@/components/topic/CodeBlock';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import InlineText from '@/components/topic/InlineText';
 import TheoryRenderer from '@/components/topic/TheoryRenderer';
-import { getRoadmap } from '@/content';
-import { hasExam, useExam } from '@/content/exams';
+import { hasExam, subtaskSim, useExam } from '@/content/exams';
 import type {
   ExamKind,
   ExamLicense,
@@ -14,7 +13,6 @@ import type {
   ExamVerification,
   QuizQuestion,
 } from '@/content/practice-types';
-import { subjects } from '@/content/subjects';
 import {
   compareSheet,
   examTotal,
@@ -25,7 +23,6 @@ import {
   type ExamSheet,
 } from '@/lib/examSheet';
 import { diffStats, lineDiff } from '@/lib/lineDiff';
-import { hasVisualization } from '@/visualizer/registry';
 import NotFoundPage from './NotFoundPage';
 import './ExamProblemPage.css';
 
@@ -55,25 +52,6 @@ const LICENSE_LABEL: Record<ExamLicense, string> = {
   'chi-dan-link': 'Chỉ dẫn link tới đề gốc',
 };
 
-/** Chủ đề có cùng id với mô phỏng (tìm trong mọi chuyên đề), để dẫn link. */
-function findVisualTopic(vizId: string): { href: string; title: string } | null {
-  for (const s of subjects) {
-    const t = getRoadmap(s.id).topics.find((x) => x.id === vizId);
-    if (t) return { href: `/hoc/${s.id}/${t.id}`, title: t.title };
-  }
-  return null;
-}
-
-/**
- * Mô phỏng riêng của bài thi: id có file mô phỏng nhưng không trùng chủ đề nào
- * (các file `exam-*.ts`). Loại này chạy ngay trong bậc thang thay vì dẫn link.
- */
-function ownSimId(st: ExamSubtask): string | null {
-  const id = st.visualization;
-  if (!id || findVisualTopic(id) || !hasVisualization(id)) return null;
-  return id;
-}
-
 /** Nút mở mô phỏng bước nhảy ý tưởng của subtask; player chỉ tải khi mở. */
 function IdeaSim({ simId, subtask }: { simId: string; subtask: string }) {
   const [open, setOpen] = useState(false);
@@ -84,7 +62,7 @@ function IdeaSim({ simId, subtask }: { simId: string; subtask: string }) {
         type="button"
         className="xp-btn xp-btn--ghost xp-btn--fit xp-sim__toggle"
         aria-expanded={open}
-        aria-controls={boxId}
+        aria-controls={open ? boxId : undefined}
         onClick={() => setOpen((v) => !v)}
       >
         {open ? 'Ẩn mô phỏng' : 'Xem mô phỏng từng bước'}
@@ -92,8 +70,9 @@ function IdeaSim({ simId, subtask }: { simId: string; subtask: string }) {
       {open && (
         <div id={boxId} className="xp-sim__box">
           <p className="xp-muted xp-sim__note">
-            Mô phỏng chạy ý chính của subtask {subtask} trên dữ liệu nhỏ. Bật “Đoán
-            trước” trong mô phỏng để tự đoán bước kế.
+            Mô phỏng chạy ý chính của subtask {subtask} trên dữ liệu nhỏ. Muốn tự đoán
+            bước kế, bấm nút có dấu hỏi “?” ở thanh điều khiển cuối mô phỏng: mô phỏng
+            sẽ dừng lại hỏi trước một số bước.
           </p>
           <Suspense fallback={<p className="xp-muted">Đang tải mô phỏng…</p>}>
             <CodeTracePlayer topicId={simId} />
@@ -308,8 +287,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
   const [picked, setPicked] = useState<number | undefined>(undefined);
   const panelId = useId();
   const listId = useId();
-  const viz = st.visualization ? findVisualTopic(st.visualization) : null;
-  const simId = ownSimId(st);
+  const { topic: viz, simId } = subtaskSim(st);
   // Câu đoán phải trả lời xong mới mở tiếp.
   const waiting = steps[shown - 1] === 'predict' && picked === undefined;
   const next = steps[shown];

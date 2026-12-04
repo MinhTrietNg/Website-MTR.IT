@@ -3,10 +3,15 @@ import { expect, test } from '@playwright/test';
 // Mô phỏng bước nhảy ý tưởng trên trang bài thi: nút nằm ở bước "ý chính" của
 // bậc thang, trình mô phỏng chỉ được tải khi bấm nút, rồi chạy được từng bước.
 
-/** Bài có mô phỏng riêng và subtask chứa nó. */
-const EXAM = { id: 'hsg-hcm-v2-25-bando', subtask: 'st2' };
+/** Các bài có mô phỏng riêng: subtask chứa nó và id file mô phỏng. */
+const EXAMS = [
+  { id: 'hsg-bn-v2-2425-mchar', subtask: 'st2', sim: 'exam-mchar-dp' },
+  { id: 'hsg-hcm-v2-25-bando', subtask: 'st2', sim: 'exam-bando-dsu' },
+  { id: 'hsg-hue-v2-2324-board', subtask: 'st3', sim: 'exam-board-corner' },
+];
 
-test('mô phỏng trong bậc thang bài thi nạp lười và chạy từng bước', async ({ page }) => {
+for (const EXAM of EXAMS) {
+  test(`mô phỏng ${EXAM.sim} trong bậc thang nạp lười và chạy từng bước`, async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(`console: ${m.text()}`);
@@ -14,7 +19,7 @@ test('mô phỏng trong bậc thang bài thi nạp lười và chạy từng bư
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   const playerChunks: string[] = [];
   page.on('request', (r) => {
-    if (/CodeTracePlayer|exam-bando-dsu/.test(r.url())) playerChunks.push(r.url());
+    if (r.url().includes('CodeTracePlayer') || r.url().includes(EXAM.sim)) playerChunks.push(r.url());
   });
 
   await page.goto(`/#/de-thi/${EXAM.id}`, { waitUntil: 'load' });
@@ -43,6 +48,15 @@ test('mô phỏng trong bậc thang bài thi nạp lười và chạy từng bư
     await next.click();
     await expect(player).toHaveAttribute('data-step', String(i));
   }
+  // Mọi nút của thanh điều khiển nằm gọn trong player (không bị cắt ở mép phải).
+  const cut = await player.evaluate((el) => {
+    const edge = el.getBoundingClientRect().right;
+    return [...el.querySelectorAll('.viz-controls button')]
+      .filter((b) => b.getBoundingClientRect().width > 0 && b.getBoundingClientRect().right > edge)
+      .map((b) => b.getAttribute('aria-label'));
+  });
+  expect(cut, 'nút điều khiển bị cắt ở mép phải').toEqual([]);
+
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
@@ -52,4 +66,5 @@ test('mô phỏng trong bậc thang bài thi nạp lười và chạy từng bư
   await ladder.getByRole('button', { name: 'Ẩn mô phỏng' }).click();
   await expect(player).toHaveCount(0);
   expect(errors, 'không được có lỗi console').toEqual([]);
-});
+  });
+}

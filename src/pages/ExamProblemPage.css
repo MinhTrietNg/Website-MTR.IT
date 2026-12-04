@@ -1,6 +1,11 @@
 /* Trang bài thi dạng bậc thang subtask và danh sách kho đề: một cột như trang
    tiến độ, chỉ dùng token màu. */
 .xp {
+  /* Đệm của thân bậc thang và của một bước. Mô phỏng ở màn hẹp bù lại đúng các
+     số này để tràn sát mép bậc thang, nên chỉ đổi đệm ở đây. */
+  --xp-body-pad: var(--space-4);
+  --xp-step-pad: var(--space-4);
+  --xp-step-border: 3px;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -9,9 +14,11 @@
   padding-bottom: var(--space-8);
 }
 
-.xp *,
-.xp *::before,
-.xp *::after {
+/* Không áp vào bên trong trình mô phỏng: player tự đặt bề rộng tối thiểu cho các
+     phần của nó, và CSS của player nạp sau nên thứ tự ghi đè sẽ không ổn định. */
+.xp :where(*:not(.viz-player *)),
+.xp *:not(.viz-player *)::before,
+.xp *:not(.viz-player *)::after {
   min-width: 0;
 }
 
@@ -332,7 +339,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: 0 var(--space-4) var(--space-4);
+  padding: 0 var(--xp-body-pad) var(--space-4);
 }
 
 .xp-ladder__body > * {
@@ -353,8 +360,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--accent);
+  padding: var(--space-3) var(--xp-step-pad);
+  border-left: var(--xp-step-border) solid var(--accent);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
@@ -657,14 +664,20 @@
     padding: var(--space-4);
   }
 
-  .xp-step {
-    padding: var(--space-3);
+  .xp {
+    --xp-step-pad: var(--space-3);
   }
 
   /* Màn hẹp: player tràn ra sát mép bậc thang (bù đệm của bước và của thân bậc
      thang) để cảnh và nút điều khiển đủ rộng. */
   .xp-sim__box > .viz-player {
-    margin-left: calc(-1 * (var(--space-3) + 3px + var(--space-4)));
-    margin-right: calc(-1 * (var(--space-3) + var(--space-4)));
+    margin-left: calc(-1 * (var(--xp-step-pad) + var(--xp-step-border) + var(--xp-body-pad)));
+    margin-right: calc(-1 * (var(--xp-step-pad) + var(--xp-body-pad)));
+  }
+
+  /* Thanh tua của player giữ tối thiểu 80px nên ở 360px nút cuối thanh điều khiển
+     bị đẩy ra ngoài. Trong bậc thang cho thanh tua co thêm để đủ chỗ mọi nút. */
+  .xp-sim__box .viz-controls .viz-seek {
+    min-width: 32px;
   }
 }
