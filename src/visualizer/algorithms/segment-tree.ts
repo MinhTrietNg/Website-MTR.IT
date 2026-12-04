@@ -1,3 +1,4 @@
+import { inputInt, inputList } from '../customInput';
 import type {
   AlgorithmVisualization,
   CellState,
@@ -7,6 +8,9 @@ import type {
   TraceStep,
   VizEdge,
   VizGraph,
+  VizInputIssue,
+  VizInputSpec,
+  VizInputValues,
   VizNode,
 } from '../types';
 
@@ -66,46 +70,156 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-const N = 8;
-const A0 = [3, 1, 4, 1, 5, 9, 2, 6];
-const Q: [number, number] = [2, 6];
-const UPD: [number, number] = [5, 1];
+/** Dữ liệu mẫu, ở dạng học sinh nhập: mảng a[0..n-1], truy vấn [u, v], phép gán a[pos] = val. */
+const SAMPLE = { a: [3, 1, 4, 1, 5, 9, 2, 6], u: 2, v: 6, pos: 5, val: 1 };
+/** Số phần tử tối đa: cây 8 lá còn đọc rõ nhãn đoạn và badge ở màn 360px. */
+const N_MAX = 8;
 
-// Đoạn [l, r] của từng nút, tính theo đúng cách chia của build.
-const SEG: Record<number, [number, number]> = {};
-const fillSeg = (id: number, l: number, r: number) => {
-  SEG[id] = [l, r];
-  if (l === r) return;
-  const m = Math.floor((l + r) / 2);
-  fillSeg(2 * id, l, m);
-  fillSeg(2 * id + 1, m + 1, r);
-};
-fillSeg(1, 0, N - 1);
-const IDS = Object.keys(SEG).map(Number).sort((x, y) => x - y);
+/** Dữ liệu của lượt chạy: dữ liệu của em, hoặc dữ liệu mẫu khi không truyền `input`. */
+function dataOf(input?: VizInputValues) {
+  return {
+    a: inputList(input, 'a', SAMPLE.a),
+    u: inputInt(input, 'u', SAMPLE.u),
+    v: inputInt(input, 'v', SAMPLE.v),
+    pos: inputInt(input, 'pos', SAMPLE.pos),
+    val: inputInt(input, 'val', SAMPLE.val),
+  };
+}
 
-const segLabel = (id: number): string => {
-  const [l, r] = SEG[id];
-  return l === r ? `[${l}]` : `${l}-${r}`;
-};
-const segText = (id: number): string => `[${SEG[id][0]}, ${SEG[id][1]}]`;
+/**
+ * Hình cây của mảng n phần tử: đoạn [l, r] của từng nút (theo đúng cách chia của
+ * build), danh sách id nút và cảnh vẽ. Lá cách đều trên x 6..94, nút trong nằm
+ * giữa đoạn lá nó quản lý, mỗi tầng cách nhau 16 đơn vị.
+ */
+function shapeOf(N: number) {
+  const SEG: Record<number, [number, number]> = {};
+  const fillSeg = (id: number, l: number, r: number) => {
+    SEG[id] = [l, r];
+    if (l === r) return;
+    const m = Math.floor((l + r) / 2);
+    fillSeg(2 * id, l, m);
+    fillSeg(2 * id + 1, m + 1, r);
+  };
+  fillSeg(1, 0, N - 1);
+  const IDS = Object.keys(SEG).map(Number).sort((x, y) => x - y);
+  const segLabel = (id: number): string => {
+    const [l, r] = SEG[id];
+    return l === r ? `[${l}]` : `${l}-${r}`;
+  };
+  const nodes: VizNode[] = IDS.map((id) => {
+    const d = Math.floor(Math.log2(id));
+    const [l, r] = SEG[id];
+    const x = 6 + ((l + r) / 2) * (88 / (N - 1));
+    return { id: String(id), label: segLabel(id), x: Math.round(x * 10) / 10, y: 8 + d * 16 };
+  });
+  const edges: VizEdge[] = IDS.filter((id) => id > 1).map((id) => ({
+    id: `${id >> 1}-${id}`,
+    from: String(id >> 1),
+    to: String(id),
+  }));
+  const graph: VizGraph = { directed: false, nodes, edges };
+  return { SEG, IDS, edges, graph };
+}
 
-// Toạ độ: lá cách đều trên x 6..94, nút trong nằm giữa hai con.
-const nodes: VizNode[] = IDS.map((id) => {
-  const d = Math.floor(Math.log2(id));
-  const [l, r] = SEG[id];
-  const x = 6 + ((l + r) / 2) * (88 / (N - 1));
-  return { id: String(id), label: segLabel(id), x: Math.round(x * 10) / 10, y: 8 + d * 16 };
+const graph = shapeOf(SAMPLE.a.length).graph;
+
+/** Code với dữ liệu của em: chỉ hai dòng main đổi, số dòng giữ nguyên. */
+function codeFor(input: VizInputValues): string {
+  const d = dataOf(input);
+  const hi = d.a.length - 1;
+  return code
+    .replace(
+      '// main: build(1, 0, 7); get(1, 0, 7, 2, 6);',
+      `// main: build(1, 0, ${hi}); get(1, 0, ${hi}, ${d.u}, ${d.v});`,
+    )
+    .replace(
+      '//       update(1, 0, 7, 5, 1); get(1, 0, 7, 2, 6);',
+      `//       update(1, 0, ${hi}, ${d.pos}, ${d.val}); get(1, 0, ${hi}, ${d.u}, ${d.v});`,
+    );
+}
+
+/** Một ô chỉ số 0..n-1 của "Dữ liệu của em". */
+const indexField = (id: string, label: string, sample: number, hint: string) => ({
+  id,
+  label,
+  kind: 'int' as const,
+  default: sample,
+  min: 0,
+  max: N_MAX - 1,
+  rangeWhy: `vì mảng a đánh số từ 0 và có nhiều nhất ${N_MAX} phần tử`,
+  hint,
 });
-const edges: VizEdge[] = IDS.filter((id) => id > 1).map((id) => ({
-  id: `${id >> 1}-${id}`,
-  from: String(id >> 1),
-  to: String(id),
-}));
-const graph: VizGraph = { directed: false, nodes, edges };
 
-function buildTrace(): TraceStep[] {
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Mảng a (a[0] đến a[n-1])',
+      kind: 'int-list',
+      default: SAMPLE.a,
+      min: -9,
+      max: 20,
+      rangeWhy: 'để nhãn t=... cạnh mỗi nút còn đọc được trên điện thoại',
+      minLength: 2,
+      maxLength: N_MAX,
+      lengthWhy: `vì cây ${N_MAX} lá đã kín bề ngang màn hình điện thoại`,
+      hint: `2 đến ${N_MAX} số từ -9 đến 20; n là số phần tử em nhập.`,
+    },
+    indexField('u', 'Truy vấn tổng: u (đầu đoạn)', SAMPLE.u, 'get trả về a[u] + ... + a[v], cần u ≤ v.'),
+    indexField('v', 'Truy vấn tổng: v (cuối đoạn)', SAMPLE.v, 'Cần v ≤ n - 1.'),
+    indexField('pos', 'Cập nhật: vị trí pos', SAMPLE.pos, 'update gán a[pos] = val, cần pos ≤ n - 1.'),
+    {
+      id: 'val',
+      label: 'Cập nhật: giá trị mới val',
+      kind: 'int',
+      default: SAMPLE.val,
+      min: -9,
+      max: 20,
+      rangeWhy: 'để nhãn t=... cạnh mỗi nút còn đọc được trên điện thoại',
+    },
+  ],
+  check: (v) => {
+    const issues: VizInputIssue[] = [];
+    const n = Array.isArray(v.a) ? v.a.length : undefined;
+    const what: Record<string, string> = { v: 'Cuối đoạn v', pos: 'Vị trí pos' };
+    for (const id of ['v', 'pos']) {
+      const x = v[id];
+      if (n !== undefined && typeof x === 'number' && x > n - 1) {
+        issues.push({
+          field: id,
+          message:
+            `${what[id]} = ${x} không có trong mảng: a em nhập có n = ${n} phần tử, ` +
+            `đánh số từ 0 đến ${n - 1}.`,
+        });
+      }
+    }
+    if (typeof v.u === 'number' && typeof v.v === 'number' && v.u > v.v) {
+      issues.push({
+        field: 'u',
+        message: `u phải ≤ v để đoạn [u, v] có ít nhất một phần tử; đang có u = ${v.u} > v = ${v.v}.`,
+      });
+    }
+    if (Array.isArray(v.a) && typeof v.pos === 'number' && v.a[v.pos] === v.val) {
+      issues.push({
+        field: 'val',
+        message:
+          `a[${v.pos}] đang bằng ${v.val} rồi, gán lại cùng giá trị thì không nút nào đổi; ` +
+          'hãy chọn giá trị khác để thấy các nút được tính lại.',
+      });
+    }
+    return issues;
+  },
+};
+
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const data = dataOf(input);
+  const N = data.a.length;
+  const { SEG, IDS, edges } = shapeOf(N);
+  const Q: [number, number] = [data.u, data.v];
+  const UPD: [number, number] = [data.pos, data.val];
+  const segText = (id: number): string => `[${SEG[id][0]}, ${SEG[id][1]}]`;
   const steps: TraceStep[] = [];
-  const a = A0.slice();
+  const a = data.a.slice();
   const t: Record<number, number> = {};
   const built = new Set<number>();
   const stack: number[] = []; // các lời gọi đang mở, phần tử cuối là lời gọi hiện tại
@@ -180,7 +294,7 @@ function buildTrace(): TraceStep[] {
       board: {
         rows: [{ label: 'a', cells }],
         colLabels: Array.from({ length: N }, (_, k) => String(k)),
-        caption: inQuery ? `Đoạn truy vấn [${Q[0]}, ${Q[1]}]` : 'Mảng gốc a[0..7]',
+        caption: inQuery ? `Đoạn truy vấn [${Q[0]}, ${Q[1]}]` : `Mảng gốc a[0..${N - 1}]`,
       },
     });
   };
@@ -213,7 +327,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('int n, a[N]'),
-    `Mảng a có ${N} phần tử. Nút 1 quản lý cả đoạn [0, 7]. Nút id chia đôi đoạn của nó cho hai con: 2 × id giữ nửa trái, 2 × id + 1 giữ nửa phải. Các nút xám chưa được tính.`,
+    `Mảng a có ${N} phần tử. Nút 1 quản lý cả đoạn [0, ${N - 1}]. Nút id chia đôi đoạn của nó cho hai con: 2 × id giữ nửa trái, 2 × id + 1 giữ nửa phải. Các nút xám chưa được tính.`,
   );
   build(1);
   vars = {};
@@ -312,7 +426,7 @@ function buildTrace(): TraceStep[] {
   vars = { 'kết quả': String(ans1) };
   snap(
     L('// main: build'),
-    `get(1, 0, 7, ${Q[0]}, ${Q[1]}) = ${ans1}, ghép từ ${[...taken].map((id) => `nút ${id} ${segText(id)}`).join(', ')}. Chỉ phải thăm ${taken.size + outside.size + split.size} trên ${IDS.length} nút.`,
+    `get(1, 0, ${N - 1}, ${Q[0]}, ${Q[1]}) = ${ans1}, ghép từ ${[...taken].map((id) => `nút ${id} ${segText(id)}`).join(', ')}. Chỉ phải thăm ${taken.size + outside.size + split.size} trên ${IDS.length} nút.`,
   );
   const firstTaken = [...taken];
 
@@ -389,9 +503,12 @@ function buildTrace(): TraceStep[] {
   );
   update(1);
   vars = {};
+  // Số nút trên đường gốc - lá chứa pos (bằng số tầng cây ở đường đó).
+  let pathLen = 0;
+  for (const id of IDS) if (SEG[id][0] <= pos && pos <= SEG[id][1]) pathLen += 1;
   snap(
     L('//       update'),
-    `Cập nhật xong sau ${Math.log2(IDS.length + 1)} tầng. Chỉ ${Math.log2(IDS.length + 1)} nút trên đường từ gốc tới lá được tính lại, tức O(log n). Gốc giờ là t[1] = ${t[1]}.`,
+    `Cập nhật xong sau ${pathLen} tầng. Chỉ ${pathLen} nút trên đường từ gốc tới lá được tính lại, tức O(log n). Gốc giờ là t[1] = ${t[1]}.`,
   );
 
   // Hỏi lại cùng đoạn sau cập nhật (chạy nhanh, không tách bước).
@@ -402,9 +519,12 @@ function buildTrace(): TraceStep[] {
   const brute2 = a.slice(Q[0], Q[1] + 1).reduce((s, x) => s + x, 0);
   if (ans2 !== brute2) throw new Error('sai tổng đoạn sau cập nhật');
   vars = { 'kết quả': String(ans2) };
+  const changed = [...taken].filter((id) => SEG[id][0] <= pos && pos <= SEG[id][1]);
   snap(
     L('//       update'),
-    `Hỏi lại get(1, 0, 7, ${Q[0]}, ${Q[1]}): vẫn ghép từ đúng các nút ấy nhưng t[${[...taken].filter((id) => SEG[id][0] <= pos && pos <= SEG[id][1]).join(', ')}] đã đổi, nên kết quả là ${[...taken].map((id) => t[id]).join(' + ')} = ${ans2} (trước đó ${ans1}).`,
+    changed.length > 0
+      ? `Hỏi lại get(1, 0, ${N - 1}, ${Q[0]}, ${Q[1]}): vẫn ghép từ đúng các nút ấy nhưng t[${changed.join(', ')}] đã đổi, nên kết quả là ${[...taken].map((id) => t[id]).join(' + ')} = ${ans2} (trước đó ${ans1}).`
+      : `Hỏi lại get(1, 0, ${N - 1}, ${Q[0]}, ${Q[1]}): vẫn ghép từ đúng các nút ấy, và vị trí ${pos} nằm ngoài đoạn nên không nút nào trong số đó đổi. Kết quả vẫn là ${ans2}.`,
   );
 
   snap(
@@ -420,6 +540,9 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'graph',
   graph,
+  graphFor: (input) => shapeOf(dataOf(input).a.length).graph,
+  input,
+  codeFor,
   legend: [
     { kind: 'node', state: 'active', label: 'Lời gọi đang chạy' },
     { kind: 'node', state: 'frontier', label: 'Đang chờ con trả về' },
