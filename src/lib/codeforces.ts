@@ -145,6 +145,7 @@ export type CfErrorKind =
   | 'rate-limit'
   | 'network'
   | 'timeout'
+  | 'too-large'
   | 'bad-response'
   | 'api-error';
 
@@ -162,6 +163,11 @@ export function cfErrorMessage(kind: CfErrorKind, handle: string): string {
       return 'Codeforces trả lời quá lâu nên trang đã dừng chờ. Em thử lại sau ít phút.';
     case 'network':
       return 'Không kết nối được tới Codeforces. Em kiểm tra mạng rồi thử lại.';
+    case 'too-large':
+      return (
+        'Codeforces trả về danh sách bài nộp quá lớn nên trang không đọc hết được. ' +
+        'Em báo thầy cô để được hỗ trợ.'
+      );
     case 'bad-response':
       return (
         'Codeforces trả về dữ liệu trang không đọc được (có thể bên đó đang bảo trì). ' +
@@ -189,9 +195,17 @@ function isObj(v: unknown): v is Record<string, unknown> {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
 }
 
+/**
+ * Phân loại câu trả lời `FAILED` theo trường `comment`.
+ *
+ * Codeforces mở đầu `comment` bằng tên tham số bị từ chối (`handle: …`); dấu
+ * hiệu này ổn định hơn câu chữ phía sau nên được xét trước. Giới hạn tần suất
+ * được nhận theo mã HTTP ở `fetchAccepted`; chuỗi `limit` chỉ là lưới đỡ khi
+ * không có mã HTTP (gọi thẳng hàm này).
+ */
 function failedKind(comment: unknown): CfErrorKind {
-  const text = typeof comment === 'string' ? comment.toLowerCase() : '';
-  if (text.includes('not found')) return 'not-found';
+  const text = typeof comment === 'string' ? comment.trim().toLowerCase() : '';
+  if (text.startsWith('handle:') || text.includes('not found')) return 'not-found';
   if (text.includes('limit')) return 'rate-limit';
   return 'api-error';
 }
@@ -247,20 +261,75 @@ export type FetchLike = (
     referrerPolicy: 'no-referrer';
     cache: 'no-store';
   },
-) => Promise<{ status: number; text: () => Promise<string> }>;
+) => Promise<FetchResponseLike>;
+
+/** Phần của `Response` mà module cần. */
+export interface FetchResponseLike {
+  status: number;
+  text: () => Promise<string>;
+  /** Luồng thân trả về; có thì đọc từng khối để dừng sớm khi vượt trần. */
+  body?: {
+    getReader: () => {
+      read: () => Promise<{ done: boolean; value?: Uint8Array }>;
+    };
+  } | null;
+}
 
 /** Thời gian chờ mặc định, ms. */
 export const CF_TIMEOUT_MS = 20_000;
+
+/**
+ * Trần kích thước thân trả về (sau giải nén), byte. Tài khoản nhiều bài nộp
+ * nhất đo được trả về khoảng 3,2 MB; trần này để chừa khoảng năm lần.
+ */
+export const CF_MAX_BYTES = 16 * 1024 * 1024;
 
 export interface FetchOptions {
   /** Mặc định `globalThis.fetch`. */
   fetchImpl?: FetchLike;
   timeoutMs?: number;
+  maxBytes?: number;
 }
 
 type Settled =
-  | { done: true; status: number; body: string }
+  | { done: true; status: number; body: string | null }
   | { done: false; aborted: boolean };
+
+/**
+ * Đọc thân trả về, dừng khi vượt trần.
+ *
+ * Returns
+ * -------
+ * str or None
+ *     `null` nếu thân lớn hơn `maxBytes`; khi đó yêu cầu đã bị hủy.
+ */
+async function readCapped(
+  res: FetchResponseLike,
+  maxBytes: number,
+  controller: AbortController,
+): Promise<string | null> {
+  const reader = res.body?.getReader();
+  if (!reader) {
+    // Môi trường không có luồng: chỉ kiểm được sau khi đã đọc xong.
+    const text = await res.text();
+    return text.length > maxBytes ? null : text;
+  }
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      controller.abort();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
 
 /**
  * Tra các bài đã nộp đúng của một handle.
@@ -275,8 +344,8 @@ type Settled =
  * Returns
  * -------
  * StatusParse
- *     Không bao giờ ném: lỗi mạng, hết giờ, bị giới hạn tần suất và dữ liệu
- *     lạ đều trả về dạng `{ ok: false, error }`.
+ *     Không bao giờ ném: lỗi mạng, hết giờ, bị giới hạn tần suất, thân quá
+ *     lớn và dữ liệu lạ đều trả về dạng `{ ok: false, error }`.
  */
 export async function fetchAccepted(
   handle: string,
@@ -301,12 +370,17 @@ export async function fetchAccepted(
       referrerPolicy: 'no-referrer',
       cache: 'no-store',
     });
-    return { done: true, status: res.status, body: await res.text() };
+    const body = await readCapped(res, options.maxBytes ?? CF_MAX_BYTES, controller);
+    return { done: true, status: res.status, body };
   })().catch((): Settled => ({ done: false, aborted: controller.signal.aborted }));
 
   const out = await Promise.race([work, timeout]);
   if (timer !== undefined) clearTimeout(timer);
   if (!out.done) return { ok: false, error: out.aborted ? 'timeout' : 'network' };
+  // Mã HTTP được xét trước nội dung: 429/503 là bị giới hạn tần suất hoặc quá
+  // tải, dù thân là JSON, HTML hay câu chữ trong `comment` có đổi.
+  if (out.status === 429 || out.status === 503) return { ok: false, error: 'rate-limit' };
+  if (out.body === null) return { ok: false, error: 'too-large' };
 
   let json: unknown;
   try {
@@ -314,12 +388,7 @@ export async function fetchAccepted(
   } catch {
     json = undefined;
   }
-  const parsed = parseUserStatus(json);
-  // Bị chặn tần suất ở tầng ngoài API: thân trả về thường là HTML, không phải JSON.
-  if (!parsed.ok && parsed.error === 'bad-response') {
-    if (out.status === 429 || out.status === 503) return { ok: false, error: 'rate-limit' };
-  }
-  return parsed;
+  return parseUserStatus(json);
 }
 
 /* ---------- Khớp với bài của trang ---------- */
@@ -438,4 +507,105 @@ export function describeSync(added: number, matched: number, total: number): str
   const sum = `Handle này đã nộp đúng ${matched}/${total} bài Codeforces của trang.`;
   if (added === 0) return `Không có bài mới để đánh dấu. ${sum}`;
   return `Đã đánh dấu thêm ${added} bài đã qua. ${sum}`;
+}
+
+/* ---------- Một lần đồng bộ ---------- */
+
+/** Vì sao một lần đồng bộ không xong. */
+export type SyncFailure = CfErrorKind | 'catalog' | 'store';
+
+/** Kết quả một lần đồng bộ. */
+export type SyncOutcome =
+  | { ok: true; added: number; matched: number; total: number }
+  | { ok: false; reason: SyncFailure };
+
+/** Những thứ một lần đồng bộ cần; tiêm được để test không cần giao diện. */
+export interface SyncDeps<P extends SiteProblem> {
+  /** Handle đã qua `checkHandle`. */
+  handle: string;
+  /** Nạp bài luyện của trang (tệp của chính trang, không phải Codeforces). */
+  loadProblems: () => Promise<readonly P[]>;
+  /** Tra bài nộp; mặc định là `fetchAccepted`. */
+  fetchStatus?: (handle: string) => Promise<StatusParse>;
+  store: SolvedStoreLike;
+  /** Gọi khi Codeforces đã nhận handle, trước khi ghi kho (để lưu handle). */
+  onAccepted?: (handle: string) => void;
+  now: () => number;
+}
+
+/**
+ * Chạy một lần đồng bộ: nạp bài của trang, tra Codeforces, khớp, hợp nhất.
+ *
+ * Bài của trang được nạp trước; nạp lỗi thì dừng ngay, không gọi Codeforces
+ * và không lưu handle. Handle chỉ được báo qua `onAccepted` khi Codeforces
+ * trả lời hợp lệ.
+ *
+ * Returns
+ * -------
+ * SyncOutcome
+ *     Không bao giờ ném; `reason` cho biết bước nào hỏng.
+ */
+export async function syncSolved<P extends SiteProblem>(
+  deps: SyncDeps<P>,
+): Promise<SyncOutcome> {
+  let problems: readonly P[];
+  try {
+    problems = await deps.loadProblems();
+  } catch {
+    return { ok: false, reason: 'catalog' };
+  }
+  let status: StatusParse;
+  try {
+    status = await (deps.fetchStatus ?? fetchAccepted)(deps.handle);
+  } catch {
+    return { ok: false, reason: 'network' };
+  }
+  if (!status.ok) return { ok: false, reason: status.error };
+  deps.onAccepted?.(deps.handle);
+  const matched = matchSolved(status.accepted, problems);
+  try {
+    const merged = mergeSolved(deps.store, matched, deps.now());
+    return {
+      ok: true,
+      added: merged.added.length,
+      matched: matched.length,
+      total: codeforcesProblems(problems).length,
+    };
+  } catch {
+    return { ok: false, reason: 'store' };
+  }
+}
+
+/** Câu báo lỗi tiếng Việt của một lần đồng bộ không xong. */
+export function syncFailureMessage(reason: SyncFailure, handle: string): string {
+  if (reason === 'catalog') {
+    return (
+      'Không tải được danh sách bài luyện của trang nên chưa hỏi Codeforces. ' +
+      'Em kiểm tra mạng rồi tải lại trang.'
+    );
+  }
+  if (reason === 'store') return 'Không ghi được kết quả vào dữ liệu trên máy này.';
+  return cfErrorMessage(reason, handle);
+}
+
+/**
+ * Chốt chặn chạy trùng: lần gọi thứ hai khi lần đầu chưa xong bị bỏ qua.
+ *
+ * Returns
+ * -------
+ * function
+ *     Bọc một tác vụ; trả `false` nếu đang có tác vụ khác chạy.
+ */
+export function createSingleFlight(): (task: () => Promise<void>) => Promise<boolean> {
+  let running = false;
+  return async (task) => {
+    if (running) return false;
+    running = true;
+    try {
+      await task();
+    } finally {
+      running = false;
+    }
+    return true;
+  };
 }

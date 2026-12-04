@@ -5,6 +5,7 @@ import {
   checkHandle,
   clearHandle,
   codeforcesProblems,
+  createSingleFlight,
   describeSync,
   fetchAccepted,
   matchSolved,
@@ -12,11 +13,14 @@ import {
   parseUserStatus,
   problemKeyFromUrl,
   readHandle,
+  syncFailureMessage,
+  syncSolved,
   userStatusUrl,
   writeHandle,
   type CfErrorKind,
   type FetchLike,
   type SiteProblem,
+  type StatusParse,
 } from '@/lib/codeforces';
 import {
   LocalStore,
@@ -307,6 +311,89 @@ describe('tra bài nộp bằng fetch giả', () => {
     }
   });
 
+  it('mã 429/503 thắng nội dung: câu chữ trong comment đổi vẫn phân loại đúng', async () => {
+    const bodies = [
+      JSON.stringify({ status: 'FAILED', comment: 'Quá nhiều yêu cầu' }),
+      JSON.stringify({ status: 'FAILED', comment: 'handle: User not found' }),
+      JSON.stringify(OK_BODY),
+      '',
+    ];
+    for (const status of [429, 503]) {
+      for (const body of bodies) {
+        const out = await fetchAccepted('tourist', {
+          fetchImpl: fakeFetch(status, body).impl,
+        });
+        expect(out, `${status} ${body.slice(0, 30)}`).toEqual({
+          ok: false,
+          error: 'rate-limit',
+        });
+      }
+    }
+  });
+
+  it('FAILED nêu tham số handle: coi là không có tài khoản dù câu chữ đổi', () => {
+    expect(
+      parseUserStatus({ status: 'FAILED', comment: 'handle: Khong co nguoi dung' }),
+    ).toEqual({ ok: false, error: 'not-found' });
+  });
+
+  it('thân vượt trần: dừng đọc giữa chừng và hủy yêu cầu', async () => {
+    const chunk = new TextEncoder().encode('x'.repeat(40));
+    let reads = 0;
+    let signal: AbortSignal | undefined;
+    const impl: FetchLike = async (_url, init) => {
+      signal = init.signal;
+      return {
+        status: 200,
+        text: async () => {
+          throw new Error('không được đọc cả thân');
+        },
+        body: {
+          getReader: () => ({
+            read: async () => {
+              reads += 1;
+              return { done: false, value: chunk };
+            },
+          }),
+        },
+      };
+    };
+    const out = await fetchAccepted('tourist', { fetchImpl: impl, maxBytes: 100 });
+    expect(out).toEqual({ ok: false, error: 'too-large' });
+    expect(reads).toBe(3);
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it('đọc theo luồng dưới trần cho cùng kết quả, kể cả ký tự bị cắt giữa khối', async () => {
+    const bytes = new TextEncoder().encode(
+      JSON.stringify({ ...OK_BODY, comment: 'tiếng Việt có dấu' }),
+    );
+    const cut = bytes.indexOf(0xe1) + 1;
+    const parts = [bytes.slice(0, cut), bytes.slice(cut)];
+    const impl: FetchLike = async () => ({
+      status: 200,
+      text: async () => '',
+      body: {
+        getReader: () => ({
+          read: async () => {
+            const value = parts.shift();
+            return value ? { done: false, value } : { done: true };
+          },
+        }),
+      },
+    });
+    const out = await fetchAccepted('tourist', { fetchImpl: impl });
+    expect(out.ok && [...out.accepted].sort()).toEqual(['1472/E', '4/A', '958/E2']);
+  });
+
+  it('không có luồng: thân quá dài vẫn bị từ chối', async () => {
+    const out = await fetchAccepted('tourist', {
+      fetchImpl: fakeFetch(200, JSON.stringify(OK_BODY)).impl,
+      maxBytes: 50,
+    });
+    expect(out).toEqual({ ok: false, error: 'too-large' });
+  });
+
   it('JSON lạ hoặc thân không phải JSON: báo dữ liệu không đọc được', async () => {
     const bodies = ['', '<html>bảo trì</html>', '{"status":"OK"', '[]', '{"status":"OK"}'];
     for (const body of bodies) {
@@ -321,6 +408,7 @@ describe('tra bài nộp bằng fetch giả', () => {
       'rate-limit',
       'network',
       'timeout',
+      'too-large',
       'bad-response',
       'api-error',
     ];
@@ -424,5 +512,103 @@ describe('khớp bài và hợp nhất vào tiến độ', () => {
     );
     expect(describeSync(0, 3, 63)).toMatch(/^Không có bài mới để đánh dấu\./);
     expect(describeSync(0, 0, 63)).toMatch(/^Chưa thấy bài nào trong 63 bài/);
+  });
+});
+
+/* ---------- Một lần đồng bộ ---------- */
+
+describe('một lần đồng bộ', () => {
+  const okStatus: StatusParse = {
+    ok: true,
+    accepted: new Set(['1472/E', '958/E2']),
+    submissions: 2,
+  };
+
+  function run(over: {
+    load?: () => Promise<SiteProblem[]>;
+    status?: StatusParse;
+    store?: LocalStore;
+  }) {
+    const log: string[] = [];
+    const store = over.store ?? newStore();
+    const done = syncSolved({
+      handle: 'tourist',
+      loadProblems: async () => {
+        log.push('load');
+        return over.load ? over.load() : SITE;
+      },
+      fetchStatus: async (h) => {
+        log.push(`fetch:${h}`);
+        return over.status ?? okStatus;
+      },
+      store,
+      onAccepted: (h) => log.push(`save:${h}`),
+      now: () => 5_000,
+    });
+    return { done, log, store };
+  }
+
+  it('nạp bài của trang, tra Codeforces, lưu handle rồi mới ghi kho', async () => {
+    const { done, log, store } = run({});
+    expect(await done).toEqual({ ok: true, added: 2, matched: 2, total: 3 });
+    expect(log).toEqual(['load', 'fetch:tourist', 'save:tourist']);
+    expect(store.list('solvedProblems')).toHaveLength(2);
+  });
+
+  it('không tải được danh sách bài: không hỏi Codeforces, không lưu handle', async () => {
+    const { done, log, store } = run({
+      load: async () => {
+        throw new Error('mất mạng khi nạp tệp');
+      },
+    });
+    expect(await done).toEqual({ ok: false, reason: 'catalog' });
+    expect(log).toEqual(['load']);
+    expect(store.list('solvedProblems')).toEqual([]);
+    expect(syncFailureMessage('catalog', 'tourist')).toMatch(/danh sách bài luyện/);
+  });
+
+  it('Codeforces từ chối: không lưu handle, kho không đổi', async () => {
+    const { done, log, store } = run({ status: { ok: false, error: 'not-found' } });
+    expect(await done).toEqual({ ok: false, reason: 'not-found' });
+    expect(log).toEqual(['load', 'fetch:tourist']);
+    expect(store.list('solvedProblems')).toEqual([]);
+    expect(syncFailureMessage('not-found', 'tourist')).toContain('"tourist"');
+  });
+
+  it('kho không ghi được: báo đúng nguyên nhân, không ném', async () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      'mtr.store.solvedProblems',
+      JSON.stringify({ schema: 99, records: {} }),
+    );
+    const store = new LocalStore({ storage, clientId: 'c1' });
+    const { done, log } = run({ store });
+    expect(await done).toEqual({ ok: false, reason: 'store' });
+    expect(log).toEqual(['load', 'fetch:tourist', 'save:tourist']);
+    expect(syncFailureMessage('store', 'tourist')).toMatch(/Không ghi được/);
+  });
+
+  it('chốt chạy trùng: gọi lần hai khi lần đầu chưa xong bị bỏ qua', async () => {
+    const runOnce = createSingleFlight();
+    let started = 0;
+    let release: () => void = () => undefined;
+    const task = () => {
+      started += 1;
+      return new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    };
+    const first = runOnce(task);
+    expect(await runOnce(task)).toBe(false);
+    expect(started).toBe(1);
+    release();
+    expect(await first).toBe(true);
+    // Xong rồi thì bấm lại được, kể cả khi lần trước ném lỗi.
+    await expect(
+      runOnce(async () => {
+        throw new Error('hỏng');
+      }),
+    ).rejects.toThrow('hỏng');
+    expect(await runOnce(async () => undefined)).toBe(true);
   });
 });
