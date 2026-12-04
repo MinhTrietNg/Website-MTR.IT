@@ -163,6 +163,34 @@ test('quay lui: đổi số quân hậu, ca không có lời giải vẫn chạy
   await backToSample(o);
 });
 
+test('bao lồi: chặn điểm thẳng hàng, vẽ lại cảnh theo tập điểm của em', async ({ page }) => {
+  const o = await openPanel(page, 'geometry', 'convex-hull');
+  const graph = o.player.locator('svg.viz-graph');
+  await expect(graph.locator('.viz-node')).toHaveCount(12);
+
+  await o.box('pts').fill('0 0\n2 2\n4 4\n8 8');
+  await o.panel.locator('.viz-input__run').click();
+  await expect(o.errorOf('pts')).toContainText('Cả 4 điểm đều nằm trên một đường thẳng');
+  await expect(o.player.locator('.viz-custom-chip')).toHaveCount(0);
+
+  await o.box('pts').fill('0 0\n4 0\n2 0\n2 8');
+  await expect(o.errorOf('pts')).toContainText('đi qua điểm (2, 0)');
+
+  // Tam giác thêm một điểm bên trong: 4 đỉnh trên hình, bước cuối nói rõ điểm trong.
+  await o.box('pts').fill('0 0\n14 0\n7 10\n7 4');
+  await expect(o.errorOf('pts')).toHaveCount(0);
+  await runCustom(o);
+  await expect(graph.locator('.viz-node')).toHaveCount(4);
+  const total = Number(await o.player.getAttribute('data-total'));
+  await o.player.locator('.viz-seek').fill(String(total - 1));
+  await expect(o.player).toHaveAttribute('data-step', String(total - 1));
+  await expect(o.player.locator('.viz-player__desc-body')).toContainText('Điểm B nằm bên trong.');
+  await expectFits(page, o.player);
+
+  await backToSample(o);
+  await expect(graph.locator('.viz-node')).toHaveCount(12);
+});
+
 test('mảng hậu tố: chữ hoa đổi sang chữ thường, chặn xâu quá dài', async ({ page }) => {
   const o = await openPanel(page, 'strings', 'suffix-array');
   await expect(o.box('s')).toHaveValue('banana');

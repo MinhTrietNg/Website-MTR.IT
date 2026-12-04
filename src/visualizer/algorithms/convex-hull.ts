@@ -5,8 +5,15 @@ import type {
   StructureItem,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputIssue,
+  VizInputValues,
+  VizIntTuplesField,
   VizNode,
 } from '../types';
+import { inputTuples, toTuples } from '../customInput';
+import { LAYOUT } from '../algorithms-shared/layout';
+import { VIZ_LIMITS } from '../constants';
 
 const code = [
   'struct P { long long x, y; };',
@@ -52,21 +59,51 @@ interface Pt {
   y: number;
 }
 
-// 12 điểm, đã sắp theo (x, y); nhãn A..L theo đúng thứ tự sau khi sort.
-const PTS: Pt[] = [
+// 12 điểm mẫu, đã sắp theo (x, y); nhãn A..L theo đúng thứ tự sau khi sort.
+const SAMPLE: number[][] = [
   [0, 5], [0, 8], [2, 10], [3, 7], [5, 6], [6, 10],
   [7, 4], [8, 1], [8, 7], [13, 4], [14, 0], [14, 9],
-].map(([x, y]) => ({ x, y }));
-const N = PTS.length;
-const NAME = PTS.map((_, i) => String.fromCharCode(65 + i));
-const cross = (o: Pt, a: Pt, b: Pt): number =>
+];
+const X_MAX = 14;
+const Y_MAX = 10;
+const PTS_MAX = 12;
+
+const crossOf = (o: Pt, a: Pt, b: Pt): number =>
   (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-const eid = (a: number, b: number): string =>
-  a < b ? `${NAME[a]}-${NAME[b]}` : `${NAME[b]}-${NAME[a]}`;
-const fmt = (i: number): string => `${NAME[i]}(${PTS[i].x}, ${PTS[i].y})`;
+
+/** Toạ độ trên hình (viewBox 0..100 x 0..70) của điểm (x, y). */
+const toNode = (p: Pt, id: string): VizNode => ({
+  id,
+  x: Math.round((6 + p.x * 6.2) * 10) / 10,
+  y: Math.round((64 - p.y * 5.8) * 10) / 10,
+});
+
+/** Tập điểm đã sắp theo (x, y), cùng nhãn A, B, C... theo thứ tự đó. */
+interface Hull {
+  PTS: Pt[];
+  N: number;
+  NAME: string[];
+  EDGES: VizEdge[];
+  NODES: VizNode[];
+}
+
+function hullOf(rows: readonly (readonly number[])[]): Hull {
+  const PTS = rows
+    .map(([x, y]) => ({ x, y }))
+    .sort((a, b) => a.x - b.x || a.y - b.y);
+  const N = PTS.length;
+  const NAME = PTS.map((_, i) => String.fromCharCode(65 + i));
+  const EDGES = collectEdges(PTS, NAME);
+  const NODES = PTS.map((p, i) => toNode(p, NAME[i]));
+  return { PTS, N, NAME, EDGES, NODES };
+}
 
 // Mọi cạnh ứng viên mà monotone chain từng xét (khai báo sẵn, ban đầu muted).
-function collectEdges(): VizEdge[] {
+function collectEdges(PTS: readonly Pt[], NAME: readonly string[]): VizEdge[] {
+  const N = PTS.length;
+  const cross = crossOf;
+  const eid = (a: number, b: number): string =>
+    a < b ? `${NAME[a]}-${NAME[b]}` : `${NAME[b]}-${NAME[a]}`;
   const seen = new Map<string, VizEdge>();
   const add = (a: number, b: number) => {
     const id = eid(a, b);
@@ -91,12 +128,125 @@ function collectEdges(): VizEdge[] {
   return [...seen.values()];
 }
 
-const EDGES = collectEdges();
-const NODES: VizNode[] = PTS.map((p, i) => ({
-  id: NAME[i],
-  x: Math.round((6 + p.x * 6.2) * 10) / 10,
-  y: Math.round((64 - p.y * 5.8) * 10) / 10,
-}));
+const SAMPLE_HULL = hullOf(SAMPLE);
+
+const pointsField: VizIntTuplesField = {
+  id: 'pts',
+  label: 'Các điểm (x y)',
+  kind: 'int-tuples',
+  size: 2,
+  noun: 'điểm',
+  default: SAMPLE,
+  min: 0,
+  max: Y_MAX,
+  parts: [
+    { name: 'x', min: 0, max: X_MAX, rangeWhy: 'vì khung hình chỉ rộng 15 ô lưới' },
+    { name: 'y', min: 0, max: Y_MAX, rangeWhy: 'vì khung hình chỉ cao 11 ô lưới' },
+  ],
+  minLength: 3,
+  maxLength: PTS_MAX,
+  lengthWhy:
+    'vì cần ít nhất 3 điểm mới có bao lồi là một đa giác, còn nhiều hơn 12 điểm thì ' +
+    'hình quá chật ở màn hình nhỏ',
+  hint:
+    'Mỗi dòng một điểm "x y", x từ 0 đến 14, y từ 0 đến 10, 3 đến 12 điểm. ' +
+    'Hai điểm phải lệch nhau ít nhất 2 ô theo x hoặc theo y.',
+};
+
+const ordinal = (k: number): string => (k === 1 ? 'đầu tiên' : `thứ ${k}`);
+const show = (p: readonly number[]): string => `(${p[0]}, ${p[1]})`;
+
+/**
+ * Ràng buộc giữa các điểm: không trùng, không quá sát (hai đỉnh đè nhau trên
+ * hình), không thẳng hàng hết, và không có đoạn nào thuật toán xét đi sát qua
+ * một điểm khác (đoạn đó sẽ che điểm, học sinh không nhìn ra).
+ */
+function pointIssues(v: Partial<VizInputValues>): VizInputIssue[] {
+  const rows = toTuples(v.pts, 2);
+  if (rows.length < 3) return [];
+  const issue = (message: string): VizInputIssue[] => [{ field: 'pts', message }];
+  for (let j = 1; j < rows.length; j++) {
+    for (let i = 0; i < j; i++) {
+      const dx = Math.abs(rows[i][0] - rows[j][0]);
+      const dy = Math.abs(rows[i][1] - rows[j][1]);
+      if (dx === 0 && dy === 0) {
+        return issue(
+          `Điểm ${ordinal(j + 1)} ${show(rows[j])} trùng với điểm ${ordinal(i + 1)}. ` +
+            'Mỗi điểm chỉ nhập một lần, vì hai điểm trùng nhau vẽ thành một chấm và ' +
+            'phép so sánh khi sắp xếp không tách được chúng.',
+        );
+      }
+      if (dx < 2 && dy < 2) {
+        return issue(
+          `Điểm ${ordinal(j + 1)} ${show(rows[j])} quá sát điểm ${ordinal(i + 1)} ` +
+            `${show(rows[i])}. Hai điểm phải lệch nhau ít nhất 2 ô theo x hoặc theo y, ` +
+            'vì sát hơn thì hai chấm tròn đè lên nhau trên hình.',
+        );
+      }
+    }
+  }
+  const [o, a] = rows;
+  const P = (r: readonly number[]): Pt => ({ x: r[0], y: r[1] });
+  if (rows.every((r) => crossOf(P(o), P(a), P(r)) === 0)) {
+    return issue(
+      `Cả ${rows.length} điểm đều nằm trên một đường thẳng. Khi đó bao lồi chỉ là ` +
+        'một đoạn thẳng, không bao quanh được miền nào; em thêm một điểm lệch khỏi ' +
+        'đường thẳng đó.',
+    );
+  }
+  const g = hullOf(rows);
+  const at = new Map(g.NODES.map((n, i) => [n.id, i]));
+  for (const e of g.EDGES) {
+    const a1 = at.get(e.from) as number;
+    const b1 = at.get(e.to) as number;
+    const A = g.NODES[a1];
+    const B = g.NODES[b1];
+    for (let c = 0; c < g.N; c++) {
+      if (c === a1 || c === b1) continue;
+      const C = g.NODES[c];
+      if (segDist(C, A, B) >= LAYOUT.edgeClear) continue;
+      const pa = g.PTS[a1];
+      const pb = g.PTS[b1];
+      const pc = g.PTS[c];
+      return issue(
+        `Thuật toán sẽ xét đoạn nối (${pa.x}, ${pa.y}) với (${pb.x}, ${pb.y}), mà đoạn ` +
+          `này đi ${crossOf(pa, pb, pc) === 0 ? 'qua' : 'sát'} điểm (${pc.x}, ${pc.y}). ` +
+          'Trên hình đoạn đó sẽ che điểm này nên em khó theo dõi; em dời một trong ba ' +
+          'điểm đi một ô.',
+      );
+    }
+  }
+  return [];
+}
+
+/** Khoảng cách từ C tới đoạn AB, cùng cách đo với kiểm tra bố cục của cảnh. */
+function segDist(C: VizNode, A: VizNode, B: VizNode): number {
+  const dx = B.x - A.x;
+  const dy = B.y - A.y;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : Math.min(1, Math.max(0, ((C.x - A.x) * dx + (C.y - A.y) * dy) / len2));
+  return Math.hypot(C.x - (A.x + t * dx), C.y - (A.y + t * dy));
+}
+
+const hullFor = (input?: VizInputValues): Hull =>
+  input ? hullOf(inputTuples(input, 'pts', 2, SAMPLE)) : SAMPLE_HULL;
+
+function graphFor(input: VizInputValues): VizGraph {
+  const g = hullFor(input);
+  return { directed: false, nodes: g.NODES, edges: g.EDGES };
+}
+
+/** Liệt kê tên điểm cho dòng main: "A, B, C" hoặc "A, B, ..., L". */
+const nameList = (NAME: readonly string[]): string =>
+  NAME.length <= 4 ? NAME.join(', ') : `A, B, ..., ${NAME[NAME.length - 1]}`;
+
+function codeFor(input: VizInputValues): string {
+  const { NAME, N } = hullFor(input);
+  return code.replace(
+    '// main: convexHull({A, B, ..., L}); // 12 điểm như hình',
+    `// main: convexHull({${nameList(NAME)}}); // ${N} điểm như hình`,
+  );
+}
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -121,7 +271,13 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const { PTS, N, NAME, EDGES } = hullFor(input);
+  const cross = crossOf;
+  const eid = (a: number, b: number): string =>
+    a < b ? `${NAME[a]}-${NAME[b]}` : `${NAME[b]}-${NAME[a]}`;
+  const fmt = (i: number): string => `${NAME[i]}(${PTS[i].x}, ${PTS[i].y})`;
+  const last = NAME[N - 1];
   const steps: TraceStep[] = [];
   // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
   let popTotal = 0;
@@ -171,17 +327,23 @@ function buildTrace(): TraceStep[] {
     });
   };
 
+  // Ví dụ cho luật "cùng x thì theo y": cặp liền nhau đầu tiên có cùng x, nếu có.
+  const same = PTS.findIndex((p, i) => i + 1 < N && PTS[i + 1].x === p.x);
+  const example =
+    same >= 0
+      ? `Ví dụ ${fmt(same)} đứng trước ${fmt(same + 1)}.`
+      : `Ví dụ ${fmt(0)} đứng trước ${fmt(1)} vì có x nhỏ hơn.`;
   vars = { n: String(N) };
   snap(
     L('sort(pts.begin(), pts.end()'),
-    `Sắp 12 điểm theo x tăng dần, cùng x thì theo y tăng dần: ${NAME.join(', ')}. ` +
-      `Ví dụ A(0, 5) đứng trước B(0, 8). A là điểm trái nhất và L là điểm phải nhất, nên cả hai luôn thuộc bao lồi.`,
+    `Sắp ${N} điểm theo x tăng dần, cùng x thì theo y tăng dần: ${NAME.join(', ')}. ` +
+      `${example} A là điểm trái nhất và ${last} là điểm phải nhất, nên cả hai luôn thuộc bao lồi.`,
   );
   vars = { n: String(N), k: '0' };
   snap(
     L('vector<P> h(2 * n);'),
-    'h là ngăn xếp chứa chuỗi đang dựng, k là số phần tử của h. Dựng nửa dưới từ A sang L, ' +
-      'rồi nửa trên từ L về A. Đi dọc chuỗi, ba điểm liên tiếp bất kỳ phải luôn quay trái.',
+    `h là ngăn xếp chứa chuỗi đang dựng, k là số phần tử của h. Dựng nửa dưới từ A sang ${last}, ` +
+      `rồi nửa trên từ ${last} về A. Đi dọc chuỗi, ba điểm liên tiếp bất kỳ phải luôn quay trái.`,
   );
 
   // Một lượt duyệt: lim = 2 cho nửa dưới, t = k + 1 cho nửa trên.
@@ -331,12 +493,20 @@ function buildTrace(): TraceStep[] {
     area2 += p.x * q.y - p.y * q.x;
   }
   vars = { k: String(h.length) };
+  const insideText =
+    inner.length === 0
+      ? 'Không có điểm nào nằm bên trong.'
+      : `${inner.length === 1 ? 'Điểm' : 'Các điểm'} ${inner.map((v) => NAME[v]).join(', ')} nằm bên trong.`;
+  const summary =
+    `Bao lồi theo chiều ngược kim đồng hồ: ${h.map((v) => NAME[v]).join(' → ')} (${h.length} đỉnh). ` +
+    `${insideText} Diện tích tính bằng công thức ` +
+    `shoelace là ${area2}/2 = ${String(area2 / 2).replace('.', ',')}. Độ phức tạp O(n log n) do bước ` +
+    'sắp xếp';
+  // Bao lồi nhiều đỉnh làm lời dẫn dài: khi đó bỏ ý phụ về số lần vào ra của mỗi điểm.
+  const tail = '; mỗi điểm vào và ra khỏi h tối đa hai lần.';
   snap(
     L('return h;'),
-    `Bao lồi theo chiều ngược kim đồng hồ: ${h.map((v) => NAME[v]).join(' → ')} (${h.length} đỉnh). ` +
-      `Các điểm ${inner.map((v) => NAME[v]).join(', ')} nằm bên trong. Diện tích tính bằng công thức ` +
-      `shoelace là ${area2}/2 = ${String(area2 / 2).replace('.', ',')}. Độ phức tạp O(n log n) do bước ` +
-      'sắp xếp; mỗi điểm vào và ra khỏi h tối đa hai lần.',
+    summary.length + tail.length <= VIZ_LIMITS.stepDescMax ? summary + tail : `${summary}.`,
   );
   return steps;
 }
@@ -345,7 +515,10 @@ const viz: AlgorithmVisualization = {
   id: 'convex-hull',
   title: 'Bao lồi (monotone chain)',
   code,
-  graph: { directed: false, nodes: NODES, edges: EDGES },
+  codeFor,
+  graph: { directed: false, nodes: SAMPLE_HULL.NODES, edges: SAMPLE_HULL.EDGES },
+  graphFor,
+  input: { fields: [pointsField], check: pointIssues },
   legend: [
     { kind: 'node', state: 'active', label: 'Điểm pts[i] đang xét' },
     { kind: 'node', state: 'frontier', label: 'Đang nằm trong chuỗi h' },

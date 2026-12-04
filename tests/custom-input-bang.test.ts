@@ -1,9 +1,10 @@
 /**
- * Kiểm tra "Dữ liệu của em" của nhóm mô phỏng nhập môn, đệ quy, xâu và CHT:
+ * Kiểm tra "Dữ liệu của em" của nhóm mô phỏng nhập môn, đệ quy, xâu, bao lồi và CHT:
  * dữ liệu hợp lệ chạy đúng, dữ liệu sai bị chặn kèm lời giải thích, ca biên
  * không làm vỡ trace, và trace mẫu (không truyền input) giữ nguyên như trước.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
+import { LAYOUT, layoutQuality } from '@/visualizer/algorithms-shared/layout';
 import { VIZ_LIMITS } from '@/visualizer/constants';
 import { defaultRaw, defaultValues, validateInput } from '@/visualizer/customInput';
 import { loadVisualization } from '@/visualizer/registry';
@@ -17,6 +18,7 @@ import type {
 const WITH_INPUT = [
   'backtracking',
   'conditionals',
+  'convex-hull',
   'convex-hull-trick',
   'functions',
   'loop-patterns',
@@ -27,11 +29,8 @@ const WITH_INPUT = [
   'suffix-array',
   'variables-io',
 ];
-/**
- * Các mô phỏng của nhóm được miễn: hello-cpp không đọc dữ liệu vào; convex-hull
- * vẽ các điểm bằng đồ thị cố định của mô phỏng nên chưa đổi được theo dữ liệu.
- */
-const EXEMPT = ['convex-hull', 'hello-cpp'];
+/** Mô phỏng của nhóm được miễn: hello-cpp không đọc dữ liệu vào. */
+const EXEMPT = ['hello-cpp'];
 const SAMPLES = 40;
 
 /** Băm FNV-1a 32 bit của một chuỗi, viết dạng 8 chữ số hex. */
@@ -98,6 +97,14 @@ function randomRaw(spec: VizInputSpec, rand: () => number): Record<string, strin
       const pool = rand() < 0.6 ? all.slice(0, 3) : all;
       const len = pick(f.minLength, f.maxLength);
       raw[f.id] = Array.from({ length: len }, () => pool[int(0, pool.length - 1)]).join('');
+    } else if (f.kind === 'int-tuples') {
+      const len = pick(f.minLength ?? 1, f.maxLength ?? 8);
+      const rows = Array.from({ length: len }, () =>
+        Array.from({ length: f.size }, (_, p) =>
+          int(f.parts?.[p]?.min ?? f.min, f.parts?.[p]?.max ?? f.max),
+        ).join(' '),
+      );
+      raw[f.id] = rows.join(rand() < 0.5 ? '\n' : '; ');
     } else {
       throw new Error(`chưa có bộ sinh cho ô kiểu ${f.kind}`);
     }
@@ -214,7 +221,7 @@ const rowOf = (step: TraceStep, label: string): string[] =>
   (step.board?.rows.find((r) => r.label === label)?.cells ?? []).map((c) => c.value);
 
 describe('nhóm nhập môn, đệ quy, xâu: bật ô nhập và trace mẫu', () => {
-  it('đúng các mô phỏng của nhóm có ô nhập, hai mô phỏng được miễn thì không', () => {
+  it('đúng các mô phỏng của nhóm có ô nhập, mô phỏng được miễn thì không', () => {
     for (const id of WITH_INPUT) expect(get(id).input, id).toBeDefined();
     for (const id of EXEMPT) expect(get(id).input, id).toBeUndefined();
   });
@@ -271,6 +278,23 @@ describe('nhóm nhập môn, đệ quy, xâu: bật ô nhập và trace mẫu', 
           expect(predictAnswerIssues(steps), JSON.stringify(raw)).toEqual([]);
           // Chạy lại cùng dữ liệu phải ra cùng trace (buildTrace thuần).
           expect(viz.buildTrace(r.values)).toEqual(steps);
+          if (viz.graphFor) {
+            // Cảnh dựng từ dữ liệu: có đủ đỉnh, cạnh mà trace nhắc tới; hình vẽ sạch.
+            const g = viz.graphFor(r.values);
+            const nodeIds = new Set(g.nodes.map((v) => v.id));
+            const edgeIds = new Set(g.edges.map((e) => e.id));
+            for (const s of steps) {
+              for (const k of [...Object.keys(s.nodes), ...Object.keys(s.badges ?? {})]) {
+                expect(nodeIds.has(k), `${JSON.stringify(raw)}: đỉnh ${k}`).toBe(true);
+              }
+              for (const k of Object.keys(s.edges)) {
+                expect(edgeIds.has(k), `${JSON.stringify(raw)}: cạnh ${k}`).toBe(true);
+              }
+            }
+            const q = layoutQuality(g.nodes, g.edges);
+            expect(q.minNodeDist, JSON.stringify(raw)).toBeGreaterThanOrEqual(LAYOUT.nodeGap);
+            expect(q.edgeThroughNode, JSON.stringify(raw)).toBe(0);
+          }
           if (viz.codeFor) {
             // Dữ liệu nằm trong code: khung code phải giữ nguyên số dòng.
             const shown = viz.codeFor(r.values);
@@ -743,5 +767,117 @@ describe('convex-hull-trick: dãy a và chi phí C của em', () => {
     expect(errorOf('convex-hull-trick', 'a', '5')).toMatch(/em đang nhập 1 số/);
     expect(errorOf('convex-hull-trick', 'c', '100')).toMatch(/từ 0 đến 99\. Vì chi phí không âm/);
     expect(errorOf('convex-hull-trick', 'c', '-1')).toMatch(/từ 0 đến 99/);
+  });
+});
+
+describe('convex-hull: tập điểm của em', () => {
+  /** Các đỉnh bao lồi tính bằng định nghĩa: điểm không nằm trong tam giác nào của ba điểm khác. */
+  const hullRef = (pts: number[][]): string[] => {
+    const cr = (o: number[], a: number[], b: number[]) =>
+      (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const inTri = (p: number[], a: number[], b: number[], c: number[]) => {
+      const d1 = cr(a, b, p);
+      const d2 = cr(b, c, p);
+      const d3 = cr(c, a, p);
+      return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+    };
+    const sorted = [...pts].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const out: string[] = [];
+    sorted.forEach((p, i) => {
+      const others = sorted.filter((_, j) => j !== i);
+      let inside = false;
+      for (let a = 0; a < others.length && !inside; a++)
+        for (let b = a + 1; b < others.length && !inside; b++)
+          for (let c = b + 1; c < others.length && !inside; c++)
+            if (cr(others[a], others[b], others[c]) !== 0 && inTri(p, others[a], others[b], others[c]))
+              inside = true;
+      if (!inside) out.push(String.fromCharCode(65 + i));
+    });
+    return out;
+  };
+  const hullOfStep = (s: TraceStep): string[] =>
+    Object.entries(s.nodes).filter(([, st]) => st === 'highlight').map(([k]) => k).sort();
+  const asRaw = (pts: number[][]) => pts.map((p) => p.join(' ')).join('\n');
+
+  it('đỉnh bao lồi cuối cùng khớp định nghĩa với tập điểm ngẫu nhiên hợp lệ', () => {
+    const spec = specOf('convex-hull');
+    const rand = rng(4242);
+    let made = 0;
+    for (let t = 0; t < 4000 && made < 60; t++) {
+      const n = 3 + Math.floor(rand() * 10);
+      const pts = Array.from({ length: n }, () => [Math.floor(rand() * 15), Math.floor(rand() * 11)]);
+      const r = validateInput(spec, { pts: asRaw(pts) });
+      if (!r.values) continue;
+      made++;
+      const steps = run('convex-hull', { pts: asRaw(pts) });
+      expect(hullOfStep(last(steps)), asRaw(pts)).toEqual(hullRef(pts));
+    }
+    expect(made).toBe(60);
+  });
+
+  it('thứ tự nhập không quan trọng: điểm mẫu đảo thứ tự cho cùng trace', () => {
+    const spec = specOf('convex-hull');
+    const sample = defaultValues(spec).pts as number[];
+    const rows: number[][] = [];
+    for (let k = 0; k < sample.length; k += 2) rows.push([sample[k], sample[k + 1]]);
+    const steps = run('convex-hull', { pts: asRaw([...rows].reverse()) });
+    expect(steps).toEqual(get('convex-hull').buildTrace());
+  });
+
+  it('ca biên: tam giác, 12 điểm, không có hai điểm cùng x', () => {
+    const tri = run('convex-hull', { pts: '0 0\n14 0\n7 10' });
+    expect(story(tri)).toContain('Sắp 3 điểm theo x tăng dần');
+    expect(story(tri)).toContain('Ví dụ A(0, 0) đứng trước B(7, 10) vì có x nhỏ hơn.');
+    expect(last(tri).description).toContain('Không có điểm nào nằm bên trong.');
+    expect(last(tri).description).toContain('mỗi điểm vào và ra khỏi h tối đa hai lần.');
+    expect(last(tri).description).toContain('140/2 = 70');
+    expect(get('convex-hull').codeFor?.({ pts: [0, 0, 14, 0, 7, 10] })).toContain(
+      '// main: convexHull({A, B, C}); // 3 điểm như hình',
+    );
+    const one = run('convex-hull', { pts: '0 0\n14 0\n7 10\n7 4' });
+    expect(last(one).description).toContain('Điểm B nằm bên trong.');
+    const twelve = run('convex-hull', {
+      pts: '0 4\n2 9\n2 1\n5 10\n5 0\n9 10\n9 0\n12 9\n12 1\n14 5\n6 6\n8 4',
+    });
+    expect(story(twelve)).toContain('Sắp 12 điểm');
+    expect(Object.keys(last(twelve).nodes)).toHaveLength(12);
+  });
+
+  it('đồ thị của cảnh dựng theo điểm của em, mẫu thì giữ nguyên hình', () => {
+    const viz = get('convex-hull');
+    expect(viz.graphFor?.(defaultValues(specOf('convex-hull')))).toEqual(viz.graph);
+    const g = viz.graphFor?.({ pts: [0, 0, 14, 0, 7, 10] });
+    expect(g?.nodes.map((v) => [v.id, v.x, v.y])).toEqual([
+      ['A', 6, 64],
+      ['B', 49.4, 6],
+      ['C', 92.8, 64],
+    ]);
+  });
+
+  it('chặn điểm trùng, điểm quá sát, mọi điểm thẳng hàng, đoạn đi qua điểm', () => {
+    expect(errorOf('convex-hull', 'pts', '0 0\n5 5\n0 0')).toMatch(
+      /^Điểm thứ 3 \(0, 0\) trùng với điểm đầu tiên\. Mỗi điểm chỉ nhập một lần/,
+    );
+    expect(errorOf('convex-hull', 'pts', '0 0\n5 5\n6 6')).toMatch(
+      /^Điểm thứ 3 \(6, 6\) quá sát điểm thứ 2 \(5, 5\)\. Hai điểm phải lệch nhau ít nhất 2 ô/,
+    );
+    expect(errorOf('convex-hull', 'pts', '0 0\n2 2\n4 4\n8 8')).toMatch(
+      /^Cả 4 điểm đều nằm trên một đường thẳng\. Khi đó bao lồi chỉ là một đoạn thẳng/,
+    );
+    expect(errorOf('convex-hull', 'pts', '0 0\n4 0\n2 0\n2 8')).toMatch(
+      /đoạn nối \(0, 0\) với \(4, 0\), mà đoạn này đi qua điểm \(2, 0\)/,
+    );
+    expect(errorOf('convex-hull', 'pts', '0 0\n6 1\n12 0\n6 9')).toMatch(/đi sát điểm \(6, 1\)/);
+  });
+
+  it('chặn ít hơn 3 điểm, nhiều hơn 12 điểm, toạ độ ngoài khung', () => {
+    expect(errorOf('convex-hull', 'pts', '0 0\n5 5')).toMatch(/Cần từ 3 đến 12 điểm vì cần ít nhất 3 điểm/);
+    const many = Array.from({ length: 13 }, (_, i) => `${i} ${(i * 7) % 11}`).join('\n');
+    expect(errorOf('convex-hull', 'pts', many)).toMatch(/em đang nhập 13 điểm/);
+    expect(errorOf('convex-hull', 'pts', '0 0\n15 0\n7 9')).toMatch(
+      /x = 15 nằm ngoài khoảng cho phép từ 0 đến 14\. Vì khung hình chỉ rộng 15 ô lưới/,
+    );
+    expect(errorOf('convex-hull', 'pts', '0 0\n14 0\n7 11')).toMatch(/y = 11 nằm ngoài khoảng cho phép từ 0 đến 10/);
+    expect(errorOf('convex-hull', 'pts', '0 0\n14 0\n7')).toMatch(/điểm/);
   });
 });

@@ -37,6 +37,7 @@ const WITH_INPUT = [
   'binary-search',
   'bridges-articulation',
   'conditionals',
+  'convex-hull',
   'convex-hull-trick',
   'dfs',
   'dijkstra',
