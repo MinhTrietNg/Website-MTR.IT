@@ -1,7 +1,7 @@
 /**
  * Lớp lưu trữ cục bộ dùng chung: kho bản ghi, hợp nhất, lịch ôn, sao lưu.
  *
- * Chưa nối vào giao diện; tiến độ hiện có vẫn do `src/lib/progress.ts` quản lý.
+ * Tiến độ "đã học" của chủ đề vẫn do `src/lib/progress.ts` quản lý.
  */
 export type {
   Collection,
@@ -43,10 +43,13 @@ export {
 } from './collections';
 export {
   DAY_MS,
+  REVIEW_GRADES,
   REVIEW_LADDER_DAYS,
   dueCards,
+  gradeCard,
   newReviewCard,
   schedule,
+  type ReviewGrade,
   type ReviewOutcome,
 } from './srs';
 export {

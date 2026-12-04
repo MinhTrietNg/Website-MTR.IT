@@ -278,6 +278,14 @@
   text-decoration-color: currentColor;
 }
 
+/* Dưới 900px header không đủ chỗ cho mục thứ tư (nút "Học tiếp" bị ép còn một
+   chữ): ẩn "Ôn tập", mục này vẫn có ở chân trang và trên trang tiến độ. */
+@media (max-width: 899px) {
+  .layout-nav-review {
+    display: none;
+  }
+}
+
 @media (max-width: 767px) {
   /* backdrop-filter tạo khối chứa cho phần tử fixed: bỏ để tấm phủ menu phủ đúng màn hình */
   .layout-header {
