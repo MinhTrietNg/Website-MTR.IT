@@ -6,12 +6,35 @@ import type {
   CellState,
   StructureItem,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt } from '../customInput';
 
-const code = `// N quân hậu: tìm một cách đặt n hậu không ăn nhau
+const SAMPLE_N = 6;
+
+/** Ô nhập "Dữ liệu của em": cỡ bàn cờ, cũng là số quân hậu. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'n',
+      label: 'Số quân hậu n (bàn cờ n × n)',
+      kind: 'int',
+      default: SAMPLE_N,
+      min: 1,
+      max: 7,
+      rangeWhy:
+        'vì với n = 8 máy phải đặt thử hơn 100 lần mới xong, mô phỏng quá dài và bàn cờ không vừa màn hình',
+      hint: 'Một số nguyên từ 1 đến 7. Thử n = 2 hoặc n = 3 để xem ca không có lời giải.',
+    },
+  ],
+};
+
+/** Mã C++ với số quân hậu cho trước (mẫu hoặc dữ liệu của em). */
+const makeCode = (n: number): string => `// N quân hậu: tìm một cách đặt n hậu không ăn nhau
 const int N = 12;
-int n = 6;
+int n = ${n};
 int col[N];                       // col[i] = cột của hậu ở hàng i
 bool usedCol[N], d1[2 * N], d2[2 * N];
 
@@ -34,7 +57,7 @@ int main() {
         for (int i = 0; i < n; i++) printf("%d ", col[i]);
 }`;
 
-const n = 6;
+const code = makeCode(SAMPLE_N);
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -54,8 +77,9 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
-  const lines = code.split('\n');
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const n = inputInt(data, 'n', SAMPLE_N);
+  const lines = makeCode(n).split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
     if (k < 0) throw new Error(needle);
@@ -291,13 +315,16 @@ function buildTrace(): TraceStep[] {
 
   const ok = solve(0);
   snap(
-    L('if (i == n) return true;'),
+    ok ? L('if (i == n) return true;') : L('return false;'),
     ok
       ? `Đã đặt đủ ${n} hậu: col = [${col.join(', ')}]. Chỉ mất ${placements} lần đặt hậu. ` +
           `Có ${pruned} lựa chọn bị cắt ngay nhờ mảng đánh dấu cột và chéo, mỗi lần kiểm tra O(1). ` +
           `Duyệt vét cạn phải xét ${Math.pow(n, n)} cấu hình (mỗi hàng chọn một trong ${n} cột).`
-      : `Không tìm được cách đặt ${n} hậu.`,
-    { i: n, j: null },
+      : `Hàng 0 đã thử hết ${n} cột mà lần nào cũng phải gỡ: solve(0) trả về false. ` +
+          `Bàn ${n} × ${n} không có cách đặt ${n} hậu; quay lui đã thử ${placements} lần đặt ` +
+          'để khẳng định điều đó. Chỉ n = 2 và n = 3 là không có lời giải.',
+    // Không có lời giải thì ngăn xếp chỉ còn solve(0) đang trả về.
+    { i: ok ? n : 0, j: null },
   );
   // Điểm dừng: chạm điều kiện dừng i == n (nhiễu: thử hàng không tồn tại, gỡ tiếp).
   const stEnd = askable();
@@ -321,6 +348,8 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor: (data) => makeCode(inputInt(data, 'n', SAMPLE_N)),
   buildTrace,
 };
 

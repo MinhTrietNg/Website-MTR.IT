@@ -6,10 +6,36 @@ import type {
   StructureView,
   TraceStep,
   VizEdge,
+  VizInputSpec,
+  VizInputValues,
   VizNode,
 } from '../types';
+import { inputInt } from '../customInput';
 
-const code = [
+const FIB_N = 5;
+const SAMPLE_BITS = 3;
+
+/**
+ * Ô nhập "Dữ liệu của em": độ dài n của dãy nhị phân ở phần 2. Phần 1 giữ
+ * fib(5) vì cây lời gọi là đồ thị vẽ sẵn, không đổi theo dữ liệu.
+ */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'n',
+      label: 'Phần 2: độ dài n của dãy nhị phân',
+      kind: 'int',
+      default: SAMPLE_BITS,
+      min: 1,
+      max: 4,
+      rangeWhy: 'vì có 2ⁿ dãy phải in: n = 5 đã là 32 dãy, mô phỏng quá dài',
+      hint: 'Một số nguyên từ 1 đến 4. Phần 1 vẫn là fib(5).',
+    },
+  ],
+};
+
+/** Mã C++ với độ dài dãy nhị phân cho trước (mẫu hoặc dữ liệu của em). */
+const makeCode = (bits: number): string => [
   '// Phần 1: Fibonacci đệ quy',
   'int fib(int n) {',
   '    if (n <= 1) return n;            // điểm dừng',
@@ -17,7 +43,7 @@ const code = [
   '}',
   '',
   '// Phần 2: sinh mọi dãy nhị phân độ dài n',
-  'int n = 3, x[4];',
+  `int n = ${bits}, x[${bits + 1}];`,
   'void gen(int i) {',
   '    if (i > n) {                     // đã điền đủ n bit',
   '        for (int j = 1; j <= n; j++) cout << x[j];',
@@ -33,15 +59,15 @@ const code = [
   '// main: cout << fib(5) << "\\n"; gen(1);',
 ].join('\n');
 
+const code = makeCode(SAMPLE_BITS);
+
+// Số dòng không đổi theo dữ liệu nên tra dòng trên code mẫu là đủ.
 const lines = code.split('\n');
 const L = (needle: string): number => {
   const k = lines.findIndex((l) => l.includes(needle));
   if (k < 0) throw new Error(needle);
   return k + 1;
 };
-
-const FIB_N = 5;
-const BITS = 3;
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -130,7 +156,8 @@ const edges: VizEdge[] = CALLS.filter((c) => c.parent !== null).map((c) => ({
   to: c.id,
 }));
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const BITS = inputInt(data, 'n', SAMPLE_BITS);
   const steps: TraceStep[] = [];
   const nodeSt: Record<string, NodeState> = {};
   const edgeSt: Record<string, EdgeState> = {};
@@ -191,7 +218,7 @@ function buildTrace(): TraceStep[] {
       const cur = genStack.length ? genStack[genStack.length - 1].i : 0;
       structures.push({
         kind: 'array',
-        title: 'x[1..3]',
+        title: BITS === 1 ? 'x[1]' : `x[1..${BITS}]`,
         items: x.slice(1).map((v, k) => ({
           label: String(k + 1),
           value: v < 0 ? '-' : String(v),
@@ -390,9 +417,14 @@ function buildTrace(): TraceStep[] {
   gen(1);
   for (let k = 1; k <= BITS; k++) x[k] = -1;
   vars = { 'số dãy': String(printed.length) };
+  // Nhiều hơn 8 dãy thì chỉ nêu vài dãy đầu và dãy cuối cho lời dẫn không quá dài.
+  const order =
+    printed.length <= 8
+      ? printed.join(', ')
+      : `${printed.slice(0, 3).join(', ')}, …, ${printed[printed.length - 1]}`;
   snap(
     L('void gen(int i)'),
-    `Hoàn tất: đã in đủ ${printed.length} = 2${sup(BITS)} dãy theo thứ tự ${printed.join(', ')}. ` +
+    `Hoàn tất: đã in đủ ${printed.length} = 2${sup(BITS)} dãy theo thứ tự ${order}. ` +
       'Mỗi tầng đệ quy chọn một bit, chọn xong thì quay lui để đổi lựa chọn. Thuật toán quay lui luôn theo khung này.',
   );
   return steps;
@@ -413,6 +445,8 @@ const recursion: AlgorithmVisualization = {
     { kind: 'edge', state: 'active', label: 'Lời gọi đang mở' },
     { kind: 'edge', state: 'tree', label: 'Lời gọi đã xong' },
   ],
+  input,
+  codeFor: (data) => makeCode(inputInt(data, 'n', SAMPLE_BITS)),
   buildTrace,
 };
 
