@@ -145,6 +145,41 @@ test('trie: chữ hoa bị chặn, từ của em dựng đúng số nút và đ�
   await expect(player.locator('.viz-player__desc-body')).toContainText('lớn nhất là 5 XOR 2 = 7.');
 });
 
+test('trie ở 360x640: cây chữ nặng nhất (4 từ rời nhau, 3 chữ) không nhãn nào đè lên nút', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  const { player, panel, field, run } = await openPanel(page, 'strings', 'trie');
+  const error = panel.locator('.viz-input__error');
+
+  // Từ 4 chữ bị chặn: cây 4 tầng dưới gốc thì nhãn của nhánh giữa đè lên nút.
+  await field('words').fill('abcd');
+  await run.click();
+  await expect(error).toContainText('quá 3 tầng thì nhãn c=… đè lên nút ở màn điện thoại');
+
+  await field('words').fill('abc bcd cde def');
+  await field('prefixes').fill('ab');
+  await field('nums').fill('0 3 5 6');
+  await run.click();
+  await expect(panel).toBeHidden();
+  await lastDescription(page, player);
+  const graph = player.locator('svg.viz-graph');
+  // Nút cuối từ ghi nhãn ngắn c=1✓.
+  await expect(graph.locator('.viz-badge', { hasText: 'c=1✓' })).toHaveCount(4);
+  const covered = await graph.evaluate((svg) => {
+    const boxes = (sel: string) => [...svg.querySelectorAll(sel)].map((e) => e.getBoundingClientRect());
+    const nodes = boxes('.viz-node__body');
+    let area = 0;
+    for (const b of boxes('.viz-badge rect')) {
+      for (const n of nodes) {
+        const w = Math.min(b.right, n.right) - Math.max(b.left, n.left);
+        const h = Math.min(b.bottom, n.bottom) - Math.max(b.top, n.top);
+        if (w > 0 && h > 0) area += w * h;
+      }
+    }
+    return Math.round(area);
+  });
+  expect(covered, 'px² nhãn đè lên thân nút').toBe(0);
+});
+
 /**
  * Số px của lời báo lỗi bị che: bởi tiêu đề dính trên, hàng nút dính đáy của tấm nhập,
  * mép vùng cuộn của tấm hoặc mép khung nhìn. 0 là đọc được trọn lời báo.

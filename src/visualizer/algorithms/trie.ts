@@ -108,8 +108,12 @@ const bEdge = (p: string): string => `${bid(p.slice(0, -1))}>${p}`;
 const bits = (x: number): string => x.toString(2).padStart(B, '0');
 const graph: VizGraph = { directed: true, nodes, edges };
 
-/** Giới hạn của "Dữ liệu của em": giữ cây chữ tối đa 5 tầng và tổng số lá ≤ 8. */
-const LIMIT = { words: 4, wordLen: 4, prefixes: 2, nums: 4 } as const;
+/**
+ * Giới hạn của "Dữ liệu của em": cây chữ tối đa 4 tầng (tính gốc) và tổng số lá ≤ 8.
+ * Ở màn 360px, cây chữ 4 tầng dưới gốc có 3–4 nhánh thì nhãn c=… của nhánh giữa
+ * không còn chỗ, đè lên nút; 3 tầng thì mọi nhãn còn chỗ đặt.
+ */
+const LIMIT = { words: 4, wordLen: 3, prefixes: 2, nums: 4 } as const;
 
 /** Dữ liệu của lượt chạy: dữ liệu của em, hoặc dữ liệu mẫu khi không truyền `input`. */
 function dataOf(input?: VizInputValues) {
@@ -180,7 +184,7 @@ const input: VizInputSpec = {
       maxLength: LIMIT.words,
       lengthWhy: 'để cây chữ vừa màn hình điện thoại',
       itemMaxLength: LIMIT.wordLen,
-      itemLengthWhy: `vì mỗi ký tự là một tầng của cây, quá ${LIMIT.wordLen} tầng thì cây quá cao`,
+      itemLengthWhy: `vì mỗi ký tự là một tầng của cây, quá ${LIMIT.wordLen} tầng thì nhãn c=… đè lên nút ở màn điện thoại`,
       alphabet: { ...TEXT_ALPHABET.lower, why: "vì code đổi ký tự thành chỉ số bằng ch - 'a' (26 nhánh a đến z)" },
       hint: `1 đến ${LIMIT.words} từ, mỗi từ 1 đến ${LIMIT.wordLen} chữ thường a đến z, cách nhau bằng dấu cách.`,
     },
@@ -235,7 +239,11 @@ function askNext(
 function buildTrace(input?: VizInputValues): TraceStep[] {
   const data = dataOf(input);
   const { words: WORDS, prefixes: PREFIXES, nums: NUMS } = data;
-  const { nodes, edges } = sceneOf(data, false);
+  const scene = sceneOf(data, false);
+  const { nodes, edges } = scene;
+  // Dữ liệu mẫu giữ nhãn cuối từ dạng c=1 · "từ" như trước. Dữ liệu riêng có tới 4 lá
+  // tầng 4 đứng sát nhau, nhãn dài đè lên nút ở màn 360px, nên chỉ ghi c=1✓.
+  const sample = scene === graph;
   const steps: TraceStep[] = [];
   // Trie chữ cài bằng mảng con như code C++; nhớ thêm tiền tố của mỗi nút để vẽ.
   const nxt: number[][] = [Array<number>(26).fill(0)];
@@ -262,7 +270,8 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
     for (const e of edges) es[e.id] = exists.has(e.to) ? 'default' : 'muted';
     for (let u = 1; u < wPre.length; u++) {
       const p = wPre[u];
-      badges[wid(p)] = ed[u] > 0 ? `c=${cnt[u]} · "${p}"` : `c=${cnt[u]}`;
+      const end = sample ? ` · "${p}"` : '✓';
+      badges[wid(p)] = ed[u] > 0 ? `c=${cnt[u]}${end}` : `c=${cnt[u]}`;
     }
     for (let u = 1; u < bPre.length; u++) {
       const p = bPre[u];
@@ -357,7 +366,11 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
     ed[u]++;
     inserted.push(s);
     hot[wid(s)] = 'highlight';
-    snap(L('ed[u]++;'), `Hết xâu "${s}": đánh dấu ed[${u}] = ${ed[u]}, nghĩa là có một từ kết thúc đúng tại nút ${u}.`);
+    snap(
+      L('ed[u]++;'),
+      `Hết xâu "${s}": đánh dấu ed[${u}] = ${ed[u]}, nghĩa là có một từ kết thúc đúng tại nút ${u}.` +
+        (sample ? '' : ` Nhãn của nút thêm dấu ✓ (c=${cnt[u]}✓); đọc chữ từ gốc xuống nút này là ra "${s}".`),
+    );
   }
 
   // ---------- Đếm từ có tiền tố ----------

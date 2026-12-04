@@ -581,7 +581,12 @@ describe('trie', () => {
   it('chặn chữ hoa hoặc có dấu, từ quá dài, quá nhiều từ, số ngoài 3 bit', () => {
     expect(errorsOf('trie', { words: 'to Tea' }).words).toMatch(/"Tea".*chữ cái thường.*ch - 'a'/);
     expect(errorsOf('trie', { words: 'cây' }).words).toMatch(/chữ cái thường/);
-    expect(errorsOf('trie', { words: 'abcde' }).words).toMatch(/quá 4 tầng|tầng/);
+    expect(errorsOf('trie', { words: 'ab abcd' }).words).toBe(
+      'Từ thứ 2 ("abcd") có 4 ký tự; mỗi từ cần từ 1 đến 3 ký tự. Vì mỗi ký tự là một tầng của cây, ' +
+        'quá 3 tầng thì nhãn c=… đè lên nút ở màn điện thoại.',
+    );
+    expect(errorsOf('trie', { words: 'abc bcd cde def' }).words).toBeUndefined();
+    expect(errorsOf('trie', { prefixes: 'abcd' }).prefixes).toMatch(/có 4 ký tự; mỗi tiền tố cần từ 1 đến 3/);
     expect(errorsOf('trie', { words: 'a b c d e' }).words).toMatch(/từ 1 đến 4 từ/);
     expect(errorsOf('trie', { prefixes: 'a b c' }).prefixes).toMatch(/từ 1 đến 2 tiền tố/);
     expect(errorsOf('trie', { nums: '1 8' }).nums).toMatch(/ngoài khoảng cho phép từ 0 đến 7.*B = 3 bit/);
@@ -594,7 +599,7 @@ describe('trie', () => {
     const letters = 'abcz';
     for (let k = 0; k < RUNS; k++) {
       // Bảng chữ hẹp để các từ hay chung tiền tố; có lượt từ trùng nhau.
-      const word = () => Array.from({ length: intIn(rand, 1, 4) }, () => letters[intIn(rand, 0, k % 3 === 0 ? 1 : 3)]).join('');
+      const word = () => Array.from({ length: intIn(rand, 1, 3) }, () => letters[intIn(rand, 0, k % 3 === 0 ? 1 : 3)]).join('');
       const words = Array.from({ length: intIn(rand, 1, 4) }, word);
       if (k % 10 === 0) words.push(words[0]);
       const ws = words.slice(0, 4);
@@ -610,12 +615,14 @@ describe('trie', () => {
       const end = last(steps).description;
       expect(end, note).toContain(`Kết quả: ${counts.join(', ')}. Với {${nums.join(', ')}}, `);
       expect(end, note).toMatch(new RegExp(`lớn nhất là \\d XOR \\d = ${best}\\. `));
-      // Mỗi tiền tố của các từ có một nút, cnt = số từ đi qua (tính cả từ trùng).
+      // Mỗi tiền tố của các từ có một nút, cnt = số từ đi qua (tính cả từ trùng); nút
+      // có từ kết thúc thêm dấu ✓ (nhãn ngắn để vừa màn 360px).
       for (let i = 0; i < ws.length; i++) {
         for (let len = 1; len <= ws[i].length; len++) {
           const pre = ws[i].slice(0, len);
           const c = ws.filter((w) => w.startsWith(pre)).length;
-          expect(last(steps).badges?.[`w:${pre}`], `${note} "${pre}"`).toMatch(new RegExp(`^c=${c}( |$)`));
+          const mark = ws.includes(pre) ? '✓' : '';
+          expect(last(steps).badges?.[`w:${pre}`], `${note} "${pre}"`).toBe(`c=${c}${mark}`);
         }
       }
     }
