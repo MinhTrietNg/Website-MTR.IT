@@ -3,6 +3,7 @@
  * `input` chạy được với dữ liệu ngẫu nhiên hợp lệ mà không vượt giới hạn.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
+import { LAYOUT, layoutQuality } from '@/visualizer/algorithms-shared/layout';
 import { VIZ_LIMITS } from '@/visualizer/constants';
 import {
   defaultRaw,
@@ -30,7 +31,13 @@ import type {
 const WITH_INPUT = [
   'arrays',
   'arrays-2d',
+  'bellman-ford',
+  'bfs',
   'binary-search',
+  'bridges-articulation',
+  'dfs',
+  'dijkstra',
+  'dsu',
   'heap',
   'interval-dp',
   'kmp',
@@ -39,9 +46,12 @@ const WITH_INPUT = [
   'lis',
   'monotonic-queue',
   'monotonic-stack',
+  'mst-kruskal',
   'prefix-sums',
+  'scc',
   'sieve',
   'sorting-algorithms',
+  'topological-sort',
   'two-pointers',
 ];
 const SAMPLES = 30;
@@ -51,6 +61,15 @@ const SAMPLES = 30;
  */
 const PREDICT_CHECKED = new Set([
   'arrays-2d',
+  'bellman-ford',
+  'bfs',
+  'bridges-articulation',
+  'dfs',
+  'dijkstra',
+  'dsu',
+  'mst-kruskal',
+  'scc',
+  'topological-sort',
   'heap',
   'interval-dp',
   'kmp',
@@ -564,6 +583,87 @@ function randomRaw(spec: VizInputSpec, rand: () => number): Record<string, strin
   return raw;
 }
 
+/** Cách sinh dữ liệu ngẫu nhiên cho một mô phỏng đồ thị (ô `n`, `edges`, `s`). */
+interface GraphGen {
+  directed: boolean;
+  /** Khoảng trọng số; bỏ trống thì cạnh không có trọng số. */
+  weight?: [number, number];
+  /** Đồ thị phải liên thông. */
+  connected?: boolean;
+  /** Có ô đỉnh xuất phát `s`. */
+  source?: boolean;
+}
+const GRAPH_GEN: Record<string, GraphGen> = {
+  'bfs': { directed: false, source: true },
+  'dfs': { directed: false, source: true },
+  'dijkstra': { directed: false, weight: [1, 99], source: true },
+  'bellman-ford': { directed: true, weight: [-20, 50], source: true },
+  'topological-sort': { directed: true },
+  'scc': { directed: true },
+  'bridges-articulation': { directed: false, connected: true },
+  'mst-kruskal': { directed: false, weight: [1, 99], connected: true },
+};
+
+/** Một đồ thị đơn ngẫu nhiên hợp lệ (không khuyên, không cạnh trùng), ở dạng chuỗi nhập. */
+function randomGraphRaw(gen: GraphGen, rand: () => number): Record<string, string> {
+  const int = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
+  const r = rand();
+  const n = r < 0.15 ? 2 : r < 0.45 ? 8 : int(2, 8);
+  const pairs: [number, number][] = [];
+  for (let u = 1; u <= n; u++) {
+    for (let v = u + 1; v <= n; v++) {
+      pairs.push(rand() < 0.5 ? [u, v] : [v, u]);
+      // Đồ thị có hướng: thêm cung ngược chiều làm một ứng viên riêng.
+      if (gen.directed) pairs.push(pairs[pairs.length - 1][0] === u ? [v, u] : [u, v]);
+    }
+  }
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  const chosen: [number, number][] = [];
+  if (gen.connected) {
+    // Cây khung ngẫu nhiên trước, rồi mới thêm cạnh thừa.
+    for (let v = 2; v <= n; v++) chosen.push(rand() < 0.5 ? [int(1, v - 1), v] : [v, int(1, v - 1)]);
+  }
+  const key = ([u, v]: [number, number]) => (gen.directed || u < v ? `${u},${v}` : `${v},${u}`);
+  const taken = new Set(chosen.map(key));
+  const q = rand();
+  const want = q < 0.2 ? Math.max(1, chosen.length) : q < 0.5 ? 12 : int(1, 12);
+  for (const p of pairs) {
+    if (chosen.length >= Math.min(12, Math.max(want, chosen.length))) break;
+    if (taken.has(key(p))) continue;
+    taken.add(key(p));
+    chosen.push(p);
+  }
+  for (let i = chosen.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+  }
+  const narrow = rand() < 0.3;
+  const rows = chosen.map(([u, v]) => {
+    if (!gen.weight) return `${u} ${v}`;
+    const [lo, hi] = gen.weight;
+    return `${u} ${v} ${narrow ? int(Math.max(lo, -3), Math.min(hi, 3)) || 1 : int(lo, hi)}`;
+  });
+  const raw: Record<string, string> = { n: String(n), edges: rows.join(rand() < 0.5 ? '\n' : '; ') };
+  if (gen.source) raw.s = String(int(1, n));
+  return raw;
+}
+
+/** Kịch bản DSU ngẫu nhiên hợp lệ: n phần tử, vài phép gộp, một lời gọi find. */
+function randomDsuRaw(rand: () => number): Record<string, string> {
+  const int = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
+  const n = rand() < 0.4 ? 8 : int(2, 8);
+  const count = rand() < 0.5 ? 8 : int(1, 8);
+  // Nửa số lượt gộp theo kiểu xây chuỗi dài để có nhiều lần nén đường.
+  const chain = rand() < 0.5;
+  const ops = Array.from({ length: count }, (_, k) =>
+    chain ? `${(k % n) + 1} ${((k + 1) % n) + 1}` : `${int(1, n)} ${int(1, n)}`,
+  );
+  return { n: String(n), ops: ops.join('\n'), x: String(int(1, n)) };
+}
+
 /** Lỗi bất biến của trace sinh từ dữ liệu riêng; rỗng khi ổn. */
 function traceIssues(steps: readonly TraceStep[]): string[] {
   const issues: string[] = [];
@@ -673,6 +773,51 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
     hash: '09e4c52b',
     answers: ['12', '11', 'dp[1][2] + dp[3][4]', '34'],
   },
+  'bfs': {
+    steps: 34,
+    hash: 'b215a7ae',
+    answers: ['2', '2', '3', '3'],
+  },
+  'dfs': {
+    steps: 68,
+    hash: '294d9b68',
+    answers: ['Bỏ qua 1 (`continue`)', 'Gọi `dfs(4)`', 'Bỏ qua 2 (`continue`)', 'Gọi `dfs(6)`'],
+  },
+  'dijkstra': {
+    steps: 48,
+    hash: '728bcd8e',
+    answers: ['3', '13', '(8, 4)', '13'],
+  },
+  'bellman-ford': {
+    steps: 44,
+    hash: '9f3669b9',
+    answers: ['Bỏ qua: `dist[5]` còn ∞', 'Giữ nguyên `dist[6]` = 8', '2', 'Dừng vòng lặp ngay (`break`)'],
+  },
+  'topological-sort': {
+    steps: 43,
+    hash: 'b678e13e',
+    answers: ['2', 'Đẩy 3 vào `queue`', '6 chưa vào `queue`, còn phải chờ', '4'],
+  },
+  'scc': {
+    steps: 46,
+    hash: '02106cdc',
+    answers: ['1', '5', '8 là gốc SCC: bắt đầu lấy khỏi stack', '7 không là gốc: để lại trong stack', '7'],
+  },
+  'bridges-articulation': {
+    steps: 31,
+    hash: 'a1a11ce5',
+    answers: ['4', 'Không phải cầu; 7 không phải khớp', 'Cầu; 3 là khớp', 'Không: gốc chỉ có 1 con trong cây DFS'],
+  },
+  'mst-kruskal': {
+    steps: 32,
+    hash: '0bd14a7c',
+    answers: ['Nhận cạnh (1, 2)', 'Loại cạnh (2, 4)', 'Nhận cạnh (6, 7)'],
+  },
+  'dsu': {
+    steps: 80,
+    hash: '9c8867cd',
+    answers: ['Gốc 1 làm cha của 3', '1', '1', 'Trả về false, không gộp gì'],
+  },
   'monotonic-queue': {
     steps: 56,
     hash: 'aa271536',
@@ -710,8 +855,9 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
       expect({ steps: steps.length, answers }).toEqual({ steps: want.steps, answers: want.answers });
       expect(fnv1a(JSON.stringify(steps))).toBe(want.hash);
       // Truyền đúng dữ liệu mẫu qua ô nhập cũng phải ra cùng trace. Riêng prefix-sums
-      // thì không: bài mẫu chạy nhiều truy vấn, còn ô nhập chỉ nhận một truy vấn.
-      if (id === 'prefix-sums') return;
+      // thì không: bài mẫu chạy nhiều truy vấn, còn ô nhập chỉ nhận một truy vấn. dsu
+      // cũng không: kịch bản mẫu gọi find xen giữa, còn ô nhập gọi find sau cùng.
+      if (id === 'prefix-sums' || id === 'dsu') return;
       const spec = viz.input as VizInputSpec;
       expect(viz.buildTrace(defaultValues(spec))).toEqual(steps);
     });
@@ -849,6 +995,289 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     expect(validateInput(spec, { ...defaultRaw(spec), q: '1 1 2' }).errors.q).toMatch(/Cần đúng 4 số/);
   });
 
+  /** Chạy mô phỏng đồ thị với nhiều đồ thị ngẫu nhiên hợp lệ; gọi `check` cho từng lượt. */
+  function eachRandomGraph(
+    id: string,
+    check: (g: { n: number; edges: number[][]; s: number }, steps: TraceStep[], note: string) => void,
+  ) {
+    const viz = vizs.get(id) as AlgorithmVisualization;
+    const spec = viz.input as VizInputSpec;
+    const rand = rng(0xc0ffee + id.length * 104729);
+    const size = GRAPH_GEN[id].weight ? 3 : 2;
+    for (let k = 0; k < 60; k++) {
+      const raw = randomGraphRaw(GRAPH_GEN[id], rand);
+      const r = validateInput(spec, raw);
+      expect(r.errors, JSON.stringify(raw)).toEqual({});
+      const v = r.values as Record<string, number | number[]>;
+      const g = { n: v.n as number, edges: toTuples(v.edges, size), s: (v.s as number | undefined) ?? 1 };
+      check(g, viz.buildTrace(r.values), JSON.stringify(raw));
+    }
+  }
+  const last = (steps: TraceStep[]) => steps[steps.length - 1];
+  /** Giá trị của cấu trúc phụ có tiêu đề bắt đầu bằng `title` ở bước cuối. */
+  const finalArray = (steps: TraceStep[], title: string) =>
+    (last(steps).structures.find((s) => s.title.startsWith(title))?.items ?? []).map((x) => x.value ?? x.label);
+  const INF = Number.POSITIVE_INFINITY;
+  /** Khoảng cách ngắn nhất từ s bằng cách nới mọi cạnh n lần (đúng khi không có chu trình âm). */
+  const relaxAll = (n: number, arcs: number[][], s: number) => {
+    const d = Array<number>(n + 1).fill(INF);
+    d[s] = 0;
+    let changedLast = false;
+    for (let it = 0; it < n; it++) {
+      changedLast = false;
+      for (const [u, v, w] of arcs) {
+        if (d[u] !== INF && d[u] + w < d[v]) {
+          d[v] = d[u] + w;
+          changedLast = true;
+        }
+      }
+    }
+    return { d, negative: changedLast };
+  };
+  /** Bao đóng bắc cầu: reach[u][v] khi có đường đi u tới v theo các cung. */
+  const closure = (n: number, arcs: number[][]) => {
+    const reach = Array.from({ length: n + 1 }, (_, u) => Array.from({ length: n + 1 }, (_, v) => u === v));
+    for (const [u, v] of arcs) reach[u][v] = true;
+    for (let k = 1; k <= n; k++) {
+      for (let u = 1; u <= n; u++) {
+        for (let v = 1; v <= n; v++) if (reach[u][k] && reach[k][v]) reach[u][v] = true;
+      }
+    }
+    return reach;
+  };
+  const bothWays = (edges: number[][]) => edges.flatMap(([u, v, w]) => [[u, v, w ?? 1], [v, u, w ?? 1]]);
+  /** Số thành phần liên thông của đồ thị vô hướng trên tập đỉnh `alive`. */
+  const components = (n: number, edges: number[][], alive: (v: number) => boolean) => {
+    const reach = closure(n, bothWays(edges).filter(([u, v]) => alive(u) && alive(v)));
+    let count = 0;
+    for (let v = 1; v <= n; v++) {
+      if (!alive(v)) continue;
+      let first = true;
+      for (let u = 1; u < v; u++) if (alive(u) && reach[u][v]) first = false;
+      if (first) count++;
+    }
+    return count;
+  };
+
+  it('bfs: dist đúng bằng số cạnh ít nhất từ s, đỉnh không tới được giữ -1', () => {
+    eachRandomGraph('bfs', (g, steps, note) => {
+      const { d } = relaxAll(g.n, bothWays(g.edges), g.s);
+      const want = d.slice(1).map((x) => (x === INF ? '-1' : String(x)));
+      expect(finalArray(steps, 'dist[]'), note).toEqual(want);
+      expect(steps[0].description, note).toContain(`Bắt đầu BFS từ đỉnh ${g.s}`);
+    });
+  });
+
+  it('dfs: thăm đúng các đỉnh nối tới s, mỗi đỉnh một lần, code gọi dfs(s)', () => {
+    eachRandomGraph('dfs', (g, steps, note) => {
+      const { d } = relaxAll(g.n, bothWays(g.edges), g.s);
+      const order = (last(steps).structures.find((s) => s.title === 'order')?.items ?? []).map((x) => Number(x.label));
+      expect(order[0], note).toBe(g.s);
+      expect([...order].sort((a, b) => a - b), note).toEqual(
+        Array.from({ length: g.n }, (_, i) => i + 1).filter((v) => d[v] !== INF),
+      );
+    });
+    const viz = vizs.get('dfs') as AlgorithmVisualization;
+    expect(viz.codeFor?.({ n: 3, edges: [1, 2], s: 3 })).toContain('    dfs(3);');
+    expect(runWith(viz, { n: '3', edges: '1 2', s: '3' })[0].description).toBe('Hàm main gọi dfs(3).');
+  });
+
+  it('dijkstra: dist đúng với mọi đồ thị trọng số dương, kể cả đỉnh không tới được', () => {
+    eachRandomGraph('dijkstra', (g, steps, note) => {
+      const { d } = relaxAll(g.n, bothWays(g.edges), g.s);
+      expect(finalArray(steps, 'dist[]'), note).toEqual(d.slice(1).map((x) => (x === INF ? '∞' : String(x))));
+    });
+  });
+
+  it('bellman-ford: dist đúng khi không có chu trình âm, có thì báo trả về false', () => {
+    let negatives = 0;
+    eachRandomGraph('bellman-ford', (g, steps, note) => {
+      const { d, negative } = relaxAll(g.n, g.edges, g.s);
+      if (negative) {
+        negatives++;
+        expect(last(steps).description, note).toMatch(/Hàm trả về false: có chu trình âm/);
+        return;
+      }
+      expect(finalArray(steps, 'dist[]'), note).toEqual(d.slice(1).map((x) => (x === INF ? '∞' : String(x))));
+      expect(last(steps).description, note).toContain(`gốc ${g.s}`);
+    });
+    expect(negatives).toBeGreaterThan(0);
+    const viz = vizs.get('bellman-ford') as AlgorithmVisualization;
+    // Đúng n - 1 vòng mà vẫn đổi: không được nói "còn phải chạy vòng tiếp theo".
+    const cyc = runWith(viz, { n: '3', edges: '1 2 3\n2 3 -5\n3 2 1', s: '1' });
+    expect(cyc.some((s) => /Kết thúc vòng 2: .*còn phải chạy vòng tiếp theo/.test(s.description))).toBe(false);
+    expect(cyc.some((s) => /đã chạy đủ n - 1 = 2 vòng/.test(s.description))).toBe(true);
+    expect(runWith(viz, { n: '2', edges: '1 2 4', s: '1' })[0].description).toContain('không có cạnh trọng số âm');
+  });
+
+  it('topological-sort: DAG cho thứ tự topo hợp lệ, có chu trình thì báo chu trình', () => {
+    let cyclic = 0;
+    eachRandomGraph('topological-sort', (g, steps, note) => {
+      const reach = closure(g.n, g.edges);
+      const hasCycle = g.edges.some(([u, v]) => reach[v][u]);
+      const order = (last(steps).structures.find((s) => s.title === 'order')?.items ?? []).map((x) => Number(x.label));
+      const at = new Map(order.map((v, i) => [v, i]));
+      if (hasCycle) {
+        cyclic++;
+        expect(order.length, note).toBeLessThan(g.n);
+        expect(last(steps).description, note).toMatch(/Đồ thị có chu trình nên không có thứ tự topo/);
+        return;
+      }
+      expect(order.length, note).toBe(g.n);
+      for (const [u, v] of g.edges) expect(at.get(u)!, note).toBeLessThan(at.get(v)!);
+      expect(last(steps).description, note).toMatch(/không có chu trình/);
+    });
+    expect(cyclic).toBeGreaterThan(0);
+  });
+
+  it('scc: hai đỉnh cùng SCC đúng khi đi được tới nhau theo cả hai chiều', () => {
+    eachRandomGraph('scc', (g, steps, note) => {
+      const reach = closure(g.n, g.edges);
+      const badge = last(steps).badges ?? {};
+      for (let u = 1; u <= g.n; u++) {
+        expect(badge[String(u)], note).toMatch(/^SCC \d+$/);
+        for (let v = 1; v <= g.n; v++) {
+          expect(badge[String(u)] === badge[String(v)], `${note}: ${u}, ${v}`).toBe(reach[u][v] && reach[v][u]);
+        }
+      }
+    });
+  });
+
+  it('bridges-articulation: khớp và cầu khớp với cách thử xóa từng đỉnh, từng cạnh', () => {
+    eachRandomGraph('bridges-articulation', (g, steps, note) => {
+      const end = last(steps);
+      const cuts: number[] = [];
+      for (let v = 1; v <= g.n; v++) {
+        if (components(g.n, g.edges, (x) => x !== v) > 1) cuts.push(v);
+      }
+      const shownCuts = Object.entries(end.nodes).filter(([, st]) => st === 'highlight').map(([id]) => Number(id));
+      expect(shownCuts.sort((a, b) => a - b), note).toEqual(cuts);
+      const bridges = g.edges
+        .filter((e) => components(g.n, g.edges.filter((x) => x !== e), () => true) > 1)
+        .map(([u, v]) => (u < v ? `${u}-${v}` : `${v}-${u}`));
+      const shownBridges = Object.entries(end.edges).filter(([, st]) => st === 'highlight').map(([id]) => id);
+      expect(shownBridges.sort(), note).toEqual(bridges.sort());
+      expect(end.description, note).not.toMatch(/là ;|là \./);
+    });
+    const viz = vizs.get('bridges-articulation') as AlgorithmVisualization;
+    expect(last(runWith(viz, { n: '3', edges: '1 2\n2 3\n3 1' })).description).toMatch(/không có khớp; không có cầu/);
+  });
+
+  it('mst-kruskal: tổng trọng số cây khung nhỏ nhất đúng, chọn đúng n - 1 cạnh', () => {
+    eachRandomGraph('mst-kruskal', (g, steps, note) => {
+      // Prim làm đối chứng.
+      const inTree = new Set([1]);
+      let total = 0;
+      while (inTree.size < g.n) {
+        let best: number[] | undefined;
+        for (const e of g.edges) {
+          if (inTree.has(e[0]) === inTree.has(e[1])) continue;
+          if (!best || e[2] < best[2]) best = e;
+        }
+        if (!best) throw new Error(`đồ thị không liên thông: ${note}`);
+        total += best[2];
+        inTree.add(best[0]);
+        inTree.add(best[1]);
+      }
+      const end = last(steps);
+      expect(end.variables, note).toMatchObject({ total: String(total), cnt: String(g.n - 1) });
+      expect(Object.values(end.edges).filter((st) => st === 'tree').length, note).toBe(g.n - 1);
+    });
+  });
+
+  it('dsu: par cuối chia đúng các tập, code main in đúng thao tác của em', () => {
+    const viz = vizs.get('dsu') as AlgorithmVisualization;
+    const spec = viz.input as VizInputSpec;
+    const rand = rng(0xd5);
+    for (let k = 0; k < 60; k++) {
+      const raw = randomDsuRaw(rand);
+      const r = validateInput(spec, raw);
+      expect(r.errors, JSON.stringify(raw)).toEqual({});
+      const v = r.values as Record<string, number | number[]>;
+      const n = v.n as number;
+      const unites = toTuples(v.ops, 2);
+      const steps = viz.buildTrace(r.values);
+      const par = finalArray(steps, 'par[]').map(Number);
+      const root = (x: number): number => (par[x - 1] === x ? x : root(par[x - 1]));
+      const reach = closure(n, bothWays(unites));
+      for (let a = 1; a <= n; a++) {
+        for (let b = 1; b <= n; b++) {
+          expect(root(a) === root(b), `${JSON.stringify(raw)}: ${a}, ${b}`).toBe(reach[a][b]);
+        }
+      }
+      const code = (viz.codeFor?.(r.values as never) ?? '').split('\n');
+      const main = code.slice(code.indexOf('int main() {') + 1, -1).join(' ');
+      expect(main.replace(/\s+/g, ' ').trim(), JSON.stringify(raw)).toBe(
+        [`init(${n});`, ...unites.map(([a, b]) => `unite(${a}, ${b});`), `find(${v.x});`].join(' '),
+      );
+      // Mỗi bước tô một dòng có thật; thao tác nào thì tô đúng dòng chứa nó.
+      for (const s of steps) {
+        const op = s.variables?.['thao tác'];
+        const line = code[(Array.isArray(s.line) ? s.line[0] : s.line) - 1];
+        if (op && /^Gọi /.test(s.description)) expect(line, JSON.stringify(raw)).toContain(`${op};`);
+      }
+    }
+    expect(validateInput(spec, { n: '3', ops: '1 4', x: '2' }).errors.ops).toMatch(
+      /Phép gộp đầu tiên \(1 4\): phần tử 4 không tồn tại, vì init\(3\)/,
+    );
+    expect(validateInput(spec, { n: '3', ops: '1 2', x: '5' }).errors.x).toMatch(/find\(5\) không gọi được/);
+    expect(validateInput(spec, { n: '8', ops: Array(9).fill('1 2').join('\n'), x: '1' }).errors.ops).toMatch(
+      /Cần từ 1 đến 8 phép gộp vì hàm main của code mẫu có 4 dòng unite/,
+    );
+  });
+
+  it('ô nhập đồ thị: chặn đỉnh ngoài 1..n, khuyên, cạnh trùng, trọng số âm, mất liên thông', () => {
+    const spec = (id: string) => vizs.get(id)?.input as VizInputSpec;
+    const errs = (id: string, raw: Record<string, string>) => validateInput(spec(id), raw).errors;
+    expect(errs('bfs', { n: '4', edges: '1 2\n2 5', s: '1' }).edges).toBe(
+      'Cạnh thứ 2 (2 5): đỉnh 5 không có trong đồ thị, vì đồ thị chỉ có n = 4 đỉnh (đánh số từ 1 đến 4). ' +
+        'Tăng n hoặc sửa cạnh này.',
+    );
+    expect(errs('bfs', { n: '4', edges: '1 9', s: '1' }).edges).toMatch(/v = 9 nằm ngoài khoảng cho phép từ 1 đến 8/);
+    expect(errs('bfs', { n: '4', edges: '1 0', s: '1' }).edges).toMatch(/v = 0 nằm ngoài khoảng cho phép từ 1 đến 8/);
+    expect(errs('bfs', { n: '4', edges: '1 2', s: '6' }).s).toMatch(/s = 6 không có trong đồ thị: đồ thị chỉ có n = 4 đỉnh/);
+    expect(errs('bfs', { n: '9', edges: '1 2', s: '1' }).n).toMatch(/9 nằm ngoài khoảng cho phép từ 2 đến 8\. Vì hình vẽ/);
+    expect(errs('dfs', { n: '4', edges: '1 2\n3 3', s: '1' }).edges).toMatch(/Cạnh thứ 2 nối đỉnh 3 với chính nó \(khuyên\)/);
+    expect(errs('dfs', { n: '4', edges: '1 2\n3 4\n2 1', s: '1' }).edges).toMatch(
+      /Cạnh thứ 3 \(2 1\) trùng với cạnh đầu tiên \(1 2\): đồ thị vô hướng nên 1 2 và 2 1 là cùng một cạnh/,
+    );
+    expect(errs('dfs', { n: '4', edges: Array.from({ length: 13 }, () => '1 2').join('\n'), s: '1' }).edges).toMatch(
+      /Cần từ 1 đến 12 cạnh để hình vẽ không rối/,
+    );
+    // Dijkstra: trọng số âm (và 0) bị chặn, có nêu lý do và hướng sang Bellman-Ford.
+    const neg = errs('dijkstra', { n: '3', edges: '1 2 4\n2 3 -1', s: '1' }).edges;
+    expect(neg).toMatch(/Cạnh thứ 2: w = -1 nằm ngoài khoảng cho phép từ 1 đến 99\. Vì Dijkstra chốt dist/);
+    expect(neg).toMatch(/Bellman-Ford/);
+    expect(errs('dijkstra', { n: '3', edges: '1 2', s: '1' }).edges).toMatch(/cần đúng 3 số \(u v w\)/);
+    // Đồ thị có hướng: hai cung ngược chiều là hợp lệ, hai cung cùng chiều thì không.
+    expect(errs('scc', { n: '3', edges: '1 2\n2 1' })).toEqual({});
+    expect(errs('scc', { n: '3', edges: '1 2\n1 2' }).edges).toMatch(/Cung thứ 2 \(1 2\) trùng với cung đầu tiên \(1 2\): cùng là cung 1 → 2/);
+    expect(errs('bellman-ford', { n: '3', edges: '1 2 -5\n2 1 -5', s: '1' })).toEqual({});
+    expect(errs('topological-sort', { n: '3', edges: '1 2\n2 2' }).edges).toMatch(/Khuyên cũng là một chu trình/);
+    expect(errs('topological-sort', { n: '3', edges: '1 2\n2 1' })).toEqual({});
+    // Khớp cầu và Kruskal cần đồ thị liên thông.
+    expect(errs('bridges-articulation', { n: '4', edges: '1 2\n3 4' }).edges).toMatch(
+      /Đồ thị chưa liên thông: từ đỉnh 1 không đi tới được đỉnh 3, 4\. Code mẫu chỉ gọi dfs\(1, 0\)/,
+    );
+    expect(errs('mst-kruskal', { n: '3', edges: '1 2 5' }).edges).toMatch(/không đi tới được đỉnh 3\. Đồ thị không liên thông thì không có cây khung/);
+    expect(errs('mst-kruskal', { n: '2', edges: '1 2 0' }).edges).toMatch(/w = 0 nằm ngoài khoảng cho phép từ 1 đến 99/);
+  });
+
+  it('đồ thị mẫu nhập lại qua ô nhập thì cảnh giữ nguyên hình vẽ tay', () => {
+    for (const id of Object.keys(GRAPH_GEN)) {
+      const viz = vizs.get(id) as AlgorithmVisualization;
+      const spec = viz.input as VizInputSpec;
+      expect(viz.graphFor?.(defaultValues(spec)), id).toEqual(viz.graph);
+      // Đổi một cạnh là thành đồ thị khác: cảnh phải được xếp lại.
+      const first = spec.fields.find((x) => x.id === 'edges');
+      if (first?.kind !== 'int-tuples') throw new Error(id);
+      const fewer: Record<string, number | number[] | string> = { ...defaultValues(spec), edges: first.default.slice(1).flat() };
+      if (validateInput(spec, Object.fromEntries(spec.fields.map((x) => [x.id, formatInputValue(fewer[x.id], x)]))).values) {
+        expect(viz.graphFor?.(fewer).nodes, id).not.toEqual(viz.graph.nodes);
+      }
+    }
+  });
+
   for (const id of WITH_INPUT) {
     describe(id, () => {
       it('dữ liệu mẫu qua được mọi ràng buộc của chính nó', () => {
@@ -867,8 +1296,11 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
         while (made < SAMPLES) {
           tries++;
           if (tries > SAMPLES * 200) throw new Error('bộ sinh không tạo đủ dữ liệu hợp lệ');
-          const raw = randomRaw(spec, rand);
+          const gen = GRAPH_GEN[id];
+          const raw = gen ? randomGraphRaw(gen, rand) : id === 'dsu' ? randomDsuRaw(rand) : randomRaw(spec, rand);
           const r = validateInput(spec, raw);
+          // Bộ sinh riêng của mô phỏng đồ thị phải luôn ra dữ liệu hợp lệ.
+          if (gen || id === 'dsu') expect(r.errors, JSON.stringify(raw)).toEqual({});
           if (!r.values) continue;
           made++;
           let steps: TraceStep[] = [];
@@ -878,6 +1310,25 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
           expect(traceIssues(steps), JSON.stringify(raw)).toEqual([]);
           if (PREDICT_CHECKED.has(id)) {
             expect(predictAnswerIssues(steps), JSON.stringify(raw)).toEqual([]);
+          }
+          if (viz.graphFor) {
+            // Cảnh đồ thị dựng từ dữ liệu: đủ đỉnh và cạnh mà trace nhắc tới, hình vẽ sạch.
+            const g = viz.graphFor(r.values);
+            const nodeIds = new Set(g.nodes.map((v) => v.id));
+            const edgeIds = new Set(g.edges.map((e) => e.id));
+            expect(edgeIds.size, JSON.stringify(raw)).toBe(g.edges.length);
+            for (const s of steps) {
+              for (const k of [...Object.keys(s.nodes), ...Object.keys(s.badges ?? {})]) {
+                expect(nodeIds.has(k), `${JSON.stringify(raw)}: đỉnh ${k}`).toBe(true);
+              }
+              for (const k of Object.keys(s.edges)) {
+                expect(edgeIds.has(k), `${JSON.stringify(raw)}: cạnh ${k}`).toBe(true);
+              }
+            }
+            const q = layoutQuality(g.nodes, g.edges);
+            expect(q.minNodeDist, JSON.stringify(raw)).toBeGreaterThanOrEqual(LAYOUT.nodeGap);
+            expect(q.edgeThroughNode, JSON.stringify(raw)).toBe(0);
+            expect(viz.graphFor(r.values), JSON.stringify(raw)).toEqual(g);
           }
           if (viz.codeFor) {
             // Dữ liệu nằm trong code: khung code phải giữ nguyên số dòng.

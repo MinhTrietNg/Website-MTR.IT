@@ -5,7 +5,17 @@ import type {
   StructureItem,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputValues,
 } from '../types';
+import {
+  edgeListField,
+  graphIssues,
+  nodeCountField,
+  readGraphInput,
+  sameGraph,
+} from '../algorithms-shared/graphInput';
+import { graphFromEdges, layoutGraph } from '../algorithms-shared/layout';
 
 const code = [
   'struct Edge { int u, v, w; };',
@@ -41,17 +51,43 @@ const L = (needle: string): number => {
   return i + 1;
 };
 
-const N = 7;
-const RAW: [number, number, number][] = [
-  [1, 2, 4], [1, 3, 3], [2, 3, 6], [2, 4, 5], [3, 4, 2], [2, 5, 7],
-  [4, 5, 4], [4, 6, 6], [3, 6, 8], [5, 7, 3], [6, 7, 5], [5, 6, 9],
-];
-const edges: VizEdge[] = RAW.map(([u, v, w]) => ({
+const SAMPLE = {
+  n: 7,
+  edges: [
+    [1, 2, 4], [1, 3, 3], [2, 3, 6], [2, 4, 5], [3, 4, 2], [2, 5, 7],
+    [4, 5, 4], [4, 6, 6], [3, 6, 8], [5, 7, 3], [6, 7, 5], [5, 6, 9],
+  ],
+};
+const SAMPLE_EDGES: VizEdge[] = SAMPLE.edges.map(([u, v, w]) => ({
   id: `${u}-${v}`,
   from: String(u),
   to: String(v),
   weight: w,
 }));
+const SAMPLE_GRAPH: VizGraph = {
+  directed: false,
+  nodes: [
+    { id: '1', x: 10, y: 30 },
+    { id: '2', x: 30, y: 10 },
+    { id: '3', x: 30, y: 50 },
+    { id: '4', x: 55, y: 30 },
+    { id: '5', x: 75, y: 10 },
+    { id: '6', x: 75, y: 52 },
+    { id: '7', x: 92, y: 30 },
+  ],
+  edges: SAMPLE_EDGES,
+};
+
+/** Đồ thị của dữ liệu đang chạy (chưa có toạ độ). */
+function dataOf(input?: VizInputValues) {
+  const data = readGraphInput(input, SAMPLE, 3);
+  return { data, plain: graphFromEdges(data.n, data.edges, { directed: false, weighted: true }) };
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { data, plain } = dataOf(input);
+  return sameGraph(data, SAMPLE) ? SAMPLE_GRAPH : layoutGraph(plain, { root: '1' });
+}
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -76,7 +112,11 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const { data, plain } = dataOf(input);
+  const N = data.n;
+  const RAW = data.edges;
+  const edges = plain.edges;
   const steps: TraceStep[] = [];
   const par: number[] = Array.from({ length: N + 1 }, (_, i) => i);
   const sorted = RAW.map(([u, v, w]) => ({ u, v, w, id: `${u}-${v}` }));
@@ -129,7 +169,10 @@ function buildTrace(): TraceStep[] {
     });
   };
 
-  snap(L('long long kruskal'), 'Đồ thị vô hướng 7 đỉnh, 12 cạnh có trọng số. Cần tìm cây khung nhỏ nhất.');
+  snap(
+    L('long long kruskal'),
+    `Đồ thị vô hướng ${N} đỉnh, ${RAW.length} cạnh có trọng số. Cần tìm cây khung nhỏ nhất.`,
+  );
   showSorted = true;
   snap(
     L('stable_sort'),
@@ -207,8 +250,10 @@ function buildTrace(): TraceStep[] {
       for (let k = i + 1; k < sorted.length; k++) edgeSt[sorted[k].id] = 'muted';
       snap(
         L('if (cnt == n - 1) break;'),
-        `cnt = ${cnt} = n - 1 nên cây khung đã đủ cạnh. Dừng sớm, bỏ qua ` +
-          `${sorted.length - i - 1} cạnh còn lại.`,
+        sorted.length - i - 1 > 0
+          ? `cnt = ${cnt} = n - 1 nên cây khung đã đủ cạnh. Dừng sớm, bỏ qua ` +
+              `${sorted.length - i - 1} cạnh còn lại.`
+          : `cnt = ${cnt} = n - 1 nên cây khung đã đủ cạnh. Đây cũng là cạnh cuối của danh sách.`,
       );
       break;
     }
@@ -227,18 +272,23 @@ const viz: AlgorithmVisualization = {
   id: 'mst-kruskal',
   title: 'Kruskal: cây khung nhỏ nhất',
   code,
-  graph: {
-    directed: false,
-    nodes: [
-      { id: '1', x: 10, y: 30 },
-      { id: '2', x: 30, y: 10 },
-      { id: '3', x: 30, y: 50 },
-      { id: '4', x: 55, y: 30 },
-      { id: '5', x: 75, y: 10 },
-      { id: '6', x: 75, y: 52 },
-      { id: '7', x: 92, y: 30 },
+  graph: SAMPLE_GRAPH,
+  graphFor,
+  input: {
+    fields: [
+      nodeCountField(SAMPLE.n),
+      edgeListField({
+        sample: SAMPLE.edges,
+        weight: { min: 1, max: 99, why: 'để nhãn trọng số vừa hai chữ số trên hình' },
+      }),
     ],
-    edges,
+    check: (v) =>
+      graphIssues(v, {
+        directed: false,
+        weighted: true,
+        source: false,
+        connectedWhy: 'Đồ thị không liên thông thì không có cây khung, và code mẫu sẽ trả về tổng của một rừng',
+      }),
   },
   legend: [
     { kind: 'node', state: 'active', label: 'Hai đầu cạnh đang xét' },

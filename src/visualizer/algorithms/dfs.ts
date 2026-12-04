@@ -3,7 +3,17 @@ import type {
   StructureView,
   TraceStep,
   VizGraph,
+  VizInputValues,
 } from '../types';
+import {
+  edgeListField,
+  graphIssues,
+  nodeCountField,
+  readGraphInput,
+  sameGraph,
+  sourceField,
+} from '../algorithms-shared/graphInput';
+import { graphFromEdges, layoutGraph } from '../algorithms-shared/layout';
 import {
   TraceRecorder,
   arrayView,
@@ -78,8 +88,36 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace() {
+/** Dữ liệu mẫu, ở dạng học sinh nhập: khớp với `graph` ở trên. */
+const SAMPLE = {
+  n: 7,
+  edges: [[1, 2], [1, 3], [2, 4], [2, 5], [3, 5], [4, 6], [5, 7], [6, 7]],
+  s: 1,
+};
+const edgeId = (u: number, v: number): string => `e${u}${v}`;
+
+/** Đồ thị của dữ liệu đang chạy (chưa có toạ độ) và đỉnh xuất phát. */
+function dataOf(input?: VizInputValues) {
+  const data = readGraphInput(input, SAMPLE, 2);
+  return { data, plain: graphFromEdges(data.n, data.edges, { directed: false, edgeId }) };
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { data, plain } = dataOf(input);
+  // Đúng đồ thị mẫu thì giữ hình vẽ tay; khác thì xếp theo tầng tính từ s.
+  return sameGraph(data, SAMPLE) ? graph : layoutGraph(plain, { root: String(data.s) });
+}
+
+/** Hàm main gọi dfs từ đỉnh xuất phát của em; số dòng giữ nguyên. */
+function codeFor(input: VizInputValues): string {
+  return code.replace('    dfs(1);', `    dfs(${dataOf(input).data.s});`);
+}
+
+function buildTrace(input?: VizInputValues) {
   const L = lineFinder(code);
+  const { data, plain } = dataOf(input);
+  const graph = plain;
+  const s = String(data.s);
   // Bước "quyết định" có hai loại (bỏ qua / gọi đệ quy). Bỏ lần đầu tiên, sau đó
   // hỏi xen kẽ hai loại, mỗi loại tối đa 2 câu, để đáp án không lặp một kiểu.
   let decisions = 0;
@@ -164,9 +202,11 @@ function buildTrace() {
     stack.pop();
   };
 
-  rec.snap(L('dfs(1);'), 'Hàm main gọi dfs(1).', view(), {});
-  dfs('1', null);
-  rec.snap(L('dfs(1);'), `DFS hoàn tất. Thứ tự thăm: ${order.join(', ')}.`, view(), {});
+  rec.snap(L('dfs(1);'), `Hàm main gọi dfs(${s}).`, view(), {});
+  dfs(s, null);
+  const lost = ids.filter((id) => !visited[id]);
+  const lostText = lost.length > 0 ? ` Đỉnh ${lost.join(', ')} không nối tới ${s} nên không được thăm.` : '';
+  rec.snap(L('dfs(1);'), `DFS hoàn tất. Thứ tự thăm: ${order.join(', ')}.${lostText}`, view(), {});
   return rec.steps;
 }
 
@@ -175,6 +215,12 @@ const dfsViz: AlgorithmVisualization = {
   title: 'DFS: duyệt theo chiều sâu (đệ quy)',
   code,
   graph,
+  graphFor,
+  codeFor,
+  input: {
+    fields: [nodeCountField(SAMPLE.n), edgeListField({ sample: SAMPLE.edges }), sourceField(SAMPLE.s)],
+    check: (v) => graphIssues(v, { directed: false }),
+  },
   legend: [
     { kind: 'node', state: 'active', label: 'Lời gọi đang chạy' },
     { kind: 'node', state: 'visited', label: 'Đang trên call stack' },

@@ -4,7 +4,12 @@ import type {
   NodeState,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputValues,
 } from '../types';
+import { inputInt, inputTuples, toTuples } from '../customInput';
+import { GRAPH_INPUT, nodeCountField } from '../algorithms-shared/graphInput';
+import { layoutNodes } from '../algorithms-shared/layout';
 
 const code = [
   'const int N = 100005;',
@@ -49,21 +54,32 @@ const L = (needle: string): number => {
   return i + 1;
 };
 
-const N = 8;
+const SAMPLE_N = 8;
 
-// Mọi cạnh con -> cha có thể xuất hiện trong kịch bản.
+// Mọi cạnh con -> cha có thể xuất hiện trong kịch bản mẫu.
 const EDGE_LIST: [number, number][] = [
   [2, 1], [4, 3], [3, 1], [6, 5], [8, 7], [7, 5],
   [4, 1], [8, 5], [5, 1], [8, 1], [7, 1],
 ];
-const edges: VizEdge[] = EDGE_LIST.map(([u, v]) => ({
-  id: `${u}-${v}`,
-  from: String(u),
-  to: String(v),
-}));
+const toEdges = (pairs: readonly (readonly number[])[]): VizEdge[] =>
+  pairs.map(([u, v]) => ({ id: `${u}-${v}`, from: String(u), to: String(v) }));
+const SAMPLE_GRAPH: VizGraph = {
+  directed: true,
+  nodes: [
+    { id: '1', x: 50, y: 10 },
+    { id: '2', x: 14, y: 32 },
+    { id: '3', x: 30, y: 34 },
+    { id: '4', x: 44, y: 58 },
+    { id: '5', x: 72, y: 30 },
+    { id: '6', x: 90, y: 26 },
+    { id: '7', x: 62, y: 50 },
+    { id: '8', x: 84, y: 60 },
+  ],
+  edges: toEdges(EDGE_LIST),
+};
 
 type Op = { kind: 'unite'; a: number; b: number } | { kind: 'find'; x: number };
-const OPS: Op[] = [
+const SAMPLE_OPS: Op[] = [
   { kind: 'unite', a: 1, b: 2 },
   { kind: 'unite', a: 3, b: 4 },
   { kind: 'unite', a: 1, b: 3 },
@@ -74,6 +90,137 @@ const OPS: Op[] = [
   { kind: 'find', x: 8 },
   { kind: 'unite', a: 2, b: 7 },
 ];
+
+/** Các phép gộp và lời gọi find mẫu của ô nhập (kịch bản mẫu, find đưa xuống cuối). */
+const SAMPLE_UNITES = [[1, 2], [3, 4], [1, 3], [5, 6], [7, 8], [5, 7], [4, 8], [2, 7]];
+const SAMPLE_X = 8;
+/** Số phép gộp tối đa của em: hàm main có 4 dòng unite, mỗi dòng 2 phép. */
+const MAX_UNITES = 8;
+/** Số dòng unite trong hàm main của code mẫu (giữa init và find). */
+const UNITE_ROWS = 4;
+
+/** Kịch bản chạy: số phần tử, dãy thao tác và dòng code của từng thao tác. */
+interface Plan {
+  n: number;
+  ops: Op[];
+  initLine: number;
+  /** Dòng code của từng thao tác trong `ops`. */
+  opLine: number[];
+  /** Dòng được tô ở bước tổng kết. */
+  endLine: number;
+}
+
+/** Dữ liệu của em: n, các phép gộp theo thứ tự, và đỉnh x của lời gọi find cuối. */
+function customOf(input: VizInputValues) {
+  return {
+    n: inputInt(input, 'n', SAMPLE_N),
+    unites: inputTuples(input, 'ops', 2, SAMPLE_UNITES),
+    x: inputInt(input, 'x', SAMPLE_X),
+  };
+}
+
+/** Phép gộp thứ k (từ 0) nằm ở dòng unite thứ mấy (từ 0) khi chia đều `count` phép vào 4 dòng. */
+function uniteRow(k: number, count: number): number {
+  const base = Math.floor(count / UNITE_ROWS);
+  const extra = count % UNITE_ROWS;
+  let seen = 0;
+  for (let row = 0; row < UNITE_ROWS; row++) {
+    seen += base + (row < extra ? 1 : 0);
+    if (k < seen) return row;
+  }
+  return UNITE_ROWS - 1;
+}
+
+/**
+ * Hàm main chạy đúng các thao tác của em: init(n), các phép gộp chia đều vào 4
+ * dòng unite (dòng thừa để trống), rồi find(x). Số dòng giữ nguyên.
+ */
+function codeFor(input: VizInputValues): string {
+  const { n, unites, x } = customOf(input);
+  const rows: string[][] = Array.from({ length: UNITE_ROWS }, () => []);
+  unites.forEach(([a, b], k) => rows[uniteRow(k, unites.length)].push(`unite(${a}, ${b});`));
+  const out = code.split('\n');
+  const at = out.indexOf('    init(8);');
+  out[at] = `    init(${n});`;
+  rows.forEach((row, r) => {
+    out[at + 1 + r] = row.length > 0 ? `    ${row.join(' ')}` : '';
+  });
+  out[at + 1 + UNITE_ROWS] = `    find(${x});`;
+  return out.join('\n');
+}
+
+function planOf(input?: VizInputValues): Plan {
+  if (!input) {
+    return {
+      n: SAMPLE_N,
+      ops: SAMPLE_OPS,
+      initLine: L('init(8);'),
+      opLine: SAMPLE_OPS.map((op) =>
+        op.kind === 'find' ? L(`    find(${op.x});`) : L(`unite(${op.a}, ${op.b})`),
+      ),
+      endLine: L('unite(2, 7);'),
+    };
+  }
+  const { n, unites, x } = customOf(input);
+  const initLine = L('init(8);');
+  const findLine = initLine + 1 + UNITE_ROWS;
+  return {
+    n,
+    ops: [...unites.map(([a, b]): Op => ({ kind: 'unite', a, b })), { kind: 'find', x }],
+    initLine,
+    opLine: [...unites.map((_, k) => initLine + 1 + uniteRow(k, unites.length)), findLine],
+    endLine: findLine,
+  };
+}
+
+/**
+ * Mọi cạnh con -> cha xuất hiện khi chạy kịch bản (kể cả cạnh sinh ra do nén
+ * đường), theo thứ tự xuất hiện. Chạy đúng thuật toán của code mẫu.
+ */
+function parentPairs(n: number, ops: readonly Op[]): [number, number][] {
+  const par = Array.from({ length: n + 1 }, (_, i) => i);
+  const sz = Array<number>(n + 1).fill(1);
+  const seen = new Set<string>();
+  const out: [number, number][] = [];
+  const link = (child: number, parent: number) => {
+    par[child] = parent;
+    if (seen.has(`${child}-${parent}`)) return;
+    seen.add(`${child}-${parent}`);
+    out.push([child, parent]);
+  };
+  const find = (x: number): number => {
+    if (par[x] === x) return x;
+    const r = find(par[x]);
+    if (par[x] !== r) link(x, r);
+    return r;
+  };
+  for (const op of ops) {
+    if (op.kind === 'find') {
+      find(op.x);
+      continue;
+    }
+    let a = find(op.a);
+    let b = find(op.b);
+    if (a === b) continue;
+    if (sz[a] < sz[b]) [a, b] = [b, a];
+    link(b, a);
+    sz[a] += sz[b];
+  }
+  return out;
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const plan = planOf(input);
+  const pairs = parentPairs(plan.n, plan.ops);
+  const ids = Array.from({ length: plan.n }, (_, i) => String(i + 1));
+  // Xếp theo tầng từ trên xuống với cha ở trên con: đưa cạnh vào theo chiều cha -> con.
+  const at = layoutNodes(
+    ids,
+    pairs.map(([child, parent]) => ({ from: String(parent), to: String(child) })),
+    { directed: true, flow: 'down' },
+  );
+  return { directed: true, nodes: at, edges: toEdges(pairs) };
+}
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -98,7 +245,10 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const plan = planOf(input);
+  const N = plan.n;
+  const edges = input ? toEdges(parentPairs(N, plan.ops)) : SAMPLE_GRAPH.edges;
   const steps: TraceStep[] = [];
   let compressions = 0; // số lần nén đường đã chụp
   let merges = 0; // số phép unite gộp hai tập khác nhau
@@ -215,25 +365,30 @@ function buildTrace(): TraceStep[] {
   }
   vars = { n: String(N) };
   snap(
-    L('init(8);'),
-    'Khởi tạo: mỗi đỉnh là một tập riêng, par[i] = i và sz[i] = 1. Rừng gồm 8 cây một đỉnh.',
+    plan.initLine,
+    `Khởi tạo: mỗi đỉnh là một tập riêng, par[i] = i và sz[i] = 1. Rừng gồm ${N} cây một đỉnh.`,
     Array.from({ length: N }, (_, i) => i + 1),
   );
 
-  for (const op of OPS) {
+  for (let k = 0; k < plan.ops.length; k++) {
+    const op = plan.ops[k];
+    const opLine = plan.opLine[k];
     clearHl();
     if (op.kind === 'find') {
-      const opLine = L(`    find(${op.x});`);
       vars = { 'thao tác': `find(${op.x})` };
-      snap(opLine, `Gọi find(${op.x}) để xem nén đường làm gì trên một đường đi dài.`);
+      snap(
+        opLine,
+        input
+          ? `Gọi find(${op.x}): đi từ ${op.x} lên gốc của tập; đỉnh nào trên đường chưa trỏ thẳng vào gốc thì được nén.`
+          : `Gọi find(${op.x}) để xem nén đường làm gì trên một đường đi dài.`,
+      );
       const r = find(op.x);
       hlNodes = { [String(r)]: 'highlight' };
       hlEdges = {};
-      snap(L('    find(8);'), `find(${op.x}) = ${r}. Mọi đỉnh trên đường đi giờ trỏ thẳng về gốc ${r}.`);
+      snap(opLine, `find(${op.x}) = ${r}. Mọi đỉnh trên đường đi giờ trỏ thẳng về gốc ${r}.`);
       continue;
     }
     const { a, b } = op;
-    const opLine = L(`unite(${a}, ${b})`);
     vars = { 'thao tác': `unite(${a}, ${b})`, a: String(a), b: String(b) };
     snap(opLine, `Gọi unite(${a}, ${b}): tìm gốc của hai tập chứa ${a} và ${b}.`);
     const ra = find(a);
@@ -256,7 +411,8 @@ function buildTrace(): TraceStep[] {
         steps,
         `\`find(${a})\` = ${ra} và \`find(${b})\` = ${rb}. \`unite(${a}, ${b})\` làm gì tiếp?`,
         'Trả về false, không gộp gì',
-        [`Gán par[${rb}] = ${ra} rồi cộng sz[${ra}]`, `Gắn gốc ${ra} vào ${b}`],
+        // Nhiễu thứ hai nhắc tới đỉnh không phải gốc (b, hoặc a khi b chính là gốc).
+        [`Gán par[${rb}] = ${ra} rồi cộng sz[${ra}]`, `Gắn gốc ${ra} vào ${b !== ra ? b : a}`],
         1,
         `Cùng gốc nghĩa là ${a} và ${b} đã chung một tập. Nếu không dừng, sz[${ra}] bị cộng gấp đôi.`,
       );
@@ -307,12 +463,25 @@ function buildTrace(): TraceStep[] {
   }
 
   clearHl();
-  hlNodes = { '1': 'highlight' };
   vars = {};
+  if (!input) {
+    hlNodes = { '1': 'highlight' };
+    snap(
+      plan.endLine,
+      'Kết thúc: cả 8 đỉnh thuộc cùng một tập gốc 1. Nhờ nén đường và gộp theo kích thước, ' +
+        'cây thấp: mỗi đỉnh cách gốc tối đa 2 bước.',
+    );
+    return steps;
+  }
+  const roots: number[] = [];
+  for (let v = 1; v <= N; v++) if (par[v] === v) roots.push(v);
+  hlNodes = Object.fromEntries(roots.map((r) => [String(r), 'highlight' as const]));
   snap(
-    L('unite(2, 7);'),
-    'Kết thúc: cả 8 đỉnh thuộc cùng một tập gốc 1. Nhờ nén đường và gộp theo kích thước, ' +
-      'cây thấp: mỗi đỉnh cách gốc tối đa 2 bước.',
+    plan.endLine,
+    (roots.length === 1
+      ? `Kết thúc: cả ${N} đỉnh thuộc cùng một tập gốc ${roots[0]}. `
+      : `Kết thúc: ${N} đỉnh chia thành ${roots.length} tập, gốc là ${roots.join(', ')}. `) +
+      'Hai đỉnh cùng tập khi find của chúng trả về cùng một gốc; nén đường và gộp theo kích thước giữ cho cây thấp.',
   );
   return steps;
 }
@@ -321,19 +490,62 @@ const viz: AlgorithmVisualization = {
   id: 'dsu',
   title: 'Disjoint Set Union (nén đường, gộp theo kích thước)',
   code,
-  graph: {
-    directed: true,
-    nodes: [
-      { id: '1', x: 50, y: 10 },
-      { id: '2', x: 14, y: 32 },
-      { id: '3', x: 30, y: 34 },
-      { id: '4', x: 44, y: 58 },
-      { id: '5', x: 72, y: 30 },
-      { id: '6', x: 90, y: 26 },
-      { id: '7', x: 62, y: 50 },
-      { id: '8', x: 84, y: 60 },
+  graph: SAMPLE_GRAPH,
+  graphFor,
+  codeFor,
+  input: {
+    fields: [
+      { ...nodeCountField(SAMPLE_N), label: 'Số phần tử n' },
+      {
+        id: 'ops',
+        label: 'Các phép gộp unite(a, b), theo thứ tự gọi',
+        kind: 'int-tuples',
+        size: 2,
+        noun: 'phép gộp',
+        default: SAMPLE_UNITES,
+        min: 1,
+        max: GRAPH_INPUT.maxNodes,
+        rangeWhy: `vì có nhiều nhất ${GRAPH_INPUT.maxNodes} phần tử, đánh số từ 1`,
+        parts: [{ name: 'a' }, { name: 'b' }],
+        minLength: 1,
+        maxLength: MAX_UNITES,
+        lengthWhy: 'vì hàm main của code mẫu có 4 dòng unite, mỗi dòng 2 phép',
+        hint: `Mỗi dòng một phép gộp dạng "a b". Gộp lại hai phần tử đã cùng tập cũng được: unite trả về false. Nhiều nhất ${MAX_UNITES} dòng.`,
+      },
+      {
+        id: 'x',
+        label: 'Sau cùng gọi find(x) với x',
+        kind: 'int',
+        default: SAMPLE_X,
+        min: 1,
+        max: GRAPH_INPUT.maxNodes,
+        rangeWhy: `vì có nhiều nhất ${GRAPH_INPUT.maxNodes} phần tử`,
+      },
     ],
-    edges,
+    check: (v) => {
+      const issues: { field: string; message: string }[] = [];
+      const n = typeof v.n === 'number' ? v.n : undefined;
+      if (n === undefined) return issues;
+      const unites = toTuples(v.ops, 2);
+      for (let k = 0; k < unites.length; k++) {
+        const bad = unites[k].find((p) => p > n);
+        if (bad === undefined) continue;
+        issues.push({
+          field: 'ops',
+          message:
+            `Phép gộp ${k === 0 ? 'đầu tiên' : `thứ ${k + 1}`} (${unites[k].join(' ')}): phần tử ${bad} không tồn tại, ` +
+            `vì init(${n}) chỉ tạo các phần tử từ 1 đến ${n}. Tăng n hoặc sửa phép gộp này.`,
+        });
+        break;
+      }
+      if (typeof v.x === 'number' && v.x > n) {
+        issues.push({
+          field: 'x',
+          message: `find(${v.x}) không gọi được: init(${n}) chỉ tạo các phần tử từ 1 đến ${n}.`,
+        });
+      }
+      return issues;
+    },
   },
   legend: [
     { kind: 'node', state: 'active', label: 'Đỉnh đang xét trong find' },

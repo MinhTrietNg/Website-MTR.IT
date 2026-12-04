@@ -4,7 +4,17 @@ import type {
   NodeState,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputValues,
 } from '../types';
+import {
+  edgeListField,
+  graphIssues,
+  nodeCountField,
+  readGraphInput,
+  sameGraph,
+} from '../algorithms-shared/graphInput';
+import { graphFromEdges, layoutGraph } from '../algorithms-shared/layout';
 
 const code = [
   'vector<int> adj[N];',
@@ -45,11 +55,40 @@ const L = (needle: string): number => {
   return i + 1;
 };
 
-const N = 8;
-const RAW: [number, number][] = [
-  [1, 2], [2, 3], [3, 1], [2, 4], [4, 5], [5, 6], [6, 4], [6, 7], [7, 5], [7, 8],
-];
-const edges: VizEdge[] = RAW.map(([u, v]) => ({ id: `${u}-${v}`, from: String(u), to: String(v) }));
+const SAMPLE = {
+  n: 8,
+  edges: [[1, 2], [2, 3], [3, 1], [2, 4], [4, 5], [5, 6], [6, 4], [6, 7], [7, 5], [7, 8]],
+};
+const SAMPLE_EDGES: VizEdge[] = SAMPLE.edges.map(([u, v]) => ({
+  id: `${u}-${v}`,
+  from: String(u),
+  to: String(v),
+}));
+const SAMPLE_GRAPH: VizGraph = {
+  directed: true,
+  nodes: [
+    { id: '1', x: 10, y: 14 },
+    { id: '2', x: 30, y: 34 },
+    { id: '3', x: 10, y: 54 },
+    { id: '4', x: 50, y: 14 },
+    { id: '5', x: 70, y: 34 },
+    { id: '6', x: 50, y: 54 },
+    { id: '7', x: 88, y: 54 },
+    { id: '8', x: 90, y: 14 },
+  ],
+  edges: SAMPLE_EDGES,
+};
+
+/** Đồ thị của dữ liệu đang chạy (chưa có toạ độ). */
+function dataOf(input?: VizInputValues) {
+  const data = readGraphInput(input, SAMPLE, 2);
+  return { data, plain: graphFromEdges(data.n, data.edges, { directed: true }) };
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { data, plain } = dataOf(input);
+  return sameGraph(data, SAMPLE) ? SAMPLE_GRAPH : layoutGraph(plain);
+}
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -74,7 +113,11 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const { data, plain } = dataOf(input);
+  const N = data.n;
+  const RAW = data.edges;
+  const edges = plain.edges;
   const steps: TraceStep[] = [];
   // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
   let onStackEdges = 0;
@@ -288,8 +331,21 @@ function buildTrace(): TraceStep[] {
     );
   };
 
-  snap(L('// main:'), 'Đồ thị có hướng 8 đỉnh. Chạy Tarjan từ đỉnh 1 (mọi đỉnh đều đến được từ 1).');
-  for (let i = 1; i <= N; i++) if (!num[i]) dfs(i);
+  snap(
+    L('// main:'),
+    sameGraph(data, SAMPLE)
+      ? 'Đồ thị có hướng 8 đỉnh. Chạy Tarjan từ đỉnh 1 (mọi đỉnh đều đến được từ 1).'
+      : `Đồ thị có hướng ${N} đỉnh. Hàm main gọi dfs lần lượt từ mỗi đỉnh chưa thăm, bắt đầu từ đỉnh 1.`,
+  );
+  for (let i = 1; i <= N; i++) {
+    if (num[i]) continue;
+    if (i > 1) {
+      // Chỉ xảy ra với dữ liệu của em: còn đỉnh chưa tới được từ các đỉnh đã duyệt.
+      vars = {};
+      snap(L('// main:'), `Đỉnh ${i} chưa được thăm (num[${i}] = 0) nên main gọi tiếp dfs(${i}).`);
+    }
+    dfs(i);
+  }
   vars = {};
   const groups: string[] = [];
   for (let k = 1; k <= nComp; k++) {
@@ -309,19 +365,17 @@ const viz: AlgorithmVisualization = {
   id: 'scc',
   title: 'Thành phần liên thông mạnh (Tarjan)',
   code,
-  graph: {
-    directed: true,
-    nodes: [
-      { id: '1', x: 10, y: 14 },
-      { id: '2', x: 30, y: 34 },
-      { id: '3', x: 10, y: 54 },
-      { id: '4', x: 50, y: 14 },
-      { id: '5', x: 70, y: 34 },
-      { id: '6', x: 50, y: 54 },
-      { id: '7', x: 88, y: 54 },
-      { id: '8', x: 90, y: 14 },
-    ],
-    edges,
+  graph: SAMPLE_GRAPH,
+  graphFor,
+  input: {
+    fields: [nodeCountField(SAMPLE.n), edgeListField({ sample: SAMPLE.edges, directed: true })],
+    check: (v) =>
+      graphIssues(v, {
+        directed: true,
+        source: false,
+        loopWhy:
+          'Hình vẽ không thể hiện được khuyên, và khuyên không làm đổi các thành phần liên thông mạnh',
+      }),
   },
   legend: [
     { kind: 'node', state: 'active', label: 'Đỉnh đang xét' },
