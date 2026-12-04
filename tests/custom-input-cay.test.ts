@@ -1,6 +1,6 @@
 /**
  * "Dữ liệu của em" của nhóm mô phỏng cây và cấu trúc dữ liệu: Fenwick, segment
- * tree (thường và lazy), merge sort tree.
+ * tree (thường và lazy), merge sort tree, LCA, HLD.
  *
  * Mỗi mô phỏng được kiểm ba việc: trace mẫu (không truyền input) giữ nguyên như
  * trước khi có ô nhập; dữ liệu sai bị chặn với lời giải thích đúng loại lỗi; kết
@@ -24,6 +24,8 @@ const IDS = [
   'segment-tree',
   'segment-tree-lazy',
   'merge-sort-tree',
+  'lca',
+  'heavy-light-decomposition',
 ] as const;
 type Id = (typeof IDS)[number];
 
@@ -50,6 +52,16 @@ const SAMPLE_TRACE: Record<Id, { steps: number; hash: string; answers: string[] 
     steps: 37,
     hash: '8de1c3c6',
     answers: ['[1, 2, 5, 6]', 'Cắt dở: gọi xuống hai con', 'Ngoài đoạn: trả về 0', '2'],
+  },
+  'lca': {
+    steps: 41,
+    hash: 'aad18052',
+    answers: ['2', 'Không nhảy vì `up[u][k] == up[v][k]`', 'Nhảy cả hai: u = 4, v = 5', '2'],
+  },
+  'heavy-light-decomposition': {
+    steps: 38,
+    hash: 'fddcef4a',
+    answers: ['7', '4', '8/4', '6', '[7, 8]'],
   },
 };
 
@@ -359,6 +371,196 @@ describe('segment-tree-lazy', () => {
         const st = Number(badges[String(id)]?.match(/^s=(-?\d+)/)?.[1]);
         expect(st, `${note} nút ${id}`).toBe(sumOf(real.slice(l, r + 1)) - pending * (r - l + 1));
       }
+    }
+  });
+});
+
+/**
+ * Mảng cha p[1..n] ngẫu nhiên của một cây: gốc ngẫu nhiên, mỗi đỉnh mới nhận cha
+ * là một đỉnh đã có; bỏ cây sâu hơn `maxDepth`.
+ */
+function randomParents(rand: () => number, n: number, maxDepth = Infinity): number[] {
+  for (;;) {
+    const order = Array.from({ length: n }, (_, i) => i + 1);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const p = Array<number>(n + 1).fill(0);
+    const depth = Array<number>(n + 1).fill(0);
+    // Khoảng 30% số lượt dựng cây dạng đường dài (cha thường là đỉnh vừa thêm) để có
+    // cây sâu.
+    const chain = rand() < 0.3;
+    for (let i = 1; i < n; i++) {
+      const par = chain && rand() < 0.8 ? order[i - 1] : order[intIn(rand, 0, i - 1)];
+      p[order[i]] = par;
+      depth[order[i]] = depth[par] + 1;
+    }
+    if (Math.max(...depth) <= maxDepth) return p.slice(1);
+  }
+}
+
+/** LCA tính độc lập: đi lên từ u ghi mọi tổ tiên, rồi đi lên từ v tới khi gặp. */
+function naiveLca(p: readonly number[], u: number, v: number): number {
+  const anc = new Set<number>();
+  for (let c = u; c !== 0; c = p[c - 1]) anc.add(c);
+  let c = v;
+  while (!anc.has(c)) c = p[c - 1];
+  return c;
+}
+
+describe('cây nhập bằng mảng cha (lca, heavy-light-decomposition)', () => {
+  for (const id of ['lca', 'heavy-light-decomposition'] as const) {
+    it(`${id}: chặn cha không tồn tại, tự làm cha, thiếu gốc, nhiều gốc, chu trình`, () => {
+      const e = (p: string) => errorsOf(id, { p })['p'];
+      expect(e('0 1 7')).toBe(
+        'p[3] = 7 nhưng cây chỉ có n = 3 đỉnh (n là số phần tử em nhập, các đỉnh đánh số từ 1 đến 3), ' +
+          'nên không có đỉnh 7 để làm cha.',
+      );
+      expect(e('0 2 1')).toBe('p[2] = 2: đỉnh 2 không thể là cha của chính nó.');
+      expect(e('2 3 1')).toMatch(/^Chưa có gốc: cây cần đúng một đỉnh không có cha/);
+      expect(e('0 1 0 3')).toBe(
+        'Có 2 đỉnh ghi 0 (đỉnh 1, 3) nên có 2 gốc, tức là nhiều cây rời nhau, không liên thông. ' +
+          'Cây chỉ có một gốc: giữ 0 ở một đỉnh, các đỉnh kia ghi cha của chúng.',
+      );
+      expect(e('0 1 4 5 4 3')).toBe(
+        'Mảng cha có chu trình 4 → 5 → 4: đi theo cha từ 4 quay lại chính nó, không bao giờ tới gốc 1. ' +
+          'Vì vậy các đỉnh 3, 4, 5, 6 bị tách khỏi gốc (không liên thông), đây không phải một cây.',
+      );
+      expect(e('0')).toMatch(/Cần từ 2 đến/);
+      expect(e('0 -1')).toMatch(/ngoài khoảng cho phép từ 0 đến/);
+      expect(e('0 1 a')).toMatch(/không phải số nguyên/);
+      expect(e('')).toMatch(/đang trống/);
+      // Gốc không nhất thiết là đỉnh 1.
+      expect(e('2 0 2')).toBeUndefined();
+    });
+  }
+
+  it('lca: chặn cây sâu quá 7 (LOG = 3) và truy vấn có đỉnh ngoài cây', () => {
+    expect(errorsOf('lca', { p: '0 1 2 3 4 5 6 7 8' }).p).toBe(
+      'Đỉnh 9 cách gốc 1 tới 8 cạnh, nhưng code khai báo LOG = 3 nên bảng up chỉ nhảy được tối đa ' +
+        '1 + 2 + 4 = 7 bước. Hãy nhập cây thấp hơn (mọi đỉnh cách gốc nhiều nhất 7 cạnh).',
+    );
+    expect(errorsOf('lca', { p: '0 1 2 3 4 5 6 7' }).p).toBeUndefined();
+    expect(errorsOf('lca', { p: '0 1 1', queries: '1 2\n3 5' }).queries).toBe(
+      'Truy vấn thứ 2 (3 5): đỉnh 5 không có trong cây vì cây chỉ có n = 3 đỉnh (đánh số từ 1 đến 3).',
+    );
+    expect(errorsOf('lca', { queries: '1 2\n3 4\n5 6' }).queries).toMatch(/từ 1 đến 2 truy vấn/);
+  });
+
+  it('lca: kết quả khớp cách đi lên từng bước, kể cả u = v, u là tổ tiên của v, gốc khác 1', () => {
+    const rand = rng(0x1ca);
+    for (let k = 0; k < RUNS; k++) {
+      const n = k % 8 === 0 ? 2 : intIn(rand, 2, 10);
+      const p = randomParents(rand, n, 7);
+      const qs = Array.from({ length: intIn(rand, 1, 2) }, (_, j) => {
+        const u = intIn(rand, 1, n);
+        // Ca biên: u = v, và v là cha của u.
+        if (k % 9 === 0 && j === 0) return [u, u];
+        if (k % 9 === 1 && j === 0 && p[u - 1] !== 0) return [p[u - 1], u];
+        return [u, intIn(rand, 1, n)];
+      });
+      const raw = { p: p.join(' '), queries: qs.map((q) => q.join(' ')).join('\n') };
+      const note = JSON.stringify(raw);
+      const { steps, values } = run('lca', raw);
+      commonChecks('lca', steps, values, note);
+      const want = qs.map(([u, v]) => `lca(${u}, ${v}) = ${naiveLca(p, u, v)}`).join('; ');
+      expect(last(steps).description, note).toBe(`Kết quả: ${want}.`);
+      // Bảng up ở bước cuối: up[v][k] là tổ tiên thứ 2^k (dừng ở gốc).
+      const root = p.indexOf(0) + 1;
+      const climb = (v: number, s: number) => {
+        let c = v;
+        for (let t = 0; t < s && c !== root; t++) c = p[c - 1];
+        return c;
+      };
+      for (let kk = 0; kk < 3; kk++) {
+        const row = last(steps).structures.find((s) => s.title.startsWith(`up[v][${kk}]`));
+        expect(row?.items.map((x) => Number(x.value)), note).toEqual(
+          Array.from({ length: n }, (_, i) => climb(i + 1, 1 << kk)),
+        );
+      }
+      expect(viz('lca').codeFor?.(values).split('\n').pop(), note).toBe(
+        `// main: dfs(${root}, ${root}); build(n); ${qs.map(([u, v]) => `lca(${u}, ${v});`).join(' ')}`,
+      );
+      // Lời dẫn "x là tổ tiên của y" luôn đúng chiều (lời dẫn cũ ghi ngược khi đổi chỗ u, v).
+      for (const s of steps) {
+        const m = s.description.match(/tức (\d+) là tổ tiên của (\d+)/);
+        if (m) expect(naiveLca(p, Number(m[1]), Number(m[2])), `${note}: ${s.description}`).toBe(Number(m[1]));
+      }
+    }
+  });
+});
+
+/**
+ * HLD tính độc lập: sz, con nặng (sz lớn nhất, hòa thì con số nhỏ hơn vì con
+ * được duyệt tăng dần và so sánh chặt), rồi head/pos theo DFS đi con nặng trước.
+ */
+function naiveHld(p: readonly number[]): { head: number[]; pos: number[] } {
+  const n = p.length;
+  const kids: number[][] = Array.from({ length: n + 1 }, () => []);
+  for (let v = 1; v <= n; v++) if (p[v - 1] !== 0) kids[p[v - 1]].push(v);
+  const root = p.indexOf(0) + 1;
+  const sz = Array<number>(n + 1).fill(1);
+  const order: number[] = [];
+  const stack = [root];
+  while (stack.length) {
+    const u = stack.pop() as number;
+    order.push(u);
+    stack.push(...kids[u]);
+  }
+  for (const u of order.reverse()) for (const c of kids[u]) sz[u] += sz[c];
+  const heavy = kids.map((ks) => ks.reduce((b, c) => (b === 0 || sz[c] > sz[b] ? c : b), 0));
+  const head = Array<number>(n + 1).fill(0);
+  const pos = Array<number>(n + 1).fill(0);
+  let cur = 0;
+  const go = (u: number, h: number) => {
+    head[u] = h;
+    pos[u] = cur++;
+    if (heavy[u]) go(heavy[u], h);
+    for (const c of kids[u]) if (c !== heavy[u]) go(c, c);
+  };
+  go(root, root);
+  return { head, pos };
+}
+
+describe('heavy-light-decomposition', () => {
+  it('chặn đầu đường ngoài cây', () => {
+    const e = errorsOf('heavy-light-decomposition', { p: '0 1 1 2', u: '5', v: '9' });
+    expect(e.u).toBe('Đỉnh u = 5 không có trong cây: cây em nhập có n = 4 đỉnh, đánh số từ 1 đến 4.');
+    expect(e.v).toContain('Đỉnh v = 9 không có trong cây');
+    expect(errorsOf('heavy-light-decomposition', { u: '13' }).u).toMatch(/ngoài khoảng cho phép từ 1 đến 12/);
+  });
+
+  it('head/pos khớp bản tính độc lập; các đoạn phủ đúng các đỉnh trên đường u–v', () => {
+    const rand = rng(0x41d);
+    for (let k = 0; k < RUNS; k++) {
+      const n = k % 8 === 0 ? 2 : intIn(rand, 2, 12);
+      const p = randomParents(rand, n);
+      const u = intIn(rand, 1, n);
+      const v = k % 9 === 0 ? u : intIn(rand, 1, n);
+      const raw = { p: p.join(' '), u: String(u), v: String(v) };
+      const note = JSON.stringify(raw);
+      const { steps, values } = run('heavy-light-decomposition', raw);
+      commonChecks('heavy-light-decomposition', steps, values, note);
+      const { head, pos } = naiveHld(p);
+      for (let x = 1; x <= n; x++) {
+        expect(last(steps).badges?.[String(x)], `${note} đỉnh ${x}`).toBe(`${head[x]}/${pos[x]}`);
+      }
+      // Đỉnh trên đường u–v: từ u và v đi lên tới LCA.
+      const w = naiveLca(p, u, v);
+      const path = new Set<number>([w]);
+      for (const s of [u, v]) for (let c = s; c !== w; c = p[c - 1]) path.add(c);
+      const sorted = [...path].sort((x, y) => x - y);
+      expect(last(steps).description, note).toContain(
+        `phủ đúng ${sorted.length} đỉnh ${sorted.join(', ')} của đường ${u}–${v}.`,
+      );
+      // Các ô đã lấy trên mảng pos đúng bằng pos của các đỉnh trên đường.
+      const cells = last(steps).board?.rows[0].cells ?? [];
+      const taken = cells.flatMap((c, i) => (c.state === 'selected' ? [i] : [])).sort((x, y) => x - y);
+      expect(taken, note).toEqual(sorted.map((x) => pos[x]).sort((x, y) => x - y));
+      expect(steps.find((s) => s.description.includes('là LCA của'))?.description, note).toContain(
+        `Đỉnh ${w} là LCA của ${u} và ${v}.`,
+      );
     }
   });
 });
