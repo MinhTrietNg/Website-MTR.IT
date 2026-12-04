@@ -195,7 +195,9 @@ export function traceFor(A: readonly number[], K: number): TraceStep[] {
     const named = idx.length <= 2 ? idx.join(' + ') : `${idx[0]} + ... + ${idx[idx.length - 1]}`;
     push(
       LN.dp,
-      (l === r ? `Chỉ đầu trái ${l} đẹp. ` : `Mọi đầu trái từ ${l} tới ${r} đều đẹp. `) +
+      (l === r
+        ? `Đoạn kết thúc ở ${r} chỉ đẹp khi bắt đầu từ ${l}. `
+        : `Mọi đoạn kết thúc ở ${r} và bắt đầu từ ${l} tới ${r} đều đẹp. `) +
         `dp[${r}] = ${named} = pref[${r}] - pref[${l - 1}] = ${pref[r]} - ${pref[l - 1]} = ${sum}.`,
       board({}, dm, { [r]: 'compare', [l - 1]: 'compare', [r + 1]: 'swap' }),
     );
