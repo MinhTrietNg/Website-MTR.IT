@@ -1,0 +1,252 @@
+{
+  "id": "hsg-hue-v2-2324-rna",
+  "title": "Đếm xâu RNA",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Thừa Thiên Huế",
+    "year": 2024
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_rna",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Một đoạn RNA được ghi lại thành một xâu chỉ gồm bốn chữ cái in hoa `A`, `U`, `G`, `C`. Phòng thí nghiệm đang lưu $n$ xâu như vậy, gọi là $S_1, S_2, \\ldots, S_n$. Các xâu có thể giống hệt nhau; khi đó mỗi xâu vẫn được tính riêng."
+    },
+    {
+      "type": "p",
+      "text": "Xâu $P$ là **tiền tố** của xâu $S$ nếu $S$ bắt đầu bằng $P$. Ví dụ xâu `GAUC` có bốn tiền tố `G`, `GA`, `GAU`, `GAUC`."
+    },
+    {
+      "type": "p",
+      "text": "Xâu $Q$ là **hậu tố** của xâu $S$ nếu $S$ kết thúc bằng $Q$. Xâu `GAUC` có bốn hậu tố `C`, `UC`, `AUC`, `GAUC`. Mỗi xâu là tiền tố và cũng là hậu tố của chính nó."
+    },
+    {
+      "type": "p",
+      "text": "Có $m$ truy vấn. Truy vấn thứ $j$ cho hai xâu $P_j$ và $Q_j$ và hỏi: trong $n$ xâu đang lưu, có bao nhiêu xâu nhận $P_j$ làm tiền tố **và** nhận $Q_j$ làm hậu tố? Phần đầu và phần cuối được phép đè lên nhau. Chẳng hạn xâu `GAG` bắt đầu bằng `GA` và kết thúc bằng `AG`, nên nó được đếm cho truy vấn có $P$ là `GA` và $Q$ là `AG`."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc đọc dữ liệu từ file `RNA.INP` và ghi ra `RNA.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn. Bài chưa nộp thử nên chưa biết trang chấm ở link nộp có nhận cách đọc từ bàn phím hay không. Nếu nộp code mẫu mà sai ngay từ test đầu, hãy thêm hai dòng `freopen(\"RNA.INP\", \"r\", stdin);` và `freopen(\"RNA.OUT\", \"w\", stdout);` vào đầu hàm `main` rồi nộp lại."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa hai số nguyên dương $n$ và $m$. Dòng thứ $i$ trong $n$ dòng tiếp theo chứa xâu $S_i$. Dòng thứ $j$ trong $m$ dòng cuối chứa hai xâu $P_j$ và $Q_j$, cách nhau một dấu cách.",
+        "**Output:** $m$ dòng, dòng thứ $j$ là đáp án của truy vấn thứ $j$.",
+        "**Ràng buộc:** $1 \\le n, m \\le 10^5$. Ký hiệu $|X|$ là độ dài của xâu $X$. Mọi xâu đều có ít nhất một ký tự và $|S_i| \\le 10^5$. Tổng độ dài của các xâu $S_i$ không quá $2 \\cdot 10^6$; tổng độ dài của các xâu $P_j$ và tổng độ dài của các xâu $Q_j$ cũng vậy. Trang đề gốc còn ghi độ dài mỗi xâu $P_j$, $Q_j$ không quá $m$; các lời giải trong bài không dùng tới điều kiện này."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** $n = 4$ và $m = 4$. Bốn xâu đang lưu là `GAUGA`, `GA`, `GCA`, `GAUGA`. Bốn truy vấn, mỗi truy vấn viết $P$ trước $Q$ sau, là: `GA` `GA`; `G` `CA`; `GAU` `A`; `C` `A`. Bốn dòng cần in là `3`, `1`, `2`, `0`."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Truy vấn `GA` `GA`: hai xâu `GAUGA` đều bắt đầu và kết thúc bằng `GA`. Xâu `GA` cũng vậy, vì nó là tiền tố và hậu tố của chính nó. Xâu `GCA` bắt đầu bằng `GC` nên bị loại. Đáp án là 3.",
+        "Truy vấn `G` `CA`: cả bốn xâu bắt đầu bằng `G`, nhưng chỉ `GCA` kết thúc bằng `CA`. Đáp án là 1.",
+        "Truy vấn `GAU` `A`: hai xâu `GAUGA` khớp. Xâu `GA` ngắn hơn `GAU` nên không thể nhận `GAU` làm tiền tố. Đáp án là 2.",
+        "Truy vấn `C` `A`: không xâu nào bắt đầu bằng `C`. Đáp án là 0."
+      ]
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 512
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_rna"
+    }
+  ],
+  "verification": "chua-kiem",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "strings-basic",
+    "binary-search",
+    "offline-queries",
+    "fenwick-tree",
+    "trie"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 36,
+      "constraints": "$n, m \\le 100$; mọi xâu $S_i$, $P_j$, $Q_j$ dài không quá 100",
+      "targetComplexity": "O(n \\cdot m \\cdot L)",
+      "ladder": {
+        "hints": [
+          "Dữ liệu rất nhỏ: nhiều nhất 100 xâu, 100 truy vấn, mỗi xâu dài không quá 100. Nếu chỉ có một xâu $S$ và một truy vấn, em sẽ kiểm tra bằng tay như thế nào?",
+          "Để $P$ là tiền tố của $S$, cần so $P$ với những vị trí nào của $S$? Còn để $Q$ là hậu tố của $S$, ký tự đầu tiên của $Q$ phải nằm ở vị trí nào của $S$?",
+          "Nếu $S$ ngắn hơn $P$ hoặc ngắn hơn $Q$ thì sao? Hãy xử lý trường hợp này trước khi so từng ký tự."
+        ],
+        "predict": {
+          "prompt": "Xâu `GAG` có được đếm cho truy vấn có $P$ là `GA` và $Q$ là `AG` không?",
+          "choices": [
+            "Có, vì `GAG` bắt đầu bằng `GA` và kết thúc bằng `AG`; hai phần đè lên nhau ở chữ `A` vẫn được",
+            "Không, vì tổng độ dài của $P$ và $Q$ là 4, lớn hơn độ dài 3 của xâu",
+            "Không, vì chữ `A` ở giữa chỉ được dùng cho một trong hai phần"
+          ],
+          "answer": 0,
+          "explain": "Đề chỉ đòi hai điều kiện riêng rẽ: $P$ là tiền tố của xâu và $Q$ là hậu tố của xâu. Không có điều kiện nào cấm hai phần này dùng chung ký tự. Vì vậy chỉ cần xâu dài ít nhất bằng $P$ và ít nhất bằng $Q$, không cần dài bằng tổng hai độ dài."
+        },
+        "keyIdea": "Làm đúng theo định nghĩa. Với mỗi truy vấn, duyệt qua cả $n$ xâu. Xâu $S$ được đếm khi thỏa ba điều: $|S| \\ge |P|$ và $|S| \\ge |Q|$; $|P|$ ký tự đầu của $S$ trùng với $P$; $|Q|$ ký tự cuối của $S$ trùng với $Q$. Đánh số ký tự từ 0 thì hậu tố dài $|Q|$ bắt đầu ở vị trí $|S| - |Q|$, nên so `S[|S| - |Q| + k]` với `Q[k]`. Gọi $L$ là độ dài xâu lớn nhất. Mỗi cặp (xâu, truy vấn) tốn nhiều nhất $2L$ phép so, tổng cộng $O(n \\cdot m \\cdot L)$, tức khoảng $2 \\cdot 10^6$ phép với $n = m = L = 100$. Bản này cũng dùng làm bản trâu, tức lời giải chậm nhưng chắc đúng, để đối chiếu các lời giải nhanh hơn.",
+        "pitfalls": [
+          "Phải kiểm độ dài trước khi so hậu tố. `x.size() - q.size()` là phép trừ trên số không dấu: khi $Q$ dài hơn xâu, kết quả không âm mà thành một số rất lớn. Nếu bỏ dòng kiểm độ dài và viết `x.substr(x.size() - q.size()) != q`, thì với một xâu `A` và truy vấn `A` `GA`, chương trình dừng đột ngột với lỗi `out_of_range` (đã chạy thử ở máy thử) thay vì in 0.",
+          "Không được đòi $|P| + |Q| \\le |S|$. Viết điều kiện đó thì với xâu `GAG` và truy vấn `GA` `AG`, chương trình in 0 thay vì 1.",
+          "Các xâu trùng nhau được đếm riêng. Nếu cho các xâu vào `set` để bỏ trùng thì với hai xâu `AU`, `AU` và truy vấn `A` `U`, chương trình in 1 thay vì 2."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu hợp lệ, nhưng chỉ đủ nhanh cho subtask 1.\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m;\n    cin >> n >> m;\n    vector<string> s(n);\n    for (auto &x : s) cin >> x;\n    while (m--) {\n        string p, q;\n        cin >> p >> q;\n        int cnt = 0;\n        for (const string &x : s) {\n            // xâu ngắn hơn P hoặc ngắn hơn Q thì chắc chắn không khớp\n            if (x.size() < p.size() || x.size() < q.size()) continue;\n            bool ok = true;\n            for (size_t k = 0; k < p.size() && ok; k++)      // P nằm ở đầu xâu?\n                if (x[k] != p[k]) ok = false;\n            size_t start = x.size() - q.size();              // Q bắt đầu từ vị trí này\n            for (size_t k = 0; k < q.size() && ok; k++)      // Q nằm ở cuối xâu?\n                if (x[start + k] != q[k]) ok = false;\n            if (ok) cnt++;\n        }\n        cout << cnt << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(n \\cdot m \\cdot L)"
+      },
+      "patterns": [
+        "trâu",
+        "viet-trau-doi-chieu"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 28,
+      "constraints": "$n, m \\le 5 \\cdot 10^3$; độ dài xâu chỉ bị chặn bởi ràng buộc chung, các tổng độ dài vẫn tới $2 \\cdot 10^6$",
+      "targetComplexity": "O(T \\log n + n \\cdot m)",
+      "ladder": {
+        "hints": [
+          "Bây giờ có tới 5000 xâu và 5000 truy vấn, tức 25 triệu cặp (xâu, truy vấn), và xâu có thể rất dài. Bản trâu phải so lại từng ký tự cho mỗi cặp. Đo ở máy thử với 5000 xâu, mỗi xâu gồm 400 chữ `A`, và 5000 truy vấn cũng toàn chữ `A`: bản trâu chạy khoảng 19 giây. Làm sao để mỗi cặp chỉ tốn một phép kiểm tra không phụ thuộc độ dài xâu?",
+          "Tạm quên hậu tố. Sắp các xâu theo thứ tự từ điển: so từ trái sang, ký tự khác nhau đầu tiên quyết định, xâu hết trước thì đứng trước. Trong danh sách đã sắp, những xâu cùng bắt đầu bằng $P$ nằm ở đâu?",
+          "Hậu tố của một xâu chính là tiền tố của xâu đó khi viết ngược lại. Vậy nếu viết ngược mọi xâu rồi sắp xếp, em biết thêm gì về các xâu kết thúc bằng $Q$? Mỗi xâu bây giờ có hai vị trí, mỗi vị trí trong một danh sách."
+        ],
+        "predict": {
+          "prompt": "Danh sách đã sắp theo thứ tự từ điển là `AC`, `AGA`, `AGC`, `AU`, `GA`, đánh số vị trí từ 0 đến 4. Các xâu bắt đầu bằng `AG` nằm ở những vị trí nào?",
+          "choices": [
+            "Vị trí 1 và 2, đứng liền nhau",
+            "Vị trí 1 và 3",
+            "Vị trí 0, 1, 2 và 3",
+            "Chỉ vị trí 1"
+          ],
+          "answer": 0,
+          "explain": "Chỉ `AGA` và `AGC` bắt đầu bằng `AG`, và chúng đứng liền nhau. Điều này luôn đúng: xâu đứng trước cả khối thì có phần đầu nhỏ hơn `AG` (như `AC`), xâu đứng sau cả khối thì có phần đầu lớn hơn `AG` (như `AU`, `GA`). Không xâu nào chen được vào giữa hai xâu có cùng phần đầu `AG`."
+        },
+        "keyIdea": "Đưa mỗi xâu về hai con số. Lập danh sách `a` gồm các xâu sắp theo thứ tự từ điển, và danh sách `b` gồm các xâu **viết ngược** rồi cũng sắp theo thứ tự từ điển. Trong `a`, các xâu nhận $P$ làm tiền tố đứng liền nhau thành một khối. Ta ghi khối đó bằng nửa khoảng $[l_1, h_1)$: gồm các vị trí từ $l_1$ đến $h_1 - 1$, không gồm $h_1$; khối rỗng thì $l_1 = h_1$. Tìm hai đầu bằng tìm kiếm nhị phân. Hàm `cmpHead(s, p)` so $|P|$ ký tự đầu của `s` với $P$ và trả về số âm, số 0 hoặc số dương. Dọc theo danh sách đã sắp, giá trị này đi từ âm, qua 0, rồi tới dương, nên $l_1$ là vị trí đầu tiên có giá trị không âm và $h_1$ là vị trí đầu tiên có giá trị dương. Với hậu tố: $Q$ là hậu tố của $S$ đúng khi $Q$ viết ngược là tiền tố của $S$ viết ngược. Vậy đảo $Q$ rồi tìm khối $[l_2, h_2)$ trong `b` bằng cùng hàm đó. Gọi $y_k$ là vị trí trong `b` của xâu đứng thứ $k$ trong `a`. Đáp án của truy vấn là số vị trí $k$ thỏa $l_1 \\le k < h_1$ và $l_2 \\le y_k < h_2$. Ở subtask này chỉ cần duyệt $k$ từ $l_1$ đến $h_1 - 1$ và kiểm tra $y_k$: mỗi xâu tốn một phép so hai số nguyên, không còn phụ thuộc độ dài xâu. Gọi $T$ là tổng độ dài của mọi xâu trong dữ liệu vào. Sắp xếp và tìm kiếm nhị phân tốn $O(T \\log n)$ phép so ký tự, phần đếm tốn $O(n \\cdot m)$, tức nhiều nhất 25 triệu bước. Đo ở máy thử với bộ dữ liệu ở gợi ý đầu: khoảng 0,05 giây.",
+        "pitfalls": [
+          "Đầu phải của khối không tìm được bằng cách so cả xâu với $P$. Xâu dài hơn $P$ mà bắt đầu bằng $P$ thì đứng **sau** $P$ trong thứ tự từ điển. Nếu ở vòng tìm kiếm thứ hai viết `v[mid].first <= p` thay cho `cmpHead(...) <= 0`, thì với hai xâu `GA`, `GAU` và truy vấn `GA` `U`, chương trình in 0 thay vì 1.",
+          "Danh sách `b` chứa các xâu viết ngược, nên phải đảo $Q$ trước khi tìm. Quên đảo thì với xâu `AUG` và truy vấn `A` `UG`, chương trình in 0 thay vì 1.",
+          "Hai vị trí của một xâu là hai số khác nhau. Điều kiện về hậu tố phải kiểm trên $y_k$, không phải trên $k$. Viết `rb.first <= k && k < rb.second` thì với hai xâu `AG`, `GA` và truy vấn `A` `G`, chương trình in 0 thay vì 1."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu hợp lệ, nhưng chỉ đủ nhanh cho subtask 1 và subtask 2.\n\ntypedef vector<pair<string, int>> List;      // (xâu, chỉ số ban đầu), sắp theo xâu\n\n// So |p| ký tự đầu của s với p: âm nếu đứng trước p, 0 nếu p là tiền tố của s,\n// dương nếu đứng sau p. Xâu s ngắn hơn p mà khớp hết thì đứng trước p.\nint cmpHead(const string &s, const string &p) {\n    return s.compare(0, p.size(), p);\n}\n\n// v đã sắp tăng dần. Trả về nửa khoảng [lo, hi): các vị trí có p là tiền tố.\npair<int, int> prefixRange(const List &v, const string &p) {\n    int l = 0, r = v.size();\n    while (l < r) {                          // vị trí đầu tiên có cmpHead >= 0\n        int mid = (l + r) / 2;\n        if (cmpHead(v[mid].first, p) < 0) l = mid + 1;\n        else r = mid;\n    }\n    int lo = l;\n    r = v.size();\n    while (l < r) {                          // vị trí đầu tiên có cmpHead > 0\n        int mid = (l + r) / 2;\n        if (cmpHead(v[mid].first, p) <= 0) l = mid + 1;\n        else r = mid;\n    }\n    return {lo, l};\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m;\n    cin >> n >> m;\n    List a(n), b(n);                         // a: xâu gốc; b: xâu đã đảo ngược\n    for (int i = 0; i < n; i++) {\n        cin >> a[i].first;\n        a[i].second = i;\n        b[i].first = string(a[i].first.rbegin(), a[i].first.rend());\n        b[i].second = i;\n    }\n    sort(a.begin(), a.end());\n    sort(b.begin(), b.end());\n    vector<int> posB(n);                     // posB[i]: vị trí của xâu i trong b\n    for (int k = 0; k < n; k++) posB[b[k].second] = k;\n    vector<int> y(n);                        // y[k]: vị trí trong b của xâu đứng thứ k trong a\n    for (int k = 0; k < n; k++) y[k] = posB[a[k].second];\n\n    while (m--) {\n        string p, q;\n        cin >> p >> q;\n        reverse(q.begin(), q.end());         // hậu tố Q thành tiền tố của xâu đảo\n        pair<int, int> ra = prefixRange(a, p);\n        pair<int, int> rb = prefixRange(b, q);\n        int cnt = 0;\n        for (int k = ra.first; k < ra.second; k++)       // các xâu có tiền tố P\n            if (rb.first <= y[k] && y[k] < rb.second) cnt++;\n        cout << cnt << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(T \\log n + n \\cdot m)"
+      },
+      "patterns": [
+        "sắp xếp xâu",
+        "tìm kiếm nhị phân",
+        "n-vua-binh-phuong"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 12,
+      "constraints": "Tổng độ dài các xâu $S_i$, tổng độ dài các xâu $P_j$ và tổng độ dài các xâu $Q_j$ đều không quá $10^5$; $n, m$ vẫn tới $10^5$",
+      "targetComplexity": "O((T + n + m) \\log n)",
+      "ladder": {
+        "hints": [
+          "$n$ và $m$ cùng tới $10^5$, nên vòng lặp đếm trong mỗi truy vấn của subtask 2 có thể tốn tới $10^{10}$ bước. Đo ở máy thử với $10^5$ xâu giống hệt nhau và $10^5$ truy vấn khớp tất cả: lời giải subtask 2 chạy khoảng 9 giây. Phần sắp xếp và tìm kiếm nhị phân vẫn nhanh. Phần nào cần thay?",
+          "Coi xâu đứng thứ $k$ trong danh sách `a` là một điểm $(k, y_k)$ trên mặt phẳng. Mỗi truy vấn hỏi số điểm nằm trong một hình chữ nhật. Các truy vấn không làm thay đổi dữ liệu. Vậy có bắt buộc phải trả lời ngay lúc đọc từng truy vấn không?",
+          "Số điểm có $l_1 \\le k < h_1$ bằng số điểm có $k < h_1$ trừ đi số điểm có $k < l_1$, khi giữ nguyên điều kiện về $y$. Nếu thêm dần các điểm vào một cấu trúc theo thứ tự $k$ tăng dần, lúc nào cấu trúc chứa đúng các điểm có $k < x$? Cấu trúc đó cần làm được hai việc gì trên trục $y$?"
+        ],
+        "predict": {
+          "prompt": "Gọi $F(x)$ là số điểm có $k < x$ và có $y$ thuộc khoảng của truy vấn. Truy vấn cần đếm các điểm có $2 \\le k < 5$. Đáp án bằng biểu thức nào?",
+          "choices": [
+            "$F(5) - F(2)$",
+            "$F(5) - F(1)$",
+            "$F(4) - F(2)$",
+            "$F(4) - F(1)$"
+          ],
+          "answer": 0,
+          "explain": "$F(5)$ đếm các điểm có $k$ bằng 0, 1, 2, 3, 4. $F(2)$ đếm các điểm có $k$ bằng 0, 1. Hiệu của chúng đếm đúng các điểm có $k$ bằng 2, 3, 4. Nhờ dùng nửa khoảng nên không phải cộng hay trừ 1 ở đâu cả."
+        },
+        "keyIdea": "Giữ nguyên cách tìm hai khối $[l_1, h_1)$ và $[l_2, h_2)$ của subtask 2, chỉ thay phần đếm. Vì truy vấn không làm thay đổi dữ liệu, ta đọc hết các truy vấn rồi mới trả lời theo thứ tự có lợi nhất; cách làm này gọi là xử lý **ngoại tuyến**. Đặt $F_j(x)$ là số vị trí $k < x$ có $l_2 \\le y_k < h_2$, với $l_2$, $h_2$ của truy vấn $j$. Đáp án của truy vấn $j$ là $F_j(h_1) - F_j(l_1)$. Như vậy mỗi truy vấn tách thành hai câu hỏi nhỏ: một câu tại mốc $x = h_1$ mang dấu cộng và một câu tại mốc $x = l_1$ mang dấu trừ. Gom các câu hỏi nhỏ theo mốc vào danh sách `at[x]`. Sau đó quét $x$ từ 0 đến $n$: trước tiên trả lời mọi câu hỏi ở mốc $x$, rồi mới thêm điểm thứ $x$ (có tung độ $y_x$) vào cấu trúc. Nhờ thứ tự này, lúc trả lời ở mốc $x$ cấu trúc chứa đúng các điểm có $k < x$. Cấu trúc cần hai thao tác: thêm một điểm tại tung độ $y$, và đếm số điểm có tung độ trong một khoảng. Cây Fenwick (còn gọi là BIT) làm được cả hai trong $O(\\log n)$: `add(i)` cộng 1 vào vị trí $i$, `sum(i)` trả về tổng các vị trí từ 1 đến $i$. Cây đánh số từ 1 nên tung độ $y$ được lưu ở vị trí $y + 1$; khi đó số điểm có $l_2 \\le y < h_2$ là `sum(h2) - sum(l2)`. Kết quả cộng dồn vào `ans[j]` và in ra sau cùng theo đúng thứ tự đọc. Tổng cộng: $O(T \\log n)$ cho sắp xếp và tìm kiếm nhị phân, $O((n + m) \\log n)$ cho phần quét. Lời giải này đúng với mọi dữ liệu hợp lệ, không riêng subtask 3.",
+        "pitfalls": [
+          "Tại mỗi mốc $x$ phải trả lời trước, thêm điểm sau. Đảo thứ tự thì điểm có $k = x$ bị tính nhầm vào $F(x)$: với hai xâu `AU`, `GU` và truy vấn `G` `U`, chương trình in 0 thay vì 1.",
+          "Cây Fenwick đánh số từ 1, còn vị trí trong `b` tính từ 0. Gọi `add(y[x])` thiếu `+ 1` thì khi $y = 0$ vòng lặp `i += i & -i` không bao giờ tăng: với một xâu `A` và truy vấn `A` `A`, chương trình chạy mãi không dừng (đã chạy thử ở máy thử, phải ngắt sau 3 giây).",
+          "Trả lời ngoại tuyến thì thứ tự tính khác thứ tự đọc. Phải lưu vào `ans[j]` rồi in sau. Nếu in ngay khi tính xong từng truy vấn thì với ba xâu `AU`, `AU`, `GU` và hai truy vấn `G` `U` rồi `A` `U`, chương trình in `2` rồi `1` thay vì `1` rồi `2`."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu hợp lệ.\n\ntypedef vector<pair<string, int>> List;      // (xâu, chỉ số ban đầu), sắp theo xâu\n\n// So |p| ký tự đầu của s với p: âm nếu đứng trước p, 0 nếu p là tiền tố của s,\n// dương nếu đứng sau p. Xâu s ngắn hơn p mà khớp hết thì đứng trước p.\nint cmpHead(const string &s, const string &p) {\n    return s.compare(0, p.size(), p);\n}\n\n// v đã sắp tăng dần. Trả về nửa khoảng [lo, hi): các vị trí có p là tiền tố.\npair<int, int> prefixRange(const List &v, const string &p) {\n    int l = 0, r = v.size();\n    while (l < r) {                          // vị trí đầu tiên có cmpHead >= 0\n        int mid = (l + r) / 2;\n        if (cmpHead(v[mid].first, p) < 0) l = mid + 1;\n        else r = mid;\n    }\n    int lo = l;\n    r = v.size();\n    while (l < r) {                          // vị trí đầu tiên có cmpHead > 0\n        int mid = (l + r) / 2;\n        if (cmpHead(v[mid].first, p) <= 0) l = mid + 1;\n        else r = mid;\n    }\n    return {lo, l};\n}\n\nint n;\nvector<int> bit;                             // cây Fenwick, chỉ số từ 1 đến n\n\nvoid add(int i) {                            // thêm một điểm vào vị trí i\n    for (; i <= n; i += i & -i) bit[i]++;\n}\n\nint sum(int i) {                             // số điểm ở các vị trí 1..i\n    int s = 0;\n    for (; i > 0; i -= i & -i) s += bit[i];\n    return s;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int m;\n    cin >> n >> m;\n    List a(n), b(n);                         // a: xâu gốc; b: xâu đã đảo ngược\n    for (int i = 0; i < n; i++) {\n        cin >> a[i].first;\n        a[i].second = i;\n        b[i].first = string(a[i].first.rbegin(), a[i].first.rend());\n        b[i].second = i;\n    }\n    sort(a.begin(), a.end());\n    sort(b.begin(), b.end());\n    vector<int> posB(n);                     // posB[i]: vị trí của xâu i trong b\n    for (int k = 0; k < n; k++) posB[b[k].second] = k;\n    vector<int> y(n);                        // y[k]: vị trí trong b của xâu đứng thứ k trong a\n    for (int k = 0; k < n; k++) y[k] = posB[a[k].second];\n\n    // Đọc hết truy vấn rồi mới trả lời. Truy vấn j cần đếm các k trong [l1, h1)\n    // có y[k] trong [l2, h2). Tách thành: (đếm với k < h1) trừ (đếm với k < l1).\n    vector<int> l2(m), h2(m);\n    vector<int> ans(m, 0);\n    vector<vector<pair<int, int>>> at(n + 1);    // at[x]: các cặp (truy vấn, dấu) hỏi \"k < x\"\n    for (int j = 0; j < m; j++) {\n        string p, q;\n        cin >> p >> q;\n        reverse(q.begin(), q.end());         // hậu tố Q thành tiền tố của xâu đảo\n        pair<int, int> ra = prefixRange(a, p);\n        pair<int, int> rb = prefixRange(b, q);\n        l2[j] = rb.first;\n        h2[j] = rb.second;\n        at[ra.first].push_back({j, -1});\n        at[ra.second].push_back({j, +1});\n    }\n\n    bit.assign(n + 1, 0);\n    for (int x = 0; x <= n; x++) {\n        // lúc này cây chứa đúng các điểm có k < x\n        for (auto &e : at[x]) {\n            int j = e.first;\n            ans[j] += e.second * (sum(h2[j]) - sum(l2[j]));\n        }\n        if (x < n) add(y[x] + 1);            // vị trí trong b tính từ 0, cây tính từ 1\n    }\n    for (int j = 0; j < m; j++) cout << ans[j] << '\\n';\n    return 0;\n}\n",
+        "complexity": "O((T + n + m) \\log n)",
+        "diffFrom": "st2"
+      },
+      "patterns": [
+        "truy vấn ngoại tuyến",
+        "đường quét",
+        "BIT"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 24,
+      "constraints": "Không có ràng buộc thêm: $n, m \\le 10^5$, các tổng độ dài tới $2 \\cdot 10^6$",
+      "targetComplexity": "O(T + (n + m) \\log n)",
+      "ladder": {
+        "hints": [
+          "Tổng độ dài bây giờ tới $2 \\cdot 10^6$. Phần đếm bằng cây Fenwick không phụ thuộc độ dài xâu nên giữ nguyên. Phần còn phụ thuộc độ dài là sắp xếp xâu và tìm kiếm nhị phân: mỗi lần so hai xâu có thể phải đi qua nhiều ký tự. Có cách nào tìm khối của $P$ mà chỉ đi qua mỗi ký tự của $P$ đúng một lần?",
+          "Nhiều xâu có chung phần đầu. Nếu gộp các phần đầu chung lại thành một cây, mỗi cạnh mang một chữ cái, thì việc đọc $P$ từ trái sang phải ứng với việc gì trên cây?",
+          "Đọc hết $P$ ta dừng ở một nút. Các xâu bắt đầu bằng $P$ chính là các xâu kết thúc tại nút đó hoặc ở phía dưới nó. Nếu đánh số các xâu theo thứ tự đi hết một nhánh rồi mới sang nhánh kế, các xâu trong cùng một nhánh nhận những số như thế nào?"
+        ],
+        "predict": {
+          "prompt": "Lần lượt đưa ba xâu `GA`, `GAU`, `GC` vào một cây tiền tố đang chỉ có nút gốc. Sau cùng cây có bao nhiêu nút, tính cả gốc?",
+          "choices": [
+            "4",
+            "5",
+            "7",
+            "8"
+          ],
+          "answer": 1,
+          "explain": "Xâu `GA` tạo hai nút mới, ứng với `G` và `GA`. Xâu `GAU` đi lại hai nút đó rồi tạo thêm một nút cho `GAU`. Xâu `GC` đi lại nút `G` rồi tạo thêm một nút cho `GC`. Cùng với gốc là 5 nút. Phần đầu chung chỉ được lưu một lần, nên số nút không vượt quá tổng độ dài các xâu cộng 1."
+        },
+        "keyIdea": "Thay phần sắp xếp và tìm kiếm nhị phân bằng **trie** (cây tiền tố). Trie có một nút gốc; mỗi cạnh mang một chữ cái; mỗi nút ứng với xâu tạo bởi các chữ cái trên đường đi từ gốc tới nó. Đưa một xâu vào trie là đi từ gốc theo từng ký tự, gặp cạnh chưa có thì tạo nút mới. Lưu trie bằng mảng `nxt[u][c]`: số hiệu nút con của nút `u` theo chữ cái thứ `c`, bằng 0 nếu chưa có. Mảng `endCnt[u]` đếm số xâu kết thúc đúng tại nút `u`. Bây giờ đánh số các xâu theo một quy tắc. Tại mỗi nút, các xâu kết thúc ngay tại nút đó đứng trước. Sau đó tới toàn bộ nhánh của con thứ nhất, rồi toàn bộ nhánh của con thứ hai, và cứ thế. Với cách đánh số này, các xâu trong nhánh gốc `u` nhận một khối số liên tiếp. Đặt `total[u]` là số xâu kết thúc trong nhánh gốc `u` và `first[u]` là số nhỏ nhất của khối; khối của nhánh là nửa khoảng từ `first[u]` đến `first[u] + total[u]`. Nút con được tạo sau nút cha nên luôn có số hiệu lớn hơn. Nhờ vậy tính `total` bằng một vòng lặp số hiệu giảm dần và tính `first` bằng một vòng lặp số hiệu tăng dần, không cần đệ quy. Với truy vấn, đi từ gốc theo các ký tự của $P$. Nếu giữa đường thiếu cạnh thì không xâu nào bắt đầu bằng $P$ và khối rỗng. Nếu đi hết thì khối cần tìm là khối của nút dừng lại. Cho hậu tố, dựng trie thứ hai trong đó mọi xâu được đưa vào từ ký tự cuối về ký tự đầu, và $Q$ cũng được đọc từ cuối về đầu. Mỗi xâu lại có hai vị trí như ở subtask 2, và phần quét với cây Fenwick của subtask 3 dùng lại nguyên vẹn. Dựng trie và trả lời truy vấn đi qua mỗi ký tự của dữ liệu vào một số lần cố định, nên phần này tốn $O(T)$ thay cho $O(T \\log n)$. Mỗi trie có nhiều nhất $2 \\cdot 10^6 + 1$ nút, mỗi nút bốn số `int` trong `nxt`, tức khoảng 32 MB; hai trie được dựng lần lượt nên không chiếm bộ nhớ cùng lúc. Đo ở máy thử trên năm bộ dữ liệu có $n = m = 10^5$ và tổng độ dài các xâu $S_i$ sát $2 \\cdot 10^6$: lời giải này chạy lâu nhất khoảng 0,22 giây và dùng nhiều nhất khoảng 62 MB. Trên cùng năm bộ đó, lời giải subtask 3 chạy lâu nhất khoảng 0,35 giây. Bài chưa nộp thử trên trang chấm nên chưa biết thời gian ở đó.",
+        "pitfalls": [
+          "Trie thứ hai chứa các xâu đọc ngược, nên $Q$ cũng phải được đọc từ ký tự cuối về ký tự đầu. Nếu đọc $Q$ xuôi thì với xâu `CAG` và truy vấn `C` `AG`, chương trình in 0 thay vì 1.",
+          "Khi đi theo $P$ mà thiếu cạnh thì đáp án là 0. Nếu chỉ `break` rồi lấy khối của nút đang đứng thì với xâu `GA` và truy vấn `GC` `A`, chương trình in 1 thay vì 0.",
+          "Các xâu kết thúc ngay tại nút `u` cũng chiếm chỗ trong khối của `u`, nên nhánh con đầu tiên phải bắt đầu từ `first[u] + endCnt[u]`. Nếu bắt đầu từ `first[u]` thì hai xâu khác nhau nhận trùng số: với hai xâu `CG`, `CGC` và truy vấn `CG` `C`, chương trình in 2 thay vì 1."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu hợp lệ.\n\nint code(char c) {                           // A, C, G, U thành 0, 1, 2, 3\n    if (c == 'A') return 0;\n    if (c == 'C') return 1;\n    if (c == 'G') return 2;\n    return 3;\n}\n\n// Dựng trie của các xâu s, đọc xuôi (rev = false) hoặc đọc ngược (rev = true).\n// pos[i]: vị trí của xâu i trong thứ tự duyệt trie (từ 0, xâu trùng nhau nhận vị trí kề nhau).\n// [lo[j], hi[j]): các vị trí của những xâu bắt đầu bằng pat[j], đọc theo cùng chiều.\nvoid build(const vector<string> &s, const vector<string> &pat, bool rev,\n           vector<int> &pos, vector<int> &lo, vector<int> &hi) {\n    size_t totalLen = 0;\n    for (const string &x : s) totalLen += x.size();\n    vector<array<int, 4>> nxt;               // nxt[u][c]: con của nút u theo ký tự c, 0 = chưa có\n    vector<int> endCnt;                      // endCnt[u]: số xâu kết thúc đúng tại nút u\n    nxt.reserve(totalLen + 1);\n    endCnt.reserve(totalLen + 1);\n    nxt.push_back({0, 0, 0, 0});             // nút 0 là gốc\n    endCnt.push_back(0);\n    int n = s.size();\n    vector<int> endNode(n);\n    for (int i = 0; i < n; i++) {\n        int u = 0, len = s[i].size();\n        for (int k = 0; k < len; k++) {\n            int c = code(s[i][rev ? len - 1 - k : k]);\n            if (nxt[u][c] == 0) {\n                nxt[u][c] = nxt.size();\n                nxt.push_back({0, 0, 0, 0});\n                endCnt.push_back(0);\n            }\n            u = nxt[u][c];\n        }\n        endCnt[u]++;\n        endNode[i] = u;\n    }\n\n    int V = nxt.size();\n    vector<int> total(V), first(V);\n    // total[u]: số xâu kết thúc trong nhánh gốc u. Con luôn có số hiệu lớn hơn cha\n    // nên duyệt số hiệu giảm dần là con xong trước cha, không cần đệ quy.\n    for (int u = V - 1; u >= 0; u--) {\n        total[u] = endCnt[u];\n        for (int c = 0; c < 4; c++)\n            if (nxt[u][c]) total[u] += total[nxt[u][c]];\n    }\n    // first[u]: vị trí đầu tiên của nhánh gốc u. Các xâu kết thúc tại u đứng trước,\n    // sau đó tới lần lượt nhánh của từng con.\n    first[0] = 0;\n    for (int u = 0; u < V; u++) {\n        int run = first[u] + endCnt[u];\n        for (int c = 0; c < 4; c++)\n            if (nxt[u][c]) {\n                first[nxt[u][c]] = run;\n                run += total[nxt[u][c]];\n            }\n    }\n    for (int i = 0; i < n; i++) {            // các xâu trùng nhau chia nhau các vị trí kề nhau\n        int u = endNode[i];\n        endCnt[u]--;\n        pos[i] = first[u] + endCnt[u];\n    }\n\n    int m = pat.size();\n    for (int j = 0; j < m; j++) {\n        int u = 0, len = pat[j].size();\n        bool ok = true;\n        for (int k = 0; k < len && ok; k++) {\n            int c = code(pat[j][rev ? len - 1 - k : k]);\n            if (nxt[u][c] == 0) ok = false;  // rơi khỏi trie: không xâu nào khớp\n            else u = nxt[u][c];\n        }\n        lo[j] = ok ? first[u] : 0;\n        hi[j] = ok ? first[u] + total[u] : 0;\n    }\n}\n\nint n;\nvector<int> bit;                             // cây Fenwick, chỉ số từ 1 đến n\n\nvoid add(int i) {                            // thêm một điểm vào vị trí i\n    for (; i <= n; i += i & -i) bit[i]++;\n}\n\nint sum(int i) {                             // số điểm ở các vị trí 1..i\n    int s = 0;\n    for (; i > 0; i -= i & -i) s += bit[i];\n    return s;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int m;\n    cin >> n >> m;\n    vector<string> s(n), p(m), q(m);\n    for (auto &x : s) cin >> x;\n    for (int j = 0; j < m; j++) cin >> p[j] >> q[j];\n\n    vector<int> posA(n), posB(n), l1(m), h1(m), l2(m), h2(m);\n    build(s, p, false, posA, l1, h1);        // trie đọc xuôi: lo việc tiền tố P\n    build(s, q, true, posB, l2, h2);         // trie đọc ngược: lo việc hậu tố Q\n\n    vector<int> y(n);                        // y[k]: vị trí đọc ngược của xâu có vị trí đọc xuôi k\n    for (int i = 0; i < n; i++) y[posA[i]] = posB[i];\n\n    // Truy vấn j cần đếm các k trong [l1, h1) có y[k] trong [l2, h2).\n    // Tách thành: (đếm với k < h1) trừ (đếm với k < l1).\n    vector<int> ans(m, 0);\n    vector<vector<pair<int, int>>> at(n + 1);    // at[x]: các cặp (truy vấn, dấu) hỏi \"k < x\"\n    for (int j = 0; j < m; j++) {\n        at[l1[j]].push_back({j, -1});\n        at[h1[j]].push_back({j, +1});\n    }\n    bit.assign(n + 1, 0);\n    for (int x = 0; x <= n; x++) {\n        // lúc này cây chứa đúng các điểm có k < x\n        for (auto &e : at[x]) {\n            int j = e.first;\n            ans[j] += e.second * (sum(h2[j]) - sum(l2[j]));\n        }\n        if (x < n) add(y[x] + 1);            // vị trí tính từ 0, cây tính từ 1\n    }\n    for (int j = 0; j < m; j++) cout << ans[j] << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(T + (n + m) \\log n)",
+        "diffFrom": "st3"
+      },
+      "patterns": [
+        "trie",
+        "truy vấn ngoại tuyến",
+        "BIT"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 10
+      },
+      {
+        "subtask": "st2",
+        "minutes": 25
+      },
+      {
+        "subtask": "st3",
+        "minutes": 20
+      }
+    ],
+    "expectedPoints": 76,
+    "note": "Cả bốn lời giải trong bài đều đúng với mọi dữ liệu hợp lệ, chỉ khác nhau về tốc độ. Vì vậy không cần rẽ nhánh theo subtask: mỗi lần nộp là nộp bản nhanh nhất đang có. Viết st1 trước: 36 điểm trong khoảng 10 phút, và giữ lại làm bản trâu. Hai chỗ dễ sai nhất nằm ngay ở đây: phải kiểm độ dài trước khi so hậu tố, và không được cấm phần đầu với phần cuối đè lên nhau. Hãy tự thử xâu `GAG` với truy vấn `GA` `AG`, đáp án đúng là 1. Tiếp theo viết st2 để có 64 điểm: sắp xếp hai danh sách, tìm hai khối bằng tìm kiếm nhị phân, rồi đếm bằng một vòng lặp. So với bản trâu trên vài chục test nhỏ tự sinh trước khi nộp. Có st2 rồi thì st3 chỉ thay vòng lặp đếm bằng phần quét với cây Fenwick, được 76 điểm; đây là mốc chắc. Theo số đo ở máy thử, lời giải st3 chạy khoảng 0,35 giây trên dữ liệu cỡ lớn nhất, nên nhiều khả năng nó cũng qua được subtask 4; điều này chưa được xác nhận trên trang chấm. Còn thời gian thì viết trie của st4: nó bỏ được thừa số $\\log n$ ở phần xử lý xâu và không phụ thuộc vào tốc độ so sánh xâu. Nếu st4 chưa khớp bản trâu khi sắp hết giờ thì nộp bản st3. Cuối cùng, đề gốc dùng file `RNA.INP` và `RNA.OUT`: đọc lại phần hướng dẫn nộp ở đề bài trước khi nộp."
+  }
+}
