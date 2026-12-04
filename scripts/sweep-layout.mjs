@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Quét bố cục MỌI mô phỏng trên Chromium thật ở bốn khung màn hình. Chạy tay, không nằm trong CI.
+// Mô phỏng của chủ đề mở ở tab mô phỏng; mô phỏng riêng của kho đề mở trong bậc thang trang bài thi.
 // Cách dùng: node scripts/sweep-layout.mjs [baseUrl] [--only id1,id2]
 //   Không truyền baseUrl thì tự bật scripts/serve-dist.mjs (cần build trước: npm run build).
 // Mỗi mô phỏng được đo ở bước 0, bước giữa và gần cuối:
@@ -44,14 +45,39 @@ function subjectMap() {
   return map;
 }
 
-/** Mọi mô phỏng (tên file trong algorithms/ = topic id) có chủ đề tương ứng. */
-function listSims(subjectOf) {
+/**
+ * Mô phỏng riêng của kho đề: subtask khai báo `visualization` là id không trùng
+ * chủ đề nào. Trả về id mô phỏng -> bài và subtask chứa nó (trang `/de-thi/<bài>`).
+ */
+function examSimMap(subjectOf) {
+  const map = {};
+  const dir = path.join(ROOT, 'src/content/exams');
+  if (!existsSync(dir)) return map;
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+    const exam = JSON.parse(readFileSync(path.join(dir, f), 'utf8'));
+    for (const st of exam.subtasks ?? []) {
+      const id = st.visualization;
+      if (typeof id === 'string' && !subjectOf[id] && !map[id]) {
+        map[id] = { exam: f.replace(/\.json$/, ''), subtask: st.id };
+      }
+    }
+  }
+  return map;
+}
+
+/**
+ * Mọi mô phỏng (tên file trong algorithms/) có chỗ hiển thị: tab mô phỏng của
+ * chủ đề cùng id, hoặc bậc thang subtask của một bài trong kho đề.
+ */
+function listSims(subjectOf, examOf) {
   const ids = readdirSync(path.join(ROOT, 'src/visualizer/algorithms'))
     .filter((f) => f.endsWith('.ts'))
     .map((f) => f.replace(/\.ts$/, ''));
-  const orphan = ids.filter((id) => !subjectOf[id]);
-  if (orphan.length) console.warn(`Bỏ qua mô phỏng không có trong roadmap: ${orphan.join(', ')}`);
-  return ids.filter((id) => subjectOf[id] && (!ONLY || ONLY.has(id)));
+  const orphan = ids.filter((id) => !subjectOf[id] && !examOf[id]);
+  if (orphan.length) {
+    console.warn(`Bỏ qua mô phỏng không có trong roadmap lẫn kho đề: ${orphan.join(', ')}`);
+  }
+  return ids.filter((id) => (subjectOf[id] || examOf[id]) && (!ONLY || ONLY.has(id)));
 }
 
 /** Bật server tĩnh phục vụ dist/ và chờ tới khi trả lời được. */
@@ -151,7 +177,28 @@ async function goToStep(page, vp, stop) {
   return page.evaluate(() => Number(document.querySelector('.viz-player').dataset.step));
 }
 
-async function sweepViewport(browser, vp, base, sims, subjectOf) {
+/**
+ * Mở mô phỏng nằm trong bậc thang của trang bài thi: bỏ qua phiếu ước lượng, mở
+ * bậc thang của subtask, mở từng bước (trả lời câu đoán nếu có) tới khi thấy nút
+ * mô phỏng rồi bấm nút đó.
+ */
+async function openExamSim(page, vp, { subtask }) {
+  const tap = (loc) => (vp.mobile ? loc.tap() : loc.click());
+  await page.waitForSelector('.xp-ladders', { timeout: 10_000 });
+  const skip = page.getByRole('button', { name: 'Bỏ qua phiếu' });
+  if (await skip.count()) await tap(skip);
+  const ladder = page.locator(`.xp-ladder[data-subtask="${subtask}"]`);
+  await tap(ladder.locator('.xp-ladder__toggle'));
+  const toggle = ladder.locator('.xp-sim__toggle');
+  for (let k = 0; k < 12 && !(await toggle.count()); k++) {
+    const choice = ladder.locator('.xp-choice:not([disabled])').first();
+    if (await choice.count()) await tap(choice);
+    else await tap(ladder.locator('.xp-ladder__body > .xp-btn'));
+  }
+  await tap(toggle);
+}
+
+async function sweepViewport(browser, vp, base, sims, subjectOf, examOf) {
   const ctx = await browser.newContext({
     viewport: { width: vp.width, height: vp.height },
     deviceScaleFactor: vp.scale,
@@ -168,8 +215,15 @@ async function sweepViewport(browser, vp, base, sims, subjectOf) {
   for (const id of sims) {
     errs = [];
     const issues = [];
-    await page.goto(`${base}/#/hoc/${subjectOf[id]}/${id}?tab=mo-phong`, { waitUntil: 'load' });
-    await page.evaluate(() => window.scrollTo(0, 0));
+    const exam = subjectOf[id] ? null : examOf[id];
+    if (exam) {
+      await page.goto(`${base}/#/de-thi/${exam.exam}`, { waitUntil: 'load' });
+      // Lỗi khi mở bậc thang không dừng lượt quét: bước dưới sẽ báo "không thấy player".
+      await openExamSim(page, vp, exam).catch((e) => issues.push(`mở bậc thang: ${String(e).slice(0, 120)}`));
+    } else {
+      await page.goto(`${base}/#/hoc/${subjectOf[id]}/${id}?tab=mo-phong`, { waitUntil: 'load' });
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
     const found = await page
       .waitForSelector('.viz-player[data-total]', { timeout: 10_000 })
       .then(() => true)
@@ -179,6 +233,10 @@ async function sweepViewport(browser, vp, base, sims, subjectOf) {
     if (!found) {
       issues.push('không thấy player');
     } else {
+      // Trang bài thi dài: đưa player vào khung nhìn trước khi đo và bấm nút.
+      if (exam) {
+        await page.evaluate(() => document.querySelector('.viz-player').scrollIntoView({ block: 'start' }));
+      }
       await sleep(400);
       total = await page.evaluate(() => Number(document.querySelector('.viz-player').dataset.total));
       const stops = [...new Set([0, Math.floor(total / 2), Math.max(0, total - 2)])];
@@ -199,7 +257,8 @@ async function sweepViewport(browser, vp, base, sims, subjectOf) {
 }
 
 const subjectOf = subjectMap();
-const sims = listSims(subjectOf);
+const examOf = examSimMap(subjectOf);
+const sims = listSims(subjectOf, examOf);
 if (!sims.length) {
   console.error('Không có mô phỏng nào để quét.');
   process.exit(2);
@@ -209,7 +268,7 @@ const browser = await chromium.launch({ headless: true });
 const report = [];
 try {
   for (const vp of VIEWPORTS) {
-    report.push(...(await sweepViewport(browser, vp, server.url, sims, subjectOf)));
+    report.push(...(await sweepViewport(browser, vp, server.url, sims, subjectOf, examOf)));
   }
 } finally {
   await browser.close();

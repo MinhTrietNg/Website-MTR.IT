@@ -188,7 +188,11 @@ export interface ExamSubtask {
   targetComplexity: string;
   ladder: SubtaskLadder;
   solution: SubtaskSolution;
-  /** Id mô phỏng trong `src/visualizer/algorithms/<id>.ts`. */
+  /**
+   * Id mô phỏng trong `src/visualizer/algorithms/<id>.ts`. Id trùng một chủ đề
+   * thì trang bài thi dẫn link sang chủ đề đó; id riêng của kho đề (`exam-*`)
+   * thì mô phỏng chạy ngay trong bậc thang, dưới ý chính của subtask.
+   */
   visualization?: string;
   /** Nhãn mẫu ăn điểm, ví dụ "trâu", "tiền tố", "hai con trỏ". */
   patterns: string[];

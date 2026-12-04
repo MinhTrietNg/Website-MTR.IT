@@ -162,6 +162,7 @@
         "diffFrom": "st2",
         "complexity": "O(m \\cdot n)"
       },
+      "visualization": "exam-board-corner",
       "patterns": [
         "tham lam",
         "ô góc bị ép",
