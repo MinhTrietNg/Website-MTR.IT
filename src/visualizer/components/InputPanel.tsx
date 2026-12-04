@@ -36,7 +36,11 @@ export default function InputPanel({ spec, applied, onApply, onReset, onClose }:
   const [raw, setRaw] = useState(() => initialRaw(spec, applied));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tried, setTried] = useState(false);
-  const firstRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const firstRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  /** Gắn ô đầu tiên (ô một dòng hoặc vùng nhiều dòng) để đặt focus khi mở bảng. */
+  const setFirst = (el: HTMLInputElement | HTMLTextAreaElement | null) => {
+    firstRef.current = el;
+  };
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -129,7 +133,7 @@ export default function InputPanel({ spec, applied, onApply, onReset, onClose }:
               {f.kind === 'int-tuples' ? (
                 // Nhiều bộ số: mỗi bộ một dòng, nên cần vùng nhập nhiều dòng.
                 <textarea
-                  ref={k === 0 ? firstRef : undefined}
+                  ref={k === 0 ? setFirst : undefined}
                   id={id}
                   data-field={f.id}
                   className="viz-input__box viz-input__box--rows"
@@ -144,7 +148,7 @@ export default function InputPanel({ spec, applied, onApply, onReset, onClose }:
                 />
               ) : (
                 <input
-                  ref={k === 0 ? firstRef : undefined}
+                  ref={k === 0 ? setFirst : undefined}
                   id={id}
                   data-field={f.id}
                   className="viz-input__box"

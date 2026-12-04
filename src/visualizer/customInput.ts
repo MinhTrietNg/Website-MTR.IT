@@ -13,6 +13,7 @@ import type {
   VizIntListField,
   VizIntTuplesField,
   VizTextField,
+  VizTextListField,
 } from './types';
 
 /** Kết quả đọc một ô: có giá trị hoặc có lỗi (không bao giờ cả hai). */
@@ -68,9 +69,15 @@ function withWhy(msg: string, why?: string): string {
   return why ? `${msg} ${cap(why)}.` : msg;
 }
 
-/** "đúng 4" hoặc "từ 2 đến 5", cho lời báo lỗi về số lượng. */
+/**
+ * "đúng 4", "từ 2 đến 5", "ít nhất 3" (không có trần) hoặc "nhiều nhất 5"
+ * (cho phép rỗng), cho lời báo lỗi về số lượng.
+ */
 function countText(lo: number, hi: number): string {
-  return lo === hi ? `đúng ${lo}` : `từ ${lo} đến ${hi}`;
+  if (!Number.isFinite(hi)) return `ít nhất ${lo}`;
+  if (lo === hi) return `đúng ${lo}`;
+  if (lo <= 0) return `nhiều nhất ${hi}`;
+  return `từ ${lo} đến ${hi}`;
 }
 
 /** Chỉ nhắc dấu trừ khi miền giá trị có số âm. */
@@ -123,11 +130,12 @@ function parseList(field: VizIntListField, text: string): FieldResult {
   const minLen = field.minLength ?? 1;
   const maxLen = field.maxLength ?? Number.POSITIVE_INFINITY;
   const tokens = text === '' ? [] : text.split(SEP_RE).filter((t) => t !== '');
-  if (tokens.length === 0) {
+  // Ô khai minLength 0 thì để trống là hợp lệ (dãy rỗng).
+  if (tokens.length === 0 && minLen > 0) {
     return {
       ok: false,
       error:
-        `Ô này đang trống. Nhập ${minLen === maxLen ? `đúng ${minLen}` : `${minLen} đến ${maxLen}`} số, ` +
+        `Ô này đang trống. Nhập ${countText(minLen, maxLen)} số, ` +
         'cách nhau bằng dấu cách hoặc dấu phẩy.',
     };
   }
@@ -189,7 +197,8 @@ function parseText(field: VizTextField, text: string): FieldResult {
   const folded =
     field.fold === 'upper' ? text.toUpperCase() : field.fold === 'lower' ? text.toLowerCase() : text;
   const chars = [...folded];
-  if (chars.length === 0) {
+  // Ô khai minLength 0 thì để trống là hợp lệ (xâu rỗng).
+  if (chars.length === 0 && minLength > 0) {
     return {
       ok: false,
       error:
@@ -245,7 +254,8 @@ function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
   const rawGroups = (explicit ? text.split(GROUP_RE) : [text])
     .map((g) => g.split(IN_GROUP_RE).filter((t) => t !== ''))
     .filter((g) => g.length > 0);
-  if (rawGroups.length === 0) {
+  // Ô khai minLength 0 thì để trống là hợp lệ (không có bộ nào).
+  if (rawGroups.length === 0 && minLen > 0) {
     return {
       ok: false,
       error: `Ô này đang trống. Nhập mỗi ${noun} ${k} số${shape} trên một dòng.`,
@@ -320,6 +330,62 @@ function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
   return { ok: true, value: groups.flat() };
 }
 
+function parseTextList(field: VizTextListField, text: string): FieldResult {
+  const { alphabet } = field;
+  const noun = field.noun ?? 'từ';
+  const minLen = field.minLength ?? 1;
+  const maxLen = field.maxLength ?? Number.POSITIVE_INFINITY;
+  const itemMin = field.itemMinLength ?? 1;
+  const itemMax = field.itemMaxLength;
+  const folded =
+    field.fold === 'upper' ? text.toUpperCase() : field.fold === 'lower' ? text.toLowerCase() : text;
+  const words = folded === '' ? [] : folded.split(SEP_RE).filter((w) => w !== '');
+  // Ô khai minLength 0 thì để trống là hợp lệ (không có xâu nào).
+  if (words.length === 0 && minLen > 0) {
+    return {
+      ok: false,
+      error:
+        `Ô này đang trống. Nhập ${countText(minLen, maxLen)} ${noun}, cách nhau bằng dấu cách ` +
+        `hoặc dấu phẩy; mỗi ${noun} chỉ gồm ${alphabet.name}.`,
+    };
+  }
+  const allowed = new Set([...alphabet.chars]);
+  for (let g = 0; g < words.length; g++) {
+    const chars = [...words[g]];
+    const who = `${cap(noun)} ${nth(g + 1)} ("${words[g]}")`;
+    for (let c = 0; c < chars.length; c++) {
+      if (!allowed.has(chars[c])) {
+        return {
+          ok: false,
+          error: withWhy(
+            `${who}: ký tự ${nth(c + 1)} (${charName(chars[c])}) không dùng được, ` +
+              `mỗi ${noun} chỉ gồm ${alphabet.name}.`,
+            alphabet.why,
+          ),
+        };
+      }
+    }
+    if (chars.length < itemMin || chars.length > itemMax) {
+      return {
+        ok: false,
+        error: withWhy(
+          `${who} có ${chars.length} ký tự; mỗi ${noun} cần ${countText(itemMin, itemMax)} ký tự.`,
+          field.itemLengthWhy,
+        ),
+      };
+    }
+  }
+  if (words.length < minLen || words.length > maxLen) {
+    return {
+      ok: false,
+      error:
+        `Cần ${countText(minLen, maxLen)} ${noun} ${field.lengthWhy ?? FIT_WHY}; ` +
+        `em đang nhập ${words.length} ${noun}.`,
+    };
+  }
+  return { ok: true, value: words.join(' ') };
+}
+
 /**
  * Đọc và kiểm một ô nhập.
  *
@@ -342,6 +408,8 @@ export function parseField(field: VizInputField, raw: string): FieldResult {
       return parseList(field, text);
     case 'text':
       return parseText(field, text);
+    case 'text-list':
+      return parseTextList(field, text);
     case 'int-tuples':
       return parseTuples(field, text);
   }
@@ -406,9 +474,23 @@ export function formatInputValue(value: VizInputValue, field?: VizInputField): s
   return Array.isArray(value) ? value.join(' ') : String(value);
 }
 
+/**
+ * Tách giá trị của ô `text-list` (các xâu nối bằng một dấu cách) thành từng xâu.
+ *
+ * Returns
+ * -------
+ * string[]
+ *     Các xâu theo thứ tự nhập; mảng rỗng khi `value` không phải xâu (ô đang lỗi
+ *     nên vắng mặt trong `check`) hoặc là xâu rỗng.
+ */
+export function toWords(value: VizInputValue | undefined): string[] {
+  return typeof value === 'string' ? value.split(' ').filter((w) => w !== '') : [];
+}
+
 /** Dữ liệu mẫu của một ô, ở đúng dạng `validateInput` trả về (bản sao). */
 function defaultValue(field: VizInputField): VizInputValue {
   if (field.kind === 'int-tuples') return field.default.flat();
+  if (field.kind === 'text-list') return field.default.join(' ');
   return Array.isArray(field.default) ? [...field.default] : field.default;
 }
 
@@ -444,6 +526,16 @@ export function inputList(
 export function inputText(input: VizInputValues | undefined, id: string, fallback: string): string {
   const v = input?.[id];
   return typeof v === 'string' ? v : fallback;
+}
+
+/** Đọc một ô nhiều xâu từ dữ liệu đã kiểm, tách thành từng xâu; thiếu thì dùng `fallback`. */
+export function inputWords(
+  input: VizInputValues | undefined,
+  id: string,
+  fallback: readonly string[],
+): string[] {
+  const v = input?.[id];
+  return typeof v === 'string' ? toWords(v) : [...fallback];
 }
 
 /**

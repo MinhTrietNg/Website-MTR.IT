@@ -11,9 +11,11 @@ import {
   parseField,
   inputText,
   inputTuples,
+  inputWords,
   parseIntToken,
   TEXT_ALPHABET,
   toTuples,
+  toWords,
   validateInput,
 } from '@/visualizer/customInput';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
@@ -120,6 +122,20 @@ const gridField: VizInputField = {
   minLength: 2,
   maxLength: 2,
   lengthWhy: 'vì code khai báo int g[2][2]',
+};
+
+const wordsField: VizInputField = {
+  id: 'words',
+  label: 'Các từ',
+  kind: 'text-list',
+  default: ['cat', 'car', 'dog'],
+  noun: 'từ',
+  minLength: 1,
+  maxLength: 4,
+  lengthWhy: 'để cây vừa màn hình',
+  itemMaxLength: 5,
+  itemLengthWhy: 'vì cây chỉ vẽ tối đa 5 tầng',
+  alphabet: { ...TEXT_ALPHABET.lower, why: 'vì mỗi nút có 26 nhánh a đến z' },
 };
 
 function errorOf(field: VizInputField, raw: string): string {
@@ -267,6 +283,123 @@ describe('ô nhập xâu ký tự', () => {
   });
 });
 
+describe('ô nhập nhiều xâu', () => {
+  it('đọc các xâu cách nhau bằng dấu cách, dấu phẩy, chấm phẩy hoặc xuống dòng', () => {
+    const want = { ok: true, value: 'cat car dog' };
+    expect(parseField(wordsField, ' cat  car dog ')).toEqual(want);
+    expect(parseField(wordsField, 'cat, car;dog')).toEqual(want);
+    expect(parseField(wordsField, 'cat\ncar\ndog')).toEqual(want);
+    expect(parseField({ ...wordsField, fold: 'lower' }, 'Cat CAR dog')).toEqual(want);
+  });
+
+  it('giá trị là một xâu, tách lại bằng toWords và inputWords', () => {
+    const spec: VizInputSpec = { fields: [wordsField] };
+    expect(defaultRaw(spec)).toEqual({ words: 'cat car dog' });
+    expect(defaultValues(spec)).toEqual({ words: 'cat car dog' });
+    const values = validateInput(spec, defaultRaw(spec)).values;
+    expect(values).toEqual(defaultValues(spec));
+    expect(toWords(values?.words)).toEqual(['cat', 'car', 'dog']);
+    expect(inputWords(values, 'words', [])).toEqual(['cat', 'car', 'dog']);
+    expect(inputWords(undefined, 'words', ['x'])).toEqual(['x']);
+    expect(toWords(undefined)).toEqual([]);
+    expect(toWords('')).toEqual([]);
+  });
+
+  it('báo đúng từ sai: ký tự lạ, quá dài, kèm lý do', () => {
+    expect(errorOf(wordsField, 'cat cAr')).toBe(
+      'Từ thứ 2 ("cAr"): ký tự thứ 2 ("A") không dùng được, mỗi từ chỉ gồm chữ cái thường ' +
+        'không dấu (a đến z). Vì mỗi nút có 26 nhánh a đến z.',
+    );
+    expect(errorOf(wordsField, 'banana cat')).toBe(
+      'Từ đầu tiên ("banana") có 6 ký tự; mỗi từ cần từ 1 đến 5 ký tự. Vì cây chỉ vẽ tối đa 5 tầng.',
+    );
+    expect(errorOf({ ...wordsField, itemMinLength: 2 }, 'cat a')).toMatch(
+      /Từ thứ 2 \("a"\) có 1 ký tự; mỗi từ cần từ 2 đến 5 ký tự/,
+    );
+  });
+
+  it('báo số xâu ngoài giới hạn và ô trống', () => {
+    expect(errorOf(wordsField, 'a b c d e')).toBe(
+      'Cần từ 1 đến 4 từ để cây vừa màn hình; em đang nhập 5 từ.',
+    );
+    expect(errorOf(wordsField, '  ')).toBe(
+      'Ô này đang trống. Nhập từ 1 đến 4 từ, cách nhau bằng dấu cách hoặc dấu phẩy; ' +
+        'mỗi từ chỉ gồm chữ cái thường không dấu (a đến z).',
+    );
+  });
+
+  it('ràng buộc giữa các xâu viết được trong check bằng toWords', () => {
+    const spec: VizInputSpec = {
+      fields: [wordsField],
+      check: (v) => {
+        const words = toWords(v.words);
+        const dup = words.find((w, k) => words.indexOf(w) !== k);
+        return dup ? [{ field: 'words', message: `Từ "${dup}" bị lặp.` }] : [];
+      },
+    };
+    expect(validateInput(spec, { words: 'cat dog cat' }).errors).toEqual({
+      words: 'Từ "cat" bị lặp.',
+    });
+    expect(validateInput(spec, { words: 'cat dog' }).values).toEqual({ words: 'cat dog' });
+  });
+});
+
+describe('giá trị rỗng và ô không có trần', () => {
+  it('minLength 0: để trống ô là hợp lệ ở cả bốn kiểu có độ dài', () => {
+    expect(parseField({ ...textField, minLength: 0 }, '  ')).toEqual({ ok: true, value: '' });
+    expect(parseField({ ...listField, minLength: 0 }, '')).toEqual({ ok: true, value: [] });
+    expect(parseField({ ...edgeField, minLength: 0 }, ' \n ')).toEqual({ ok: true, value: [] });
+    expect(parseField({ ...wordsField, minLength: 0 }, '')).toEqual({ ok: true, value: '' });
+  });
+
+  it('minLength 0: giá trị rỗng đọc lại được và vẫn chặn khi vượt trần', () => {
+    const spec: VizInputSpec = {
+      fields: [
+        { ...edgeField, minLength: 0, default: [] },
+        { ...wordsField, minLength: 0, default: [] },
+        { ...textField, minLength: 0, default: '' },
+      ],
+    };
+    expect(defaultRaw(spec)).toEqual({ edges: '', words: '', s: '' });
+    const values = validateInput(spec, defaultRaw(spec)).values;
+    expect(values).toEqual({ edges: [], words: '', s: '' });
+    expect(values).toEqual(defaultValues(spec));
+    // Mẫu khác rỗng vẫn không lấn vào khi học sinh cố ý để trống.
+    expect(inputTuples(values, 'edges', 3, [[1, 2, 3]])).toEqual([]);
+    expect(inputWords(values, 'words', ['x'])).toEqual([]);
+    expect(inputText(values, 's', 'x')).toBe('');
+    expect(errorOf({ ...wordsField, minLength: 0 }, 'a b c d e')).toMatch(/Cần nhiều nhất 4 từ/);
+    expect(errorOf({ ...textField, minLength: 0 }, 'abcdefg')).toMatch(/Cần nhiều nhất 6 ký tự/);
+  });
+
+  it('không khai minLength thì vẫn không được để trống', () => {
+    expect(errorOf({ ...listField, minLength: undefined }, '')).toMatch(/Ô này đang trống/);
+    expect(errorOf({ ...edgeField, minLength: undefined }, '')).toMatch(/Ô này đang trống/);
+    expect(errorOf({ ...wordsField, minLength: undefined }, '')).toMatch(/Ô này đang trống/);
+  });
+
+  it('thiếu maxLength thì lời báo ghi "ít nhất n", không in Infinity', () => {
+    const open = { minLength: 3, maxLength: undefined };
+    const msgs = [
+      errorOf({ ...edgeField, ...open }, '1 2 3'),
+      errorOf({ ...edgeField, ...open }, ''),
+      errorOf({ ...listField, ...open, sorted: undefined }, '1 2'),
+      errorOf({ ...listField, ...open, sorted: undefined }, ''),
+      errorOf({ ...wordsField, ...open }, 'a b'),
+      errorOf({ ...wordsField, ...open }, ''),
+    ];
+    for (const m of msgs) expect(m).not.toMatch(/Infinity/);
+    expect(msgs[0]).toBe(
+      'Cần ít nhất 3 cạnh để mô phỏng vừa màn hình và không quá dài; em đang nhập 1 cạnh.',
+    );
+    expect(msgs[2]).toMatch(/^Cần ít nhất 3 số /);
+    expect(msgs[3]).toMatch(/Nhập ít nhất 3 số/);
+    expect(msgs[4]).toMatch(/^Cần ít nhất 3 từ /);
+    // Không có trần thì nhập nhiều vẫn qua.
+    expect(parseField({ ...edgeField, ...open }, '1 2 3\n'.repeat(40)).ok).toBe(true);
+  });
+});
+
 describe('ô nhập nhiều bộ số', () => {
   it('đọc mỗi bộ một dòng, hoặc ngăn bằng chấm phẩy, hoặc gõ liền một mạch', () => {
     const want = { ok: true, value: [1, 2, 7, 2, 3, 4] };
@@ -392,6 +525,14 @@ function randomRaw(spec: VizInputSpec, rand: () => number): Record<string, strin
       const r = rand();
       return r < 0.2 ? minLen : r < 0.5 ? maxLen : int(minLen, maxLen);
     };
+    if (f.kind === 'text-list') {
+      const all = [...f.alphabet.chars];
+      const pool = narrow ? all.slice(0, 2) : all;
+      const word = () =>
+        Array.from({ length: int(f.itemMinLength ?? 1, f.itemMaxLength) }, () => pool[int(0, pool.length - 1)]).join('');
+      raw[f.id] = Array.from({ length: pickLen(f.minLength, f.maxLength) }, word).join(' ');
+      continue;
+    }
     if (f.kind === 'text') {
       // Bảng chữ cái hẹp (2 hoặc 3 ký tự) ở phần lớn lượt để có nhiều ký tự trùng nhau.
       const all = [...f.alphabet.chars];
@@ -485,6 +626,60 @@ function predictAnswerIssues(steps: readonly TraceStep[]): string[] {
   return issues;
 }
 
+/** Băm FNV-1a 32 bit của một chuỗi, viết dạng 8 chữ số hex. */
+function fnv1a(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/**
+ * Bản tóm tắt cố định của trace mẫu (không truyền `input`), chụp từ nhánh dev
+ * TRƯỚC khi bảy mô phỏng này nhận dữ liệu riêng. `hash` băm toàn bộ trace nên
+ * lệch một chữ trong lời dẫn mẫu cũng bị bắt; `steps` và `answers` để khi test đỏ
+ * thì thấy ngay lệch ở đâu. Chỉ cập nhật khi cố ý đổi nội dung mô phỏng mẫu.
+ */
+const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: string[] }> = {
+  'kmp': {
+    steps: 39,
+    hash: '29f64e7a',
+    answers: ['2', '0', '2', '3'],
+  },
+  'lcs-edit-distance': {
+    steps: 52,
+    hash: 'd735d993',
+    answers: ['1', '2', 'Lên ô trên (i--)', "Chéo lên, thêm 'A' vào res"],
+  },
+  'heap': {
+    steps: 50,
+    hash: '28fe4935',
+    answers: ['Đổi chỗ 9 với cha h[1]', 'Dừng: cha ≥ 8', 'lá cuối h[6] = 2', '2', 'Dừng (break)'],
+  },
+  'prefix-sums': {
+    steps: 37,
+    hash: 'a6c09b66',
+    answers: ['8', '6', '21', '35', '58'],
+  },
+  'arrays-2d': {
+    steps: 23,
+    hash: '30a3fbef',
+    answers: ['0', '16', '1'],
+  },
+  'interval-dp': {
+    steps: 37,
+    hash: '09e4c52b',
+    answers: ['12', '11', 'dp[1][2] + dp[3][4]', '34'],
+  },
+  'monotonic-queue': {
+    steps: 56,
+    hash: 'aa271536',
+    answers: ['Đúng (4 ≥ 2): sắp bật 0 khỏi cuối', 'Dừng bật cuối, giữ chỉ số 1', 'Bật chỉ số 1 khỏi đầu deque', 'Không bật, giữ chỉ số 3 ở đầu'],
+  },
+};
+
 /** Chạy mô phỏng với chuỗi nhập cho trước (phải hợp lệ). */
 function runWith(viz: AlgorithmVisualization, raw: Record<string, string>): TraceStep[] {
   const spec = viz.input as VizInputSpec;
@@ -506,6 +701,21 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     const ids = [...vizs.values()].filter((v) => v.input).map((v) => v.id).sort();
     expect(ids).toEqual(WITH_INPUT);
   });
+
+  for (const [id, want] of Object.entries(SAMPLE_TRACE)) {
+    it(`${id}: không truyền input thì trace mẫu giữ nguyên`, () => {
+      const viz = vizs.get(id) as AlgorithmVisualization;
+      const steps = viz.buildTrace();
+      const answers = steps.flatMap((s) => (s.predict ? [s.predict.choices[s.predict.answer]] : []));
+      expect({ steps: steps.length, answers }).toEqual({ steps: want.steps, answers: want.answers });
+      expect(fnv1a(JSON.stringify(steps))).toBe(want.hash);
+      // Truyền đúng dữ liệu mẫu qua ô nhập cũng phải ra cùng trace. Riêng prefix-sums
+      // thì không: bài mẫu chạy nhiều truy vấn, còn ô nhập chỉ nhận một truy vấn.
+      if (id === 'prefix-sums') return;
+      const spec = viz.input as VizInputSpec;
+      expect(viz.buildTrace(defaultValues(spec))).toEqual(steps);
+    });
+  }
 
   it('knapsack: w và v lệch số lượng thì cả hai ô đều báo lỗi, không nhắc dấu trừ', () => {
     const spec = vizs.get('knapsack')?.input as VizInputSpec;
@@ -542,6 +752,11 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
       /Mẫu p \(3 ký tự\) phải không dài hơn văn bản t \(2 ký tự\)/,
     );
     expect(validateInput(spec, { t: 'a b', p: 'a' }).errors.t).toMatch(/dấu cách/);
+    // Ký tự cuối không khớp: lời dẫn không được nhắc tới chỉ số nằm ngoài văn bản.
+    const miss = runWith(viz, { t: 'ab', p: 'a' });
+    expect(miss.some((s) => /Sang i = 2/.test(s.description))).toBe(false);
+    expect(miss.some((s) => /Đã hết văn bản/.test(s.description))).toBe(true);
+    expect(runWith(viz, { t: 'ab', p: 'a' })[1].description).toMatch(/Mẫu chỉ có một ký tự/);
   });
 
   it('lcs-edit-distance: độ dài và xâu con chung đúng, kể cả khi không có ký tự chung', () => {
@@ -594,6 +809,9 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     expect(mins('5 5 4 6 7', '2')).toEqual(['5', '4', '4', '6']);
     const spec = viz.input as VizInputSpec;
     expect(validateInput(spec, { a: '1 2', k: '3' }).errors.k).toMatch(/k phải ≤ n = 2/);
+    expect(validateInput(spec, { a: '1 100', k: '1' }).errors.a).toBe(
+      'Số thứ 2 (100) nằm ngoài khoảng cho phép từ 0 đến 99. Vì mỗi ô của bảng chỉ vừa hai chữ số.',
+    );
   });
 
   it('arrays-2d: tổng từng hàng và hàng lớn nhất đúng, code in đúng bảng đã nhập', () => {
