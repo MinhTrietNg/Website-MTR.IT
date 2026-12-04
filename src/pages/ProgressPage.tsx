@@ -56,8 +56,9 @@ export default function ProgressPage() {
   const doneOf = useAllProgress();
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
-  const deck = useReviewDeck(store, version);
-  const dueCount = deck ? dueItems(deck, Date.now()).length : null;
+  const review = useReviewDeck(store, version);
+  const dueCount =
+    review.status === 'ready' ? dueItems(review.deck, Date.now()).length : null;
 
   useEffect(() => {
     // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.

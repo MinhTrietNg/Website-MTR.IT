@@ -7,7 +7,9 @@ import type { QuizQuestion } from '@/content/practice-types';
 import { quizMistakeId, quizMistakeNote, recordQuizMistake } from '@/lib/quiz';
 import {
   CORRECT_FIRST_DELAY_DAYS,
+  CORRECT_FIRST_STREAK,
   SESSION_LIMIT,
+  allowedGrades,
   buildDeck,
   daysUntil,
   describeDue,
@@ -17,6 +19,7 @@ import {
   parseQuizMistakeId,
   quizTopicsToLoad,
   reviewCardId,
+  sameDueForAll,
   saveGrade,
   sessionItems,
   type ReviewItem,
@@ -144,15 +147,19 @@ describe('buildDeck', () => {
 
     const deck = deckOf(store);
     expect(deck).toHaveLength(4);
-    expect(deck.every((d) => d.isNew && d.card.streak === 0)).toBe(true);
+    expect(deck.every((d) => d.isNew)).toBe(true);
 
     const wrong = byId(deck, questionCard(0));
     expect(wrong.kind === 'question' && wrong.wrong).toBe(true);
-    expect(wrong.card.dueAt).toBe(at(0));
+    expect(wrong.card).toMatchObject({ dueAt: at(0), intervalDays: 0, streak: 0 });
 
     const right = byId(deck, questionCard(1));
     expect(right.kind === 'question' && right.wrong).toBe(false);
-    expect(right.card.dueAt).toBe(at(0) + CORRECT_FIRST_DELAY_DAYS * DAY_MS);
+    expect(right.card).toMatchObject({
+      dueAt: at(0) + CORRECT_FIRST_DELAY_DAYS * DAY_MS,
+      intervalDays: CORRECT_FIRST_DELAY_DAYS,
+      streak: CORRECT_FIRST_STREAK,
+    });
 
     const own = byId(deck, reviewCardId({ kind: 'mistake', mistakeId: m.id }));
     expect(own.kind).toBe('mistake');
@@ -295,7 +302,7 @@ describe('lịch ôn qua nhiều buổi', () => {
     const review = (day: number, grade: ReviewGrade) => {
       ctx.set(at(day));
       const item = byId(deckOf(ctx.store), cardId);
-      return saveGrade(ctx.store, item, grade, at(day));
+      return saveGrade(ctx.store, item, grade, at(day)).card;
     };
     return { ...ctx, cardId, review };
   }
@@ -365,13 +372,76 @@ describe('lịch ôn qua nhiều buổi', () => {
   it('không có kho hoặc kho ném lỗi: vẫn trả lịch đã tính', () => {
     const { store } = setup();
     const item = deckOf(store)[0];
-    expect(saveGrade(null, item, 'good', at(0)).intervalDays).toBe(1);
+    const none = saveGrade(null, item, 'good', at(0));
+    expect(none.saved).toBe(false);
+    expect(none.card.intervalDays).toBe(1);
     const broken = {
       put: () => {
         throw new Error('đầy');
       },
     };
-    expect(saveGrade(broken, item, 'forgot', at(0)).dueAt).toBe(at(0) + DAY_MS);
+    const failed = saveGrade(broken, item, 'forgot', at(0));
+    expect(failed.saved).toBe(false);
+    expect(failed.card.dueAt).toBe(at(0) + DAY_MS);
+    // Kho chỉ giữ được trong bộ nhớ (trình duyệt chặn lưu): coi như chưa lưu.
+    const memory = { mode: 'memory' as const, put: () => undefined };
+    expect(saveGrade(memory, item, 'good', at(0)).saved).toBe(false);
+    // Ghi được thì báo đã lưu, và lịch nằm trong kho.
+    expect(saveGrade(store, item, 'good', at(0)).saved).toBe(true);
+    expect(store.get('reviewCards', item.cardId)?.streak).toBe(1);
+  });
+});
+
+describe('câu làm đúng ở trang chủ đề', () => {
+  function setup() {
+    const ctx = newStore(at(0));
+    ctx.store.put('quizResults', 'graph/bfs', quizResult(at(0), Q.length));
+    const cardId = questionCard(0);
+    const review = (day: number, grade: ReviewGrade) => {
+      ctx.set(at(day));
+      return saveGrade(ctx.store, byId(deckOf(ctx.store), cardId), grade, at(day)).card;
+    };
+    return { ...ctx, cardId, review };
+  }
+
+  it('chờ 3 ngày rồi nhớ rõ: khoảng ôn đi tiếp 7, 16, 35, không lùi về 1', () => {
+    const { store, review } = setup();
+    expect(dueItems(deckOf(store), at(CORRECT_FIRST_DELAY_DAYS - 1))).toEqual([]);
+    let day = CORRECT_FIRST_DELAY_DAYS;
+    const seen: number[] = [CORRECT_FIRST_DELAY_DAYS];
+    for (let i = 0; i < 4; i += 1) {
+      const card = review(day, 'good');
+      // Mỗi lần nhớ rõ, khoảng ôn không được ngắn hơn lần trước.
+      expect(card.intervalDays).toBeGreaterThanOrEqual(seen[seen.length - 1]);
+      seen.push(card.intervalDays);
+      day += card.intervalDays;
+    }
+    expect(seen).toEqual([3, 7, 16, 35, 35]);
+  });
+
+  it('hơi nhớ ở lần ôn đầu giữ 3 ngày, quên về 1 ngày', () => {
+    expect(setup().review(3, 'hazy')).toMatchObject({ intervalDays: 3, streak: 2 });
+    expect(setup().review(3, 'forgot')).toMatchObject({ intervalDays: 1, streak: 0 });
+  });
+
+  it('bậc khởi đầu khớp dãy khoảng ôn', () => {
+    expect(REVIEW_LADDER_DAYS[CORRECT_FIRST_STREAK - 1]).toBe(CORRECT_FIRST_DELAY_DAYS);
+  });
+});
+
+describe('allowedGrades / sameDueForAll', () => {
+  it('vừa trả lời sai thì không được chọn nhớ rõ', () => {
+    expect(allowedGrades(false)).toEqual(['forgot', 'hazy', 'good']);
+    expect(allowedGrades(true)).toEqual(['forgot', 'hazy']);
+  });
+
+  it('thẻ chưa có bậc: mức nào cũng hẹn ngày mai; thẻ đã có bậc thì khác nhau', () => {
+    const ref = { kind: 'mistake', mistakeId: 'm' } as const;
+    const fresh = { ref, dueAt: at(0), intervalDays: 0, streak: 0 };
+    expect(sameDueForAll(fresh, allowedGrades(false), at(0))).toBe(true);
+    const standing = { ref, dueAt: at(0), intervalDays: 3, streak: 2 };
+    expect(sameDueForAll(standing, allowedGrades(false), at(0))).toBe(false);
+    expect(sameDueForAll(standing, ['hazy'], at(0))).toBe(true);
   });
 });
 

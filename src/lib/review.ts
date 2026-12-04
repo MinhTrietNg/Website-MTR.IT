@@ -5,11 +5,19 @@
  * Thẻ không chứa nội dung: nó chỉ trỏ tới một mục sổ lỗi hoặc một câu hỏi đã
  * có. Nguồn bị xóa thì thẻ không còn được dựng, dù lịch cũ vẫn nằm trong kho.
  * Mọi hàm nhận thời điểm hiện tại làm tham số để test được trong Node.
+ *
+ * Notes
+ * -----
+ * "Hôm nay" và số ngày tới hạn đếm theo ngày lịch của giờ máy. Đổi múi giờ
+ * hoặc chỉnh lùi đồng hồ có thể dịch một hạn đi một ngày; chấp nhận được vì
+ * người học dùng một múi giờ và không có giờ mùa hè.
  */
 import type { QuizQuestion } from '@/content/practice-types';
 import { QUIZ_MISTAKE_PREFIX, quizMistakeId, quizMistakeNote } from '@/lib/quiz';
 import {
   DAY_MS,
+  REVIEW_GRADES,
+  REVIEW_LADDER_DAYS,
   gradeCard,
   type Collection,
   type CollectionMap,
@@ -26,8 +34,19 @@ import {
 /** Số thẻ tối đa của một buổi ôn. */
 export const SESSION_LIMIT = 20;
 
-/** Câu hỏi em đã làm đúng: lần ôn đầu sau chừng này ngày kể từ lần làm. */
+/**
+ * Câu hỏi em đã làm đúng: lần ôn đầu sau chừng này ngày kể từ lần làm. Phải là
+ * một bậc của `REVIEW_LADDER_DAYS`, vì thẻ được coi như đang đứng ở bậc đó.
+ */
 export const CORRECT_FIRST_DELAY_DAYS = 3;
+
+/**
+ * Chuỗi đúng khởi đầu của thẻ câu làm đúng: lần làm đúng ở trang chủ đề được
+ * tính như đã leo tới bậc `CORRECT_FIRST_DELAY_DAYS`. Nhờ vậy "Nhớ rõ" ở lần
+ * ôn đầu đi tiếp lên bậc kế (7 ngày) chứ không lùi về 1 ngày.
+ */
+export const CORRECT_FIRST_STREAK =
+  Math.max(0, REVIEW_LADDER_DAYS.indexOf(CORRECT_FIRST_DELAY_DAYS)) + 1;
 
 /** Nhãn ba mức tự đánh giá. */
 export const GRADE_LABELS: Readonly<Record<ReviewGrade, string>> = {
@@ -147,11 +166,15 @@ function sameRef(a: ReviewRef, b: ReviewRef): boolean {
   return false;
 }
 
-/** Lịch đã lưu của thẻ, hoặc lịch khởi đầu đến hạn tại `firstDueAt`. */
+/**
+ * Lịch đã lưu của thẻ, hoặc lịch khởi đầu đến hạn tại `firstDueAt`. `standing`
+ * là bậc thẻ mới đang đứng (mặc định chưa có bậc nào).
+ */
 function cardFor(
   cards: Collection<ReviewCard>,
   ref: ReviewRef,
   firstDueAt: number,
+  standing: { intervalDays: number; streak: number } = { intervalDays: 0, streak: 0 },
 ): { cardId: string; card: ReviewCard; isNew: boolean } {
   const cardId = reviewCardId(ref);
   const rec = Object.prototype.hasOwnProperty.call(cards, cardId)
@@ -160,8 +183,7 @@ function cardFor(
   if (rec && !rec.deleted && sameRef(rec.data.ref, ref)) {
     return { cardId, card: rec.data, isNew: false };
   }
-  const card: ReviewCard = { ref, dueAt: firstDueAt, intervalDays: 0, streak: 0 };
-  return { cardId, card, isNew: true };
+  return { cardId, card: { ref, dueAt: firstDueAt, ...standing }, isNew: true };
 }
 
 /**
@@ -169,7 +191,8 @@ function cardFor(
  *
  * - Mỗi câu hỏi của chủ đề đã làm là một thẻ. Câu đang nằm trong sổ lỗi đến
  *   hạn ngay từ lúc ghi lỗi; câu làm đúng đến hạn lần đầu sau
- *   `CORRECT_FIRST_DELAY_DAYS` ngày kể từ lần làm gần nhất.
+ *   `CORRECT_FIRST_DELAY_DAYS` ngày kể từ lần làm gần nhất và đứng sẵn ở bậc
+ *   đó của dãy khoảng ôn.
  * - Mỗi mục sổ lỗi có ghi chú là một thẻ, đến hạn ngay từ lúc tạo. Mục sinh
  *   từ câu hỏi còn tìm thấy câu đó thì gộp vào thẻ câu hỏi (không trùng thẻ).
  * - Lịch trong kho mà nguồn đã mất (mục sổ lỗi bị xóa, câu hỏi bị gỡ) không
@@ -199,10 +222,12 @@ export function buildDeck(sources: ReviewSources): ReviewItem[] {
       // Chủ đề chưa làm xong lượt nào: chỉ các câu đã ghi sổ lỗi mới thành thẻ.
       if (!mistake && attemptedAt === undefined) continue;
       const ref: ReviewRef = { kind: 'question', questionId };
-      const firstDueAt = mistake
-        ? mistake.data.createdAt
-        : (attemptedAt ?? 0) + CORRECT_FIRST_DELAY_DAYS * DAY_MS;
-      const base = cardFor(cards, ref, firstDueAt);
+      const base = mistake
+        ? cardFor(cards, ref, mistake.data.createdAt)
+        : cardFor(cards, ref, (attemptedAt ?? 0) + CORRECT_FIRST_DELAY_DAYS * DAY_MS, {
+            intervalDays: CORRECT_FIRST_DELAY_DAYS,
+            streak: CORRECT_FIRST_STREAK,
+          });
       if (out.has(base.cardId)) continue;
       const item: QuestionItem = {
         kind: 'question',
@@ -304,10 +329,40 @@ export function describeDue(dueAt: number, now: number): string {
   return `sau ${days} ngày`;
 }
 
+/* ---------- Tự đánh giá ---------- */
+
+/**
+ * Các mức được chọn cho một thẻ.
+ *
+ * Parameters
+ * ----------
+ * answeredWrong : bool
+ *     Vừa trả lời sai câu trắc nghiệm của thẻ. Khi đó kết quả đã khách quan
+ *     nên không cho chọn "Nhớ rõ".
+ */
+export function allowedGrades(answeredWrong: boolean): readonly ReviewGrade[] {
+  return answeredWrong ? REVIEW_GRADES.filter((g) => g !== 'good') : REVIEW_GRADES;
+}
+
+/**
+ * Mọi mức trong `grades` đều hẹn cùng một ngày (ví dụ thẻ chưa có bậc: mức
+ * nào cũng ngày mai). Giao diện dùng để nói rõ lựa chọn khác nhau ở chỗ nào.
+ */
+export function sameDueForAll(
+  card: ReviewCard,
+  grades: readonly ReviewGrade[],
+  now: number,
+): boolean {
+  const days = grades.map((g) => daysUntil(gradeCard(card, g, now).dueAt, now));
+  return days.every((d) => d === days[0]);
+}
+
 /* ---------- Ghi lịch ---------- */
 
 /** Phần của `LocalStore` mà việc ghi lịch dùng (để test thay bằng kho giả). */
 export interface ReviewStoreLike {
+  /** `memory` khi kho không ghi được xuống bộ lưu trữ thật (bị chặn, đã đầy). */
+  readonly mode?: 'persistent' | 'memory';
   put(name: 'reviewCards', id: string, data: CollectionMap['reviewCards']): unknown;
 }
 
@@ -316,21 +371,25 @@ export interface ReviewStoreLike {
  *
  * Returns
  * -------
- * ReviewCard
- *     Lịch mới. Ghi thất bại (không có kho, hết chỗ) vẫn trả lịch đã tính để
- *     buổi ôn đi tiếp; chỉ là lần sau thẻ sẽ đến hạn lại.
+ * card : ReviewCard
+ *     Lịch mới, luôn được tính để buổi ôn đi tiếp.
+ * saved : bool
+ *     `false` khi không có kho, ghi ném lỗi (lược đồ mới hơn), hoặc kho chỉ
+ *     giữ được trong bộ nhớ (trình duyệt chặn lưu, hết chỗ): lịch sẽ mất khi
+ *     đóng trang và thẻ đến hạn lại; giao diện phải báo cho người học.
  */
 export function saveGrade(
   store: ReviewStoreLike | null,
   item: ReviewItem,
   grade: ReviewGrade,
   now: number,
-): ReviewCard {
-  const next = gradeCard(item.card, grade, now);
+): { card: ReviewCard; saved: boolean } {
+  const card = gradeCard(item.card, grade, now);
+  if (!store) return { card, saved: false };
   try {
-    store?.put('reviewCards', item.cardId, next);
+    store.put('reviewCards', item.cardId, card);
+    return { card, saved: store.mode !== 'memory' };
   } catch {
-    // Không lưu được thì bỏ qua: không chặn buổi ôn.
+    return { card, saved: false };
   }
-  return next;
 }

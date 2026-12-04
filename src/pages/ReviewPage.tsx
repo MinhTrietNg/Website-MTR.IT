@@ -56,31 +56,43 @@ interface SessionProps {
   items: ReviewItem[];
   store: LocalStore | null;
   index: TopicIndex;
-  onFinish: (counts: Counts) => void;
-  onStop: (counts: Counts) => void;
+  /** Buổi ôn kết thúc (hết thẻ hoặc bấm dừng); `unsaved` là số thẻ không lưu được lịch. */
+  onEnd: (counts: Counts, unsaved: number) => void;
 }
 
+const UNSAVED_WARNING =
+  'Không lưu được lịch ôn xuống máy này (bộ nhớ trình duyệt bị chặn hoặc đã đầy).';
+
 /** Một buổi ôn: đi lần lượt qua các thẻ đã chốt lúc bắt đầu. */
-function ReviewSession({ items, store, index, onFinish, onStop }: SessionProps) {
+function ReviewSession({ items, store, index, onEnd }: SessionProps) {
   const [pos, setPos] = useState(0);
   const [counts, setCounts] = useState<Counts>(NO_COUNTS);
+  const [unsaved, setUnsaved] = useState(0);
   const item = items[pos];
 
   const onGrade = useCallback(
     (grade: ReviewGrade) => {
       if (!item) return;
-      saveGrade(store, item, grade, Date.now());
+      const { saved } = saveGrade(store, item, grade, Date.now());
+      const lost = unsaved + (saved ? 0 : 1);
       const next = { ...counts, [grade]: counts[grade] + 1 };
+      setUnsaved(lost);
       setCounts(next);
-      if (pos + 1 >= items.length) onFinish(next);
+      if (pos + 1 >= items.length) onEnd(next, lost);
       else setPos(pos + 1);
     },
-    [item, store, counts, pos, items.length, onFinish],
+    [item, store, counts, unsaved, pos, items.length, onEnd],
   );
 
   if (!item) return null;
   return (
     <div className="rv-session">
+      {unsaved > 0 && (
+        <p className="pp-warn" role="alert">
+          {UNSAVED_WARNING} Em vẫn ôn tiếp được, nhưng {unsaved} thẻ vừa chấm sẽ đến hạn
+          lại sau khi đóng trang.
+        </p>
+      )}
       <ReviewCardView
         key={item.cardId}
         item={item}
@@ -91,7 +103,7 @@ function ReviewSession({ items, store, index, onFinish, onStop }: SessionProps) 
         onGrade={onGrade}
       />
       <div className="pp-actions">
-        <button type="button" className="pp-btn pp-btn--link" onClick={() => onStop(counts)}>
+        <button type="button" className="pp-btn pp-btn--link" onClick={() => onEnd(counts, unsaved)}>
           Dừng buổi ôn
         </button>
       </div>
@@ -115,8 +127,17 @@ function HowItWorks() {
           {REVIEW_LADDER_DAYS.join(' → ')} ngày.
         </li>
         <li>
-          <strong>{GRADE_LABELS.hazy}</strong>: giữ nguyên khoảng đang có (thẻ mới:
-          ngày mai ôn lại).
+          <strong>{GRADE_LABELS.hazy}</strong>: giữ nguyên khoảng đang có.
+        </li>
+        <li>
+          Lần ôn đầu của một mục sổ lỗi hay một câu từng sai, mức nào cũng hẹn ngày
+          mai; lựa chọn của em quyết định các lần sau: {GRADE_LABELS.good} thì lần kế
+          giãn ra 3 ngày, hai mức kia thì vẫn 1 ngày.
+        </li>
+        <li>
+          Câu em làm đúng đứng sẵn ở bậc {CORRECT_FIRST_DELAY_DAYS} ngày, nên{' '}
+          {GRADE_LABELS.good} ở lần ôn đầu sẽ giãn tiếp lên 7 ngày. Vừa trả lời sai một
+          câu thì chỉ chọn được {GRADE_LABELS.forgot} hoặc {GRADE_LABELS.hazy}.
         </li>
         <li>
           <strong>{GRADE_LABELS.forgot}</strong>: ngày mai ôn lại và leo lại từ đầu.
@@ -139,11 +160,13 @@ export default function ReviewPage() {
   const index = useMemo(() => getTopicIndex(), []);
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
-  const deck = useReviewDeck(store, version);
+  const state = useReviewDeck(store, version);
+  const deck = state.status === 'ready' ? state.deck : undefined;
   const [session, setSession] = useState<{ id: number; items: ReviewItem[] } | null>(
     null,
   );
   const [result, setResult] = useState<Counts | null>(null);
+  const [unsaved, setUnsaved] = useState(0);
   const statusRef = useRef<HTMLHeadingElement>(null);
   const ended = useRef(false);
 
@@ -161,8 +184,18 @@ export default function ReviewPage() {
     const onStorage = (e: StorageEvent) => {
       if (e.key === null || e.key.startsWith('mtr.store.')) refresh();
     };
+    // Quay lại tab (có thể đã sang ngày mới): tính lại "hôm nay".
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [refresh]);
 
   // Buổi ôn vừa đóng: thẻ biến mất nên đưa tiêu điểm tới phần kết quả.
@@ -180,10 +213,12 @@ export default function ReviewPage() {
     const items = sessionItems(deck, Date.now());
     if (items.length === 0) return;
     setResult(null);
+    setUnsaved(0);
     setSession((s) => ({ id: (s?.id ?? 0) + 1, items }));
   };
 
-  const end = (counts: Counts) => {
+  const end = (counts: Counts, lost: number) => {
+    setUnsaved(lost);
     ended.current = true;
     const graded = REVIEW_GRADES.reduce((n, g) => n + counts[g], 0);
     setResult(graded > 0 ? counts : null);
@@ -206,9 +241,25 @@ export default function ReviewPage() {
         items={session.items}
         store={store}
         index={index}
-        onFinish={end}
-        onStop={end}
+        onEnd={end}
       />
+    );
+  } else if (state.status === 'error') {
+    body = (
+      <section className="rv-panel" aria-labelledby="rv-error">
+        <h2 id="rv-error" className="pp-h2">
+          Chưa tải được câu hỏi
+        </h2>
+        <p className="pp-lead">
+          Thẻ ôn cần nội dung câu hỏi cuối bài nhưng tải không thành công (có thể do
+          mất mạng). Lịch ôn của em vẫn nguyên.
+        </p>
+        <div className="rv-links">
+          <button type="button" className="pp-btn pp-btn--primary" onClick={state.retry}>
+            Thử lại
+          </button>
+        </div>
+      </section>
     );
   } else if (deck === undefined) {
     body = (
@@ -245,8 +296,14 @@ export default function ReviewPage() {
               ? `Hôm nay có ${due.length} thẻ đến hạn`
               : 'Hôm nay không còn thẻ nào đến hạn'}
         </h2>
+        {result && unsaved > 0 && (
+          <p className="pp-warn" role="alert">
+            {UNSAVED_WARNING} {unsaved} thẻ vừa chấm sẽ đến hạn lại sau khi đóng
+            trang.
+          </p>
+        )}
         {result && (
-          <dl className="pp-stats">
+          <dl className="pp-stats rv-stats">
             {[...REVIEW_GRADES].reverse().map((g) => (
               <div key={g} className="pp-stat">
                 <dt>{GRADE_LABELS[g]}</dt>

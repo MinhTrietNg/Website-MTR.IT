@@ -11,12 +11,14 @@ import {
 } from '@/lib/quiz';
 import {
   GRADE_LABELS,
+  allowedGrades,
   describeDue,
+  sameDueForAll,
   type MistakeItem,
   type QuestionItem,
   type ReviewItem,
 } from '@/lib/review';
-import { REVIEW_GRADES, gradeCard, type ReviewGrade } from '@/lib/store';
+import { gradeCard, type ReviewGrade } from '@/lib/store';
 import '@/components/topic/TopicQuiz.css';
 import './ReviewCardView.css';
 
@@ -46,17 +48,20 @@ type NoteKey = keyof typeof CHOICE_NOTE;
 interface GradeBarProps {
   item: ReviewItem;
   now: number;
-  /** Gợi ý thêm phía trên các nút (ví dụ khi vừa trả lời sai). */
-  hint?: string;
+  /** Vừa trả lời sai câu trắc nghiệm của thẻ: không cho chọn "Nhớ rõ". */
+  answeredWrong?: boolean;
   onGrade: (grade: ReviewGrade) => void;
 }
 
 /**
- * Ba nút tự đánh giá, mỗi nút ghi rõ lần ôn kế. Phím 1, 2, 3 chọn nhanh. Khi
- * hiện ra, tiêu điểm chuyển tới câu hỏi của nhóm để bàn phím đi tiếp từ đây.
+ * Các nút tự đánh giá, mỗi nút ghi rõ lần ôn kế. Phím số theo thứ tự nút chọn
+ * nhanh. Khi hiện ra, tiêu điểm chuyển tới câu hỏi của nhóm để bàn phím đi
+ * tiếp từ đây.
  */
-function GradeBar({ item, now, hint, onGrade }: GradeBarProps) {
+function GradeBar({ item, now, answeredWrong = false, onGrade }: GradeBarProps) {
   const uid = useId();
+  const grades = allowedGrades(answeredWrong);
+  const sameDue = sameDueForAll(item.card, grades, now);
   const headRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -69,23 +74,33 @@ function GradeBar({ item, now, hint, onGrade }: GradeBarProps) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'TEXTAREA' || tag === 'SELECT') return;
-      const grade = REVIEW_GRADES[Number(e.key) - 1];
+      const grade = grades[Number(e.key) - 1];
       if (!grade) return;
       e.preventDefault();
       onGrade(grade);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onGrade]);
+  }, [onGrade, grades]);
 
   return (
     <div className="rv-grade" role="group" aria-labelledby={`${uid}-q`}>
       <p id={`${uid}-q`} ref={headRef} tabIndex={-1} className="rv-grade__q">
         Em nhớ thẻ này đến đâu?
       </p>
-      {hint && <p className="rv-grade__hint">{hint}</p>}
-      <div className="rv-grade__btns">
-        {REVIEW_GRADES.map((g, k) => (
+      {answeredWrong && (
+        <p className="rv-grade__hint">
+          Em vừa trả lời sai nên chưa chọn được “{GRADE_LABELS.good}”.
+        </p>
+      )}
+      {sameDue && grades.length > 1 && (
+        <p className="rv-grade__hint">
+          Lần này mức nào cũng hẹn {describeDue(gradeCard(item.card, grades[0], now).dueAt, now)};
+          lựa chọn của em quyết định lần sau nữa.
+        </p>
+      )}
+      <div className="rv-grade__btns" data-count={grades.length}>
+        {grades.map((g, k) => (
           <button
             key={g}
             type="button"
@@ -194,7 +209,7 @@ function QuestionFace({ item, step, topic, now, onGrade }: FaceProps<QuestionIte
         <GradeBar
           item={item}
           now={now}
-          hint={right ? undefined : 'Em vừa trả lời sai: nên chọn “Quên” để mai gặp lại câu này.'}
+          answeredWrong={!right}
           onGrade={onGrade}
         />
       ) : (
