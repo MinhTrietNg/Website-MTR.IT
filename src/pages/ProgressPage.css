@@ -430,6 +430,70 @@
   color: var(--text);
 }
 
+/* ---------- Nối handle Codeforces ---------- */
+.pp-cf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pp-cf__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pp-cf__form .pp-field {
+  max-width: 24rem;
+}
+
+.pp-solved {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-solved__item {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-4) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.pp-solved__link,
+.pp-solved__name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pp-solved__link {
+  color: var(--accent);
+}
+
+.pp-solved__meta {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.pp-solved__meta a {
+  display: inline-block;
+  padding-block: var(--space-2);
+  color: var(--accent);
+}
+
 /* ---------- Sao lưu ---------- */
 .pp-backup {
   display: flex;
@@ -445,5 +509,9 @@
 
   .pp-actions .pp-btn {
     flex: 1 1 auto;
+  }
+
+  .pp-cf__actions {
+    flex: 1 1 100%;
   }
 }
