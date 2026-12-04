@@ -165,8 +165,8 @@ export interface AlgorithmVisualization {
   graph: VizGraph;
   legend?: LegendItem[];
   /**
-   * Cho học sinh nhập dữ liệu riêng (chỉ mô phỏng dạng mảng/bảng). Bỏ trống thì
-   * player không hiện nút "Dữ liệu của em".
+   * Cho học sinh nhập dữ liệu riêng. Bỏ trống thì player không hiện nút "Dữ liệu
+   * của em". Cách khai báo từng kiểu ô: xem `VizInputField`.
    */
   input?: VizInputSpec;
   /**
@@ -182,32 +182,207 @@ export interface AlgorithmVisualization {
   buildTrace: (input?: VizInputValues) => TraceStep[];
 }
 
-/** Giá trị của một ô nhập: một số nguyên hoặc một dãy số nguyên. */
-export type VizInputValue = number | number[];
+/**
+ * Giá trị của một ô nhập, theo `kind` của ô: `int` → number, `int-list` →
+ * number[], `text` → string, `text-list` → string gồm các xâu nối bằng một dấu
+ * cách (tách lại bằng `inputWords` hoặc `toWords`), `int-tuples` → number[]
+ * gồm mọi bộ nối liền nhau (tách lại bằng `inputTuples` hoặc `toTuples`).
+ *
+ * Hai kiểu sau cố ý không dùng mảng lồng hay mảng xâu: mọi giá trị dạng mảng
+ * đều là number[], nên `Array.isArray(v.a)` trong `check` luôn cho number[].
+ */
+export type VizInputValue = number | number[] | string;
 /** Dữ liệu học sinh nhập, theo `VizInputField.id`. */
 export type VizInputValues = Record<string, VizInputValue>;
 
-/** Một ô nhập dữ liệu của mô phỏng. */
-export interface VizInputField {
+/** Phần chung của mọi kiểu ô nhập. */
+interface VizInputFieldBase {
   id: string;
   /** Nhãn hiển thị cạnh ô, ví dụ "Mảng a (đã sắp tăng dần)". */
   label: string;
-  kind: 'int' | 'int-list';
-  /** Dữ liệu mẫu đang dùng khi không nhập gì (khớp hằng số trong file mô phỏng). */
-  default: VizInputValue;
+  /** Gợi ý ngắn dưới ô, ví dụ "3 đến 12 số, cách nhau bằng dấu cách hoặc dấu phẩy". */
+  hint?: string;
+}
+
+/** Khoảng giá trị của một số, dùng chung cho các kiểu ô chứa số. */
+interface VizIntRange {
   /** Khoảng giá trị cho phép của mỗi số (gồm cả hai đầu). */
   min: number;
   max: number;
   /** Lý do của khoảng giá trị, nối sau lời báo lỗi, ví dụ "vì code chỉ đúng khi mọi a[i] > 0". */
   rangeWhy?: string;
-  /** Độ dài cho phép của dãy (chỉ với `int-list`); giữ cảnh không vỡ. */
+}
+
+/** Ô một số nguyên. Đọc trong `buildTrace` bằng `inputInt`. */
+export interface VizIntField extends VizInputFieldBase, VizIntRange {
+  kind: 'int';
+  /** Dữ liệu mẫu đang dùng khi không nhập gì (khớp hằng số trong file mô phỏng). */
+  default: number;
+}
+
+/** Ô một dãy số nguyên. Đọc trong `buildTrace` bằng `inputList`. */
+export interface VizIntListField extends VizInputFieldBase, VizIntRange {
+  kind: 'int-list';
+  default: number[];
+  /**
+   * Số phần tử cho phép; giữ cảnh không vỡ. Hai số bằng nhau: đúng chừng đó số.
+   * Mặc định `minLength` là 1; khai `minLength: 0` thì để trống ô là hợp lệ (dãy
+   * rỗng). Bỏ `maxLength` thì không có trần (lời báo ghi "ít nhất n").
+   */
   minLength?: number;
   maxLength?: number;
+  /** Lý do của giới hạn số phần tử, ví dụ "vì code khai báo đúng 4 biến"; mặc định "để mô phỏng vừa màn hình và không quá dài". */
+  lengthWhy?: string;
   /** Dãy phải sắp không giảm; `why` giải thích vì sao, nối vào lời báo lỗi. */
   sorted?: { why: string };
-  /** Gợi ý ngắn dưới ô, ví dụ "3 đến 12 số, cách nhau bằng dấu cách hoặc dấu phẩy". */
-  hint?: string;
 }
+
+/**
+ * Ô một xâu ký tự. Đọc trong `buildTrace` bằng `inputText`.
+ *
+ * Ví dụ (xâu mẫu của bài so khớp):
+ *
+ *     { id: 'p', label: 'Mẫu p', kind: 'text', default: 'ABAB',
+ *       minLength: 1, maxLength: 10, lengthWhy: 'để bảng vừa màn hình',
+ *       alphabet: TEXT_ALPHABET.alnum }
+ *
+ * Khoảng trắng ở hai đầu bị bỏ; khoảng trắng ở giữa là một ký tự và chỉ hợp lệ
+ * khi `alphabet.chars` có dấu cách. Cần nhiều xâu (danh sách từ, nhiều mẫu) thì
+ * dùng kiểu `text-list`, đừng tự tách một ô `text`.
+ */
+export interface VizTextField extends VizInputFieldBase {
+  kind: 'text';
+  default: string;
+  /** Số ký tự cho phép (gồm cả hai đầu). `minLength: 0` thì để trống ô là hợp lệ (xâu rỗng). */
+  minLength: number;
+  maxLength: number;
+  /** Lý do của giới hạn độ dài, nối sau lời báo lỗi, ví dụ "để bảng không quá 8 hàng". */
+  lengthWhy?: string;
+  /** Bảng chữ cái cho phép; có sẵn vài bảng trong `TEXT_ALPHABET` của customInput. */
+  alphabet: VizAlphabet;
+  /** Đổi xâu sang chữ hoa/chữ thường trước khi kiểm (bài không phân biệt hoa thường). */
+  fold?: 'upper' | 'lower';
+}
+
+/** Bảng chữ cái cho phép của ô `text` và `text-list`. */
+export interface VizAlphabet {
+  /** Mọi ký tự được phép, viết liền, ví dụ "ab" hoặc "()[]". */
+  chars: string;
+  /** Tên bảng chữ cái trong lời báo lỗi, ví dụ "chữ cái thường a–z". */
+  name: string;
+  /** Lý do, nối sau lời báo lỗi, ví dụ "vì mỗi ô bảng chỉ hiện một ký tự". */
+  why?: string;
+}
+
+/**
+ * Ô nhiều xâu ký tự: danh sách từ cho trie, nhiều mẫu cần tìm... Học sinh gõ các
+ * xâu cách nhau bằng dấu cách, dấu phẩy hoặc chấm phẩy (nên bảng chữ cái không
+ * được chứa các dấu đó). Giá trị sau khi kiểm là một xâu gồm các xâu nối bằng
+ * một dấu cách: đọc trong `buildTrace` bằng `inputWords(input, id, mẫu)`, còn
+ * trong `VizInputSpec.check` thì tách bằng `toWords(v.words)`.
+ *
+ * Ví dụ danh sách từ chèn vào trie:
+ *
+ *     { id: 'words', label: 'Các từ chèn vào trie', kind: 'text-list',
+ *       default: ['cat', 'car', 'dog'], noun: 'từ',
+ *       minLength: 1, maxLength: 6, lengthWhy: 'để cây vừa màn hình',
+ *       itemMaxLength: 5, itemLengthWhy: 'vì cây chỉ vẽ tối đa 5 tầng',
+ *       alphabet: TEXT_ALPHABET.lower }
+ *
+ * Ràng buộc giữa các xâu (không trùng nhau, tổng độ dài...) viết trong `check`.
+ */
+export interface VizTextListField extends VizInputFieldBase {
+  kind: 'text-list';
+  /** Dữ liệu mẫu, viết theo từng xâu cho dễ đọc. */
+  default: string[];
+  /** Tên gọi một xâu trong lời báo lỗi: "từ", "mẫu"... Mặc định "từ". */
+  noun?: string;
+  /**
+   * Số xâu cho phép. Mặc định `minLength` là 1; `minLength: 0` thì để trống ô là
+   * hợp lệ. Bỏ `maxLength` thì không có trần.
+   */
+  minLength?: number;
+  maxLength?: number;
+  /** Lý do của giới hạn số xâu; mặc định "để mô phỏng vừa màn hình và không quá dài". */
+  lengthWhy?: string;
+  /** Số ký tự cho phép của mỗi xâu; `itemMinLength` mặc định là 1. */
+  itemMinLength?: number;
+  itemMaxLength: number;
+  /** Lý do của giới hạn độ dài mỗi xâu, nối sau lời báo lỗi. */
+  itemLengthWhy?: string;
+  /** Bảng chữ cái cho phép của mọi xâu (không chứa dấu cách, dấu phẩy, chấm phẩy). */
+  alphabet: VizAlphabet;
+  /** Đổi sang chữ hoa/chữ thường trước khi kiểm. */
+  fold?: 'upper' | 'lower';
+}
+
+/**
+ * Ô nhiều bộ số, mỗi bộ đúng `size` số: danh sách cạnh `u v` (size 2) hoặc
+ * `u v w` (size 3), lưới 2D nhập theo hàng (size = số cột). Ô này hiện thành
+ * vùng nhập nhiều dòng. Giá trị sau khi kiểm là một dãy phẳng (các bộ nối liền
+ * nhau): đọc trong `buildTrace` bằng `inputTuples(input, id, size, mẫu)`, còn
+ * trong `VizInputSpec.check` thì tách bằng `toTuples(v.edges, size)`.
+ *
+ * Học sinh gõ mỗi bộ một dòng (hoặc ngăn các bộ bằng dấu `;`); khi đó bộ nào
+ * thừa thiếu số sẽ bị báo đúng tên. Gõ liền một mạch cũng được: số được chia
+ * lần lượt thành từng bộ và báo lỗi khi bộ cuối chưa đủ. Lưu ý dấu `;` ở ô này
+ * ngăn các BỘ, khác ô `int-list` (ở đó `;` chỉ ngăn các số): trong `hint` nên
+ * ghi rõ "mỗi dòng một cạnh" để học sinh không gõ `1;2;3`.
+ *
+ * Ví dụ danh sách cạnh có trọng số của đồ thị 6 đỉnh:
+ *
+ *     { id: 'edges', label: 'Danh sách cạnh', kind: 'int-tuples', size: 3,
+ *       noun: 'cạnh', default: [[1, 2, 7], [2, 3, 4]],
+ *       min: 1, max: 6, rangeWhy: 'vì đồ thị có 6 đỉnh',
+ *       parts: [{ name: 'u' }, { name: 'v' }, { name: 'w', min: 0, max: 99 }],
+ *       minLength: 1, maxLength: 9 }
+ *
+ * Ràng buộc giữa các bộ (cạnh trùng, u ≠ v, đồ thị liên thông...) viết trong
+ * `VizInputSpec.check`.
+ */
+export interface VizIntTuplesField extends VizInputFieldBase, VizIntRange {
+  kind: 'int-tuples';
+  /** Dữ liệu mẫu, viết theo từng bộ cho dễ đọc. */
+  default: number[][];
+  /** Số lượng số của mỗi bộ (k ≥ 1). */
+  size: number;
+  /** Tên gọi một bộ trong lời báo lỗi: "cạnh", "hàng"... Mặc định "bộ". */
+  noun?: string;
+  /**
+   * Tên và khoảng giá trị riêng của từng vị trí trong bộ (theo thứ tự); vị trí
+   * không nêu `min`/`max` thì dùng `min`/`max` chung của ô.
+   */
+  parts?: { name?: string; min?: number; max?: number; rangeWhy?: string }[];
+  /**
+   * Số bộ cho phép; giữ cảnh không vỡ. Hai số bằng nhau: đúng chừng đó bộ. Mặc
+   * định `minLength` là 1; `minLength: 0` thì để trống ô là hợp lệ (ví dụ đồ thị
+   * không có cạnh). Bỏ `maxLength` thì không có trần.
+   */
+  minLength?: number;
+  maxLength?: number;
+  /** Lý do của giới hạn số bộ; mặc định "để mô phỏng vừa màn hình và không quá dài". */
+  lengthWhy?: string;
+}
+
+/**
+ * Một ô nhập dữ liệu của mô phỏng. Chọn kiểu bằng `kind`:
+ *
+ * - `int`: một số nguyên;
+ * - `int-list`: một dãy số nguyên;
+ * - `text`: một xâu ký tự trong bảng chữ cái cho trước;
+ * - `text-list`: nhiều xâu ký tự (danh sách từ, nhiều mẫu);
+ * - `int-tuples`: nhiều bộ số cùng cỡ (danh sách cạnh, lưới 2D theo hàng).
+ *
+ * Mọi giới hạn nên kèm lý do (`rangeWhy`, `lengthWhy`, `itemLengthWhy`, `alphabet.why`) để lời
+ * báo lỗi giải thích được vì sao. Thêm mô phỏng mới chỉ cần khai báo `input`
+ * và đọc giá trị trong `buildTrace`; không phải sửa player hay bảng nhập.
+ */
+export type VizInputField =
+  | VizIntField
+  | VizIntListField
+  | VizTextField
+  | VizTextListField
+  | VizIntTuplesField;
 
 /** Lỗi gắn với một ô nhập. */
 export interface VizInputIssue {
