@@ -1,0 +1,238 @@
+{
+  "id": "hsg-bn-v2-2425-narr",
+  "title": "Dãy đẹp",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Bắc Ninh",
+    "year": 2025
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_bn_v2_2425_narr",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Xét cách sắp xếp một dãy số nguyên $b_1, b_2, \\ldots, b_m$ thành dãy **không giảm** (số sau không nhỏ hơn số trước) theo từng bước; đề gọi đây là sắp xếp nổi bọt. Nếu $b$ đã không giảm thì dừng. Ngược lại, chọn chỉ số $i$ ($1 \\le i < m$) nhỏ nhất mà $b_i > b_{i+1}$, tráo đổi $b_i$ với $b_{i+1}$ rồi lặp lại từ đầu."
+    },
+    {
+      "type": "p",
+      "text": "Cho dãy số nguyên $a_1, a_2, \\ldots, a_n$ và số nguyên dương $k$. Một đoạn phần tử liên tiếp của $a$ được gọi là **đẹp** nếu cách sắp xếp trên dùng không quá $k$ lần tráo đổi để đưa đoạn đó về không giảm. Hãy đếm số cách chia dãy $a$ thành các đoạn đẹp liên tiếp. Mỗi phần tử thuộc đúng một đoạn. In số cách sau khi lấy dư cho $10^9 + 7$."
+    },
+    {
+      "type": "p",
+      "text": "Hai cách chia khác nhau khi tập vị trí cắt giữa các phần tử khác nhau. Không cắt chỗ nào (cả dãy là một đoạn) cũng là một cách chia, miễn là đoạn đó đẹp. Đề gốc đọc dữ liệu từ tệp `NARR.INP` và ghi ra `NARR.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu gồm hai số nguyên dương $n$ và $k$ ($n \\le 2 \\cdot 10^5$, $k \\le n^3$). Dòng thứ hai gồm $n$ số nguyên $a_1, \\ldots, a_n$ ($\\lvert a_i \\rvert \\le 10^9$).",
+        "**Output:** một số nguyên duy nhất là số cách chia thỏa mãn, chia dư cho $10^9 + 7$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 1:** với $n = 5$, $k = 10$ và $a = (1, 2, 3, 4, 5)$, đáp án là `16`. Dãy đã không giảm sẵn nên mọi đoạn liên tiếp đều cần 0 lần tráo đổi. Có 4 khe giữa 5 phần tử, mỗi khe chọn cắt hoặc không nên có $2^4 = 16$ cách chia."
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 2:** với $n = 3$, $k = 1$ và $a = (3, 2, 1)$, đáp án là `3`. Cả dãy $(3, 2, 1)$ cần 3 lần tráo đổi nên không đẹp. Ba cách chia hợp lệ là $(3) \\mid (2) \\mid (1)$, $(3, 2) \\mid (1)$ và $(3) \\mid (2, 1)$."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 256
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_bn_v2_2425_narr"
+    }
+  ],
+  "verification": "chua-kiem",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "prefix-sums",
+    "two-pointers",
+    "coordinate-compression",
+    "fenwick-tree",
+    "dp-1d"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 10,
+      "constraints": "$n \\le 15$",
+      "targetComplexity": "O(2^{n-1} \\cdot n^3)",
+      "ladder": {
+        "hints": [
+          "Với $n \\le 15$, giữa $n$ phần tử có bao nhiêu khe có thể đặt nhát cắt? Hãy thử liệt kê tất cả cách chia của một dãy 3 phần tử.",
+          "Mỗi khe có hai lựa chọn: cắt hoặc không cắt. Em biểu diễn một cách chia bằng gì để duyệt hết mọi cách chia bằng một vòng lặp?",
+          "Mỗi đoạn dài tối đa 15 phần tử. Để biết một đoạn có đẹp không, em có cần công thức nào không, hay chỉ cần làm đúng từng bước như đề mô tả và đếm số lần tráo đổi?"
+        ],
+        "predict": {
+          "prompt": "Với dãy $b = (3, 2, 1)$, thuật toán sắp xếp của đề tráo đổi theo thứ tự nào và mất bao nhiêu bước?",
+          "choices": [
+            "2 bước: đổi $(3, 1)$ rồi dừng",
+            "3 bước: đổi $(3, 2)$, rồi $(3, 1)$, rồi $(2, 1)$",
+            "3 bước: đổi $(2, 1)$, rồi $(3, 1)$, rồi $(3, 2)$",
+            "1 bước: đổi $(3, 1)$ là dãy đã không giảm"
+          ],
+          "answer": 1,
+          "explain": "Đề luôn chọn chỉ số $i$ nhỏ nhất có $b_i > b_{i+1}$ và đổi hai phần tử kề nhau. Từ $(3, 2, 1)$ ta lần lượt có $(2, 3, 1)$, $(2, 1, 3)$, rồi $(1, 2, 3)$ sau đúng 3 bước."
+        },
+        "keyIdea": "Có $n - 1$ khe giữa các phần tử, mỗi khe cắt hoặc không, nên có $2^{n-1} \\le 16384$ cách chia. Dùng một số nguyên `mask` từ 0 đến $2^{n-1} - 1$ làm **mặt nạ bit**: bit thứ $r$ của `mask` bằng 1 nghĩa là cắt ngay sau phần tử thứ $r$ (tính từ 0). Với mỗi `mask`, tách dãy thành các đoạn. Mỗi đoạn được chép sang mảng tạm $b$ rồi làm đúng như đề: tìm $i$ nhỏ nhất có $b_i > b_{i+1}$, tráo đổi, đếm thêm một lần. Lặp lại tới khi không còn $i$ nào hoặc số lần đã vượt $k$. Nếu mọi đoạn đều dùng không quá $k$ lần thì cách chia này được đếm. Một đoạn dài $m$ cần nhiều nhất $m(m-1)/2$ lần tráo đổi, mỗi lần quét lại tốn $O(m)$, nên cận trên là $O(2^{n-1} \\cdot n^3)$, cỡ $5 \\cdot 10^7$ phép với $n = 15$. Đây cũng là bản trâu để đối chiếu mọi lời giải nhanh hơn.",
+        "pitfalls": [
+          "Phải chép đoạn ra mảng tạm trước khi sắp xếp. Nếu tráo đổi ngay trên mảng $a$ thì các cách chia xét sau sẽ đọc phải dãy đã bị đổi chỗ.",
+          "Điều kiện tráo đổi là $b_i > b_{i+1}$, không phải $b_i \\ge b_{i+1}$. Viết `>=` thì đoạn $(2, 2)$ bị tráo đổi mãi cho tới khi vượt $k$ và bị coi là không đẹp: dãy $(2, 2)$ với $k = 1$ in 1 thay vì 2.",
+          "Khi $n = 1$ không có khe nào, vòng lặp vẫn phải chạy đúng một lần với `mask = 0`. Đọc $k$ bằng `long long` ngay từ đây: $k \\le n^3$ chưa vượt `int` khi $n \\le 15$ nhưng sẽ vượt ở các subtask sau."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MOD = 1000000007;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    long long k;\n    cin >> n >> k;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n\n    int ans = 0;\n    for (int mask = 0; mask < (1 << (n - 1)); mask++) {\n        bool ok = true;\n        int l = 0;\n        for (int r = 0; r < n && ok; r++) {\n            // cắt đoạn khi là phần tử cuối hoặc bit r được bật\n            if (r < n - 1 && !((mask >> r) & 1)) continue;\n            vector<int> b(a.begin() + l, a.begin() + r + 1);\n            long long swaps = 0;\n            while (true) {                // mô phỏng đúng Bước 1 và Bước 2 của đề\n                int pos = -1;\n                for (int i = 0; i + 1 < (int)b.size(); i++) {\n                    if (b[i] > b[i + 1]) {\n                        pos = i;\n                        break;\n                    }\n                }\n                if (pos == -1) break;\n                swap(b[pos], b[pos + 1]);\n                swaps++;\n                if (swaps > k) {\n                    ok = false;\n                    break;\n                }\n            }\n            l = r + 1;\n        }\n        if (ok) ans = (ans + 1) % MOD;\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(2^{n-1} \\cdot n^3)"
+      },
+      "patterns": [
+        "trâu",
+        "mô phỏng"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 20,
+      "constraints": "$n \\le 100$",
+      "targetComplexity": "O(n^3)",
+      "ladder": {
+        "hints": [
+          "Với $n = 100$ có tới $2^{99}$ cách chia, không liệt kê nổi. Số đoạn liên tiếp thì chỉ khoảng $n^2 / 2$. Có thể đếm cách chia mà chỉ cần biết đoạn nào đẹp không? Và số lần tráo đổi của một đoạn có tính được mà không cần mô phỏng không?",
+          "Gọi cặp vị trí $(u, v)$ với $u < v$ và $b_u > b_v$ là một **nghịch thế**. Khi tráo đổi hai phần tử kề nhau $b_i > b_{i+1}$, thứ tự trước sau của những cặp phần tử nào thay đổi? Số nghịch thế của $b$ thay đổi bao nhiêu?",
+          "Một cách chia $r$ phần tử đầu luôn kết thúc bằng một đoạn cuối $a_l, \\ldots, a_r$. Phần đứng trước đoạn cuối là gì, và có bao nhiêu cách chia phần đó?"
+        ],
+        "predict": {
+          "prompt": "Một dãy $b$ có đúng 5 cặp vị trí $(u, v)$ thỏa $u < v$ và $b_u > b_v$. Cách sắp xếp của đề cần bao nhiêu lần tráo đổi?",
+          "choices": [
+            "Ít nhất 5 lần, có thể nhiều hơn vì luôn phải chọn $i$ nhỏ nhất",
+            "Đúng 5 lần",
+            "Nhiều nhất 5 lần, ít hơn nếu có phần tử bằng nhau",
+            "Chưa đủ thông tin, còn tùy giá trị cụ thể của các phần tử"
+          ],
+          "answer": 1,
+          "explain": "Tráo đổi hai phần tử kề nhau $b_i > b_{i+1}$ chỉ đổi thứ tự trước sau của đúng hai phần tử đó. Cặp này đang là nghịch thế và sau khi đổi thì hết. Mọi cặp khác giữ nguyên thứ tự trước sau. Vậy mỗi lần tráo đổi làm số nghịch thế giảm đúng 1, và thuật toán dừng khi số nghịch thế bằng 0: cần đúng 5 lần."
+        },
+        "keyIdea": "Có hai ý. Ý thứ nhất: mỗi lần tráo đổi hai phần tử kề nhau $b_i > b_{i+1}$ xóa đúng một nghịch thế (chính cặp đó) và không đụng tới cặp nào khác. Dãy không giảm có 0 nghịch thế, còn dãy chưa không giảm luôn có một cặp kề nhau để tráo. Vậy số lần tráo đổi của một đoạn đúng bằng số nghịch thế của đoạn đó, không cần mô phỏng. Ý thứ hai: đếm cách chia bằng quy hoạch động. Gọi $\\mathit{dp}[r]$ là số cách chia $r$ phần tử đầu thành các đoạn đẹp, $\\mathit{dp}[0] = 1$ (dãy rỗng có một cách: không làm gì). Đoạn cuối của một cách chia là $a_l, \\ldots, a_r$ với $1 \\le l \\le r$; phần trước nó là $l - 1$ phần tử đầu, có $\\mathit{dp}[l - 1]$ cách chia. Vậy $\\mathit{dp}[r]$ là tổng của $\\mathit{dp}[l - 1]$ trên mọi $l$ mà đoạn $a_l..a_r$ có không quá $k$ nghịch thế. Trong code, với mỗi $r$ cho $l$ lùi từ $r$ về 1. Mỗi lần lùi, đoạn có thêm $a_l$ ở đầu, và số nghịch thế tăng thêm số phần tử $a_j < a_l$ với $l < j \\le r$; đếm số này bằng một vòng lặp. Ba vòng lồng nhau tốn $O(n^3)$, cỡ $2 \\cdot 10^5$ phép với $n = 100$. Đáp án là $\\mathit{dp}[n]$, mọi phép cộng lấy dư cho $10^9 + 7$.",
+        "pitfalls": [
+          "Nghịch thế là $a_u > a_v$, không tính cặp bằng nhau. Đếm cả $a_u \\ge a_v$ thì với $k = 1$ và dãy $(2, 2, 2)$ in 3 thay vì 4: cả dãy đã không giảm, cần 0 lần tráo đổi.",
+          "Phải có $\\mathit{dp}[0] = 1$. Thiếu dòng này thì mọi $\\mathit{dp}$ đều bằng 0 và chương trình luôn in 0.",
+          "Lấy dư sau mỗi phép cộng. Số cách chia có thể tới $2^{99}$ khi $n = 100$, vượt xa `long long`."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MOD = 1000000007;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    long long k;\n    cin >> n >> k;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    vector<int> dp(n + 1, 0);             // dp[r]: số cách chia r phần tử đầu\n    dp[0] = 1;\n    for (int r = 1; r <= n; r++) {\n        long long inv = 0;                // số nghịch thế của đoạn a[l..r]\n        for (int l = r; l >= 1; l--) {\n            for (int j = l + 1; j <= r; j++)\n                if (a[l] > a[j]) inv++;   // thêm a[l] vào đầu đoạn làm tăng inv\n            if (inv <= k) dp[r] = (dp[r] + dp[l - 1]) % MOD;\n        }\n    }\n    cout << dp[n] << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(n^3)"
+      },
+      "patterns": [
+        "QHĐ",
+        "nghịch thế"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 30,
+      "constraints": "$n \\le 3000$",
+      "targetComplexity": "O(n^2)",
+      "ladder": {
+        "hints": [
+          "Lời giải trước tốn $n^3$, với $n = 3000$ là $2{,}7 \\cdot 10^{10}$ phép: không kịp. Vòng trong cùng đếm lại từ đầu cho mỗi cặp $(l, r)$. Với cùng một đầu trái $l$, số nghịch thế của đoạn $a_l..a_r$ và của đoạn $a_l..a_{r-1}$ chênh nhau đúng những cặp nào?",
+          "Các nghịch thế mới khi nối thêm $a_r$ vào bên phải đều có vị trí sau là $r$. Vị trí trước của chúng là những phần tử nào trong đoạn?",
+          "Lượng tăng thêm của đầu trái $l$ và của đầu trái $l + 1$ khác nhau ở đúng một phần tử. Nếu cho $l$ lùi dần từ $r$ về 1 thì có cần đếm lại từ đầu cho mỗi $l$ không?"
+        ],
+        "predict": {
+          "prompt": "Đã biết $\\mathit{inv}[l]$ là số nghịch thế của $a[l..r-1]$ với mọi $l < r$. Khi nối thêm $a[r]$ vào cuối, $\\mathit{inv}[l]$ tăng thêm bao nhiêu?",
+          "choices": [
+            "Số phần tử $a[j] > a[r]$ với $1 \\le j < r$",
+            "Số phần tử $a[j] > a[r]$ với $l \\le j < r$",
+            "Số phần tử $a[j] < a[r]$ với $l \\le j < r$",
+            "Số phần tử $a[j] > a[r]$ với $l < j \\le r$"
+          ],
+          "answer": 1,
+          "explain": "Các cặp nghịch thế cũ nằm trọn trong $a[l..r-1]$ giữ nguyên. Mọi cặp nghịch thế mới đều ghép một chỉ số $j$ trong $[l, r - 1]$ với $r$ sao cho $a[j] > a[r]$."
+        },
+        "keyIdea": "Công thức $\\mathit{dp}$ giữ nguyên, chỉ đổi cách tính số nghịch thế. Giữ một mảng $\\mathit{inv}$ qua các bước: sau khi xử lý xong $r$, $\\mathit{inv}[l]$ là số nghịch thế của đoạn $a_l..a_r$. Khi chuyển từ $r - 1$ sang $r$, đoạn bắt đầu ở $l$ có thêm $a_r$ ở cuối, nên $\\mathit{inv}[l]$ tăng thêm số phần tử $a_j > a_r$ với $l \\le j < r$. Gọi lượng này là $\\mathit{add}$. Cho $l$ lùi từ $r$ về 1: mỗi lần lùi, $\\mathit{add}$ chỉ có thêm một phần tử cần xét là $a_l$, nên tăng $\\mathit{add}$ lên 1 nếu $a_l > a_r$, rồi cộng $\\mathit{add}$ vào $\\mathit{inv}[l]$. Mỗi cặp $(l, r)$ chỉ tốn $O(1)$. Nếu $\\mathit{inv}[l] \\le k$ thì cộng $\\mathit{dp}[l - 1]$ vào $\\mathit{dp}[r]$ như trước. Tổng cộng $O(n^2)$, khoảng $4{,}5 \\cdot 10^6$ bước khi $n = 3000$, bộ nhớ chỉ $O(n)$.",
+        "pitfalls": [
+          "Phải cho $l$ lùi từ $r$ về 1 thì $\\mathit{add}$ mới cộng dồn được mỗi bước một phần tử. Cho $l$ chạy xuôi từ 1 lên $r$ thì lượng tăng của mỗi $l$ phải đếm lại từ đầu.",
+          "Phải cộng $\\mathit{add}$ vào $\\mathit{inv}[l]$ với **mọi** $l$, kể cả khi đoạn đã vượt $k$. Dừng vòng lặp sớm ở lần đầu thấy $\\mathit{inv}[l] > k$ thì các $\\mathit{inv}[l]$ nhỏ hơn không được cập nhật và sai ở những bước sau.",
+          "Đọc $k$ bằng `long long`: với $n = 3000$, $k$ có thể tới $2{,}7 \\cdot 10^{10}$, vượt `int`. Số nghịch thế của một đoạn ở subtask này không quá $4{,}5 \\cdot 10^6$, nhưng cứ để `long long` để dùng lại cho subtask sau."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MOD = 1000000007;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    long long k;\n    cin >> n >> k;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    vector<int> dp(n + 1, 0);             // dp[r]: số cách chia r phần tử đầu\n    vector<long long> inv(n + 1, 0);      // inv[l]: số nghịch thế hiện tại của a[l..r]\n    dp[0] = 1;\n    for (int r = 1; r <= n; r++) {\n        long long add = 0;                // số phần tử a[j] > a[r] với l <= j < r\n        for (int l = r; l >= 1; l--) {\n            if (l < r && a[l] > a[r]) add++;\n            inv[l] += add;\n            if (inv[l] <= k) dp[r] = (dp[r] + dp[l - 1]) % MOD;\n        }\n    }\n    cout << dp[n] << '\\n';\n    return 0;\n}\n",
+        "diffFrom": "st2",
+        "complexity": "O(n^2)"
+      },
+      "patterns": [
+        "n-vua-binh-phuong",
+        "QHĐ"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 40,
+      "constraints": "Không có ràng buộc thêm: $n \\le 2 \\cdot 10^5$, $k \\le n^3$, $\\lvert a_i \\rvert \\le 10^9$",
+      "targetComplexity": "O(n \\log n)",
+      "ladder": {
+        "hints": [
+          "Với $n = 2 \\cdot 10^5$ có khoảng $2 \\cdot 10^{10}$ cặp $(l, r)$, không xét từng cặp được. Giữ nguyên đầu phải $r$ và bỏ bớt phần tử ở đầu trái của đoạn: số nghịch thế có thể tăng lên không?",
+          "Vậy với mỗi $r$, các đầu trái $l$ cho đoạn đẹp nằm rải rác hay liền nhau? Gọi $L(r)$ là đầu trái nhỏ nhất cho đoạn đẹp. Khi $r$ tăng thêm 1, $L(r)$ có thể lùi về bên trái không?",
+          "Cần hai việc làm nhanh. Một là khi thêm $a_r$ vào cuối hoặc bỏ $a_l$ ở đầu, phải biết số nghịch thế đổi bao nhiêu. Đó là đếm số phần tử lớn hơn hoặc nhỏ hơn một giá trị trong tập đang giữ. Cấu trúc nào em đã học làm được việc này? Hai là cộng $\\mathit{dp}$ trên một dải chỉ số liên tiếp: lấy tổng đó thế nào trong $O(1)$?"
+        ],
+        "predict": {
+          "prompt": "Đang giữ đoạn $a_l..a_r$. Khi bỏ phần tử $a_l$ ở đầu trái thì số nghịch thế của đoạn giảm đi bao nhiêu?",
+          "choices": [
+            "Số phần tử trong $a_{l+1}..a_r$ lớn hơn $a_l$",
+            "Số phần tử trong $a_{l+1}..a_r$ nhỏ hơn $a_l$",
+            "Số phần tử trong $a_{l+1}..a_r$ nhỏ hơn hoặc bằng $a_l$",
+            "Đúng 1, giống một lần tráo đổi"
+          ],
+          "answer": 1,
+          "explain": "$a_l$ đứng đầu đoạn nên mọi nghịch thế có mặt $a_l$ đều ghép nó với một phần tử đứng sau và nhỏ hơn hẳn nó. Phần tử bằng $a_l$ không tạo nghịch thế, nên không được tính."
+        },
+        "keyIdea": "Công thức $\\mathit{dp}$ vẫn như cũ; phần mới là tìm thật nhanh những $l$ hợp lệ. Tính đơn điệu: bỏ bớt phần tử ở đầu đoạn thì số nghịch thế không tăng. Vậy với mỗi $r$, các đầu trái hợp lệ là một dải liền nhau từ $L(r)$ đến $r$, và $L(r)$ không lùi khi $r$ tăng. Dùng **hai con trỏ**: $r$ tiến từng bước, $l$ chỉ tiến, luôn giữ đoạn $a_l..a_r$ có số nghịch thế $\\mathit{inv} \\le k$. Cập nhật $\\mathit{inv}$: thêm $a_r$ vào cuối làm tăng số phần tử đang có lớn hơn $a_r$; bỏ $a_l$ ở đầu làm giảm số phần tử còn lại nhỏ hơn $a_l$. Hai phép đếm này làm bằng cây Fenwick (BIT) đếm số lần xuất hiện theo giá trị. Giá trị tới $10^9$ và có thể âm nên phải nén số trước: sắp xếp, bỏ trùng, thay mỗi $a_i$ bằng hạng của nó từ 1 đến $m$. Gọi `query(x)` là số phần tử đang có với hạng không quá $x$. Thêm $a_r$: đoạn đang có $r - l$ phần tử, nên $\\mathit{inv}$ tăng `(r - l) - query(rk[r])`. Bỏ $a_l$: gỡ nó khỏi cây rồi trừ `query(rk[l] - 1)`. Sau khi dồn $l$ tới lúc $\\mathit{inv} \\le k$, $\\mathit{dp}[r]$ là tổng của $\\mathit{dp}[l - 1]$ đến $\\mathit{dp}[r - 1]$, lấy bằng tổng tiền tố `pref` của $\\mathit{dp}$ trong $O(1)$. Mỗi phần tử vào cây một lần và ra nhiều nhất một lần, nên cả bài tốn $O(n \\log n)$, thoải mái trong 1 giây với $n = 2 \\cdot 10^5$.",
+        "pitfalls": [
+          "Số nghịch thế có thể tới $n(n - 1)/2 \\approx 2 \\cdot 10^{10}$ và $k$ tới $8 \\cdot 10^{15}$, đều vượt `int`. Cả $k$ lẫn biến đếm nghịch thế phải là `long long`.",
+          "Hiệu hai tổng tiền tố đã lấy dư có thể âm. Phải viết `(pref[r] - pref[l - 1] + MOD) % MOD`; bỏ `+ MOD` thì có test in ra số âm.",
+          "Khi thêm $a_r$ phải hỏi cây **trước** rồi mới thêm $a_r$ vào cây, và đếm phần tử lớn hơn hẳn: `(r - l) - query(rk[r])`. Dùng `query(rk[r] - 1)` là đếm cả phần tử bằng $a_r$. Khi đó dãy $(2, 2)$ với $k = 1$ vẫn ra đúng. Nhưng dãy $(2, 2, 2)$ với $k = 1$ làm $\\mathit{inv}$ không bao giờ giảm về tới $k$: con trỏ $l$ chạy vượt $r$ và chương trình treo hoặc lỗi chạy.",
+          "Nén số phải bỏ trùng (`unique` sau `sort`) để các phần tử bằng nhau nhận cùng một hạng. Vòng `while` không cần kiểm $l \\le r$: đoạn một phần tử có 0 nghịch thế mà $k \\ge 1$ nên vòng lặp tự dừng."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MOD = 1000000007;\n\nstruct Fenwick {\n    vector<int> t;\n    explicit Fenwick(int n) : t(n + 1, 0) {}\n    void add(int i, int v) {\n        for (; i < (int)t.size(); i += i & -i) t[i] += v;\n    }\n    int query(int i) const {              // tổng tần suất các hạng từ 1 đến i\n        int s = 0;\n        for (; i > 0; i -= i & -i) s += t[i];\n        return s;\n    }\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    long long k;\n    cin >> n >> k;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    vector<int> vals(a.begin() + 1, a.end());   // nén giá trị về hạng 1..m\n    sort(vals.begin(), vals.end());\n    vals.erase(unique(vals.begin(), vals.end()), vals.end());\n    int m = (int)vals.size();\n    vector<int> rk(n + 1);\n    for (int i = 1; i <= n; i++)\n        rk[i] = lower_bound(vals.begin(), vals.end(), a[i]) - vals.begin() + 1;\n\n    Fenwick bit(m);\n    vector<int> dp(n + 1, 0), pref(n + 2, 0);   // pref[i]: tổng dp[0..i-1] mod MOD\n    dp[0] = 1;\n    pref[1] = 1;\n\n    long long inv = 0;                    // số nghịch thế trong cửa sổ [l..r]\n    int l = 1;\n    for (int r = 1; r <= n; r++) {\n        inv += (r - l) - bit.query(rk[r]);\n        bit.add(rk[r], 1);\n        while (inv > k) {\n            bit.add(rk[l], -1);\n            inv -= bit.query(rk[l] - 1);\n            l++;\n        }\n        dp[r] = (pref[r] - pref[l - 1] + MOD) % MOD;\n        pref[r + 1] = (pref[r] + dp[r]) % MOD;\n    }\n    cout << dp[n] << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(n \\log n)"
+      },
+      "patterns": [
+        "hai con trỏ",
+        "BIT",
+        "nén số",
+        "QHĐ"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 10
+      },
+      {
+        "subtask": "st2",
+        "minutes": 15
+      },
+      {
+        "subtask": "st3",
+        "minutes": 15
+      }
+    ],
+    "expectedPoints": 60,
+    "note": "Viết st1 trước dù chỉ 10 điểm: nó làm đúng theo đề nên là bản trâu để đối chiếu. Bước quan trọng nhất của cả bài là nhận ra số lần tráo đổi bằng số nghịch thế. Hãy kiểm nhận xét này bằng cách so st2 với st1 trên vài chục dãy nhỏ, nhất là dãy có phần tử bằng nhau. Từ st2 sang st3 chỉ sửa vài dòng, và code st3 ăn luôn điểm của st1 và st2, nên 60 điểm là mục tiêu chính. Lỗi mất điểm dễ gặp nhất là đọc $k$ bằng `int` và đếm cả cặp bằng nhau là nghịch thế. Sau khi chắc 60 điểm, ai đã quen hai con trỏ và cây Fenwick thì làm st4 để lấy thêm 40 điểm. Phần này cần thêm nén số, cây Fenwick và tổng tiền tố của $\\mathit{dp}$, khoảng 25 đến 30 phút. Trước khi nộp st4 phải đối chiếu với st3 trên dãy ngẫu nhiên, vì lỗi lệch một ở hai con trỏ và ở tổng tiền tố không lộ ra ở hai ví dụ của đề. Hết giờ mà st4 chưa khớp thì nộp bản st3."
+  }
+}
