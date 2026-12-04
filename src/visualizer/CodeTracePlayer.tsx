@@ -6,6 +6,7 @@ import type {
   CellState,
   StructureView,
   TraceStep,
+  VizGraph,
   VizInputValues,
 } from './types';
 import InputPanel from './components/InputPanel';
@@ -112,6 +113,44 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   const [custom, setCustom] = useState<VizInputValues | null>(null);
   const [inputOpen, setInputOpen] = useState(false);
   const inputPanelId = useId();
+  // Lời báo lỗi của bảng nhập hiện ra SAU khi ô lỗi đã được focus và cuộn vào vùng
+  // nhìn, nên có thể rơi ra sau tiêu đề hoặc hàng nút dính của tấm nhập (màn thấp).
+  // Mỗi khi một lời báo xuất hiện, cuộn tấm vừa đủ để lời báo của ô đang focus (không
+  // có thì lời báo đầu tiên) nằm trọn giữa tiêu đề và hàng nút.
+  const watchInputErrors = useCallback((layer: HTMLDivElement | null) => {
+    if (!layer || typeof MutationObserver === 'undefined') return;
+    const reveal = () => {
+      const focused = document.activeElement?.closest('.viz-input__field');
+      const err =
+        focused?.querySelector<HTMLElement>('.viz-input__error') ??
+        layer.querySelector<HTMLElement>('.viz-input__error');
+      const form = err?.closest<HTMLElement>('form.viz-input');
+      if (!err || !form) return;
+      const box = form.getBoundingClientRect();
+      let top = box.top;
+      let bottom = box.bottom;
+      const edge = (sel: string) => {
+        const bar = form.querySelector<HTMLElement>(sel);
+        return bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect() : null;
+      };
+      const head = edge('.viz-input__head');
+      const actions = edge('.viz-input__actions');
+      if (head) top = Math.max(top, head.bottom);
+      if (actions) bottom = Math.min(bottom, actions.top);
+      const r = err.getBoundingClientRect();
+      const gap = 4;
+      if (r.top < top + gap) form.scrollTop -= top + gap - r.top;
+      else if (r.bottom > bottom - gap) form.scrollTop += Math.min(r.bottom - bottom + gap, r.top - top - gap);
+    };
+    const observer = new MutationObserver((records) => {
+      const added = records.some((m) =>
+        [...m.addedNodes].some((n) => n instanceof HTMLElement && n.matches('.viz-input__error')),
+      );
+      if (added) reveal();
+    });
+    observer.observe(layer, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
   const trace = useMemo<TraceStep[] | Error>(() => {
     try {
       return custom ? viz.buildTrace(custom) : viz.buildTrace();
@@ -119,10 +158,34 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       return err instanceof Error ? err : new Error(String(err));
     }
   }, [viz, custom]);
-  // DEV: cảnh báo khi mô tả bước hoặc bảng vượt giới hạn khuyến nghị.
+  // Mô phỏng đồ thị nhận dữ liệu riêng: cảnh vẽ đồ thị dựng từ dữ liệu của em.
+  const graph = useMemo<VizGraph | Error>(() => {
+    try {
+      return custom && viz.graphFor ? viz.graphFor(custom) : viz.graph;
+    } catch (err) {
+      return err instanceof Error ? err : new Error(String(err));
+    }
+  }, [viz, custom]);
+  // DEV: cảnh báo khi mô tả bước hoặc bảng vượt giới hạn khuyến nghị, và khi trace
+  // của dữ liệu riêng nhắc tới đỉnh hoặc cạnh không có trong đồ thị đang vẽ (graphFor lệch id với
+  // buildTrace thì đỉnh, cạnh đó lặng lẽ không đổi màu).
   useEffect(() => {
+    if (import.meta.env.DEV && custom && viz.graphFor && Array.isArray(trace) && !(graph instanceof Error)) {
+      const nodeIds = new Set(graph.nodes.map((n) => n.id));
+      const edgeIds = new Set(graph.edges.map((e) => e.id));
+      const lost = new Set<string>();
+      for (const s of trace) {
+        for (const id of [...Object.keys(s.nodes ?? {}), ...Object.keys(s.badges ?? {})]) {
+          if (!nodeIds.has(id)) lost.add(`đỉnh ${id}`);
+        }
+        for (const id of Object.keys(s.edges ?? {})) if (!edgeIds.has(id)) lost.add(`cạnh ${id}`);
+      }
+      if (lost.size > 0) {
+        console.warn(`[VIZ_GRAPH] ${viz.id}: trace dùng id không có trong đồ thị: ${[...lost].join(', ')}`);
+      }
+    }
     if (Array.isArray(trace)) checkVizLimits(viz.id, trace);
-  }, [viz.id, trace]);
+  }, [viz, trace, graph, custom]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
@@ -512,10 +575,11 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     // Gắn một lần cho mỗi player; phím đọc handler mới nhất qua keyRef.
   }, [total]);
 
-  if (!Array.isArray(trace)) {
+  const failure = !Array.isArray(trace) ? trace : graph instanceof Error ? graph : null;
+  if (failure || !Array.isArray(trace) || graph instanceof Error) {
     return (
       <div className="viz-player viz-player--state" role="alert">
-        Lỗi khi sinh các bước mô phỏng: {trace.message}
+        Lỗi khi sinh các bước mô phỏng: {failure?.message}
         {custom && (
           <button type="button" className="viz-btn" onClick={resetInput}>
             Về dữ liệu mẫu
@@ -589,7 +653,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
             <div className={`viz-scene${derived.hasBoard ? ' viz-scene--dual' : ''}`}>
               <div className="viz-scene__graph">
                 <GraphCanvas
-                  graph={viz.graph}
+                  graph={graph}
                   nodes={step.nodes}
                   edges={step.edges}
                   badges={step.badges}
@@ -752,7 +816,7 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
         </div>
       </div>
       {viz.input && inputOpen && (
-        <div id={inputPanelId} className="viz-input-layer">
+        <div id={inputPanelId} className="viz-input-layer" ref={watchInputErrors}>
           <InputPanel
             spec={viz.input}
             applied={custom}

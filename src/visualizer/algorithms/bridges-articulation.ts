@@ -4,7 +4,17 @@ import type {
   NodeState,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputValues,
 } from '../types';
+import {
+  edgeListField,
+  graphIssues,
+  nodeCountField,
+  readGraphInput,
+  sameGraph,
+} from '../algorithms-shared/graphInput';
+import { graphFromEdges, layoutGraph } from '../algorithms-shared/layout';
 
 const code = [
   'vector<int> adj[N];',
@@ -40,12 +50,43 @@ const L = (needle: string): number => {
   return i + 1;
 };
 
-const N = 8;
-const RAW: [number, number][] = [
-  [1, 2], [1, 3], [2, 3], [3, 4], [4, 5], [4, 6], [5, 6], [6, 7], [6, 8], [7, 8],
-];
-const edges: VizEdge[] = RAW.map(([u, v]) => ({ id: `${u}-${v}`, from: String(u), to: String(v) }));
+const SAMPLE = {
+  n: 8,
+  edges: [[1, 2], [1, 3], [2, 3], [3, 4], [4, 5], [4, 6], [5, 6], [6, 7], [6, 8], [7, 8]],
+};
+// Id cạnh luôn viết đỉnh nhỏ trước, để tra được dù cạnh được nhập theo chiều nào.
 const eid = (u: number, v: number): string => (u < v ? `${u}-${v}` : `${v}-${u}`);
+const SAMPLE_EDGES: VizEdge[] = SAMPLE.edges.map(([u, v]) => ({
+  id: eid(u, v),
+  from: String(u),
+  to: String(v),
+}));
+const SAMPLE_GRAPH: VizGraph = {
+  directed: false,
+  nodes: [
+    { id: '1', x: 8, y: 14 },
+    { id: '2', x: 8, y: 54 },
+    { id: '3', x: 28, y: 34 },
+    { id: '4', x: 48, y: 34 },
+    { id: '5', x: 64, y: 12 },
+    { id: '6', x: 64, y: 54 },
+    { id: '7', x: 88, y: 36 },
+    { id: '8', x: 88, y: 62 },
+  ],
+  edges: SAMPLE_EDGES,
+};
+
+/** Đồ thị của dữ liệu đang chạy (chưa có toạ độ). */
+function dataOf(input?: VizInputValues) {
+  const data = readGraphInput(input, SAMPLE, 2);
+  return { data, plain: graphFromEdges(data.n, data.edges, { directed: false, edgeId: eid }) };
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { data, plain } = dataOf(input);
+  // Đúng đồ thị mẫu thì giữ hình vẽ tay; khác thì xếp theo tầng tính từ đỉnh 1 (gốc DFS).
+  return sameGraph(data, SAMPLE) ? SAMPLE_GRAPH : layoutGraph(plain, { root: '1' });
+}
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -70,7 +111,11 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const { data, plain } = dataOf(input);
+  const N = data.n;
+  const RAW = data.edges;
+  const edges = plain.edges;
   const steps: TraceStep[] = [];
   // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
   let backUp = 0;
@@ -260,7 +305,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     L('void dfs(int u, int p)'),
-    'Đồ thị vô hướng 8 đỉnh. Chạy DFS từ đỉnh 1, ghi num (thứ tự thăm) và low của mỗi đỉnh. ' +
+    `Đồ thị vô hướng ${N} đỉnh. Chạy DFS từ đỉnh 1, ghi num (thứ tự thăm) và low của mỗi đỉnh. ` +
       'Nhãn trên đỉnh có dạng num/low.',
   );
   dfs(1, 0);
@@ -268,11 +313,18 @@ function buildTrace(): TraceStep[] {
   for (let v = 1; v <= N; v++) nodeSt[String(v)] = isCut[v] ? 'highlight' : 'done';
   const cuts: number[] = [];
   for (let v = 1; v <= N; v++) if (isCut[v]) cuts.push(v);
-  snap(
-    L('// main: dfs(1, 0);'),
-    `Kết quả: khớp là ${cuts.join(', ')}; cầu là ${bridges.map(([a, b]) => `(${a}, ${b})`).join(', ')}. ` +
-      'Xóa một khớp hoặc một cầu bất kỳ đều làm đồ thị mất liên thông.',
-  );
+  const cutText = cuts.length > 0 ? `khớp là ${cuts.join(', ')}` : 'không có khớp';
+  const bridgeText =
+    bridges.length > 0 ? `cầu là ${bridges.map(([a, b]) => `(${a}, ${b})`).join(', ')}` : 'không có cầu';
+  const moral =
+    cuts.length > 0 && bridges.length > 0
+      ? 'Xóa một khớp hoặc một cầu bất kỳ đều làm đồ thị mất liên thông.'
+      : cuts.length > 0
+        ? 'Xóa một khớp bất kỳ làm đồ thị mất liên thông; không có cầu vì cạnh nào cũng nằm trên một chu trình.'
+        : bridges.length > 0
+          ? 'Xóa một cầu bất kỳ làm đồ thị mất liên thông.'
+          : 'Xóa một đỉnh hay một cạnh bất kỳ thì đồ thị vẫn liên thông.';
+  snap(L('// main: dfs(1, 0);'), `Kết quả: ${cutText}; ${bridgeText}. ${moral}`);
   return steps;
 }
 
@@ -280,19 +332,18 @@ const viz: AlgorithmVisualization = {
   id: 'bridges-articulation',
   title: 'Khớp và cầu (Tarjan num/low)',
   code,
-  graph: {
-    directed: false,
-    nodes: [
-      { id: '1', x: 8, y: 14 },
-      { id: '2', x: 8, y: 54 },
-      { id: '3', x: 28, y: 34 },
-      { id: '4', x: 48, y: 34 },
-      { id: '5', x: 64, y: 12 },
-      { id: '6', x: 64, y: 54 },
-      { id: '7', x: 88, y: 36 },
-      { id: '8', x: 88, y: 62 },
-    ],
-    edges,
+  graph: SAMPLE_GRAPH,
+  graphFor,
+  input: {
+    fields: [nodeCountField(SAMPLE.n), edgeListField({ sample: SAMPLE.edges })],
+    check: (v) =>
+      graphIssues(v, {
+        directed: false,
+        source: false,
+        duplicateWhy:
+          'Hai cạnh song song thì không cạnh nào là cầu, nhưng code mẫu bỏ qua đỉnh cha bằng `v == p` nên sẽ kết luận sai; vì vậy mỗi cặp đỉnh chỉ nhập một cạnh',
+        connectedWhy: 'Code mẫu chỉ gọi dfs(1, 0) nên chỉ duyệt được các đỉnh nối với đỉnh 1',
+      }),
   },
   legend: [
     { kind: 'node', state: 'active', label: 'Đỉnh đang xét' },

@@ -1575,6 +1575,49 @@
     display: none;
   }
 }
+/* Điện thoại hẹp: thanh có tới sáu nút (lùi, chạy, tới, dữ liệu của em, đoán trước,
+   tập trung). Sáu nút rộng 44 cùng khe 8 và thanh tua tối thiểu 80 cần khoảng 410px,
+   nhiều hơn bề ngang player nên các nút cuối bị cắt ở mép phải. Thu khe, cho nút hẹp
+   lại (vẫn cao 44 để dễ chạm) và cho thanh tua co thêm để mọi nút nằm trọn trong thanh. */
+@container viz (max-width: 440px) {
+  .viz-controls {
+    gap: var(--space-1);
+    padding: var(--space-1);
+  }
+  .viz-controls__buttons,
+  .viz-controls__tools {
+    gap: var(--space-1);
+  }
+  .viz-controls .viz-btn {
+    min-width: 40px;
+  }
+  .viz-controls .viz-btn--icon {
+    width: 40px;
+  }
+  .viz-controls .viz-btn--primary {
+    padding: 0;
+  }
+  .viz-seek {
+    flex-basis: 32px;
+    min-width: 32px;
+  }
+}
+/* Hẹp hơn nữa (màn 320px) thì không còn chỗ cho thanh tua: bỏ thanh tua, vẫn đi
+   từng bước được bằng hai nút lùi và tới; nút hẹp thêm một nấc. */
+@container viz (max-width: 300px) {
+  .viz-seek {
+    display: none;
+  }
+  .viz-controls .viz-btn {
+    min-width: 36px;
+  }
+  .viz-controls .viz-btn--icon {
+    width: 36px;
+  }
+  .viz-controls__tools {
+    margin-left: auto;
+  }
+}
 
 /* ---------- Chú giải ---------- */
 /* Chú giải xuống dòng khi chật (tối đa 2 dòng; nội dung cố định suốt trace nên không nhảy bố cục). */
@@ -2105,6 +2148,18 @@
   background: var(--danger-soft);
   color: var(--danger);
 }
+/* Lời báo lỗi hiện ngay dưới nhãn, phía trên ô nhập (thứ tự trong DOM vẫn là nhãn, ô,
+   gợi ý, lỗi). Ô lỗi được đặt focus nên trình duyệt cuộn ô vào vùng nhìn; lời báo nằm
+   sát mép trên của ô nên theo vào cùng. Trước đây lời báo nằm dưới ô nhiều dòng và
+   gợi ý, trên màn thấp (360x640) nó rơi xuống sau hàng nút dính đáy, không đọc được. */
+.viz-input__label {
+  order: -2;
+}
+/* Ô được focus trước khi lời báo hiện ra; player (CodeTracePlayer) cuộn tấm nhập để
+   lời báo vừa xuất hiện nằm trọn giữa tiêu đề và hàng nút dính. */
+.viz-input__error {
+  order: -1;
+}
 .viz-input__actions {
   display: flex;
   flex-wrap: wrap;
@@ -2132,6 +2187,9 @@
   }
   .viz-input {
     padding-bottom: 0;
+    /* Tiêu đề dính trên và hàng nút dính đáy che một phần vùng cuộn: chừa hai dải đó
+       ra khi trình duyệt cuộn ô đang focus vào vùng nhìn. */
+    scroll-padding: 56px 0 96px;
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--bg-elevated);
@@ -2161,6 +2219,10 @@
   }
   .viz-input__actions .viz-btn {
     min-height: 44px;
+  }
+  /* Ô lỗi cuộn lên sát mép trên thì vẫn chừa chỗ cho lời báo lỗi nằm ngay trên nó. */
+  .viz-input__box[aria-invalid='true'] {
+    scroll-margin-top: 104px;
   }
 }
 

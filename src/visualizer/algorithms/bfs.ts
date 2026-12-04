@@ -1,7 +1,20 @@
-import type { AlgorithmVisualization, StepPrediction, VizGraph } from '../types';
+import type {
+  AlgorithmVisualization,
+  StepPrediction,
+  VizGraph,
+  VizInputValues,
+} from '../types';
 import { buildPrediction } from '../predict';
 import {
-  INF_TEXT,
+  edgeListField,
+  graphIssues,
+  nodeCountField,
+  readGraphInput,
+  sameGraph,
+  sourceField,
+} from '../algorithms-shared/graphInput';
+import { graphFromEdges, layoutGraph } from '../algorithms-shared/layout';
+import {
   TraceRecorder,
   arrayView,
   buildAdjacency,
@@ -52,15 +65,37 @@ const graph: VizGraph = {
   ],
 };
 
-function buildTrace() {
+/** Dữ liệu mẫu, ở dạng học sinh nhập: khớp với `graph` ở trên. */
+const SAMPLE = {
+  n: 7,
+  edges: [[1, 2], [1, 3], [2, 4], [2, 5], [3, 5], [4, 6], [5, 6], [5, 7]],
+  s: 1,
+};
+const edgeId = (u: number, v: number): string => `e${u}${v}`;
+
+/** Đồ thị của dữ liệu đang chạy (chưa có toạ độ) và đỉnh xuất phát. */
+function dataOf(input?: VizInputValues) {
+  const data = readGraphInput(input, SAMPLE, 2);
+  return { data, plain: graphFromEdges(data.n, data.edges, { directed: false, edgeId }) };
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { data, plain } = dataOf(input);
+  // Đúng đồ thị mẫu thì giữ hình vẽ tay; khác thì xếp theo tầng BFS từ s.
+  return sameGraph(data, SAMPLE) ? graph : layoutGraph(plain, { root: String(data.s) });
+}
+
+function buildTrace(input?: VizInputValues) {
   const L = lineFinder(code);
+  const { data, plain } = dataOf(input);
+  const graph = plain;
   const adj = buildAdjacency(graph);
   const ids = graph.nodes.map((n) => n.id);
   const rec = new TraceRecorder(graph);
   const dist: Record<string, number> = {};
   for (const id of ids) dist[id] = -1;
   const q: string[] = [];
-  const s = '1';
+  const s = String(data.s);
 
   const view = (mark?: string, qMarks: Parameters<typeof itemsOf>[1] = {}) => [
     { kind: 'queue' as const, title: 'queue<int> q', items: itemsOf(q, qMarks) },
@@ -160,7 +195,7 @@ function buildTrace() {
     rec.nodes[u] = 'done';
     rec.snap(L('for (int v : adj[u])'), `Đã xét hết đỉnh kề của ${u}, đỉnh ${u} xử lý xong.`, view(), { u });
   }
-  rec.snap(L('while (!q.empty())'), `Queue rỗng, BFS kết thúc. dist[v] là số cạnh ít nhất trên đường đi từ ${s} tới v${ids.some((id) => dist[id] === -1) ? ` (${INF_TEXT} nếu không tới được)` : ''}.`, view(), {});
+  rec.snap(L('while (!q.empty())'), `Queue rỗng, BFS kết thúc. dist[v] là số cạnh ít nhất trên đường đi từ ${s} tới v${ids.some((id) => dist[id] === -1) ? `; đỉnh ${ids.filter((id) => dist[id] === -1).join(', ')} giữ dist = -1 vì không tới được từ ${s}` : ''}.`, view(), {});
   return rec.steps;
 }
 
@@ -169,6 +204,11 @@ const bfs: AlgorithmVisualization = {
   title: 'BFS: duyệt theo chiều rộng',
   code,
   graph,
+  graphFor,
+  input: {
+    fields: [nodeCountField(SAMPLE.n), edgeListField({ sample: SAMPLE.edges }), sourceField(SAMPLE.s)],
+    check: (v) => graphIssues(v, { directed: false }),
+  },
   legend: [
     { kind: 'node', state: 'active', label: 'Đang xử lý (u)' },
     { kind: 'node', state: 'frontier', label: 'Đang trong hàng đợi' },
