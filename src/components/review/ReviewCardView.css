@@ -1,0 +1,131 @@
+/* Thẻ ôn: dùng lại khung và lựa chọn của câu hỏi cuối bài (TopicQuiz.css). */
+.rv-card {
+  width: 100%;
+}
+
+.rv-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.rv-card__tag {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rv-card__topic {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rv-card__prompt {
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-base);
+}
+
+.rv-card__source {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.rv-card__answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.rv-card__answer-title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rv-card__note {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  white-space: pre-wrap;
+}
+
+/* ---------- Tự đánh giá ---------- */
+.rv-grade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.rv-grade__q {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rv-grade__q:focus {
+  outline: none;
+}
+
+.rv-grade__q:focus-visible,
+.rv-card__prompt:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.rv-grade__hint {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.rv-grade__btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.rv-grade__btn {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2);
+}
+
+.rv-grade__btn:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.rv-grade__btn--forgot {
+  border-color: var(--danger);
+}
+
+.rv-grade__btn--good {
+  border-color: var(--success);
+}
+
+.rv-grade__when,
+.rv-grade__key {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+/* Màn cảm ứng hẹp không có bàn phím: bỏ dòng phím tắt cho nút gọn. */
+@media (max-width: 480px) {
+  .rv-grade__key {
+    display: none;
+  }
+}

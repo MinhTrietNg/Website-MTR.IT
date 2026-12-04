@@ -12,7 +12,9 @@ import {
   WEAK_RATIO,
 } from '@/lib/progressSummary';
 import { getLocalStore } from '@/lib/quiz';
+import { dueItems } from '@/lib/review';
 import type { LiveRecord, LocalStore, MistakeEntry, QuizResult } from '@/lib/store';
+import { useReviewDeck } from '@/lib/useReviewDeck';
 import './ProgressPage.css';
 
 /** Đọc một bộ sưu tập; lỗi đọc trả mảng rỗng thay vì làm vỡ trang. */
@@ -54,6 +56,8 @@ export default function ProgressPage() {
   const doneOf = useAllProgress();
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
+  const deck = useReviewDeck(store, version);
+  const dueCount = deck ? dueItems(deck, Date.now()).length : null;
 
   useEffect(() => {
     // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.
@@ -123,6 +127,18 @@ export default function ProgressPage() {
             Trình duyệt đang chặn lưu trữ, nên dữ liệu chỉ giữ đến khi đóng trang.
           </p>
         )}
+        <p className="pp-review">
+          <Link to="/on-tap" className="pp-btn">
+            Ôn tập
+          </Link>
+          {dueCount !== null && (
+            <span className="pp-review__count">
+              {dueCount > 0
+                ? `${dueCount} thẻ đến hạn hôm nay`
+                : 'Hôm nay không có thẻ đến hạn'}
+            </span>
+          )}
+        </p>
       </header>
 
       <section className="pp-section" aria-labelledby="pp-overview">

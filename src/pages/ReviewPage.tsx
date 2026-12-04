@@ -1,0 +1,314 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import ReviewCardView from '@/components/review/ReviewCardView';
+import { getTopicIndex, type TopicIndex } from '@/components/progress/topicIndex';
+import Button from '@/components/ui/Button';
+import { getLocalStore } from '@/lib/quiz';
+import {
+  CORRECT_FIRST_DELAY_DAYS,
+  GRADE_LABELS,
+  SESSION_LIMIT,
+  daysUntil,
+  describeDue,
+  dueItems,
+  nextDueAt,
+  parseQuizMistakeId,
+  saveGrade,
+  sessionItems,
+  type ReviewItem,
+} from '@/lib/review';
+import {
+  REVIEW_GRADES,
+  REVIEW_LADDER_DAYS,
+  type LocalStore,
+  type ReviewGrade,
+} from '@/lib/store';
+import { useReviewDeck } from '@/lib/useReviewDeck';
+import './ProgressPage.css';
+import './ReviewPage.css';
+
+type Counts = Record<ReviewGrade, number>;
+
+const NO_COUNTS: Counts = { forgot: 0, hazy: 0, good: 0 };
+
+function formatDay(ms: number): string {
+  try {
+    return new Date(ms).toLocaleDateString('vi-VN', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'numeric',
+    });
+  } catch {
+    return '';
+  }
+}
+
+/** Chủ đề của một thẻ, nếu còn trên lộ trình. */
+function topicOf(item: ReviewItem, index: TopicIndex) {
+  const topicId =
+    item.kind === 'question'
+      ? item.topicId
+      : (item.entry.topicId ?? parseQuizMistakeId(item.mistakeId)?.topicId);
+  return topicId ? index.byTopic.get(topicId) : undefined;
+}
+
+interface SessionProps {
+  items: ReviewItem[];
+  store: LocalStore | null;
+  index: TopicIndex;
+  onFinish: (counts: Counts) => void;
+  onStop: (counts: Counts) => void;
+}
+
+/** Một buổi ôn: đi lần lượt qua các thẻ đã chốt lúc bắt đầu. */
+function ReviewSession({ items, store, index, onFinish, onStop }: SessionProps) {
+  const [pos, setPos] = useState(0);
+  const [counts, setCounts] = useState<Counts>(NO_COUNTS);
+  const item = items[pos];
+
+  const onGrade = useCallback(
+    (grade: ReviewGrade) => {
+      if (!item) return;
+      saveGrade(store, item, grade, Date.now());
+      const next = { ...counts, [grade]: counts[grade] + 1 };
+      setCounts(next);
+      if (pos + 1 >= items.length) onFinish(next);
+      else setPos(pos + 1);
+    },
+    [item, store, counts, pos, items.length, onFinish],
+  );
+
+  if (!item) return null;
+  return (
+    <div className="rv-session">
+      <ReviewCardView
+        key={item.cardId}
+        item={item}
+        position={pos + 1}
+        total={items.length}
+        topic={topicOf(item, index)}
+        now={Date.now()}
+        onGrade={onGrade}
+      />
+      <div className="pp-actions">
+        <button type="button" className="pp-btn pp-btn--link" onClick={() => onStop(counts)}>
+          Dừng buổi ôn
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Giải thích lịch ôn bằng lời cho người học. */
+function HowItWorks() {
+  return (
+    <details className="rv-how">
+      <summary className="rv-how__summary">Lịch ôn hoạt động thế nào?</summary>
+      <ul className="rv-how__list">
+        <li>
+          Thẻ lấy từ <strong>sổ lỗi</strong> và <strong>câu hỏi cuối bài</strong> em đã
+          làm. Câu từng sai và mục sổ lỗi đến hạn ngay; câu làm đúng thì{' '}
+          {CORRECT_FIRST_DELAY_DAYS} ngày sau mới hỏi lại.
+        </li>
+        <li>
+          <strong>{GRADE_LABELS.good}</strong>: khoảng ôn giãn dần{' '}
+          {REVIEW_LADDER_DAYS.join(' → ')} ngày.
+        </li>
+        <li>
+          <strong>{GRADE_LABELS.hazy}</strong>: giữ nguyên khoảng đang có (thẻ mới:
+          ngày mai ôn lại).
+        </li>
+        <li>
+          <strong>{GRADE_LABELS.forgot}</strong>: ngày mai ôn lại và leo lại từ đầu.
+        </li>
+        <li>
+          Mỗi buổi tối đa {SESSION_LIMIT} thẻ. Xóa một mục khỏi sổ lỗi thì thẻ của mục
+          đó cũng biến mất.
+        </li>
+      </ul>
+    </details>
+  );
+}
+
+/**
+ * Trang "Ôn tập": ôn cách quãng các mục sổ lỗi và câu hỏi cuối bài đã làm.
+ * Lịch ôn lưu trên máy người học, cùng kho với trang tiến độ.
+ */
+export default function ReviewPage() {
+  const store = useMemo(() => getLocalStore(), []);
+  const index = useMemo(() => getTopicIndex(), []);
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
+  const deck = useReviewDeck(store, version);
+  const [session, setSession] = useState<{ id: number; items: ReviewItem[] } | null>(
+    null,
+  );
+  const [result, setResult] = useState<Counts | null>(null);
+  const statusRef = useRef<HTMLHeadingElement>(null);
+  const ended = useRef(false);
+
+  useEffect(() => {
+    // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.
+    const prev = document.title;
+    document.title = 'Ôn tập · MTR.IT';
+    return () => {
+      document.title = prev;
+    };
+  }, []);
+
+  // Tab khác ghi vào kho (làm câu hỏi, sửa sổ lỗi): đọc lại.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key.startsWith('mtr.store.')) refresh();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [refresh]);
+
+  // Buổi ôn vừa đóng: thẻ biến mất nên đưa tiêu điểm tới phần kết quả.
+  useEffect(() => {
+    if (session || !ended.current) return;
+    ended.current = false;
+    statusRef.current?.focus();
+  }, [session]);
+
+  const now = Date.now();
+  const due = deck ? dueItems(deck, now) : [];
+
+  const start = () => {
+    if (!deck) return;
+    const items = sessionItems(deck, Date.now());
+    if (items.length === 0) return;
+    setResult(null);
+    setSession((s) => ({ id: (s?.id ?? 0) + 1, items }));
+  };
+
+  const end = (counts: Counts) => {
+    ended.current = true;
+    const graded = REVIEW_GRADES.reduce((n, g) => n + counts[g], 0);
+    setResult(graded > 0 ? counts : null);
+    setSession(null);
+    refresh();
+  };
+
+  const next = deck ? nextDueAt(deck, now) : null;
+  const nextCount =
+    deck && next !== null
+      ? deck.filter((it) => daysUntil(it.card.dueAt, now) === daysUntil(next, now)).length
+      : 0;
+  const planned = Math.min(due.length, SESSION_LIMIT);
+
+  let body;
+  if (session) {
+    body = (
+      <ReviewSession
+        key={session.id}
+        items={session.items}
+        store={store}
+        index={index}
+        onFinish={end}
+        onStop={end}
+      />
+    );
+  } else if (deck === undefined) {
+    body = (
+      <p className="pp-empty" role="status">
+        Đang chuẩn bị thẻ ôn…
+      </p>
+    );
+  } else if (deck.length === 0) {
+    body = (
+      <section className="rv-panel" aria-labelledby="rv-empty">
+        <h2 id="rv-empty" className="pp-h2">
+          Chưa có thẻ nào để ôn
+        </h2>
+        <p className="pp-lead">
+          Thẻ ôn tự sinh từ hai nơi: câu hỏi “Tự kiểm tra nhanh” ở cuối mỗi trang chủ đề
+          (làm xong là có thẻ, câu sai được ôn trước) và các mục em ghi trong sổ lỗi.
+        </p>
+        <div className="rv-links">
+          <Button to="/">Chọn một chủ đề để học</Button>
+          <Button to="/tien-do" variant="secondary">
+            Mở sổ lỗi
+          </Button>
+        </div>
+      </section>
+    );
+  } else {
+    const total = result ? REVIEW_GRADES.reduce((n, g) => n + result[g], 0) : 0;
+    body = (
+      <section className="rv-panel" aria-labelledby="rv-status">
+        <h2 id="rv-status" ref={statusRef} tabIndex={-1} className="pp-h2 rv-status">
+          {result
+            ? `Xong buổi ôn: ${total} thẻ`
+            : due.length > 0
+              ? `Hôm nay có ${due.length} thẻ đến hạn`
+              : 'Hôm nay không còn thẻ nào đến hạn'}
+        </h2>
+        {result && (
+          <dl className="pp-stats">
+            {[...REVIEW_GRADES].reverse().map((g) => (
+              <div key={g} className="pp-stat">
+                <dt>{GRADE_LABELS[g]}</dt>
+                <dd>{result[g]}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {result && due.length > 0 && (
+          <p className="pp-total">
+            Hôm nay còn <strong>{due.length}</strong> thẻ đến hạn.
+          </p>
+        )}
+        {due.length > 0 ? (
+          <>
+            {!result && due.length > planned && (
+              <p className="pp-lead">
+                Mỗi buổi tối đa {SESSION_LIMIT} thẻ; phần còn lại em ôn ở buổi sau.
+              </p>
+            )}
+            <div className="rv-links">
+              <button type="button" className="pp-btn pp-btn--primary" onClick={start}>
+                {result ? `Ôn tiếp ${planned} thẻ` : `Bắt đầu ôn ${planned} thẻ`}
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="pp-total" data-testid="rv-next">
+            {next !== null ? (
+              <>
+                Lần ôn kế: <strong>{describeDue(next, now)}</strong> ({formatDay(next)}),{' '}
+                {nextCount} thẻ.
+              </>
+            ) : (
+              'Chưa có lịch cho lần ôn kế.'
+            )}
+          </p>
+        )}
+        <p className="pp-lead">
+          Bộ thẻ hiện có {deck.length} thẻ. Muốn thêm thẻ: làm câu hỏi cuối bài hoặc ghi
+          thêm vào <Link to="/tien-do">sổ lỗi</Link>.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <div className="container pp rv">
+      <header className="pp-head">
+        <h1 className="pp-title">Ôn tập</h1>
+        <p className="pp-lead">
+          Ôn lại đúng lúc sắp quên: các lỗi em đã ghi và câu hỏi cuối bài em đã làm sẽ
+          quay lại theo khoảng cách tăng dần. Lịch ôn lưu ngay trên máy này.
+        </p>
+        {store?.mode === 'memory' && (
+          <p className="pp-warn" role="note">
+            Trình duyệt đang chặn lưu trữ, nên lịch ôn chỉ giữ đến khi đóng trang.
+          </p>
+        )}
+      </header>
+      {body}
+      {!session && <HowItWorks />}
+    </div>
+  );
+}

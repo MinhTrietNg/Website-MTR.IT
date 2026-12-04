@@ -69,6 +69,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             >
               Tiến độ
             </NavLink>
+            <NavLink
+              to="/on-tap"
+              className={({ isActive }) =>
+                `layout-nav-link layout-nav-progress${isActive ? ' is-active' : ''}`
+              }
+            >
+              Ôn tập
+            </NavLink>
           </nav>
 
           <ThemeToggle />
@@ -111,6 +119,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               Lộ trình
             </button>
             <Link to="/tien-do">Tiến độ của tôi</Link>
+            <Link to="/on-tap">Ôn tập</Link>
             <Link to="/de-thi">Kho đề</Link>
             <Link to="/so-tay">Sổ tay ăn điểm</Link>
             <Link to="/lo-trinh">Lộ trình của em</Link>

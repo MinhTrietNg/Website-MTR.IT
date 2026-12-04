@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage';
 const SubjectPage = lazy(() => import('./pages/SubjectPage'));
 const TopicPage = lazy(() => import('./pages/TopicPage'));
 const ProgressPage = lazy(() => import('./pages/ProgressPage'));
+const ReviewPage = lazy(() => import('./pages/ReviewPage'));
 const ExamPage = lazy(() => import('./pages/ExamPage'));
 const ExamListPage = lazy(() => import('./pages/ExamListPage'));
 const ExamProblemPage = lazy(() => import('./pages/ExamProblemPage'));
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/hoc/:subjectId" element={<SubjectPage />} />
           <Route path="/hoc/:subjectId/:topicId" element={<TopicPage />} />
           <Route path="/tien-do" element={<ProgressPage />} />
+          <Route path="/on-tap" element={<ReviewPage />} />
           <Route path="/ky-thi/:examId" element={<ExamPage />} />
           <Route path="/de-thi" element={<ExamListPage />} />
           <Route path="/de-thi/:examId" element={<ExamProblemPage />} />
