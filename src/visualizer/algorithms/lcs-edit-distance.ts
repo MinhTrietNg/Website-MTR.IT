@@ -61,7 +61,8 @@ const input: VizInputSpec = {
       default: SAMPLE_A,
       minLength: 1,
       maxLength: 7,
-      lengthWhy: 'vì mỗi ký tự của a là một hàng, bảng quá 8 hàng thì không vừa màn hình',
+      lengthWhy:
+        'vì mỗi ký tự của a là một hàng, bảng quá 8 hàng (tính cả hàng ∅ của xâu rỗng) thì không vừa màn hình',
       alphabet: CHARS,
       hint: '1 đến 7 chữ cái không dấu hoặc chữ số, viết liền; phân biệt hoa thường.',
     },
@@ -72,7 +73,8 @@ const input: VizInputSpec = {
       default: SAMPLE_B,
       minLength: 1,
       maxLength: 9,
-      lengthWhy: 'vì mỗi ký tự của b là một cột, quá 10 cột thì bảng không vừa màn hình',
+      lengthWhy:
+        'vì mỗi ký tự của b là một cột, quá 10 cột (tính cả cột ∅ của xâu rỗng) thì bảng không vừa màn hình',
       alphabet: CHARS,
       hint: '1 đến 9 ký tự.',
     },

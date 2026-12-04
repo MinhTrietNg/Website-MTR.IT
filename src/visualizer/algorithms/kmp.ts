@@ -315,7 +315,9 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
       (pi[ex] > 0
         ? `Ví dụ pi[${ex}] = ${pi[ex]}: ${PAT.slice(0, pi[ex])} vừa là tiền tố vừa là hậu tố ` +
           `của ${PAT.slice(0, ex + 1)}. `
-        : 'Mọi pi đều bằng 0 vì không tiền tố nào của mẫu lặp lại ở cuối một đoạn đầu của nó. ') +
+        : m === 1
+          ? 'Mẫu chỉ có một ký tự nên không có biên nào. '
+          : 'Mọi pi đều bằng 0 vì không có đoạn đầu nào của mẫu lặp lại ở phía sau. ') +
       `Mỗi lần lùi j giảm ít nhất 1 nên tổng thời gian là O(m).`,
   );
 
@@ -410,7 +412,8 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
       match
         ? `t[${i}] = p[${before}] = ${q(TEXT[i])}: khớp thêm một ký tự, j = ${j}.`
         : `t[${i}] = ${q(TEXT[i])} ≠ p[0] = ${q(PAT[0])} và j = 0, nên không có lần xuất hiện nào ` +
-            `bắt đầu ở đây. Sang i = ${i + 1}.`,
+            // Ký tự cuối của văn bản thì không còn i kế tiếp để sang.
+            `bắt đầu ở đây.${i + 1 < n ? ` Sang i = ${i + 1}.` : ' Đã hết văn bản.'}`,
     );
     if (j === m) {
       const pos = i - m + 1;

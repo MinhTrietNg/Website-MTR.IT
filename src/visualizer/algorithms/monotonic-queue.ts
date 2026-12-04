@@ -44,8 +44,11 @@ const input: VizInputSpec = {
       default: SAMPLE_A,
       min: 0,
       max: 99,
+      rangeWhy: 'vì mỗi ô của bảng chỉ vừa hai chữ số',
       minLength: 2,
       maxLength: 12,
+      lengthWhy:
+        'vì cần ít nhất 2 số để deque có lúc phải so sánh, và quá 12 cột thì bảng không vừa màn hình',
       hint: '2 đến 12 số từ 0 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
     },
     {
