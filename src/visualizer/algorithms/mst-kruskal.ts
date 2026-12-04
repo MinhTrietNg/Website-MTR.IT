@@ -276,10 +276,16 @@ const viz: AlgorithmVisualization = {
   graphFor,
   input: {
     fields: [
-      nodeCountField(SAMPLE.n),
+      nodeCountField(SAMPLE.n, true),
       edgeListField({
         sample: SAMPLE.edges,
-        weight: { min: 1, max: 99, why: 'để nhãn trọng số vừa hai chữ số trên hình' },
+        weight: {
+          min: 1,
+          max: 99,
+          why:
+            'vì mô phỏng này chỉ nhận trọng số nguyên dương gọn trong hai chữ số để nhãn vừa trên hình ' +
+            '(bản thân Kruskal vẫn đúng với trọng số bất kỳ)',
+        },
       }),
     ],
     check: (v) =>

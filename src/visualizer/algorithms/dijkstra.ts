@@ -293,20 +293,31 @@ const dijkstra: AlgorithmVisualization = {
   graphFor,
   input: {
     fields: [
-      nodeCountField(SAMPLE.n),
+      nodeCountField(SAMPLE.n, true),
       edgeListField({
         sample: SAMPLE.edges,
+        // Ô đọc được cả số âm để lỗi cạnh âm được báo bằng lý do của Dijkstra (trong
+        // check), còn lỗi "nằm ngoài khoảng" chỉ mang lý do về nhãn trên hình.
         weight: {
-          min: 1,
+          min: -99,
           max: 99,
-          why:
-            'vì Dijkstra chốt dist của một đỉnh ngay khi lấy nó khỏi hàng đợi; có cạnh âm thì một đường đi ' +
-            'qua đỉnh chốt sau vẫn có thể ngắn hơn và kết quả sai (đồ thị có cạnh âm thì dùng Bellman-Ford)',
+          atLeast: 0,
+          why: 'vì nhãn trọng số trên hình chỉ vừa hai chữ số',
         },
       }),
       sourceField(SAMPLE.s, 'Đỉnh nguồn s'),
     ],
-    check: (v) => graphIssues(v, { directed: false, weighted: true }),
+    check: (v) =>
+      graphIssues(v, {
+        directed: false,
+        weighted: true,
+        minWeight: {
+          value: 0,
+          why:
+            'Dijkstra chốt dist của một đỉnh ngay khi lấy nó khỏi hàng đợi; có cạnh âm thì một đường đi ' +
+            'qua đỉnh chốt sau vẫn có thể ngắn hơn và kết quả sai. Đồ thị có cạnh âm thì dùng Bellman-Ford',
+        },
+      }),
   },
   legend: [
     { kind: 'node', state: 'active', label: 'Đỉnh u đang mở rộng' },

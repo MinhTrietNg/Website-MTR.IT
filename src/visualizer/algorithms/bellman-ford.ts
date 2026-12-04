@@ -343,7 +343,7 @@ const viz: AlgorithmVisualization = {
   graphFor,
   input: {
     fields: [
-      nodeCountField(SAMPLE.n),
+      nodeCountField(SAMPLE.n, true),
       edgeListField({
         sample: SAMPLE.edges,
         directed: true,

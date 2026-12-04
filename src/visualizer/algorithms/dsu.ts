@@ -385,7 +385,12 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
       const r = find(op.x);
       hlNodes = { [String(r)]: 'highlight' };
       hlEdges = {};
-      snap(opLine, `find(${op.x}) = ${r}. Mọi đỉnh trên đường đi giờ trỏ thẳng về gốc ${r}.`);
+      snap(
+        opLine,
+        op.x === r
+          ? `find(${op.x}) = ${r}: ${op.x} chính là gốc của tập (par[${r}] = ${r}) nên không có gì để nén.`
+          : `find(${op.x}) = ${r}. Mọi đỉnh trên đường đi giờ trỏ thẳng về gốc ${r}.`,
+      );
       continue;
     }
     const { a, b } = op;
@@ -495,7 +500,14 @@ const viz: AlgorithmVisualization = {
   codeFor,
   input: {
     fields: [
-      { ...nodeCountField(SAMPLE_N), label: 'Số phần tử n' },
+      {
+        ...nodeCountField(SAMPLE_N),
+        label: 'Số phần tử n',
+        rangeWhy:
+          `vì cần ít nhất ${GRAPH_INPUT.minNodes} phần tử mới gộp được, và hình vẽ chỉ rõ trên điện thoại ` +
+          `khi có nhiều nhất ${GRAPH_INPUT.maxNodes} phần tử`,
+        hint: `Các phần tử được đánh số từ 1 đến n (n từ ${GRAPH_INPUT.minNodes} đến ${GRAPH_INPUT.maxNodes}).`,
+      },
       {
         id: 'ops',
         label: 'Các phép gộp unite(a, b), theo thứ tự gọi',

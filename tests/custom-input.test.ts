@@ -596,7 +596,7 @@ interface GraphGen {
 const GRAPH_GEN: Record<string, GraphGen> = {
   'bfs': { directed: false, source: true },
   'dfs': { directed: false, source: true },
-  'dijkstra': { directed: false, weight: [1, 99], source: true },
+  'dijkstra': { directed: false, weight: [0, 99], source: true },
   'bellman-ford': { directed: true, weight: [-20, 50], source: true },
   'topological-sort': { directed: true },
   'scc': { directed: true },
@@ -608,7 +608,9 @@ const GRAPH_GEN: Record<string, GraphGen> = {
 function randomGraphRaw(gen: GraphGen, rand: () => number): Record<string, string> {
   const int = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
   const r = rand();
-  const n = r < 0.15 ? 2 : r < 0.45 ? 8 : int(2, 8);
+  // Đồ thị có trọng số nhận tối đa 7 đỉnh, còn lại 8.
+  const most = gen.weight ? 7 : 8;
+  const n = r < 0.15 ? 2 : r < 0.45 ? most : int(2, most);
   const pairs: [number, number][] = [];
   for (let u = 1; u <= n; u++) {
     for (let v = u + 1; v <= n; v++) {
@@ -1236,7 +1238,26 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     expect(errs('bfs', { n: '4', edges: '1 9', s: '1' }).edges).toMatch(/v = 9 nằm ngoài khoảng cho phép từ 1 đến 8/);
     expect(errs('bfs', { n: '4', edges: '1 0', s: '1' }).edges).toMatch(/v = 0 nằm ngoài khoảng cho phép từ 1 đến 8/);
     expect(errs('bfs', { n: '4', edges: '1 2', s: '6' }).s).toMatch(/s = 6 không có trong đồ thị: đồ thị chỉ có n = 4 đỉnh/);
-    expect(errs('bfs', { n: '9', edges: '1 2', s: '1' }).n).toMatch(/9 nằm ngoài khoảng cho phép từ 2 đến 8\. Vì hình vẽ/);
+    // Lý do của ô n phải đúng cho cả hai cận: n quá lớn và n quá nhỏ.
+    const nWhy =
+      ' nằm ngoài khoảng cho phép từ 2 đến 8. Vì cần ít nhất 2 đỉnh mới có cạnh để duyệt, và hình vẽ chỉ rõ ' +
+      'trên điện thoại khi đồ thị có nhiều nhất 8 đỉnh.';
+    expect(errs('bfs', { n: '9', edges: '1 2', s: '1' }).n).toBe(`9${nWhy}`);
+    expect(errs('bfs', { n: '1', edges: '1 2', s: '1' }).n).toBe(`1${nWhy}`);
+    // Đồ thị có trọng số nhận tối đa 7 đỉnh, lý do là nhãn trọng số.
+    for (const id of ['dijkstra', 'bellman-ford', 'mst-kruskal']) {
+      const raw = { n: '8', edges: '1 2 3', s: '1' };
+      expect(errs(id, raw).n, id).toBe(
+        '8 nằm ngoài khoảng cho phép từ 2 đến 7. Vì cần ít nhất 2 đỉnh mới có cạnh để duyệt, và nhãn trọng số ' +
+          'chỉ đọc rõ trên điện thoại khi đồ thị có nhiều nhất 7 đỉnh.',
+      );
+      expect(errs(id, { ...raw, n: '7', edges: '1 2 3\n2 3 1\n3 4 1\n4 5 1\n5 6 1\n6 7 1' }).n, id).toBeUndefined();
+    }
+    // DSU: lý do nói về phần tử, không nói về cạnh.
+    expect(errs('dsu', { n: '1', ops: '1 1', x: '1' }).n).toBe(
+      '1 nằm ngoài khoảng cho phép từ 2 đến 8. Vì cần ít nhất 2 phần tử mới gộp được, và hình vẽ chỉ rõ trên ' +
+        'điện thoại khi có nhiều nhất 8 phần tử.',
+    );
     expect(errs('dfs', { n: '4', edges: '1 2\n3 3', s: '1' }).edges).toMatch(/Cạnh thứ 2 nối đỉnh 3 với chính nó \(khuyên\)/);
     expect(errs('dfs', { n: '4', edges: '1 2\n3 4\n2 1', s: '1' }).edges).toMatch(
       /Cạnh thứ 3 \(2 1\) trùng với cạnh đầu tiên \(1 2\): đồ thị vô hướng nên 1 2 và 2 1 là cùng một cạnh/,
@@ -1244,14 +1265,47 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     expect(errs('dfs', { n: '4', edges: Array.from({ length: 13 }, () => '1 2').join('\n'), s: '1' }).edges).toMatch(
       /Cần từ 1 đến 12 cạnh để hình vẽ không rối/,
     );
-    // Dijkstra: trọng số âm (và 0) bị chặn, có nêu lý do và hướng sang Bellman-Ford.
-    const neg = errs('dijkstra', { n: '3', edges: '1 2 4\n2 3 -1', s: '1' }).edges;
-    expect(neg).toMatch(/Cạnh thứ 2: w = -1 nằm ngoài khoảng cho phép từ 1 đến 99\. Vì Dijkstra chốt dist/);
-    expect(neg).toMatch(/Bellman-Ford/);
+    // Dijkstra: mỗi loại lỗi trọng số một lời giải thích đúng với lỗi đó.
+    // Cạnh âm: lý do của thuật toán, hướng sang Bellman-Ford.
+    expect(errs('dijkstra', { n: '3', edges: '1 2 4\n2 3 -1', s: '1' }).edges).toBe(
+      'Cạnh thứ 2 (2 3 -1): trọng số w = -1 là số âm. Dijkstra chốt dist của một đỉnh ngay khi lấy nó khỏi ' +
+        'hàng đợi; có cạnh âm thì một đường đi qua đỉnh chốt sau vẫn có thể ngắn hơn và kết quả sai. ' +
+        'Đồ thị có cạnh âm thì dùng Bellman-Ford.',
+    );
+    // Trọng số quá lớn: lý do là nhãn trên hình, không nhắc tới cạnh âm.
+    const big = errs('dijkstra', { n: '3', edges: '1 2 100\n2 3 1', s: '1' }).edges;
+    expect(big).toBe(
+      'Cạnh đầu tiên: w = 100 nằm ngoài khoảng cho phép từ -99 đến 99. Vì nhãn trọng số trên hình chỉ vừa hai chữ số.',
+    );
+    expect(big).not.toMatch(/âm|Bellman/);
+    expect(errs('dijkstra', { n: '3', edges: '1 2 -100', s: '1' }).edges).not.toMatch(/Bellman/);
+    // Trọng số 0: Dijkstra vẫn đúng nên được nhận.
+    expect(errs('dijkstra', { n: '3', edges: '1 2 0\n2 3 5', s: '1' })).toEqual({});
+    // Lời gợi ý của ô ghi khoảng thật sự được nhận (0 đến 99), không ghi khoảng đọc số.
+    expect(spec('dijkstra').fields.find((f) => f.id === 'edges')?.hint).toMatch(/trọng số w từ 0 đến 99/);
+    // Bellman-Ford và Kruskal: một lý do đúng cho cả hai cận.
+    for (const w of ['-21', '51']) {
+      expect(errs('bellman-ford', { n: '2', edges: `1 2 ${w}`, s: '1' }).edges).toBe(
+        `Cung đầu tiên: w = ${w} nằm ngoài khoảng cho phép từ -20 đến 50. Để nhãn trọng số và dist còn vừa trên hình.`,
+      );
+    }
+    for (const w of ['0', '-3', '100']) {
+      expect(errs('mst-kruskal', { n: '2', edges: `1 2 ${w}` }).edges).toBe(
+        `Cạnh đầu tiên: w = ${w} nằm ngoài khoảng cho phép từ 1 đến 99. Vì mô phỏng này chỉ nhận trọng số nguyên ` +
+          'dương gọn trong hai chữ số để nhãn vừa trên hình (bản thân Kruskal vẫn đúng với trọng số bất kỳ).',
+      );
+    }
     expect(errs('dijkstra', { n: '3', edges: '1 2', s: '1' }).edges).toMatch(/cần đúng 3 số \(u v w\)/);
     // Đồ thị có hướng: hai cung ngược chiều là hợp lệ, hai cung cùng chiều thì không.
     expect(errs('scc', { n: '3', edges: '1 2\n2 1' })).toEqual({});
-    expect(errs('scc', { n: '3', edges: '1 2\n1 2' }).edges).toMatch(/Cung thứ 2 \(1 2\) trùng với cung đầu tiên \(1 2\): cùng là cung 1 → 2/);
+    expect(errs('scc', { n: '3', edges: '1 2\n1 2' }).edges).toBe(
+      'Cung thứ 2 (1 2) trùng với cung đầu tiên (1 2): cùng là cung 1 → 2. Mỗi cung chỉ nhập một lần vì hình vẽ ' +
+        'không tách được hai cung cùng chiều chồng lên nhau (cung ngược chiều thì nhập được).',
+    );
+    // Vô hướng thì luật vẫn là "mỗi cặp đỉnh một cạnh".
+    expect(errs('bfs', { n: '3', edges: '1 2\n2 1', s: '1' }).edges).toMatch(
+      /Mỗi cặp đỉnh chỉ nhập một cạnh vì hình vẽ không tách được hai cạnh chồng lên nhau\.$/,
+    );
     expect(errs('bellman-ford', { n: '3', edges: '1 2 -5\n2 1 -5', s: '1' })).toEqual({});
     expect(errs('topological-sort', { n: '3', edges: '1 2\n2 2' }).edges).toMatch(/Khuyên cũng là một chu trình/);
     expect(errs('topological-sort', { n: '3', edges: '1 2\n2 1' })).toEqual({});

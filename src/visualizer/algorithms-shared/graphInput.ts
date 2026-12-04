@@ -23,20 +23,39 @@ import type {
 export const GRAPH_INPUT = {
   minNodes: 2,
   maxNodes: 8,
+  /**
+   * Đồ thị có trọng số nhận ít đỉnh hơn: 8 đỉnh dày buộc phải xếp vòng cao hơn đồ
+   * thị mẫu, làm nhãn trọng số ở màn 360px nhỏ hơn nhãn của mẫu.
+   */
+  maxWeightedNodes: 7,
   maxEdges: 12,
 } as const;
 
-/** Ô số đỉnh `n`. */
-export function nodeCountField(sample: number): VizIntField {
+/**
+ * Ô số đỉnh `n`.
+ *
+ * Parameters
+ * ----------
+ * sample : số đỉnh của dữ liệu mẫu.
+ * weighted : đồ thị có trọng số (mặc định không); khi đó n tối đa là
+ *     `GRAPH_INPUT.maxWeightedNodes` thay vì `GRAPH_INPUT.maxNodes`.
+ */
+export function nodeCountField(sample: number, weighted = false): VizIntField {
+  const max = weighted ? GRAPH_INPUT.maxWeightedNodes : GRAPH_INPUT.maxNodes;
   return {
     id: 'n',
     label: 'Số đỉnh n',
     kind: 'int',
     default: sample,
     min: GRAPH_INPUT.minNodes,
-    max: GRAPH_INPUT.maxNodes,
-    rangeWhy: `vì hình vẽ chỉ rõ trên điện thoại khi đồ thị có nhiều nhất ${GRAPH_INPUT.maxNodes} đỉnh`,
-    hint: `Các đỉnh được đánh số từ 1 đến n (n từ ${GRAPH_INPUT.minNodes} đến ${GRAPH_INPUT.maxNodes}).`,
+    max,
+    // Một lý do cho cả hai cận: lời báo "nằm ngoài khoảng" dùng chung cho n quá nhỏ và quá lớn.
+    rangeWhy:
+      `vì cần ít nhất ${GRAPH_INPUT.minNodes} đỉnh mới có cạnh để duyệt, và ` +
+      (weighted
+        ? `nhãn trọng số chỉ đọc rõ trên điện thoại khi đồ thị có nhiều nhất ${max} đỉnh`
+        : `hình vẽ chỉ rõ trên điện thoại khi đồ thị có nhiều nhất ${max} đỉnh`),
+    hint: `Các đỉnh được đánh số từ 1 đến n (n từ ${GRAPH_INPUT.minNodes} đến ${max}).`,
   };
 }
 
@@ -61,13 +80,17 @@ export function sourceField(sample: number, label = 'Đỉnh xuất phát s'): V
  * options.sample : các cạnh mẫu, mỗi cạnh `[u, v]` hoặc `[u, v, w]`.
  * options.directed : đồ thị có hướng (cạnh `u v` là cung u → v).
  * options.weight : khai báo thì mỗi cạnh có thêm trọng số `w` trong khoảng này;
- *     `why` giải thích khoảng giá trị (ví dụ vì sao không nhận trọng số âm).
+ *     `why` giải thích khoảng giá trị và phải đúng cho cả hai cận (lời báo "nằm
+ *     ngoài khoảng" dùng chung một lý do). Cận dưới có lý do riêng của thuật toán
+ *     (ví dụ Dijkstra không nhận cạnh âm) thì khai thêm `atLeast`: ô nhập vẫn đọc
+ *     được số từ `min`, còn `graphIssues` (với `rules.minWeight` cùng giá trị) báo
+ *     lỗi riêng kèm đúng lý do đó; lời gợi ý của ô ghi khoảng từ `atLeast` tới `max`.
  * options.label : nhãn riêng của ô, thay nhãn mặc định.
  */
 export function edgeListField(options: {
   sample: readonly (readonly number[])[];
   directed?: boolean;
-  weight?: { min: number; max: number; why: string };
+  weight?: { min: number; max: number; why: string; atLeast?: number };
   label?: string;
 }): VizIntTuplesField {
   const { sample, directed = false, weight } = options;
@@ -91,7 +114,7 @@ export function edgeListField(options: {
     lengthWhy: 'để hình vẽ không rối và nhãn còn đọc được trên điện thoại',
     hint:
       `Mỗi dòng một ${directed ? 'cung' : 'cạnh'} dạng "${shape}": ${meaning}` +
-      `${weight ? `, trọng số w từ ${weight.min} đến ${weight.max}` : ''}. ` +
+      `${weight ? `, trọng số w từ ${weight.atLeast ?? weight.min} đến ${weight.max}` : ''}. ` +
       `Nhiều nhất ${GRAPH_INPUT.maxEdges} dòng.`,
   };
 }
@@ -170,6 +193,8 @@ export function unreachable(n: number, edges: readonly (readonly number[])[], fr
  * rules.loopWhy : lý do không nhận khuyên, thay lý do mặc định.
  * rules.duplicateWhy : lý do không nhận cạnh trùng, thay lý do mặc định.
  * rules.connectedWhy : khai báo thì đồ thị phải liên thông; đây là lý do.
+ * rules.minWeight : khai báo thì trọng số nhỏ hơn `value` bị chặn kèm lý do `why`
+ *     (lý do của thuật toán, khác với lý do "nhãn không vừa" của khoảng giá trị).
  * rules.source : mô phỏng có ô `s` (mặc định có).
  *
  * Returns
@@ -185,6 +210,7 @@ export function graphIssues(
     loopWhy?: string;
     duplicateWhy?: string;
     connectedWhy?: string;
+    minWeight?: { value: number; why: string };
     source?: boolean;
   },
 ): VizInputIssue[] {
@@ -204,6 +230,11 @@ export function graphIssues(
   if (!Array.isArray(values.edges)) return issues;
   const edges = toTuples(values.edges, rules.weighted ? 3 : 2);
   const edgeIssue = (message: string) => issues.push({ field: 'edges', message });
+  // Có hướng: u → v và v → u là hai cung khác nhau (hình vẽ tách được), chỉ cấm lặp cùng chiều.
+  const duplicateWhy = rules.directed
+    ? 'Mỗi cung chỉ nhập một lần vì hình vẽ không tách được hai cung cùng chiều chồng lên nhau ' +
+      '(cung ngược chiều thì nhập được)'
+    : 'Mỗi cặp đỉnh chỉ nhập một cạnh vì hình vẽ không tách được hai cạnh chồng lên nhau';
   const seen = new Map<string, number>();
   for (let k = 0; k < edges.length; k++) {
     const [u, v] = edges[k];
@@ -213,6 +244,12 @@ export function graphIssues(
         `${Noun} ${nth(k)} (${u} ${v}): đỉnh ${bad} không có trong đồ thị, vì đồ thị chỉ có n = ${n} đỉnh ` +
           `(đánh số từ 1 đến ${n}). Tăng n hoặc sửa ${noun} này.`,
       );
+      return issues;
+    }
+    const w = edges[k][2];
+    if (rules.minWeight && w < rules.minWeight.value) {
+      const how = rules.minWeight.value === 0 ? 'là số âm' : `nhỏ hơn ${rules.minWeight.value}`;
+      edgeIssue(`${Noun} ${nth(k)} (${u} ${v} ${w}): trọng số w = ${w} ${how}. ${rules.minWeight.why}.`);
       return issues;
     }
     if (u === v) {
@@ -231,7 +268,7 @@ export function graphIssues(
         : `đồ thị vô hướng nên ${a} ${b} và ${u} ${v} là cùng một cạnh`;
       edgeIssue(
         `${Noun} ${nth(k)} (${u} ${v}) trùng với ${noun} ${nth(first)} (${a} ${b}): ${same}. ` +
-          `${rules.duplicateWhy ?? `Mỗi cặp đỉnh chỉ nhập một ${noun} vì hình vẽ không tách được hai ${noun} chồng lên nhau`}.`,
+          `${rules.duplicateWhy ?? duplicateWhy}.`,
       );
       return issues;
     }
