@@ -180,11 +180,21 @@
   outline-offset: 2px;
 }
 
+/* Dòng chỉ có trên giấy (kỳ thi, ngày bắt đầu). */
+.ps-print-only {
+  display: none;
+}
+
 /*
  * In: chỉ in phần lịch, chữ đen trên nền trắng ở cả chế độ sáng lẫn tối; các tuần
  * được mở hết bằng script trước khi in. Mọi luật ẩn phần còn lại đều gắn với
  * `body:has(.ps)`: tệp này vẫn nằm trong trang sau khi rời "Lộ trình của em", nên
  * luật không điều kiện sẽ làm trang khác in ra giấy trắng.
+ *
+ * Trình duyệt chưa hiểu `:has()` sẽ bỏ cả ba luật đầu và in nguyên trang như một
+ * trang thường; khối lịch vẫn nhận bảng màu giấy vì luật `.lp .ps` không dùng
+ * `:has()`. Đừng tách bộ chọn để "hỗ trợ" trình duyệt cũ: phần không có `:has()` sẽ
+ * thành luật không điều kiện và lỗi giấy trắng quay lại.
  */
 @media print {
   html:has(.ps),
@@ -242,6 +252,10 @@
     margin-top: var(--space-3);
   }
 
+  .ps .ps-print-only {
+    display: block;
+  }
+
   .lp .ps a {
     color: #000;
     text-decoration: none;
@@ -277,7 +291,6 @@
     min-height: 0;
   }
 
-
   /* Nhãn có nền đặc: trình duyệt mặc định không in nền nên chữ trắng sẽ mất. */
   .ps-tag,
   .ps-warn__mark {
@@ -296,8 +309,11 @@
     break-inside: avoid;
   }
 
+  /* `clone`: đóng viền ở cuối trang này và đầu trang sau khi khối bị ngắt. */
   .ps-dropped {
     break-inside: auto;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .ps-week__sum {

@@ -203,6 +203,9 @@ export default function PathSchedule({
   const canSlow = now.status !== 'sau';
   const nowWeek = now.status !== 'sau' ? schedule.weeks[now.index - 1] : undefined;
   const activeHours = appliedHours(schedule, now, profile.hoursPerWeek);
+  const startDate = profile.savedAt
+    ? new Date(profile.savedAt).toLocaleDateString('vi-VN')
+    : '';
 
   const save = (next: LearnerProfile, msg: string) => {
     writeProfile(next);
@@ -262,6 +265,11 @@ export default function PathSchedule({
       <h3 id="ps-h" className="lp-h3">
         {heading}
       </h3>
+      {/* Chỉ hiện trên giấy: tờ in rời màn hình thì cần biết lịch của kỳ thi nào. */}
+      <p className="ps-print-only">
+        Kỳ thi: {EXAM_LABEL[profile.exam]}
+        {startDate && ` · tuần 1 bắt đầu ngày ${startDate}`}
+      </p>
 
       <p className="ps-sum">
         <strong>
