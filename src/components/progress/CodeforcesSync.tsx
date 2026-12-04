@@ -6,8 +6,10 @@ import {
   checkHandle,
   clearHandle,
   createSingleFlight,
+  describeForget,
   describeSync,
   readHandle,
+  removeSynced,
   syncFailureMessage,
   syncSolved,
   writeHandle,
@@ -116,6 +118,8 @@ export default function CodeforcesSync({
     };
   }, [solvedSubjects]);
 
+  const hasSynced = solved.some((r) => r.data.via === 'codeforces');
+
   const fail = (text: string) => setMessage({ tone: 'error', text: `${text} ${KEEP}` });
 
   const sync = (e: FormEvent) => {
@@ -152,6 +156,10 @@ export default function CodeforcesSync({
       if (out.ok) {
         setMessage({ tone: 'ok', text: describeSync(out.added, out.matched, out.total) });
         onChange();
+      } else if (out.reason === 'store') {
+        // Có thể đã ghi được một phần: đọc lại kho để danh sách khớp thực tế.
+        setMessage({ tone: 'error', text: syncFailureMessage(out.reason, handle) });
+        onChange();
       } else {
         fail(syncFailureMessage(out.reason, handle));
       }
@@ -162,10 +170,25 @@ export default function CodeforcesSync({
     clearHandle(storage);
     setSaved(null);
     setValue('');
-    setMessage({
-      tone: 'ok',
-      text: 'Đã gỡ handle khỏi máy này. Các bài đã đánh dấu vẫn được giữ.',
-    });
+    // Gỡ luôn dấu lấy từ handle này, phòng khi đó là handle gõ nhầm.
+    let removed = 0;
+    let failed = false;
+    if (store) {
+      try {
+        removed = removeSynced(store);
+      } catch {
+        failed = true;
+      }
+    }
+    setMessage(
+      failed
+        ? {
+            tone: 'error',
+            text: 'Đã gỡ handle nhưng không bỏ được hết dấu lấy từ Codeforces trên máy này.',
+          }
+        : { tone: 'ok', text: describeForget(removed) },
+    );
+    onChange();
     inputRef.current?.focus();
   };
 
@@ -173,7 +196,8 @@ export default function CodeforcesSync({
     <div className="pp-cf">
       <p className="pp-note">
         Nhập handle Codeforces rồi bấm nút: trang tra những bài em đã nộp đúng và đánh
-        dấu các bài luyện trùng với bài trên trang. Chỉ thêm dấu, không gỡ dấu nào.
+        dấu các bài luyện trùng với bài trên trang. Chỉ nhập handle của chính em. Đồng
+        bộ chỉ thêm dấu; muốn bỏ các dấu lấy từ Codeforces thì bấm "Gỡ handle".
       </p>
       <form className="pp-cf__form" onSubmit={sync} noValidate>
         <div className="pp-field">
@@ -191,7 +215,7 @@ export default function CodeforcesSync({
             autoCorrect="off"
             spellCheck={false}
             maxLength={64}
-            placeholder="ví dụ: tourist"
+            placeholder="ví dụ: ten_cua_em"
             value={value}
             aria-describedby={`${uid}-privacy`}
             onChange={(e) => setValue(e.target.value)}
@@ -201,7 +225,7 @@ export default function CodeforcesSync({
           <button type="submit" className="pp-btn pp-btn--primary" disabled={busy}>
             {busy ? 'Đang tra Codeforces…' : 'Đồng bộ bài đã qua'}
           </button>
-          {saved !== null && (
+          {(saved !== null || hasSynced) && (
             <button type="button" className="pp-btn" disabled={busy} onClick={forget}>
               Gỡ handle
             </button>
@@ -209,9 +233,10 @@ export default function CodeforcesSync({
         </div>
       </form>
       <p id={`${uid}-privacy`} className="pp-hint">
-        Riêng tư: khi em bấm nút, trang chỉ gửi đúng handle này tới codeforces.com để
-        hỏi danh sách bài nộp công khai; không gửi dữ liệu nào khác đi đâu. Handle được
-        lưu trên máy này.
+        Riêng tư: khi em bấm nút, trình duyệt gửi handle này tới codeforces.com để hỏi
+        danh sách bài nộp công khai. Như mọi lần truy cập web, Codeforces cũng thấy địa
+        chỉ IP của em và tên miền của trang này. Trang không gửi tiến độ hay dữ liệu
+        nào khác, và không gửi cho bên nào khác. Handle được lưu trên máy này.
       </p>
       <div role="status" aria-live="polite">
         {message?.tone === 'ok' && <p className="pp-ok">{message.text}</p>}

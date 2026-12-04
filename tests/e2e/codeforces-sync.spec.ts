@@ -72,6 +72,10 @@ test('đồng bộ: đúng một yêu cầu, không cookie, không referrer', as
   expect(seen[0].method()).toBe('GET');
   expect(headers.cookie).toBeUndefined();
   expect(headers.referer ?? '').toBe('');
+  // Yêu cầu khác nguồn luôn mang tên miền của trang (không kèm đường dẫn):
+  // đây là phần mà câu ghi chú riêng tư cạnh ô nhập nói rõ với học sinh.
+  expect(headers.origin).toBe(new URL(baseURL ?? '').origin);
+  await expect(block.locator('.pp-hint')).toContainText('tên miền của trang này');
 
   // Handle được lưu sau khi Codeforces nhận; tải lại không gọi mạng.
   expect(await page.evaluate((k) => localStorage.getItem(k), HANDLE_KEY)).toBe(
@@ -83,10 +87,13 @@ test('đồng bộ: đúng một yêu cầu, không cookie, không referrer', as
   await expect(block.getByLabel('Handle Codeforces')).toHaveValue('hoc_sinh_mau');
   expect(external).toEqual([]);
 
-  // Gỡ handle: xóa khỏi máy, giữ bài đã đánh dấu.
+  // Gỡ handle: xóa khỏi máy và bỏ luôn các dấu lấy từ Codeforces.
   await block.getByRole('button', { name: 'Gỡ handle' }).click();
   expect(await page.evaluate((k) => localStorage.getItem(k), HANDLE_KEY)).toBeNull();
-  await expect(block.locator('.pp-solved__item')).toHaveCount(2);
+  await expect(block.getByRole('status')).toContainText('bỏ 2 dấu lấy từ Codeforces');
+  await expect(block.locator('.pp-solved__item')).toHaveCount(0);
+  await expect(block.getByRole('button', { name: 'Gỡ handle' })).toHaveCount(0);
+  expect(external).toEqual([]);
 });
 
 test('handle không tồn tại: báo lỗi, không lưu handle, không đánh dấu', async ({
