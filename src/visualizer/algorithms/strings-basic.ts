@@ -3,15 +3,46 @@ import type {
   BoardView,
   CellState,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { TEXT_ALPHABET, inputText } from '../customInput';
 
-const code = `#include <iostream>
+const SAMPLE = 'Hoc Sinh Gioi';
+
+/** Ô nhập "Dữ liệu của em": xâu s đem đếm chữ hoa và đổi sang chữ hoa. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 's',
+      label: 'Xâu s',
+      kind: 'text',
+      default: SAMPLE,
+      minLength: 1,
+      maxLength: 13,
+      lengthWhy: 'vì mỗi ký tự là một cột của bảng, nhiều hơn 13 cột thì không vừa màn hình',
+      alphabet: {
+        chars: `${TEXT_ALPHABET.alnum.chars} `,
+        name: 'chữ cái không dấu, chữ số và dấu cách',
+        why:
+          'vì code so sánh theo bảng mã ASCII, trong đó chữ có dấu không phải một ký tự; ' +
+          'dấu câu thì có trong bảng mã nhưng mô phỏng không nhận để bảng gọn',
+      },
+      hint:
+        '1 đến 13 ký tự: chữ cái không dấu, chữ số, dấu cách ở giữa (dấu cách ở đầu ' +
+        'và cuối được bỏ đi). Ví dụ: Tin Hoc 10',
+    },
+  ],
+};
+
+/** Mã C++ với xâu cho trước (dữ liệu mẫu hoặc dữ liệu của em). */
+const makeCode = (text: string): string => `#include <iostream>
 #include <string>
 using namespace std;
 
 int main() {
-    string s = "Hoc Sinh Gioi";
+    string s = "${text}";
     int dem = 0;                       // số chữ hoa
     for (int i = 0; i < (int)s.size(); i++) {
         if (s[i] >= 'A' && s[i] <= 'Z') {
@@ -25,7 +56,7 @@ int main() {
     return 0;
 }`;
 
-const S0 = 'Hoc Sinh Gioi';
+const code = makeCode(SAMPLE);
 const DIFF = 'a'.charCodeAt(0) - 'A'.charCodeAt(0);
 
 const isUpper = (c: string): boolean => c >= 'A' && c <= 'Z';
@@ -50,8 +81,9 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
-  const lines = code.split('\n');
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const S0 = inputText(data, 's', SAMPLE);
+  const lines = makeCode(S0).split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
     if (k < 0) throw new Error(needle);
@@ -60,6 +92,10 @@ function buildTrace(): TraceStep[] {
   const steps: TraceStep[] = [];
   const n = S0.length;
   const s = S0.split('');
+  const spaces = s.filter((c) => c === ' ').length;
+  /** Cách gọi một ký tự không phải chữ cái trong lời dẫn. */
+  const other = (k: number, c: string): string =>
+    c === ' ' ? `s[${k}] là dấu cách` : `s[${k}] = '${c}'`;
   let i = -1;
   let dem = 0;
   // Sau vòng for, biến i không còn tồn tại.
@@ -114,7 +150,7 @@ function buildTrace(): TraceStep[] {
 
   snap(
     [L('string s = '), L('int dem = 0;')],
-    `Xâu s = "${S0}" có s.size() = ${n} ký tự, kể cả 2 dấu cách. ` +
+    `Xâu s = "${S0}" có s.size() = ${n} ký tự${spaces > 0 ? `, kể cả ${spaces} dấu cách` : ''}. ` +
       `Chỉ số chạy từ 0 đến ${n - 1}. Biến dem = 0 để đếm chữ hoa. ` +
       `Hàng "mã" là số máy dùng để lưu mỗi ký tự, ví dụ '${S0[0]}' có mã ` +
       `${S0.charCodeAt(0)}.`,
@@ -190,7 +226,7 @@ function buildTrace(): TraceStep[] {
     } else {
       snap(
         [L('for (int i = 0;'), L("if (s[i] >= 'A'"), L("} else if (s[i] >= 'a'")],
-        `i = ${i}: s[${i}] là dấu cách, mã ${code0}. Không phải chữ hoa, cũng ` +
+        `i = ${i}: ${other(i, c)}, mã ${code0}. Không phải chữ hoa, cũng ` +
           'không phải chữ thường, nên cả hai if đều sai và bỏ qua.',
         'compare',
       );
@@ -200,7 +236,9 @@ function buildTrace(): TraceStep[] {
         askedOther = true;
         askNext(
           st,
-          `Vòng for tới \`i = ${i}\`, \`s[${i}]\` là dấu cách (mã ${code0}), ` +
+          (c === ' '
+            ? `Vòng for tới \`i = ${i}\`, \`s[${i}]\` là dấu cách (mã ${code0}), `
+            : `Vòng for tới \`i = ${i}\`, \`s[${i}] = '${c}'\` (mã ${code0}), `) +
             `\`dem = ${dem}\`. Chuyện gì xảy ra?`,
           'Cả hai if đều sai, không làm gì',
           [
@@ -209,7 +247,7 @@ function buildTrace(): TraceStep[] {
           ],
           2,
           `Mã ${code0} không nằm trong 65..90 cũng không nằm trong 97..122, ` +
-            'nên cả if và else if đều sai. Dấu cách giữ nguyên.',
+            `nên cả if và else if đều sai. ${c === ' ' ? 'Dấu cách' : `Ký tự '${c}'`} giữ nguyên.`,
         );
       }
     }
@@ -217,7 +255,7 @@ function buildTrace(): TraceStep[] {
   snap(
     L('for (int i = 0;'),
     `i++ làm i = ${n}. Điều kiện i < s.size() là ${n} < ${n}: sai, vòng for dừng. ` +
-      'Không được đọc s[13], vì ô đó nằm ngoài xâu.',
+      `Không được đọc s[${n}], vì ô đó nằm ngoài xâu.`,
   );
   // Điểm dừng: điều kiện dừng (nhiễu: lệch 1, đọc ô ngoài xâu).
   {
@@ -238,7 +276,8 @@ function buildTrace(): TraceStep[] {
   ended = true;
   snap(
     [L('cout << "So chu hoa: "'), L('cout << s <<')],
-    `In "So chu hoa: ${dem}" (đó là H, S, G). Dòng sau in "${s.join('')}". ` +
+    `In "So chu hoa: ${dem}"${dem > 0 ? ` (đó là ${[...S0].filter(isUpper).join(', ')})` : ''}. ` +
+      `Dòng sau in "${s.join('')}". ` +
       'Chữ hoa đếm từ xâu ban đầu, trước khi đổi.',
     'default',
   );
@@ -251,6 +290,8 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor: (data) => makeCode(inputText(data, 's', SAMPLE)),
   buildTrace,
 };
 
