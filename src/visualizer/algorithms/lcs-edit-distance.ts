@@ -6,7 +6,9 @@ import type {
   StructureView,
   TraceStep,
 } from '../types';
+import type { VizInputSpec, VizInputValues } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { TEXT_ALPHABET, inputText } from '../customInput';
 
 const code = `string a, b;   // a = "BDCABA" (hàng), b = "ABCBDAB" (cột)
 int dp[N][N];   // dp[i][j] = LCS của a[0..i-1] và b[0..j-1]
@@ -41,8 +43,52 @@ string traceBack() {
 // Khoảng cách sửa xâu: dp[i][0] = i, dp[0][j] = j; khớp thì lấy dp[i-1][j-1],
 // không khớp thì 1 + min(dp[i-1][j-1], dp[i-1][j], dp[i][j-1]) (thay, xóa, thêm).`;
 
-const SA = 'BDCABA';
-const SB = 'ABCBDAB';
+const SAMPLE_A = 'BDCABA';
+const SAMPLE_B = 'ABCBDAB';
+
+const CHARS = {
+  ...TEXT_ALPHABET.alnum,
+  why: 'vì mỗi ký tự làm nhãn cho một hàng hoặc một cột, dấu cách hay ký hiệu thì khó nhìn ra',
+};
+
+/** Ô nhập "Dữ liệu của em": hai xâu cần tìm xâu con chung dài nhất. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Xâu a (mỗi ký tự một hàng)',
+      kind: 'text',
+      default: SAMPLE_A,
+      minLength: 1,
+      maxLength: 7,
+      lengthWhy:
+        'vì mỗi ký tự của a là một hàng, bảng quá 8 hàng (tính cả hàng ∅ của xâu rỗng) thì không vừa màn hình',
+      alphabet: CHARS,
+      hint: '1 đến 7 chữ cái không dấu hoặc chữ số, viết liền; phân biệt hoa thường.',
+    },
+    {
+      id: 'b',
+      label: 'Xâu b (mỗi ký tự một cột)',
+      kind: 'text',
+      default: SAMPLE_B,
+      minLength: 1,
+      maxLength: 9,
+      lengthWhy:
+        'vì mỗi ký tự của b là một cột, quá 10 cột (tính cả cột ∅ của xâu rỗng) thì bảng không vừa màn hình',
+      alphabet: CHARS,
+      hint: '1 đến 9 ký tự.',
+    },
+  ],
+};
+
+/** Khung code khi chạy với dữ liệu của em: dòng chú thích đầu ghi đúng hai xâu đã nhập. */
+function codeFor(data: VizInputValues): string {
+  const a = inputText(data, 'a', SAMPLE_A);
+  const b = inputText(data, 'b', SAMPLE_B);
+  return code
+    .replace(`a = "${SAMPLE_A}"`, `a = "${a}"`)
+    .replace(`b = "${SAMPLE_B}"`, `b = "${b}"`);
+}
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -69,7 +115,9 @@ function attachPredict(
   return true;
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const SA = inputText(data, 'a', SAMPLE_A);
+  const SB = inputText(data, 'b', SAMPLE_B);
   // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
   let askedMatch = false;
   let askedMiss = false;
@@ -320,9 +368,12 @@ function buildTrace(): TraceStep[] {
   mark = { ...path };
   snap(
     L('reverse(res.begin()'),
-    `Chạm biên (i = ${i}, j = ${j}) nên dừng. res được ghép từ cuối về đầu ("${res.join('')}"), ` +
-      `đảo ngược lại được LCS là "${ans}", dài ${ans.length}, đúng bằng dp[${n}][${m}]. Các ô ` +
-      'được chọn trên đường đi là chỗ hai ký tự khớp nhau.',
+    ans.length > 0
+      ? `Chạm biên (i = ${i}, j = ${j}) nên dừng. res được ghép từ cuối về đầu ("${res.join('')}"), ` +
+        `đảo ngược lại được LCS là "${ans}", dài ${ans.length}, đúng bằng dp[${n}][${m}]. Các ô ` +
+        'được chọn trên đường đi là chỗ hai ký tự khớp nhau.'
+      : `Chạm biên (i = ${i}, j = ${j}) nên dừng. Trên đường đi không có ô nào khớp nên res ` +
+        `rỗng: hai xâu không có ký tự chung, LCS dài 0, đúng bằng dp[${n}][${m}].`,
     { res: `"${ans}"`, 'dp[n][m]': String(dp[n][m]) },
   );
   return steps;
@@ -334,6 +385,8 @@ const lcsEditDistance: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor,
   buildTrace,
 };
 

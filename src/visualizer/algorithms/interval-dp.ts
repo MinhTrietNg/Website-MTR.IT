@@ -6,7 +6,9 @@ import type {
   StructureView,
   TraceStep,
 } from '../types';
+import type { VizInputSpec, VizInputValues } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputList } from '../customInput';
 
 const code = [
   '// Gộp đá: n đống a[1..n], gộp hai đống kề tốn tổng số đá của chúng',
@@ -39,7 +41,27 @@ const L = (needle: string): number => {
 };
 
 // Năm đống đá (đánh số 1..5 như trong code)
-const A = [3, 1, 4, 2, 5];
+const SAMPLE_A = [3, 1, 4, 2, 5];
+
+/** Ô nhập "Dữ liệu của em": số đá của từng đống, theo thứ tự từ trái sang phải. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Số đá từng đống (a[1] đến a[n])',
+      kind: 'int-list',
+      default: SAMPLE_A,
+      min: 1,
+      max: 30,
+      rangeWhy: 'vì đống nào cũng có ít nhất 1 viên, và quá 30 thì chi phí trong ô bảng dài hơn 3 chữ số',
+      minLength: 2,
+      maxLength: 6,
+      lengthWhy:
+        'vì cần ít nhất 2 đống để có một lần gộp, và bảng dp quá 6 hàng thì không vừa màn hình',
+      hint: '2 đến 6 số từ 1 đến 30, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+  ],
+};
 const INF = Number.POSITIVE_INFINITY;
 
 /**
@@ -67,7 +89,8 @@ function attachPredict(
   return true;
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputList(data, 'a', SAMPLE_A);
   const n = A.length;
   const steps: TraceStep[] = [];
   // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
@@ -345,6 +368,7 @@ const intervalDp: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

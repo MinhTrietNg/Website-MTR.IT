@@ -6,7 +6,9 @@ import type {
   CellState,
   TraceStep,
 } from '../types';
+import type { VizInputSpec, VizInputValues } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputTuples } from '../customInput';
 
 const code = `#include <iostream>
 using namespace std;
@@ -31,13 +33,47 @@ int main() {
     return 0;
 }`;
 
-const A: number[][] = [
+const SAMPLE_A: number[][] = [
   [3, 1, 4, 1],
   [5, 9, 2, 6],
   [5, 3, 5, 8],
 ];
 const N = 3;
 const M = 4;
+
+/** Ô nhập "Dữ liệu của em": bảng 3 hàng 4 cột, đúng cỡ khai báo trong code. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: `Bảng a (${N} hàng, mỗi hàng ${M} số)`,
+      kind: 'int-tuples',
+      size: M,
+      noun: 'hàng',
+      default: SAMPLE_A,
+      min: 0,
+      max: 99,
+      rangeWhy: 'vì code đặt best = -1 nên chỉ đúng khi mọi ô ≥ 0, và ô bảng vừa hai chữ số',
+      minLength: N,
+      maxLength: N,
+      lengthWhy: `vì code khai báo int a[${N}][${M}]`,
+      hint: `Mỗi dòng một hàng của bảng: ${M} số từ 0 đến 99, cách nhau bằng dấu cách.`,
+    },
+  ],
+};
+
+/** Khung code khi chạy với dữ liệu của em: ba dòng khởi tạo in đúng bảng đã nhập. */
+function codeFor(data: VizInputValues): string {
+  const a = inputTuples(data, 'a', M, SAMPLE_A);
+  const out = code.split('\n');
+  // Thay theo từng dòng (không thay theo nội dung) để hàng em nhập trùng một
+  // hàng mẫu cũng không bị thay nhầm chỗ.
+  const first = out.findIndex((l) => l.includes('int a['));
+  a.forEach((row, r) => {
+    out[first + r] = out[first + r].replace(/\{[\d, ]+\}/, `{${row.join(', ')}}`);
+  });
+  return out.join('\n');
+}
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -57,7 +93,8 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputTuples(data, 'a', M, SAMPLE_A);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -284,6 +321,8 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor,
   buildTrace,
 };
 

@@ -6,7 +6,9 @@ import type {
   CellState,
   TraceStep,
 } from '../types';
+import type { VizInputSpec, VizInputValues } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { TEXT_ALPHABET, inputText } from '../customInput';
 
 const code = [
   'vector<int> prefixFunction(const string& s) {',
@@ -46,9 +48,60 @@ const L = (needle: string): number => {
   return k + 1;
 };
 
-const PAT = 'ABABCABAB';
-const TEXT = 'AABABABCABAB';
-const COLS = 12;
+const SAMPLE_P = 'ABABCABAB';
+const SAMPLE_T = 'AABABABCABAB';
+
+const CHARS = {
+  ...TEXT_ALPHABET.alnum,
+  why: 'vì mỗi ô bảng chỉ hiện một ký tự, và dấu cách hay ký hiệu thì khó nhìn ra',
+};
+
+/** Ô nhập "Dữ liệu của em": văn bản t và mẫu p cần tìm trong t. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 't',
+      label: 'Văn bản t',
+      kind: 'text',
+      default: SAMPLE_T,
+      minLength: 2,
+      maxLength: 16,
+      lengthWhy: 'vì mỗi ký tự của t chiếm một cột, quá 16 cột thì bảng không vừa màn hình',
+      alphabet: CHARS,
+      hint: '2 đến 16 chữ cái không dấu hoặc chữ số, viết liền; phân biệt hoa thường.',
+    },
+    {
+      id: 'p',
+      label: 'Mẫu p (tìm trong t)',
+      kind: 'text',
+      default: SAMPLE_P,
+      minLength: 1,
+      maxLength: 10,
+      lengthWhy: 'vì mẫu dài hơn 10 ký tự làm mô phỏng quá nhiều bước',
+      alphabet: CHARS,
+      hint: '1 đến 10 ký tự, không dài hơn t.',
+    },
+  ],
+  check: (v) => {
+    const { t, p } = v;
+    if (typeof t !== 'string' || typeof p !== 'string' || p.length <= t.length) return [];
+    return [
+      {
+        field: 'p',
+        message:
+          `Mẫu p (${p.length} ký tự) phải không dài hơn văn bản t (${t.length} ký tự), ` +
+          'vì mẫu dài hơn văn bản thì không thể xuất hiện trong văn bản.',
+      },
+    ];
+  },
+};
+
+/** Khung code khi chạy với dữ liệu của em: dòng gọi hàm dùng đúng hai xâu đã nhập. */
+function codeFor(data: VizInputValues): string {
+  const t = inputText(data, 't', SAMPLE_T);
+  const p = inputText(data, 'p', SAMPLE_P);
+  return code.replace(`"${SAMPLE_T}", "${SAMPLE_P}"`, `"${t}", "${p}"`);
+}
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -68,10 +121,14 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const PAT = inputText(data, 'p', SAMPLE_P);
+  const TEXT = inputText(data, 't', SAMPLE_T);
   const steps: TraceStep[] = [];
   const m = PAT.length;
   const n = TEXT.length;
+  /** Số cột của bảng: mỗi ký tự của văn bản một cột (mẫu không dài hơn văn bản). */
+  const COLS = n;
   const pi: number[] = Array<number>(m).fill(0);
   const known: boolean[] = Array<boolean>(m).fill(false);
   const res: number[] = [];
@@ -249,10 +306,19 @@ function buildTrace(): TraceStep[] {
   patSt = {};
   piSt = {};
   vars = {};
+  // Lấy ví dụ ở vị trí cuối cùng có biên khác rỗng (dữ liệu mẫu: pi[8] = 4).
+  let ex = m - 1;
+  while (ex > 0 && pi[ex] === 0) ex--;
   snap(
     L('return pi;'),
-    `Xong mảng pi = [${pi.join(', ')}]. Ví dụ pi[8] = 4: ABAB vừa là tiền tố vừa là hậu tố ` +
-      `của ABABCABAB. Mỗi lần lùi j giảm ít nhất 1 nên tổng thời gian là O(m).`,
+    `Xong mảng pi = [${pi.join(', ')}]. ` +
+      (pi[ex] > 0
+        ? `Ví dụ pi[${ex}] = ${pi[ex]}: ${PAT.slice(0, pi[ex])} vừa là tiền tố vừa là hậu tố ` +
+          `của ${PAT.slice(0, ex + 1)}. `
+        : m === 1
+          ? 'Mẫu chỉ có một ký tự nên không có biên nào. '
+          : 'Mọi pi đều bằng 0 vì không có đoạn đầu nào của mẫu lặp lại ở phía sau. ') +
+      `Mỗi lần lùi j giảm ít nhất 1 nên tổng thời gian là O(m).`,
   );
 
   // ---------- Giai đoạn 2: so khớp ----------
@@ -346,7 +412,8 @@ function buildTrace(): TraceStep[] {
       match
         ? `t[${i}] = p[${before}] = ${q(TEXT[i])}: khớp thêm một ký tự, j = ${j}.`
         : `t[${i}] = ${q(TEXT[i])} ≠ p[0] = ${q(PAT[0])} và j = 0, nên không có lần xuất hiện nào ` +
-            `bắt đầu ở đây. Sang i = ${i + 1}.`,
+            // Ký tự cuối của văn bản thì không còn i kế tiếp để sang.
+            `bắt đầu ở đây.${i + 1 < n ? ` Sang i = ${i + 1}.` : ' Đã hết văn bản.'}`,
     );
     if (j === m) {
       const pos = i - m + 1;
@@ -377,8 +444,11 @@ function buildTrace(): TraceStep[] {
       vars = { i: String(i), j: String(nj) };
       snap(
         L('// tìm tiếp'),
-        `Để tìm cả các lần xuất hiện chồng nhau, không đặt j = 0 mà nhảy j = pi[${j - 1}] = ${nj}, ` +
-          `vì ${PAT.slice(0, nj)} ở cuối đoạn vừa khớp đã là tiền tố của mẫu.`,
+        nj > 0
+          ? `Để tìm cả các lần xuất hiện chồng nhau, không đặt j = 0 mà nhảy j = pi[${j - 1}] = ${nj}, ` +
+            `vì ${PAT.slice(0, nj)} ở cuối đoạn vừa khớp đã là tiền tố của mẫu.`
+          : `Tìm tiếp lần xuất hiện sau: j = pi[${j - 1}] = 0, vì không có phần cuối nào của ` +
+            'đoạn vừa khớp trùng với phần đầu của mẫu để giữ lại.',
       );
       j = nj;
       cj = j;
@@ -392,7 +462,9 @@ function buildTrace(): TraceStep[] {
   vars = { j: String(j) };
   snap(
     L('return res;'),
-    `Kết thúc: mẫu ${PAT} xuất hiện trong ${TEXT} tại vị trí ${res.join(', ')}. ` +
+    (res.length > 0
+      ? `Kết thúc: mẫu ${PAT} xuất hiện trong ${TEXT} tại vị trí ${res.join(', ')}. `
+      : `Kết thúc: mẫu ${PAT} không xuất hiện trong ${TEXT} nên res rỗng. `) +
       `i chỉ tăng, j tăng tổng cộng ≤ n và mỗi lần nhảy giảm j, nên KMP chạy O(n + m).`,
   );
   return steps;
@@ -404,6 +476,8 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor,
   buildTrace,
 };
 

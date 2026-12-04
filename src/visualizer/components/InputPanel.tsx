@@ -20,7 +20,7 @@ function initialRaw(spec: VizInputSpec, applied: VizInputValues | null): Record<
   if (applied) {
     for (const f of spec.fields) {
       const v = applied[f.id];
-      if (v !== undefined) raw[f.id] = formatInputValue(v);
+      if (v !== undefined) raw[f.id] = formatInputValue(v, f);
     }
   }
   return raw;
@@ -36,7 +36,11 @@ export default function InputPanel({ spec, applied, onApply, onReset, onClose }:
   const [raw, setRaw] = useState(() => initialRaw(spec, applied));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tried, setTried] = useState(false);
-  const firstRef = useRef<HTMLInputElement>(null);
+  const firstRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  /** Gắn ô đầu tiên (ô một dòng hoặc vùng nhiều dòng) để đặt focus khi mở bảng. */
+  const setFirst = (el: HTMLInputElement | HTMLTextAreaElement | null) => {
+    firstRef.current = el;
+  };
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -82,7 +86,7 @@ export default function InputPanel({ spec, applied, onApply, onReset, onClose }:
     }
     // Đưa focus tới ô lỗi đầu tiên để trình đọc màn hình đọc ngay lời báo lỗi.
     const bad = spec.fields.find((f) => r.errors[f.id]);
-    if (bad) formRef.current?.querySelector<HTMLInputElement>(`[data-field="${bad.id}"]`)?.focus();
+    if (bad) formRef.current?.querySelector<HTMLElement>(`[data-field="${bad.id}"]`)?.focus();
   };
 
   const reset = () => {
@@ -126,20 +130,39 @@ export default function InputPanel({ spec, applied, onApply, onReset, onClose }:
               <label htmlFor={id} className="viz-input__label">
                 {f.label}
               </label>
-              <input
-                ref={k === 0 ? firstRef : undefined}
-                id={id}
-                data-field={f.id}
-                className="viz-input__box"
-                type="text"
-                inputMode={f.kind === 'int' && f.min >= 0 ? 'numeric' : 'text'}
-                autoComplete="off"
-                spellCheck={false}
-                value={raw[f.id] ?? ''}
-                onChange={(e) => change(f.id, e.target.value)}
-                aria-invalid={err ? true : undefined}
-                aria-describedby={described || undefined}
-              />
+              {f.kind === 'int-tuples' ? (
+                // Nhiều bộ số: mỗi bộ một dòng, nên cần vùng nhập nhiều dòng.
+                <textarea
+                  ref={k === 0 ? setFirst : undefined}
+                  id={id}
+                  data-field={f.id}
+                  className="viz-input__box viz-input__box--rows"
+                  rows={Math.min(6, Math.max(3, f.default.length))}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  value={raw[f.id] ?? ''}
+                  onChange={(e) => change(f.id, e.target.value)}
+                  aria-invalid={err ? true : undefined}
+                  aria-describedby={described || undefined}
+                />
+              ) : (
+                <input
+                  ref={k === 0 ? setFirst : undefined}
+                  id={id}
+                  data-field={f.id}
+                  className="viz-input__box"
+                  type="text"
+                  inputMode={f.kind === 'int' && f.min >= 0 ? 'numeric' : 'text'}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  value={raw[f.id] ?? ''}
+                  onChange={(e) => change(f.id, e.target.value)}
+                  aria-invalid={err ? true : undefined}
+                  aria-describedby={described || undefined}
+                />
+              )}
               {f.hint && (
                 <p id={`${id}-hint`} className="viz-input__hint">
                   {f.hint}
