@@ -2,7 +2,8 @@
  * Lịch ôn cách quãng đơn giản: khoảng giãn dần 1, 3, 7, 16, 35 ngày.
  *
  * Trả lời đúng thì lên bậc kế (dừng ở 35 ngày); sai thì về 1 ngày và đặt lại
- * chuỗi đúng liên tiếp. Mọi hàm ở đây là hàm thuần.
+ * chuỗi đúng liên tiếp. Tự đánh giá ba mức (`gradeCard`) thêm mức "hơi nhớ":
+ * giữ nguyên bậc đang đứng. Mọi hàm ở đây là hàm thuần.
  */
 import type { ReviewCard, ReviewRef } from './collections';
 import type { Collection, LiveRecord } from './types';
@@ -53,6 +54,38 @@ export function schedule(card: ReviewCard, outcome: ReviewOutcome, now: number):
   const intervalDays =
     outcome === 'correct' ? REVIEW_LADDER_DAYS[Math.min(streak - 1, last)] : 1;
   return { ...card, streak, intervalDays, dueAt: now + intervalDays * DAY_MS };
+}
+
+/** Mức tự đánh giá sau khi lật thẻ: quên, hơi nhớ, nhớ rõ. */
+export const REVIEW_GRADES = ['forgot', 'hazy', 'good'] as const;
+export type ReviewGrade = (typeof REVIEW_GRADES)[number];
+
+/**
+ * Lịch mới của thẻ theo mức tự đánh giá.
+ *
+ * Parameters
+ * ----------
+ * card : ReviewCard
+ *     Thẻ trước khi ôn.
+ * grade : {'forgot', 'hazy', 'good'}
+ *     `forgot`: về 1 ngày, chuỗi về 0. `good`: lên bậc kế của dãy
+ *     `REVIEW_LADDER_DAYS`. `hazy`: giữ bậc đang đứng (thẻ chưa có bậc thì
+ *     1 ngày), chuỗi không đổi.
+ * now : int
+ *     Thời điểm ôn, ms.
+ *
+ * Returns
+ * -------
+ * ReviewCard
+ *     Thẻ mới; không sửa `card`.
+ */
+export function gradeCard(card: ReviewCard, grade: ReviewGrade, now: number): ReviewCard {
+  if (grade === 'forgot') return schedule(card, 'wrong', now);
+  if (grade === 'good') return schedule(card, 'correct', now);
+  const last = REVIEW_LADDER_DAYS.length - 1;
+  const intervalDays =
+    card.streak > 0 ? REVIEW_LADDER_DAYS[Math.min(card.streak - 1, last)] : 1;
+  return { ...card, intervalDays, dueAt: now + intervalDays * DAY_MS };
 }
 
 /**

@@ -14,6 +14,7 @@ import {
   collectionKey,
   dueCards,
   exportBackup,
+  gradeCard,
   importBackup,
   merge,
   newReviewCard,
@@ -175,6 +176,34 @@ describe('schedule', () => {
     expect(next).toEqual({ ref, dueAt: 5_000 + DAY_MS, intervalDays: 1, streak: 0 });
     expect(card.streak).toBe(4);
     expect(schedule(next, 'correct', 0).intervalDays).toBe(1);
+  });
+});
+
+describe('gradeCard', () => {
+  const ref = { kind: 'mistake', mistakeId: 'm1' } as const;
+
+  it('nhớ rõ = đúng, quên = sai', () => {
+    const card: ReviewCard = { ref, dueAt: 0, intervalDays: 3, streak: 2 };
+    expect(gradeCard(card, 'good', 9_000)).toEqual(schedule(card, 'correct', 9_000));
+    expect(gradeCard(card, 'forgot', 9_000)).toEqual(schedule(card, 'wrong', 9_000));
+  });
+
+  it('hơi nhớ giữ nguyên bậc và chuỗi; thẻ mới thì 1 ngày', () => {
+    const fresh = gradeCard(newReviewCard(ref, 0), 'hazy', 2_000);
+    expect(fresh).toEqual({ ref, dueAt: 2_000 + DAY_MS, intervalDays: 1, streak: 0 });
+
+    const card: ReviewCard = { ref, dueAt: 0, intervalDays: 7, streak: 3 };
+    const next = gradeCard(card, 'hazy', 2_000);
+    expect(next).toEqual({ ref, dueAt: 2_000 + 7 * DAY_MS, intervalDays: 7, streak: 3 });
+    expect(card.dueAt).toBe(0);
+    // Hơi nhớ nhiều lần không làm khoảng ôn giãn ra; nhớ rõ mới lên bậc kế.
+    expect(gradeCard(next, 'hazy', 0).intervalDays).toBe(7);
+    expect(gradeCard(next, 'good', 0).intervalDays).toBe(16);
+  });
+
+  it('chuỗi vượt cuối dãy thì hơi nhớ vẫn giữ 35 ngày', () => {
+    const card: ReviewCard = { ref, dueAt: 0, intervalDays: 35, streak: 9 };
+    expect(gradeCard(card, 'hazy', 0).intervalDays).toBe(35);
   });
 });
 
