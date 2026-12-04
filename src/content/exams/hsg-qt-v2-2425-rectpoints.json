@@ -246,6 +246,7 @@
         "complexity": "O(n \\log n)",
         "diffFrom": "st4"
       },
+      "visualization": "exam-rectpoints-sweep",
       "patterns": [
         "đường quét",
         "cây phân đoạn",

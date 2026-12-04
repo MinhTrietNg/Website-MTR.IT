@@ -12,6 +12,7 @@ import { subjects } from '@/content/subjects';
 import { traceFor as bandoTrace } from '@/visualizer/algorithms/exam-bando-dsu';
 import { traceFor as gcdsTrace } from '@/visualizer/algorithms/exam-gcds-divisors';
 import { traceFor as mcharTrace } from '@/visualizer/algorithms/exam-mchar-dp';
+import { traceFor as rectTrace } from '@/visualizer/algorithms/exam-rectpoints-sweep';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
 import type { AlgorithmVisualization, TraceStep } from '@/visualizer/types';
 
@@ -326,6 +327,57 @@ describe('Giá trị GCDS: gom theo ước khớp định nghĩa', () => {
       if (got.join(' ') !== want.join(' ')) {
         bad.push(`a = (${a.join(', ')}), cập nhật ${JSON.stringify(ups)}: ${got.join(' ')} / ${want.join(' ')}`);
       }
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Phủ điểm: đường quét khớp cách thử mọi góc', () => {
+  type P = [number, number];
+  /** Thử mọi cạnh phải X là hoành độ một điểm, mọi cạnh trên Y là tung độ một điểm. */
+  const brute = (w: number, h: number, pts: P[]): number => {
+    let best = 0;
+    for (const [X] of pts) {
+      for (const [, Y] of pts) {
+        const c = pts.filter(([x, y]) => X - w <= x && x <= X && Y - h <= y && y <= Y).length;
+        best = Math.max(best, c);
+      }
+    }
+    return best;
+  };
+  const bestOf = (w: number, h: number, pts: P[]): number => {
+    const trace = rectTrace(w, h, pts);
+    return Number(trace[trace.length - 1].variables?.best);
+  };
+
+  it('dữ liệu mẫu ra 3, góc tối ưu không trùng điểm nào', async () => {
+    const viz = await loadVisualization('exam-rectpoints-sweep');
+    const trace = viz?.buildTrace() ?? [];
+    const last = trace[trace.length - 1];
+    expect(Number(last.variables?.best)).toBe(3);
+    const sample: P[] = [[4, 5], [1, 3], [6, 4], [2, 2], [5, 6], [3, 1]];
+    expect(brute(2, 2, sample)).toBe(3);
+    expect(last.description).toContain('không trùng điểm nào');
+  });
+
+  it('điểm trùng nhau, điểm nằm trên biên và một điểm duy nhất', () => {
+    expect(bestOf(1, 1, [[5, 5]])).toBe(1);
+    expect(bestOf(1, 1, [[2, 2], [2, 2], [3, 3], [1, 1]])).toBe(brute(1, 1, [[2, 2], [2, 2], [3, 3], [1, 1]]));
+    expect(bestOf(2, 1, [[1, 1], [3, 2], [3, 1], [6, 2]])).toBe(3);
+  });
+
+  it('200 bộ điểm ngẫu nhiên, tọa độ nhỏ để hay trùng và hay chạm biên', () => {
+    const rand = rng(31337);
+    const bad: string[] = [];
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + rand(9);
+      const c = 2 + rand(t % 2 === 0 ? 6 : 15);
+      const pts = Array.from({ length: n }, (): P => [1 + rand(c), 1 + rand(c)]);
+      const w = 1 + rand(4);
+      const h = 1 + rand(4);
+      const got = bestOf(w, h, pts);
+      const want = brute(w, h, pts);
+      if (got !== want) bad.push(`w = ${w}, h = ${h}, ${JSON.stringify(pts)}: quét ${got}, thử ${want}`);
     }
     expect(bad).toEqual([]);
   });
