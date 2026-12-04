@@ -1575,6 +1575,49 @@
     display: none;
   }
 }
+/* Điện thoại hẹp: thanh có tới sáu nút (lùi, chạy, tới, dữ liệu của em, đoán trước,
+   tập trung). Sáu nút rộng 44 cùng khe 8 và thanh tua tối thiểu 80 cần khoảng 410px,
+   nhiều hơn bề ngang player nên các nút cuối bị cắt ở mép phải. Thu khe, cho nút hẹp
+   lại (vẫn cao 44 để dễ chạm) và cho thanh tua co thêm để mọi nút nằm trọn trong thanh. */
+@container viz (max-width: 440px) {
+  .viz-controls {
+    gap: var(--space-1);
+    padding: var(--space-1);
+  }
+  .viz-controls__buttons,
+  .viz-controls__tools {
+    gap: var(--space-1);
+  }
+  .viz-controls .viz-btn {
+    min-width: 40px;
+  }
+  .viz-controls .viz-btn--icon {
+    width: 40px;
+  }
+  .viz-controls .viz-btn--primary {
+    padding: 0;
+  }
+  .viz-seek {
+    flex-basis: 32px;
+    min-width: 32px;
+  }
+}
+/* Hẹp hơn nữa (màn 320px) thì không còn chỗ cho thanh tua: bỏ thanh tua, vẫn đi
+   từng bước được bằng hai nút lùi và tới; nút hẹp thêm một nấc. */
+@container viz (max-width: 300px) {
+  .viz-seek {
+    display: none;
+  }
+  .viz-controls .viz-btn {
+    min-width: 36px;
+  }
+  .viz-controls .viz-btn--icon {
+    width: 36px;
+  }
+  .viz-controls__tools {
+    margin-left: auto;
+  }
+}
 
 /* ---------- Chú giải ---------- */
 /* Chú giải xuống dòng khi chật (tối đa 2 dòng; nội dung cố định suốt trace nên không nhảy bố cục). */
