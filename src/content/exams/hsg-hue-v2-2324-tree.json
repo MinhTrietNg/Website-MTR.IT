@@ -257,6 +257,7 @@
         "complexity": "O(A \\log \\log A + N \\log N \\log A)",
         "diffFrom": "st4"
       },
+      "visualization": "exam-tree-heavy",
       "patterns": [
         "gộp nhỏ vào lớn",
         "chuỗi nặng",

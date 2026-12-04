@@ -10,7 +10,11 @@ import { getRoadmap } from '@/content';
 import { listExamIds, loadExam, subtaskSim } from '@/content/exams';
 import { subjects } from '@/content/subjects';
 import { traceFor as bandoTrace } from '@/visualizer/algorithms/exam-bando-dsu';
+import { traceFor as gcdsTrace } from '@/visualizer/algorithms/exam-gcds-divisors';
 import { traceFor as mcharTrace } from '@/visualizer/algorithms/exam-mchar-dp';
+import { traceFor as narrTrace } from '@/visualizer/algorithms/exam-narr-window';
+import { traceFor as rectTrace } from '@/visualizer/algorithms/exam-rectpoints-sweep';
+import { traceFor as treeTrace } from '@/visualizer/algorithms/exam-tree-heavy';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
 import type { AlgorithmVisualization, TraceStep } from '@/visualizer/types';
 
@@ -263,6 +267,293 @@ describe('Bản đồ cổ: DSU khớp cách trâu', () => {
       }
       // Khấu hao: mỗi vị trí bị lật nhiều nhất một lần, dù gấp bao nhiêu lần.
       if (flipped > n) bad.push(`N = ${n}, gấp (${folds.join(', ')}): lật ${flipped} vị trí`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Giá trị GCDS: gom theo ước khớp định nghĩa', () => {
+  /** f(u, v) theo đúng định nghĩa: thử mọi d và cộng tích hai thương. */
+  const f = (u: number, v: number): number => {
+    let s = 0;
+    for (let d = 1; d <= Math.min(u, v); d++) {
+      if (u % d === 0 && v % d === 0) s += (u / d) * (v / d);
+    }
+    return s;
+  };
+  /** Các dòng cần in, tính lại cả dãy sau mỗi cập nhật (cách của subtask 1). */
+  const brute = (a0: number[], ups: [number, number][]): number[] => {
+    const a = [...a0];
+    const gcds = (): number => {
+      let s = 0;
+      for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) s += f(a[i], a[j]);
+      return s;
+    };
+    const out = [gcds()];
+    for (const [x, y] of ups) {
+      a[x - 1] = y;
+      out.push(gcds());
+    }
+    return out;
+  };
+  const printedBy = (a: number[], ups: [number, number][]): number[] => {
+    const trace = gcdsTrace(a, ups);
+    return (trace[trace.length - 1].variables?.['đã in'] ?? '').split(' ').map(Number);
+  };
+
+  it('dữ liệu mẫu của mô phỏng in 55 rồi 41', async () => {
+    const viz = await loadVisualization('exam-gcds-divisors');
+    const trace = viz?.buildTrace() ?? [];
+    const last = trace[trace.length - 1];
+    expect(last.variables?.['đã in']).toBe('55 41');
+    expect(brute([4, 6, 2], [[1, 3]])).toEqual([55, 41]);
+    // Cột S[1] cuối cùng là tổng các phần tử đang có: 3 + 6 + 2.
+    expect(rowValues(last, 'S')[0]).toBe(11);
+  });
+
+  it('dãy một phần tử, giá trị 1 và cập nhật về đúng giá trị cũ', () => {
+    expect(printedBy([7], [[1, 1]])).toEqual([0, 0]);
+    expect(printedBy([1, 1, 1], [[2, 1], [3, 5]])).toEqual(brute([1, 1, 1], [[2, 1], [3, 5]]));
+  });
+
+  it('200 dãy ngẫu nhiên kèm cập nhật, giá trị nhỏ để hay có ước chung', () => {
+    const rand = rng(5150);
+    const bad: string[] = [];
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + rand(7);
+      const top = 2 + rand(t % 2 === 0 ? 12 : 40);
+      const a = Array.from({ length: n }, () => 1 + rand(top));
+      const ups = Array.from({ length: rand(5) }, (): [number, number] => [1 + rand(n), 1 + rand(top)]);
+      const got = printedBy(a, ups);
+      const want = brute(a, ups);
+      if (got.join(' ') !== want.join(' ')) {
+        bad.push(`a = (${a.join(', ')}), cập nhật ${JSON.stringify(ups)}: ${got.join(' ')} / ${want.join(' ')}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Phủ điểm: đường quét khớp cách thử mọi góc', () => {
+  type P = [number, number];
+  /** Thử mọi cạnh phải X là hoành độ một điểm, mọi cạnh trên Y là tung độ một điểm. */
+  const brute = (w: number, h: number, pts: P[]): number => {
+    let best = 0;
+    for (const [X] of pts) {
+      for (const [, Y] of pts) {
+        const c = pts.filter(([x, y]) => X - w <= x && x <= X && Y - h <= y && y <= Y).length;
+        best = Math.max(best, c);
+      }
+    }
+    return best;
+  };
+  const bestOf = (w: number, h: number, pts: P[]): number => {
+    const trace = rectTrace(w, h, pts);
+    return Number(trace[trace.length - 1].variables?.best);
+  };
+
+  it('dữ liệu mẫu ra 3, góc tối ưu không trùng điểm nào', async () => {
+    const viz = await loadVisualization('exam-rectpoints-sweep');
+    const trace = viz?.buildTrace() ?? [];
+    const last = trace[trace.length - 1];
+    expect(Number(last.variables?.best)).toBe(3);
+    const sample: P[] = [[6, 5], [3, 3], [8, 4], [4, 2], [7, 6], [5, 1]];
+    expect(brute(2, 2, sample)).toBe(3);
+    expect(last.description).toContain('không trùng điểm nào');
+  });
+
+  it('điểm trùng nhau, điểm nằm trên biên và một điểm duy nhất', () => {
+    expect(bestOf(1, 1, [[5, 5]])).toBe(1);
+    expect(bestOf(1, 1, [[2, 2], [2, 2], [3, 3], [1, 1]])).toBe(brute(1, 1, [[2, 2], [2, 2], [3, 3], [1, 1]]));
+    // Bốn điểm vừa khít mảnh 3 × 2, hai điểm nằm đúng trên cạnh trái và cạnh dưới.
+    const edge: P[] = [[2, 5], [5, 7], [5, 5], [9, 4], [4, 6]];
+    expect(brute(3, 2, edge)).toBe(4);
+    expect(bestOf(3, 2, edge)).toBe(4);
+  });
+
+  it('200 bộ điểm ngẫu nhiên, tọa độ nhỏ để hay trùng và hay chạm biên', () => {
+    const rand = rng(31337);
+    const bad: string[] = [];
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + rand(9);
+      const c = 2 + rand(t % 2 === 0 ? 6 : 15);
+      const pts = Array.from({ length: n }, (): P => [1 + rand(c), 1 + rand(c)]);
+      const w = 1 + rand(4);
+      const h = 1 + rand(4);
+      const got = bestOf(w, h, pts);
+      const want = brute(w, h, pts);
+      if (got !== want) bad.push(`w = ${w}, h = ${h}, ${JSON.stringify(pts)}: quét ${got}, thử ${want}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Dãy đẹp: hai con trỏ khớp cách thử mọi cách cắt', () => {
+  /** Số lần tráo đổi của đoạn, làm đúng như đề: tìm cặp kề nhau đầu tiên bị ngược. */
+  const swaps = (seg: number[]): number => {
+    const b = [...seg];
+    let cnt = 0;
+    for (;;) {
+      const i = b.findIndex((v, j) => j + 1 < b.length && v > b[j + 1]);
+      if (i < 0) return cnt;
+      [b[i], b[i + 1]] = [b[i + 1], b[i]];
+      cnt++;
+    }
+  };
+  /** Thử mọi tập vị trí cắt, đếm cách chia mà đoạn nào cũng không quá k lần tráo. */
+  const brute = (a: number[], k: number): number => {
+    let ways = 0;
+    for (let mask = 0; mask < 1 << (a.length - 1); mask++) {
+      let start = 0;
+      let ok = true;
+      for (let i = 0; i < a.length && ok; i++) {
+        if (i === a.length - 1 || (mask >> i) & 1) {
+          if (swaps(a.slice(start, i + 1)) > k) ok = false;
+          start = i + 1;
+        }
+      }
+      if (ok) ways++;
+    }
+    return ways;
+  };
+  const dpOf = (a: number[], k: number): number => {
+    const trace = narrTrace(a, k);
+    const dp = rowValues(trace[trace.length - 1], 'dp');
+    return dp[a.length];
+  };
+
+  it('dữ liệu mẫu ra 26 và cửa sổ cuối bắt đầu ở l = 3', async () => {
+    const viz = await loadVisualization('exam-narr-window');
+    const trace = viz?.buildTrace() ?? [];
+    const last = trace[trace.length - 1];
+    expect(rowValues(last, 'dp')[6]).toBe(26);
+    expect(brute([2, 4, 1, 3, 3, 2], 2)).toBe(26);
+    expect(last.variables?.l).toBe('3');
+  });
+
+  it('dãy đã tăng, dãy giảm hẳn và dãy toàn số bằng nhau', () => {
+    expect(dpOf([1, 2, 3, 4], 1)).toBe(8);
+    expect(dpOf([5, 4, 3, 2, 1], 1)).toBe(brute([5, 4, 3, 2, 1], 1));
+    expect(dpOf([2, 2, 2], 1)).toBe(4);
+  });
+
+  it('200 dãy ngẫu nhiên, giá trị nhỏ để hay trùng nhau', () => {
+    const rand = rng(424242);
+    const bad: string[] = [];
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + rand(9);
+      const a = Array.from({ length: n }, () => rand(t % 2 === 0 ? 4 : 20) - 2);
+      const k = 1 + rand(t % 3 === 0 ? 3 : 12);
+      const got = dpOf(a, k);
+      const want = brute(a, k);
+      if (got !== want) bad.push(`a = (${a.join(', ')}), k = ${k}: hai con trỏ ${got}, thử ${want}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Số ước trên cây con: chuỗi nặng khớp cách đếm trực tiếp', () => {
+  type E = [number, number];
+  /** Số ước của tích các số trên cây con gốc u, cộng số mũ của từng số nguyên tố. */
+  const brute = (n: number, a: number[], edges: E[]): number[] => {
+    const adj: number[][] = Array.from({ length: n + 1 }, () => []);
+    for (const [u, v] of edges) {
+      adj[u].push(v);
+      adj[v].push(u);
+    }
+    const out = new Array<number>(n + 1).fill(0);
+    const collect = (u: number, from: number, exp: Map<number, number>): void => {
+      let x = a[u - 1];
+      for (let p = 2; x > 1; p++) {
+        while (x % p === 0) {
+          exp.set(p, (exp.get(p) ?? 0) + 1);
+          x /= p;
+        }
+      }
+      for (const w of adj[u]) if (w !== from) collect(w, u, exp);
+    };
+    const parent = new Array<number>(n + 1).fill(0);
+    const stack = [1];
+    const seen = new Set([1]);
+    while (stack.length > 0) {
+      const u = stack.pop() as number;
+      for (const w of adj[u]) {
+        if (!seen.has(w)) {
+          seen.add(w);
+          parent[w] = u;
+          stack.push(w);
+        }
+      }
+    }
+    for (let u = 1; u <= n; u++) {
+      const exp = new Map<number, number>();
+      collect(u, parent[u], exp);
+      out[u] = [...exp.values()].reduce((s, e) => s * (e + 1), 1);
+    }
+    return out.slice(1);
+  };
+  /** ans theo đỉnh 1..n và số lần gọi addValue, đọc từ bước cuối. */
+  const run = (n: number, a: number[], edges: E[]): { ans: number[]; adds: number } => {
+    const trace = treeTrace(n, a, edges);
+    const last = trace[trace.length - 1];
+    // Nhãn cột là số đỉnh, xếp theo tin.
+    const ver = (last.board?.colLabels ?? []).map(Number);
+    const vals = rowValues(last, 'ans');
+    const ans = new Array<number>(n).fill(0);
+    ver.forEach((v, t) => {
+      ans[v - 1] = vals[t];
+    });
+    return { ans, adds: Number(last.variables?.['lần thêm']) };
+  };
+
+  it('dữ liệu mẫu của mô phỏng', async () => {
+    const viz = await loadVisualization('exam-tree-heavy');
+    const trace = viz?.buildTrace() ?? [];
+    const last = trace[trace.length - 1];
+    const edges: E[] = [[1, 2], [1, 3], [2, 7], [3, 4], [3, 5], [4, 6]];
+    const a = [2, 3, 5, 4, 6, 6, 10];
+    const want = brute(7, a, edges);
+    expect(want).toEqual([84, 8, 30, 8, 4, 4, 4]);
+    expect(run(7, a, edges).ans).toEqual(want);
+    // Cột theo tin: 1, 2, 7, 3, 4, 6, 5.
+    expect(rowValues(last, 'ans')).toEqual([84, 8, 4, 30, 8, 4, 4]);
+    expect(last.variables?.['lần thêm']).toBe('10');
+  });
+
+  it('một đỉnh, đường thẳng có gốc ở giữa và số 1 trên đỉnh', () => {
+    expect(run(1, [12], []).ans).toEqual([6]);
+    const line: E[] = [[3, 1], [1, 4], [4, 2]];
+    expect(run(4, [10, 1, 8, 15], line).ans).toEqual(brute(4, [10, 1, 8, 15], line));
+  });
+
+  it('200 cây ngẫu nhiên, cạnh viết theo thứ tự và chiều bất kỳ', () => {
+    const rand = rng(8080);
+    const bad: string[] = [];
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + rand(11);
+      const label = Array.from({ length: n }, (_, i) => i + 1);
+      // Đổi nhãn ngẫu nhiên cho các đỉnh khác gốc.
+      for (let i = n - 1; i > 1; i--) {
+        const j = 1 + rand(i);
+        [label[i], label[j]] = [label[j], label[i]];
+      }
+      const edges: E[] = [];
+      for (let i = 1; i < n; i++) {
+        const p = rand(i);
+        edges.push(rand(2) ? [label[p], label[i]] : [label[i], label[p]]);
+      }
+      for (let i = edges.length - 1; i > 0; i--) {
+        const j = rand(i + 1);
+        [edges[i], edges[j]] = [edges[j], edges[i]];
+      }
+      const a = Array.from({ length: n }, () => 1 + rand(t % 2 === 0 ? 12 : 60));
+      const { ans, adds } = run(n, a, edges);
+      const want = brute(n, a, edges);
+      if (ans.join(' ') !== want.join(' ')) {
+        bad.push(`n = ${n}, a = (${a.join(', ')}), cạnh ${JSON.stringify(edges)}: ${ans.join(' ')} / ${want.join(' ')}`);
+      }
+      // Mỗi đỉnh bị thêm lại nhiều nhất log2(n) lần ngoài lần ở chuỗi của nó.
+      if (adds > n * (1 + Math.floor(Math.log2(n)))) bad.push(`n = ${n}: gọi addValue ${adds} lần`);
     }
     expect(bad).toEqual([]);
   });

@@ -8,6 +8,10 @@ const EXAMS = [
   { id: 'hsg-bn-v2-2425-mchar', subtask: 'st2', sim: 'exam-mchar-dp' },
   { id: 'hsg-hcm-v2-25-bando', subtask: 'st2', sim: 'exam-bando-dsu' },
   { id: 'hsg-hue-v2-2324-board', subtask: 'st3', sim: 'exam-board-corner' },
+  { id: 'hsg-qt-v2-2425-gcds', subtask: 'st5', sim: 'exam-gcds-divisors' },
+  { id: 'hsg-qt-v2-2425-rectpoints', subtask: 'st5', sim: 'exam-rectpoints-sweep' },
+  { id: 'hsg-bn-v2-2425-narr', subtask: 'st4', sim: 'exam-narr-window' },
+  { id: 'hsg-hue-v2-2324-tree', subtask: 'st5', sim: 'exam-tree-heavy' },
 ];
 
 for (const EXAM of EXAMS) {
