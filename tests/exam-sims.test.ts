@@ -12,6 +12,7 @@ import { subjects } from '@/content/subjects';
 import { traceFor as bandoTrace } from '@/visualizer/algorithms/exam-bando-dsu';
 import { traceFor as gcdsTrace } from '@/visualizer/algorithms/exam-gcds-divisors';
 import { traceFor as mcharTrace } from '@/visualizer/algorithms/exam-mchar-dp';
+import { traceFor as narrTrace } from '@/visualizer/algorithms/exam-narr-window';
 import { traceFor as rectTrace } from '@/visualizer/algorithms/exam-rectpoints-sweep';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
 import type { AlgorithmVisualization, TraceStep } from '@/visualizer/types';
@@ -378,6 +379,70 @@ describe('Phủ điểm: đường quét khớp cách thử mọi góc', () => {
       const got = bestOf(w, h, pts);
       const want = brute(w, h, pts);
       if (got !== want) bad.push(`w = ${w}, h = ${h}, ${JSON.stringify(pts)}: quét ${got}, thử ${want}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('Dãy đẹp: hai con trỏ khớp cách thử mọi cách cắt', () => {
+  /** Số lần tráo đổi của đoạn, làm đúng như đề: tìm cặp kề nhau đầu tiên bị ngược. */
+  const swaps = (seg: number[]): number => {
+    const b = [...seg];
+    let cnt = 0;
+    for (;;) {
+      const i = b.findIndex((v, j) => j + 1 < b.length && v > b[j + 1]);
+      if (i < 0) return cnt;
+      [b[i], b[i + 1]] = [b[i + 1], b[i]];
+      cnt++;
+    }
+  };
+  /** Thử mọi tập vị trí cắt, đếm cách chia mà đoạn nào cũng không quá k lần tráo. */
+  const brute = (a: number[], k: number): number => {
+    let ways = 0;
+    for (let mask = 0; mask < 1 << (a.length - 1); mask++) {
+      let start = 0;
+      let ok = true;
+      for (let i = 0; i < a.length && ok; i++) {
+        if (i === a.length - 1 || (mask >> i) & 1) {
+          if (swaps(a.slice(start, i + 1)) > k) ok = false;
+          start = i + 1;
+        }
+      }
+      if (ok) ways++;
+    }
+    return ways;
+  };
+  const dpOf = (a: number[], k: number): number => {
+    const trace = narrTrace(a, k);
+    const dp = rowValues(trace[trace.length - 1], 'dp');
+    return dp[a.length];
+  };
+
+  it('dữ liệu mẫu ra 26 và cửa sổ cuối bắt đầu ở l = 3', async () => {
+    const viz = await loadVisualization('exam-narr-window');
+    const trace = viz?.buildTrace() ?? [];
+    const last = trace[trace.length - 1];
+    expect(rowValues(last, 'dp')[6]).toBe(26);
+    expect(brute([2, 4, 1, 3, 3, 2], 2)).toBe(26);
+    expect(last.variables?.l).toBe('3');
+  });
+
+  it('dãy đã tăng, dãy giảm hẳn và dãy toàn số bằng nhau', () => {
+    expect(dpOf([1, 2, 3, 4], 1)).toBe(8);
+    expect(dpOf([5, 4, 3, 2, 1], 1)).toBe(brute([5, 4, 3, 2, 1], 1));
+    expect(dpOf([2, 2, 2], 1)).toBe(4);
+  });
+
+  it('200 dãy ngẫu nhiên, giá trị nhỏ để hay trùng nhau', () => {
+    const rand = rng(424242);
+    const bad: string[] = [];
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + rand(9);
+      const a = Array.from({ length: n }, () => rand(t % 2 === 0 ? 4 : 20) - 2);
+      const k = 1 + rand(t % 3 === 0 ? 3 : 12);
+      const got = dpOf(a, k);
+      const want = brute(a, k);
+      if (got !== want) bad.push(`a = (${a.join(', ')}), k = ${k}: hai con trỏ ${got}, thử ${want}`);
     }
     expect(bad).toEqual([]);
   });

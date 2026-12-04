@@ -10,6 +10,7 @@ const EXAMS = [
   { id: 'hsg-hue-v2-2324-board', subtask: 'st3', sim: 'exam-board-corner' },
   { id: 'hsg-qt-v2-2425-gcds', subtask: 'st5', sim: 'exam-gcds-divisors' },
   { id: 'hsg-qt-v2-2425-rectpoints', subtask: 'st5', sim: 'exam-rectpoints-sweep' },
+  { id: 'hsg-bn-v2-2425-narr', subtask: 'st4', sim: 'exam-narr-window' },
 ];
 
 for (const EXAM of EXAMS) {
