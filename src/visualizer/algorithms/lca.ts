@@ -235,7 +235,8 @@ const input: VizInputSpec = {
       lengthWhy: `vì cây quá ${N_MAX} đỉnh thì nhãn depth trên điện thoại nhỏ khó đọc`,
       hint:
         'Số thứ v là cha của đỉnh v; đúng một đỉnh ghi 0, đó là gốc. ' +
-        'Ví dụ 0 1 1 2: gốc 1, cha của 2 và 3 là 1, cha của 4 là 2. n là số phần tử em nhập.',
+        'Ví dụ 0 1 1 2: gốc 1, cha của 2 và 3 là 1, cha của 4 là 2. n là số phần tử em nhập. ' +
+        `Mọi đỉnh cách gốc nhiều nhất ${MAX_DEPTH} cạnh, vì code khai báo LOG = ${LOG}.`,
     },
     {
       id: 'queries',

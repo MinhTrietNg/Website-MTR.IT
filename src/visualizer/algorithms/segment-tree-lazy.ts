@@ -551,7 +551,9 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
   vars = { kq: String(ans) };
   snap(
     L('return get(2 * id'),
-    `Kết quả: tổng a[${Q_U}..${Q_V}] = ${real.slice(Q_U, Q_V + 1).join(' + ')} = ${ans}. ` +
+    (Q_U === Q_V
+      ? `Kết quả: tổng a[${Q_U}..${Q_V}] = a[${Q_U}] = ${ans}. `
+      : `Kết quả: tổng a[${Q_U}..${Q_V}] = ${real.slice(Q_U, Q_V + 1).join(' + ')} = ${ans}. `) +
       'Mỗi thao tác chỉ thăm O(log n) nút: cập nhật dừng ở nút phủ trọn và ghi nhãn, ' +
       'nhãn chỉ được đẩy xuống khi có lời gọi cần đi qua nút đó.',
   );

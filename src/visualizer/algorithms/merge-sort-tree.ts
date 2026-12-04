@@ -159,7 +159,7 @@ const input: VizInputSpec = {
       parts: [
         { name: 'l' },
         { name: 'r' },
-        { name: 'k', min: 0, max: 9, rangeWhy: 'vì mọi a[i] nằm trong 0..9 nên k ngoài khoảng này không có gì để đếm' },
+        { name: 'k', min: 0, max: 9, rangeWhy: 'vì mọi a[i] nằm trong 0..9: k lớn hơn 9 thì luôn đếm được cả đoạn, k âm thì luôn được 0, không có gì mới để xem' },
       ],
       minLength: 1,
       maxLength: 2,
@@ -486,6 +486,7 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
     stack.pop();
     return ret;
   };
+  let prevBiggest = 0;
   QUERIES.forEach(([l, r, k], qi) => {
     QL = l;
     QR = r;
@@ -508,10 +509,13 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
         ? `Truy vấn: a[${QL}..${QR}] có bao nhiêu phần tử ≤ ${QK}? Chỉ tìm kiếm nhị phân ` +
             'trên nút nằm trọn trong đoạn.'
         : `Truy vấn thứ hai: a[${QL}..${QR}] có bao nhiêu phần tử ≤ ${QK}?` +
-            (biggest > 1
-              ? ` Lần này có một nút giữ tới ${biggest} phần tử mà chỉ cần một lần tìm kiếm nhị phân.`
-              : ' Đoạn này chỉ ghép được từ các lá, mỗi lá một lần tìm.'),
+            (biggest <= 1
+              ? ' Đoạn này chỉ ghép được từ các lá, mỗi lá một lần tìm.'
+              : biggest > prevBiggest
+                ? ` Lần này có một nút giữ tới ${biggest} phần tử mà chỉ cần một lần tìm kiếm nhị phân.`
+                : ` Vẫn có nút giữ tới ${biggest} phần tử mà chỉ cần một lần tìm kiếm nhị phân.`),
     );
+    prevBiggest = biggest;
     const ans = query(1);
     focus = -1;
     ub = -1;

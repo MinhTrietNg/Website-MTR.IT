@@ -547,7 +547,9 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
   uvState();
   snap(
     L('while (head[u] != head[v])'),
-    `head[${u}] = head[${v}] = ${head[u]}: hai đỉnh đã cùng một chuỗi, thoát vòng lặp.`,
+    u === v
+      ? `u = v = ${u}: hai đầu đã là cùng một đỉnh nên hiển nhiên head[u] = head[v], thoát vòng lặp.`
+      : `head[${u}] = head[${v}] = ${head[u]}: hai đỉnh đã cùng một chuỗi, thoát vòng lặp.`,
   );
   if (dep[u] > dep[v]) {
     const ou = u;

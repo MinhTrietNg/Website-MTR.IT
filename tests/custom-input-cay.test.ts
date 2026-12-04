@@ -372,7 +372,9 @@ describe('segment-tree-lazy', () => {
       commonChecks('segment-tree-lazy', steps, values, note);
       const real = a.map((y, i) => (u1 <= i && i <= v1 ? y + x : y));
       const ans = sumOf(real.slice(u2, v2 + 1));
-      expect(last(steps).description, note).toContain(`tổng a[${u2}..${v2}] = ${real.slice(u2, v2 + 1).join(' + ')} = ${ans}.`);
+      // Đoạn một phần tử ghi a[i] thay cho phép cộng một số hạng (tránh "= 12 = 12").
+      const terms = u2 === v2 ? `a[${u2}]` : real.slice(u2, v2 + 1).join(' + ');
+      expect(last(steps).description, note).toContain(`tổng a[${u2}..${v2}] = ${terms} = ${ans}.`);
       // Bất biến của lazy: st[id] luôn bằng tổng thật của đoạn trừ phần nhãn ở tổ tiên chưa đẩy.
       const nodes = segNodes(0, n - 1);
       const badges = last(steps).badges ?? {};
@@ -675,5 +677,37 @@ describe('merge-sort-tree', () => {
         qs[1] ? `// query(1, 1, ${n}, ${qs[1].join(', ')});` : '',
       ]);
     }
+  });
+});
+
+describe('lời dẫn ở ca biên', () => {
+  const texts = (steps: readonly TraceStep[]) => steps.map((s) => s.description);
+
+  it('segment-tree-lazy: đoạn hỏi một phần tử không lặp vế "= 14 = 14"', () => {
+    // a sau khi cộng 5 vào a[1..3] = [4, 5, 14, 7, 7].
+    const { steps } = run('segment-tree-lazy', { a: '4 0 9 2 7', u1: '1', v1: '3', x: '5', u2: '2', v2: '2' });
+    expect(last(steps).description).toMatch(/^Kết quả: tổng a\[2\.\.2\] = a\[2\] = 14\. /);
+  });
+
+  it('merge-sort-tree: truy vấn hai dùng lại nút lớn như truy vấn một thì không ghi "Lần này"', () => {
+    const second = (raw: Record<string, string>) =>
+      texts(run('merge-sort-tree', raw).steps).find((d) => d.startsWith('Truy vấn thứ hai'));
+    expect(second({ a: '5 5', queries: '1 2 0\n1 2 9' })).toBe(
+      'Truy vấn thứ hai: a[1..2] có bao nhiêu phần tử ≤ 9? ' +
+        'Vẫn có nút giữ tới 2 phần tử mà chỉ cần một lần tìm kiếm nhị phân.',
+    );
+    // Nút lớn hơn truy vấn trước thì vẫn là "Lần này".
+    expect(second({ a: '1 2 3 4', queries: '2 3 1\n1 4 2' })).toContain('Lần này có một nút giữ tới 4 phần tử');
+  });
+
+  it('heavy-light-decomposition: hai đầu về cùng một đỉnh thì ghi u = v, không ghi head[1] = head[1]', () => {
+    // Hình sao gốc 1: đường 5–8 nhảy từ cả hai lá lên gốc.
+    const ds = texts(run('heavy-light-decomposition', { p: '0 1 1 1 1 1 1 1', u: '5', v: '8' }).steps);
+    expect(ds).toContain('u = v = 1: hai đầu đã là cùng một đỉnh nên hiển nhiên head[u] = head[v], thoát vòng lặp.');
+    expect(ds.join('\n')).not.toMatch(/head\[(\d+)\] = head\[\1\]/);
+  });
+
+  it('lca: dòng gợi ý của mảng cha nêu giới hạn độ sâu 7', () => {
+    expect(spec('lca').fields[0].hint).toContain('Mọi đỉnh cách gốc nhiều nhất 7 cạnh, vì code khai báo LOG = 3.');
   });
 });
