@@ -9,7 +9,6 @@ import type {
   AlgorithmVisualization,
   BoardView,
   CellState,
-  StructureView,
   TraceStep,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
@@ -113,20 +112,11 @@ export function traceFor(
       caption: 'Cột là ước d; ô sáng ở hàng trên là ước của v',
     };
   };
-  const arr = (hot: number | null, state: 'active' | 'new' | 'removed' = 'active'): StructureView => ({
-    kind: 'array',
-    title: 'a',
-    items: a.map((x, i) => ({
-      label: String(i + 1),
-      value: String(x),
-      state: i === hot ? state : 'default',
-    })),
-  });
+  // Dãy a nằm trong dải biến (một dòng) để dải không phải chia chỗ với cấu trúc phụ.
   const push = (
     line: number | number[],
     description: string,
     b: BoardView,
-    st: StructureView,
     more: Record<string, string>,
   ): void => {
     steps.push({
@@ -134,8 +124,13 @@ export function traceFor(
       description,
       nodes: {},
       edges: {},
-      structures: [st],
-      variables: { ...more, total: String(total), 'đã in': printed.join(' ') || '(chưa)' },
+      structures: [],
+      variables: {
+        a: a.join(' '),
+        ...more,
+        total: String(total),
+        'đã in': printed.join(' ') || '-',
+      },
       board: b,
     });
   };
@@ -151,7 +146,6 @@ export function traceFor(
       `${sign > 0 ? 'add' : 'removeValue'}(${v}): ${v} có ${divs.length} ước ` +
         `${divs.join(', ')}. Chỉ các cột này bị đụng tới, các cột khác giữ nguyên.`,
       board(v, {}),
-      arr(idx, sign > 0 ? 'new' : 'removed'),
       { v: String(v), s: '0' },
     );
     if (tag === 'add2') {
@@ -194,8 +188,7 @@ export function traceFor(
         sign > 0 ? LN.addPair : LN.rmPair,
         text,
         board(v, { [d]: 'swap' }),
-        arr(idx, sign > 0 ? 'new' : 'removed'),
-        { v: String(v), d: String(d), s: String(s) },
+          { v: String(v), d: String(d), s: String(s) },
       );
       if (askWho) {
         askedWho = true;
@@ -239,7 +232,6 @@ export function traceFor(
       `total ${sign > 0 ? '+' : '-'}= ${s}: tổng f giữa ${v} và mọi phần tử ` +
         `${sign > 0 ? 'đang có' : 'còn lại'}. total = ${total}.`,
       board(v, {}),
-      arr(idx, sign > 0 ? 'new' : 'removed'),
       { v: String(v), s: String(s) },
     );
   };
@@ -249,12 +241,11 @@ export function traceFor(
     `Mọi S[d] = 0, total = 0. Thêm lần lượt từng phần tử của a; mỗi cặp i < j được ` +
       'tính đúng một lần, lúc thêm phần tử đứng sau.',
     board(null, {}),
-    arr(null),
     {},
   );
   A.forEach((v, i) => run(v, i, 1, i === 1 ? 'add1' : i === 2 ? 'add2' : ''));
   printed.push(total);
-  push(LN.print0, `Dãy ban đầu xong: in total = ${total}.`, board(null, {}), arr(null), {});
+  push(LN.print0, `Dãy ban đầu xong: in total = ${total}.`, board(null, {}), {});
 
   UPDATES.forEach(([x, y], t) => {
     const idx = x - 1;
@@ -264,8 +255,7 @@ export function traceFor(
       `Cập nhật a[${x}] = ${y}: bỏ giá trị cũ ${old} trước, rồi thêm ${y}. Không cần ` +
         'xét lại các cặp không chứa vị trí này.',
       board(null, {}),
-      arr(idx, 'removed'),
-      { x: String(x), y: String(y) },
+      {},
     );
     run(old, idx, -1, t === 0 ? 'rm' : '');
     afterRemove = total;
@@ -276,7 +266,6 @@ export function traceFor(
       [...LN.assignAdd, LN.print],
       `Sau cập nhật ${t + 1}: in total = ${total}.`,
       board(null, {}),
-      arr(idx, 'new'),
       {},
     );
   });

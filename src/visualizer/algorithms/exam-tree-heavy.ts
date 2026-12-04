@@ -11,7 +11,6 @@ import type {
   BoardCell,
   BoardView,
   CellState,
-  StructureView,
   TraceStep,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
@@ -160,7 +159,6 @@ export function traceFor(
             state: v === hot ? 'active' : chainSet.has(v) ? 'highlight' : 'default',
           })),
         },
-        { label: 'cha', cells: byPos((v) => ({ value: v === 1 ? '·' : String(par[v]), state: 'default' })) },
         {
           label: 'a',
           cells: byPos((v) => ({
@@ -168,7 +166,6 @@ export function traceFor(
             state: fresh.has(v) ? 'swap' : inSet.has(v) ? 'selected' : 'default',
           })),
         },
-        { label: 'sz', cells: byPos((v) => ({ value: String(sz[v]), state: 'default' })) },
         {
           label: 'ans',
           cells: byPos((v): BoardCell => {
@@ -177,31 +174,27 @@ export function traceFor(
             return { value: String(x), state: (v === ansHot ? 'sorted' : 'default') as CellState };
           }),
         },
+        // Hai hàng dựng sẵn để dưới cùng: ở màn thấp, ba hàng trên luôn hiện trọn.
+        { label: 'cha', cells: byPos((v) => ({ value: v === 1 ? '·' : String(par[v]), state: 'default' })) },
+        { label: 'sz', cells: byPos((v) => ({ value: String(sz[v]), state: 'default' })) },
       ],
       colLabels: ver.map((_, t) => String(t)),
       caption: 'Cột là vị trí tin; ô a sáng là số đang giữ',
     };
   };
-  const cntView = (): StructureView => ({
-    kind: 'array',
-    title: 'cnt[p]',
-    items: primes.map((p) => ({ label: String(p), value: String(cnt.get(p) ?? 0) })),
-  });
+  // cnt[p] nằm trong dải biến, không dùng cấu trúc phụ, để dải không bị chia chỗ.
   const push = (
     line: number | number[],
     description: string,
     b: BoardView,
     more: Record<string, string>,
   ): void => {
-    steps.push({
-      line,
-      description,
-      nodes: {},
-      edges: {},
-      structures: [cntView()],
-      variables: { ...more, cur: String(cur), 'lần thêm': String(adds) },
-      board: b,
-    });
+    const variables: Record<string, string> = {};
+    if (more.v !== undefined) variables.v = more.v;
+    variables.cur = String(cur);
+    for (const p of primes) variables[`cnt[${p}]`] = String(cnt.get(p) ?? 0);
+    variables['lần thêm'] = String(adds);
+    steps.push({ line, description, nodes: {}, edges: {}, structures: [], variables, board: b });
   };
   const ask = (prompt: string, choices: string[], answer: number, explain: string): void => {
     steps[steps.length - 1].predict = { prompt, choices, answer, explain };

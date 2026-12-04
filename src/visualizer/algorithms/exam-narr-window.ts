@@ -117,7 +117,7 @@ export function traceFor(A: readonly number[], K: number): TraceStep[] {
     LN.init,
     `dp[r]: số cách chia r phần tử đầu thành các đoạn đẹp, dp[0] = 1. Đoạn đẹp khi số ` +
       `nghịch thế không quá k = ${K}. Cửa sổ đang rỗng, l = 1.`,
-    board({}, { 0: 'sorted' }, {}),
+    board({}, { 0: 'selected' }, {}),
   );
 
   for (r = 1; r <= n; r++) {
@@ -126,7 +126,8 @@ export function traceFor(A: readonly number[], K: number): TraceStep[] {
     for (let j = l; j < r; j++) if (a[j] > a[r]) bigger.push(j);
     const ties = a.slice(l, r).filter((v) => v === a[r]).length;
     inv += bigger.length;
-    const marks: Record<number, CellState> = { [r]: 'active' };
+    // Ít trạng thái ô để chú giải gọn, bảng còn chỗ ở màn hẹp.
+    const marks: Record<number, CellState> = { [r]: 'swap' };
     for (const j of bigger) marks[j] = 'compare';
     push(
       LN.add,

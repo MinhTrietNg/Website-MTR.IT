@@ -10,7 +10,6 @@ import type {
   AlgorithmVisualization,
   BoardView,
   CellState,
-  StructureView,
   TraceStep,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
@@ -77,7 +76,7 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
   const m = ys.length;
   const cov = new Array<number>(m).fill(0);
   const here = new Array<number>(m).fill(0);
-  const where = new Array<'chưa' | 'trong dải' | 'đã ra'>(p.length).fill('chưa');
+  const where = new Array<'chưa' | 'trong' | 'ra'>(p.length).fill('chưa');
   let best = 0;
   let lo = 0;
   let bestAt: [number, number] | null = null;
@@ -97,36 +96,25 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
         { label: 'phủ', cells: cov.map((c, k) => ({ value: String(c), state: mark(k) })) },
       ],
       colLabels: ys.map(String),
-      caption: 'Cột là vị trí Y của cạnh trên mảnh giấy',
+      caption: `Cột là vị trí Y của cạnh trên; w = ${W}, h = ${H}`,
     };
   };
-  const list = (hot: number | null, state: 'new' | 'removed' | 'active'): StructureView => ({
-    kind: 'list',
-    title: 'p (đã sắp)',
-    items: p.map((q, k) => ({
-      label: `(${q[0]}, ${q[1]})`,
-      value: where[k],
-      state: k === hot ? state : where[k] === 'trong dải' ? 'active' : 'default',
-    })),
-  });
+  // Không dùng cấu trúc phụ để dải biến không bị chia chỗ ở màn hẹp; các điểm của
+  // dải đã hiện ở hàng "điểm", biến chỉ ghi khoảng hoành độ và số điểm của dải.
   const push = (
     line: number | number[],
     description: string,
     b: BoardView,
-    st: StructureView,
     X: number | null,
   ): void => {
     const variables: Record<string, string> = {};
-    if (X !== null) {
-      variables.X = String(X);
-      variables['X - w'] = String(X - W);
-    }
-    variables.w = String(W);
-    variables.h = String(H);
+    variables.X = X !== null ? String(X) : '-';
+    variables['dải x'] = X !== null ? `${X - W}..${X}` : '-';
+    variables['số điểm'] = String(where.filter((s) => s === 'trong').length);
     variables.lo = String(lo);
     variables['mx[1]'] = String(mxOf());
     variables.best = String(best);
-    steps.push({ line, description, nodes: {}, edges: {}, structures: [st], variables, board: b });
+    steps.push({ line, description, nodes: {}, edges: {}, structures: [], variables, board: b });
   };
   const ask = (prompt: string, choices: string[], answer: number, explain: string): void => {
     steps[steps.length - 1].predict = { prompt, choices, answer, explain };
@@ -150,14 +138,13 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
     `Sắp ${p.length} điểm theo x, nén tung độ còn ${m} cột. Hàng điểm: số điểm của dải ` +
       'có tung độ Y; hàng phủ: số điểm phủ được nếu cạnh trên đặt ở Y.',
     board(null, 'default', false),
-    list(null, 'active'),
     null,
   );
 
   for (let i = 0; i < p.length; i++) {
     const [x, y] = p[i];
     const X = x;
-    where[i] = 'trong dải';
+    where[i] = 'trong';
     const [a, b] = apply(y, 1);
     const yTop = ys[b];
     push(
@@ -166,7 +153,6 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
         `cho ${a === b ? `cột Y = ${yTop}` : `các cột Y = ${ys[a]}..${yTop}`}` +
         (y + H > yTop ? ` (trục chỉ tới ${yTop}).` : '.'),
       board([a, b], 'swap', false),
-      list(i, 'new'),
       X,
     );
     if (i === 1) {
@@ -200,7 +186,7 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
 
     while (p[lo][0] < X - W) {
       const [ox, oy] = p[lo];
-      where[lo] = 'đã ra';
+      where[lo] = 'ra';
       const [ra, rb] = apply(oy, -1);
       const removed = lo;
       lo++;
@@ -209,7 +195,6 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
         `(${ox}, ${oy}) có x = ${ox} < X - w = ${X - W}: đã ra khỏi cạnh trái. Trừ 1 ở các ` +
           `cột Y = ${ys[ra]}..${ys[rb]}, lo = ${lo}.`,
         board([ra, rb], 'muted', false),
-        list(removed, 'removed'),
         X,
       );
       if (i === 4 && removed === lo - 1) {
@@ -239,7 +224,6 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
         .join(' hoặc ')} phủ ${mx} điểm. ` +
         (mx > prev ? `best tăng lên ${best}.` : `best giữ ${best}.`),
       board(null, 'default', true),
-      list(null, 'active'),
       X,
     );
   }
@@ -258,7 +242,6 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
     LN.out,
     `In best = ${best}.${cornerNote}`,
     board(null, 'default', true),
-    list(null, 'active'),
     null,
   );
   return steps;
