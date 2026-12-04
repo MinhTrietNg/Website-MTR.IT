@@ -223,6 +223,16 @@ export function currentWeek(
   return { index, status: 'trong' };
 }
 
+/**
+ * Số giờ mỗi tuần đang áp dụng: sức chứa của tuần hiện tại, đã tính các lần giảm
+ * giờ. Qua tuần cuối thì lấy tuần cuối (không quay về số giờ gốc của hồ sơ); lịch
+ * không có tuần nào thì trả `fallback`.
+ */
+export function appliedHours(s: Schedule, week: CurrentWeek, fallback: number): number {
+  const at = Math.min(week.index, s.weeks.length) - 1;
+  return s.weeks[at]?.capacity ?? fallback;
+}
+
 // ---------- Đã học ----------
 
 export type IsDone = (subjectId: string, topicId: string) => boolean;

@@ -180,31 +180,143 @@
   outline-offset: 2px;
 }
 
-/* In: chỉ in phần lịch; các tuần được mở hết bằng script trước khi in. */
+/* Dòng chỉ có trên giấy (kỳ thi, ngày bắt đầu). */
+.ps-print-only {
+  display: none;
+}
+
+/*
+ * In: chỉ in phần lịch, chữ đen trên nền trắng ở cả chế độ sáng lẫn tối; các tuần
+ * được mở hết bằng script trước khi in. Mọi luật ẩn phần còn lại đều gắn với
+ * `body:has(.ps)`: tệp này vẫn nằm trong trang sau khi rời "Lộ trình của em", nên
+ * luật không điều kiện sẽ làm trang khác in ra giấy trắng.
+ *
+ * Trình duyệt chưa hiểu `:has()` sẽ bỏ cả ba luật đầu và in nguyên trang như một
+ * trang thường; khối lịch vẫn nhận bảng màu giấy vì luật `.lp .ps` không dùng
+ * `:has()`. Đừng tách bộ chọn để "hỗ trợ" trình duyệt cũ: phần không có `:has()` sẽ
+ * thành luật không điều kiện và lỗi giấy trắng quay lại.
+ */
 @media print {
-  body * {
-    visibility: hidden;
+  html:has(.ps),
+  body:has(.ps) {
+    background: #fff !important;
   }
 
-  .ps,
-  .ps * {
-    visibility: visible;
+  /* Ẩn mọi thứ không chứa lịch và không nằm trong lịch (không giữ chỗ trên giấy). */
+  body:has(.ps) :not(:has(.ps), .ps, .ps *) {
+    display: none !important;
   }
 
-  .ps {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    border: none;
+  /* Các khối bao ngoài lịch: bỏ lề, nền và chiều cao tối thiểu của bố cục màn hình. */
+  body:has(.ps) :has(.ps) {
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Bảng màu riêng cho giấy, không theo chế độ tối. Token dẫn xuất phải đặt lại ở đây. */
+  .lp .ps {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-1: #fff;
+    --border: #b4bac4;
+    --border-strong: #4a5261;
+    --text: #000;
+    --text-muted: #222;
+    --text-faint: #222;
+    --accent: #000;
+    --accent-on: #000;
+    --accent-soft: transparent;
+    --success: #000;
+    --warning: #000;
+    --warn-bg: transparent;
+    --warn-border: #4a5261;
+    --danger: #000;
+    --danger-soft: transparent;
+
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #000;
     box-shadow: none;
   }
 
-  .ps-actions {
+  .ps > * + * {
+    margin-top: var(--space-3);
+  }
+
+  .ps .ps-print-only {
+    display: block;
+  }
+
+  .lp .ps a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /*
+   * Nút và thông báo thao tác không có nghĩa trên giấy. Danh sách Phải nắm bị thiếu
+   * trong ô cảnh báo cũng bỏ: khối "Chưa xếp được" bên dưới đã in đủ, Phải nắm ở đầu.
+   */
+  .ps .ps-actions,
+  .ps .ps-more {
     display: none;
   }
 
-  .ps-week {
+  .ps-weeks,
+  .ps-items {
+    display: block;
+  }
+
+  .ps-weeks > li + li {
+    margin-top: var(--space-2);
+  }
+
+  .ps-week,
+  .ps-week[open] {
+    border-color: var(--border-strong);
+    background: none;
+  }
+
+  /* Vùng bấm 44px chỉ cần trên màn hình; bỏ đi để lịch gọn trên giấy. */
+  .ps-week__sum,
+  .ps-item__link {
+    min-height: 0;
+  }
+
+  /* Nhãn có nền đặc: trình duyệt mặc định không in nền nên chữ trắng sẽ mất. */
+  .ps-tag,
+  .ps-warn__mark {
+    background: none;
+    color: #000;
+  }
+
+  .ps-warn__mark {
+    border: 1px solid #000;
+  }
+
+  /* Không ngắt trang giữa một tuần hay một dòng; khối "Chưa xếp được" dài nên cho ngắt. */
+  .ps-week,
+  .ps-warn,
+  .ps-item {
     break-inside: avoid;
+  }
+
+  /* `clone`: đóng viền ở cuối trang này và đầu trang sau khi khối bị ngắt. */
+  .ps-dropped {
+    break-inside: auto;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .ps-week__sum {
+    break-after: avoid;
   }
 }
