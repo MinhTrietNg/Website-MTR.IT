@@ -496,7 +496,8 @@ describe('Số ước trên cây con: chuỗi nặng khớp cách đếm trực 
   const run = (n: number, a: number[], edges: E[]): { ans: number[]; adds: number } => {
     const trace = treeTrace(n, a, edges);
     const last = trace[trace.length - 1];
-    const ver = rowValues(last, 'đỉnh');
+    // Nhãn cột là số đỉnh, xếp theo tin.
+    const ver = (last.board?.colLabels ?? []).map(Number);
     const vals = rowValues(last, 'ans');
     const ans = new Array<number>(n).fill(0);
     ver.forEach((v, t) => {
@@ -509,18 +510,20 @@ describe('Số ước trên cây con: chuỗi nặng khớp cách đếm trực 
     const viz = await loadVisualization('exam-tree-heavy');
     const trace = viz?.buildTrace() ?? [];
     const last = trace[trace.length - 1];
-    const edges: E[] = [[1, 2], [1, 3], [2, 7], [3, 4], [3, 5], [4, 6], [6, 8]];
-    const a = [2, 3, 5, 4, 6, 3, 10, 2];
-    const want = brute(8, a, edges);
-    expect(want).toEqual([84, 8, 30, 8, 4, 4, 4, 2]);
-    expect(run(8, a, edges).ans).toEqual(want);
-    expect(rowValues(last, 'ans')).toEqual([84, 8, 4, 30, 8, 4, 2, 4]);
+    const edges: E[] = [[1, 2], [1, 3], [2, 7], [3, 4], [3, 5], [4, 6]];
+    const a = [2, 3, 5, 4, 6, 6, 10];
+    const want = brute(7, a, edges);
+    expect(want).toEqual([84, 8, 30, 8, 4, 4, 4]);
+    expect(run(7, a, edges).ans).toEqual(want);
+    // Cột theo tin: 1, 2, 7, 3, 4, 6, 5.
+    expect(rowValues(last, 'ans')).toEqual([84, 8, 4, 30, 8, 4, 4]);
+    expect(last.variables?.['lần thêm']).toBe('10');
   });
 
   it('một đỉnh, đường thẳng có gốc ở giữa và số 1 trên đỉnh', () => {
     expect(run(1, [12], []).ans).toEqual([6]);
-    const line: E[] = [[2, 1], [1, 3], [3, 4]];
-    expect(run(4, [6, 4, 1, 9], line).ans).toEqual(brute(4, [6, 4, 1, 9], line));
+    const line: E[] = [[3, 1], [1, 4], [4, 2]];
+    expect(run(4, [10, 1, 8, 15], line).ans).toEqual(brute(4, [10, 1, 8, 15], line));
   });
 
   it('200 cây ngẫu nhiên, cạnh viết theo thứ tự và chiều bất kỳ', () => {

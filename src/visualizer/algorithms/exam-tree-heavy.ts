@@ -43,8 +43,11 @@ for (int i = 0; i < n; i++) {
     cur = 1;                                           // dọn trước chuỗi sau
 }`;
 
-/** Cây 8 đỉnh, gốc 1; các số chỉ có ước nguyên tố 2, 3, 5 cho bảng cnt gọn. */
-const SAMPLE_A = [2, 3, 5, 4, 6, 3, 10, 2];
+/**
+ * Cây 7 đỉnh, gốc 1; các số chỉ có ước nguyên tố 2, 3, 5 cho bảng cnt gọn. Bảy cột
+ * để ở 360px cả bảng vừa khung theo chiều ngang.
+ */
+const SAMPLE_A = [2, 3, 5, 4, 6, 6, 10];
 const SAMPLE_EDGES: readonly (readonly [number, number])[] = [
   [1, 2],
   [1, 3],
@@ -52,7 +55,6 @@ const SAMPLE_EDGES: readonly (readonly [number, number])[] = [
   [3, 4],
   [3, 5],
   [4, 6],
-  [6, 8],
 ];
 
 /** Phân tích x thành các cặp (số nguyên tố, số mũ), số nguyên tố tăng dần. */
@@ -90,7 +92,13 @@ export function traceFor(
   const LN = {
     intro: L('// tin[v]: vị trí của v'),
     chain: [L('int top = order[i];'), L('chain.clear();'), L('for (int v = top; v != 0')],
-    addSelf: [L('int v = chain[j];'), L('addValue(a[v]);'), L('cur = cur * inv[cnt[p] + 1]'), L('cnt[p] += k;')],
+    addSelf: [
+      L('int v = chain[j];'),
+      L('addValue(a[v]);'),
+      L('cur = cur * inv[cnt[p] + 1]'),
+      L('cnt[p] += k;'),
+      L('cur = cur * (cnt[p] + 1)'),
+    ],
     addLight: [L('for (int w : adj[v])'), L('if (w != par[v] && w != heavy[v])'), L('for (int t = tin[w]')],
     ans: L('ans[v] = (int)cur;'),
     clear: [L('for (int t = tin[top]'), L('cur = 1;')],
@@ -143,6 +151,8 @@ export function traceFor(
   const inSet = new Set<number>();
 
   const steps: TraceStep[] = [];
+  // Nhãn cột là số đỉnh, xếp theo tin, để bảng chỉ có bốn hàng: ở 360x640 cả bốn
+  // hàng (kể cả cha và sz mà các bước đầu cần) vừa khung, không phải cuộn trong cảnh.
   const board = (
     chainSet: Set<number>,
     hot: number | null,
@@ -152,10 +162,11 @@ export function traceFor(
     const byPos = (f: (v: number) => BoardCell): BoardCell[] => ver.map(f);
     return {
       rows: [
+        { label: 'cha', cells: byPos((v) => ({ value: v === 1 ? '·' : String(par[v]), state: 'default' })) },
         {
-          label: 'đỉnh',
+          label: 'sz',
           cells: byPos((v) => ({
-            value: String(v),
+            value: String(sz[v]),
             state: v === hot ? 'active' : chainSet.has(v) ? 'highlight' : 'default',
           })),
         },
@@ -174,23 +185,16 @@ export function traceFor(
             return { value: String(x), state: (v === ansHot ? 'sorted' : 'default') as CellState };
           }),
         },
-        // Hai hàng dựng sẵn để dưới cùng: ở màn thấp, ba hàng trên luôn hiện trọn.
-        { label: 'cha', cells: byPos((v) => ({ value: v === 1 ? '·' : String(par[v]), state: 'default' })) },
-        { label: 'sz', cells: byPos((v) => ({ value: String(sz[v]), state: 'default' })) },
       ],
-      colLabels: ver.map((_, t) => String(t)),
-      caption: 'Cột là vị trí tin; ô a sáng là số đang giữ',
+      // Không có caption: dòng chú thích lấy mất chỗ của hàng thứ tư ở màn thấp; nghĩa
+      // của nhãn cột và các ô sáng nằm trong mô tả bước đầu.
+      colLabels: ver.map(String),
     };
   };
   // cnt[p] nằm trong dải biến, không dùng cấu trúc phụ, để dải không bị chia chỗ.
-  const push = (
-    line: number | number[],
-    description: string,
-    b: BoardView,
-    more: Record<string, string>,
-  ): void => {
+  const push = (line: number | number[], description: string, b: BoardView, v?: number): void => {
     const variables: Record<string, string> = {};
-    if (more.v !== undefined) variables.v = more.v;
+    if (v !== undefined) variables.v = String(v);
     variables.cur = String(cur);
     for (const p of primes) variables[`cnt[${p}]`] = String(cnt.get(p) ?? 0);
     variables['lần thêm'] = String(adds);
@@ -218,10 +222,9 @@ export function traceFor(
 
   push(
     LN.intro,
-    'Đánh số lại đỉnh theo vị trí tin: cây con gốc v là sz[v] cột liền nhau bắt đầu từ ' +
-      'cột của v. cur là số ước của tích các số đang giữ, lúc đầu là 1.',
+    'Nhãn cột là đỉnh, xếp theo tin: cây con gốc v là sz[v] cột liền nhau từ cột v. ' +
+      'Ô a sáng là số đang giữ; cur là số ước của tích của chúng, lúc đầu là 1.',
     board(new Set(), null, new Set(), null),
-    {},
   );
 
   let chainNo = 0;
@@ -237,7 +240,6 @@ export function traceFor(
         (chain.length > 1 ? ', mỗi bước đi xuống con có sz lớn nhất.' : ' (một đỉnh).') +
         ' Đi từ cuối chuỗi ngược lên.',
       board(chainSet, null, new Set(), null),
-      { top: String(top) },
     );
     if (chainNo === 1 && chain.length >= 3) {
       const light = adj[top].filter((w) => w !== par[top] && w !== heavy[top]);
@@ -271,7 +273,7 @@ export function traceFor(
         lights.length === 0 ? [...LN.addSelf, LN.ans] : LN.addSelf,
         lights.length === 0 ? `${selfText} ans[${v}] = ${cur}.` : selfText,
         board(chainSet, v, new Set([v]), lights.length === 0 ? v : null),
-        { top: String(top), v: String(v) },
+        v,
       );
       if (chainNo === 1 && v === chain[2] && factor(a[v]).length === 1 && before > 1) {
         const [[p, k]] = factor(a[v]);
@@ -297,14 +299,14 @@ export function traceFor(
         }
         const isLast = w === lights[lights.length - 1];
         if (isLast) ans[v] = cur;
-        const posText = from === to ? `cột ${from}` : `các cột ${from}..${to}`;
+        const posText = from === to ? `cột ${w}` : `${to - from + 1} cột liền nhau từ cột ${w}`;
         push(
           isLast ? [...LN.addLight, LN.ans] : LN.addLight,
-          `Cây con nhẹ gốc ${w} nằm ở ${posText}: thêm lại từng đỉnh ${[...fresh].join(', ')}. ` +
+          `Cây con nhẹ gốc ${w} là ${posText}: thêm lại từng đỉnh ${[...fresh].join(', ')}. ` +
             `cur = ${b0} → ${cur}.` +
             (isLast ? ` ans[${v}] = ${cur}, đã gọi addValue ${adds} lần.` : ''),
           board(chainSet, v, fresh, isLast ? v : null),
-          { top: String(top), v: String(v), w: String(w) },
+          v,
         );
         if (chainNo === 1 && j > 0 && w === lights[0] && lights.length === 1) {
           const heavyPart: number[] = [];
@@ -323,7 +325,7 @@ export function traceFor(
             [String(sz[v] - 1), String(sz[w]), String(sz[heavy[v]])],
             1,
             `Cây con nặng gốc ${heavy[v]} (${sz[heavy[v]]} đỉnh) đã có sẵn trong cnt. Chỉ thêm ` +
-              `cây con nhẹ gốc ${w}: ${sz[w]} đỉnh ở ${posText}, thay vì ${sz[v] - 1} đỉnh.`,
+              `cây con nhẹ gốc ${w}: ${sz[w]} đỉnh, thay vì ${sz[v] - 1} đỉnh.`,
           );
         }
       }
@@ -336,16 +338,15 @@ export function traceFor(
     cur = 1;
     push(
       LN.clear,
-      `Xong chuỗi của đỉnh ${top}: dọn cnt của các cột ${from}..${to} (cây con gốc ${top}), ` +
-        'cur = 1 trước chuỗi sau.',
+      `Xong chuỗi của đỉnh ${top}: dọn cnt của ${to - from + 1} cột từ cột ${top} (cây con ` +
+        `gốc ${top}), cur = 1 trước chuỗi sau.`,
       board(new Set(), null, new Set(), null),
-      { top: String(top) },
     );
   }
 
   steps[steps.length - 1].description =
-    `Dọn xong chuỗi cuối. Cả cây gọi addValue ${adds} lần cho ${N} đỉnh: mỗi đỉnh một lần ` +
-    'ở chuỗi của nó, thêm một lần cho mỗi con nhẹ phía trên nó.';
+    `Cả cây gọi addValue ${adds} lần cho ${N} đỉnh: mỗi đỉnh một lần ở chuỗi của nó, cộng ` +
+    'một lần cho mỗi con nhẹ trên đường từ nó lên gốc, kể cả chính nó.';
   return steps;
 }
 
