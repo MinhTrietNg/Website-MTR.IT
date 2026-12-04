@@ -1,0 +1,301 @@
+{
+  "id": "hsg-qt-v2-2425-gcds",
+  "title": "GCDS",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Quảng Trị",
+    "year": 2025
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_gcds",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Cho dãy gồm $N$ số nguyên dương $a_1, a_2, \\ldots, a_N$. Với hai phần tử $a_i$ và $a_j$, xét mọi **ước chung** $d$ của chúng, tức là mọi số nguyên dương $d$ mà cả $a_i$ lẫn $a_j$ đều chia hết cho $d$. Mỗi ước chung góp một số hạng là tích của hai thương $a_i / d$ và $a_j / d$. Gọi $f(i, j)$ là tổng các số hạng đó:"
+    },
+    {
+      "type": "math",
+      "tex": "f(i, j) = \\sum_{d \\mid a_i,\\ d \\mid a_j} \\frac{a_i}{d} \\cdot \\frac{a_j}{d}"
+    },
+    {
+      "type": "p",
+      "text": "Ký hiệu $d \\mid x$ đọc là \"$d$ là ước của $x$\". **Giá trị GCDS** của dãy là tổng của $f(i, j)$ trên mọi cặp chỉ số $1 \\le i < j \\le N$. Mỗi cặp chỉ tính một lần và không có cặp $i = j$. Dãy chỉ có một phần tử thì giá trị GCDS bằng 0."
+    },
+    {
+      "type": "p",
+      "text": "Có $Q$ lần cập nhật. Mỗi lần cho hai số $x$ và $y$, nghĩa là gán $a_x = y$. Giá trị mới được giữ lại cho các lần cập nhật sau. Hãy tính giá trị GCDS của dãy ban đầu, rồi tính lại giá trị GCDS sau mỗi lần cập nhật. Mọi kết quả in ra là phần dư khi chia cho $10^9 + 7$."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc đọc dữ liệu từ file `GCDS.INP` và ghi ra `GCDS.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn. Bài chưa nộp thử nên chưa biết trang chấm ở link nộp có nhận cách đọc từ bàn phím hay không. Nếu nộp code mẫu mà sai ngay từ test đầu, hãy thêm hai dòng `freopen(\"GCDS.INP\", \"r\", stdin);` và `freopen(\"GCDS.OUT\", \"w\", stdout);` vào đầu hàm `main` rồi nộp lại."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa hai số nguyên $N$ và $Q$. Dòng thứ hai chứa $N$ số nguyên dương $a_1, \\ldots, a_N$. $Q$ dòng sau, mỗi dòng chứa hai số $x, y$ của một lần cập nhật.",
+        "**Output:** $Q + 1$ dòng. Dòng đầu là giá trị GCDS của dãy ban đầu. Dòng thứ $k + 1$ là giá trị GCDS sau lần cập nhật thứ $k$. Mỗi dòng in phần dư khi chia cho $10^9 + 7$.",
+        "**Ràng buộc:** $1 \\le N, Q \\le 5 \\cdot 10^5$; $1 \\le a_i \\le 5 \\cdot 10^5$; mỗi cập nhật có $1 \\le x \\le N$ và $1 \\le y \\le 5 \\cdot 10^5$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** với $N = 3$, $Q = 2$, dãy $a = (6, 4, 3)$ và hai cập nhật $(x, y) = (3, 6)$ rồi $(1, 1)$, ba dòng cần in là `62`, `110` và `40`."
+    },
+    {
+      "type": "p",
+      "text": "Dãy ban đầu: 6 và 4 có hai ước chung là 1 và 2, nên $f = 6 \\cdot 4 + 3 \\cdot 2 = 30$. 6 và 3 có ước chung 1 và 3, nên $f = 6 \\cdot 3 + 2 \\cdot 1 = 20$. 4 và 3 chỉ có ước chung 1, nên $f = 12$. Tổng là $30 + 20 + 12 = 62$."
+    },
+    {
+      "type": "p",
+      "text": "Sau cập nhật thứ nhất dãy là $(6, 4, 6)$. Hai số 6 có bốn ước chung 1, 2, 3, 6, nên $f = 36 + 9 + 4 + 1 = 50$; hai cặp còn lại đều là 6 với 4, mỗi cặp cho 30. Tổng là 110. Sau cập nhật thứ hai dãy là $(1, 4, 6)$: số 1 chỉ có ước 1 nên hai cặp chứa nó cho 4 và 6, cặp 4 với 6 cho 30. Tổng là 40."
+    }
+  ],
+  "limits": {
+    "timeMs": 2500,
+    "memoryMb": 512
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_gcds"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "divisors-primes",
+    "gcd-lcm",
+    "modular-arithmetic",
+    "sieve"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 20,
+      "constraints": "$N, Q \\le 100$; mọi $a_i$ và mọi $y$ không quá $100$",
+      "targetComplexity": "O(Q \\cdot N^2 \\cdot A)",
+      "ladder": {
+        "hints": [
+          "Với $N \\le 100$, dãy có nhiều nhất 4950 cặp $i < j$. Để tính $f$ của một cặp theo đúng định nghĩa, em phải thử những số $d$ nào?",
+          "Sau một lần cập nhật, em có cần giữ lại gì từ lần tính trước không, hay cứ tính lại cả dãy từ đầu? Hãy ước lượng số phép tính nếu tính lại $Q + 1$ lần.",
+          "Đề yêu cầu in bao nhiêu dòng? Dòng đầu tiên ứng với dãy ở thời điểm nào?"
+        ],
+        "predict": {
+          "prompt": "Với $a_i = 6$ và $a_j = 4$, giá trị $f(i, j)$ bằng bao nhiêu?",
+          "choices": [
+            "24",
+            "30",
+            "26",
+            "12"
+          ],
+          "answer": 1,
+          "explain": "6 và 4 có hai ước chung là 1 và 2. Ước 1 góp $6 \\cdot 4 = 24$, ước 2 góp $3 \\cdot 2 = 6$, tổng là 30. Đáp án 24 quên ước chung 2. Đáp án 26 cộng chính ước 2 thay vì tích hai thương."
+        },
+        "keyIdea": "Làm đúng theo định nghĩa. Gọi $A$ là giá trị lớn nhất có thể xuất hiện, ở đây $A = 100$. Với mỗi cặp $i < j$, thử mọi $d$ từ 1 đến $\\min(a_i, a_j)$; nếu cả hai số chia hết cho $d$ thì cộng `(a[i] / d) * (a[j] / d)` vào tổng. Sau mỗi cập nhật, gán `a[x] = y` rồi tính lại cả dãy từ đầu. Có $Q + 1$ lần tính, mỗi lần xét không quá 4950 cặp, mỗi cặp thử không quá 100 số $d$: khoảng $5 \\cdot 10^7$ phép, chạy kịp. Về độ lớn: số hạng của ước $d$ bằng $a_i a_j / d^2$, mà $1 + 1/4 + 1/9 + \\ldots < 2$, nên $f(i, j) < 2 \\cdot a_i a_j \\le 2 \\cdot 10^4$. Tổng trên 4950 cặp nhỏ hơn $10^8$, chưa cần lấy dư ở giữa; code vẫn dùng `long long` và lấy dư lúc in cho thống nhất với các subtask sau. Đây cũng là bản trâu để đối chiếu mọi lời giải nhanh hơn.",
+        "pitfalls": [
+          "Phải in $Q + 1$ dòng. Dòng đầu là giá trị của dãy ban đầu, trước mọi cập nhật. Thiếu dòng này thì mọi dòng sau lệch đi một.",
+          "Cập nhật được giữ lại cho các lần sau. Nếu mỗi lần lại đổi một vị trí trên dãy ban đầu thì dãy $(3, 9)$ với hai cập nhật $a_1 = 9$ rồi $a_2 = 5$ in dòng cuối là 15 thay vì 45.",
+          "Mỗi cặp chỉ tính một lần, với $i < j$. Cho $j$ chạy lại từ đầu dãy thì mỗi cặp bị tính hai lần và có thêm cặp $i = j$: dãy $(3, 9)$ in 161 thay vì 30.",
+          "$x$ trong đề tính từ 1 còn mảng trong code tính từ 0, nên phải gán vào `a[x - 1]`."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007;\n\nint main() {\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n    for (int t = 0; t <= q; t++) {            // t = 0: dãy ban đầu; t >= 1: sau cập nhật thứ t\n        if (t > 0) {\n            int x, y;\n            cin >> x >> y;\n            a[x - 1] = y;                     // x tính từ 1, mảng a tính từ 0\n        }\n        long long total = 0;\n        for (int i = 0; i < n; i++)\n            for (int j = i + 1; j < n; j++)   // mỗi cặp i < j tính đúng một lần\n                for (int d = 1; d <= min(a[i], a[j]); d++)\n                    if (a[i] % d == 0 && a[j] % d == 0)          // d là ước chung\n                        total += (long long)(a[i] / d) * (a[j] / d);\n        cout << total % MOD << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(Q \\cdot N^2 \\cdot A)"
+      },
+      "patterns": [
+        "trâu",
+        "viet-trau-doi-chieu"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 30,
+      "constraints": "$N, Q \\le 100$; mọi $a_i$ và mọi $y$ không quá $5 \\cdot 10^5$",
+      "targetComplexity": "O((N^2 + Q \\cdot N) \\cdot \\sqrt{A})",
+      "ladder": {
+        "hints": [
+          "Giá trị giờ lên tới $5 \\cdot 10^5$. Vòng thử $d$ từ 1 đến $\\min(a_i, a_j)$ của lời giải trước tốn bao nhiêu phép cho cả bài?",
+          "Mọi ước chung của hai số đều là ước của một số quen thuộc. Số đó là gì? Để liệt kê hết ước của một số $g$, em cần thử chia tới đâu?",
+          "Khi chỉ $a_x$ đổi giá trị, những cặp $(i, j)$ nào có $f$ thay đổi? Có bao nhiêu cặp như vậy?",
+          "Tích của hai thương $a_i / d$ và $a_j / d$ lớn nhất là bao nhiêu? Kiểu `int` có chứa nổi không?"
+        ],
+        "predict": {
+          "prompt": "Dãy có $N = 100$ phần tử và một cập nhật đổi giá trị của $a_7$. Có bao nhiêu cặp $i < j$ có thể đổi giá trị $f$?",
+          "choices": [
+            "99",
+            "100",
+            "198",
+            "4950"
+          ],
+          "answer": 0,
+          "explain": "Chỉ các cặp chứa vị trí 7 mới đổi. Mỗi vị trí khác ghép với vị trí 7 đúng một cặp, nên có 99 cặp. 4851 cặp còn lại giữ nguyên giá trị. Số 198 là số lần gọi hàm tính $f$ (99 lần trừ giá trị cũ, 99 lần cộng giá trị mới), không phải số cặp."
+        },
+        "keyIdea": "Có hai chỗ cần cải tiến. Thứ nhất, tính $f$ nhanh hơn. Ước chung của $u$ và $v$ chính là ước của $g = \\gcd(u, v)$, với $\\gcd$ là ước chung lớn nhất. Để liệt kê ước của $g$, chỉ cần thử $d$ từ 1 đến $\\sqrt{g}$: nếu $g$ chia hết cho $d$ thì cả $d$ lẫn $e = g / d$ đều là ước, và khi $e \\ne d$ phải tính cả hai. Với $g \\le 5 \\cdot 10^5$, mỗi lần tính $f$ thử không quá 707 số. Thứ hai, không tính lại cả dãy. Giữ biến `total` là giá trị GCDS hiện tại. Khi gán $a_x = y$, chỉ $N - 1$ cặp chứa vị trí $x$ đổi giá trị: trừ $f$ của các cặp đó với giá trị cũ, gán, rồi cộng $f$ với giá trị mới. Dãy ban đầu tốn $4950 \\cdot 707 \\approx 3{,}5 \\cdot 10^6$ phép; mỗi cập nhật gọi $f$ 198 lần, cả $Q$ cập nhật tốn khoảng $1{,}4 \\cdot 10^7$ phép. Tích hai thương có thể tới $2{,}5 \\cdot 10^{11}$ nên phải nhân bằng `long long` và lấy dư cho $10^9 + 7$ ngay. Vì có phép trừ, `total` có thể âm; trước khi in phải đưa về đoạn từ 0 đến $10^9 + 6$ bằng `(total % MOD + MOD) % MOD`.",
+        "pitfalls": [
+          "Tích hai thương có thể tới $2{,}5 \\cdot 10^{11}$, vượt `int`. Phải ép một thừa số sang `long long` trước khi nhân. Viết `(u / d) * (v / d)` với hai số `int` thì cặp $(500000, 500000)$ tràn ngay ở $d = 1$.",
+          "Khi $g$ là số chính phương, ước $d = \\sqrt{g}$ đi cặp với chính nó. Cộng cả hai lần thì hai số 4 cho $f = 25$ thay vì 21.",
+          "Trong C++, phép `%` của số âm cho kết quả âm hoặc 0. Sau khi trừ mà in luôn `total % MOD` thì có thể in ra số âm. Phải cộng thêm `MOD` rồi lấy dư lần nữa.",
+          "Phải trừ các cặp cũ **trước** khi gán `a[x] = y`. Gán trước rồi mới trừ thì trừ nhầm các cặp của giá trị mới, và `total` không đổi sau cập nhật."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007;\n\n// f(u, v): tổng của (u/d) * (v/d) trên mọi ước chung d của u và v, lấy dư cho MOD\nlong long f(int u, int v) {\n    int g = __gcd(u, v);                      // ước chung của u, v chính là ước của g\n    long long s = 0;\n    for (int d = 1; (long long)d * d <= g; d++) {\n        if (g % d != 0) continue;\n        s += (long long)(u / d) * (v / d) % MOD;\n        int e = g / d;                        // ước đi cặp với d\n        if (e != d) s += (long long)(u / e) * (v / e) % MOD;\n    }\n    return s % MOD;\n}\n\nint main() {\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n    long long total = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            total += f(a[i], a[j]);\n    total %= MOD;\n    cout << total << '\\n';\n    while (q--) {\n        int x, y;\n        cin >> x >> y;\n        x--;                                  // x tính từ 1, mảng a tính từ 0\n        for (int j = 0; j < n; j++)           // bỏ các cặp chứa giá trị cũ của a[x]\n            if (j != x) total -= f(a[x], a[j]);\n        a[x] = y;\n        for (int j = 0; j < n; j++)           // thêm các cặp chứa giá trị mới\n            if (j != x) total += f(a[x], a[j]);\n        total = (total % MOD + MOD) % MOD;    // đưa về đoạn 0..MOD-1, kể cả khi đang âm\n        cout << total << '\\n';\n    }\n    return 0;\n}\n",
+        "diffFrom": "st1",
+        "complexity": "O((N^2 + Q \\cdot N) \\cdot \\sqrt{A})"
+      },
+      "patterns": [
+        "công thức",
+        "đồng dư",
+        "long long"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 10,
+      "constraints": "Mọi $a_i$ và mọi $y$ không quá $12$; $N, Q \\le 5 \\cdot 10^5$",
+      "targetComplexity": "O((N + Q) \\cdot A)",
+      "ladder": {
+        "hints": [
+          "$N$ và $Q$ giờ tới $5 \\cdot 10^5$. Cách chỉ duyệt các cặp chứa $x$ của subtask trước tốn bao nhiêu phép cho một cập nhật, và bao nhiêu phép cho cả bài? So với subtask trước, ràng buộc nào đã nhỏ đi?",
+          "Giá trị chỉ có 12 loại. Hai phần tử cùng giá trị thì khi ghép với $a_x$ có gì giống nhau?",
+          "Với mỗi giá trị $u$ từ 1 đến 12, em cần biết đại lượng nào của dãy để tính ngay tổng $f$ giữa $a_x$ và mọi phần tử bằng $u$?",
+          "Giá trị $f$ của hai số không quá 12 chỉ có 144 trường hợp. Nên tính chúng vào lúc nào?"
+        ],
+        "predict": {
+          "prompt": "Dãy đang có ba phần tử bằng 2 và hai phần tử bằng 3. Biết $f$ của hai số 2 là 5, $f$ của 2 và 3 là 6. Thêm một phần tử mới bằng 2 thì giá trị GCDS tăng bao nhiêu?",
+          "choices": [
+            "27",
+            "11",
+            "32",
+            "15"
+          ],
+          "answer": 0,
+          "explain": "Phần tử mới ghép với ba số 2, mỗi cặp cho 5, và với hai số 3, mỗi cặp cho 6: $3 \\cdot 5 + 2 \\cdot 6 = 27$. Đáp án 11 quên nhân với số lượng. Đáp án 32 ghép phần tử mới với cả chính nó. Đáp án 15 bỏ sót các số 3."
+        },
+        "keyIdea": "Gom các phần tử theo giá trị. Gọi `cnt[u]` là số phần tử đang bằng $u$, và tính sẵn bảng `F[u][v]` là $f$ của hai giá trị $u, v$ với $u, v \\le 12$. Tổng $f$ giữa một phần tử có giá trị $v$ và mọi phần tử đang có trong dãy là tổng của `cnt[u] * F[u][v]` với $u$ từ 1 đến 12; gọi tổng này là `pairsWith(v)`. Thêm một phần tử $v$: cộng `pairsWith(v)` vào `total`, rồi tăng `cnt[v]`. Bỏ một phần tử $v$: giảm `cnt[v]` trước, rồi trừ `pairsWith(v)` khỏi `total`. Dãy ban đầu được dựng bằng cách thêm lần lượt từng phần tử: mỗi cặp $i < j$ được tính đúng một lần, vào lúc thêm $a_j$. Mỗi cập nhật là bỏ giá trị cũ rồi thêm giá trị mới. Mỗi lần thêm hay bỏ tốn 12 phép, cả bài khoảng $(N + 2Q) \\cdot 12 \\approx 1{,}8 \\cdot 10^7$ phép. Giá trị $f$ lớn nhất trong bảng là 210 (hai số 12), nên `cnt[u] * F[u][v]` không quá $1{,}05 \\cdot 10^8$ và tổng 12 số hạng vẫn nằm gọn trong `long long`. Bài đọc và in tới $5 \\cdot 10^5$ dòng nên phải bật nhập xuất nhanh.",
+        "pitfalls": [
+          "Khi bỏ một phần tử, phải giảm `cnt` trước rồi mới tính `pairsWith`. Tính trước thì phần tử đó bị ghép với chính nó: dãy $(3, 9)$ với cập nhật $a_1 = 9$ in 81 thay vì 91.",
+          "Khi thêm thì ngược lại: tính `pairsWith` trước, tăng `cnt` sau. Tăng trước thì phần tử mới cũng bị ghép với chính nó.",
+          "Bật nhập xuất nhanh: `ios::sync_with_stdio(false)`, `cin.tie(nullptr)` và xuống dòng bằng `'\\n'` thay cho `endl`. Số đo ở một máy thử, không phải máy chấm, với $N = Q = 5 \\cdot 10^5$: code mẫu chạy khoảng 0,21 giây, còn để `cin`, `cout` ở chế độ mặc định thì mất khoảng 2,2 giây. Giới hạn là 2,5 giây nên bản mặc định có thể quá thời gian."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007;\nconst int A = 12;                             // giá trị lớn nhất theo subtask\n\nlong long F[A + 1][A + 1];                    // F[u][v] = f(u, v), tính sẵn một lần\nlong long cnt[A + 1];                         // cnt[u]: số phần tử đang bằng u\n\n// Tổng f giữa một phần tử có giá trị v và mọi phần tử đang được đếm\nlong long pairsWith(int v) {\n    long long s = 0;\n    for (int u = 1; u <= A; u++) s += cnt[u] * F[u][v];\n    return s % MOD;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    for (int u = 1; u <= A; u++)\n        for (int v = 1; v <= A; v++)\n            for (int d = 1; d <= min(u, v); d++)\n                if (u % d == 0 && v % d == 0) F[u][v] += (u / d) * (v / d);\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n);\n    long long total = 0;\n    for (int &x : a) {\n        cin >> x;\n        total = (total + pairsWith(x)) % MOD; // ghép x với các phần tử đứng trước nó\n        cnt[x]++;\n    }\n    cout << total << '\\n';\n    while (q--) {\n        int x, y;\n        cin >> x >> y;\n        x--;\n        cnt[a[x]]--;                          // lấy giá trị cũ ra trước rồi mới tính\n        total = (total - pairsWith(a[x]) + MOD) % MOD;\n        a[x] = y;\n        total = (total + pairsWith(y)) % MOD;\n        cnt[y]++;\n        cout << total << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O((N + Q) \\cdot A)"
+      },
+      "patterns": [
+        "gia-tri-nho-mang-dem",
+        "thêm bớt từng phần tử"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 20,
+      "constraints": "Mọi $a_i$ và mọi $y$ là số nguyên tố; $N, Q \\le 5 \\cdot 10^5$, giá trị không quá $5 \\cdot 10^5$",
+      "targetComplexity": "O(N + Q)",
+      "ladder": {
+        "hints": [
+          "Hai số nguyên tố khác nhau có những ước chung nào? Hai số nguyên tố bằng nhau thì có những ước chung nào?",
+          "Từ đó hãy viết $f$ của hai số nguyên tố $p$ và $q$ cho từng trường hợp. Hai công thức chỉ lệch nhau một lượng rất nhỏ.",
+          "Khi thêm một phần tử $v$, tổng của $v \\cdot u$ trên mọi phần tử $u$ đang có bằng $v$ nhân với đại lượng nào của dãy? Cần giữ thêm đại lượng gì để xử lý các phần tử bằng đúng $v$?"
+        ],
+        "predict": {
+          "prompt": "Với $p$ là số nguyên tố, hai phần tử cùng bằng $p$ cho giá trị $f$ bằng bao nhiêu?",
+          "choices": [
+            "$p^2$",
+            "$p^2 + 1$",
+            "$2p^2$",
+            "$p^2 + p$"
+          ],
+          "answer": 1,
+          "explain": "Hai số $p$ có hai ước chung là 1 và $p$. Ước 1 góp $p \\cdot p$, ước $p$ góp $1 \\cdot 1$. Tổng là $p^2 + 1$. Đáp án $p^2$ quên ước chung $p$."
+        },
+        "keyIdea": "Số nguyên tố chỉ có hai ước là 1 và chính nó. Hai số nguyên tố khác nhau $p \\ne q$ chỉ có ước chung 1, nên $f = p \\cdot q$. Hai số cùng bằng $p$ có thêm ước chung $p$, nên $f = p^2 + 1$. Dùng lại khung thêm và bỏ từng phần tử của subtask trước, chỉ đổi cách tính `pairsWith(v)`. Gọi `sum` là tổng các phần tử đang có và `cnt[v]` là số phần tử đang bằng $v$. Mỗi phần tử $u$ góp $u \\cdot v$, riêng mỗi phần tử bằng $v$ góp thêm 1, nên `pairsWith(v) = v * sum + cnt[v]`. Mỗi lần thêm hay bỏ chỉ tốn $O(1)$. `sum` có thể tới $5 \\cdot 10^5 \\cdot 5 \\cdot 10^5 = 2{,}5 \\cdot 10^{11}$ nên phải là `long long`. Code lấy dư `sum` trước khi nhân với $v$ để tích không quá $5 \\cdot 10^{14}$.",
+        "pitfalls": [
+          "Quên số hạng `cnt[v]` của các phần tử bằng nhau: dãy $(3, 3)$ in 9 thay vì 10.",
+          "`sum` phải là `long long`: $5 \\cdot 10^5$ phần tử, mỗi phần tử cỡ $5 \\cdot 10^5$, cho tổng tới $2{,}5 \\cdot 10^{11}$.",
+          "Khi bỏ một phần tử, phải trừ nó khỏi `sum` và `cnt` trước rồi mới tính `pairsWith`, giống subtask trước.",
+          "Công thức chỉ đúng khi mọi giá trị là số nguyên tố. Số 1 không phải số nguyên tố: hai số 1 có $f = 1$ nhưng công thức cho 2. Với dãy $(3, 9)$ chương trình in 27 thay vì 30. Đừng dùng lời giải này cho test của subtask khác.",
+          "Đề gốc ghi ràng buộc của subtask này bằng ký hiệu $a_x$ và $y$, giống cách ghi ở hai subtask có giới hạn 100 và 12. Bài hiểu là mọi phần tử của dãy ban đầu và mọi $y$ đều là số nguyên tố. Cách hiểu này dựa trên cách dùng ký hiệu của đề, chưa được xác nhận bằng nộp thử."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007;\nconst int A = 500000;                         // giá trị lớn nhất theo đề\n\nlong long sum = 0;                            // tổng các phần tử đang được đếm\nvector<int> cnt(A + 1, 0);                    // cnt[v]: số phần tử đang bằng v\n\n// Tổng f giữa một phần tử có giá trị nguyên tố v và mọi phần tử đang được đếm:\n// mỗi phần tử u góp u * v, riêng phần tử bằng v góp thêm 1\nlong long pairsWith(int v) {\n    return (v * (sum % MOD) + cnt[v]) % MOD;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n);\n    long long total = 0;\n    for (int &x : a) {\n        cin >> x;\n        total = (total + pairsWith(x)) % MOD; // ghép x với các phần tử đứng trước nó\n        sum += x;\n        cnt[x]++;\n    }\n    cout << total << '\\n';\n    while (q--) {\n        int x, y;\n        cin >> x >> y;\n        x--;\n        sum -= a[x];                          // lấy giá trị cũ ra trước rồi mới tính\n        cnt[a[x]]--;\n        total = (total - pairsWith(a[x]) + MOD) % MOD;\n        a[x] = y;\n        total = (total + pairsWith(y)) % MOD;\n        sum += y;\n        cnt[y]++;\n        cout << total << '\\n';\n    }\n    return 0;\n}\n",
+        "diffFrom": "st3",
+        "complexity": "O(N + Q)"
+      },
+      "patterns": [
+        "công thức",
+        "thêm bớt từng phần tử"
+      ]
+    },
+    {
+      "id": "st5",
+      "points": 20,
+      "constraints": "Không có ràng buộc thêm: $N, Q \\le 5 \\cdot 10^5$; mọi $a_i$ và mọi $y$ không quá $5 \\cdot 10^5$",
+      "targetComplexity": "O(A \\log A + (N + Q) \\cdot D)",
+      "ladder": {
+        "hints": [
+          "Ở subtask số nguyên tố, mỗi phần tử $v$ chỉ có hai ước là 1 và $v$, và lời giải giữ đúng hai đại lượng: `sum` và `cnt[v]`. Gắn `sum` với ước 1 và gắn `cnt[v]` với ước $v$. Hai đại lượng này có viết được theo cùng một dạng không?",
+          "Đổi thứ tự tính: thay vì xét từng cặp rồi tìm ước chung, hãy cố định một số $d$. Những cặp nào nhận $d$ làm ước chung? Phần đóng góp của $d$ trên các cặp đó viết gọn lại thế nào?",
+          "Khi thêm một phần tử $v$ vào dãy, chỉ những số $d$ nào bị ảnh hưởng? Một số không quá $5 \\cdot 10^5$ có nhiều nhất bao nhiêu ước?",
+          "Làm sao có sẵn danh sách ước của mọi số tới $5 \\cdot 10^5$ mà không phải thử chia từng số một?"
+        ],
+        "predict": {
+          "prompt": "Gọi $S_d$ là tổng của $a_i / d$ trên các phần tử chia hết cho $d$. Dãy đang có ba phần tử 6, 4, 9. Giá trị $S_3$ bằng bao nhiêu?",
+          "choices": [
+            "5",
+            "2",
+            "15",
+            "6"
+          ],
+          "answer": 0,
+          "explain": "Chỉ 6 và 9 chia hết cho 3, góp $6 / 3 = 2$ và $9 / 3 = 3$, nên $S_3 = 5$. Số 4 không chia hết cho 3 nên không góp gì. Đáp án 2 chỉ đếm số phần tử chia hết cho 3. Đáp án 15 cộng chính các phần tử thay vì các thương."
+        },
+        "keyIdea": "Cố định một số $d$. Nó là ước chung của $a_i$ và $a_j$ đúng khi cả hai chia hết cho $d$, và khi đó nó góp tích của hai thương $a_i / d$ và $a_j / d$. Với mỗi $d$, gọi $S_d$ là tổng của $a_i / d$ trên các phần tử đang có mà chia hết cho $d$. Khi thêm một phần tử $v$, xét từng ước $d$ của $v$. Phần tử mới ghép với mọi phần tử chia hết cho $d$ và góp tổng cộng $(v / d) \\cdot S_d$. Cộng lượng này vào `total` rồi tăng $S_d$ thêm $v / d$. Khi bỏ thì làm ngược lại: giảm $S_d$ đi $v / d$ trước, rồi trừ $(v / d) \\cdot S_d$. Dãy ban đầu vẫn dựng bằng cách thêm từng phần tử, mỗi cập nhật vẫn là bỏ giá trị cũ rồi thêm giá trị mới. Với số nguyên tố $v$, hai ước là 1 và $v$: $S_1$ chính là `sum` và $S_v$ chính là `cnt[v]`, đúng lời giải subtask trước. Danh sách ước của mọi số tới $A = 5 \\cdot 10^5$ dựng bằng **sàng ước**: với mỗi $d$, thêm $d$ vào danh sách của $d, 2d, 3d, \\ldots$ Tổng độ dài các danh sách khoảng $6{,}6 \\cdot 10^6$. Code mẫu giữ mỗi danh sách trong một `vector` riêng cho dễ đọc; muốn giảm thời gian chuẩn bị thì đếm số ước của từng số trước rồi xếp mọi danh sách nối tiếp nhau trong một mảng. Gọi $D$ là số ước nhiều nhất của một số không quá $A$; ở đây $D = 200$, đạt tại số $498960$. Mỗi lần thêm hay bỏ duyệt không quá 200 ước, cả bài không quá $(N + 2Q) \\cdot 200 = 3 \\cdot 10^8$ bước, nên mỗi bước phải thật nhẹ. Có hai mẹo. Danh sách ước xếp tăng dần nên $v / d$ chính là ước ở vị trí đối xứng từ cuối, không cần phép chia. $S_d$ được lưu theo dư cho $10^9 + 7$, nên mỗi tích không quá $5 \\cdot 10^5 \\cdot 10^9 = 5 \\cdot 10^{14}$ và tổng 200 tích không quá $10^{17}$, vừa `long long`; chỉ cần lấy dư một lần sau vòng lặp.",
+        "pitfalls": [
+          "Khi bỏ một phần tử, phải giảm $S_d$ trước rồi mới nhân. Nhân trước thì phần tử bị ghép với chính nó: dãy $(3, 9)$ với cập nhật $a_1 = 9$ in 81 thay vì 91.",
+          "$S_d$ lưu theo dư nên sau khi trừ có thể âm; phải cộng lại `MOD`. Tương tự, `total` sau khi trừ phải được đưa về đoạn từ 0 đến $10^9 + 6$.",
+          "Lấy dư bằng `%` cho từng số hạng trong vòng lặp ước làm test xấu nhất tốn thêm cỡ $3 \\cdot 10^8$ phép chia. Cộng dồn cả vòng rồi lấy dư một lần là đủ, vì tổng không quá $10^{17}$.",
+          "Tìm ước của từng số bằng cách thử chia tới căn tốn khoảng $5 \\cdot 10^5 \\cdot 707 \\approx 3{,}5 \\cdot 10^8$ phép chia chỉ riêng cho bước chuẩn bị. Sàng ước chỉ tốn khoảng $6{,}6 \\cdot 10^6$ lần thêm vào danh sách."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007;\nconst int A = 500000;                         // giá trị lớn nhất theo đề\n\nvector<vector<int>> divs(A + 1);              // divs[v]: các ước của v, tăng dần\nvector<long long> S(A + 1, 0);                // S[d]: tổng a_i / d trên các a_i chia hết cho d, lấy dư\nlong long total = 0;\n\n// Thêm một phần tử có giá trị v: ghép nó với mọi phần tử đang được đếm\nvoid add(int v) {\n    const vector<int> &dv = divs[v];\n    int m = dv.size();\n    long long s = 0;\n    for (int k = 0; k < m; k++) {\n        int d = dv[k];\n        long long c = dv[m - 1 - k];          // c = v / d: ước thứ k đếm từ cuối\n        s += c * S[d];                        // v ghép với các phần tử chia hết cho d\n        S[d] += c;\n        if (S[d] >= MOD) S[d] -= MOD;\n    }\n    total = (total + s) % MOD;\n}\n\n// Bỏ một phần tử có giá trị v: rút nó khỏi S trước rồi mới trừ các cặp\nvoid removeValue(int v) {\n    const vector<int> &dv = divs[v];\n    int m = dv.size();\n    long long s = 0;\n    for (int k = 0; k < m; k++) {\n        int d = dv[k];\n        long long c = dv[m - 1 - k];\n        S[d] -= c;\n        if (S[d] < 0) S[d] += MOD;\n        s += c * S[d];\n    }\n    total = ((total - s) % MOD + MOD) % MOD;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    for (int d = 1; d <= A; d++)              // sàng ước: d là ước của d, 2d, 3d, ...\n        for (int v = d; v <= A; v += d) divs[v].push_back(d);\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n);\n    for (int &x : a) {\n        cin >> x;\n        add(x);\n    }\n    cout << total << '\\n';\n    while (q--) {\n        int x, y;\n        cin >> x >> y;\n        x--;                                  // x tính từ 1, mảng a tính từ 0\n        removeValue(a[x]);\n        a[x] = y;\n        add(y);\n        cout << total << '\\n';\n    }\n    return 0;\n}\n",
+        "diffFrom": "st4",
+        "complexity": "O(A \\log A + (N + Q) \\cdot D)"
+      },
+      "patterns": [
+        "đổi thứ tự tổng",
+        "sàng ước",
+        "đồng dư"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 15
+      },
+      {
+        "subtask": "st2",
+        "minutes": 25
+      },
+      {
+        "subtask": "st4",
+        "minutes": 20
+      },
+      {
+        "subtask": "st3",
+        "minutes": 15
+      }
+    ],
+    "expectedPoints": 80,
+    "note": "Viết st1 trước và giữ lại làm bản trâu để đối chiếu các bản sau. Subtask 2 chỉ thêm hai ý quen thuộc: liệt kê ước của ước chung lớn nhất và chỉ sửa các cặp chứa $x$. Vì vậy 50 điểm đầu là mục tiêu chắc tay. Sau đó làm st4 trước st3: công thức cho số nguyên tố ngắn và được 20 điểm, còn st3 chỉ được 10 điểm. Lưu ý miền dữ liệu của st2, st3 và st4 không chứa nhau, mà bài chỉ nộp một chương trình. Nếu chưa có lời giải đầy đủ thì phải ghép các lời giải lại. Chương trình đọc hết dữ liệu rồi mới chọn nhánh. Khi $N, Q \\le 100$ thì chạy cách của st2. Khi mọi giá trị không quá 12 thì chạy cách của st3. Khi mọi giá trị là số nguyên tố (kiểm bằng sàng) thì chạy cách của st4. Ai đã viết xong st4 thì nên thử st5: khung thêm và bỏ phần tử giữ nguyên, chỉ thay `sum` và `cnt` bằng mảng $S_d$ và duyệt qua danh sách ước. Rủi ro mất điểm lớn nhất là tràn số và số âm khi lấy dư: mọi tích phải nhân bằng `long long`, và sau mỗi phép trừ phải đưa kết quả về số không âm. Rủi ro thứ hai là thứ tự khi bỏ phần tử: rút giá trị cũ ra khỏi các đại lượng đang giữ trước, rồi mới trừ các cặp của nó."
+  }
+}

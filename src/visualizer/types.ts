@@ -175,6 +175,13 @@ export interface AlgorithmVisualization {
    */
   codeFor?: (input: VizInputValues) => string;
   /**
+   * Đồ thị của cảnh khi chạy với dữ liệu của em, cho mô phỏng dạng đồ thị mà
+   * học sinh nhập đỉnh và cạnh. Bỏ trống thì cảnh luôn vẽ `graph`. Id đỉnh và
+   * id cạnh phải khớp với các id mà `buildTrace(input)` dùng trong `TraceStep`.
+   * Toạ độ đỉnh tính bằng `layoutGraph` trong `algorithms-shared/layout.ts`.
+   */
+  graphFor?: (input: VizInputValues) => VizGraph;
+  /**
    * Sinh toàn bộ các bước; phải thuần (không phụ thuộc trạng thái ngoài).
    * Không truyền `input` thì dùng dữ liệu mẫu và trace giữ nguyên như cũ; có
    * `input` thì đó là giá trị đã qua `validateInput` (đúng mọi ràng buộc của `input`).

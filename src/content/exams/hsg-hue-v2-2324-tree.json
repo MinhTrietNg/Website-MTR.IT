@@ -1,0 +1,289 @@
+{
+  "id": "hsg-hue-v2-2324-tree",
+  "title": "Số ước của tích trên cây con",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Thừa Thiên Huế",
+    "year": 2024
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_tree",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Cho một cây gồm $N$ đỉnh đánh số từ 1 đến $N$: có đúng $N - 1$ cạnh và từ đỉnh nào cũng đi được tới mọi đỉnh khác. Đỉnh 1 là gốc. Trên đường đi từ gốc tới đỉnh $v$, đỉnh đứng ngay trước $v$ gọi là cha của $v$, và $v$ là một con của đỉnh đó. **Cây con gốc $u$** gồm $u$, các con của $u$, các con của những đỉnh ấy, và cứ thế xuống tới các đỉnh không có con (gọi là lá)."
+    },
+    {
+      "type": "p",
+      "text": "Đỉnh $i$ mang một số nguyên dương $a_i$. Với một đỉnh $u$, gọi $P(u)$ là tích của mọi số nằm trên các đỉnh thuộc cây con gốc $u$, tính cả $a_u$. Có $Q$ câu hỏi, mỗi câu cho một đỉnh $u$. Với mỗi câu, hãy đếm số ước nguyên dương của $P(u)$ và in số dư của kết quả khi chia cho $10^9 + 7$."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa hai số nguyên dương $N$ và $Q$. Dòng thứ hai chứa $N$ số $a_1, a_2, \\ldots, a_N$. Mỗi dòng trong $N - 1$ dòng tiếp theo chứa hai số là hai đầu của một cạnh; hai đầu được viết theo thứ tự bất kỳ, không nhất thiết cha trước con sau. Dòng cuối chứa $Q$ số, mỗi số là đỉnh $u$ của một câu hỏi ($1 \\le u \\le N$).",
+        "**Output:** một dòng gồm $Q$ số cách nhau bởi dấu cách, số thứ $j$ là đáp án của câu hỏi thứ $j$.",
+        "**Ràng buộc:** $N \\le 10^5$, $Q \\le 10^5$, $1 \\le a_i \\le 10^5$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** $N = 5$, $Q = 5$, các số trên đỉnh là $6, 4, 1, 9, 10$. Bốn cạnh được cho là `2 1`, `3 1`, `3 4`, `5 3`. Các câu hỏi là `1 3 2 5 3`. Đáp án là `40 12 3 4 12`."
+    },
+    {
+      "type": "p",
+      "text": "Gốc 1 có hai con là 2 và 3; đỉnh 3 có hai con là 4 và 5. Cây con gốc 3 gồm ba đỉnh 3, 4, 5 nên $P(3) = 1 \\cdot 9 \\cdot 10 = 90$. Số 90 có 12 ước: 1, 2, 3, 5, 6, 9, 10, 15, 18, 30, 45, 90. Cây con gốc 1 là cả cây, $P(1) = 2160$ và có 40 ước. Đỉnh 2 và đỉnh 5 là lá: $P(2) = 4$ có 3 ước, $P(5) = 10$ có 4 ước."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc không nói các câu hỏi có được lặp lại một đỉnh hay không. Bài viết này coi là được, như đỉnh 3 trong ví dụ; mọi code mẫu đều trả lời từng câu độc lập nên chạy đúng trong cả hai trường hợp. Đây là cách hiểu của người soạn."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc đọc dữ liệu từ file `TREE.INP` và ghi ra `TREE.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn. Bài chưa nộp thử nên chưa biết trang chấm ở link nộp có nhận cách đọc từ bàn phím hay không. Nếu nộp code mẫu mà sai ngay từ test đầu, hãy thêm hai dòng `freopen(\"TREE.INP\", \"r\", stdin);` và `freopen(\"TREE.OUT\", \"w\", stdout);` vào đầu hàm `main` rồi nộp lại."
+    }
+  ],
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 128
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_tree"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [
+    "divisors-primes",
+    "modular-arithmetic",
+    "tree-basics",
+    "bfs",
+    "spf-sieve",
+    "tree-dp",
+    "fast-power",
+    "modular-inverse",
+    "euler-tour",
+    "small-to-large"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 18,
+      "constraints": "$N \\le 10^3$, $Q \\le 10^3$, $1 \\le a_i \\le 10^5$",
+      "targetComplexity": "O(N \\sqrt{A} + Q \\cdot N \\log N)",
+      "ladder": {
+        "hints": [
+          "Cây con có thể chứa 1000 đỉnh, mỗi đỉnh mang số tới $10^5$. Tích $P(u)$ khi đó có tới 5000 chữ số, không kiểu số nào của C++ chứa nổi. Có cách nào đếm số ước của một số mà không cần viết hẳn số đó ra không?",
+          "Thử với số nhỏ: $12 = 2^2 \\cdot 3$ có 6 ước, $72 = 2^3 \\cdot 3^2$ có 12 ước. Một ước của 72 được tạo ra bằng cách chọn dùng mấy thừa số 2 và mấy thừa số 3. Có bao nhiêu cách chọn cho từng số nguyên tố?",
+          "Khi nhân hai số với nhau, số mũ của từng số nguyên tố thay đổi thế nào? Vậy với một cây con, em chỉ cần gom thông tin gì từ mỗi đỉnh, và gom xong thì tính đáp án ra sao?"
+        ],
+        "predict": {
+          "prompt": "Một cây con có ba đỉnh mang các số $4$, $6$, $9$. Tích của chúng có bao nhiêu ước nguyên dương?",
+          "choices": [
+            "36, bằng tích số ước của từng số: $3 \\cdot 4 \\cdot 3$",
+            "16",
+            "10, bằng tổng số ước của từng số: $3 + 4 + 3$"
+          ],
+          "answer": 1,
+          "explain": "Tích là $216 = 2^3 \\cdot 3^3$. Một ước có dạng $2^x \\cdot 3^y$ với $x$ và $y$ đều chạy từ 0 đến 3, nên có $4 \\cdot 4 = 16$ ước. Nhân số ước của từng số cho ra 36 là sai, vì cùng một ước của tích được đếm nhiều lần. Chẳng hạn ước 6 vừa là $2 \\cdot 3$ (lấy 2 từ số 4, lấy 3 từ số 9), vừa là chính số 6."
+        },
+        "keyIdea": "Viết một số dưới dạng tích các lũy thừa của số nguyên tố, gọi là phân tích ra thừa số nguyên tố: $x = p_1^{e_1} \\cdot p_2^{e_2} \\cdots p_k^{e_k}$. Mỗi ước của $x$ ứng với một cách chọn số mũ từ 0 đến $e_i$ cho từng $p_i$, nên số ước của $x$ là $(e_1 + 1)(e_2 + 1) \\cdots (e_k + 1)$. Khi nhân nhiều số với nhau, số mũ của mỗi số nguyên tố **cộng lại**. Vì vậy không cần tính $P(u)$: chỉ cần biết tổng số mũ của từng số nguyên tố trên cả cây con. Cách làm: phân tích từng $a_v$ một lần ở đầu bằng cách thử chia cho $p = 2, 3, \\ldots$ khi $p \\cdot p \\le x$; phần còn lại nếu lớn hơn 1 là một số nguyên tố. Tìm cha của mọi đỉnh bằng một lượt duyệt từ gốc 1. Với mỗi câu hỏi, duyệt cây con gốc $u$ (chỉ đi từ cha xuống con) và cộng số mũ vào một `map` có khóa là số nguyên tố. Sau đó nhân các giá trị (số mũ cộng 1) lại, lấy dư cho $10^9 + 7$ sau mỗi phép nhân. Gọi $A$ là giá trị lớn nhất của $a_i$. Phân tích tốn $O(N \\sqrt{A})$. Mỗi số không quá $10^5$ có nhiều nhất 6 ước nguyên tố khác nhau, nên mỗi câu hỏi tốn $O(N \\log N)$ thao tác trên `map`. Đây cũng là bản trâu để đối chiếu các lời giải sau.",
+        "pitfalls": [
+          "Không được nhân số ước của từng đỉnh với nhau. Cây hai đỉnh nối nhau, cả hai mang số 2, hỏi đỉnh 1: tích là 4, có 3 ước. Code nhân $2 \\cdot 2$ in 4.",
+          "Sau vòng thử chia, phần còn lại lớn hơn 1 là một số nguyên tố và phải được ghi nhận. Quên dòng `if (x > 1)` thì cây một đỉnh mang số 7 in 1 thay vì 2.",
+          "Khi duyệt cây con gốc $u$ chỉ được đi xuống con, không đi ngược lên cha của $u$. Cây hai đỉnh mang số 2 và 3, cạnh `1 2`, hỏi đỉnh 2: đáp án là 2. Code coi $u$ như gốc mới và đi theo mọi cạnh sẽ gom cả đỉnh 1 rồi in 4.",
+          "Lấy dư ngay sau mỗi phép nhân. Cây hình sao 40 đỉnh mang 40 số nguyên tố đầu tiên, hỏi đỉnh 1: đáp án là $2^{40}$ chia $10^9 + 7$ dư `511620083`. Code quên lấy dư in `1099511627776`. Với nhiều số nguyên tố hơn nữa thì tích còn vượt cả `long long`."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MOD = 1000000007;\n\nint n, q;\nvector<int> a, par;                          // par[v]: cha của v, par[1] = 0\nvector<vector<int>> adj;                     // adj[v]: các đỉnh kề với v\nvector<vector<pair<int, int>>> fac;          // fac[v]: các cặp (số nguyên tố, số mũ) của a[v]\nmap<int, int> e;                             // e[p]: số mũ của p trong tích đang gom\n\nvoid findParent(int v, int p) {              // duyệt từ gốc để biết cha của từng đỉnh\n    par[v] = p;\n    for (int w : adj[v])\n        if (w != p) findParent(w, v);\n}\n\nvoid collect(int v) {                        // gom số mũ của mọi đỉnh trong cây con gốc v\n    for (auto &f : fac[v]) e[f.first] += f.second;\n    for (int w : adj[v])\n        if (w != par[v]) collect(w);         // chỉ đi xuống con\n}\n\nint main() {\n    cin >> n >> q;\n    a.assign(n + 1, 0);\n    par.assign(n + 1, 0);\n    adj.assign(n + 1, {});\n    fac.assign(n + 1, {});\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    for (int i = 1; i < n; i++) {\n        int u, v;\n        cin >> u >> v;\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    for (int v = 1; v <= n; v++) {           // phân tích a[v] ra thừa số nguyên tố\n        int x = a[v];\n        for (int p = 2; p * p <= x; p++)\n            if (x % p == 0) {\n                int k = 0;\n                while (x % p == 0) {\n                    x /= p;\n                    k++;\n                }\n                fac[v].push_back({p, k});\n            }\n        if (x > 1) fac[v].push_back({x, 1}); // phần còn lại là số nguyên tố\n    }\n    findParent(1, 0);\n    for (int j = 0; j < q; j++) {\n        int u;\n        cin >> u;\n        e.clear();\n        collect(u);\n        long long ans = 1;\n        for (auto &kv : e) ans = ans * (kv.second + 1) % MOD;\n        cout << ans << (j + 1 < q ? ' ' : '\\n');\n    }\n    return 0;\n}\n",
+        "complexity": "O(N \\sqrt{A} + Q \\cdot N \\log N)"
+      },
+      "patterns": [
+        "trâu",
+        "phân tích thừa số nguyên tố"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 12,
+      "constraints": "$N \\le 10^5$, $Q \\le 5$, $1 \\le a_i \\le 10^5$",
+      "targetComplexity": "O(A \\log \\log A + Q \\cdot N \\log A)",
+      "ladder": {
+        "hints": [
+          "Chỉ có nhiều nhất 5 câu hỏi, nên duyệt lại cả cây con cho từng câu vẫn kịp: khoảng $5 \\cdot 10^5$ lượt thăm đỉnh. Ý tưởng của subtask 1 giữ nguyên. Với $N = 10^5$, chỗ nào trong code cũ có thể gặp sự cố mà không liên quan tới số phép tính?",
+          "Cây có thể là một đường thẳng dài $10^5$ đỉnh. Hàm đệ quy khi đó gọi lồng nhau bao nhiêu tầng? Mỗi tầng chiếm một phần vùng nhớ ngăn xếp của chương trình, mà vùng này có hạn. Em có thể duyệt cây con bằng một hàng đợi thay cho đệ quy không?",
+          "Việc phân tích cũng làm nhanh hơn được: nếu biết trước ước nguyên tố nhỏ nhất của mọi số từ 2 đến $10^5$ thì phân tích một số chỉ là chia liên tiếp cho ước đó. Bảng này lập bằng sàng. Và thay cho `map`, em dùng một mảng đếm theo số nguyên tố được không? Sau mỗi câu hỏi phải dọn mảng thế nào cho nhanh?"
+        ],
+        "predict": {
+          "prompt": "Cây là đường thẳng $1 - 2 - 3 - \\cdots - 10^5$, gốc là đỉnh 1, câu hỏi là $u = 1$. Hàm đệ quy `collect` của subtask 1 gọi lồng nhau sâu nhất bao nhiêu tầng?",
+          "choices": [
+            "Khoảng 17 tầng",
+            "Khoảng 316 tầng",
+            "$10^5$ tầng"
+          ],
+          "answer": 2,
+          "explain": "Mỗi đỉnh có đúng một con, nên `collect(1)` gọi `collect(2)`, rồi `collect(3)`, và cứ thế tới đỉnh cuối; chưa lời gọi nào kết thúc cho tới khi chạm lá. Vậy có $10^5$ lời gọi cùng chờ nhau. Con số 17 là độ sâu của một cây cân bằng, còn 316 là căn bậc hai của $10^5$; cả hai không liên quan tới cây đường thẳng."
+        },
+        "keyIdea": "Giữ nguyên ý gom số mũ, thay ba chi tiết kỹ thuật. Một: lập bảng `spf[x]` là **ước nguyên tố nhỏ nhất** của $x$ bằng sàng. Duyệt $i$ từ 2; nếu `spf[i]` còn bằng 0 thì $i$ là số nguyên tố, ghi $i$ vào mọi bội của $i$ chưa có giá trị. Phân tích $x$ khi đó là lặp lại: lấy `p = spf[x]`, ghi nhận $p$, chia $x$ cho $p$, tới khi $x = 1$. Số bước không quá 16 vì $2^{17} > 10^5$. Hai: bỏ đệ quy. Duyệt theo chiều rộng (BFS) từ gốc bằng một danh sách: lấy lần lượt từng đỉnh trong danh sách, thêm các con của nó vào cuối. Lượt đầu chạy từ đỉnh 1 để biết cha của mọi đỉnh. Với mỗi câu hỏi, chạy lại cách đó bắt đầu từ $u$ và chỉ thêm con, sẽ được đúng các đỉnh của cây con gốc $u$. Ba: thay `map` bằng mảng `cnt[p]` và một danh sách `used` ghi các số nguyên tố đã chạm tới. Tính xong đáp án thì chỉ đặt lại `cnt[p] = 0` cho các $p$ trong `used`. Sàng tốn $O(A \\log \\log A)$ với $A = 10^5$, mỗi câu hỏi tốn $O(N \\log A)$. Lời giải này đúng với mọi dữ liệu, chỉ chậm khi $Q$ lớn: nó trả lời đúng cả subtask 1 với khoảng $10^6$ lượt thăm đỉnh.",
+        "pitfalls": [
+          "Đệ quy sâu $10^5$ tầng có thể làm tràn ngăn xếp. Ở máy thử (Windows, ngăn xếp mặc định 1 MB), code subtask 1 dừng đột ngột và không in gì với cây đường thẳng $10^5$ đỉnh. Trang chấm có thể cấp ngăn xếp lớn hơn, nhưng điều đó chưa được xác nhận; bản dùng hàng đợi không phụ thuộc vào nó.",
+          "Phải dọn `cnt` sau mỗi câu hỏi. Cây một đỉnh mang số 2, hai câu hỏi `1 1`: đáp án là `2 2`. Code quên đặt lại `cnt[p] = 0` in `2 1`: ở câu thứ hai `cnt[2]` đã khác 0 nên số 2 không được ghi vào `used` nữa.",
+          "Số 1 không có ước nguyên tố và `spf[1]` bằng 0. Vòng phân tích phải kiểm `x > 1` **trước** khi chia. Nếu viết kiểu làm trước kiểm sau (`do ... while`) thì cây một đỉnh mang số 1 gây phép chia cho 0; ở máy thử chương trình dừng đột ngột, không in gì."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MOD = 1000000007;\nconst int A = 100000;                        // giá trị lớn nhất của a[i]\n\nint spf[A + 1];                              // spf[x]: ước nguyên tố nhỏ nhất của x\nint cnt[A + 1];                              // cnt[p]: số mũ của p trong tích đang gom\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    for (int i = 2; i <= A; i++)\n        if (spf[i] == 0)                     // i là số nguyên tố\n            for (int j = i; j <= A; j += i)\n                if (spf[j] == 0) spf[j] = i;\n\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    vector<vector<int>> adj(n + 1);\n    for (int i = 1; i < n; i++) {\n        int u, v;\n        cin >> u >> v;\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n\n    // BFS từ gốc 1 để biết cha của từng đỉnh; par[1] = 0\n    vector<int> par(n + 1, 0), order;\n    order.push_back(1);\n    for (int i = 0; i < (int)order.size(); i++) {\n        int v = order[i];\n        for (int w : adj[v])\n            if (w != par[v]) {\n                par[w] = v;\n                order.push_back(w);\n            }\n    }\n\n    vector<int> sub, used;\n    for (int j = 0; j < q; j++) {\n        int u;\n        cin >> u;\n        sub.assign(1, u);                    // danh sách đỉnh của cây con gốc u\n        used.clear();                        // các số nguyên tố đã chạm tới\n        for (int i = 0; i < (int)sub.size(); i++) {\n            int v = sub[i];\n            for (int x = a[v]; x > 1; x /= spf[x]) {\n                int p = spf[x];\n                if (cnt[p] == 0) used.push_back(p);\n                cnt[p]++;\n            }\n            for (int w : adj[v])\n                if (w != par[v]) sub.push_back(w);\n        }\n        long long ans = 1;\n        for (int p : used) {\n            ans = ans * (cnt[p] + 1) % MOD;\n            cnt[p] = 0;                      // dọn cho câu hỏi sau\n        }\n        cout << ans << (j + 1 < q ? ' ' : '\\n');\n    }\n    return 0;\n}\n",
+        "complexity": "O(A \\log \\log A + Q \\cdot N \\log A)",
+        "diffFrom": "st1"
+      },
+      "patterns": [
+        "ít truy vấn",
+        "sàng ước nguyên tố nhỏ nhất",
+        "BFS thay đệ quy"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 20,
+      "constraints": "$N \\le 10^5$, $Q \\le 10^5$, $1 \\le a_i \\le 3$",
+      "targetComplexity": "O(N + Q)",
+      "ladder": {
+        "hints": [
+          "Bây giờ có tới $10^5$ câu hỏi, duyệt lại cây con cho từng câu tốn tới $10^{10}$ lượt thăm: không kịp. Bù lại, mỗi đỉnh chỉ mang số 1, 2 hoặc 3. Tích của một cây con khi đó chứa những số nguyên tố nào?",
+          "Tích có dạng $2^x \\cdot 3^y$. Hai số $x$ và $y$ là gì, nếu nói bằng số lượng đỉnh trong cây con? Biết $x$ và $y$ thì đáp án là bao nhiêu?",
+          "Cần biết trước, với **mọi** đỉnh $u$, cây con gốc $u$ có bao nhiêu đỉnh mang số 2. Nếu đã biết con số đó ở từng con của $u$ thì suy ra con số ở $u$ thế nào? Phải tính các đỉnh theo thứ tự nào để con luôn xong trước cha?"
+        ],
+        "predict": {
+          "prompt": "Một cây con có 3 đỉnh mang số 2, 2 đỉnh mang số 3 và 4 đỉnh mang số 1. Tích của nó có bao nhiêu ước?",
+          "choices": [
+            "6",
+            "12",
+            "72"
+          ],
+          "answer": 1,
+          "explain": "Tích là $2^3 \\cdot 3^2 = 72$. Số ước là $(3 + 1)(2 + 1) = 12$. Các đỉnh mang số 1 không đóng góp gì. Số 6 là $3 \\cdot 2$, quên cộng 1 vào mỗi số mũ; số 72 là chính tích chứ không phải số ước của nó."
+        },
+        "keyIdea": "Vì $a_i \\le 3$ nên $P(u) = 2^x \\cdot 3^y$, với $x$ là số đỉnh mang số 2 và $y$ là số đỉnh mang số 3 trong cây con gốc $u$. Đáp án là $(x + 1)(y + 1)$ lấy dư cho $10^9 + 7$. Tính $x$ và $y$ cho mọi đỉnh trong một lượt, theo kiểu quy hoạch động trên cây: giá trị ở một đỉnh bằng phần của chính nó cộng với giá trị của các con. Lấy thứ tự BFS từ gốc như ở subtask 2; trong thứ tự này cha luôn đứng trước con. Duyệt ngược thứ tự đó thì khi tới một đỉnh, mọi con của nó đã được tính xong và đã cộng dồn vào nó. Lúc ấy chỉ cần cộng phần của chính đỉnh rồi dồn kết quả lên cha. Sau bước chuẩn bị $O(N)$, mỗi câu hỏi trả lời trong $O(1)$. Lời giải này **chỉ đúng khi mọi $a_i \\le 3$**.",
+        "pitfalls": [
+          "Tích $(x + 1)(y + 1)$ có thể vượt kiểu `int`. Cây đường thẳng $10^5$ đỉnh, nửa đầu mang số 2 và nửa sau mang số 3, hỏi đỉnh 1: $50001 \\cdot 50001 = 2500100001$, đáp án là `500099987`. Code nhân hai số `int` in `-794867288` ở máy thử. Phải ép sang `long long` trước khi nhân.",
+          "Phải duyệt ngược thứ tự BFS. Cây đường thẳng $1 - 2 - 3$, cả ba đỉnh mang số 2, hỏi đỉnh 1: đáp án là 4. Code duyệt xuôi dồn đỉnh 2 lên đỉnh 1 trước khi đỉnh 2 nhận phần của đỉnh 3, nên in 3.",
+          "Đừng quên cộng 1 vào mỗi số đếm. Cây một đỉnh mang số 2 có đáp án 2 (ước 1 và 2); code tính $x \\cdot y$ in 0.",
+          "Code này bỏ qua mọi số lớn hơn 3. Cây một đỉnh mang số 4 có đáp án 3, nhưng code in 1. Không dùng nó cho dữ liệu của các subtask khác."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Chỉ đúng khi có điều kiện của subtask 3: mọi a[i] đều thuộc {1, 2, 3}.\n// Không dùng cho dữ liệu của các subtask khác.\n\nconst int MOD = 1000000007;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    vector<vector<int>> adj(n + 1);\n    for (int i = 1; i < n; i++) {\n        int u, v;\n        cin >> u >> v;\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n\n    // BFS từ gốc 1: trong order, cha luôn đứng trước con\n    vector<int> par(n + 1, 0), order;\n    order.push_back(1);\n    for (int i = 0; i < (int)order.size(); i++) {\n        int v = order[i];\n        for (int w : adj[v])\n            if (w != par[v]) {\n                par[w] = v;\n                order.push_back(w);\n            }\n    }\n\n    // c2[v], c3[v]: số đỉnh mang số 2, số 3 trong cây con gốc v\n    vector<int> c2(n + 1, 0), c3(n + 1, 0);\n    for (int i = n - 1; i >= 0; i--) {       // duyệt ngược: con xong trước cha\n        int v = order[i];\n        if (a[v] == 2) c2[v]++;\n        if (a[v] == 3) c3[v]++;\n        c2[par[v]] += c2[v];                 // dồn lên cha (par[1] = 0 là ô thừa)\n        c3[par[v]] += c3[v];\n    }\n\n    for (int j = 0; j < q; j++) {\n        int u;\n        cin >> u;\n        long long ans = (long long)(c2[u] + 1) * (c3[u] + 1) % MOD;\n        cout << ans << (j + 1 < q ? ' ' : '\\n');\n    }\n    return 0;\n}\n",
+        "complexity": "O(N + Q)"
+      },
+      "patterns": [
+        "gia-tri-nho-mang-dem",
+        "quy hoạch động trên cây"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 24,
+      "constraints": "$N \\le 10^5$, $Q \\le 10^5$, $1 \\le a_i \\le 10^5$; cây là một đường thẳng (mỗi đỉnh kề với nhiều nhất hai đỉnh khác); đề gốc không nói đỉnh 1 nằm ở đâu, nên đỉnh 1 có thể ở đầu hoặc ở giữa đường thẳng",
+      "targetComplexity": "O(A \\log \\log A + N \\log A \\log M)",
+      "ladder": {
+        "hints": [
+          "Trước hết xét trường hợp đỉnh 1 nằm ở một đầu đường thẳng; trường hợp đỉnh 1 ở giữa sẽ quay lại sau. Cây con của một đỉnh khi đó là một đoạn cuối của đường thẳng, kéo từ đỉnh đó tới lá. Cây con của một đỉnh và cây con của cha nó khác nhau bao nhiêu đỉnh?",
+          "Đi từ lá ngược lên gốc, mỗi bước chỉ thêm đúng một đỉnh. Nếu đang giữ mảng số mũ `cnt` và đáp án hiện tại, thì khi thêm một số, đáp án thay đổi ở những thừa số nào? Đừng nhân lại cả tích từ đầu.",
+          "Thừa số $(c + 1)$ của một số nguyên tố phải được thay bằng $(c + k + 1)$. Tức là cần **chia** đáp án cho $(c + 1)$, trong khi đáp án đã bị lấy dư cho $10^9 + 7$. Em đã biết cách nào thay phép chia bằng một phép nhân khi tính theo modulo một số nguyên tố chưa?"
+        ],
+        "predict": {
+          "prompt": "Đang giữ tích $2^3 \\cdot 5$, có $4 \\cdot 2 = 8$ ước. Thêm một đỉnh mang số $4 = 2^2$. Số ước mới là bao nhiêu?",
+          "choices": [
+            "24, bằng $8 \\cdot 3$ vì số 4 có 3 ước",
+            "12",
+            "10, bằng $8 + 2$"
+          ],
+          "answer": 1,
+          "explain": "Số mũ của 2 tăng từ 3 lên 5, nên thừa số 4 được thay bằng 6: $8 : 4 \\cdot 6 = 12$. Kiểm lại: tích mới là $2^5 \\cdot 5$, có $6 \\cdot 2 = 12$ ước. Nhân thẳng với số ước của 4 là sai, cùng lý do như ở subtask 1."
+        },
+        "keyIdea": "Giữ mảng `cnt[p]` là số mũ của $p$ trong tích hiện có, và `cur` là tích các giá trị `cnt[p] + 1`, đã lấy dư. Thêm một số có chứa $p^k$: chia `cur` cho `cnt[p] + 1`, tăng `cnt[p]` thêm $k$, rồi nhân `cur` với `cnt[p] + 1` mới. Phép chia dưới modulo làm bằng nghịch đảo modulo: nghịch đảo của $x$ là số $y$ sao cho $x \\cdot y$ chia $M$ dư 1; nhân với $y$ có tác dụng như chia cho $x$. Với $M = 10^9 + 7$ là số nguyên tố và $x$ không chia hết cho $M$, định lý Fermat nhỏ cho $y = x^{M-2}$, tính bằng lũy thừa nhanh trong khoảng 30 bước. Ở đây `cnt[p] + 1` không quá $16 \\cdot 10^5 + 1$, nhỏ hơn $M$, nên luôn có nghịch đảo. Trên đường thẳng: từ gốc đi dọc theo một nhánh tới lá và ghi lại dãy đỉnh. Sau đó đi ngược từ lá lên, thêm từng đỉnh rồi ghi `cur` làm đáp án của đỉnh đó. Đề gốc không nói đỉnh 1 nằm ở đầu hay ở giữa đường thẳng. Code xử lý cả hai: gốc có một hoặc hai nhánh, mỗi nhánh làm riêng, xong một nhánh thì đặt lại `cnt` về 0 và `cur` về 1. Cuối cùng thêm mọi đỉnh để có đáp án của gốc. Mỗi đỉnh được thêm nhiều nhất hai lần, mỗi lần tốn không quá 6 phép nghịch đảo. Lời giải này **chỉ đúng khi cây là đường thẳng**.",
+        "pitfalls": [
+          "Phải chia cho thừa số cũ trước khi nhân thừa số mới. Cây hai đỉnh nối nhau, cả hai mang số 2, hỏi đỉnh 1: đáp án là 3. Code chỉ nhân với `cnt[p] + 1` mới mà quên chia in 6.",
+          "Khi gốc nằm giữa đường thẳng, phải dọn `cnt` giữa hai nhánh. Cây có hai cạnh `1 2` và `1 3`, ba đỉnh mang số 1, 2, 2, hỏi đỉnh 3: đáp án là 2. Code không dọn `cnt` và không đặt lại `cur` còn giữ số 2 của nhánh kia nên in 3.",
+          "Code này chỉ đi theo một con ở mỗi đỉnh. Cây có ba cạnh `1 2`, `2 3`, `2 4`, bốn đỉnh mang số 1, 1, 2, 3, hỏi đỉnh 2: đáp án là 4. Code này bỏ sót đỉnh 3 và in 2. Không dùng nó khi cây không phải đường thẳng.",
+          "Trong hàm lũy thừa, phép nhân hai số dưới $10^9 + 7$ cho kết quả tới cỡ $10^{18}$, phải dùng `long long`."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Chỉ đúng khi có điều kiện của subtask 4: cây là một đường thẳng\n// (mỗi đỉnh kề với nhiều nhất hai đỉnh khác). Đỉnh 1 nằm ở đầu hay ở giữa đều được.\n// Không dùng cho cây có đỉnh kề với từ ba đỉnh trở lên.\n\nconst int MOD = 1000000007;\nconst int A = 100000;                        // giá trị lớn nhất của a[i]\n\nint spf[A + 1];                              // spf[x]: ước nguyên tố nhỏ nhất của x\nint cnt[A + 1];                              // cnt[p]: số mũ của p trong tích đang giữ\nlong long cur = 1;                           // tích các (cnt[p] + 1), đã lấy dư\n\nlong long power(long long b, long long e) {  // b^e mod MOD bằng lũy thừa nhanh\n    long long r = 1;\n    b %= MOD;\n    while (e > 0) {\n        if (e & 1) r = r * b % MOD;\n        b = b * b % MOD;\n        e >>= 1;\n    }\n    return r;\n}\n\nvoid addValue(int x) {                       // nhân thêm x vào tích đang giữ\n    while (x > 1) {\n        int p = spf[x], k = 0;\n        while (x % p == 0) {\n            x /= p;\n            k++;\n        }\n        cur = cur * power(cnt[p] + 1, MOD - 2) % MOD;  // chia cho thừa số cũ\n        cnt[p] += k;\n        cur = cur * (cnt[p] + 1) % MOD;                // nhân thừa số mới\n    }\n}\n\nvoid clearValue(int x) {                     // đặt lại số mũ của các ước nguyên tố của x\n    while (x > 1) {\n        int p = spf[x];\n        cnt[p] = 0;\n        x /= p;\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    for (int i = 2; i <= A; i++)\n        if (spf[i] == 0)\n            for (int j = i; j <= A; j += i)\n                if (spf[j] == 0) spf[j] = i;\n\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    vector<vector<int>> adj(n + 1);\n    for (int i = 1; i < n; i++) {\n        int u, v;\n        cin >> u >> v;\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n\n    vector<int> ans(n + 1), arm;\n    for (int c : adj[1]) {                   // gốc có một hoặc hai nhánh\n        arm.clear();\n        int prev = 1, v = c;\n        while (v != 0) {                     // đi dọc nhánh từ c tới lá\n            arm.push_back(v);\n            int nxt = 0;\n            for (int w : adj[v])\n                if (w != prev) nxt = w;\n            prev = v;\n            v = nxt;\n        }\n        for (int i = (int)arm.size() - 1; i >= 0; i--) {  // từ lá ngược lên\n            addValue(a[arm[i]]);\n            ans[arm[i]] = (int)cur;\n        }\n        for (int v2 : arm) clearValue(a[v2]);             // dọn trước nhánh sau\n        cur = 1;\n    }\n    for (int v = 1; v <= n; v++) addValue(a[v]);          // gốc: cả cây\n    ans[1] = (int)cur;\n\n    for (int j = 0; j < q; j++) {\n        int u;\n        cin >> u;\n        cout << ans[u] << (j + 1 < q ? ' ' : '\\n');\n    }\n    return 0;\n}\n",
+        "complexity": "O(A \\log \\log A + N \\log A \\log M)"
+      },
+      "patterns": [
+        "cay-la-duong-thang",
+        "nghịch đảo modulo",
+        "cập nhật từng thừa số"
+      ]
+    },
+    {
+      "id": "st5",
+      "points": 26,
+      "constraints": "$N \\le 10^5$, $Q \\le 10^5$, $1 \\le a_i \\le 10^5$; cây bất kỳ",
+      "targetComplexity": "O(A \\log \\log A + N \\log N \\log A)",
+      "ladder": {
+        "hints": [
+          "Ở subtask 4, đi từ lá lên gốc thì mảng `cnt` chỉ lớn dần, không phải dọn. Với cây bất kỳ, một đỉnh có thể có nhiều con và cây con của chúng không được lẫn vào nhau, nên có lúc phải dọn `cnt` rồi thêm lại từng đỉnh. Việc dọn rồi thêm lại tốn nhiều nhất ở đâu? Có phần dữ liệu nào không cần dọn không?",
+          "Sau khi tính xong các con của $v$, em có thể **giữ nguyên** dữ liệu của đúng một con để dùng tiếp cho $v$; cây con của các con còn lại phải được thêm lại từng đỉnh. Nên giữ con nào? Nếu cây con của một con không được giữ có $s$ đỉnh thì cây con gốc $v$ có ít nhất bao nhiêu đỉnh? Từ đó, một đỉnh bị thêm lại nhiều nhất bao nhiêu lần?",
+          "Đi từ một đỉnh theo con nặng mãi tới lá được một **chuỗi nặng**. Trên chuỗi, đi từ lá lên giống hệt subtask 4, chỉ khác là ở mỗi đỉnh phải thêm cả các cây con nhẹ treo vào nó. Để thêm nhanh một cây con, hãy đánh số lại các đỉnh sao cho mỗi cây con là một đoạn liên tiếp. Còn phép nghịch đảo: các số cần nghịch đảo đều nhỏ, có tính sẵn được cả bảng không?"
+        ],
+        "predict": {
+          "prompt": "Đỉnh $v$ có ba con, cây con của chúng có 5, 2 và 1 đỉnh. Dữ liệu của con nặng được giữ lại. Để có đủ cây con gốc $v$, phải thêm bao nhiêu đỉnh nữa?",
+          "choices": [
+            "3",
+            "4",
+            "8",
+            "9"
+          ],
+          "answer": 1,
+          "explain": "Con nặng là con có 5 đỉnh, dữ liệu của nó đã có sẵn. Cần thêm chính $v$ (1 đỉnh) và hai cây con nhẹ ($2 + 1 = 3$ đỉnh), tổng cộng 4. Số 3 quên chính đỉnh $v$. Số 9 là cả cây con gốc $v$, tức là thêm lại từ đầu. Số 8 thêm lại cả ba cây con, bỏ phí phần đã giữ."
+        },
+        "keyIdea": "Lời giải gồm ba phần: chuỗi nặng, đánh số lại đỉnh, bảng nghịch đảo. Phần một, chuỗi nặng. Với mỗi đỉnh, con nặng là con có cây con nhiều đỉnh nhất, các con khác là con nhẹ. Nối một đỉnh với con nặng của nó, lặp lại tới lá, được một **chuỗi nặng**. Mỗi đỉnh thuộc đúng một chuỗi; đỉnh đầu chuỗi là gốc hoặc một con nhẹ. Xử lý từng chuỗi độc lập, bắt đầu với `cnt` rỗng, đi từ lá của chuỗi lên. Tại đỉnh $v$: thêm $a_v$, thêm mọi đỉnh trong các cây con nhẹ của $v$, rồi ghi `cur` làm đáp án của $v$. Lúc đó `cnt` chứa đúng cây con gốc $v$: phần của con nặng đã có từ bước trước. Xong chuỗi thì dọn mọi đỉnh trong cây con của đỉnh đầu chuỗi. Vì sao nhanh: một đỉnh $w$ được thêm một lần cho mỗi chuỗi có đỉnh đầu là $w$ hoặc tổ tiên của $w$. Mỗi lần đi từ một con nhẹ lên cha, cỡ cây con tăng ít nhất gấp đôi, nên trên đường từ $w$ lên gốc có không quá $\\log_2 N$ con nhẹ. Tổng số lần thêm là $O(N \\log N)$. Mẹo này thường được gọi là gộp nhỏ vào lớn trên cây. Phần hai, đánh số lại đỉnh, để thêm cả một cây con mà không đệ quy: `tin[v]` là vị trí của $v$, còn `sz[v]` là số đỉnh của cây con gốc $v$. Cây con gốc $v$ chiếm đúng các vị trí từ `tin[v]` đến `tin[v] + sz[v] - 1`. Tính `sz` bằng cách duyệt ngược thứ tự BFS. Rồi duyệt xuôi: các con của $v$ lần lượt nhận những đoạn liên tiếp ngay sau vị trí của $v$. Phần ba, bảng nghịch đảo, thay cho lũy thừa nhanh. Chia $M$ cho $i$ được thương $t$ dư $r$, tức $M = t \\cdot i + r$. Lấy dư cho $M$ thì $t \\cdot i + r$ đồng dư với 0. Nhân hai vế với nghịch đảo của $i$ và nghịch đảo của $r$, ta được: nghịch đảo của $i$ đồng dư với $-t$ nhân nghịch đảo của $r$. Thử với $M = 7$, $i = 3$: $7 = 2 \\cdot 3 + 1$ nên nghịch đảo của 3 là $-2$ nhân nghịch đảo của 1, tức $-2$, đồng dư với 5. Kiểm lại: $3 \\cdot 5 = 15$ chia 7 dư 1. Vì $r < i$ nên bảng tính được lần lượt từ nhỏ tới lớn: `inv[i] = (MOD - MOD / i) * inv[MOD % i] % MOD`. Số mũ lớn nhất của một số nguyên tố trong một $a_i$ là 16 (vì $2^{16} \\le 10^5 < 2^{17}$), nên `cnt[p] + 1` không quá $16N + 1$ và bảng cần $16N + 2$ ô. Trên cây đường thẳng, cả cây là một chuỗi nặng và cách làm này trùng với subtask 4.",
+        "pitfalls": [
+          "Xong một chuỗi phải dọn **cả cây con** của đỉnh đầu chuỗi; dọn riêng các đỉnh trên chuỗi là chưa đủ. Cây có hai cạnh `1 2` và `1 3`, ba đỉnh mang số 1, 2, 3, hỏi đỉnh 3: đáp án là 2. Code chỉ dọn các đỉnh trên chuỗi $1 - 2$ để sót số 3 trong `cnt` và in `500000005`.",
+          "Chỉ thêm lại các cây con **nhẹ**. Nếu thêm cả cây con của con nặng thì nó bị tính hai lần. Cây hai đỉnh mang số 1 và 2, cạnh `1 2`, hỏi đỉnh 1: đáp án là 2, code quên điều kiện `w != heavy[v]` in 3.",
+          "Chọn sai con nặng thì kết quả vẫn đúng nhưng có thể rất chậm. Cây thử có $N = 10^5$ đỉnh, mọi đỉnh mang số 2. Các đỉnh 1 đến $50\\,000$ nối liền nhau thành một trục, và đỉnh $50\\,000 + i$ là một lá treo vào đỉnh trục $i$. Danh sách cạnh cho lần lượt với $i = 1, 2, \\ldots$: cạnh từ $i$ tới lá của nó, rồi cạnh từ $i$ tới $i + 1$. Nhờ thứ tự đó, ở mỗi đỉnh trục lá đứng trước đỉnh trục kế tiếp trong danh sách kề. Bản chọn con đầu tiên làm con nặng khi đó luôn chọn lá, và mỗi đỉnh trục phải thêm lại cả phần trục bên dưới, tổng cỡ $N^2 / 4$ lần thêm. Ở máy thử, bản này chạy hơn 25 giây chưa xong; bản chọn đúng chạy khoảng 0,1 giây.",
+          "Bảng `inv` phải đủ $16N + 2$ ô chứ không phải $N$ ô. Một đỉnh mang số $65536 = 2^{16}$ đã làm số mũ của 2 tăng thêm 16."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MOD = 1000000007;\nconst int A = 100000;                        // giá trị lớn nhất của a[i]\n\nint spf[A + 1];                              // spf[x]: ước nguyên tố nhỏ nhất của x\nint cnt[A + 1];                              // cnt[p]: số mũ của p trong tích đang giữ\nvector<int> inv;                             // inv[x]: nghịch đảo của x theo modulo MOD\nlong long cur = 1;                           // tích các (cnt[p] + 1), đã lấy dư\n\nvoid addValue(int x) {                       // nhân thêm x vào tích đang giữ\n    while (x > 1) {\n        int p = spf[x], k = 0;\n        while (x % p == 0) {\n            x /= p;\n            k++;\n        }\n        cur = cur * inv[cnt[p] + 1] % MOD;   // chia cho thừa số cũ\n        cnt[p] += k;\n        cur = cur * (cnt[p] + 1) % MOD;      // nhân thừa số mới\n    }\n}\n\nvoid clearValue(int x) {                     // đặt lại số mũ của các ước nguyên tố của x\n    while (x > 1) {\n        int p = spf[x];\n        cnt[p] = 0;\n        x /= p;\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    for (int i = 2; i <= A; i++)\n        if (spf[i] == 0)\n            for (int j = i; j <= A; j += i)\n                if (spf[j] == 0) spf[j] = i;\n\n    int n, q;\n    cin >> n >> q;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    vector<vector<int>> adj(n + 1);\n    for (int i = 1; i < n; i++) {\n        int u, v;\n        cin >> u >> v;\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n\n    // cnt[p] không quá 16n vì mỗi a[i] chứa một số nguyên tố với số mũ không quá 16\n    inv.assign(16 * n + 2, 1);\n    for (int i = 2; i < (int)inv.size(); i++)\n        inv[i] = (int)((long long)(MOD - MOD / i) * inv[MOD % i] % MOD);\n\n    // BFS từ gốc 1: trong order, cha luôn đứng trước con\n    vector<int> par(n + 1, 0), order;\n    order.push_back(1);\n    for (int i = 0; i < (int)order.size(); i++) {\n        int v = order[i];\n        for (int w : adj[v])\n            if (w != par[v]) {\n                par[w] = v;\n                order.push_back(w);\n            }\n    }\n\n    // sz[v]: số đỉnh của cây con gốc v; heavy[v]: con nặng của v (0 nếu v là lá)\n    vector<int> sz(n + 1, 1), heavy(n + 1, 0);\n    for (int i = n - 1; i >= 1; i--) sz[par[order[i]]] += sz[order[i]];\n    for (int i = 1; i < n; i++) {\n        int v = order[i], p = par[v];\n        if (heavy[p] == 0 || sz[v] > sz[heavy[p]]) heavy[p] = v;\n    }\n\n    // tin[v]: vị trí của v; cây con gốc v chiếm các vị trí tin[v] .. tin[v] + sz[v] - 1\n    vector<int> tin(n + 1, 0), ver(n);       // ver[t]: đỉnh đứng ở vị trí t\n    for (int i = 0; i < n; i++) {\n        int v = order[i];\n        ver[tin[v]] = v;\n        int nxt = tin[v] + 1;\n        for (int w : adj[v])\n            if (w != par[v]) {\n                tin[w] = nxt;\n                nxt += sz[w];\n            }\n    }\n\n    vector<int> ans(n + 1), chain;\n    for (int i = 0; i < n; i++) {\n        int top = order[i];\n        if (top != 1 && heavy[par[top]] == top) continue;  // không phải đỉnh đầu chuỗi\n        chain.clear();\n        for (int v = top; v != 0; v = heavy[v]) chain.push_back(v);\n        for (int j = (int)chain.size() - 1; j >= 0; j--) { // từ lá của chuỗi ngược lên\n            int v = chain[j];\n            addValue(a[v]);\n            for (int w : adj[v])\n                if (w != par[v] && w != heavy[v])          // cây con nhẹ: thêm từng đỉnh\n                    for (int t = tin[w]; t < tin[w] + sz[w]; t++) addValue(a[ver[t]]);\n            ans[v] = (int)cur;\n        }\n        for (int t = tin[top]; t < tin[top] + sz[top]; t++) clearValue(a[ver[t]]);\n        cur = 1;                                           // dọn trước chuỗi sau\n    }\n\n    for (int j = 0; j < q; j++) {\n        int u;\n        cin >> u;\n        cout << ans[u] << (j + 1 < q ? ' ' : '\\n');\n    }\n    return 0;\n}\n",
+        "complexity": "O(A \\log \\log A + N \\log N \\log A)",
+        "diffFrom": "st4"
+      },
+      "patterns": [
+        "gộp nhỏ vào lớn",
+        "chuỗi nặng",
+        "bảng nghịch đảo"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 15
+      },
+      {
+        "subtask": "st2",
+        "minutes": 15
+      },
+      {
+        "subtask": "st3",
+        "minutes": 15
+      },
+      {
+        "subtask": "st4",
+        "minutes": 30
+      }
+    ],
+    "expectedPoints": 74,
+    "note": "Điểm cộng dồn theo từng bước. Viết st1 trước để có 18 điểm và giữ nó làm bản trâu. Chuyển sang st2: lời giải này đúng với mọi dữ liệu nên thay luôn st1, chắc 30 điểm. Thêm nhánh st3 để lên 50, rồi nhánh st4 để lên 74. Lời giải st3 chỉ đúng khi mọi $a_i \\le 3$, lời giải st4 chỉ đúng khi cây là đường thẳng. Vì vậy trong một bài nộp gộp phải đọc hết dữ liệu rồi rẽ nhánh theo thứ tự sau. Nếu mọi $a_i \\le 3$ thì chạy cách của st3. Nếu không, mà đỉnh nào cũng kề với nhiều nhất hai đỉnh khác, thì chạy cách của st4. Còn lại chạy cách của st2. Cả hai điều kiện đều kiểm được từ dữ liệu vào, nên không test nào rơi nhầm nhánh. Nhánh st2 nhận mọi test còn lại: kết quả đúng, nhưng với $Q$ lớn thì nhiều khả năng quá thời gian. Ở máy thử, nhánh này chạy hơn 30 giây chưa xong với $N = Q = 10^5$ trên một cây sâu có nhiều nhánh phụ (cha của đỉnh $i$ là một trong ba đỉnh $i - 1$, $i - 2$, $i - 3$), loại cây không rơi vào nhánh st4. Ai đã quen mẹo giữ con nặng thì nên viết thẳng st5: nó đúng cho mọi subtask và được 100 điểm. Ở máy thử, st5 đã chạy với $N = Q = 10^5$ trên sáu dạng cây (đường thẳng, hình sao, nhị phân cân bằng, ngẫu nhiên và hai dạng cây sâu). Mỗi lần chạy không quá 0,25 giây và dùng khoảng 20 MB bộ nhớ, so với giới hạn 2 giây và 128 MB. Trước khi nộp st5, hãy đối chiếu với st1 trên các cây nhỏ sinh ngẫu nhiên và thử riêng một cây đường thẳng $10^5$ đỉnh. Hết giờ mà st5 chưa khớp bản trâu thì nộp bản 74 điểm đã chắc. Đề gốc dùng file `TREE.INP` và `TREE.OUT`; xem ghi chú cuối đề về cách nộp."
+  }
+}

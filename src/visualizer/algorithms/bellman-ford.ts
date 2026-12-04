@@ -4,7 +4,18 @@ import type {
   NodeState,
   TraceStep,
   VizEdge,
+  VizGraph,
+  VizInputValues,
 } from '../types';
+import {
+  edgeListField,
+  graphIssues,
+  nodeCountField,
+  readGraphInput,
+  sameGraph,
+  sourceField,
+} from '../algorithms-shared/graphInput';
+import { graphFromEdges, layoutGraph } from '../algorithms-shared/layout';
 
 const code = [
   'struct Edge { int u, v, w; };',
@@ -39,19 +50,45 @@ const L = (needle: string): number => {
   return i + 1;
 };
 
-const N = 6;
-const S = 1;
 // Thứ tự cạnh cố ý không thuận lợi để cần nhiều vòng.
-const RAW: [number, number, number][] = [
-  [2, 4, -1], [4, 6, 3], [5, 4, -2], [3, 2, -2],
-  [3, 5, 3], [5, 6, 4], [1, 2, 6], [1, 3, 5],
-];
-const edges: VizEdge[] = RAW.map(([u, v, w]) => ({
+const SAMPLE = {
+  n: 6,
+  edges: [
+    [2, 4, -1], [4, 6, 3], [5, 4, -2], [3, 2, -2],
+    [3, 5, 3], [5, 6, 4], [1, 2, 6], [1, 3, 5],
+  ],
+  s: 1,
+};
+const SAMPLE_EDGES: VizEdge[] = SAMPLE.edges.map(([u, v, w]) => ({
   id: `${u}-${v}`,
   from: String(u),
   to: String(v),
   weight: w,
 }));
+const SAMPLE_GRAPH: VizGraph = {
+  directed: true,
+  nodes: [
+    { id: '1', x: 8, y: 35 },
+    { id: '2', x: 35, y: 10 },
+    { id: '3', x: 35, y: 60 },
+    { id: '4', x: 64, y: 10 },
+    { id: '5', x: 64, y: 60 },
+    { id: '6', x: 92, y: 35 },
+  ],
+  edges: SAMPLE_EDGES,
+};
+
+/** Đồ thị của dữ liệu đang chạy (chưa có toạ độ) và đỉnh nguồn. */
+function dataOf(input?: VizInputValues) {
+  const data = readGraphInput(input, SAMPLE, 3);
+  return { data, plain: graphFromEdges(data.n, data.edges, { directed: true, weighted: true }) };
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { data, plain } = dataOf(input);
+  // Đúng đồ thị mẫu thì giữ hình vẽ tay; khác thì tự xếp (theo tầng nếu không có chu trình).
+  return sameGraph(data, SAMPLE) ? SAMPLE_GRAPH : layoutGraph(plain, { root: String(data.s) });
+}
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -76,7 +113,13 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(input?: VizInputValues): TraceStep[] {
+  const { data, plain } = dataOf(input);
+  const N = data.n;
+  const S = data.s;
+  const RAW = data.edges;
+  const edges = plain.edges;
+  const hasNeg = RAW.some(([, , w]) => w < 0);
   const steps: TraceStep[] = [];
   // Đếm sự kiện để chọn điểm dừng "đoán bước kế".
   let finiteUpdates = 0;
@@ -132,11 +175,18 @@ function buildTrace(): TraceStep[] {
     });
   };
 
-  snap(L('bool bellmanFord'), 'Đồ thị có hướng 6 đỉnh, có cạnh trọng số âm. Tìm đường đi ngắn nhất từ đỉnh 1.');
+  snap(
+    L('bool bellmanFord'),
+    `Đồ thị có hướng ${N} đỉnh, ${hasNeg ? 'có cạnh trọng số âm' : 'không có cạnh trọng số âm'}. ` +
+      `Tìm đường đi ngắn nhất từ đỉnh ${S}.`,
+  );
   dist[S] = 0;
   snap(
     L('dist[s] = 0;'),
-    'Gán dist[i] = ∞ cho mọi đỉnh i, riêng dist[1] = 0. Dijkstra không dùng được vì có cạnh âm.',
+    `Gán dist[i] = ∞ cho mọi đỉnh i, riêng dist[${S}] = 0. ` +
+      (hasNeg
+        ? 'Dijkstra không dùng được vì có cạnh âm.'
+        : 'Không có cạnh âm nên Dijkstra cũng dùng được; Bellman-Ford chậm hơn nhưng vẫn đúng.'),
     S,
   );
 
@@ -243,23 +293,44 @@ function buildTrace(): TraceStep[] {
       );
       break;
     }
-    snap(L('if (!changed) break;'), `Kết thúc vòng ${it}: có cập nhật nên còn phải chạy vòng tiếp theo.`);
+    snap(
+      L('if (!changed) break;'),
+      it < N - 1
+        ? `Kết thúc vòng ${it}: có cập nhật nên còn phải chạy vòng tiếp theo.`
+        : `Kết thúc vòng ${it}: có cập nhật, nhưng đã chạy đủ n - 1 = ${N - 1} vòng nên vòng lặp dừng.`,
+    );
   }
 
   doneEdges.clear();
   vars = { 'số vòng': String(rounds) };
-  let neg = false;
-  for (const [u, v, w] of RAW) if (dist[u] !== INF && dist[u] + w < dist[v]) neg = true;
+  const still = RAW.findIndex(([u, v, w]) => dist[u] !== INF && dist[u] + w < dist[v]);
+  if (still >= 0) {
+    // Chỉ xảy ra với dữ liệu của em: sau n - 1 vòng vẫn còn cạnh nới được.
+    const [u, v, w] = RAW[still];
+    curEdge = still;
+    nodeHl = { [String(u)]: 'active', [String(v)]: 'frontier' };
+    snap(
+      L('if (dist[u] != INF && dist[u] + w < dist[v]) return false;'),
+      `Kiểm tra chu trình âm: cạnh ${u} → ${v} vẫn nới được vì dist[${u}] + w = ${dist[u]} + (${w}) = ` +
+        `${dist[u] + w} < dist[${v}] = ${fmt(dist[v])}. Sau n - 1 vòng mà còn nới được thì có chu trình âm.`,
+    );
+    curEdge = -1;
+    nodeHl = {};
+    snap(
+      L('if (dist[u] != INF && dist[u] + w < dist[v]) return false;'),
+      `Hàm trả về false: có chu trình âm đi tới được từ đỉnh ${S}. Đi vòng quanh chu trình đó thì tổng ` +
+        'trọng số giảm mãi, nên không có đường đi ngắn nhất và các dist đang hiện không dùng được.',
+    );
+    return steps;
+  }
   snap(
     L('if (dist[u] != INF && dist[u] + w < dist[v]) return false;'),
-    neg
-      ? 'Vẫn còn cạnh nới được, nên đồ thị có chu trình âm.'
-      : 'Kiểm tra chu trình âm: không cạnh nào còn nới được, nên đồ thị không có chu trình âm.',
+    'Kiểm tra chu trình âm: không cạnh nào còn nới được, nên đồ thị không có chu trình âm.',
   );
   const res = Array.from({ length: N }, (_, i) => `dist[${i + 1}] = ${fmt(dist[i + 1])}`);
   snap(
     L('return true;'),
-    `Kết quả: ${res.join(', ')}. Các cạnh được tô tạo thành cây đường đi ngắn nhất gốc 1.`,
+    `Kết quả: ${res.join(', ')}. Các cạnh được tô tạo thành cây đường đi ngắn nhất gốc ${S}.`,
   );
   return steps;
 }
@@ -268,17 +339,25 @@ const viz: AlgorithmVisualization = {
   id: 'bellman-ford',
   title: 'Bellman-Ford (cạnh âm)',
   code,
-  graph: {
-    directed: true,
-    nodes: [
-      { id: '1', x: 8, y: 35 },
-      { id: '2', x: 35, y: 10 },
-      { id: '3', x: 35, y: 60 },
-      { id: '4', x: 64, y: 10 },
-      { id: '5', x: 64, y: 60 },
-      { id: '6', x: 92, y: 35 },
+  graph: SAMPLE_GRAPH,
+  graphFor,
+  input: {
+    fields: [
+      nodeCountField(SAMPLE.n, true),
+      edgeListField({
+        sample: SAMPLE.edges,
+        directed: true,
+        weight: { min: -20, max: 50, why: 'để nhãn trọng số và dist còn vừa trên hình' },
+      }),
+      sourceField(SAMPLE.s, 'Đỉnh nguồn s'),
     ],
-    edges,
+    check: (v) =>
+      graphIssues(v, {
+        directed: true,
+        weighted: true,
+        loopWhy:
+          'Hình vẽ không thể hiện được khuyên. Muốn thử chu trình âm thì nhập chu trình đi qua ít nhất hai đỉnh, ví dụ 1 2 3 và 2 1 -5',
+      }),
   },
   legend: [
     { kind: 'node', state: 'highlight', label: 'Đỉnh nguồn' },

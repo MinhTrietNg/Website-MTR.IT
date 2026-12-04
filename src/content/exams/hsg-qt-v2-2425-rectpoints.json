@@ -1,0 +1,274 @@
+{
+  "id": "hsg-qt-v2-2425-rectpoints",
+  "title": "Phủ điểm bằng mảnh giấy",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Quảng Trị",
+    "year": 2025
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_rectpoints",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Trên mặt phẳng tọa độ có $n$ điểm, điểm thứ $i$ có tọa độ nguyên $(x_i, y_i)$. Nhiều điểm có thể nằm trùng một chỗ; khi đó mỗi điểm vẫn được đếm riêng. Em có một mảnh giấy hình chữ nhật với chiều rộng $w$ (đo theo trục hoành) và chiều cao $h$ (đo theo trục tung)."
+    },
+    {
+      "type": "p",
+      "text": "Em được đặt mảnh giấy ở bất kỳ đâu, miễn là các cạnh song song với hai trục tọa độ. **Không được xoay** mảnh giấy: chiều rộng $w$ luôn nằm theo trục hoành. Một điểm được phủ nếu nó nằm bên trong mảnh giấy hoặc nằm trên biên của mảnh giấy. Hãy tìm số điểm nhiều nhất mà mảnh giấy phủ được."
+    },
+    {
+      "type": "p",
+      "text": "Nói cách khác: nếu góc dưới trái của mảnh giấy đặt tại $(a, b)$ thì điểm $(x_i, y_i)$ được phủ khi $a \\le x_i \\le a + w$ và $b \\le y_i \\le b + h$. Cần chọn $(a, b)$ để số điểm được phủ là lớn nhất."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc kể rằng các điểm được vẽ trên một tờ giấy lớn có góc dưới trái là $(0, 0)$, nhưng dữ liệu không cho kích thước tờ giấy đó. Bài viết này coi mảnh giấy được đặt tự do; đây là cách hiểu của người soạn. Đề gốc đọc dữ liệu từ file `RECTPOINTS.INP` và ghi ra `RECTPOINTS.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa ba số nguyên $n$, $w$, $h$ ($1 \\le n \\le 10^5$; $1 \\le w, h \\le 10^8$). Dòng thứ $i$ trong $n$ dòng sau chứa hai số nguyên $x_i$, $y_i$ ($1 \\le x_i, y_i \\le 10^8$).",
+        "**Output:** một số nguyên duy nhất là số điểm nhiều nhất được phủ."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** $n = 5$, $w = 2$, $h = 1$ và năm điểm $(1, 1)$, $(2, 2)$, $(2, 2)$, $(3, 1)$, $(6, 2)$. Đáp án là `4`."
+    },
+    {
+      "type": "p",
+      "text": "Đặt góc dưới trái tại $(1, 1)$: mảnh giấy phủ vùng $1 \\le x \\le 3$, $1 \\le y \\le 2$ và chứa bốn điểm đầu. Hai điểm trùng nhau tại $(2, 2)$ được đếm là hai. Các điểm $(1, 1)$ và $(3, 1)$ nằm trên biên nên vẫn được tính. Điểm $(6, 2)$ cách các điểm còn lại ít nhất 3 đơn vị theo trục hoành, nên mảnh giấy rộng 2 không thể phủ nó cùng lúc với điểm nào khác."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 256
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_rectpoints"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "two-pointers",
+    "prefix-sums",
+    "fenwick-tree",
+    "coordinate-compression",
+    "segment-tree-lazy",
+    "sweep-line"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 10,
+      "constraints": "$n \\le 100$ và $x_i, y_i, w, h \\le 100$",
+      "targetComplexity": "O(n^3)",
+      "ladder": {
+        "hints": [
+          "Có vô số vị trí đặt mảnh giấy, nhưng dữ liệu rất nhỏ: $n \\le 100$ và mọi tọa độ không quá 100. Nếu đã biết vị trí mảnh giấy, em đếm số điểm được phủ bằng cách nào?",
+          "Lấy một cách đặt bất kỳ rồi trượt mảnh giấy sang trái từng chút một. Số điểm được phủ chỉ có thể giảm vào lúc nào?",
+          "Trượt sang trái cho tới khi cạnh phải chạm một điểm, rồi trượt xuống cho tới khi cạnh trên chạm một điểm. Sau hai lần trượt, cạnh phải và cạnh trên chỉ còn có thể nằm ở những vị trí nào? Có bao nhiêu vị trí như vậy?"
+        ],
+        "predict": {
+          "prompt": "Cho hai điểm $(1, 2)$ và $(2, 1)$, mảnh giấy có $w = h = 1$. Phủ được nhiều nhất bao nhiêu điểm?",
+          "choices": [
+            "1, vì hai điểm nằm chéo nhau nên không phủ chung được",
+            "2, khi mảnh giấy phủ vùng $1 \\le x \\le 2$ và $1 \\le y \\le 2$",
+            "2, nhưng chỉ khi được xoay mảnh giấy"
+          ],
+          "answer": 1,
+          "explain": "Mảnh giấy phủ vùng $1 \\le x \\le 2$, $1 \\le y \\le 2$ chứa cả hai điểm: mỗi điểm nằm ở một góc, và điểm trên biên vẫn được tính. Góc trên phải của mảnh giấy khi đó là $(2, 2)$, không trùng điểm nào. Cạnh phải đi qua điểm $(2, 1)$ còn cạnh trên đi qua điểm $(1, 2)$: hai cạnh chạm hai điểm khác nhau."
+        },
+        "keyIdea": "Chỉ cần thử các cách đặt mà cạnh phải đi qua hoành độ của một điểm và cạnh trên đi qua tung độ của một điểm. Lý do: lấy một cách đặt tối ưu rồi trượt mảnh giấy sang trái cho tới khi cạnh phải chạm điểm được phủ có hoành độ lớn nhất. Trong lúc trượt không điểm nào rơi ra: cạnh trái lùi ra xa các điểm, còn cạnh phải chưa vượt qua điểm nào. Làm tương tự theo chiều xuống dưới với cạnh trên. Vậy cạnh phải nằm ở $X = x_i$ và cạnh trên nằm ở $Y = y_j$ với hai chỉ số $i$, $j$ nào đó; hai chỉ số này **có thể khác nhau**. Thử mọi cặp $(i, j)$, với mỗi cặp đếm số điểm $k$ thỏa $X - w \\le x_k \\le X$ và $Y - h \\le y_k \\le Y$. Có $n^2$ cặp, mỗi cặp đếm tốn $n$ phép, tổng $O(n^3)$, tức $10^6$ phép với $n = 100$. Đây cũng là bản trâu để đối chiếu các lời giải nhanh hơn.",
+        "pitfalls": [
+          "Điểm trên biên vẫn được phủ nên mọi phép so sánh đều có dấu bằng. Viết `x[i] - w < x[k]` (thiếu dấu bằng ở cạnh trái) thì hai điểm $(1, 1)$, $(3, 1)$ với $w = 2$, $h = 1$ in 1 thay vì 2.",
+          "Cạnh phải và cạnh trên lấy từ hai điểm có thể khác nhau, nên cần hai vòng lặp $i$ và $j$. Nếu chỉ thử đặt góc trên phải đúng tại từng điểm thì hai điểm $(1, 2)$, $(2, 1)$ với $w = h = 1$ in 1 thay vì 2.",
+          "Thứ tự đọc là $n$, $w$, $h$; $w$ đi với hoành độ, $h$ đi với tung độ. Đổi nhầm hai số này thì hai điểm $(1, 1)$, $(3, 1)$ với $w = 2$, $h = 1$ in 1 thay vì 2."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, w, h;\n    cin >> n >> w >> h;\n    vector<int> x(n), y(n);\n    for (int i = 0; i < n; i++) cin >> x[i] >> y[i];\n    int best = 0;\n    for (int i = 0; i < n; i++)            // cạnh phải đi qua hoành độ x[i]\n        for (int j = 0; j < n; j++) {      // cạnh trên đi qua tung độ y[j]\n            int cnt = 0;\n            for (int k = 0; k < n; k++)\n                if (x[i] - w <= x[k] && x[k] <= x[i] &&\n                    y[j] - h <= y[k] && y[k] <= y[j])\n                    cnt++;\n            best = max(best, cnt);\n        }\n    cout << best << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(n^3)"
+      },
+      "patterns": [
+        "trâu"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 25,
+      "constraints": "$n \\le 10^3$ và $x_i, y_i, w, h \\le 10^8$",
+      "targetComplexity": "O(n^2)",
+      "ladder": {
+        "hints": [
+          "Lời giải trước thử $n^2$ cặp cạnh và đếm lại từ đầu cho mỗi cặp, tổng $n^3 = 10^9$ phép khi $n = 1000$: không kịp. Tọa độ tới $10^8$ nên cũng không lập bảng theo tọa độ được. Phần việc nào đang bị làm lặp đi lặp lại?",
+          "Cố định cạnh phải ở $X = x_i$. Những điểm có hoành độ nằm ngoài đoạn $[X - w, X]$ chắc chắn không được phủ, dù cạnh trên ở đâu. Bỏ chúng đi thì bài toán còn lại mấy chiều?",
+          "Còn lại một dãy tung độ và một đoạn dài $h$ trượt trên trục tung. Nếu dãy tung độ đã tăng dần, khi đầu trên của đoạn nhích lên thì đầu dưới di chuyển theo hướng nào? Em có cần sắp xếp lại cho mỗi $X$ không?"
+        ],
+        "predict": {
+          "prompt": "Sau khi lọc theo hoành độ, các tung độ còn lại (đã sắp xếp) là $1, 2, 4, 5, 9$ và $h = 3$. Một đoạn dài 3 trên trục tung chứa được nhiều nhất bao nhiêu số trong dãy?",
+          "choices": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "answer": 1,
+          "explain": "Đoạn $[1, 4]$ chứa $1, 2, 4$; đoạn $[2, 5]$ chứa $2, 4, 5$. Hai đầu đoạn đều được tính nên $1$ và $4$ cùng nằm trong một đoạn dài 3. Không đoạn nào chứa được bốn số: bốn số liên tiếp trong dãy đã sắp có hiệu giữa số cuối và số đầu ít nhất là $5 - 1 = 4$, lớn hơn 3."
+        },
+        "keyIdea": "Tách hai chiều. Vòng ngoài cố định cạnh phải $X = x_i$, có $n$ cách chọn. Chỉ giữ các điểm có $X - w \\le x \\le X$; với chúng điều kiện về hoành độ đã thỏa, chỉ còn phải chọn cạnh trên. Bài toán còn một chiều: cho một dãy tung độ, tìm đoạn dài $h$ chứa nhiều số nhất. Khi dãy tung độ tăng dần thì dùng **hai con trỏ**: `hi` chỉ tung độ lớn nhất của đoạn, `lo` chỉ tung độ nhỏ nhất còn giữ được, tức là còn thỏa `ys[hi] - ys[lo] <= h`. Khi `hi` tăng, `lo` chỉ tiến lên chứ không lùi, nên một lượt quét tốn $O(n)$. Để không phải sắp xếp lại cho mỗi $X$, sắp tất cả các điểm theo tung độ một lần ở đầu; lọc theo hoành độ vẫn giữ nguyên thứ tự đó. Tổng $O(n \\log n + n^2)$, khoảng $10^6$ phép với $n = 1000$. Tọa độ tới $10^8$ không gây khó vì ta chỉ so sánh các số, không dùng chúng làm chỉ số mảng. $X - w$ có thể âm và vẫn nằm gọn trong `int`.",
+        "pitfalls": [
+          "Chỉ đẩy `lo` lên khi hiệu tung độ **lớn hơn** $h$. Viết `>=` thì hai điểm $(1, 1)$ và $(1, 3)$ với $w = 1$, $h = 2$ in 1 thay vì 2.",
+          "Phải lọc theo cả hai cạnh: $X - w \\le x$ và $x \\le X$. Quên điều kiện `x <= X` thì ba điểm $(1, 1)$, $(2, 1)$, $(4, 1)$ với $w = h = 1$ in 3 thay vì 2: khi $X = 1$ cả ba điểm đều bị coi là nằm trong dải.",
+          "Sắp theo tung độ đúng một lần, ở ngoài vòng lặp. Sắp lại trong mỗi vòng vẫn cho kết quả đúng nhưng tốn $O(n^2 \\log n)$, chậm hơn cỡ 10 lần khi $n = 1000$."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, w, h;\n    cin >> n >> w >> h;\n    vector<pair<int, int>> p(n);             // p[i] = (tung độ, hoành độ)\n    for (auto &q : p) cin >> q.second >> q.first;\n    sort(p.begin(), p.end());                // sắp theo tung độ, đúng một lần\n    int best = 0;\n    vector<int> ys;\n    for (int i = 0; i < n; i++) {\n        int X = p[i].second;                 // cạnh phải đi qua hoành độ X\n        ys.clear();\n        for (auto &q : p)                    // giữ các điểm có X - w <= x <= X\n            if (X - w <= q.second && q.second <= X) ys.push_back(q.first);\n        int lo = 0;                          // ys tăng dần; cửa sổ là ys[lo..hi]\n        for (int hi = 0; hi < (int)ys.size(); hi++) {\n            while (ys[hi] - ys[lo] > h) lo++;\n            best = max(best, hi - lo + 1);\n        }\n    }\n    cout << best << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(n^2)"
+      },
+      "patterns": [
+        "n-vua-binh-phuong",
+        "hai con trỏ"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 15,
+      "constraints": "$n \\le 10^5$; $x_i, y_i, w, h \\le 10^3$; có một cách đặt tối ưu mà góc trên phải của mảnh giấy trùng với một điểm đã cho",
+      "targetComplexity": "O(n + C^2)",
+      "ladder": {
+        "hints": [
+          "Bây giờ $n$ tới $10^5$ nên $O(n^2)$ không kịp ($10^{10}$ phép). Bù lại, tọa độ chỉ tới $10^3$. Trên cả mặt phẳng có bao nhiêu vị trí nguyên khác nhau mà một điểm có thể nằm?",
+          "Lập bảng `c[x][y]` là số điểm nằm đúng tại $(x, y)$. Số điểm mảnh giấy phủ được là tổng của bảng trên một vùng có hình dạng gì?",
+          "Em đã biết công cụ nào lấy tổng trên một hình chữ nhật con của bảng trong $O(1)$ sau khi chuẩn bị trước? Khi đó thử hết mọi vị trí của góc trên phải tốn bao nhiêu phép?"
+        ],
+        "predict": {
+          "prompt": "Subtask này cho biết có một cách đặt tối ưu với góc trên phải trùng một điểm. Nếu lời giải thử **mọi ô** $(X, Y)$ của bảng làm góc trên phải thì có cần dùng tới điều kiện đó không?",
+          "choices": [
+            "Có, thiếu điều kiện đó thì đáp án có thể sai",
+            "Không, thử mọi ô đã gồm mọi cách đặt cần xét",
+            "Có, nhưng chỉ khi có các điểm trùng nhau"
+          ],
+          "answer": 1,
+          "explain": "Theo lập luận ở subtask 1, luôn có cách đặt tối ưu mà cạnh phải ở hoành độ $X$ của một điểm và cạnh trên ở tung độ $Y$ của một điểm. Cả hai đều là số nguyên trong bảng, nên thử mọi ô $(X, Y)$ là đã xét hết. Điều kiện của đề chỉ giúp thử ít vị trí hơn ($n$ điểm thay vì $10^6$ ô). Ở subtask này bảng đủ nhỏ nên không cần dùng tới."
+        },
+        "keyIdea": "Tọa độ không quá $C = 1000$ nên dùng chính tọa độ làm chỉ số mảng. Đặt `S[i][j]` là số điểm có $x \\le i$ và $y \\le j$; đây là **tổng tiền tố hai chiều**. Đầu tiên cộng 1 vào ô `S[x][y]` cho mỗi điểm, các điểm trùng nhau thì cộng dồn. Sau đó cộng dồn cả bảng: `S[i][j] += S[i-1][j] + S[i][j-1] - S[i-1][j-1]`. Mảnh giấy có góc trên phải $(X, Y)$ phủ các ô có $x_1 \\le x \\le X$ và $y_1 \\le y \\le Y$, với $x_1 = \\max(X - w, 1)$ và $y_1 = \\max(Y - h, 1)$. Số điểm được phủ là `S[X][Y] - S[x1-1][Y] - S[X][y1-1] + S[x1-1][y1-1]`. Thử mọi ô $(X, Y)$ từ $(1, 1)$ tới $(C, C)$ rồi lấy giá trị lớn nhất. Đọc dữ liệu tốn $O(n)$, dựng bảng và thử mọi ô tốn $O(C^2) = 10^6$ phép. Cách này không dùng tới điều kiện về góc trên phải: nó đúng với mọi dữ liệu có tọa độ không quá 1000, kể cả subtask 1. Bảng có khoảng $10^6$ số `int`, chiếm 4 MB.",
+        "pitfalls": [
+          "Cạnh trái $X - w$ và cạnh dưới $Y - h$ có thể nhỏ hơn 1. Phải chặn bằng `max(..., 1)` trước khi trừ 1 để lấy chỉ số. Không chặn thì chỉ số mảng âm: chương trình có thể in sai hoặc dừng đột ngột.",
+          "Công thức hình chữ nhật con phải cộng lại góc `S[x1-1][y1-1]` vì phần này bị trừ hai lần. Quên số hạng đó thì ba điểm $(1, 1)$, $(3, 3)$, $(3, 3)$ với $w = h = 1$ in 1 thay vì 2.",
+          "Nhiều điểm có thể trùng tọa độ. Phải viết `S[x][y]++`, không gán `S[x][y] = 1`. Gán thì hai điểm trùng nhau tại $(2, 2)$ với $w = h = 1$ in 1 thay vì 2."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int C = 1000;                          // tọa độ lớn nhất của subtask\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, w, h;\n    cin >> n >> w >> h;\n    // S[i][j]: số điểm có x <= i và y <= j (tổng tiền tố hai chiều)\n    vector<vector<int>> S(C + 1, vector<int>(C + 1, 0));\n    for (int k = 0; k < n; k++) {\n        int x, y;\n        cin >> x >> y;\n        S[x][y]++;                           // các điểm trùng nhau cộng dồn\n    }\n    for (int i = 1; i <= C; i++)\n        for (int j = 1; j <= C; j++)\n            S[i][j] += S[i - 1][j] + S[i][j - 1] - S[i - 1][j - 1];\n    int best = 0;\n    for (int X = 1; X <= C; X++)             // góc trên phải của mảnh giấy là (X, Y)\n        for (int Y = 1; Y <= C; Y++) {\n            int x1 = max(X - w, 1);          // chặn cạnh trái vào trong bảng\n            int y1 = max(Y - h, 1);          // chặn cạnh dưới vào trong bảng\n            int cnt = S[X][Y] - S[x1 - 1][Y] - S[X][y1 - 1] + S[x1 - 1][y1 - 1];\n            best = max(best, cnt);\n        }\n    cout << best << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(n + C^2)"
+      },
+      "patterns": [
+        "gia-tri-nho-mang-dem",
+        "tổng tiền tố 2D"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 15,
+      "constraints": "$n \\le 10^5$; $x_i, y_i, w, h \\le 10^5$; có một cách đặt tối ưu mà góc trên phải của mảnh giấy trùng với một điểm đã cho",
+      "targetComplexity": "O(n \\log n + n \\log C)",
+      "ladder": {
+        "hints": [
+          "Tọa độ tới $10^5$ nên bảng hai chiều cần $10^{10}$ ô: không lập được. Lúc này điều kiện riêng của subtask mới có ích: có một cách đặt tối ưu mà góc trên phải trùng một điểm. Vậy chỉ còn bao nhiêu cách đặt cần thử?",
+          "Với mỗi điểm $p$, cần đếm số điểm $q$ thỏa $x_p - w \\le x_q \\le x_p$ và $y_p - h \\le y_q \\le y_p$. Nếu xét các điểm $p$ theo hoành độ tăng dần thì tập các điểm thỏa điều kiện về hoành độ thay đổi thế nào: điểm nào vào thêm, điểm nào bị loại?",
+          "Giả sử em luôn giữ được tập các điểm đang thỏa điều kiện về hoành độ. Cần một cấu trúc làm được ba việc trên trục tung: thêm một tung độ, bỏ một tung độ, đếm số tung độ trong một đoạn. Một mảng dài $10^5$ đánh chỉ số theo tung độ gợi cho em cấu trúc nào?"
+        ],
+        "predict": {
+          "prompt": "Hai điểm $(1, 1)$ và $(1, 2)$ có cùng hoành độ, $w = h = 1$. Khi đếm số điểm được phủ với góc trên phải đặt tại $(1, 2)$, cấu trúc đếm phải đang chứa những điểm nào?",
+          "choices": [
+            "Chỉ điểm $(1, 2)$",
+            "Cả hai điểm",
+            "Chỉ điểm $(1, 1)$"
+          ],
+          "answer": 1,
+          "explain": "Mảnh giấy có góc trên phải $(1, 2)$ phủ vùng $0 \\le x \\le 1$, $1 \\le y \\le 2$ nên chứa cả hai điểm. Vì vậy mọi điểm cùng hoành độ mà có tung độ không lớn hơn phải được thêm vào **trước** khi hỏi. Sắp theo hoành độ, cùng hoành độ thì theo tung độ tăng dần, bảo đảm được điều đó."
+        },
+        "keyIdea": "Nhờ điều kiện của subtask, đáp án là giá trị lớn nhất của $f(p)$ trên mọi điểm $p$, trong đó $f(p)$ là số điểm nằm trong mảnh giấy có góc trên phải đặt tại $p$. Tính mọi $f(p)$ bằng **đường quét**: sắp các điểm theo hoành độ tăng dần, cùng hoành độ thì theo tung độ tăng dần, rồi xét lần lượt. Giữ một cửa sổ gồm các điểm có hoành độ trong $[x_p - w, x_p]$: thêm điểm $p$ đang xét, rồi loại dần từ đầu dãy các điểm có $x < x_p - w$ bằng một con trỏ `lo` chỉ tiến. Trên trục tung dùng cây Fenwick (còn gọi là BIT): vị trí $y$ lưu số điểm của cửa sổ có tung độ $y$. Thêm điểm là cộng 1, loại điểm là trừ 1, và $f(p)$ là tổng trên đoạn $[\\max(y_p - h, 1), y_p]$. Các điểm cùng hoành độ với $p$ mà có tung độ lớn hơn thì chưa được thêm, nhưng chúng nằm ngoài mảnh giấy nên không ảnh hưởng. Nếu nhiều điểm trùng tọa độ thì điểm đứng cuối trong nhóm thấy đủ cả nhóm, và giá trị lớn nhất lấy đúng giá trị đó. Mỗi điểm được thêm một lần, bị loại nhiều nhất một lần và được hỏi một lần; mỗi thao tác tốn $O(\\log C)$ với $C = 10^5$. Tổng $O(n \\log n + n \\log C)$.",
+        "pitfalls": [
+          "Thứ tự trong nhóm cùng hoành độ có ảnh hưởng. Nếu cùng hoành độ mà sắp theo tung độ **giảm dần** thì hai điểm $(1, 1)$, $(1, 2)$ với $w = h = 1$ in 1 thay vì 2: lúc hỏi tại $(1, 2)$, điểm $(1, 1)$ chưa có trong cây.",
+          "Đoạn cần đếm là $[y_p - h, y_p]$, tính cả hai đầu, nên phải trừ tổng tới vị trí $y_p - h - 1$. Trừ tổng tới $y_p - h$ thì hai điểm $(1, 1)$, $(1, 2)$ với $w = h = 1$ in 1 thay vì 2.",
+          "Lời giải này chỉ đúng khi điều kiện của subtask được bảo đảm. Với hai điểm $(1, 2)$, $(2, 1)$ và $w = h = 1$, đáp án đúng là 2 nhưng code này in 1. Đừng dùng nó cho dữ liệu của subtask 2 hay subtask 5."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Chỉ đúng khi có điều kiện của subtask 4: có một cách đặt tối ưu mà\n// góc trên phải của mảnh giấy trùng với một điểm đã cho.\n// Không dùng cho dữ liệu của subtask 2 hay subtask 5.\n\nconst int C = 100000;                        // tung độ lớn nhất của subtask\nint bit[C + 1];                              // cây Fenwick trên trục tung\n\nvoid add(int i, int v) {                     // cộng v vào vị trí i\n    for (; i <= C; i += i & -i) bit[i] += v;\n}\n\nint sum(int i) {                             // tổng các vị trí 1..i\n    int s = 0;\n    for (; i > 0; i -= i & -i) s += bit[i];\n    return s;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, w, h;\n    cin >> n >> w >> h;\n    vector<pair<int, int>> p(n);             // p[i] = (hoành độ, tung độ)\n    for (auto &q : p) cin >> q.first >> q.second;\n    sort(p.begin(), p.end());                // theo hoành độ, cùng hoành độ thì theo tung độ\n    int best = 0, lo = 0;\n    for (int i = 0; i < n; i++) {            // góc trên phải đặt tại điểm p[i]\n        add(p[i].second, 1);\n        while (p[lo].first < p[i].first - w) {   // điểm lo đã ra khỏi cạnh trái\n            add(p[lo].second, -1);\n            lo++;\n        }\n        int y1 = max(p[i].second - h, 1);    // cạnh dưới, chặn vào trong mảng\n        best = max(best, sum(p[i].second) - sum(y1 - 1));\n    }\n    cout << best << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(n \\log n + n \\log C)"
+      },
+      "patterns": [
+        "đường quét",
+        "BIT"
+      ]
+    },
+    {
+      "id": "st5",
+      "points": 35,
+      "constraints": "$n \\le 10^5$ và $x_i, y_i, w, h \\le 10^8$; không có điều kiện gì thêm",
+      "targetComplexity": "O(n \\log n)",
+      "ladder": {
+        "hints": [
+          "Không còn điều kiện về góc trên phải, tọa độ lại tới $10^8$. Từ subtask 1 ta vẫn biết: cạnh phải lấy ở hoành độ của một điểm, cạnh trên lấy ở tung độ của một điểm, và hai điểm này có thể khác nhau. Trong lời giải subtask 4, phần nào còn dùng được và phần nào phải thay?",
+          "Vẫn quét cạnh phải $X$ và giữ cửa sổ các điểm có hoành độ trong $[X - w, X]$. Bây giờ cần giá trị lớn nhất trên **mọi** vị trí $Y$ của cạnh trên, thay vì tại một vị trí. Thử đổi góc nhìn: một điểm có tung độ $y$ được phủ khi cạnh trên nằm ở những vị trí $Y$ nào?",
+          "Mỗi điểm trong cửa sổ cộng 1 cho cả một đoạn các vị trí $Y$, và ta cần số lớn nhất trên toàn trục. Cấu trúc nào cho phép cộng trên một đoạn và lấy giá trị lớn nhất? Tung độ tới $10^8$ thì đánh chỉ số thế nào cho vừa mảng?"
+        ],
+        "predict": {
+          "prompt": "Cửa sổ đang có ba điểm với tung độ $2$, $4$, $7$ và $h = 3$. Mỗi điểm cộng 1 cho mọi vị trí cạnh trên $Y$ trong đoạn $[y, y + h]$. Giá trị lớn nhất trên mọi $Y$ là bao nhiêu?",
+          "choices": [
+            "1",
+            "2",
+            "3"
+          ],
+          "answer": 1,
+          "explain": "Ba đoạn là $[2, 5]$, $[4, 7]$ và $[7, 10]$. Tại $Y = 4$ hoặc $Y = 5$ có hai đoạn chồng nhau, ứng với mảnh giấy phủ hai tung độ 2 và 4. Tại $Y = 7$ cũng có hai đoạn, ứng với hai tung độ 4 và 7. Không có $Y$ nào thuộc cả ba đoạn vì $7 - 2 = 5$ lớn hơn $h$."
+        },
+        "keyIdea": "Giữ nguyên đường quét theo hoành độ của subtask 4, chỉ thay phần đếm trên trục tung. Điểm có tung độ $y$ được phủ khi cạnh trên $Y$ thỏa $y \\le Y \\le y + h$. Vậy mỗi điểm trong cửa sổ cộng 1 cho cả đoạn $[y, y + h]$ trên trục các vị trí $Y$, và số điểm phủ được nhiều nhất là giá trị lớn nhất trên trục đó. Cấu trúc cần dùng là **cây phân đoạn có cập nhật lười** (segment tree, lazy): cộng trên một đoạn và lấy giá trị lớn nhất. Vì chỉ hỏi giá trị lớn nhất của cả trục nên không cần đẩy nhãn xuống. Mỗi nút lưu `ad` là lượng đã cộng cho cả đoạn của nút, và `mx` là giá trị lớn nhất trong đoạn đó, đã tính `ad` của chính nút. Đáp án tại mỗi thời điểm là `mx` của nút gốc. Tung độ tới $10^8$ nên phải nén tọa độ: chỉ cần xét $Y$ là tung độ của một điểm, nên lấy danh sách `ys` gồm các tung độ khác nhau đã sắp xếp làm trục. Đoạn $[y, y + h]$ trở thành đoạn chỉ số, từ vị trí của $y$ tới vị trí của tung độ lớn nhất không vượt $y + h$; cả hai tìm bằng tìm kiếm nhị phân. Khi quét điểm thứ $i$ theo hoành độ tăng dần: cộng 1 trên đoạn của nó, trừ 1 trên đoạn của các điểm có $x < x_i - w$, rồi cập nhật đáp án bằng `mx` của gốc. Lấy giá trị lớn nhất khi các điểm cùng hoành độ chưa vào hết cũng không sai. Lúc đó cây mới chứa một phần các điểm của dải, nên giá trị không vượt đáp án. Khi điểm cuối của nhóm vào thì cây có giá trị đầy đủ. Tổng $O(n \\log n)$ cho sắp xếp, nén tọa độ và nhiều nhất $2n$ lần cập nhật cây.",
+        "pitfalls": [
+          "Đầu phải của đoạn là tung độ lớn nhất **không vượt** $y + h$, tức `upper_bound(y + h) - 1`. Dùng `lower_bound(y + h)` thì lấy thừa một vị trí khi $y + h$ không có trong danh sách: hai điểm $(1, 1)$, $(1, 3)$ với $w = h = 1$ in 2 thay vì 1.",
+          "Điểm chỉ bị loại khi $x < x_i - w$. Viết `<=` thì điểm nằm đúng trên cạnh trái bị loại nhầm: hai điểm $(1, 1)$, $(3, 1)$ với $w = 2$, $h = 1$ in 1 thay vì 2.",
+          "$y + h$ có thể tới $2 \\cdot 10^8$ và $x - w$ có thể âm; cả hai vẫn nằm trong `int` nên không cần `long long`. Nhưng không dùng tọa độ gốc làm chỉ số mảng: mảng $10^8$ số `int` đã chiếm 400 MB, vượt giới hạn 256 MB."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint m;                                       // số tung độ khác nhau\nvector<int> mx, ad;                          // cây phân đoạn: lớn nhất và lượng cộng của nút\n\n// cộng v cho mọi vị trí trong [a, b]; nút node quản lý đoạn [l, r]\nvoid update(int node, int l, int r, int a, int b, int v) {\n    if (a <= l && r <= b) {                  // đoạn của nút nằm trọn trong [a, b]\n        mx[node] += v;\n        ad[node] += v;\n        return;\n    }\n    int mid = (l + r) / 2;\n    if (a <= mid) update(2 * node, l, mid, a, b, v);\n    if (b > mid) update(2 * node + 1, mid + 1, r, a, b, v);\n    mx[node] = max(mx[2 * node], mx[2 * node + 1]) + ad[node];\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, w, h;\n    cin >> n >> w >> h;\n    vector<pair<int, int>> p(n);             // p[i] = (hoành độ, tung độ)\n    for (auto &q : p) cin >> q.first >> q.second;\n    sort(p.begin(), p.end());                // quét theo hoành độ tăng dần\n\n    vector<int> ys(n);                       // nén tọa độ: các tung độ khác nhau, tăng dần\n    for (int i = 0; i < n; i++) ys[i] = p[i].second;\n    sort(ys.begin(), ys.end());\n    ys.erase(unique(ys.begin(), ys.end()), ys.end());\n    m = ys.size();\n    mx.assign(4 * m, 0);\n    ad.assign(4 * m, 0);\n\n    // điểm có tung độ y cộng v cho mọi vị trí cạnh trên Y trong [y, y + h]\n    auto apply = [&](int y, int v) {\n        int a = lower_bound(ys.begin(), ys.end(), y) - ys.begin();\n        int b = upper_bound(ys.begin(), ys.end(), y + h) - ys.begin() - 1;\n        update(1, 0, m - 1, a, b, v);\n    };\n\n    int best = 0, lo = 0;\n    for (int i = 0; i < n; i++) {            // cạnh phải đi qua hoành độ p[i].first\n        apply(p[i].second, 1);\n        while (p[lo].first < p[i].first - w) {   // điểm lo đã ra khỏi cạnh trái\n            apply(p[lo].second, -1);\n            lo++;\n        }\n        best = max(best, mx[1]);\n    }\n    cout << best << '\\n';\n    return 0;\n}\n",
+        "complexity": "O(n \\log n)",
+        "diffFrom": "st4"
+      },
+      "patterns": [
+        "đường quét",
+        "cây phân đoạn",
+        "nén số"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 10
+      },
+      {
+        "subtask": "st2",
+        "minutes": 20
+      },
+      {
+        "subtask": "st3",
+        "minutes": 15
+      }
+    ],
+    "expectedPoints": 50,
+    "note": "Lỗi dễ mất điểm nhất là coi góc trên phải của mảnh giấy luôn nằm tại một điểm. Điều đó chỉ được bảo đảm ở st3 và st4. Hãy tự thử hai điểm $(1, 2)$, $(2, 1)$ với $w = h = 1$: đáp án đúng là 2. Viết bản trâu st1 trước để có 10 điểm và có chỗ đối chiếu. Lời giải st2 đúng cho cả st1, nên có st2 là chắc 35 điểm. Thêm bảng tổng tiền tố của st3 để được 50 điểm: trong cùng một bài nộp, đọc hết dữ liệu rồi rẽ nhánh. Nếu mọi tọa độ không quá 1000 thì chạy cách của st3, ngược lại chạy cách của st2. Sau khi chắc 50 điểm mới tính tiếp: 50 là mốc chắc, 65 là mốc kế tiếp. Ai đã thuộc cây phân đoạn có cập nhật lười thì nên viết thẳng st5: nó đúng cho mọi subtask, được 100 điểm, và chỉ dài hơn st4 phần cây. Ai mới biết cây Fenwick thì thêm st4 để lên 65 điểm, và phải rẽ nhánh đúng thứ tự sau. Tọa độ không quá 1000 thì chạy st3. Nếu không, $n \\le 1000$ thì chạy st2. Nếu không, tọa độ không quá $10^5$ thì mới chạy st4. Điều kiện về góc trên phải không kiểm được từ dữ liệu vào, nên nhánh st4 có thể in sai. Với thứ tự trên, các test bị sai chỉ thuộc subtask 5, vốn chưa lấy được điểm. Mọi test của st1 đến st4 đều rơi vào nhánh cho kết quả đúng. Hết giờ mà st5 chưa khớp bản trâu thì nộp bản 50 điểm đã chắc."
+  }
+}
