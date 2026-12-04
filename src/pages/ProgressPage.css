@@ -47,6 +47,22 @@
   color: var(--text);
 }
 
+.pp-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.pp-review .pp-btn:hover {
+  text-decoration: none;
+}
+
+.pp-review__count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .pp-section {
   display: flex;
   flex-direction: column;
