@@ -29,7 +29,7 @@
     },
     {
       "type": "p",
-      "text": "Đề gốc đọc dữ liệu từ file `GCDS.INP` và ghi ra `GCDS.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn."
+      "text": "Đề gốc đọc dữ liệu từ file `GCDS.INP` và ghi ra `GCDS.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn. Bài chưa nộp thử nên chưa biết trang chấm ở link nộp có nhận cách đọc từ bàn phím hay không. Nếu nộp code mẫu mà sai ngay từ test đầu, hãy thêm hai dòng `freopen(\"GCDS.INP\", \"r\", stdin);` và `freopen(\"GCDS.OUT\", \"w\", stdout);` vào đầu hàm `main` rồi nộp lại."
     },
     {
       "type": "list",
@@ -62,7 +62,7 @@
       "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_gcds"
     }
   ],
-  "verification": "chua-kiem",
+  "verification": "doi-chieu-trau",
   "prerequisites": [
     "complexity",
     "brute-force",
@@ -97,8 +97,8 @@
         "keyIdea": "Làm đúng theo định nghĩa. Gọi $A$ là giá trị lớn nhất có thể xuất hiện, ở đây $A = 100$. Với mỗi cặp $i < j$, thử mọi $d$ từ 1 đến $\\min(a_i, a_j)$; nếu cả hai số chia hết cho $d$ thì cộng `(a[i] / d) * (a[j] / d)` vào tổng. Sau mỗi cập nhật, gán `a[x] = y` rồi tính lại cả dãy từ đầu. Có $Q + 1$ lần tính, mỗi lần xét không quá 4950 cặp, mỗi cặp thử không quá 100 số $d$: khoảng $5 \\cdot 10^7$ phép, chạy kịp. Về độ lớn: số hạng của ước $d$ bằng $a_i a_j / d^2$, mà $1 + 1/4 + 1/9 + \\ldots < 2$, nên $f(i, j) < 2 \\cdot a_i a_j \\le 2 \\cdot 10^4$. Tổng trên 4950 cặp nhỏ hơn $10^8$, chưa cần lấy dư ở giữa; code vẫn dùng `long long` và lấy dư lúc in cho thống nhất với các subtask sau. Đây cũng là bản trâu để đối chiếu mọi lời giải nhanh hơn.",
         "pitfalls": [
           "Phải in $Q + 1$ dòng. Dòng đầu là giá trị của dãy ban đầu, trước mọi cập nhật. Thiếu dòng này thì mọi dòng sau lệch đi một.",
-          "Cập nhật được giữ lại cho các lần sau. Nếu mỗi lần lại đổi một vị trí trên dãy ban đầu thì dãy $(2, 4)$ với hai cập nhật $a_1 = 4$ rồi $a_2 = 3$ in dòng cuối là 6 thay vì 12.",
-          "Mỗi cặp chỉ tính một lần, với $i < j$. Cho $j$ chạy lại từ đầu dãy thì mỗi cặp bị tính hai lần và có thêm cặp $i = j$: dãy $(2, 4)$ in 46 thay vì 10.",
+          "Cập nhật được giữ lại cho các lần sau. Nếu mỗi lần lại đổi một vị trí trên dãy ban đầu thì dãy $(3, 9)$ với hai cập nhật $a_1 = 9$ rồi $a_2 = 5$ in dòng cuối là 15 thay vì 45.",
+          "Mỗi cặp chỉ tính một lần, với $i < j$. Cho $j$ chạy lại từ đầu dãy thì mỗi cặp bị tính hai lần và có thêm cặp $i = j$: dãy $(3, 9)$ in 161 thay vì 30.",
           "$x$ trong đề tính từ 1 còn mảng trong code tính từ 0, nên phải gán vào `a[x - 1]`."
         ]
       },
@@ -160,7 +160,8 @@
       "targetComplexity": "O((N + Q) \\cdot A)",
       "ladder": {
         "hints": [
-          "$N$ tới $5 \\cdot 10^5$ nên không duyệt từng cặp được. Ngay cả cách chỉ duyệt các cặp chứa $x$ cũng tốn $N$ phép mỗi cập nhật, cả bài $2{,}5 \\cdot 10^{11}$ phép. Nhưng giá trị chỉ có 12 loại. Hai phần tử cùng giá trị thì khi ghép với $a_x$ có gì giống nhau?",
+          "$N$ và $Q$ giờ tới $5 \\cdot 10^5$. Cách chỉ duyệt các cặp chứa $x$ của subtask trước tốn bao nhiêu phép cho một cập nhật, và bao nhiêu phép cho cả bài? So với subtask trước, ràng buộc nào đã nhỏ đi?",
+          "Giá trị chỉ có 12 loại. Hai phần tử cùng giá trị thì khi ghép với $a_x$ có gì giống nhau?",
           "Với mỗi giá trị $u$ từ 1 đến 12, em cần biết đại lượng nào của dãy để tính ngay tổng $f$ giữa $a_x$ và mọi phần tử bằng $u$?",
           "Giá trị $f$ của hai số không quá 12 chỉ có 144 trường hợp. Nên tính chúng vào lúc nào?"
         ],
@@ -177,9 +178,9 @@
         },
         "keyIdea": "Gom các phần tử theo giá trị. Gọi `cnt[u]` là số phần tử đang bằng $u$, và tính sẵn bảng `F[u][v]` là $f$ của hai giá trị $u, v$ với $u, v \\le 12$. Tổng $f$ giữa một phần tử có giá trị $v$ và mọi phần tử đang có trong dãy là tổng của `cnt[u] * F[u][v]` với $u$ từ 1 đến 12; gọi tổng này là `pairsWith(v)`. Thêm một phần tử $v$: cộng `pairsWith(v)` vào `total`, rồi tăng `cnt[v]`. Bỏ một phần tử $v$: giảm `cnt[v]` trước, rồi trừ `pairsWith(v)` khỏi `total`. Dãy ban đầu được dựng bằng cách thêm lần lượt từng phần tử: mỗi cặp $i < j$ được tính đúng một lần, vào lúc thêm $a_j$. Mỗi cập nhật là bỏ giá trị cũ rồi thêm giá trị mới. Mỗi lần thêm hay bỏ tốn 12 phép, cả bài khoảng $(N + 2Q) \\cdot 12 \\approx 1{,}8 \\cdot 10^7$ phép. Giá trị $f$ lớn nhất trong bảng là 210 (hai số 12), nên `cnt[u] * F[u][v]` không quá $1{,}05 \\cdot 10^8$ và tổng 12 số hạng vẫn nằm gọn trong `long long`. Bài đọc và in tới $5 \\cdot 10^5$ dòng nên phải bật nhập xuất nhanh.",
         "pitfalls": [
-          "Khi bỏ một phần tử, phải giảm `cnt` trước rồi mới tính `pairsWith`. Tính trước thì phần tử đó bị ghép với chính nó: dãy $(2, 4)$ với cập nhật $a_1 = 4$ in 16 thay vì 21.",
+          "Khi bỏ một phần tử, phải giảm `cnt` trước rồi mới tính `pairsWith`. Tính trước thì phần tử đó bị ghép với chính nó: dãy $(3, 9)$ với cập nhật $a_1 = 9$ in 81 thay vì 91.",
           "Khi thêm thì ngược lại: tính `pairsWith` trước, tăng `cnt` sau. Tăng trước thì phần tử mới cũng bị ghép với chính nó.",
-          "Để `cin`, `cout` ở chế độ mặc định hoặc xuống dòng bằng `endl` thì riêng việc đọc và in $5 \\cdot 10^5$ dòng đã có thể quá thời gian. Dùng `ios::sync_with_stdio(false)`, `cin.tie(nullptr)` và in `'\\n'`."
+          "Bật nhập xuất nhanh: `ios::sync_with_stdio(false)`, `cin.tie(nullptr)` và xuống dòng bằng `'\\n'` thay cho `endl`. Số đo ở một máy thử, không phải máy chấm, với $N = Q = 5 \\cdot 10^5$: code mẫu chạy khoảng 0,21 giây, còn để `cin`, `cout` ở chế độ mặc định thì mất khoảng 2,2 giây. Giới hạn là 2,5 giây nên bản mặc định có thể quá thời gian."
         ]
       },
       "solution": {
@@ -218,7 +219,8 @@
           "Quên số hạng `cnt[v]` của các phần tử bằng nhau: dãy $(3, 3)$ in 9 thay vì 10.",
           "`sum` phải là `long long`: $5 \\cdot 10^5$ phần tử, mỗi phần tử cỡ $5 \\cdot 10^5$, cho tổng tới $2{,}5 \\cdot 10^{11}$.",
           "Khi bỏ một phần tử, phải trừ nó khỏi `sum` và `cnt` trước rồi mới tính `pairsWith`, giống subtask trước.",
-          "Công thức chỉ đúng khi mọi giá trị là số nguyên tố. Số 1 không phải số nguyên tố: hai số 1 có $f = 1$ nhưng công thức cho 2. Với dãy $(2, 4)$ chương trình in 8 thay vì 10. Đừng dùng lời giải này cho test của subtask khác."
+          "Công thức chỉ đúng khi mọi giá trị là số nguyên tố. Số 1 không phải số nguyên tố: hai số 1 có $f = 1$ nhưng công thức cho 2. Với dãy $(3, 9)$ chương trình in 27 thay vì 30. Đừng dùng lời giải này cho test của subtask khác.",
+          "Đề gốc ghi ràng buộc của subtask này bằng ký hiệu $a_x$ và $y$, giống cách ghi ở hai subtask có giới hạn 100 và 12. Bài hiểu là mọi phần tử của dãy ban đầu và mọi $y$ đều là số nguyên tố. Cách hiểu này dựa trên cách dùng ký hiệu của đề, chưa được xác nhận bằng nộp thử."
         ]
       },
       "solution": {
@@ -254,9 +256,9 @@
           "answer": 0,
           "explain": "Chỉ 6 và 9 chia hết cho 3, góp $6 / 3 = 2$ và $9 / 3 = 3$, nên $S_3 = 5$. Số 4 không chia hết cho 3 nên không góp gì. Đáp án 2 chỉ đếm số phần tử chia hết cho 3. Đáp án 15 cộng chính các phần tử thay vì các thương."
         },
-        "keyIdea": "Cố định một số $d$. Nó là ước chung của $a_i$ và $a_j$ đúng khi cả hai chia hết cho $d$, và khi đó nó góp tích của hai thương $a_i / d$ và $a_j / d$. Với mỗi $d$, gọi $S_d$ là tổng của $a_i / d$ trên các phần tử đang có mà chia hết cho $d$. Khi thêm một phần tử $v$, xét từng ước $d$ của $v$. Phần tử mới ghép với mọi phần tử chia hết cho $d$ và góp tổng cộng $(v / d) \\cdot S_d$. Cộng lượng này vào `total` rồi tăng $S_d$ thêm $v / d$. Khi bỏ thì làm ngược lại: giảm $S_d$ đi $v / d$ trước, rồi trừ $(v / d) \\cdot S_d$. Dãy ban đầu vẫn dựng bằng cách thêm từng phần tử, mỗi cập nhật vẫn là bỏ giá trị cũ rồi thêm giá trị mới. Với số nguyên tố $v$, hai ước là 1 và $v$: $S_1$ chính là `sum` và $S_v$ chính là `cnt[v]`, đúng lời giải subtask trước. Danh sách ước của mọi số tới $A = 5 \\cdot 10^5$ dựng bằng **sàng ước**: với mỗi $d$, thêm $d$ vào danh sách của $d, 2d, 3d, \\ldots$ Tổng độ dài các danh sách khoảng $A \\ln A \\approx 6{,}6 \\cdot 10^6$. Gọi $D$ là số ước nhiều nhất của một số không quá $A$; ở đây $D = 200$, đạt tại số $498960$. Mỗi lần thêm hay bỏ duyệt không quá 200 ước, cả bài không quá $(N + 2Q) \\cdot 200 = 3 \\cdot 10^8$ bước, nên mỗi bước phải thật nhẹ. Có hai mẹo. Danh sách ước xếp tăng dần nên $v / d$ chính là ước ở vị trí đối xứng từ cuối, không cần phép chia. $S_d$ được lưu theo dư cho $10^9 + 7$, nên mỗi tích không quá $5 \\cdot 10^5 \\cdot 10^9 = 5 \\cdot 10^{14}$ và tổng 200 tích không quá $10^{17}$, vừa `long long`; chỉ cần lấy dư một lần sau vòng lặp.",
+        "keyIdea": "Cố định một số $d$. Nó là ước chung của $a_i$ và $a_j$ đúng khi cả hai chia hết cho $d$, và khi đó nó góp tích của hai thương $a_i / d$ và $a_j / d$. Với mỗi $d$, gọi $S_d$ là tổng của $a_i / d$ trên các phần tử đang có mà chia hết cho $d$. Khi thêm một phần tử $v$, xét từng ước $d$ của $v$. Phần tử mới ghép với mọi phần tử chia hết cho $d$ và góp tổng cộng $(v / d) \\cdot S_d$. Cộng lượng này vào `total` rồi tăng $S_d$ thêm $v / d$. Khi bỏ thì làm ngược lại: giảm $S_d$ đi $v / d$ trước, rồi trừ $(v / d) \\cdot S_d$. Dãy ban đầu vẫn dựng bằng cách thêm từng phần tử, mỗi cập nhật vẫn là bỏ giá trị cũ rồi thêm giá trị mới. Với số nguyên tố $v$, hai ước là 1 và $v$: $S_1$ chính là `sum` và $S_v$ chính là `cnt[v]`, đúng lời giải subtask trước. Danh sách ước của mọi số tới $A = 5 \\cdot 10^5$ dựng bằng **sàng ước**: với mỗi $d$, thêm $d$ vào danh sách của $d, 2d, 3d, \\ldots$ Tổng độ dài các danh sách khoảng $6{,}6 \\cdot 10^6$. Code mẫu giữ mỗi danh sách trong một `vector` riêng cho dễ đọc; muốn giảm thời gian chuẩn bị thì đếm số ước của từng số trước rồi xếp mọi danh sách nối tiếp nhau trong một mảng. Gọi $D$ là số ước nhiều nhất của một số không quá $A$; ở đây $D = 200$, đạt tại số $498960$. Mỗi lần thêm hay bỏ duyệt không quá 200 ước, cả bài không quá $(N + 2Q) \\cdot 200 = 3 \\cdot 10^8$ bước, nên mỗi bước phải thật nhẹ. Có hai mẹo. Danh sách ước xếp tăng dần nên $v / d$ chính là ước ở vị trí đối xứng từ cuối, không cần phép chia. $S_d$ được lưu theo dư cho $10^9 + 7$, nên mỗi tích không quá $5 \\cdot 10^5 \\cdot 10^9 = 5 \\cdot 10^{14}$ và tổng 200 tích không quá $10^{17}$, vừa `long long`; chỉ cần lấy dư một lần sau vòng lặp.",
         "pitfalls": [
-          "Khi bỏ một phần tử, phải giảm $S_d$ trước rồi mới nhân. Nhân trước thì phần tử bị ghép với chính nó: dãy $(2, 4)$ với cập nhật $a_1 = 4$ in 16 thay vì 21.",
+          "Khi bỏ một phần tử, phải giảm $S_d$ trước rồi mới nhân. Nhân trước thì phần tử bị ghép với chính nó: dãy $(3, 9)$ với cập nhật $a_1 = 9$ in 81 thay vì 91.",
           "$S_d$ lưu theo dư nên sau khi trừ có thể âm; phải cộng lại `MOD`. Tương tự, `total` sau khi trừ phải được đưa về đoạn từ 0 đến $10^9 + 6$.",
           "Lấy dư bằng `%` cho từng số hạng trong vòng lặp ước làm test xấu nhất tốn thêm cỡ $3 \\cdot 10^8$ phép chia. Cộng dồn cả vòng rồi lấy dư một lần là đủ, vì tổng không quá $10^{17}$.",
           "Tìm ước của từng số bằng cách thử chia tới căn tốn khoảng $5 \\cdot 10^5 \\cdot 707 \\approx 3{,}5 \\cdot 10^8$ phép chia chỉ riêng cho bước chuẩn bị. Sàng ước chỉ tốn khoảng $6{,}6 \\cdot 10^6$ lần thêm vào danh sách."
