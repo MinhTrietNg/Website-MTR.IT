@@ -72,7 +72,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <NavLink
               to="/on-tap"
               className={({ isActive }) =>
-                `layout-nav-link layout-nav-progress${isActive ? ' is-active' : ''}`
+                `layout-nav-link layout-nav-review${isActive ? ' is-active' : ''}`
               }
             >
               Ôn tập
