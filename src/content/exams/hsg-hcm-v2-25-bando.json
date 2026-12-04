@@ -138,6 +138,7 @@
         "diffFrom": "st1",
         "complexity": "O((N + K) \\log N)"
       },
+      "visualization": "exam-bando-dsu",
       "patterns": [
         "mô phỏng",
         "DSU",

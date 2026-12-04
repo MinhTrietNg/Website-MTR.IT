@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import CodeBlock from '@/components/topic/CodeBlock';
 import Breadcrumb from '@/components/ui/Breadcrumb';
@@ -25,8 +25,12 @@ import {
   type ExamSheet,
 } from '@/lib/examSheet';
 import { diffStats, lineDiff } from '@/lib/lineDiff';
+import { hasVisualization } from '@/visualizer/registry';
 import NotFoundPage from './NotFoundPage';
 import './ExamProblemPage.css';
+
+// Trình mô phỏng nạp lười: chỉ tải khi học sinh mở mô phỏng của một subtask.
+const CodeTracePlayer = lazy(() => import('@/visualizer/CodeTracePlayer'));
 
 /** Số thứ tự hiển thị của subtask: bỏ tiền tố nội bộ "st" của id. */
 const subtaskNo = (id: string): string => id.replace(/^st/i, '');
@@ -58,6 +62,46 @@ function findVisualTopic(vizId: string): { href: string; title: string } | null 
     if (t) return { href: `/hoc/${s.id}/${t.id}`, title: t.title };
   }
   return null;
+}
+
+/**
+ * Mô phỏng riêng của bài thi: id có file mô phỏng nhưng không trùng chủ đề nào
+ * (các file `exam-*.ts`). Loại này chạy ngay trong bậc thang thay vì dẫn link.
+ */
+function ownSimId(st: ExamSubtask): string | null {
+  const id = st.visualization;
+  if (!id || findVisualTopic(id) || !hasVisualization(id)) return null;
+  return id;
+}
+
+/** Nút mở mô phỏng bước nhảy ý tưởng của subtask; player chỉ tải khi mở. */
+function IdeaSim({ simId, subtask }: { simId: string; subtask: string }) {
+  const [open, setOpen] = useState(false);
+  const boxId = useId();
+  return (
+    <div className="xp-sim">
+      <button
+        type="button"
+        className="xp-btn xp-btn--ghost xp-btn--fit xp-sim__toggle"
+        aria-expanded={open}
+        aria-controls={boxId}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? 'Ẩn mô phỏng' : 'Xem mô phỏng từng bước'}
+      </button>
+      {open && (
+        <div id={boxId} className="xp-sim__box">
+          <p className="xp-muted xp-sim__note">
+            Mô phỏng chạy ý chính của subtask {subtask} trên dữ liệu nhỏ. Bật “Đoán
+            trước” trong mô phỏng để tự đoán bước kế.
+          </p>
+          <Suspense fallback={<p className="xp-muted">Đang tải mô phỏng…</p>}>
+            <CodeTracePlayer topicId={simId} />
+          </Suspense>
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Số bước của bậc thang: các gợi ý, câu đoán, ý chính, bẫy, lời giải. */
@@ -265,6 +309,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
   const panelId = useId();
   const listId = useId();
   const viz = st.visualization ? findVisualTopic(st.visualization) : null;
+  const simId = ownSimId(st);
   // Câu đoán phải trả lời xong mới mở tiếp.
   const waiting = steps[shown - 1] === 'predict' && picked === undefined;
   const next = steps[shown];
@@ -290,6 +335,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
           <p>
             <InlineText text={st.ladder.keyIdea} />
           </p>
+          {simId && <IdeaSim simId={simId} subtask={subtaskNo(st.id)} />}
         </>
       );
     if (step === 'pitfalls')
@@ -328,7 +374,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
   };
 
   return (
-    <li className={`xp-ladder${open ? ' is-open' : ''}`}>
+    <li className={`xp-ladder${open ? ' is-open' : ''}`} data-subtask={st.id}>
       <h3 className="xp-ladder__head">
         <button
           type="button"
