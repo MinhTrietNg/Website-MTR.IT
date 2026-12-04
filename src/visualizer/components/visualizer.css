@@ -1982,6 +1982,9 @@
    đang chạy dữ liệu riêng (không phải dữ liệu mẫu). */
 .viz-controls__input {
   position: relative;
+  /* Trên điện thoại, tấm nhập mở ra phủ lên chính nút này; vệt sáng khi chạm của trình
+     duyệt vẫn vẽ ở vị trí nút nên hiện đè lên tấm. Nút đã có viền đổi màu khi mở. */
+  -webkit-tap-highlight-color: transparent;
 }
 .viz-controls__input[aria-expanded='true'] {
   border-color: var(--accent);
@@ -2135,7 +2138,10 @@
     box-shadow: var(--shadow);
   }
   /* Tiêu đề dính sát mép trên của tấm (phủ luôn phần đệm), để khi cuộn bảng nhiều ô
-     thì nội dung không lộ ra phía trên tiêu đề. */
+     thì nội dung không lộ ra phía trên tiêu đề.
+     RÀNG BUỘC: ba giá trị var(--space-3) dưới đây phải bằng padding trên của
+     .viz-input (khai ở khối .viz-input phía trên). Đổi padding của tấm thì đổi theo
+     cả top, margin-top và padding-top ở đây, nếu không tiêu đề sẽ lệch hoặc hở. */
   .viz-input__head {
     position: sticky;
     top: calc(-1 * var(--space-3));
@@ -2194,9 +2200,14 @@
   outline-offset: 2px;
 }
 
-/* Màn hẹp: nút "Về mẫu" trên chip đủ vùng bấm 40px. */
+/* Màn hẹp: nút "Về mẫu" trên chip đủ vùng bấm 40px. Huy hiệu bước và chip đã chiếm
+   gần hết bề ngang, nên lời dẫn xuống hẳn dòng dưới thay vì bị ép vào cột hẹp còn lại
+   (bản sao để đo chiều cao cũng theo cùng quy tắc). */
 @container viz (max-width: 639px) {
   .viz-custom-chip__reset {
     min-height: 40px;
+  }
+  .viz-custom-chip ~ p {
+    clear: left;
   }
 }
