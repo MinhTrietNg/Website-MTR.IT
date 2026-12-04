@@ -141,6 +141,10 @@ describe('appliedHours', () => {
     expect(appliedHours(schedule, late, 4)).toBe(3);
   });
 
+  it('số tuần vượt quá lịch thì lấy tuần cuối, không rơi về giờ của hồ sơ', () => {
+    expect(appliedHours(schedule, { index: 9, status: 'sau' }, 4)).toBe(3);
+  });
+
   it('lịch không có tuần nào thì trả giờ của hồ sơ', () => {
     const empty = buildSchedule(scheduleInputFromProfile({ ...PROFILE, weeks: 0 }, TOPICS));
     expect(appliedHours(empty, { index: 1, status: 'truoc' }, 5)).toBe(5);
