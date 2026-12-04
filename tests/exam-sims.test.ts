@@ -357,7 +357,7 @@ describe('Phủ điểm: đường quét khớp cách thử mọi góc', () => {
     const trace = viz?.buildTrace() ?? [];
     const last = trace[trace.length - 1];
     expect(Number(last.variables?.best)).toBe(3);
-    const sample: P[] = [[4, 5], [1, 3], [6, 4], [2, 2], [5, 6], [3, 1]];
+    const sample: P[] = [[6, 5], [3, 3], [8, 4], [4, 2], [7, 6], [5, 1]];
     expect(brute(2, 2, sample)).toBe(3);
     expect(last.description).toContain('không trùng điểm nào');
   });
@@ -365,7 +365,10 @@ describe('Phủ điểm: đường quét khớp cách thử mọi góc', () => {
   it('điểm trùng nhau, điểm nằm trên biên và một điểm duy nhất', () => {
     expect(bestOf(1, 1, [[5, 5]])).toBe(1);
     expect(bestOf(1, 1, [[2, 2], [2, 2], [3, 3], [1, 1]])).toBe(brute(1, 1, [[2, 2], [2, 2], [3, 3], [1, 1]]));
-    expect(bestOf(2, 1, [[1, 1], [3, 2], [3, 1], [6, 2]])).toBe(3);
+    // Bốn điểm vừa khít mảnh 3 × 2, hai điểm nằm đúng trên cạnh trái và cạnh dưới.
+    const edge: P[] = [[2, 5], [5, 7], [5, 5], [9, 4], [4, 6]];
+    expect(brute(3, 2, edge)).toBe(4);
+    expect(bestOf(3, 2, edge)).toBe(4);
   });
 
   it('200 bộ điểm ngẫu nhiên, tọa độ nhỏ để hay trùng và hay chạm biên', () => {

@@ -36,16 +36,19 @@ for (int i = 0; i < n; i++) {            // cạnh phải đi qua hoành độ p
 }
 cout << best << '\\n';`;
 
-/** Mảnh giấy 2 × 2 và sáu điểm: hai nhóm ba điểm nằm chéo nhau. */
+/**
+ * Mảnh giấy 2 × 2 và sáu điểm: hai nhóm ba điểm nằm chéo nhau. Hoành độ bắt đầu từ
+ * 3 để khoảng X - w .. X của dải không ra số âm.
+ */
 const SAMPLE_W = 2;
 const SAMPLE_H = 2;
 const SAMPLE_POINTS: readonly (readonly [number, number])[] = [
-  [4, 5],
-  [1, 3],
-  [6, 4],
-  [2, 2],
-  [5, 6],
-  [3, 1],
+  [6, 5],
+  [3, 3],
+  [8, 4],
+  [4, 2],
+  [7, 6],
+  [5, 1],
 ];
 
 type Pt = readonly [number, number];
@@ -164,8 +167,10 @@ export function traceFor(W: number, H: number, POINTS: readonly Pt[]): TraceStep
           'phía trên tung độ của điểm, không phải phía dưới.',
       );
     } else if (i === 2) {
-      const k = ys.indexOf(y + H <= ys[m - 1] ? ys[b] : ys[a]);
-      const col = ys[k];
+      // Hỏi ô ở đầu trên của đoạn vừa cộng (cột b): ô này luôn nằm trong đoạn của
+      // điểm mới, và ở dữ liệu mẫu là ô được cả ba điểm đầu phủ.
+      const k = b;
+      const col = yTop;
       ask(
         `Thêm điểm (${x}, ${y}). Ô phủ ở cột Y = ${col} thành bao nhiêu?`,
         [String(cov[k] - 1), String(cov[k]), String(cov[k] + 1)],
