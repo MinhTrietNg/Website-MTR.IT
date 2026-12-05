@@ -94,3 +94,29 @@ describe('kho dữ liệu tài khoản giả', () => {
     expect(() => store.deleteData('mock-an')).toThrow(AuthError);
   });
 });
+
+describe('dữ liệu tài khoản hỏng', () => {
+  it('xuất khi dữ liệu đã lưu bị hỏng: báo lỗi, không ra tệp rỗng', () => {
+    const store = createMockAccountDataStore({ storage, now });
+    storage.setItem(MOCK_DATA_PREFIX + 'mock-an', '{hỏng');
+    expect(() => store.exportData('mock-an')).toThrow(AuthError);
+  });
+
+  it('bản ghi thiếu siêu dữ liệu bị coi là hỏng', () => {
+    const bad = { ...SAMPLE, mistakes: { m1: { id: 'm1', updatedAt: 1, data: {} } } };
+    expect(parseAccountData(bad)).toBeNull();
+  });
+
+  it('đọc bộ lưu trữ ném lỗi khi xóa: báo AuthError', () => {
+    const broken: KeyValueStorage = {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    };
+    const store = createMockAccountDataStore({ storage: broken, now });
+    expect(() => store.deleteData('mock-an')).toThrow(AuthError);
+    expect(store.load('mock-an')).toEqual(emptyAccountData());
+  });
+});

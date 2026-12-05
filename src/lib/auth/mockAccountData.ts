@@ -44,8 +44,19 @@ function isStringArray(x: unknown): x is string[] {
   return Array.isArray(x) && x.every((v) => typeof v === 'string');
 }
 
+function isStoredRecord(x: unknown): boolean {
+  return (
+    isRecord(x) &&
+    typeof x.id === 'string' &&
+    typeof x.updatedAt === 'number' &&
+    Number.isFinite(x.updatedAt) &&
+    typeof x.clientId === 'string' &&
+    typeof x.deleted === 'boolean'
+  );
+}
+
 /**
- * Kiểm tra sơ bộ dữ liệu đọc từ bộ lưu trữ.
+ * Kiểm tra dữ liệu đọc từ bộ lưu trữ: khung ngoài và siêu dữ liệu từng bản ghi.
  *
  * Returns
  * -------
@@ -58,6 +69,8 @@ export function parseAccountData(x: unknown): AccountData | null {
   const { progress, mistakes, reviews } = x;
   if (!isRecord(progress) || !isRecord(mistakes) || !isRecord(reviews)) return null;
   if (!Object.values(progress).every(isStringArray)) return null;
+  if (!Object.values(mistakes).every(isStoredRecord)) return null;
+  if (!Object.values(reviews).every(isStoredRecord)) return null;
   return x as unknown as AccountData;
 }
 
@@ -88,18 +101,26 @@ export function createMockAccountDataStore(
   const storage = options.storage ?? defaultStorage();
   const now = options.now ?? (() => new Date());
 
-  const read = (userId: string): AccountData | null => {
+  // `null`: chưa có dữ liệu; `unreadable`: có nhưng hỏng hoặc không đọc được.
+  const read = (userId: string): AccountData | null | 'unreadable' => {
+    let raw: string | null;
     try {
-      const raw = storage.getItem(keyOf(userId));
-      return raw ? parseAccountData(JSON.parse(raw)) : null;
+      raw = storage.getItem(keyOf(userId));
     } catch {
-      return null;
+      return 'unreadable';
+    }
+    if (raw === null) return null;
+    try {
+      return parseAccountData(JSON.parse(raw)) ?? 'unreadable';
+    } catch {
+      return 'unreadable';
     }
   };
 
   return {
     load(userId) {
-      return read(userId) ?? emptyAccountData();
+      const found = read(userId);
+      return found && found !== 'unreadable' ? found : emptyAccountData();
     },
 
     save(userId, data) {
@@ -111,19 +132,28 @@ export function createMockAccountDataStore(
     },
 
     exportData(userId) {
+      const found = read(userId);
+      if (found === 'unreadable') {
+        // Không xuất tệp rỗng thay cho dữ liệu hỏng: người học sẽ tưởng đã đủ.
+        throw new AuthError(
+          'storage-failed',
+          'Dữ liệu tài khoản đã lưu bị hỏng hoặc không đọc được nên chưa xuất được.',
+        );
+      }
       const payload: AccountExport = {
         format: EXPORT_FORMAT,
         version: ACCOUNT_DATA_VERSION,
         userId,
         exportedAt: now().toISOString(),
-        data: read(userId) ?? emptyAccountData(),
+        data: found ?? emptyAccountData(),
       };
       return JSON.stringify(payload, null, 2);
     },
 
     deleteData(userId) {
-      const existed = storage.getItem(keyOf(userId)) !== null;
+      let existed: boolean;
       try {
+        existed = storage.getItem(keyOf(userId)) !== null;
         storage.removeItem(keyOf(userId));
       } catch {
         throw storageFailed();
