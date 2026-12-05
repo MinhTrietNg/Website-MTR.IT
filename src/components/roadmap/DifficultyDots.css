@@ -5,13 +5,17 @@
   flex-shrink: 0;
 }
 
+/* Chấm tắt rỗng, chấm bật tô đặc: phân biệt bằng hình chứ không chỉ bằng sắc màu. */
 .roadmap-dots__dot {
+  box-sizing: border-box;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--viz-default);
+  border: 1px solid var(--border-strong);
+  background: transparent;
 }
 
 .roadmap-dots__dot.is-on {
-  background: var(--viz-active);
+  border-color: var(--warning);
+  background: var(--warning);
 }
