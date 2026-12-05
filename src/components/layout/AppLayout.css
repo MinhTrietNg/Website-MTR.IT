@@ -144,10 +144,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  /* Co được khi header chật (máy tính bảng): tên bài bị cắt bằng dấu ba chấm. */
+  /* Co được khi header chật (máy tính bảng): tên bài bị cắt bằng dấu ba chấm.
+     Màn rộng đủ chỗ cho tên bài dài (khoảng 50 ký tự) trước khi phải cắt;
+     tên đầy đủ vẫn có ở `title` và nhãn truy cập. */
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 320px;
+  max-width: 28rem;
   height: 32px;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
