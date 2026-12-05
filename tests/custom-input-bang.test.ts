@@ -339,7 +339,7 @@ describe('variables-io: tuổi, lớp và số a của em', () => {
     expect(errorOf('variables-io', 'tuoi', '0')).toBe(
       '0 nằm ngoài khoảng cho phép từ 1 đến 120. Vì đây là tuổi của một người.',
     );
-    expect(errorOf('variables-io', 'tuoi', '8.5')).toMatch(/không phải một số nguyên/);
+    expect(errorOf('variables-io', 'tuoi', '8.5')).toMatch(/^"8\.5" là số thực .*chỉ nhận số nguyên/);
     expect(errorOf('variables-io', 'lop', 'AB')).toBe(
       'Cần đúng 1 ký tự; em đang nhập 2 ký tự. Vì biến kiểu char chỉ chứa đúng một ký tự.',
     );
@@ -434,7 +434,7 @@ describe('conditionals: điểm của từng lần chạy', () => {
     );
     // Dấu phẩy ngăn hai điểm, không phải dấu thập phân: "8,5" là hai lần chạy.
     expect(printed(run('conditionals', { d: '8,5' }))).toEqual(['Gioi', 'Trung binh']);
-    expect(errorOf('conditionals', 'd', '8.5')).toMatch(/"8\.5" \(số đầu tiên\) không phải số nguyên/);
+    expect(errorOf('conditionals', 'd', '8.5')).toMatch(/^"8\.5" \(số đầu tiên\) là số thực .*ví dụ 8 hoặc 9\.$/);
   });
 });
 
@@ -514,7 +514,7 @@ describe('loop-patterns: dãy số của em', () => {
     );
     expect(errorOf('loop-patterns', 'a', '5 100')).toMatch(/Số thứ 2 \(100\) nằm ngoài khoảng/);
     expect(errorOf('loop-patterns', 'a', '3 x')).toMatch(/"x" \(số thứ 2\) không phải số nguyên/);
-    expect(errorOf('loop-patterns', 'a', '1.5')).toMatch(/không phải số nguyên/);
+    expect(errorOf('loop-patterns', 'a', '1.5')).toMatch(/^"1\.5" \(số đầu tiên\) là số thực/);
   });
 });
 
