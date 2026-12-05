@@ -126,19 +126,62 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </div>
 
           <nav className="layout-footer-nav" aria-label="Chân trang">
-            <button type="button" className="layout-footer-btn" onClick={goToRoadmap}>
-              Lộ trình
-            </button>
-            <Link to="/tien-do">Tiến độ của tôi</Link>
-            <Link to="/on-tap">Ôn tập</Link>
-            <Link to="/de-thi">Kho đề</Link>
-            <Link to="/so-tay">Sổ tay ăn điểm</Link>
-            <Link to="/lo-trinh">Lộ trình của em</Link>
-            {subjects.map((o) => (
-              <Link key={o.subject.id} to={`/hoc/${o.subject.id}`}>
-                {o.subject.title}
-              </Link>
-            ))}
+            {/* Ba nhóm liên kết: Học (lộ trình, chuyên đề), Luyện, Về trang (văn bản). */}
+            <div className="layout-footer-group layout-footer-group-learn">
+              <p className="layout-footer-heading" id="chan-trang-hoc">
+                Học
+              </p>
+              <ul aria-labelledby="chan-trang-hoc">
+                <li>
+                  <button type="button" className="layout-footer-btn" onClick={goToRoadmap}>
+                    Lộ trình
+                  </button>
+                </li>
+                <li>
+                  <Link to="/lo-trinh">Lộ trình của em</Link>
+                </li>
+                {subjects.map((o) => (
+                  <li key={o.subject.id}>
+                    <Link to={`/hoc/${o.subject.id}`}>{o.subject.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="layout-footer-group">
+              <p className="layout-footer-heading" id="chan-trang-luyen">
+                Luyện
+              </p>
+              <ul aria-labelledby="chan-trang-luyen">
+                <li>
+                  <Link to="/on-tap">Ôn tập</Link>
+                </li>
+                <li>
+                  <Link to="/de-thi">Kho đề</Link>
+                </li>
+                <li>
+                  <Link to="/so-tay">Sổ tay ăn điểm</Link>
+                </li>
+                <li>
+                  <Link to="/tien-do">Tiến độ của tôi</Link>
+                </li>
+              </ul>
+            </div>
+            <div className="layout-footer-group">
+              <p className="layout-footer-heading" id="chan-trang-ve-trang">
+                Về trang
+              </p>
+              <ul aria-labelledby="chan-trang-ve-trang">
+                <li>
+                  <Link to="/chinh-sach-du-lieu">Chính sách dữ liệu</Link>
+                </li>
+                <li>
+                  <Link to="/dieu-khoan">Điều khoản sử dụng</Link>
+                </li>
+                <li>
+                  <Link to="/phu-huynh">Dành cho phụ huynh</Link>
+                </li>
+              </ul>
+            </div>
           </nav>
         </div>
       </footer>

@@ -87,7 +87,7 @@ function dataOf(input?: VizInputValues) {
 }
 
 // Tầng sát nhau hơn để cây thấp, vẽ to hơn trong cảnh kép (cây + mảng).
-const LEVEL_Y = [8, 23, 38, 53];
+const LEVEL_Y = [6, 15, 24, 33];
 
 /**
  * Hình cây của mảng n phần tử (n ≤ 8 nên id nút ≤ 15 và cây có tối đa 4 tầng):
