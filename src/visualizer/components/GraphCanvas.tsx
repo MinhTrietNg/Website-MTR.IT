@@ -29,8 +29,8 @@ const BADGE_PX_MIN = 11;
 export const BADGE_GROW_MAX = 1.8;
 /** Bán kính vòng ngoài trừ bán kính đỉnh: khe 4/26 R cộng nửa nét 3/26 R. */
 const RING_OFF = R * (5.5 / 26);
-/** Đệm quanh hộp bao đỉnh + nhãn (bản mẫu: 14/26 bán kính). */
-const VIEW_PAD = R * (14 / 26);
+/** Đệm quanh hộp bao đỉnh + nhãn (8/26 bán kính: vẫn trùm nét vòng ngoài). */
+const VIEW_PAD = R * (8 / 26);
 
 const NODE_TEXT: Record<NodeState, string> = {
   default: 'chưa xét',
@@ -212,7 +212,9 @@ export function canvasLayout(graph: VizGraph, allBadges: Record<string, number>,
       for (const p of placed) score += overlap(box, p) * 8;
       for (const p of badgeBoxes.values()) score += overlap(box, p) * 8;
       score += edgeHits(box, geoms) * 0.6;
-      const yMax = k === STAGGER ? maxY + 2 * h : maxY;
+      // Hàng ngay dưới đỉnh được phép tràn lề như hàng so le, để nhãn lá ưu tiên
+      // hàng thứ nhất và chỉ nhãn chồng mới xuống hàng thứ hai.
+      const yMax = k === STAGGER || k === 5 ? maxY + 2 * h : maxY;
       if (x < minX || x + w > maxX || y < minY || y + h > yMax) score += 50;
       if (score < bestScore) {
         bestScore = score;
