@@ -411,7 +411,12 @@ function SubtaskLadder({
           </p>
         )}
         <label className="xp-check">
-          <input type="checkbox" checked={solved} onChange={onSolved} />
+          <input
+            type="checkbox"
+            checked={solved}
+            onChange={onSolved}
+            aria-label={`Em đã tự làm được subtask này (Subtask ${subtaskNo(st.id)})`}
+          />
           <span>Em đã tự làm được subtask này</span>
         </label>
       </>
@@ -599,6 +604,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
               <input
                 type="checkbox"
                 checked={sheet.estimate.includes(st.id)}
+                aria-label={`Subtask ${subtaskNo(st.id)} (${st.points} điểm)`}
                 onChange={() =>
                   setSheet((s) => ({ ...s, estimate: toggleId(s.estimate, st.id) }))
                 }

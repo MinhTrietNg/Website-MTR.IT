@@ -39,6 +39,31 @@ describe('parseInline', () => {
       { kind: 'text', text: 'Thời hạn: [cần rà pháp lý].' },
     ]);
   });
+
+  it('giữ liên kết http, https, mailto, neo # và đường dẫn tương đối', () => {
+    for (const href of [
+      'http://a.vn',
+      'https://a.vn/x',
+      'mailto:a@b.vn',
+      '#muc-1',
+      '/de-thi',
+      'phu-huynh',
+    ]) {
+      expect(parseInline(`[x](${href})`)).toEqual([
+        { kind: 'link', href, children: [{ kind: 'text', text: 'x' }] },
+      ]);
+    }
+  });
+
+  it('giao thức khác và đường dẫn // hiện thành chữ thường', () => {
+    for (const href of ['javascript:alert`1`', 'JavaScript:x', 'data:text/html,x', '//a.vn']) {
+      expect(parseInline(`a [bấm **đây**](${href}) b`)).toEqual([
+        { kind: 'text', text: 'a bấm ' },
+        { kind: 'strong', children: [{ kind: 'text', text: 'đây' }] },
+        { kind: 'text', text: ' b' },
+      ]);
+    }
+  });
 });
 
 describe('parseMarkdown', () => {

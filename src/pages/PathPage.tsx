@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link } from 'react-router-dom';
+import { useNextStudy } from '@/components/layout/nextStudy';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import InlineText from '@/components/topic/InlineText';
 import { subjects } from '@/content/subjects';
@@ -23,7 +24,6 @@ import {
   buildDiagnostic,
   clearProfile,
   getDiagnosticQuestions,
-  nextTopic,
   profileToForm,
   readProfile,
   scoreDiagnostic,
@@ -196,6 +196,7 @@ function StageDetails({
             <input
               type="checkbox"
               checked={known.includes(t.key)}
+              aria-label={t.title}
               onChange={(e) => onChange([t.key], e.target.checked)}
             />
             <span>{t.title}</span>
@@ -677,6 +678,7 @@ function ResultStep({
                           <input
                             type="checkbox"
                             checked={known.includes(k)}
+                            aria-label={topicTitle(k)}
                             onChange={(e) => onToggle(k, e.target.checked)}
                           />
                           <span>{topicTitle(k)}</span>
@@ -726,7 +728,7 @@ function SavedProfile({
   const confirmRef = useRef<HTMLParagraphElement>(null);
   const d = profile.diagnostic;
   const date = d ? formatDate(d.at) : '';
-  const next = useMemo(() => nextTopic(profile), [profile]);
+  const next = useNextStudy(profile);
 
   useEffect(() => {
     if (confirming) confirmRef.current?.focus();
@@ -744,7 +746,7 @@ function SavedProfile({
       )}
       <div className="lp-row">
         {next ? (
-          <Link to={`/hoc/${next.subjectId}/${next.topicId}`} className="lp-btn">
+          <Link to={next.href} className="lp-btn">
             Học tiếp: {next.title}
           </Link>
         ) : (
