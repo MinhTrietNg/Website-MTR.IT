@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAllProgress } from '@/lib/progress';
 import { orderedSubjects, TRACKS } from '@/lib/taxonomy';
+import { Reveal } from '@/components/ui/Reveal';
 import SubjectIcon from './SubjectIcon';
 import './SubjectGrid.css';
 
@@ -47,7 +48,7 @@ export default function SubjectGrid() {
           </>
         );
         return (
-          <li key={s.id}>
+          <Reveal as="li" key={s.id} delay={(i % 4) as 0 | 1 | 2 | 3}>
             {o.open ? (
               <Link to={`/hoc/${s.id}`} className="subject-card">
                 {body}
@@ -55,7 +56,7 @@ export default function SubjectGrid() {
             ) : (
               <div className="subject-card is-soon">{body}</div>
             )}
-          </li>
+          </Reveal>
         );
       })}
     </ul>

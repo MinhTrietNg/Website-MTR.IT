@@ -30,6 +30,10 @@ export default function TopicHeader({
   simHref,
 }: TopicHeaderProps) {
   const relevance = RELEVANCE_LABEL[meta.hsgRelevance];
+  // Tách phần viết tắt cuối tên, ví dụ "Cây phân đoạn (Segment Tree)".
+  const abbrMatch = /^(.*\S)\s*(\([^()]+\))$/.exec(meta.title);
+  const titleMain = abbrMatch ? abbrMatch[1] : meta.title;
+  const titleAbbr = abbrMatch ? abbrMatch[2] : null;
   return (
     <header className="topic-head">
       <div className="topic-head__top">
@@ -40,7 +44,8 @@ export default function TopicHeader({
             { label: meta.title },
           ]}
         />
-        <ul className="topic-head__meta" aria-label="Thông tin chủ đề">
+      </div>
+      <ul className="topic-head__meta topic-head__meta--row" aria-label="Thông tin chủ đề">
           <li title="Kỳ thi thấp nhất cần chủ đề này">
             <span className="topic-head__k">Mức thi</span>
             <LevelBadge topic={meta} />
@@ -70,10 +75,22 @@ export default function TopicHeader({
             </li>
           )}
         </ul>
-      </div>
 
       <div className="topic-head__title-row">
-        <h1 className="topic-head__title">{meta.title}</h1>
+        <h1 className="topic-head__title">
+          {titleMain}
+          {titleAbbr && <span className="topic-head__abbr"> {titleAbbr}</span>}
+        </h1>
+      </div>
+
+      {meta.summary && (
+        // Hiện đủ, không cắt dòng: điện thoại không có tooltip để đọc phần bị cắt.
+        <p className="topic-head__summary">
+          <InlineText text={meta.summary} />
+        </p>
+      )}
+
+      <div className="topic-head__actions">
         {simHref && (
           <Link to={simHref} className="topic-head__sim">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -93,13 +110,6 @@ export default function TopicHeader({
           <span className="topic-head__done-text">{done ? 'Đã học' : 'Đánh dấu đã học'}</span>
         </button>
       </div>
-
-      {meta.summary && (
-        // Hiện đủ, không cắt dòng: điện thoại không có tooltip để đọc phần bị cắt.
-        <p className="topic-head__summary">
-          <InlineText text={meta.summary} />
-        </p>
-      )}
     </header>
   );
 }

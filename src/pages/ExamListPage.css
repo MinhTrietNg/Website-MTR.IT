@@ -170,3 +170,55 @@
     font-size: var(--fs-2xl);
   }
 }
+
+/* Giữ chỗ hàng chip bằng đúng chiều cao một chip. */
+.xl-chips {
+  min-height: var(--btn-h);
+}
+
+.xl-card--error {
+  border-style: dashed;
+  align-items: flex-start;
+}
+
+.xl-card__error {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Thanh subtask: mỗi đoạn là một subtask. */
+.xl-card__bar {
+  display: flex;
+  gap: 2px;
+  height: 3px;
+}
+
+.xl-card__bar > span {
+  flex: 1;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+/* "Làm bài" là hành động chính; nhãn xác minh lùi thành chữ phụ. */
+.xl-card__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.xl-card__foot .xp-tag--verify {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}

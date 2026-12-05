@@ -96,3 +96,41 @@
     transform: none;
   }
 }
+
+/* Vòng hai: ba hàng gọn (số, tên + mô tả, mũi tên ↗). */
+.exam-paths {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.exam-path__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'no name arrow'
+    'no desc arrow';
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+}
+
+.exam-path__no {
+  grid-area: no;
+}
+
+.exam-path__name {
+  grid-area: name;
+  margin: 0;
+}
+
+.exam-path__desc {
+  grid-area: desc;
+  margin: 0;
+}
+
+.exam-path__arrow {
+  grid-area: arrow;
+  color: var(--accent);
+}

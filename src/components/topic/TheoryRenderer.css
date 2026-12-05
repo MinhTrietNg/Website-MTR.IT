@@ -301,3 +301,8 @@
 .topic-table__table tr.is-row td.is-col {
   background: var(--accent-soft);
 }
+
+/* Tiêu đề mục trong bài: bỏ vạch dọc màu nhấn, giữ khoảng cách sẵn có. */
+.topic-section__title::before {
+  content: none;
+}

@@ -10,6 +10,7 @@ import {
   writeProfile,
   type LearnerProfile,
 } from '@/lib/learnerProfile';
+import { Reveal } from '@/components/ui/Reveal';
 import { useAllProgress } from '@/lib/progress';
 import {
   DROP_REASON_LABEL,
@@ -554,8 +555,8 @@ export default function PathSchedule({
       <ol className="ps-weeks" aria-label="Các tuần">
         {schedule.weeks
           .filter((w) => w !== nowWeek)
-          .map((w) => (
-            <li key={w.index}>
+          .map((w, i) => (
+            <Reveal as="li" key={w.index} delay={(i % 4) as 0 | 1 | 2 | 3}>
               <WeekDetails
                 week={w}
                 isNow={false}
@@ -564,7 +565,7 @@ export default function PathSchedule({
                 why={why.get(w.index)}
                 exams={unlocks.byWeek.get(w.index)}
               />
-            </li>
+            </Reveal>
           ))}
       </ol>
 

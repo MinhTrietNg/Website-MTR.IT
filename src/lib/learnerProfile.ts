@@ -51,7 +51,7 @@ export const MAX_LEVEL = 5;
 export const EXAM_LABEL: Record<ExamTarget, string> = {
   hsg9: 'HSG lớp 9',
   hsg12: 'HSG THPT',
-  voi: 'VOI (HSG Quốc gia)',
+  voi: 'HSG Quốc gia (VOI)',
 };
 
 export const PACE_LABEL: Record<Pace, string> = {

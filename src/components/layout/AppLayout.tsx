@@ -1,5 +1,6 @@
-import { lazy, Suspense, useMemo, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { ScrollProgress } from '@/components/ui/ScrollProgress';
 import { ACCOUNTS_ENABLED } from '@/lib/auth/flag';
 import { useGoToRoadmap } from '@/lib/navigation';
 import { useScrollManager } from '@/lib/scroll';
@@ -21,6 +22,18 @@ function PlayIcon() {
   );
 }
 
+/** `true` khi trang đã cuộn quá ngưỡng nhỏ; listener passive, chỉ đổi state khi qua ngưỡng. */
+function useScrolled(threshold = 8): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > threshold);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [threshold]);
+  return scrolled;
+}
+
 export default function AppLayout({ children }: { children: ReactNode }) {
   const year = new Date().getFullYear();
   useScrollManager();
@@ -28,9 +41,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const resume = useNextStudy();
   const resumeLabel = resume?.kind === 'resume' ? 'Học tiếp' : 'Bắt đầu';
   const subjects = useMemo(() => orderedSubjects().filter((o) => o.open), []);
+  const scrolled = useScrolled();
 
   return (
     <div className="layout-root">
+      <ScrollProgress />
       <a className="layout-skip" href="#noi-dung" onClick={(e) => {
         // HashRouter: không đổi hash, chỉ chuyển focus vào nội dung.
         e.preventDefault();
@@ -38,7 +53,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       }}>
         Bỏ qua điều hướng
       </a>
-      <header className="layout-header">
+      <header className={`layout-header${scrolled ? ' is-scrolled' : ''}`}>
         <div className="container layout-header-inner">
           <Link to="/" className="layout-logo" aria-label="MTR.IT - Trang chủ">
             <span className="layout-logo-mark" aria-hidden="true">
@@ -110,7 +125,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               <PlayIcon />
               <span className="layout-resume-text" aria-hidden="true">
                 {resumeLabel}
-                <span className="layout-resume-name">: {resume.title}</span>
               </span>
               {/* Màn rất hẹp: chỉ còn chữ ngắn "Học" cạnh biểu tượng. */}
               <span className="layout-resume-short" aria-hidden="true">

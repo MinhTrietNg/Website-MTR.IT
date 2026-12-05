@@ -34,6 +34,27 @@ function serviceWorkerManifest(): Plugin {
 }
 
 /**
+ * CSS của @fontsource khai báo mỗi subset hai định dạng (woff2 + woff) và kèm cả
+ * subset cyrillic, greek. Trang chỉ cần chữ Việt và Latin, mọi trình duyệt đích đọc
+ * woff2, nên bỏ url(...woff) và các khối @font-face cyrillic/greek: bản build và
+ * danh sách nạp trước của service worker không còn các file thừa đó.
+ */
+function fontsourceWoff2Only(): Plugin {
+  return {
+    name: 'mtr-fontsource-woff2-only',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/[\\/]@fontsource(?:-variable)?[\\/][^?]*\.css(\?|$)/.test(id)) return undefined;
+      const out = code
+        .replace(/\/\*[^*]*\*\/\s*@font-face\s*\{[^}]*-(?:cyrillic|greek)[^}]*\}/g, '')
+        .replace(/@font-face\s*\{[^}]*-(?:cyrillic|greek)(?:-ext)?-[^}]*\}/g, '')
+        .replace(/,\s*url\([^)]*\.woff\)\s*format\(['"]woff['"]\)/g, '');
+      return { code: out, map: null };
+    },
+  };
+}
+
+/**
  * CSS của KaTeX khai báo mỗi font ba định dạng (woff2, woff, ttf). Mọi trình duyệt
  * đích đều đọc woff2, nên bỏ hai định dạng còn lại: bản build chỉ chép 20 file
  * woff2 thay vì 60 file, và service worker không phải nạp trước phần thừa.
@@ -114,6 +135,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     accountPagesOff(accountsFlagOn(mode)),
     katexWoff2Only(),
+    fontsourceWoff2Only(),
     react(),
     serviceWorkerManifest(),
   ],

@@ -206,3 +206,32 @@
     white-space: nowrap;
   }
 }
+
+/* Chip meta riêng một dòng trên H1; nút hành động nằm dưới mô tả. */
+.topic-head__meta--row {
+  font-size: var(--fs-xs);
+  line-height: 20px;
+}
+
+.topic-head__title {
+  font-size: var(--fs-2xl);
+}
+
+.topic-head__abbr {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.topic-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 767px) {
+  .topic-head__title {
+    font-size: var(--fs-xl);
+  }
+}

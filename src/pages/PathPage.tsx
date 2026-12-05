@@ -292,7 +292,7 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
                 aria-describedby={describedBy('exam')}
                 onChange={() => onChange({ exam: ex })}
               />
-              <span>{SEG_LABEL[ex]}</span>
+              <span>{EXAM_LABEL[ex]}</span>
             </label>
           ))}
         </div>
@@ -845,13 +845,6 @@ function SavedProfile({
   );
 }
 
-/** Nhãn ngắn trên bộ chọn kỳ thi dạng phân đoạn. */
-const SEG_LABEL: Record<(typeof EXAMS)[number], string> = {
-  hsg9: 'HSG lớp 9',
-  hsg12: 'HSG THPT',
-  voi: 'HSG Quốc gia (VOI)',
-};
-
 // ---------- Trang ----------
 
 const STEP_TITLE: Record<Step, string> = {
@@ -965,9 +958,9 @@ export default function PathPage() {
   return (
     <div className={flow ? 'container lp' : 'container lp lp--wide'}>
       <header className="lp-head">
-        <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Lộ trình học' }]} />
+        <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Lộ trình' }]} />
         <span className="lp-eyebrow rise">Lộ trình theo kỳ thi</span>
-        <h1 className="lp-title rise d1">Lộ trình học</h1>
+        <h1 className="lp-title rise d1">Lộ trình</h1>
         <p className="lp-lead rise d2">
           Chọn kỳ thi sẽ dự, trả lời vài câu về quỹ thời gian rồi làm bài chẩn đoán mười
           câu để xếp thứ tự chuyên đề và lịch học từng tuần. Hồ sơ chỉ lưu trong trình
