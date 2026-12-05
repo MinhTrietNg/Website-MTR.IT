@@ -311,14 +311,28 @@ function plan(input: ScheduleInput, capacities: number[], firstIndex: number): S
     if (total <= capacity + EPS) break;
     dropWithDependents(n, 'thieu-thoi-gian');
   }
-  // Còn giờ trống thì nhận lại chủ đề đã bỏ (theo thứ tự topo) nếu vừa.
-  for (const n of topo) {
-    if (kept.has(n.key)) continue;
-    if (!n.prereqs.every((p) => kept.has(p))) continue;
-    if (total + n.hours > capacity + EPS) continue;
-    kept.add(n.key);
-    reason.delete(n.key);
-    total = round(total + n.hours);
+  // Còn giờ trống thì nhận lại chủ đề đã bỏ nếu vừa, từng mức ưu tiên một (trong
+  // cùng mức theo thứ tự topo). Mức nào còn chủ đề bị bỏ thì dừng: giờ dư để
+  // trống cho ôn lại, không nhường cho chủ đề mức thấp hơn (vd. "Nên học" khi
+  // còn chủ đề "Phải nắm" chưa xếp). Tiên quyết có thứ hạng không thấp hơn chủ
+  // đề cần nó nên đã được xét trước.
+  const ranks = [...new Set(topo.map((n) => n.rank))].sort((a, b) => a - b);
+  for (const r of ranks) {
+    let complete = true;
+    for (const n of topo) {
+      if (n.rank !== r || kept.has(n.key)) continue;
+      if (
+        !n.prereqs.every((p) => kept.has(p)) ||
+        total + n.hours > capacity + EPS
+      ) {
+        complete = false;
+        continue;
+      }
+      kept.add(n.key);
+      reason.delete(n.key);
+      total = round(total + n.hours);
+    }
+    if (!complete) break;
   }
 
   // 5. Xếp tuần tự vào các tuần, chia chủ đề dài qua nhiều tuần.
