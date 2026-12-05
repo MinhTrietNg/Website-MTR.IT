@@ -166,22 +166,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </li>
               </ul>
             </div>
-            <div className="layout-footer-group">
-              <p className="layout-footer-heading" id="chan-trang-ve-trang">
-                Về trang
-              </p>
-              <ul aria-labelledby="chan-trang-ve-trang">
-                <li>
-                  <Link to="/chinh-sach-du-lieu">Chính sách dữ liệu</Link>
-                </li>
-                <li>
-                  <Link to="/dieu-khoan">Điều khoản sử dụng</Link>
-                </li>
-                <li>
-                  <Link to="/phu-huynh">Dành cho phụ huynh</Link>
-                </li>
-              </ul>
-            </div>
+            {/* Ba trang văn bản (chính sách dữ liệu, điều khoản, phụ huynh) còn là bản nháp
+                chưa rà pháp lý: route vẫn có nhưng chưa đặt liên kết ở đây. */}
           </nav>
         </div>
       </footer>
