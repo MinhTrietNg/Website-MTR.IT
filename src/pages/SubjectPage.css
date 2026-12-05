@@ -136,10 +136,10 @@
   gap: 2px;
   min-width: 0;
   max-width: 320px;
-  min-height: var(--hit-min);
+  min-height: var(--btn-h);
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--accent-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-btn);
   background: var(--accent-soft);
   color: var(--text);
   transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
@@ -382,7 +382,7 @@
   margin: var(--space-8) auto;
   padding: var(--space-6);
   border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--bg-elevated);
   text-align: center;
 }

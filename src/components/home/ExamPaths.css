@@ -1,74 +1,98 @@
+/* Ba thẻ lộ trình: số thứ tự lớn, tên kỳ thi, mô tả, mũi tên. */
 .exam-paths {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-5);
   margin: var(--space-5) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .exam-path {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--border);
+  display: flex;
+  min-width: 0;
 }
 
-.exam-path:first-child {
-  border-top: 0;
-  padding-top: 0;
+.exam-path__card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--card-pad);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.exam-path__card:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .exam-path__card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .exam-path__card:hover .exam-path__arrow {
+    transform: translateX(4px);
+  }
 }
 
 .exam-path__no {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--surface-1);
-  color: var(--text-muted);
-  font: 600 var(--fs-xs) var(--font-mono);
-}
-
-.exam-path:first-child .exam-path__no {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-on);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .exam-path__name {
-  margin: 0;
-  font-size: var(--fs-base);
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
   font-weight: 600;
 }
 
 .exam-path__desc {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
 
 .exam-path__go {
-  height: var(--hit-min);
-  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  margin-top: auto;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 600;
 }
 
-.exam-path__go-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.exam-path__arrow {
+  display: inline-block;
+  transition: transform var(--dur) var(--ease);
 }
 
-@media (max-width: 767px) {
-  .exam-path {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: var(--space-3);
+@media (prefers-reduced-motion: reduce) {
+  .exam-path__card,
+  .exam-path__arrow {
+    transition: none;
   }
 
-  .exam-path__go {
-    grid-column: 1 / -1;
-    width: 100%;
+  .exam-path__card:hover,
+  .exam-path__card:hover .exam-path__arrow {
+    transform: none;
   }
 }

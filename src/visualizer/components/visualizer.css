@@ -16,8 +16,11 @@
   --viz-strip-h: var(--sim-strip-h, 132px);
   /* Thanh tab "Dữ liệu | Code": nút 40px (vùng bấm tối thiểu) + đệm 2px + viền 1px. */
   --viz-tabs-h: 46px;
-  /* Vùng bấm tối thiểu 40x40. */
-  --viz-btn: 40px;
+  /* Vùng bấm tối thiểu 44x44. */
+  --viz-btn: var(--hit-min, 44px);
+  /* Bo góc thẻ ngoài và thẻ con/nút lấy từ token. */
+  --viz-radius-card: var(--radius-card);
+  --viz-radius-in: var(--radius-btn);
   --viz-min-h: 520px;
   --viz-step-fs: var(--fs-sm);
   --viz-step-lh: 20px;
@@ -34,7 +37,7 @@
   padding: var(--viz-gap);
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--viz-radius-card);
   color: var(--text);
   font-family: var(--font-sans);
   outline: none;
@@ -60,8 +63,8 @@
     --sim-step-h-wide: 82px;
     --viz-dock-h: 48px;
     --viz-strip-h: 112px;
-    /* Nút vẫn đủ 40px: thanh dock 48px (trong 46px) chứa vừa, bù chiều ngang bằng gap nhỏ. */
-    --viz-btn: 40px;
+    /* Nút 44px: thanh dock 48px (trong 46px) chứa vừa, bù chiều ngang bằng gap nhỏ. */
+    --viz-btn: var(--hit-min, 44px);
     --viz-min-h: 440px;
     --viz-step-fs: 13px;
     --viz-step-lh: 18px;
@@ -254,7 +257,7 @@
   overflow: hidden;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--viz-radius-in);
 }
 .viz-player__desc {
   grid-area: desc;
@@ -266,10 +269,11 @@
   padding: var(--space-2) var(--space-3);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-strong);
+  /* Thẻ chìm: nền lõm hơn khung, viền mảnh. */
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: var(--viz-radius-in);
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -328,7 +332,8 @@
   margin: 0;
   font-size: var(--viz-step-fs);
   line-height: var(--viz-step-lh);
-  animation: viz-fade var(--dur-fast) var(--ease);
+  /* Trang học phải yên: chữ cần đọc không có hiệu ứng xuất hiện. */
+  animation: none;
 }
 @keyframes viz-fade {
   from {
@@ -531,9 +536,9 @@
   flex: 1;
   min-height: 0;
   min-width: 0;
-  background: var(--bg);
+  background: var(--code-bg, var(--bg));
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--viz-radius-in);
   overflow: hidden;
 }
 .viz-code__head {
@@ -545,6 +550,7 @@
   height: var(--viz-legend-h);
   padding: 0 var(--space-3);
   border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
@@ -580,8 +586,8 @@
     border-color var(--dur) var(--ease);
 }
 .viz-code__line--active {
-  background: color-mix(in srgb, var(--viz-active) 18%, transparent);
-  border-left-color: var(--viz-active-line, var(--viz-active));
+  background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, transparent));
+  border-left-color: var(--accent);
 }
 .viz-code__num {
   flex: none;
@@ -592,7 +598,7 @@
   user-select: none;
 }
 .viz-code__line--active .viz-code__num {
-  color: var(--viz-active-line, var(--viz-active));
+  color: var(--accent);
   font-weight: 700;
 }
 /* Xuống dòng mềm với thụt treo 2ch so với mã. */
@@ -1237,7 +1243,7 @@
   overflow-x: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--viz-radius-in);
   padding: var(--space-2) var(--space-3);
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
@@ -1438,7 +1444,7 @@
   padding: 0 var(--space-3);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--viz-radius-in);
   min-width: 0;
 }
 .viz-controls__buttons,
@@ -1460,7 +1466,7 @@
   min-width: var(--viz-btn);
   height: var(--viz-btn);
   padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--viz-radius-in);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
@@ -1468,9 +1474,10 @@
   font-size: var(--fs-sm);
   cursor: pointer;
   transition:
-    background-color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    transform var(--dur-fast) var(--ease);
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 .viz-btn--icon {
   width: var(--viz-btn);
@@ -1498,20 +1505,21 @@
 }
 .viz-btn--primary {
   width: 112px;
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--btn-primary, var(--accent));
+  border-color: var(--btn-primary, var(--accent));
   color: var(--accent-contrast);
   font-weight: 700;
 }
 .viz-btn--primary:hover:not(:disabled) {
-  background: var(--accent-strong);
+  background: var(--btn-primary-hover, var(--accent-strong));
+  border-color: var(--btn-primary-hover, var(--accent-strong));
 }
 .viz-seek {
   --pct: 0%;
   flex: 1 1 120px;
   min-width: 80px;
-  /* Hộp cao 40px là vùng bấm; rãnh và nút kéo vẽ mảnh ở giữa như cũ. */
-  height: 40px;
+  /* Hộp cao bằng nút là vùng bấm; rãnh và nút kéo vẽ mảnh ở giữa như cũ. */
+  height: var(--viz-btn);
   margin: 0;
   background: transparent;
   cursor: pointer;

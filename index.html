@@ -8,8 +8,8 @@
       name="description"
       content="MTR.IT - học thuật toán bằng hình ảnh: lộ trình, mô phỏng code từng bước và bài tập luyện thi HSG Tin học."
     />
-    <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#10141a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f5f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1217" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <!-- Đặt chế độ sáng/tối trước khi vẽ để không nháy; khóa và logic khớp src/lib/theme.ts -->
     <script>
@@ -25,7 +25,7 @@
         document.documentElement.setAttribute('data-theme', r);
         if (c === 'light' || c === 'dark') {
           var m = document.querySelectorAll('meta[name="theme-color"]');
-          for (var i = 0; i < m.length; i++) m[i].setAttribute('content', dark ? '#10141a' : '#f4f6f8');
+          for (var i = 0; i < m.length; i++) m[i].setAttribute('content', dark ? '#0e1217' : '#f4f5f2');
         }
       })();
     </script>
@@ -48,13 +48,13 @@
       html,
       body {
         margin: 0;
-        background: #f4f6f8;
-        color: #182030;
+        background: #f4f5f2;
+        color: #1b212a;
       }
       html[data-theme='dark'],
       html[data-theme='dark'] body {
-        background: #10141a;
-        color: #e3e7ee;
+        background: #0e1217;
+        color: #e7ebf0;
       }
       #root:empty::before {
         content: 'MTR.IT';
@@ -64,11 +64,11 @@
         place-items: center;
         font: 700 1.25rem/1 system-ui, 'Segoe UI', Roboto, sans-serif;
         letter-spacing: 0.08em;
-        color: #1d6b70;
+        color: #17736b;
         opacity: 0.6;
       }
       html[data-theme='dark'] #root:empty::before {
-        color: #64b4ac;
+        color: #74d4c5;
       }
     </style>
   </head>

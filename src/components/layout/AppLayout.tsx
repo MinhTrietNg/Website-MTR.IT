@@ -62,17 +62,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 goToRoadmap();
               }}
             >
-              Lộ trình học
+              Lộ trình
             </Link>
             <SubjectMenu />
-            {/* NavLink tự gắn aria-current="page" khi đang ở /tien-do. */}
+            {/* NavLink tự gắn aria-current="page" khi đang ở đúng trang. */}
             <NavLink
-              to="/tien-do"
+              to="/de-thi"
               className={({ isActive }) =>
-                `layout-nav-link layout-nav-progress${isActive ? ' is-active' : ''}`
+                `layout-nav-link layout-nav-exams${isActive ? ' is-active' : ''}`
               }
             >
-              Tiến độ
+              Kho đề
             </NavLink>
             <NavLink
               to="/on-tap"
@@ -81,6 +81,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               }
             >
               Ôn tập
+            </NavLink>
+            <NavLink
+              to="/tien-do"
+              className={({ isActive }) =>
+                `layout-nav-link layout-nav-progress${isActive ? ' is-active' : ''}`
+              }
+            >
+              Tiến độ
             </NavLink>
           </nav>
 
@@ -124,7 +132,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               MTR<span className="layout-logo-dot">.</span>IT
             </span>
             <p className="layout-footer-note">
-              Học thuật toán trực quan, từ C++ cơ bản tới kỳ thi HSG Quốc gia.
+              Thuật toán và C++ cho học sinh chuyên Tin.
               <span className="layout-footer-meta"> © {year}</span>
             </p>
           </div>
@@ -142,7 +150,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                   </button>
                 </li>
                 <li>
-                  <Link to="/lo-trinh">Lộ trình của em</Link>
+                  <Link to="/lo-trinh">Lộ trình cá nhân</Link>
                 </li>
                 {subjects.map((o) => (
                   <li key={o.subject.id}>
@@ -166,7 +174,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                   <Link to="/so-tay">Sổ tay ăn điểm</Link>
                 </li>
                 <li>
-                  <Link to="/tien-do">Tiến độ của em</Link>
+                  <Link to="/tien-do">Tiến độ</Link>
                 </li>
               </ul>
             </div>

@@ -11,7 +11,7 @@
 
   margin: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--code-bg);
   overflow: hidden;
 }

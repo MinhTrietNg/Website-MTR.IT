@@ -48,9 +48,9 @@
 }
 
 .xp-card {
-  padding: var(--space-5);
+  padding: var(--card-pad);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 
@@ -328,10 +328,10 @@
   justify-content: space-between;
   gap: var(--space-2);
   width: 100%;
-  min-height: var(--hit-min);
+  min-height: var(--btn-h);
   padding: var(--space-3) var(--space-4);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -522,10 +522,10 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: var(--hit-min);
+  min-height: var(--btn-h);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -646,7 +646,7 @@
 .xp-compare {
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--accent);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--accent-soft);
   color: var(--text);
   font-size: var(--fs-md);
@@ -663,10 +663,10 @@
 .xp-list a {
   display: flex;
   align-items: center;
-  min-height: var(--hit-min);
+  min-height: var(--btn-h);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--text);
   font-weight: 600;

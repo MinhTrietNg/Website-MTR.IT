@@ -13,7 +13,7 @@ export const THEME_KEY = 'mtr.theme';
 export const THEME_EVENT = 'mtr:themechange';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 /** Màu thanh trình duyệt, khớp --bg của từng chế độ. */
-const META_COLOR: Record<ResolvedTheme, string> = { light: '#f4f6f8', dark: '#10141a' };
+const META_COLOR: Record<ResolvedTheme, string> = { light: '#f4f5f2', dark: '#0e1217' };
 
 function readChoice(): ThemeChoice {
   try {

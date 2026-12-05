@@ -30,18 +30,36 @@
   top: 0;
   z-index: var(--z-header);
   height: var(--header-h);
-  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: saturate(140%) blur(12px);
-  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  padding-top: var(--space-2);
+  background: transparent;
+  pointer-events: none;
 }
 
+/* Thanh điều hướng dạng viên nổi: bo tròn, nền thẻ, viền mảnh, cách mép trên.
+   Vùng nội dung tối đa 1200px (1248px trừ lề 24px mỗi bên). */
 .layout-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
-  height: 100%;
+  gap: var(--space-4);
+  width: calc(100% - 2 * var(--container-pad));
+  max-width: 1200px;
+  margin-inline: auto;
+  height: calc(var(--header-h) - var(--space-3));
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  pointer-events: auto;
+}
+
+/* Chân trang căn theo khung 1248px (gồm lề 24px mỗi bên). */
+.layout-footer-inner {
+  max-width: 1248px;
+  margin-inline: auto;
 }
 
 .layout-logo {
@@ -108,7 +126,7 @@
 
 .layout-nav {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: var(--space-1);
   height: 100%;
   margin-right: auto;
@@ -118,8 +136,10 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  min-height: var(--hit-min);
   padding: 0 var(--space-3);
   border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-muted);
   font-size: var(--fs-sm);
@@ -183,25 +203,14 @@
   color: var(--text-muted);
 }
 
-.layout-nav-link::after {
-  content: '';
-  position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: var(--accent);
-  transform: scaleX(0);
-  transition: transform var(--dur) var(--ease);
+/* Mục đang xem: nền nhạt, không gạch chân. */
+.layout-nav-link:hover,
+.layout-nav-link.is-active {
+  background: var(--surface-2);
 }
 
 .layout-nav-link.is-active {
   color: var(--text);
-}
-
-.layout-nav-link.is-active::after {
-  transform: scaleX(1);
 }
 
 .layout-main {
@@ -386,14 +395,26 @@
   .layout-resume-name {
     display: none;
   }
+
+  /* Header chật: "Kho đề" nằm trong menu chuyên đề và chân trang. */
+  .layout-nav-exams {
+    display: none;
+  }
 }
 
 /* 768–899px: bốn mục điều hướng vừa khít với Segoe UI nhưng tràn khoảng 25px
    khi máy dùng phông rộng hơn (Linux, Android). Thu lề trong của từng mục và
    cho nút học tiếp co lại (chữ cắt bằng dấu ba chấm) thay vì đẩy trang tràn. */
 @media (min-width: 768px) and (max-width: 899px) {
+  /* Viên nổi tự có viền và lề trong: thu lề trong và khoảng giữa các mục
+     để bù phần bề ngang đó, tránh tràn 768px với phông rộng. */
   .layout-header-inner {
-    gap: var(--space-3);
+    gap: var(--space-2);
+    padding: 0 var(--space-1) 0 var(--space-2);
+  }
+
+  .layout-nav {
+    gap: 0;
   }
 
   .layout-nav-link {
@@ -408,14 +429,11 @@
 
 @media (max-width: 767px) {
   /* backdrop-filter tạo khối chứa cho phần tử fixed: bỏ để tấm phủ menu phủ đúng màn hình */
-  .layout-header {
+  .layout-header-inner {
+    gap: var(--space-2);
     background: var(--surface-1);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-  }
-
-  .layout-header-inner {
-    gap: var(--space-2);
   }
 
   /* Thứ tự nhìn thấy trùng thứ tự DOM: logo | menu chuyên đề | sáng/tối | học tiếp */
@@ -429,6 +447,7 @@
 
   /* Header hẹp: ba liên kết này nằm trong menu (nút ☰) và ở chân trang. */
   .layout-nav-roadmap,
+  .layout-nav-exams,
   .layout-nav-progress,
   .layout-nav-review {
     display: none;
@@ -484,12 +503,6 @@
 }
 
 @media (max-width: 767px) {
-
-  .layout-nav-link::after {
-    left: var(--space-2);
-    right: var(--space-2);
-  }
-
   .layout-footer-nav {
     justify-content: flex-start;
     gap: 0 var(--space-4);

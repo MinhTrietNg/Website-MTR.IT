@@ -160,8 +160,8 @@ export default function HomePage() {
             Lộ trình theo kỳ thi
           </h2>
           <p className="home-sub home-sub--tight">
-            Chọn kỳ thi em nhắm tới để biết nên bắt đầu từ chuyên đề nào. Tiến độ được lưu
-            trên máy của em.
+            Mỗi lộ trình xếp sẵn thứ tự chuyên đề cho kỳ thi đã chọn. Tiến độ được lưu
+            ngay trên máy.
           </p>
           <ExamPaths />
         </div>
