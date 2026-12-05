@@ -35,7 +35,10 @@ import './components/visualizer.css';
 const { stripMin: STRIP_MIN, stripMax: STRIP_MAX } = PLAYER;
 
 /** Các khung tự cuộn trong player; mép còn nội dung khuất sẽ được làm mờ. */
-const SCROLLERS = '.viz-player__legend, .viz-board__scroll, .viz-player__rail, .viz-struct';
+/** Phần chiều cao player tối đa dành cho hàng lời dẫn ở màn rộng. */
+const DESC_WIDE_SHARE = 0.26;
+const SCROLLERS =
+  '.viz-player__legend, .viz-board__scroll, .viz-player__rail, .viz-struct, .viz-predict__result';
 
 export interface CodeTracePlayerProps {
   /** Topic id; phải có file tương ứng trong `algorithms/`. */
@@ -235,12 +238,16 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
     }
     if (hs.length === 0) return;
     hs.sort((a, b) => a - b);
-    const want = hs[Math.ceil(PLAYER.descQuantile * (hs.length - 1))];
+    // Hàng lời dẫn cao theo câu dài nhất (cố định suốt trace nên cảnh không nhảy); hộp
+    // lời dẫn trong hàng cao theo câu đang hiện (xem CSS), nên câu ngắn không để trống.
+    const want = hs[hs.length - 1];
     const cs = getComputedStyle(d);
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-    // Trần theo số dòng trọn vẹn để câu dài không bị cắt ngang giữa dòng.
+    // Trần theo số dòng trọn vẹn để câu dài không bị cắt ngang giữa dòng. Màn rộng cho
+    // hàng lời dẫn tới DESC_WIDE_SHARE chiều cao player để câu dài nhất hiện trọn.
     const lh = parseFloat(getComputedStyle(p).lineHeight) || 20;
-    const cap = lh >= 20 ? PLAYER.descMax : PLAYER.descMaxNarrow;
+    const rootH = rootRef.current?.clientHeight ?? 0;
+    const cap = lh >= 20 ? Math.max(PLAYER.descMax, Math.round(rootH * DESC_WIDE_SHARE)) : PLAYER.descMaxNarrow;
     const body = Math.min(want, Math.max(lh, Math.floor((cap - pad) / lh) * lh));
     const h = Math.max(PLAYER.descMin, Math.ceil(body + pad));
     setStepH((prev) => (prev === h ? prev : h));

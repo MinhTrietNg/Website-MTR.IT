@@ -14,7 +14,8 @@
   --viz-step-h: var(--sim-step-h, 76px);
   --viz-dock-h: var(--sim-dock-h, 56px);
   --viz-strip-h: var(--sim-strip-h, 132px);
-  --viz-tabs-h: 36px;
+  /* Thanh tab "Dữ liệu | Code": nút 40px (vùng bấm tối thiểu) + đệm 2px + viền 1px. */
+  --viz-tabs-h: 46px;
   --viz-btn: 36px;
   --viz-min-h: 520px;
   --viz-step-fs: var(--fs-sm);
@@ -224,12 +225,17 @@
   display: flex;
   min-width: 0;
   min-height: 0;
-  /* Hiện trọn tối đa số dòng này (mỗi dòng 16px, cách nhau 2px). Nhiều hơn thì ló
-     10px của dòng kế, mờ dần, báo còn mục và cuộn được trong khung. */
-  max-height: calc(var(--viz-legend-lines, 5) * var(--viz-legend-lh, 18px) + 8px);
+  /* Hiện trọn tối đa số dòng này (mỗi dòng cao lh - 2px, cách nhau 2px); dòng kế ẩn
+     trọn, không ló nửa dòng. Còn mục thì mép đáy mờ (data-more) và cuộn được; cuộn
+     dừng đúng đầu dòng nên cũng không để lại nửa dòng. */
+  max-height: calc(var(--viz-legend-lines, 5) * var(--viz-legend-lh, 18px) - 2px);
   overflow-y: auto;
+  scroll-snap-type: y mandatory;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+.viz-player__legend .viz-legend__item {
+  scroll-snap-align: start;
 }
 .viz-player__legend::-webkit-scrollbar {
   display: none;
@@ -274,6 +280,23 @@
 }
 .viz-player__desc {
   position: relative;
+}
+/* Hàng lời dẫn cao theo câu dài nhất (cảnh không nhảy khi đổi bước); hộp lời dẫn cao
+   theo câu đang hiện, tối thiểu một dòng, nằm sát cảnh (trên cảnh ở màn rộng). */
+.viz-player__desc {
+  align-self: end;
+  min-height: calc(var(--viz-step-lh) + 2 * var(--space-2) + 2px);
+  max-height: 100%;
+}
+.viz-player__desc.viz-player__desc--ask {
+  align-self: stretch;
+  min-height: 0;
+  max-height: none;
+}
+@container viz (max-width: 639px) {
+  .viz-player__desc {
+    align-self: start;
+  }
 }
 /* Bản sao ẩn để đo chiều cao câu mô tả dài nhất (cao 0 để không tạo vùng cuộn
    trong ô mô tả; số đo lấy từ scrollHeight). */
@@ -1482,7 +1505,8 @@
   --pct: 0%;
   flex: 1 1 120px;
   min-width: 80px;
-  height: 28px;
+  /* Hộp cao 40px là vùng bấm; rãnh và nút kéo vẽ mảnh ở giữa như cũ. */
+  height: 40px;
   margin: 0;
   background: transparent;
   cursor: pointer;
@@ -1603,11 +1627,20 @@
     min-width: 32px;
   }
 }
-/* Hẹp hơn nữa (màn 320px) thì không còn chỗ cho thanh tua: bỏ thanh tua, vẫn đi
-   từng bước được bằng hai nút lùi và tới; nút hẹp thêm một nấc. */
+/* Hẹp hơn nữa (màn 320–360px): thanh tua ở dạng gọn, co tới 24px (vẫn kéo được và
+   vẫn cao 40px để chạm); nút hẹp thêm một nấc. */
 @container viz (max-width: 300px) {
+  .viz-controls {
+    gap: 2px;
+    padding: var(--space-1) 2px;
+  }
+  .viz-controls__buttons,
+  .viz-controls__tools {
+    gap: 2px;
+  }
   .viz-seek {
-    display: none;
+    flex: 1 1 24px;
+    min-width: 18px;
   }
   .viz-controls .viz-btn {
     min-width: 36px;
@@ -1736,12 +1769,6 @@
   }
   .viz-tab {
     flex: 0 0 72px;
-    position: relative;
-  }
-  .viz-tab::before {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
   }
   .viz-runline {
     display: block;
@@ -1797,6 +1824,21 @@
   }
   .viz-player__desc--ask > .viz-player__desc-body {
     display: none;
+  }
+  /* Ô Dữ liệu/Code và thanh tab bị ép còn vài px khi đang hỏi: ẩn hẳn, bỏ cả hai hàng
+     khỏi lưới; trả lời xong (hết lớp --ask) thì hiện lại như cũ. */
+  .viz-player .viz-player__grid:has(> .viz-player__desc--ask) {
+    grid-template-rows:
+      minmax(var(--viz-legend-h), auto) var(--viz-stage-row) auto
+      var(--viz-dock-row);
+    grid-template-areas: 'legend' 'stage' 'desc' 'dock';
+  }
+  .viz-player--nolegend .viz-player__grid:has(> .viz-player__desc--ask) {
+    grid-template-rows: 0 var(--viz-stage-row) auto var(--viz-dock-row);
+  }
+  .viz-player__grid:has(> .viz-player__desc--ask)
+    > :is(.viz-player__tabs, .viz-player__code, .viz-player__rail) {
+    display: none !important;
   }
 }
 .viz-predict {
@@ -1936,10 +1978,23 @@
 .viz-predict__val {
   font-weight: 600;
 }
-/* Màn cảm ứng không có bàn phím: chip phím tắt vô nghĩa, ẩn đi (vẫn giữ chỗ). */
+/* Vạch ngăn giữa chip phím và giá trị để "1 | 3" không đọc thành "13". Vạch luôn
+   chiếm chỗ (trong suốt sau khi trả lời) để nút không đổi bề ngang. */
+.viz-predict__mark + .viz-predict__val {
+  padding-left: var(--space-2);
+  border-left: 1px solid transparent;
+}
+.viz-predict__key + .viz-predict__val {
+  border-left-color: var(--border-strong);
+}
+/* Màn cảm ứng không có bàn phím: chip phím tắt vô nghĩa, bỏ hẳn (không giữ chỗ). */
 @media (hover: none) and (pointer: coarse) {
   .viz-predict__key {
-    visibility: hidden;
+    display: none;
+  }
+  .viz-predict__key + .viz-predict__val {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 /* Viền dày bằng bóng trong để không đổi kích thước nút. */
