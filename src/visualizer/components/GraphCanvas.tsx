@@ -26,7 +26,7 @@ const LABEL_PX_MIN = 11;
 const LABEL_UNIT_MAX = 4.8;
 /** Cỡ chữ nhãn phụ tối thiểu theo px thật, và mức nới tối đa so với B_FS. */
 const BADGE_PX_MIN = 11;
-const BADGE_GROW_MAX = 1.8;
+export const BADGE_GROW_MAX = 1.8;
 /** Bán kính vòng ngoài trừ bán kính đỉnh: khe 4/26 R cộng nửa nét 3/26 R. */
 const RING_OFF = R * (5.5 / 26);
 /** Đệm quanh hộp bao đỉnh + nhãn (bản mẫu: 14/26 bán kính). */
@@ -85,152 +85,155 @@ function edgeHits(b: Box, geoms: EdgeGeom[]): number {
 /**
  * Hình học cạnh + vị trí trọng số + vị trí nhãn phụ tính một lần cho cả
  * trace: vị trí nhãn không đổi giữa các bước nên mắt không phải dò lại.
+ * Hàm thuần (không hook) để test duyệt trace kiểm chồng hộp.
  */
-function useLayout(graph: VizGraph, allBadges: Record<string, number>, bFs: number) {
-  return useMemo(() => {
-    const pos = new Map(graph.nodes.map((n) => [n.id, n]));
-    const pairs = new Set(graph.edges.map((e) => `${e.from}>${e.to}`));
-    const geoms: EdgeGeom[] = [];
-    for (const e of graph.edges) {
-      const a = pos.get(e.from);
-      const b = pos.get(e.to);
-      if (!a || !b) continue;
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const ux = dx / len;
-      const uy = dy / len;
-      // Cặp cạnh u→v và v→u: uốn cong mỗi cạnh về một phía để không chồng nhau.
-      const bend = graph.directed && pairs.has(`${e.to}>${e.from}`) ? CURVE : 0;
-      const nx = -uy;
-      const ny = ux;
-      const cx = (a.x + b.x) / 2 + nx * bend;
-      const cy = (a.y + b.y) / 2 + ny * bend;
-      const endGap = graph.directed ? R + 0.8 : R;
-      let x1: number;
-      let y1: number;
-      let x2: number;
-      let y2: number;
-      if (bend) {
-        const sa = Math.hypot(cx - a.x, cy - a.y);
-        const sb = Math.hypot(cx - b.x, cy - b.y);
-        x1 = a.x + ((cx - a.x) / sa) * R;
-        y1 = a.y + ((cy - a.y) / sa) * R;
-        x2 = b.x + ((cx - b.x) / sb) * endGap;
-        y2 = b.y + ((cy - b.y) / sb) * endGap;
-      } else {
-        x1 = a.x + ux * R;
-        y1 = a.y + uy * R;
-        x2 = b.x - ux * endGap;
-        y2 = b.y - uy * endGap;
-      }
-      const at = (t: number): [number, number] => {
-        const s = 1 - t;
-        return [
-          s * s * a.x + 2 * s * t * cx + t * t * b.x,
-          s * s * a.y + 2 * s * t * cy + t * t * b.y,
-        ];
-      };
-      const path = bend
-        ? `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`
-        : `M${x1},${y1} L${x2},${y2}`;
-      geoms.push({ edge: e, path, at });
+export function canvasLayout(graph: VizGraph, allBadges: Record<string, number>, bFs: number) {
+  const pos = new Map(graph.nodes.map((n) => [n.id, n]));
+  const pairs = new Set(graph.edges.map((e) => `${e.from}>${e.to}`));
+  const geoms: EdgeGeom[] = [];
+  for (const e of graph.edges) {
+    const a = pos.get(e.from);
+    const b = pos.get(e.to);
+    if (!a || !b) continue;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    // Cặp cạnh u→v và v→u: uốn cong mỗi cạnh về một phía để không chồng nhau.
+    const bend = graph.directed && pairs.has(`${e.to}>${e.from}`) ? CURVE : 0;
+    const nx = -uy;
+    const ny = ux;
+    const cx = (a.x + b.x) / 2 + nx * bend;
+    const cy = (a.y + b.y) / 2 + ny * bend;
+    const endGap = graph.directed ? R + 0.8 : R;
+    let x1: number;
+    let y1: number;
+    let x2: number;
+    let y2: number;
+    if (bend) {
+      const sa = Math.hypot(cx - a.x, cy - a.y);
+      const sb = Math.hypot(cx - b.x, cy - b.y);
+      x1 = a.x + ((cx - a.x) / sa) * R;
+      y1 = a.y + ((cy - a.y) / sa) * R;
+      x2 = b.x + ((cx - b.x) / sb) * endGap;
+      y2 = b.y + ((cy - b.y) / sb) * endGap;
+    } else {
+      x1 = a.x + ux * R;
+      y1 = a.y + uy * R;
+      x2 = b.x - ux * endGap;
+      y2 = b.y - uy * endGap;
     }
-
-    const nodeHit = (box: Box, skip?: string[]) => {
-      let s = 0;
-      for (const n of graph.nodes) {
-        if (skip?.includes(n.id)) continue;
-        s += circleHit(box, n.x, n.y, R + 0.6);
-      }
-      return s;
-    };
-
-    // Trọng số: trượt dọc cạnh tới chỗ không đè đỉnh hoặc trọng số khác.
-    const placed: Box[] = [];
-    for (const g of geoms) {
-      if (g.edge.weight === undefined) continue;
-      const text = String(g.edge.weight);
-      const w = Math.max(3.8, text.length * W_FS * CH + 1.8);
-      const h = W_FS + 1.7;
-      let best: Box | null = null;
-      let bestScore = Infinity;
-      for (const t of [0.5, 0.42, 0.58, 0.35, 0.65, 0.3, 0.7]) {
-        const [x, y] = g.at(t);
-        const box = { x: x - w / 2, y: y - h / 2, w, h };
-        let score = nodeHit(box) * 4 + Math.abs(t - 0.5) * 2;
-        for (const p of placed) score += overlap(box, p) * 6;
-        if (score < bestScore) {
-          bestScore = score;
-          best = box;
-        }
-        if (score === 0) break;
-      }
-      if (best) {
-        g.label = { ...best, text };
-        placed.push(best);
-      }
-    }
-
-    // Nhãn phụ: thử 8 hướng quanh đỉnh, chọn chỗ ít đè nhất (đỉnh, nhãn khác, cạnh).
-    const xs = graph.nodes.map((n) => n.x);
-    const ys = graph.nodes.map((n) => n.y);
-    const minX = Math.min(...xs) - R - MARGIN;
-    const maxX = Math.max(...xs) + R + MARGIN;
-    const minY = Math.min(...ys) - R - MARGIN;
-    const maxY = Math.max(...ys) + R + MARGIN;
-    const badgeBoxes = new Map<string, Box>();
-    const order = [...graph.nodes].sort((p, q) => p.y - q.y || p.x - q.x);
-    for (const n of order) {
-      const chars = allBadges[n.id];
-      if (!chars) continue;
-      const w = chars * bFs * CH + 1.8;
-      const h = B_H * (bFs / B_FS);
-      const d = R + 0.8;
-      const cands: [number, number][] = [
-        [n.x + d * 0.55, n.y - d - h * 0.35], // trên-phải
-        [n.x - w / 2, n.y - d - h], // trên
-        [n.x - d * 0.55 - w, n.y - d - h * 0.35], // trên-trái
-        [n.x + d, n.y - h / 2], // phải
-        [n.x - d - w, n.y - h / 2], // trái
-        [n.x - w / 2, n.y + d], // dưới
-        [n.x + d * 0.55, n.y + d * 0.35], // dưới-phải
-        [n.x - d * 0.55 - w, n.y + d * 0.35], // dưới-trái
+    const at = (t: number): [number, number] => {
+      const s = 1 - t;
+      return [
+        s * s * a.x + 2 * s * t * cx + t * t * b.x,
+        s * s * a.y + 2 * s * t * cy + t * t * b.y,
       ];
-      let best: Box | null = null;
-      let bestScore = Infinity;
-      cands.forEach(([x, y], k) => {
-        const box = { x, y, w, h };
-        let score = k * 0.05;
-        score += nodeHit(box) * 5;
-        for (const p of placed) score += overlap(box, p) * 8;
-        for (const p of badgeBoxes.values()) score += overlap(box, p) * 8;
-        score += edgeHits(box, geoms) * 0.6;
-        if (x < minX || x + w > maxX || y < minY || y + h > maxY) score += 50;
-        if (score < bestScore) {
-          bestScore = score;
-          best = box;
-        }
-      });
-      if (best) badgeBoxes.set(n.id, best);
-    }
+    };
+    const path = bend
+      ? `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`
+      : `M${x1},${y1} L${x2},${y2}`;
+    geoms.push({ edge: e, path, at });
+  }
 
-    // Khung nhìn ôm sát đỉnh (kể cả vòng ngoài) + nhãn, đệm VIEW_PAD; cố định trong
-    // cả trace. Lề MARGIN chỉ dùng để giới hạn chỗ đặt nhãn, không chiếm khung nhìn.
-    const ext = R + RING_OFF + VIEW_PAD;
-    let vx0 = Math.min(...xs) - ext;
-    let vy0 = Math.min(...ys) - ext;
-    let vx1 = Math.max(...xs) + ext;
-    let vy1 = Math.max(...ys) + ext;
-    for (const b of [...badgeBoxes.values(), ...placed]) {
-      vx0 = Math.min(vx0, b.x - VIEW_PAD);
-      vy0 = Math.min(vy0, b.y - VIEW_PAD);
-      vx1 = Math.max(vx1, b.x + b.w + VIEW_PAD);
-      vy1 = Math.max(vy1, b.y + b.h + VIEW_PAD);
+  const nodeHit = (box: Box, skip?: string[]) => {
+    let s = 0;
+    for (const n of graph.nodes) {
+      if (skip?.includes(n.id)) continue;
+      s += circleHit(box, n.x, n.y, R + 0.6);
     }
-    const viewBox = `${vx0} ${vy0} ${vx1 - vx0} ${vy1 - vy0}`;
-    return { pos, geoms, badgeBoxes, viewBox };
-  }, [graph, allBadges, bFs]);
+    return s;
+  };
+
+  // Trọng số: trượt dọc cạnh tới chỗ không đè đỉnh hoặc trọng số khác.
+  const placed: Box[] = [];
+  for (const g of geoms) {
+    if (g.edge.weight === undefined) continue;
+    const text = String(g.edge.weight);
+    const w = Math.max(3.8, text.length * W_FS * CH + 1.8);
+    const h = W_FS + 1.7;
+    let best: Box | null = null;
+    let bestScore = Infinity;
+    for (const t of [0.5, 0.42, 0.58, 0.35, 0.65, 0.3, 0.7]) {
+      const [x, y] = g.at(t);
+      const box = { x: x - w / 2, y: y - h / 2, w, h };
+      let score = nodeHit(box) * 4 + Math.abs(t - 0.5) * 2;
+      for (const p of placed) score += overlap(box, p) * 6;
+      if (score < bestScore) {
+        bestScore = score;
+        best = box;
+      }
+      if (score === 0) break;
+    }
+    if (best) {
+      g.label = { ...best, text };
+      placed.push(best);
+    }
+  }
+
+  // Nhãn phụ: thử 8 hướng quanh đỉnh, chọn chỗ ít đè nhất (đỉnh, nhãn khác, cạnh).
+  const xs = graph.nodes.map((n) => n.x);
+  const ys = graph.nodes.map((n) => n.y);
+  const minX = Math.min(...xs) - R - MARGIN;
+  const maxX = Math.max(...xs) + R + MARGIN;
+  const minY = Math.min(...ys) - R - MARGIN;
+  const maxY = Math.max(...ys) + R + MARGIN;
+  const badgeBoxes = new Map<string, Box>();
+  const order = [...graph.nodes].sort((p, q) => p.y - q.y || p.x - q.x);
+  for (const n of order) {
+    const chars = allBadges[n.id];
+    if (!chars) continue;
+    const w = chars * bFs * CH + 1.8;
+    const h = B_H * (bFs / B_FS);
+    const d = R + 0.8;
+    const cands: [number, number][] = [
+      [n.x + d * 0.55, n.y - d - h * 0.35], // trên-phải
+      [n.x - w / 2, n.y - d - h], // trên
+      [n.x - d * 0.55 - w, n.y - d - h * 0.35], // trên-trái
+      [n.x + d, n.y - h / 2], // phải
+      [n.x - d - w, n.y - h / 2], // trái
+      [n.x - w / 2, n.y + d], // dưới
+      [n.x + d * 0.55, n.y + d * 0.35], // dưới-phải
+      [n.x - d * 0.55 - w, n.y + d * 0.35], // dưới-trái
+    ];
+    let best: Box | null = null;
+    let bestScore = Infinity;
+    cands.forEach(([x, y], k) => {
+      const box = { x, y, w, h };
+      let score = k * 0.05;
+      score += nodeHit(box) * 5;
+      for (const p of placed) score += overlap(box, p) * 8;
+      for (const p of badgeBoxes.values()) score += overlap(box, p) * 8;
+      score += edgeHits(box, geoms) * 0.6;
+      if (x < minX || x + w > maxX || y < minY || y + h > maxY) score += 50;
+      if (score < bestScore) {
+        bestScore = score;
+        best = box;
+      }
+    });
+    if (best) badgeBoxes.set(n.id, best);
+  }
+
+  // Khung nhìn ôm sát đỉnh (kể cả vòng ngoài) + nhãn, đệm VIEW_PAD; cố định trong
+  // cả trace. Lề MARGIN chỉ dùng để giới hạn chỗ đặt nhãn, không chiếm khung nhìn.
+  const ext = R + RING_OFF + VIEW_PAD;
+  let vx0 = Math.min(...xs) - ext;
+  let vy0 = Math.min(...ys) - ext;
+  let vx1 = Math.max(...xs) + ext;
+  let vy1 = Math.max(...ys) + ext;
+  for (const b of [...badgeBoxes.values(), ...placed]) {
+    vx0 = Math.min(vx0, b.x - VIEW_PAD);
+    vy0 = Math.min(vy0, b.y - VIEW_PAD);
+    vx1 = Math.max(vx1, b.x + b.w + VIEW_PAD);
+    vy1 = Math.max(vy1, b.y + b.h + VIEW_PAD);
+  }
+  const viewBox = `${vx0} ${vy0} ${vx1 - vx0} ${vy1 - vy0}`;
+  return { pos, geoms, badgeBoxes, viewBox };
+}
+
+function useLayout(graph: VizGraph, allBadges: Record<string, number>, bFs: number) {
+  return useMemo(() => canvasLayout(graph, allBadges, bFs), [graph, allBadges, bFs]);
 }
 
 /** Vẽ đồ thị bằng SVG co giãn, màu theo trạng thái từng bước. */
