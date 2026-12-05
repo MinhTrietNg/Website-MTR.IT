@@ -1575,6 +1575,49 @@
     display: none;
   }
 }
+/* Điện thoại hẹp: thanh có tới sáu nút (lùi, chạy, tới, dữ liệu của em, đoán trước,
+   tập trung). Sáu nút rộng 44 cùng khe 8 và thanh tua tối thiểu 80 cần khoảng 410px,
+   nhiều hơn bề ngang player nên các nút cuối bị cắt ở mép phải. Thu khe, cho nút hẹp
+   lại (vẫn cao 44 để dễ chạm) và cho thanh tua co thêm để mọi nút nằm trọn trong thanh. */
+@container viz (max-width: 440px) {
+  .viz-controls {
+    gap: var(--space-1);
+    padding: var(--space-1);
+  }
+  .viz-controls__buttons,
+  .viz-controls__tools {
+    gap: var(--space-1);
+  }
+  .viz-controls .viz-btn {
+    min-width: 40px;
+  }
+  .viz-controls .viz-btn--icon {
+    width: 40px;
+  }
+  .viz-controls .viz-btn--primary {
+    padding: 0;
+  }
+  .viz-seek {
+    flex-basis: 32px;
+    min-width: 32px;
+  }
+}
+/* Hẹp hơn nữa (màn 320px) thì không còn chỗ cho thanh tua: bỏ thanh tua, vẫn đi
+   từng bước được bằng hai nút lùi và tới; nút hẹp thêm một nấc. */
+@container viz (max-width: 300px) {
+  .viz-seek {
+    display: none;
+  }
+  .viz-controls .viz-btn {
+    min-width: 36px;
+  }
+  .viz-controls .viz-btn--icon {
+    width: 36px;
+  }
+  .viz-controls__tools {
+    margin-left: auto;
+  }
+}
 
 /* ---------- Chú giải ---------- */
 /* Chú giải xuống dòng khi chật (tối đa 2 dòng; nội dung cố định suốt trace nên không nhảy bố cục). */
@@ -1982,6 +2025,9 @@
    đang chạy dữ liệu riêng (không phải dữ liệu mẫu). */
 .viz-controls__input {
   position: relative;
+  /* Trên điện thoại, tấm nhập mở ra phủ lên chính nút này; vệt sáng khi chạm của trình
+     duyệt vẫn vẽ ở vị trí nút nên hiện đè lên tấm. Nút đã có viền đổi màu khi mở. */
+  -webkit-tap-highlight-color: transparent;
 }
 .viz-controls__input[aria-expanded='true'] {
   border-color: var(--accent);
@@ -2072,6 +2118,13 @@
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
 }
+/* Vùng nhập nhiều dòng (mỗi bộ số một dòng): cao theo số dòng, kéo giãn được theo chiều dọc. */
+.viz-input__box--rows {
+  min-height: 0;
+  padding: var(--space-2);
+  line-height: var(--lh-body);
+  resize: vertical;
+}
 .viz-input__box:focus-visible {
   outline: var(--focus-outline, 2px solid var(--accent));
   outline-offset: 1px;
@@ -2094,6 +2147,18 @@
   border-radius: var(--radius-sm);
   background: var(--danger-soft);
   color: var(--danger);
+}
+/* Lời báo lỗi hiện ngay dưới nhãn, phía trên ô nhập (thứ tự trong DOM vẫn là nhãn, ô,
+   gợi ý, lỗi). Ô lỗi được đặt focus nên trình duyệt cuộn ô vào vùng nhìn; lời báo nằm
+   sát mép trên của ô nên theo vào cùng. Trước đây lời báo nằm dưới ô nhiều dòng và
+   gợi ý, trên màn thấp (360x640) nó rơi xuống sau hàng nút dính đáy, không đọc được. */
+.viz-input__label {
+  order: -2;
+}
+/* Ô được focus trước khi lời báo hiện ra; player (CodeTracePlayer) cuộn tấm nhập để
+   lời báo vừa xuất hiện nằm trọn giữa tiêu đề và hàng nút dính. */
+.viz-input__error {
+  order: -1;
 }
 .viz-input__actions {
   display: flex;
@@ -2122,15 +2187,25 @@
   }
   .viz-input {
     padding-bottom: 0;
+    /* Tiêu đề dính trên và hàng nút dính đáy che một phần vùng cuộn: chừa hai dải đó
+       ra khi trình duyệt cuộn ô đang focus vào vùng nhìn. */
+    scroll-padding: 56px 0 96px;
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--bg-elevated);
     box-shadow: var(--shadow);
   }
+  /* Tiêu đề dính sát mép trên của tấm (phủ luôn phần đệm), để khi cuộn bảng nhiều ô
+     thì nội dung không lộ ra phía trên tiêu đề.
+     RÀNG BUỘC: ba giá trị var(--space-3) dưới đây phải bằng padding trên của
+     .viz-input (khai ở khối .viz-input phía trên). Đổi padding của tấm thì đổi theo
+     cả top, margin-top và padding-top ở đây, nếu không tiêu đề sẽ lệch hoặc hở. */
   .viz-input__head {
     position: sticky;
-    top: 0;
+    top: calc(-1 * var(--space-3));
     z-index: 1;
+    margin-top: calc(-1 * var(--space-3));
+    padding-top: var(--space-3);
     background: var(--bg-elevated);
   }
   .viz-input__actions {
@@ -2144,6 +2219,10 @@
   }
   .viz-input__actions .viz-btn {
     min-height: 44px;
+  }
+  /* Ô lỗi cuộn lên sát mép trên thì vẫn chừa chỗ cho lời báo lỗi nằm ngay trên nó. */
+  .viz-input__box[aria-invalid='true'] {
+    scroll-margin-top: 104px;
   }
 }
 
@@ -2183,9 +2262,14 @@
   outline-offset: 2px;
 }
 
-/* Màn hẹp: nút "Về mẫu" trên chip đủ vùng bấm 40px. */
+/* Màn hẹp: nút "Về mẫu" trên chip đủ vùng bấm 40px. Huy hiệu bước và chip đã chiếm
+   gần hết bề ngang, nên lời dẫn xuống hẳn dòng dưới thay vì bị ép vào cột hẹp còn lại
+   (bản sao để đo chiều cao cũng theo cùng quy tắc). */
 @container viz (max-width: 639px) {
   .viz-custom-chip__reset {
     min-height: 40px;
+  }
+  .viz-custom-chip ~ p {
+    clear: left;
   }
 }

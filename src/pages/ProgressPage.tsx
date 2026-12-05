@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BackupPanel from '@/components/progress/BackupPanel';
+import CodeforcesSync from '@/components/progress/CodeforcesSync';
 import MistakeLog from '@/components/progress/MistakeLog';
 import { getTopicIndex, topicHref } from '@/components/progress/topicIndex';
 import { useAllProgress } from '@/lib/progress';
@@ -11,7 +12,9 @@ import {
   WEAK_RATIO,
 } from '@/lib/progressSummary';
 import { getLocalStore } from '@/lib/quiz';
+import { dueItems } from '@/lib/review';
 import type { LiveRecord, LocalStore, MistakeEntry, QuizResult } from '@/lib/store';
+import { useReviewDeck } from '@/lib/useReviewDeck';
 import './ProgressPage.css';
 
 /** Đọc một bộ sưu tập; lỗi đọc trả mảng rỗng thay vì làm vỡ trang. */
@@ -44,7 +47,8 @@ function Bar({ percent }: { percent: number }) {
 
 /**
  * Trang "Tiến độ của tôi": tiến độ theo chuyên đề, kết quả câu hỏi cuối bài,
- * sổ lỗi cá nhân và sao lưu. Mọi dữ liệu nằm trên máy người học.
+ * bài luyện đã qua (nối handle Codeforces), sổ lỗi cá nhân và sao lưu. Mọi dữ
+ * liệu nằm trên máy người học.
  */
 export default function ProgressPage() {
   const store = useMemo(() => getLocalStore(), []);
@@ -52,6 +56,9 @@ export default function ProgressPage() {
   const doneOf = useAllProgress();
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
+  const review = useReviewDeck(store, version);
+  const dueCount =
+    review.status === 'ready' ? dueItems(review.deck, Date.now()).length : null;
 
   useEffect(() => {
     // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.
@@ -121,6 +128,18 @@ export default function ProgressPage() {
             Trình duyệt đang chặn lưu trữ, nên dữ liệu chỉ giữ đến khi đóng trang.
           </p>
         )}
+        <p className="pp-review">
+          <Link to="/on-tap" className="pp-btn">
+            Ôn tập
+          </Link>
+          {dueCount !== null && (
+            <span className="pp-review__count">
+              {dueCount > 0
+                ? `${dueCount} thẻ đến hạn hôm nay`
+                : 'Hôm nay không có thẻ đến hạn'}
+            </span>
+          )}
+        </p>
       </header>
 
       <section className="pp-section" aria-labelledby="pp-overview">
@@ -198,6 +217,13 @@ export default function ProgressPage() {
             )}
           </>
         )}
+      </section>
+
+      <section className="pp-section" aria-labelledby="pp-cf">
+        <h2 id="pp-cf" className="pp-h2">
+          Bài luyện trên Codeforces
+        </h2>
+        <CodeforcesSync store={store} index={index} version={version} onChange={refresh} />
       </section>
 
       <section className="pp-section" aria-labelledby="pp-log">

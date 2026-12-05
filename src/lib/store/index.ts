@@ -1,7 +1,7 @@
 /**
  * Lớp lưu trữ cục bộ dùng chung: kho bản ghi, hợp nhất, lịch ôn, sao lưu.
  *
- * Chưa nối vào giao diện; tiến độ hiện có vẫn do `src/lib/progress.ts` quản lý.
+ * Tiến độ "đã học" của chủ đề vẫn do `src/lib/progress.ts` quản lý.
  */
 export type {
   Collection,
@@ -21,12 +21,15 @@ export {
   MISTAKE_KINDS,
   MISTAKE_NOTE_MAX,
   MISTAKE_SOURCES,
+  SOLVED_VIA,
   VALIDATORS,
   quizResultId,
   recordQuizAttempt,
+  solvedProblemId,
   validateMistake,
   validateQuizResult,
   validateReviewCard,
+  validateSolvedProblem,
   type CollectionMap,
   type CollectionName,
   type MistakeEntry,
@@ -35,13 +38,18 @@ export {
   type QuizResult,
   type ReviewCard,
   type ReviewRef,
+  type SolvedProblem,
+  type SolvedVia,
 } from './collections';
 export {
   DAY_MS,
+  REVIEW_GRADES,
   REVIEW_LADDER_DAYS,
   dueCards,
+  gradeCard,
   newReviewCard,
   schedule,
+  type ReviewGrade,
   type ReviewOutcome,
 } from './srs';
 export {

@@ -5,8 +5,11 @@ import type {
   CellState,
   StructureItem,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt, inputList } from '../customInput';
 
 const code = `struct Line { ll m, b; ll at(ll x) const { return m * x + b; } };
 
@@ -34,8 +37,38 @@ ll solve(int n, ll C, const vector<ll>& S, vector<ll>& dp) {
     return dp[n];
 }`;
 
-const A = [1, 3, 1, 1, 2, 3];
-const C = 9;
+const SAMPLE_A = [1, 3, 1, 1, 2, 3];
+const SAMPLE_C = 9;
+
+/** Ô nhập "Dữ liệu của em": dãy a đem chia đoạn và chi phí cố định C của mỗi đoạn. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Dãy a',
+      kind: 'int-list',
+      default: SAMPLE_A,
+      min: 1,
+      max: 9,
+      rangeWhy:
+        'vì a[i] phải dương để tổng tiền tố S tăng ngặt (code dựa vào điều đó), và nhỏ để số trong bảng không quá dài',
+      minLength: 2,
+      maxLength: 7,
+      lengthWhy: 'vì mỗi phần tử thêm một cột và một đường thẳng, nhiều hơn thì không vừa màn hình',
+      hint: '2 đến 7 số từ 1 đến 9, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+    {
+      id: 'c',
+      label: 'Chi phí C của mỗi đoạn',
+      kind: 'int',
+      default: SAMPLE_C,
+      min: 0,
+      max: 99,
+      rangeWhy: 'vì chi phí không âm, và nhỏ để số trong bảng không quá dài',
+      hint: 'Một số nguyên từ 0 đến 99. C càng lớn thì càng nên gộp thành ít đoạn.',
+    },
+  ],
+};
 
 interface Line {
   m: number;
@@ -101,7 +134,9 @@ function attachPredict(
   return true;
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const A = inputList(data, 'a', SAMPLE_A);
+  const C = inputInt(data, 'c', SAMPLE_C);
   // Đánh dấu sự kiện đã hỏi để chọn điểm dừng "đoán bước kế".
   let askedFront = false;
   let askedBack = false;
@@ -266,7 +301,9 @@ function buildTrace(): TraceStep[] {
       snap(
         L('dq.pop_front()'),
         `Bỏ L${l0.j}. L${l1.j} có m = ${num(l1.m)} < ${num(l0.m)} nên khi x tăng nó giảm nhanh hơn, ` +
-          `luôn thấp hơn L${l0.j} với mọi x ≥ ${x}. Các truy vấn sau có x lớn hơn nên không cần L${l0.j}.`,
+          // Hai đường bằng nhau đúng tại x thì chỉ nói "không cao hơn".
+          `${at(l1, x) === at(l0, x) ? 'không cao hơn' : 'luôn thấp hơn'} L${l0.j} với mọi x ≥ ${x}. ` +
+          `Các truy vấn sau có x lớn hơn nên không cần L${l0.j}.`,
         { showY: true, popped: l0.j },
       );
     }
@@ -416,6 +453,7 @@ const convexHullTrick: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

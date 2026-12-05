@@ -152,6 +152,7 @@
         "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    // Bốn đoạn của chữ M; mỗi mảng là số cây nhiều nhất của dãy kết thúc ở cây i\n    // và cây i đang thuộc đoạn đó (0 nếu không có dãy nào như vậy):\n    //   A: đoạn tăng đầu    D1: đoạn giảm đầu    U2: đoạn tăng sau    D2: đoạn giảm cuối\n    vector<int> A(n, 1), D1(n, 0), U2(n, 0), D2(n, 0);\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < i; j++) {\n            if (h[j] < h[i]) {\n                A[i] = max(A[i], A[j] + 1);\n                int m = max(D1[j], U2[j]);               // đang ở đáy hoặc đang đi lên lần hai\n                if (m > 0) U2[i] = max(U2[i], m + 1);\n            } else if (h[j] > h[i]) {\n                // j làm đỉnh thứ nhất chỉ khi đoạn đi lên tới j có ít nhất 2 cây;\n                // nếu A[j] = 1 thì coi như không có dãy (giá trị 0)\n                int m = max(A[j] >= 2 ? A[j] : 0, D1[j]);\n                if (m > 0) D1[i] = max(D1[i], m + 1);\n                m = max(U2[j], D2[j]);\n                if (m > 0) D2[i] = max(D2[i], m + 1);\n            }\n        }\n        ans = max(ans, D2[i]);\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
         "complexity": "O(N^2)"
       },
+      "visualization": "exam-mchar-dp",
       "patterns": [
         "n-vua-binh-phuong",
         "QHĐ",

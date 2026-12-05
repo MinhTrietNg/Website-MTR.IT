@@ -3,7 +3,17 @@ import type {
   StructureView,
   TraceStep,
   VizGraph,
+  VizInputValues,
 } from '../types';
+import {
+  edgeListField,
+  graphIssues,
+  nodeCountField,
+  readGraphInput,
+  sameGraph,
+  sourceField,
+} from '../algorithms-shared/graphInput';
+import { graphFromEdges, layoutGraph } from '../algorithms-shared/layout';
 import {
   INF_TEXT,
   TraceRecorder,
@@ -90,8 +100,38 @@ function attachPredict(
   steps[k].predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace() {
+/** Dữ liệu mẫu, ở dạng học sinh nhập: khớp với `graph` ở trên. */
+const SAMPLE = {
+  n: 7,
+  edges: [
+    [1, 2, 4], [1, 3, 1], [3, 2, 2], [2, 4, 5], [3, 4, 8],
+    [2, 5, 10], [4, 5, 2], [4, 6, 3], [5, 7, 3], [6, 7, 6],
+  ],
+  s: 1,
+};
+const edgeId = (u: number, v: number): string => `e${u}${v}`;
+/** Mô tả bước dài hơn mức này thì viết gọn lại (dữ liệu của em có thể làm hàng đợi rất dài). */
+const DESC_ROOM = 240;
+
+/** Đồ thị của dữ liệu đang chạy (chưa có toạ độ) và đỉnh nguồn. */
+function dataOf(input?: VizInputValues) {
+  const data = readGraphInput(input, SAMPLE, 3);
+  return {
+    data,
+    plain: graphFromEdges(data.n, data.edges, { directed: false, weighted: true, edgeId }),
+  };
+}
+
+function graphFor(input: VizInputValues): VizGraph {
+  const { data, plain } = dataOf(input);
+  // Đúng đồ thị mẫu thì giữ hình vẽ tay; khác thì xếp theo tầng tính từ s.
+  return sameGraph(data, SAMPLE) ? graph : layoutGraph(plain, { root: String(data.s) });
+}
+
+function buildTrace(input?: VizInputValues) {
   const L = lineFinder(code);
+  const { data, plain } = dataOf(input);
+  const graph = plain;
   // Đếm lần lấy phần tử khỏi pq và lần xét cạnh; chỉ hỏi ở vài lần.
   let pops = 0;
   let relaxes = 0;
@@ -102,7 +142,7 @@ function buildTrace() {
   for (const id of ids) dist[id] = Infinity;
   const parentEdge: Record<string, string> = {};
   let pq: PqEntry[] = [];
-  const s = '1';
+  const s = String(data.s);
   const fmt = (x: number) => (Number.isFinite(x) ? String(x) : INF_TEXT);
   const sortPq = () => {
     pq = [...pq].sort((a, b) => a.d - b.d || Number(a.u) - Number(b.u));
@@ -225,10 +265,16 @@ function buildTrace() {
     const left = pq.map((e) => `(${e.d}, ${e.u})`).join(', ');
     const stale = pq.filter((e) => e.d > dist[e.u]).map((e) => `(${e.d}, ${e.u})`);
     const staleText = stale.length > 0 ? ` Trong đó ${stale.join(', ')} đã lỗi thời vì đỉnh đó có dist nhỏ hơn.` : '';
+    const full = `Xét xong mọi cạnh của ${u}, đỉnh ${u} hoàn tất. priority_queue còn ${left}.${staleText}`;
+    const brief =
+      `Xét xong mọi cạnh của ${u}, đỉnh ${u} hoàn tất. priority_queue còn ${pq.length} cặp` +
+      `${stale.length > 0 ? `, trong đó ${stale.length} cặp đã lỗi thời vì đỉnh đó có dist nhỏ hơn` : ''}.`;
     rec.snap(
       L('while (!pq.empty())'),
       pq.length > 0
-        ? `Xét xong mọi cạnh của ${u}, đỉnh ${u} hoàn tất. priority_queue còn ${left}.${staleText}`
+        ? [...full].length <= DESC_ROOM
+          ? full
+          : brief
         : `Xét xong mọi cạnh của ${u}, đỉnh ${u} hoàn tất. priority_queue đã rỗng.`,
       view(),
       { u },
@@ -244,6 +290,35 @@ const dijkstra: AlgorithmVisualization = {
   title: 'Dijkstra: đường đi ngắn nhất, trọng số dương',
   code,
   graph,
+  graphFor,
+  input: {
+    fields: [
+      nodeCountField(SAMPLE.n, true),
+      edgeListField({
+        sample: SAMPLE.edges,
+        // Ô đọc được cả số âm để lỗi cạnh âm được báo bằng lý do của Dijkstra (trong
+        // check), còn lỗi "nằm ngoài khoảng" chỉ mang lý do về nhãn trên hình.
+        weight: {
+          min: -99,
+          max: 99,
+          atLeast: 0,
+          why: 'vì nhãn trọng số trên hình chỉ vừa hai chữ số',
+        },
+      }),
+      sourceField(SAMPLE.s, 'Đỉnh nguồn s'),
+    ],
+    check: (v) =>
+      graphIssues(v, {
+        directed: false,
+        weighted: true,
+        minWeight: {
+          value: 0,
+          why:
+            'Dijkstra chốt dist của một đỉnh ngay khi lấy nó khỏi hàng đợi; có cạnh âm thì một đường đi ' +
+            'qua đỉnh chốt sau vẫn có thể ngắn hơn và kết quả sai. Đồ thị có cạnh âm thì dùng Bellman-Ford',
+        },
+      }),
+  },
   legend: [
     { kind: 'node', state: 'active', label: 'Đỉnh u đang mở rộng' },
     { kind: 'node', state: 'frontier', label: 'Đã có dist tạm' },

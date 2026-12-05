@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BackupError,
+  COLLECTION_NAMES,
   DAY_MS,
   LocalStore,
   MemoryStorage,
@@ -13,11 +14,13 @@ import {
   collectionKey,
   dueCards,
   exportBackup,
+  gradeCard,
   importBackup,
   merge,
   newReviewCard,
   parseBackup,
   schedule,
+  validateSolvedProblem,
   type Collection,
   type MistakeEntry,
   type ReviewCard,
@@ -173,6 +176,34 @@ describe('schedule', () => {
     expect(next).toEqual({ ref, dueAt: 5_000 + DAY_MS, intervalDays: 1, streak: 0 });
     expect(card.streak).toBe(4);
     expect(schedule(next, 'correct', 0).intervalDays).toBe(1);
+  });
+});
+
+describe('gradeCard', () => {
+  const ref = { kind: 'mistake', mistakeId: 'm1' } as const;
+
+  it('nhớ rõ = đúng, quên = sai', () => {
+    const card: ReviewCard = { ref, dueAt: 0, intervalDays: 3, streak: 2 };
+    expect(gradeCard(card, 'good', 9_000)).toEqual(schedule(card, 'correct', 9_000));
+    expect(gradeCard(card, 'forgot', 9_000)).toEqual(schedule(card, 'wrong', 9_000));
+  });
+
+  it('hơi nhớ giữ nguyên bậc và chuỗi; thẻ mới thì 1 ngày', () => {
+    const fresh = gradeCard(newReviewCard(ref, 0), 'hazy', 2_000);
+    expect(fresh).toEqual({ ref, dueAt: 2_000 + DAY_MS, intervalDays: 1, streak: 0 });
+
+    const card: ReviewCard = { ref, dueAt: 0, intervalDays: 7, streak: 3 };
+    const next = gradeCard(card, 'hazy', 2_000);
+    expect(next).toEqual({ ref, dueAt: 2_000 + 7 * DAY_MS, intervalDays: 7, streak: 3 });
+    expect(card.dueAt).toBe(0);
+    // Hơi nhớ nhiều lần không làm khoảng ôn giãn ra; nhớ rõ mới lên bậc kế.
+    expect(gradeCard(next, 'hazy', 0).intervalDays).toBe(7);
+    expect(gradeCard(next, 'good', 0).intervalDays).toBe(16);
+  });
+
+  it('chuỗi vượt cuối dãy thì hơi nhớ vẫn giữ 35 ngày', () => {
+    const card: ReviewCard = { ref, dueAt: 0, intervalDays: 35, streak: 9 };
+    expect(gradeCard(card, 'hazy', 0).intervalDays).toBe(35);
   });
 });
 
@@ -356,6 +387,12 @@ describe('xuất / nhập', () => {
     c.set(1_500);
     store.remove('mistakes', 'm2');
     store.put('reviewCards', 'c1', newReviewCard({ kind: 'mistake', mistakeId: 'm1' }, 1_000));
+    store.put('solvedProblems', 'ds/codeforces-4A', {
+      subjectId: 'ds',
+      problemId: 'codeforces-4A',
+      via: 'manual',
+      solvedAt: 950,
+    });
     return { store, storage };
   }
 
@@ -366,7 +403,7 @@ describe('xuất / nhập', () => {
     const report = importBackup(target, json);
     expect(report.rejected).toBe(0);
     expect(report.stats.mistakes).toEqual({ added: 2, updated: 0, unchanged: 0 });
-    for (const name of ['quizResults', 'mistakes', 'reviewCards'] as const) {
+    for (const name of COLLECTION_NAMES) {
       expect(target.snapshot(name)).toEqual(store.snapshot(name));
     }
     expect(report.legacyProgress).toEqual({
@@ -377,6 +414,28 @@ describe('xuất / nhập', () => {
     const again = importBackup(target, json);
     expect(again.stats.mistakes).toEqual({ added: 0, updated: 0, unchanged: 2 });
     expect(parseBackup(json).backup).toEqual(exportBackup(store, 7_777));
+  });
+
+  it('tệp sao lưu cũ chưa có bài đã qua: vẫn nhập được, không mất dấu đang có', () => {
+    const { store } = seeded();
+    const old = JSON.parse(JSON.stringify(exportBackup(store))) as {
+      collections: Record<string, unknown>;
+    };
+    delete old.collections.solvedProblems;
+    const report = importBackup(store, old);
+    expect(report.rejected).toBe(0);
+    expect(report.stats.solvedProblems).toEqual({ added: 0, updated: 0, unchanged: 1 });
+    expect(store.get('solvedProblems', 'ds/codeforces-4A')?.via).toBe('manual');
+  });
+
+  it('bài đã qua: từ chối cách đánh dấu lạ hoặc thiếu trường', () => {
+    const store = new LocalStore({ storage: new MemoryStorage(), clientId: A });
+    const good = { subjectId: 'ds', problemId: 'p', via: 'codeforces', solvedAt: 1 };
+    expect(validateSolvedProblem(good)).toEqual(good);
+    for (const bad of [{ ...good, via: 'khac' }, { ...good, problemId: '' }, null, []]) {
+      expect(validateSolvedProblem(bad)).toBeNull();
+      expect(() => store.put('solvedProblems', 'x', bad as never)).toThrow(TypeError);
+    }
   });
 
   it('nhập là hợp nhất: không đè bản cục bộ mới hơn', () => {

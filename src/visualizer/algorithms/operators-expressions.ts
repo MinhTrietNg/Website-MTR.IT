@@ -1,18 +1,56 @@
-import type { AlgorithmVisualization, BoardView, CellState, TraceStep } from '../types';
+import type {
+  AlgorithmVisualization,
+  BoardView,
+  CellState,
+  TraceStep,
+  VizInputSpec,
+  VizInputValues,
+} from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputInt } from '../customInput';
 
-const code = `#include <bits/stdc++.h>
+const SAMPLE_N = 472;
+const SAMPLE_A = 10;
+
+/** Ô nhập "Dữ liệu của em": số n đem tách chữ số và giá trị đầu của a. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'n',
+      label: 'Số n gõ vào cin',
+      kind: 'int',
+      default: SAMPLE_N,
+      min: 100,
+      max: 999,
+      rangeWhy: 'vì code tách đúng ba chữ số: hàng trăm, hàng chục, hàng đơn vị',
+      hint: 'Một số có ba chữ số, từ 100 đến 999.',
+    },
+    {
+      id: 'a',
+      label: 'Giá trị ban đầu của a',
+      kind: 'int',
+      default: SAMPLE_A,
+      min: 0,
+      max: 99,
+      rangeWhy: 'để kết quả các phép gán gộp còn nhỏ, dễ nhẩm theo',
+      hint: 'Một số nguyên từ 0 đến 99.',
+    },
+  ],
+};
+
+/** Mã C++ với dữ liệu cho trước (dữ liệu mẫu hoặc dữ liệu của em). */
+const makeCode = (n: number, a: number): string => `#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
     int n;
-    cin >> n;                // gõ: 472
+    cin >> n;                // gõ: ${n}
     int tram = n / 100;
     int chuc = n / 10 % 10;
     int dv = n % 10;
     int t = 2 + 3 * 4;
     int u = (2 + 3) * 4;
-    int a = 10;
+    int a = ${a};
     a += 5;
     a -= 3;
     a *= 2;
@@ -22,6 +60,8 @@ int main() {
     cout << tram << chuc << dv << " " << t << " " << u << " " << a << "\\n";
     return 0;
 }`;
+
+const code = makeCode(SAMPLE_N, SAMPLE_A);
 
 const NAMES = ['n', 'tram', 'chuc', 'dv', 't', 'u', 'a'];
 
@@ -46,8 +86,10 @@ function askNext(
 /** Số thực viết kiểu Việt Nam, tối đa 2 chữ số thập phân: 4.72 → "4,72". */
 const real = (x: number): string => String(Math.round(x * 100) / 100).replace('.', ',');
 
-function buildTrace(): TraceStep[] {
-  const lines = code.split('\n');
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const n = inputInt(data, 'n', SAMPLE_N);
+  const a0 = inputInt(data, 'a', SAMPLE_A);
+  const lines = makeCode(n, a0).split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
     if (k < 0) throw new Error(needle);
@@ -97,7 +139,6 @@ function buildTrace(): TraceStep[] {
   snap(L('int n;'), 'Khai báo int n. Ô n chưa có giá trị.', 'Mỗi cột là một biến', {
     written: 'n',
   });
-  const n = 472;
   val.n = String(n);
   snap(L('cin >> n;'), `Người dùng gõ ${n}, cin lưu ${n} vào n.`, `n = ${n}`, {
     written: 'n',
@@ -199,9 +240,9 @@ function buildTrace(): TraceStep[] {
     { written: 'u' },
   );
 
-  let a = 10;
+  let a = a0;
   val.a = String(a);
-  snap(L('int a = 10;'), 'Tạo biến a = 10 để thử các phép gán gộp.', 'a = 10', {
+  snap(L('int a = '), `Tạo biến a = ${a} để thử các phép gán gộp.`, `a = ${a}`, {
     written: 'a',
   });
 
@@ -285,6 +326,8 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor: (data) => makeCode(inputInt(data, 'n', SAMPLE_N), inputInt(data, 'a', SAMPLE_A)),
   buildTrace,
 };
 

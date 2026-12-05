@@ -4,21 +4,47 @@ import type {
   BoardView,
   CellState,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { inputList } from '../customInput';
 
-const code = `#include <bits/stdc++.h>
+/** Dãy vào mẫu, đọc dần từng số; không lưu vào mảng. */
+const SAMPLE = [3, -1, 4, 8, -6];
+
+/** Ô nhập "Dữ liệu của em": dãy số gõ vào cin (n là số lượng số của dãy). */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 'a',
+      label: 'Dãy số gõ vào (n là số lượng số)',
+      kind: 'int-list',
+      default: SAMPLE,
+      min: -99,
+      max: 99,
+      rangeWhy: 'để các ô của bảng vừa màn hình',
+      minLength: 1,
+      maxLength: 8,
+      lengthWhy: 'vì mỗi số là một cột của bảng, nhiều hơn thì không vừa màn hình',
+      hint: '1 đến 8 số từ -99 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+    },
+  ],
+};
+
+/** Mã C++ với dãy vào cho trước (dữ liệu mẫu hoặc dữ liệu của em). */
+const makeCode = (arr: readonly number[]): string => `#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
     int n;
-    cin >> n;                    // gõ: 5
+    cin >> n;                    // gõ: ${arr.length}
     int cnt = 0;                 // đếm số chẵn
     long long sum = 0;           // tổng
     long long mn = 0;            // nhỏ nhất
     for (int i = 0; i < n; i++) {
         long long a;
-        cin >> a;                // gõ: 3 -1 4 8 -6
+        cin >> a;                // gõ: ${arr.join(' ')}
         sum += a;
         if (a % 2 == 0) cnt++;
         if (i == 0 || a < mn) mn = a;
@@ -27,8 +53,7 @@ int main() {
     return 0;
 }`;
 
-/** Dãy vào, đọc dần từng số; không lưu vào mảng. */
-const INPUT = [3, -1, 4, 8, -6];
+const code = makeCode(SAMPLE);
 
 /**
  * Gắn câu hỏi đoán bước kế vào `step`: lọc lựa chọn trùng, chèn đáp án đúng
@@ -48,8 +73,9 @@ function askNext(
   step.predict = { prompt, choices, answer: choices.indexOf(correct), explain };
 }
 
-function buildTrace(): TraceStep[] {
-  const lines = code.split('\n');
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const INPUT = inputList(data, 'a', SAMPLE);
+  const lines = makeCode(INPUT).split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
     if (k < 0) throw new Error(needle);
@@ -214,8 +240,9 @@ function buildTrace(): TraceStep[] {
     hist.mn[i] = String(mn);
     snap(L('if (i == 0 || a < mn)'), msg, 'mn');
     const stMn = askable();
-    if (i === 0 && stMn) {
+    if (i === 0 && stMn && a !== oldMn) {
       // Điểm dừng: số đầu tiên (nhiễu: bỏ qua i == 0, so a với mn = 0 ban đầu).
+      // Số đầu bằng đúng giá trị tạm 0 thì mọi cách hiểu đều ra 0 nên không hỏi.
       askNext(
         stMn,
         `\`i = ${i}\`, \`a = ${a}\`, \`mn\` đang là ${oldMn}. Sau dòng ` +
@@ -223,14 +250,16 @@ function buildTrace(): TraceStep[] {
         `${mn}, vì i == 0 đúng`,
         // Nhiễu thứ hai: đúng số nhưng sai lý do (so a với mn tạm thời); chỉ dùng
         // khi a < mn thật sự sai, để không có hai lựa chọn cùng đúng.
+        // Số đầu âm thì "a < mn sai" là phép so sánh sai hiển nhiên; thay bằng nhiễu
+        // nhầm rằng mn giữ giá trị tạm.
         a < oldMn
-          ? [`${oldMn}, vì ${a} < ${oldMn} sai`]
+          ? [`${oldMn}, vì mn đã có giá trị ${oldMn} từ trước`]
           : [`${oldMn}, vì ${a} < ${oldMn} sai`, `${a}, vì ${a} < ${oldMn} đúng`],
         1,
         `i == 0 đúng nên cả điều kiện đúng (|| chỉ cần một vế đúng), mn = ${a}. ` +
           'Nhờ vậy giá trị tạm 0 không bao giờ được so sánh.',
       );
-    } else if (!askedKeepMn && i > 0 && mn === oldMn && stMn) {
+    } else if (!askedKeepMn && i > 0 && mn === oldMn && a !== oldMn && stMn) {
       // Điểm dừng: lần đầu mn giữ nguyên (nhiễu: cứ gán mn = a, nhầm sang max).
       askedKeepMn = true;
       askNext(
@@ -253,8 +282,11 @@ function buildTrace(): TraceStep[] {
   );
   snap(
     L('cout << cnt'),
-    `In ra: ${cnt} ${sum} ${mn}. Có ${cnt} số chẵn (${INPUT.filter((v) => v % 2 === 0).join(', ')}), tổng là ${sum}, ` +
-      `số nhỏ nhất là ${mn}.`,
+    `In ra: ${cnt} ${sum} ${mn}. ` +
+      (cnt > 0
+        ? `Có ${cnt} số chẵn (${INPUT.filter((v) => v % 2 === 0).join(', ')})`
+        : 'Không có số chẵn nào') +
+      `, tổng là ${sum}, số nhỏ nhất là ${mn}.`,
   );
   return steps;
 }
@@ -265,6 +297,8 @@ const viz: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
+  codeFor: (data) => makeCode(inputList(data, 'a', SAMPLE)),
   buildTrace,
 };
 

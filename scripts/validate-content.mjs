@@ -47,6 +47,24 @@ export function validateSubject(subject) {
  * Id chủ đề phải duy nhất trên mọi chuyên đề vì mô phỏng tra theo id chủ đề.
  * Đồng thời báo mô phỏng không gắn với chủ đề nào.
  */
+/** Id mô phỏng được các subtask trong `src/content/exams/*.json` khai báo. */
+function examSimIds() {
+  const ids = new Set();
+  const dir = path.join(CONTENT_DIR, 'exams');
+  if (!existsSync(dir)) return ids;
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+    try {
+      const exam = JSON.parse(readFileSync(path.join(dir, f), 'utf8'));
+      for (const st of Array.isArray(exam.subtasks) ? exam.subtasks : []) {
+        if (typeof st?.visualization === 'string') ids.add(st.visualization);
+      }
+    } catch {
+      // File bài hỏng do validate:practice báo; ở đây chỉ cần bỏ qua.
+    }
+  }
+  return ids;
+}
+
 function checkGlobalIds(subjects) {
   const owner = new Map();
   let ok = true;
@@ -69,10 +87,18 @@ function checkGlobalIds(subjects) {
   }
   const vizDir = path.join(CONTENT_DIR, '..', 'visualizer', 'algorithms');
   if (existsSync(vizDir)) {
+    const examSims = examSimIds();
     for (const f of readdirSync(vizDir)) {
       const id = f.replace(/\.ts$/, '');
-      if (f.endsWith('.ts') && !owner.has(id))
-        console.log(`  CẢNH BÁO: mô phỏng "${f}" không khớp id chủ đề nào.`);
+      if (!f.endsWith('.ts') || owner.has(id)) continue;
+      // Mô phỏng riêng của kho đề (exam-*.ts) không gắn với chủ đề mà gắn với một
+      // subtask; chỉ cảnh báo khi không bài nào khai báo nó.
+      if (id.startsWith('exam-')) {
+        if (!examSims.has(id))
+          console.log(`  CẢNH BÁO: mô phỏng "${f}" chưa được subtask nào trong kho đề khai báo.`);
+        continue;
+      }
+      console.log(`  CẢNH BÁO: mô phỏng "${f}" không khớp id chủ đề nào.`);
     }
   }
   console.log(

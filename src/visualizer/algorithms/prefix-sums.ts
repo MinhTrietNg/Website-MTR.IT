@@ -10,7 +10,7 @@ import type {
   VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
-import { inputInt, inputList } from '../customInput';
+import { inputInt, inputList, inputTuples } from '../customInput';
 
 const code = `const int N = 1005;
 int n, m;
@@ -51,7 +51,26 @@ const SAMPLE_QUERIES_1D: [number, number][] = [
   [1, 5],
 ];
 
-/** Ô nhập "Dữ liệu của em": mảng một chiều và một truy vấn [l, r]; lưới 2D giữ mẫu. */
+/** Lưới 6x6 (đánh số từ 1 khi tính toán). */
+const SAMPLE_GRID = [
+  [3, 1, 4, 1, 5, 9],
+  [2, 6, 5, 3, 5, 8],
+  [9, 7, 9, 3, 2, 3],
+  [8, 4, 6, 2, 6, 4],
+  [3, 3, 8, 3, 2, 7],
+  [9, 5, 0, 2, 8, 8],
+];
+const N = 6;
+/** Truy vấn: [x1, y1, x2, y2]. Truy vấn 2 chạm biên hàng 0. */
+const SAMPLE_QUERIES_2D: [number, number, number, number][] = [
+  [2, 2, 4, 5],
+  [1, 3, 6, 4],
+];
+
+/**
+ * Ô nhập "Dữ liệu của em": mảng một chiều với một truy vấn [l, r], lưới 2D
+ * 6 × 6 với một truy vấn hình chữ nhật.
+ */
 const input: VizInputSpec = {
   fields: [
     {
@@ -85,10 +104,52 @@ const input: VizInputSpec = {
       rangeWhy: 'vì mảng a có tối đa 12 phần tử',
       hint: 'Cuối đoạn, r ≤ n (số phần tử của a).',
     },
+    {
+      id: 'g',
+      label: `Lưới g (${N} hàng, mỗi hàng ${N} số)`,
+      kind: 'int-tuples',
+      size: N,
+      noun: 'hàng',
+      default: SAMPLE_GRID,
+      min: 0,
+      max: 9,
+      rangeWhy: 'vì ô của bảng P phải chứa được tổng cả lưới, số một chữ số giữ tổng không quá 3 chữ số',
+      minLength: N,
+      maxLength: N,
+      lengthWhy: `vì bảng vẽ sẵn lưới ${N} × ${N} cạnh bảng P cùng cỡ`,
+      hint: `Mỗi dòng một hàng của lưới: ${N} số từ 0 đến 9, cách nhau bằng dấu cách.`,
+    },
+    {
+      id: 'q',
+      label: 'Truy vấn hình chữ nhật: x1 y1 x2 y2',
+      kind: 'int-list',
+      default: SAMPLE_QUERIES_2D[0],
+      min: 1,
+      max: N,
+      rangeWhy: `vì lưới có ${N} hàng và ${N} cột, đánh số từ 1`,
+      minLength: 4,
+      maxLength: 4,
+      lengthWhy: 'vì hình chữ nhật cho bằng hai góc: hàng x1, cột y1 và hàng x2, cột y2',
+      hint: 'Bốn số: góc trên trái (x1, y1) rồi góc dưới phải (x2, y2); x là hàng, y là cột.',
+    },
   ],
   check: (v) => {
     const issues: VizInputIssue[] = [];
-    const { a, l, r } = v;
+    const { a, l, r, q } = v;
+    if (Array.isArray(q) && q.length === 4) {
+      const [x1, y1, x2, y2] = q;
+      if (x1 > x2) {
+        issues.push({
+          field: 'q',
+          message: `x1 phải ≤ x2 để hình chữ nhật có ít nhất một hàng; đang có x1 = ${x1} > x2 = ${x2}.`,
+        });
+      } else if (y1 > y2) {
+        issues.push({
+          field: 'q',
+          message: `y1 phải ≤ y2 để hình chữ nhật có ít nhất một cột; đang có y1 = ${y1} > y2 = ${y2}.`,
+        });
+      }
+    }
     if (Array.isArray(a) && typeof r === 'number' && r > a.length) {
       issues.push({
         field: 'r',
@@ -104,22 +165,6 @@ const input: VizInputSpec = {
     return issues;
   },
 };
-
-/** Lưới 6x6 (đánh số từ 1 khi tính toán). */
-const GRID = [
-  [3, 1, 4, 1, 5, 9],
-  [2, 6, 5, 3, 5, 8],
-  [9, 7, 9, 3, 2, 3],
-  [8, 4, 6, 2, 6, 4],
-  [3, 3, 8, 3, 2, 7],
-  [9, 5, 0, 2, 8, 8],
-];
-const N = 6;
-/** Truy vấn: [x1, y1, x2, y2]. Truy vấn 2 chạm biên hàng 0. */
-const QUERIES: [number, number, number, number][] = [
-  [2, 2, 4, 5],
-  [1, 3, 6, 4],
-];
 
 /**
  * Gắn câu "đoán bước kế" vào bước vừa chụp (bước cuối của `steps`). Đáp án
@@ -152,6 +197,13 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
     const l = inputInt(data, 'l', 1);
     const r = inputInt(data, 'r', ARR.length);
     QUERIES_1D = l > 1 ? [[l, r], [1, r]] : [[l, r]];
+  }
+  const GRID = inputTuples(data, 'g', N, SAMPLE_GRID);
+  // Truy vấn 2D của em, thêm bản bắt đầu từ hàng 1 khi x1 > 1 để vẫn thấy vai trò hàng 0.
+  let QUERIES = SAMPLE_QUERIES_2D;
+  if (data) {
+    const [x1, y1, x2, y2] = inputList(data, 'q', SAMPLE_QUERIES_2D[0]);
+    QUERIES = x1 > 1 ? [[x1, y1, x2, y2], [1, y1, x2, y2]] : [[x1, y1, x2, y2]];
   }
   const lines = code.split('\n');
   const L = (needle: string): number => {
@@ -552,7 +604,10 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
     const twice = x1 > 1 && y1 > 1;
     snap(
       L('s -= P[x2][y1 - 1];'),
-      `Trừ dải bên trái (hàng ${span(1, x2)}, cột ${span(1, y1 - 1)}): ` +
+      y1 - 1 === 0
+        ? `y1 - 1 = 0 nên P[${x2}][0] = 0, vì không có dải nào bên trái cột 1. Giá trị s ` +
+          `giữ nguyên ${s}. Cột 0 toàn số 0 nên cũng không cần if riêng cho biên này.`
+        : `Trừ dải bên trái (hàng ${span(1, x2)}, cột ${span(1, y1 - 1)}): ` +
         `s = ${s + left} - P[${x2}][${y1 - 1}] (${left}) = ${s}.` +
         (twice
           ? (x1 - 1 === 1 && y1 - 1 === 1

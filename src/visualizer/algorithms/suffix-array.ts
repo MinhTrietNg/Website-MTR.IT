@@ -4,8 +4,11 @@ import type {
   BoardRow,
   CellState,
   TraceStep,
+  VizInputSpec,
+  VizInputValues,
 } from '../types';
 import { EMPTY_GRAPH } from '../types';
+import { TEXT_ALPHABET, inputText } from '../customInput';
 
 const code = `vector<int> buildSA(string s) {
     s.push_back(char(0)); // ký tự canh: nhỏ nhất, xuất hiện một lần
@@ -55,7 +58,32 @@ vector<int> buildLCP(const string& s, const vector<int>& sa) {
     return lcp;
 }`;
 
-const WORD = 'banana';
+const SAMPLE = 'banana';
+
+/** Ô nhập "Dữ liệu của em": xâu đem dựng mảng hậu tố và LCP. */
+const input: VizInputSpec = {
+  fields: [
+    {
+      id: 's',
+      label: 'Xâu s',
+      kind: 'text',
+      default: SAMPLE,
+      minLength: 2,
+      maxLength: 8,
+      lengthWhy:
+        'vì cần ít nhất 2 hậu tố để so sánh, còn nhiều hơn 8 ký tự thì bảng không vừa màn hình',
+      alphabet: {
+        ...TEXT_ALPHABET.lower,
+        why: 'vì ký tự canh ∅ phải nhỏ hơn mọi ký tự của xâu',
+      },
+      fold: 'lower',
+      hint: '2 đến 8 chữ cái thường không dấu, viết liền. Ví dụ: mississi',
+    },
+  ],
+};
+
+/** Cách đọc số lượng nhỏ trong lời dẫn: 3 → "ba". */
+const COUNT_WORD = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám'];
 
 /** Ký tự hiển thị: ký tự canh mã 0 hiện là "∅". */
 const show = (ch: string): string => (ch === '\0' ? '∅' : ch);
@@ -95,7 +123,8 @@ interface SaMarks {
   classDone?: boolean;
 }
 
-function buildTrace(): TraceStep[] {
+function buildTrace(data?: VizInputValues): TraceStep[] {
+  const WORD = inputText(data, 's', SAMPLE);
   const lines = code.split('\n');
   const L = (needle: string): number => {
     const k = lines.findIndex((l) => l.includes(needle));
@@ -208,10 +237,19 @@ function buildTrace(): TraceStep[] {
   // Vòng đầu: sắp theo một ký tự bằng đếm phân phối.
   const idx = [...Array(n).keys()];
   p = idx.slice().sort((a, b) => s.charCodeAt(a) - s.charCodeAt(b) || a - b);
+  // Ví dụ minh hoạ: chữ xuất hiện nhiều nhất (bằng nhau thì lấy chữ nhỏ hơn).
+  const letters = [...new Set(WORD)].sort();
+  const where = (ch: string): number[] => idx.filter((i) => s[i] === ch);
+  const common = letters.reduce((best, ch) =>
+    where(ch).length > where(best).length ? ch : best,
+  );
   snapSa(
     L('p[--cnt[(unsigned char)s[i]]] = i'),
     `Đếm phân phối theo ký tự: p = [${p.join(', ')}]. ` +
-      'Các vị trí cùng chữ đứng liền nhau, ví dụ ba chữ a ở vị trí 1, 3, 5.',
+      (where(common).length > 1
+        ? `Các vị trí cùng chữ đứng liền nhau, ví dụ ${COUNT_WORD[where(common).length]} chữ ` +
+          `${common} ở vị trí ${where(common).join(', ')}.`
+        : 'Xâu này không có chữ nào lặp lại nên mỗi chữ đứng một mình.'),
     { sortedAll: true },
   );
   c = new Array<number>(n).fill(0);
@@ -222,7 +260,8 @@ function buildTrace(): TraceStep[] {
   }
   snapSa(
     [L('if (s[p[i]] != s[p[i - 1]]) cls++;'), L('c[p[i]] = cls - 1;')],
-    `Gán lớp theo ký tự: ∅ → 0, a → 1, b → 2, n → 3, có cls = ${cls} lớp. ` +
+    `Gán lớp theo ký tự: ${['∅', ...letters].map((ch, t) => `${ch} → ${t}`).join(', ')}, ` +
+      `có cls = ${cls} lớp. ` +
       'Cùng ký tự thì cùng lớp, ký tự nhỏ hơn thì lớp nhỏ hơn.',
     { classDone: true },
   );
@@ -422,7 +461,7 @@ function buildTrace(): TraceStep[] {
   snapLcp(
     [L('p.erase(p.begin())'), L('rk[sa[i]] = i')],
     `Bỏ hậu tố "∅" ở đầu p: sa = [${sa.join(', ')}]. rk là nghịch đảo của sa: ` +
-      `rk[i] cho biết hậu tố i đứng thứ mấy, ví dụ rk[0] = ${rk[0]} vì "banana" đứng thứ ${rk[0]}.`,
+      `rk[i] cho biết hậu tố i đứng thứ mấy, ví dụ rk[0] = ${rk[0]} vì "${WORD}" đứng thứ ${rk[0]}.`,
     -1,
     -1,
     0,
@@ -526,6 +565,7 @@ const suffixArray: AlgorithmVisualization = {
   code,
   stage: 'board',
   graph: EMPTY_GRAPH,
+  input,
   buildTrace,
 };
 

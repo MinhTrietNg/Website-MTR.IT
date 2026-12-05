@@ -1,11 +1,10 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import CodeBlock from '@/components/topic/CodeBlock';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import InlineText from '@/components/topic/InlineText';
 import TheoryRenderer from '@/components/topic/TheoryRenderer';
-import { getRoadmap } from '@/content';
-import { hasExam, useExam } from '@/content/exams';
+import { hasExam, subtaskSim, useExam } from '@/content/exams';
 import type {
   ExamKind,
   ExamLicense,
@@ -14,7 +13,6 @@ import type {
   ExamVerification,
   QuizQuestion,
 } from '@/content/practice-types';
-import { subjects } from '@/content/subjects';
 import {
   compareSheet,
   examTotal,
@@ -27,6 +25,9 @@ import {
 import { diffStats, lineDiff } from '@/lib/lineDiff';
 import NotFoundPage from './NotFoundPage';
 import './ExamProblemPage.css';
+
+// Trình mô phỏng nạp lười: chỉ tải khi học sinh mở mô phỏng của một subtask.
+const CodeTracePlayer = lazy(() => import('@/visualizer/CodeTracePlayer'));
 
 /** Số thứ tự hiển thị của subtask: bỏ tiền tố nội bộ "st" của id. */
 const subtaskNo = (id: string): string => id.replace(/^st/i, '');
@@ -51,13 +52,35 @@ const LICENSE_LABEL: Record<ExamLicense, string> = {
   'chi-dan-link': 'Chỉ dẫn link tới đề gốc',
 };
 
-/** Chủ đề có cùng id với mô phỏng (tìm trong mọi chuyên đề), để dẫn link. */
-function findVisualTopic(vizId: string): { href: string; title: string } | null {
-  for (const s of subjects) {
-    const t = getRoadmap(s.id).topics.find((x) => x.id === vizId);
-    if (t) return { href: `/hoc/${s.id}/${t.id}`, title: t.title };
-  }
-  return null;
+/** Nút mở mô phỏng bước nhảy ý tưởng của subtask; player chỉ tải khi mở. */
+function IdeaSim({ simId, subtask }: { simId: string; subtask: string }) {
+  const [open, setOpen] = useState(false);
+  const boxId = useId();
+  return (
+    <div className="xp-sim">
+      <button
+        type="button"
+        className="xp-btn xp-btn--ghost xp-btn--fit xp-sim__toggle"
+        aria-expanded={open}
+        aria-controls={open ? boxId : undefined}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? 'Ẩn mô phỏng' : 'Xem mô phỏng từng bước'}
+      </button>
+      {open && (
+        <div id={boxId} className="xp-sim__box">
+          <p className="xp-muted xp-sim__note">
+            Mô phỏng chạy ý chính của subtask {subtask} trên dữ liệu nhỏ. Muốn tự đoán
+            bước kế, bấm nút có dấu hỏi “?” ở thanh điều khiển cuối mô phỏng: mô phỏng
+            sẽ dừng lại hỏi trước một số bước.
+          </p>
+          <Suspense fallback={<p className="xp-muted">Đang tải mô phỏng…</p>}>
+            <CodeTracePlayer topicId={simId} />
+          </Suspense>
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Số bước của bậc thang: các gợi ý, câu đoán, ý chính, bẫy, lời giải. */
@@ -264,7 +287,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
   const [picked, setPicked] = useState<number | undefined>(undefined);
   const panelId = useId();
   const listId = useId();
-  const viz = st.visualization ? findVisualTopic(st.visualization) : null;
+  const { topic: viz, simId } = subtaskSim(st);
   // Câu đoán phải trả lời xong mới mở tiếp.
   const waiting = steps[shown - 1] === 'predict' && picked === undefined;
   const next = steps[shown];
@@ -290,6 +313,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
           <p>
             <InlineText text={st.ladder.keyIdea} />
           </p>
+          {simId && <IdeaSim simId={simId} subtask={subtaskNo(st.id)} />}
         </>
       );
     if (step === 'pitfalls')
@@ -328,7 +352,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
   };
 
   return (
-    <li className={`xp-ladder${open ? ' is-open' : ''}`}>
+    <li className={`xp-ladder${open ? ' is-open' : ''}`} data-subtask={st.id}>
       <h3 className="xp-ladder__head">
         <button
           type="button"
