@@ -859,9 +859,10 @@
   font-size: var(--fs-xs);
   line-height: 16px;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Chú thích xuống dòng thay vì cắt bằng "…": khung hẹp vẫn đọc trọn câu,
+     phần bảng bên dưới tự co lại và cuộn trong khung riêng. */
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .viz-board__scroll {
   flex: 1;
