@@ -3,9 +3,9 @@
 .lp {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--block-gap);
   /* Cùng bề rộng cột với trang kỳ thi để mép trái thẳng hàng. */
-  max-width: calc(52rem + 2 * var(--container-pad));
+  max-width: calc(var(--page-narrow) + 2 * var(--container-pad));
   padding-top: var(--space-7);
   padding-bottom: var(--space-8);
 }
@@ -193,6 +193,37 @@ fieldset.lp-card > legend.lp-q + * {
 
 .lp-input--short {
   max-width: 12rem;
+}
+
+select.lp-input {
+  cursor: pointer;
+}
+
+.lp-input:disabled {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+}
+
+/* Câu 2–4 chỉ có một ô ngắn: màn hẹp xếp chồng như các thẻ khác, từ 768px chia ba
+   cột để thẻ không rộng trống. */
+.lp-short-qs {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .lp-short-qs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lp-short-qs > .lp-card {
+    padding: var(--space-4);
+  }
+
+  /* Ba thẻ cao bằng nhau; ô nhập dồn xuống đáy để ba ô thẳng một hàng. */
+  .lp-short-qs > .lp-card > .lp-input {
+    margin-top: auto;
+  }
 }
 
 .lp-input[aria-invalid='true'] {
@@ -423,7 +454,16 @@ summary.lp-group__title {
 
 .lp-btn:disabled {
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: var(--disabled-opacity);
+}
+
+@media (hover: hover) {
+  .lp-stage__summary:hover,
+  .lp-stage__summary:hover .lp-stage__title,
+  .lp-group__title:hover,
+  .lp-review-box__summary:hover {
+    color: var(--accent);
+  }
 }
 
 .lp-link-btn {
@@ -707,7 +747,6 @@ summary.lp-group__title {
 
 @media (max-width: 767px) {
   .lp {
-    gap: var(--space-5);
     padding-top: var(--space-5);
   }
 
@@ -732,6 +771,13 @@ summary.lp-group__title {
 /* Rất hẹp: thanh bước chỉ hiện nhãn của bước đang làm, các bước khác chỉ có số
    (trình đọc màn hình vẫn đọc đủ nhãn). */
 @media (max-width: 399px) {
+  /* Câu 6 chứa các chặng có khung riêng: bỏ khung ngoài để hàng không bị ép hẹp. */
+  .lp-known-card {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
   .lp-progress__item:not(.is-current) .lp-progress__label {
     position: absolute;
     width: 1px;

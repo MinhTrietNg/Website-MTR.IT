@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  /* Cùng khung hẹp với các trang một cột khác; chữ chỉ rộng khoảng 56ch. */
+  max-width: calc(var(--page-narrow) + 2 * var(--container-pad));
   padding-top: var(--space-9);
   padding-bottom: var(--space-8);
 }

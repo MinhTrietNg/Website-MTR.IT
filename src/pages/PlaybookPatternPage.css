@@ -3,8 +3,8 @@
 .pbd {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  max-width: calc(52rem + 2 * var(--container-pad));
+  gap: var(--block-gap);
+  max-width: calc(var(--page-narrow) + 2 * var(--container-pad));
   padding-top: var(--space-7);
   padding-bottom: var(--space-8);
 }
@@ -342,7 +342,6 @@
 
 @media (max-width: 767px) {
   .pbd {
-    gap: var(--space-5);
     padding-top: var(--space-5);
   }
 
