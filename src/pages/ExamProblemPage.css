@@ -253,10 +253,19 @@
   border-color: var(--accent-strong);
 }
 
-.xp-btn:disabled,
-.xp-ladder__toggle:disabled {
+.xp-btn:disabled {
   cursor: not-allowed;
   opacity: 0.7;
+}
+
+/* Subtask chưa mở: không làm mờ cả nút (chữ trạng thái tụt dưới 4,5:1),
+   chỉ đổi tên subtask sang màu phụ. */
+.xp-ladder__toggle:disabled {
+  cursor: not-allowed;
+}
+
+.xp-ladder__toggle:disabled .xp-ladder__name {
+  color: var(--text-muted);
 }
 
 .xp-btn:focus-visible,
