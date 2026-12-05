@@ -112,7 +112,7 @@ export default function SubjectMenu() {
               goToRoadmap();
             }}
           >
-            Lộ trình học
+            Lộ trình
             <span aria-hidden="true">→</span>
           </Link>
           <Link
@@ -121,7 +121,7 @@ export default function SubjectMenu() {
             aria-current={pathname === '/tien-do' ? 'page' : undefined}
             onClick={() => setOpen(false)}
           >
-            Tiến độ của em
+            Tiến độ
             <span aria-hidden="true">→</span>
           </Link>
           <Link
@@ -164,7 +164,7 @@ export default function SubjectMenu() {
             aria-current={pathname === '/lo-trinh' ? 'page' : undefined}
             onClick={() => setOpen(false)}
           >
-            Lộ trình của em
+            Lộ trình cá nhân
             <span aria-hidden="true">→</span>
           </Link>
         </div>
