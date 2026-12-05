@@ -1106,7 +1106,7 @@
 }
 .viz-bbar.viz-bcell--active .viz-bbar__bar {
   background: var(--viz-active);
-  border-color: var(--accent);
+  border-color: var(--viz-active-line);
 }
 .viz-bbar.viz-bcell--compare .viz-bbar__bar {
   background: color-mix(in srgb, var(--viz-frontier) 60%, var(--viz-cell-bg));
@@ -1329,7 +1329,7 @@
   animation: viz-pop var(--dur) var(--ease);
 }
 .viz-item--active {
-  border-color: var(--accent);
+  border-color: var(--viz-active-line);
   background: color-mix(in srgb, var(--viz-active) 25%, var(--surface-2));
 }
 .viz-item--removed {
@@ -1389,7 +1389,7 @@
 }
 .viz-cell--active .viz-cell__value,
 .viz-cell--new .viz-cell__value {
-  border-color: var(--accent);
+  border-color: var(--viz-active-line);
   background: color-mix(in srgb, var(--viz-active) 28%, var(--surface-2));
 }
 .viz-cell--removed .viz-cell__value {
