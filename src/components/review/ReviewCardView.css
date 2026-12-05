@@ -133,3 +133,56 @@
     display: none;
   }
 }
+
+/* ---------- Bố cục v1: thẻ ở giữa, ba nút chấm cao bằng nhau ---------- */
+.rv-card {
+  max-width: 40rem;
+  margin-inline: auto;
+  border-radius: var(--radius-card);
+}
+
+.rv-grade {
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+.rv-grade__btns {
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.rv-grade__btn {
+  justify-content: center;
+  height: 100%;
+  min-height: var(--btn-h-hero);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-btn);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.rv-grade__btn:active {
+  transform: scale(0.98);
+}
+
+.rv-grade__label {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 400px) {
+  .rv-grade__btns,
+  .rv-grade__btns[data-count='2'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-grade__btn {
+    transition: none;
+  }
+
+  .rv-grade__btn:active {
+    transform: none;
+  }
+}

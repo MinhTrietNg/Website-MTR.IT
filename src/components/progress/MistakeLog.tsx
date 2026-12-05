@@ -484,7 +484,7 @@ export default function MistakeLog({ store, items, index, onChange }: MistakeLog
       {items.length === 0 ? (
         <p className="pp-empty">
           Sổ lỗi đang trống: mỗi câu trả lời sai ở phần câu hỏi cuối bài sẽ tự ghi vào
-          đây, và em có thể bấm “Thêm mục tự ghi” để ghi lỗi của riêng mình.
+          đây; có thể bấm “Thêm mục tự ghi” để ghi lỗi của riêng mình.
         </p>
       ) : (
         <>

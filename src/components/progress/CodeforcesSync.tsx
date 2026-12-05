@@ -195,8 +195,8 @@ export default function CodeforcesSync({
   return (
     <div className="pp-cf">
       <p className="pp-note">
-        Nhập handle Codeforces rồi bấm nút: trang tra những bài em đã nộp đúng và đánh
-        dấu các bài luyện trùng với bài trên trang. Chỉ nhập handle của chính em. Đồng
+        Nhập handle Codeforces rồi bấm nút: trang tra những bài đã nộp đúng và đánh dấu
+        các bài luyện trùng với bài trên trang. Chỉ nhập handle của chính mình. Đồng
         bộ chỉ thêm dấu; muốn bỏ các dấu lấy từ Codeforces thì bấm "Gỡ handle".
       </p>
       <form className="pp-cf__form" onSubmit={sync} noValidate>
@@ -215,7 +215,7 @@ export default function CodeforcesSync({
             autoCorrect="off"
             spellCheck={false}
             maxLength={64}
-            placeholder="ví dụ: ten_cua_em"
+            placeholder="ví dụ: ten_handle"
             value={value}
             aria-describedby={`${uid}-privacy`}
             onChange={(e) => setValue(e.target.value)}
@@ -233,9 +233,9 @@ export default function CodeforcesSync({
         </div>
       </form>
       <p id={`${uid}-privacy`} className="pp-hint">
-        Riêng tư: khi em bấm nút, trình duyệt gửi handle này tới codeforces.com để hỏi
+        Riêng tư: khi bấm nút, trình duyệt gửi handle này tới codeforces.com để hỏi
         danh sách bài nộp công khai. Như mọi lần truy cập web, Codeforces cũng thấy địa
-        chỉ IP của em và tên miền của trang này. Trang không gửi tiến độ hay dữ liệu
+        chỉ IP của máy này và tên miền của trang này. Trang không gửi tiến độ hay dữ liệu
         nào khác, và không gửi cho bên nào khác. Handle được lưu trên máy này.
       </p>
       <div role="status" aria-live="polite">

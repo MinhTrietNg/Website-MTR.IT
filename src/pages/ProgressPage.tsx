@@ -41,13 +41,13 @@ function readMistakes(store: LocalStore | null): Array<LiveRecord<MistakeEntry>>
 function Bar({ percent }: { percent: number }) {
   return (
     <span className="pp-bar" aria-hidden="true">
-      <span className="pp-bar__fill" style={{ width: `${percent}%` }} />
+      <span className="pp-bar__fill bar" style={{ width: `${percent}%` }} />
     </span>
   );
 }
 
 /**
- * Trang "Tiến độ của em": tiến độ theo chuyên đề, kết quả câu hỏi cuối bài,
+ * Trang "Tiến độ học tập": tiến độ theo chuyên đề, kết quả câu hỏi cuối bài,
  * bài luyện đã qua (nối handle Codeforces), sổ lỗi cá nhân và sao lưu. Mọi dữ
  * liệu nằm trên máy người học.
  */
@@ -65,7 +65,7 @@ export default function ProgressPage() {
   useEffect(() => {
     // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.
     const prev = document.title;
-    document.title = 'Tiến độ của em · MTR.IT';
+    document.title = 'Tiến độ học tập · MTR.IT';
     return () => {
       document.title = prev;
     };
@@ -120,33 +120,57 @@ export default function ProgressPage() {
   return (
     <div className="container pp">
       <header className="pp-head">
-        <h1 className="pp-title">Tiến độ của em</h1>
+        <p className="pp-eyebrow">Tiến độ</p>
+        <h1 className="pp-title">Tiến độ học tập</h1>
         <p className="pp-lead">
-          Chủ đề đã học, kết quả câu hỏi cuối bài và sổ lỗi của em. Chưa cần tài khoản:
-          mọi thứ được lưu ngay trên máy này.
+          Chủ đề đã học, kết quả câu hỏi cuối bài và sổ lỗi. Chưa cần tài khoản: mọi
+          thứ được lưu trên máy này.
         </p>
         {store?.mode === 'memory' && (
           <p className="pp-warn" role="note">
             Trình duyệt đang chặn lưu trữ, nên dữ liệu chỉ giữ đến khi đóng trang.
           </p>
         )}
-        <p className="pp-review">
-          <Link to="/on-tap" className="pp-btn">
-            Ôn tập
-          </Link>
-          {dueCount !== null && (
-            <span className="pp-review__count">
-              {dueCount > 0
-                ? `${dueCount} thẻ đến hạn hôm nay`
-                : 'Hôm nay không có thẻ đến hạn'}
-            </span>
-          )}
-        </p>
       </header>
+
+      <dl className="pp-kpis" aria-label="Số liệu tổng">
+        <div className="pp-kpi">
+          <dt>Chủ đề đã học</dt>
+          <dd>
+            {progress.done}
+            <span className="pp-kpi__of">/{progress.total}</span>
+          </dd>
+        </div>
+        <div className="pp-kpi">
+          <dt>Hoàn thành</dt>
+          <dd>{progress.percent}%</dd>
+        </div>
+        <div className="pp-kpi">
+          <dt>Câu hỏi cuối bài đã làm</dt>
+          <dd>{quiz.attempted}</dd>
+        </div>
+        <div className="pp-kpi">
+          <dt>Thẻ đến hạn hôm nay</dt>
+          <dd>{dueCount ?? '–'}</dd>
+        </div>
+      </dl>
+
+      <p className="pp-review">
+        <Link to="/on-tap" className="pp-btn pp-btn--primary">
+          Ôn tập
+        </Link>
+        {dueCount !== null && (
+          <span className="pp-review__count">
+            {dueCount > 0
+              ? `${dueCount} thẻ đến hạn hôm nay`
+              : 'Hôm nay không có thẻ đến hạn'}
+          </span>
+        )}
+      </p>
 
       {progress.done === 0 && (
         <div className="pp-start">
-          <p className="pp-start__text">Em chưa học chủ đề nào.</p>
+          <p className="pp-start__text">Chưa học chủ đề nào.</p>
           {next ? (
             <Link to={next.href} className="pp-btn pp-btn--primary">
               {next.kind === 'resume' ? 'Học tiếp' : 'Bắt đầu'}: {next.title}
@@ -161,7 +185,7 @@ export default function ProgressPage() {
 
       <section className="pp-section" aria-labelledby="pp-overview">
         <h2 id="pp-overview" className="pp-h2">
-          Tổng quan
+          Theo chuyên đề
         </h2>
         <p className="pp-total">
           Đã học <strong>{progress.done}</strong>/{progress.total} chủ đề (
@@ -182,13 +206,13 @@ export default function ProgressPage() {
         </ul>
       </section>
 
-      <section className="pp-section" aria-labelledby="pp-quiz">
+      <section className="pp-section pp-card" aria-labelledby="pp-quiz">
         <h2 id="pp-quiz" className="pp-h2">
           Câu hỏi cuối bài
         </h2>
         {quiz.attempted === 0 ? (
           <p className="pp-empty">
-            Em chưa làm phần câu hỏi cuối bài nào; phần này nằm ở cuối mỗi trang chủ đề.
+            Chưa làm phần câu hỏi cuối bài nào; phần này nằm ở cuối mỗi trang chủ đề.
           </p>
         ) : (
           <>
@@ -236,21 +260,21 @@ export default function ProgressPage() {
         )}
       </section>
 
-      <section className="pp-section" aria-labelledby="pp-cf">
+      <section className="pp-section pp-card" aria-labelledby="pp-cf">
         <h2 id="pp-cf" className="pp-h2">
           Bài luyện trên Codeforces
         </h2>
         <CodeforcesSync store={store} index={index} version={version} onChange={refresh} />
       </section>
 
-      <section className="pp-section" aria-labelledby="pp-log">
+      <section className="pp-section pp-card" aria-labelledby="pp-log">
         <h2 id="pp-log" className="pp-h2">
           Sổ lỗi
         </h2>
         <MistakeLog store={store} items={mistakes} index={index} onChange={refresh} />
       </section>
 
-      <section className="pp-section" aria-labelledby="pp-backup">
+      <section className="pp-section pp-card" aria-labelledby="pp-backup">
         <h2 id="pp-backup" className="pp-h2">
           Sao lưu
         </h2>
