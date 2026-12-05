@@ -253,10 +253,19 @@
   border-color: var(--accent-strong);
 }
 
-.xp-btn:disabled,
-.xp-ladder__toggle:disabled {
+.xp-btn:disabled {
   cursor: not-allowed;
   opacity: 0.7;
+}
+
+/* Subtask chưa mở: không làm mờ cả nút (chữ trạng thái tụt dưới 4,5:1),
+   chỉ đổi tên subtask sang màu phụ. */
+.xp-ladder__toggle:disabled {
+  cursor: not-allowed;
+}
+
+.xp-ladder__toggle:disabled .xp-ladder__name {
+  color: var(--text-muted);
 }
 
 .xp-btn:focus-visible,
@@ -421,6 +430,55 @@
 .xp-bullets {
   margin: 0;
   padding-left: var(--space-5);
+}
+
+/* ---------- Nhãn mẫu ăn điểm (dẫn sang Sổ tay) ---------- */
+.xp-patterns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.xp-patterns__label {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.xp-patterns__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp-pattern {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.xp .xp-pattern.is-link {
+  min-height: var(--hit-min);
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.xp .xp-pattern.is-link:hover {
+  border-color: var(--accent);
 }
 
 /* ---------- Câu đoán ---------- */

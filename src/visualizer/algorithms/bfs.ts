@@ -140,7 +140,19 @@ function buildTrace(input?: VizInputValues) {
     );
     pops++;
     // Hỏi ở lần lấy ra thứ 2 và 3 (lần đầu hàng đợi chỉ có một đỉnh).
-    if (pops === 2 || pops === 3) {
+    if (pops === 3) {
+      // Cùng bước lấy ra, hỏi khía cạnh khác: hàng đợi còn lại gì sau `q.pop()`.
+      const rest = `[${q.join(', ')}]`;
+      askOnLast(
+        buildPrediction(
+          `Hàng đợi đang là [${qBefore.join(', ')}]. Sau \`q.pop()\`, hàng đợi còn lại gì?`,
+          rest,
+          [`[${qBefore.join(', ')}]`, `[${qBefore.slice(0, -1).join(', ')}]`, '[]'],
+          asked + 1,
+          `\`q.pop()\` bỏ phần tử ở đầu hàng đợi (${u}), các đỉnh phía sau giữ nguyên thứ tự.`,
+        ),
+      );
+    } else if (pops === 2) {
       const wrong = [qBefore[qBefore.length - 1], qBefore[1], prevU].filter(
         (x): x is string => x !== undefined,
       );
@@ -183,12 +195,20 @@ function buildTrace(input?: VizInputValues) {
       if ((dist[u] === 1 || dist[u] === 2) && !distAsked.has(dist[u])) {
         distAsked.add(dist[u]);
         askOnLast(
-          buildPrediction(
-            `Xét cạnh (${u}, ${v}), đỉnh ${v} chưa thăm. \`dist[${v}]\` sẽ bằng mấy?`,
-            String(dist[v]),
-            [String(dist[u]), String(dist[v] + 1), String(Number(u))],
-            asked + 2,
-          ),
+          dist[u] === 1
+            ? buildPrediction(
+                `Xét cạnh (${u}, ${v}), đỉnh ${v} chưa thăm. \`dist[${v}]\` sẽ bằng mấy?`,
+                String(dist[v]),
+                [String(dist[u]), String(dist[v] + 1), String(Number(u))],
+                asked + 2,
+              )
+            : buildPrediction(
+                `Xét cạnh (${u}, ${v}), đỉnh ${v} chưa thăm nên được đẩy vào \`queue\`. Sau bước này, \`q.front()\` lần kế tiếp lấy ra đỉnh nào?`,
+                q[0],
+                [v, u, ids.find((id) => id !== v && id !== u && q.indexOf(id) < 0) ?? u],
+                asked + 2,
+                `\`q.push(v)\` thêm ${v} vào cuối hàng đợi; \`q.front()\` luôn lấy đỉnh đứng đầu, là ${q[0]}, đỉnh đã vào hàng đợi sớm nhất.`,
+              ),
         );
       }
     }

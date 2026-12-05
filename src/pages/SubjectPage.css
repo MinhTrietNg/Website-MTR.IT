@@ -196,7 +196,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 32px;
+  height: 40px;
   padding: 0 var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
@@ -221,8 +221,11 @@
   color: var(--accent-hover);
 }
 
+/* Mức không có bài: viền nét đứt và chữ nhạt nhưng vẫn đọc được (>= 4,5:1), không mờ cả nút */
 .roadmap-filter__btn:disabled {
-  opacity: 0.4;
+  border-style: dashed;
+  background: transparent;
+  color: var(--text-faint);
   cursor: not-allowed;
 }
 

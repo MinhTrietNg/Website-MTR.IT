@@ -1,0 +1,269 @@
+{
+  "id": "voi19-solpin",
+  "title": "Tấm pin trên sao Hỏa",
+  "contest": {
+    "kind": "voi",
+    "year": 2019
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/voi19_solpin",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "**Cần biết trước:** *tổng tiền tố hai chiều* và *phép chia lấy dư* (mod, viết `%` trong C++). Tổng tiền tố hai chiều là bảng tính sẵn để lấy tổng một hình chữ nhật trong $O(1)$. Phép mod dùng để nối vòng phần bị đẩy ra mép bảng. Nếu chưa quen, em nên ôn hai kỹ thuật này trước khi làm bài."
+    },
+    {
+      "type": "p",
+      "text": "Robot thám hiểm gắn một tấm pin mặt trời chia thành bảng $m$ hàng, $n$ cột; các hàng đánh số từ trên xuống dưới (1 đến $m$), các cột từ trái sang phải (1 đến $n$). Ô $(i, j)$ lúc đầu có mức hấp thụ là số nguyên dương $a_{i,j} \\le 1000$. Mức hấp thụ của một hình chữ nhật gồm các ô liên tiếp bằng tổng mức hấp thụ của mọi ô trong nó."
+    },
+    {
+      "type": "p",
+      "text": "Trung tâm điều khiển có hai lệnh làm đổi mức hấp thụ của các ô, cả bảng đổi cùng lúc và đều dựa trên giá trị ngay trước lệnh. Lệnh $R$: mỗi ô nhận giá trị của ô bên phải nó trong cùng hàng, còn ô cuối hàng nhận giá trị của ô đầu hàng. Lệnh $D$: mỗi ô nhận giá trị của ô bên dưới nó trong cùng cột, còn ô cuối cột nhận giá trị của ô đầu cột. Nói cách khác, $R$ đẩy cả bảng sang trái một cột và $D$ đẩy cả bảng lên trên một hàng, phần tràn ra mép được nối vòng về phía đối diện. Chú ý hướng: lệnh $R$ lấy giá trị của ô bên phải nên nội dung bảng dịch sang trái, lệnh $D$ lấy ô bên dưới nên nội dung dịch lên trên."
+    },
+    {
+      "type": "p",
+      "text": "Một tín hiệu điều khiển gồm hai số $x, y$: thực hiện lần lượt $x$ lệnh $R$ rồi $y$ lệnh $D$. Lệnh sau chạy trên kết quả của lệnh trước, và tín hiệu sau chạy trên bảng mà tín hiệu trước để lại. Giữa các tín hiệu, trung tâm còn gửi các câu hỏi: tại thời điểm đó, hình chữ nhật có góc trên trái $(u, v)$ và góc dưới phải $(s, t)$ có mức hấp thụ bao nhiêu? Hãy trả lời mọi câu hỏi."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa $m$ và $n$. $m$ dòng sau, mỗi dòng chứa $n$ số nguyên dương $a_{i,j}$. Dòng tiếp theo chứa số nguyên dương $q$. Mỗi dòng trong $q$ dòng cuối bắt đầu bằng một số $p \\in \\{0, 1\\}$. Nếu $p = 0$, tiếp theo là $x, y$ ($0 \\le x, y \\le 1000$): một tín hiệu điều khiển. Nếu $p = 1$, tiếp theo là $u, v, s, t$ ($1 \\le u \\le s \\le m$, $1 \\le v \\le t \\le n$): một câu hỏi.",
+        "**Output:** với mỗi câu hỏi theo thứ tự xuất hiện, in mức hấp thụ của hình chữ nhật trên một dòng.",
+        "**Ràng buộc:** $m, n \\le 500$; $q \\le 5 \\cdot 10^4$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** bảng $3 \\times 4$ và $q = 7$ thao tác. Input gồm dòng kích thước `3 4`, ba dòng của bảng, dòng $q$, rồi bảy dòng thao tác. Output có năm dòng, mỗi dòng là đáp án của một câu hỏi. Dòng `1 2 2 3 4` ứng với $p, u, v, s, t$: $p = 1$ là câu hỏi, góc trên trái $(u, v) = (2, 2)$ và góc dưới phải $(s, t) = (3, 4)$, tức hàng 2 đến 3, cột 2 đến 4. Dòng bắt đầu bằng $p = 0$ chỉ có thêm hai số $x, y$, như `0 1 1`."
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Input"
+      ],
+      "rows": [
+        [
+          "`3 4`"
+        ],
+        [
+          "`1 2 3 4`"
+        ],
+        [
+          "`5 6 7 8`"
+        ],
+        [
+          "`9 1 2 3`"
+        ],
+        [
+          "`7`"
+        ],
+        [
+          "`1 2 2 3 4`"
+        ],
+        [
+          "`0 1 1`"
+        ],
+        [
+          "`1 1 1 3 4`"
+        ],
+        [
+          "`1 2 3 3 4`"
+        ],
+        [
+          "`0 5 2`"
+        ],
+        [
+          "`1 1 3 2 4`"
+        ],
+        [
+          "`1 3 1 3 2`"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Output"
+      ],
+      "rows": [
+        [
+          "`27`"
+        ],
+        [
+          "`51`"
+        ],
+        [
+          "`17`"
+        ],
+        [
+          "`14`"
+        ],
+        [
+          "`5`"
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Giải thích: câu hỏi đầu tiên chạy trước mọi lệnh, hình chữ nhật hàng 2 đến 3, cột 2 đến 4 gồm $6 + 7 + 8 + 1 + 2 + 3 = 27$. Sau tín hiệu `0 1 1`, bảng thành các hàng `6 7 8 5`, `1 2 3 9`, `2 3 4 1`. Cả bảng có tổng 51 (đẩy vòng không làm tổng đổi), còn hình chữ nhật hàng 2 đến 3, cột 3 đến 4 gồm $3 + 9 + 4 + 1 = 17$. Tín hiệu `0 5 2` đẩy sang trái 5 lần rồi lên trên 2 lần, bảng thành `3 4 1 2`, `7 8 5 6`, `2 3 9 1`. Hình chữ nhật hàng 1 đến 2, cột 3 đến 4 có $1 + 2 + 5 + 6 = 14$, và hàng 3, cột 1 đến 2 có $2 + 3 = 5$."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc có 3 mức điểm theo giới hạn dữ liệu; bài này giữ nguyên cách chia đó ở phần subtask bên dưới."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 256
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/voi19_solpin"
+    }
+  ],
+  "verification": "doi-chieu-trau",
+  "prerequisites": [
+    "complexity",
+    "arrays-2d",
+    "prefix-sums",
+    "modular-arithmetic"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 40,
+      "constraints": "$m, n \\le 100$; $q \\le 1000$; mọi thao tác đều là câu hỏi ($p = 1$)",
+      "targetComplexity": "O(q \\cdot m \\cdot n)",
+      "ladder": {
+        "hints": [
+          "Nếu không có lệnh nào đổi bảng thì bảng đứng yên suốt bài. Khi đó một câu hỏi chỉ là tính tổng một hình chữ nhật trong bảng cố định. Cách chắc ăn nhất là gì?",
+          "Với $m, n \\le 100$, một hình chữ nhật có nhiều nhất bao nhiêu ô? Cộng từng ô cho cả $q$ câu hỏi thì tốn tổng cộng bao nhiêu phép, có kịp trong 1 giây không?"
+        ],
+        "predict": {
+          "prompt": "Với $m = n = 100$ và $q = 1000$ câu hỏi, giả sử câu nào cũng hỏi cả bảng. Cộng từng ô thì tổng số lần cộng cỡ bao nhiêu?",
+          "choices": [
+            "$10^5$",
+            "$10^7$",
+            "$10^9$",
+            "$10^{10}$"
+          ],
+          "answer": 1,
+          "explain": "Mỗi câu hỏi cộng $100 \\cdot 100 = 10^4$ ô, nhân với $1000$ câu hỏi là $10^7$ lần cộng, máy chạy trong một phần nhỏ của giây. $10^9$ gần với số phép $5 \\cdot 10^8$ khi $q$ lên tới giới hạn $5 \\cdot 10^4$ trên bảng $100 \\times 100$, và $10^{10}$ chỉ xuất hiện khi bảng cỡ $500$ cùng $q = 5 \\cdot 10^4$ mà vẫn cộng từng ô."
+        },
+        "keyIdea": "Vì chỉ có câu hỏi nên bảng không bao giờ đổi. Với mỗi câu hỏi, cộng $a_{i,j}$ cho $i$ từ $u$ đến $s$ và $j$ từ $v$ đến $t$. Đề đánh số từ 1 còn mảng C++ từ 0, nên hàng $u$ đến $s$ ứng với chỉ số $u - 1$ đến $s - 1$. Vòng lặp vì thế chạy `i` từ $u - 1$ đến `i < s`, và cột làm tương tự với $v - 1$ và `j < t`. Một câu hỏi tốn không quá $m \\cdot n = 10^4$ phép, cả bài khoảng $10^7$ phép. Số đo ở một máy thử, không phải máy chấm: bộ dữ liệu lớn nhất của subtask này, mọi câu hỏi đều phủ cả bảng, chạy khoảng 0,03 giây. Vẫn phải đọc số $p$ ở đầu mỗi dòng dù nó luôn bằng 1. Subtask này chưa cần động tới lệnh $R$ và $D$, nhưng đừng bỏ phần mô phỏng đó đi hẳn. Bản làm đúng theo đề, thực hiện từng lệnh $R$, $D$ rồi cộng từng ô, là bản trâu để đối chiếu mọi lời giải nhanh hơn trên bảng nhỏ.",
+        "pitfalls": [
+          "Mỗi dòng câu hỏi vẫn bắt đầu bằng số $p$. Nếu bỏ qua việc đọc nó thì các số sau bị lệch một vị trí và mọi đáp án sai.",
+          "Đề đánh số hàng, cột từ 1 còn mảng C++ từ 0. Hàng $u$ đến $s$ ứng với chỉ số $u - 1$ đến $s - 1$, nên cận trên của vòng lặp là `i < s`. Viết `i < s - 1` làm mất hàng cuối của hình chữ nhật, tương tự với cột.",
+          "Đừng mở rộng bản này cho lệnh $p = 0$ bằng cách xoay thật cả bảng từng lệnh. Một tín hiệu có thể có $x + y = 2000$ lệnh, mỗi lệnh chạm $10^4$ ô: $2 \\cdot 10^7$ phép cho một tín hiệu, và $2 \\cdot 10^{10}$ khi có 1000 tín hiệu."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Subtask 1: mọi thao tác đều là truy vấn p = 1, nên bảng không bao giờ đổi.\n// Cộng trực tiếp từng ô của hình chữ nhật: tối đa 100 * 100 ô mỗi truy vấn,\n// tổng cộng khoảng 10^7 phép với q = 1000.\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int m, n;\n    cin >> m >> n;\n    vector<vector<int>> a(m, vector<int>(n));\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) cin >> a[i][j];\n    int q;\n    cin >> q;\n    while (q--) {\n        int p, u, v, s, t;\n        cin >> p >> u >> v >> s >> t;  // subtask này chỉ có p = 1\n        long long sum = 0;\n        for (int i = u - 1; i < s; i++)\n            for (int j = v - 1; j < t; j++) sum += a[i][j];\n        cout << sum << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(q \\cdot m \\cdot n)"
+      },
+      "patterns": [
+        "viet-trau-doi-chieu",
+        "n-nho-vet-can"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 30,
+      "constraints": "$m, n \\le 100$; $q \\le 1000$; có cả tín hiệu điều khiển ($p = 0$) lẫn câu hỏi",
+      "targetComplexity": "O(q \\cdot m \\cdot n)",
+      "ladder": {
+        "hints": [
+          "Thực hiện đúng từng lệnh $R$, $D$ trong tín hiệu có kịp không? Một tín hiệu có tới 2000 lệnh và mỗi lệnh chạm mọi ô.",
+          "Sau đúng $n$ lệnh $R$ liên tiếp, bảng trở về như cũ. Vậy $x$ lệnh $R$ có tác dụng giống bao nhiêu lệnh $R$? Hãy nghĩ tương tự cho lệnh $D$.",
+          "Thay vì xoay dữ liệu, hãy chỉ nhớ bảng hiện tại đang lệch so với bảng gốc bao nhiêu hàng và bao nhiêu cột. Khi trả lời câu hỏi, đổi tọa độ từ bảng hiện tại sang bảng gốc rồi mới đọc giá trị."
+        ],
+        "predict": {
+          "prompt": "Bảng gốc có $m = 3$ hàng, $n = 4$ cột, chưa bị đẩy lần nào. Sau tín hiệu `0 5 2`, ô $(1, 1)$ của bảng hiện tại là ô nào của bảng gốc (đánh số từ 1 như đề)?",
+          "choices": [
+            "$(1, 2)$",
+            "$(2, 4)$",
+            "$(3, 2)$",
+            "$(2, 3)$"
+          ],
+          "answer": 2,
+          "explain": "5 lệnh $R$ trên 4 cột có tác dụng như 1 lệnh $R$, và 2 lệnh $D$ trên 3 hàng giữ nguyên là 2 lệnh $D$. Bảng hiện tại bị đẩy lên 2 hàng, sang trái 1 cột, nên ô $(1, 1)$ hiện tại là ô $(1 + 2, 1 + 1) = (3, 2)$ của bảng gốc. Đáp án $(2, 4)$ có được khi đẩy nhầm hướng (xuống, sang phải), còn $(2, 3)$ có được khi đảo vai trò $x$ và $y$."
+        },
+        "keyIdea": "Lệnh $R$ chỉ đẩy các cột, lệnh $D$ chỉ đẩy các hàng, nên hai việc này độc lập. Gọi $r$ là số hàng và $c$ là số cột mà bảng hiện tại đã bị đẩy so với bảng gốc, đều tính theo phần dư. Mỗi tín hiệu $(x, y)$ chỉ cần đổi $c \\leftarrow (c + x) \\bmod n$ và $r \\leftarrow (r + y) \\bmod m$, tốn $O(1)$. Từ đây đổi cách đánh số: đề đánh số từ 1, còn công thức dưới đây dùng chỉ số từ 0 như mảng C++, tức ô $(i, j)$ ở đây là hàng thứ $i + 1$, cột thứ $j + 1$ theo đề. Lệnh $R$ cho ô nhận giá trị của ô bên phải, nên sau mọi tín hiệu, ô $(i, j)$ của bảng hiện tại chính là ô $((i + r) \\bmod m, (j + c) \\bmod n)$ của bảng gốc. Khi có câu hỏi, cộng $a_{i,j}$ theo công thức đổi tọa độ đó cho mọi ô của hình chữ nhật. Mỗi câu hỏi tốn không quá $m \\cdot n$ phép, cả bài khoảng $10^7$ phép, tức cỡ 0,1 giây trên máy thử (không phải máy chấm). Cách này chưa đủ cho subtask sau, nơi $m, n \\le 500$ và có tới $5 \\cdot 10^4$ câu hỏi. Trên cùng máy thử, 1000 câu hỏi phủ cả bảng $500 \\times 500$ đã tốn khoảng 0,7 giây, nên $5 \\cdot 10^4$ câu như vậy sẽ cỡ 35 giây (ước theo tỉ lệ, không chạy thật).",
+        "pitfalls": [
+          "Đảo vai trò của $x$ và $y$: $x$ lệnh $R$ đẩy theo chiều ngang, tức đổi cột. Nếu gán $x$ cho hàng và $y$ cho cột thì ví dụ của bài in `27 51 17 18 12` thay vì `27 51 17 14 5`.",
+          "Đổi tọa độ sai hướng, dùng $(i - r) \\bmod m$ và $(j - c) \\bmod n$. Với ví dụ của bài, kết quả của câu hỏi thứ ba bị lệch: in 18 thay vì 17.",
+          "Đặt lại $r$ và $c$ về 0 ở đầu mỗi tín hiệu thay vì cộng dồn: tín hiệu sau chạy trên bảng mà tín hiệu trước để lại. Ví dụ của bài in 17 và 13 thay vì 14 và 5 ở hai câu hỏi cuối.",
+          "Quên bọc vòng ở chỉ số ô: vẫn cộng dồn $r$, $c$ theo phần dư như trên, nhưng đọc $a_{i + r,\\, j + c}$ mà không lấy dư và bỏ qua những ô có $i + r \\ge m$ hay $j + c \\ge n$. Với cách sai này, ví dụ của bài in `27 27 3 0 5`. Phép `%` ở chỉ số là chỗ làm cho phần tràn ra mép nối vòng về phía đối diện."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu nhưng mỗi truy vấn cộng từng ô, nên chỉ kịp khi\n// m, n <= 100 và q <= 1000 (subtask 2).\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int m, n;\n    cin >> m >> n;\n    vector<vector<int>> a(m, vector<int>(n));\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) cin >> a[i][j];\n    int q;\n    cin >> q;\n    // Không xoay dữ liệu, chỉ nhớ bảng hiện tại đã bị đẩy bao nhiêu:\n    // ô (i, j) hiện tại chính là a[(i + r) % m][(j + c) % n] của bảng gốc.\n    int r = 0, c = 0;\n    while (q--) {\n        int p;\n        cin >> p;\n        if (p == 0) {\n            int x, y;\n            cin >> x >> y;\n            c = (c + x) % n;  // x lệnh R đẩy các cột sang trái x ô\n            r = (r + y) % m;  // y lệnh D đẩy các hàng lên trên y ô\n        } else {\n            int u, v, s, t;\n            cin >> u >> v >> s >> t;\n            long long sum = 0;\n            for (int i = u - 1; i < s; i++)\n                for (int j = v - 1; j < t; j++)\n                    sum += a[(i + r) % m][(j + c) % n];\n            cout << sum << '\\n';\n        }\n    }\n    return 0;\n}\n",
+        "diffFrom": "st1",
+        "complexity": "O(q \\cdot m \\cdot n)"
+      },
+      "patterns": [
+        "n-nho-vet-can"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 30,
+      "constraints": "$m, n \\le 500$; $q \\le 5 \\cdot 10^4$",
+      "targetComplexity": "O(m \\cdot n + q)",
+      "ladder": {
+        "hints": [
+          "Một câu hỏi có thể phủ tới $250\\,000$ ô và có $5 \\cdot 10^4$ câu hỏi, cộng từng ô là cỡ $10^{10}$ phép. Bảng gốc thì không đổi. Công cụ nào trả lời tổng một hình chữ nhật của bảng cố định trong $O(1)$?",
+          "Tổng tiền tố hai chiều dùng ngay được nếu hình chữ nhật hiện tại cũng là một hình chữ nhật của bảng gốc. Khi nào thì không phải? Khi đó nó tách thành nhiều nhất bao nhiêu hình chữ nhật của bảng gốc?",
+          "Thay vì chia bốn trường hợp, hãy dựng **bảng lát đôi**: bảng $2m \\times 2n$ gồm $2 \\times 2$ bản sao của bảng gốc đặt cạnh nhau. Một hình chữ nhật bị bọc vòng trở thành gì trong bảng lát đôi?"
+        ],
+        "predict": {
+          "prompt": "Với $m = 3$, $n = 4$, bảng đã bị đẩy $r = 2$ hàng và $c = 1$ cột. Câu hỏi $(u, v, s, t) = (2, 3, 3, 4)$ cho cột cuối $c_2 = c_1 + (t - v)$ trong bảng lát đôi (chỉ số từ 0), với $c_1 = (v - 1 + c) \\bmod n$, bằng bao nhiêu?",
+          "choices": [
+            "0",
+            "3",
+            "4",
+            "5"
+          ],
+          "answer": 2,
+          "explain": "$c_1 = (2 + 1) \\bmod 4 = 3$ và $c_2 = 3 + (4 - 3) = 4$. Chỉ số 4 vượt quá cột cuối $n - 1 = 3$ của bảng gốc, nghĩa là hình chữ nhật chui sang bản sao thứ hai: nó gồm cột 3 của bản đầu và cột 0 của bản sau. Đáp án 0 là cái bẫy: đó là $(3 + 1) \\bmod 4$, tức lấy dư luôn cột cuối. Lấy dư như vậy cho $c_2 = 0 < c_1 = 3$ và công thức tổng tiền tố cho kết quả sai; phải giữ $c_2 = 4$ để tra trên bảng lát đôi."
+        },
+        "keyIdea": "Giữ nguyên ý của subtask trước: không xoay dữ liệu mà chỉ nhớ $r$, $c$. Điều cần thêm là trả lời mỗi câu hỏi trong $O(1)$. Ghép $2 \\times 2$ bản sao của bảng gốc thành bảng lát đôi cỡ $2m \\times 2n$, trong đó ô $(i, j)$ của bảng lát đôi là $a_{i \\bmod m,\\, j \\bmod n}$, rồi tính tổng tiền tố hai chiều `pre` của bảng này. Câu hỏi $(u, v, s, t)$ trên bảng hiện tại ứng với hình chữ nhật của bảng gốc bắt đầu ở hàng $r_1 = (u - 1 + r) \\bmod m$, cột $c_1 = (v - 1 + c) \\bmod n$ và có cùng kích thước: hàng cuối $r_2 = r_1 + (s - u)$, cột cuối $c_2 = c_1 + (t - v)$. Vì $r_1 \\le m - 1$ và $s - u \\le m - 1$ nên $r_2 \\le 2m - 2$, tương tự với cột. Hình chữ nhật này luôn nằm gọn trong bảng lát đôi, kể cả khi nó vượt mép bảng gốc, nên tổng của nó là một phép tính bốn số hạng trên `pre`. Dựng bảng tốn $O(m \\cdot n)$, mỗi tín hiệu và mỗi câu hỏi tốn $O(1)$, cả bài tốn $O(m \\cdot n + q)$. Tổng cả bảng lát đôi tới $4 \\cdot 500 \\cdot 500 \\cdot 1000 = 10^9$, vừa trong `int` nhưng sát giới hạn, nên dùng `long long` cho khỏi lo. Bảng `pre` cỡ $1001 \\times 1001$ số `long long`, khoảng 8 MB, trong giới hạn 256 MB. Số đo ở một máy thử, không phải máy chấm, với $m = n = 500$ và $q = 5 \\cdot 10^4$ (một nửa là tín hiệu, một nửa là câu hỏi phủ cả bảng): khoảng 0,11 giây, tính cả thời gian khởi động chương trình.",
+        "pitfalls": [
+          "Quên lấy dư khi tính $r_1$ và $c_1$. Khi đó $r_1$ có thể lên tới $2m - 2$ và $r_2$ tới $3m - 3$, vượt khỏi bảng lát đôi cỡ $2m$ nên đọc ra ngoài mảng.",
+          "Lấy dư luôn cả hàng cuối và cột cuối (viết $r_2 = (r_1 + s - u) \\bmod m$) thì hình chữ nhật bị bọc vòng có $r_2 < r_1$, công thức bốn số hạng cho kết quả âm hoặc sai. Chỉ lấy dư ở điểm bắt đầu, còn điểm cuối cộng thêm kích thước.",
+          "Không cộng dồn $r$, $c$ qua các tín hiệu (gán thẳng $c = x$, $r = y$). Tín hiệu sau chạy trên bảng mà tín hiệu trước để lại, nên ví dụ của bài in 17 và 13 thay vì 14 và 5 ở hai câu hỏi cuối.",
+          "Lệch một khi tra bảng tiền tố: hình chữ nhật hàng $r_1$ đến $r_2$, cột $c_1$ đến $c_2$ (tính cả hai đầu) có tổng `pre[r2 + 1][c2 + 1] - pre[r1][c2 + 1] - pre[r2 + 1][c1] + pre[r1][c1]`. Quên số `+ 1` ở hai chỉ số đầu làm mất hàng và cột cuối."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int m, n;\n    cin >> m >> n;\n    vector<vector<int>> a(m, vector<int>(n));\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) cin >> a[i][j];\n    // pre[i][j]: tổng của bảng lát đôi (gồm 2 x 2 bản sao của a) trong\n    // hình chữ nhật hàng 0..i-1, cột 0..j-1\n    vector<vector<long long>> pre(2 * m + 1, vector<long long>(2 * n + 1, 0));\n    for (int i = 0; i < 2 * m; i++)\n        for (int j = 0; j < 2 * n; j++)\n            pre[i + 1][j + 1] = a[i % m][j % n] + pre[i][j + 1] +\n                                pre[i + 1][j] - pre[i][j];\n    int q;\n    cin >> q;\n    int r = 0, c = 0;\n    while (q--) {\n        int p;\n        cin >> p;\n        if (p == 0) {\n            int x, y;\n            cin >> x >> y;\n            c = (c + x) % n;\n            r = (r + y) % m;\n        } else {\n            int u, v, s, t;\n            cin >> u >> v >> s >> t;\n            // hàng đầu và cột đầu của hình chữ nhật trong bảng gốc, theo 0\n            int r1 = (u - 1 + r) % m, c1 = (v - 1 + c) % n;\n            // hình chữ nhật không dài hơn m x n nên nằm gọn trong bảng lát đôi\n            int r2 = r1 + (s - u), c2 = c1 + (t - v);\n            long long sum = pre[r2 + 1][c2 + 1] - pre[r1][c2 + 1] -\n                            pre[r2 + 1][c1] + pre[r1][c1];\n            cout << sum << '\\n';\n        }\n    }\n    return 0;\n}\n",
+        "diffFrom": "st2",
+        "complexity": "O(m \\cdot n + q)"
+      },
+      "patterns": [
+        "khong-co-cap-nhat"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 10
+      },
+      {
+        "subtask": "st2",
+        "minutes": 20
+      },
+      {
+        "subtask": "st3",
+        "minutes": 30
+      }
+    ],
+    "expectedPoints": 100,
+    "note": "Cả bài xoay quanh việc nhận ra lệnh $R$ và $D$ chỉ là đẩy vòng theo từng chiều, nên mọi tín hiệu gộp lại thành hai số dư $c$ và $r$. Viết st1 trước, chỉ mất vài phút và đem về 40 điểm chắc tay. Trong phòng thi, hãy viết thêm bản trâu mô phỏng đúng từng lệnh $R$, $D$ trên bảng nhỏ để so với bản nhanh. Rủi ro lớn nhất là nhầm chiều đẩy hoặc nhầm vai trò của $x$ và $y$, chỗ mà đọc đề lướt qua rất dễ sai. Từ st1 sang st2 chỉ cần thêm hai biến $r$, $c$ và đổi tọa độ khi cộng. Sang st3, xây bảng tiền tố trên bảng lát đôi để không phải chia trường hợp bọc vòng. Mọi lời giải trong bài đều đúng với mọi dữ liệu, chỉ khác tốc độ, nên chỉ cần nộp bản mạnh nhất đã viết xong."
+  }
+}

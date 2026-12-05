@@ -366,7 +366,18 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
       // Điểm dừng: lần cộng thứ 2 và thứ 5 trên toàn trace (nhiễu: i - 1,
       // nhầm chiều với update, chia đôi).
       queryAdds += 1;
-      if (queryAdds === 2 || queryAdds === 5) {
+      if (queryAdds === 5) {
+        // Cùng bước cộng, hỏi khía cạnh khác: tổng s sau lệnh cộng.
+        askNext(
+          steps[steps.length - 1],
+          `Trong \`query(${q})\`, \`i = ${i}\` và \`bit[${i}] = ${bit[i]}\`. ` +
+            'Sau lệnh `s += bit[i]`, s bằng mấy?',
+          String(s),
+          [String(bit[i]), String(s - bit[i]), String(s + lowbit(i))],
+          2,
+          `s cộng thêm bit[${i}] = ${bit[i]}: ${s - bit[i]} + ${bit[i]} = ${s}.`,
+        );
+      } else if (queryAdds === 2) {
         askNext(
           steps[steps.length - 1],
           `Trong \`query(${q})\`, \`i = ${i}\` (${i.toString(2)}₂). Sau \`s += bit[i]\` ` +

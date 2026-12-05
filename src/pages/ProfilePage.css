@@ -1,0 +1,4 @@
+/* Kiểu chung nằm trong LoginPage.css; ở đây chỉ phần riêng của trang hồ sơ. */
+.profile-username {
+  overflow-wrap: anywhere;
+}

@@ -1,12 +1,17 @@
-import { useMemo, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { ACCOUNTS_ENABLED } from '@/lib/auth/flag';
 import { useGoToRoadmap } from '@/lib/navigation';
-import { useResumeTarget } from '@/lib/resume';
 import { useScrollManager } from '@/lib/scroll';
 import { orderedSubjects } from '@/lib/taxonomy';
+import { useNextStudy } from './nextStudy';
 import SubjectMenu from './SubjectMenu';
 import ThemeToggle from './ThemeToggle';
 import './AppLayout.css';
+
+// Nạp lười và chỉ khi bật cờ: bản build tắt cờ không hiện cũng không tải mã
+// tài khoản.
+const AccountLink = ACCOUNTS_ENABLED ? lazy(() => import('@/lib/auth/AccountLink')) : null;
 
 function PlayIcon() {
   return (
@@ -20,7 +25,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const year = new Date().getFullYear();
   useScrollManager();
   const goToRoadmap = useGoToRoadmap();
-  const resume = useResumeTarget();
+  const resume = useNextStudy();
   const resumeLabel = resume?.kind === 'resume' ? 'Học tiếp' : 'Bắt đầu';
   const subjects = useMemo(() => orderedSubjects().filter((o) => o.open), []);
 
@@ -81,6 +86,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
           <ThemeToggle />
 
+          {AccountLink && (
+            <Suspense fallback={null}>
+              <AccountLink />
+            </Suspense>
+          )}
+
           {resume && (
             <Link
               to={resume.href}
@@ -115,19 +126,48 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </div>
 
           <nav className="layout-footer-nav" aria-label="Chân trang">
-            <button type="button" className="layout-footer-btn" onClick={goToRoadmap}>
-              Lộ trình
-            </button>
-            <Link to="/tien-do">Tiến độ của tôi</Link>
-            <Link to="/on-tap">Ôn tập</Link>
-            <Link to="/de-thi">Kho đề</Link>
-            <Link to="/so-tay">Sổ tay ăn điểm</Link>
-            <Link to="/lo-trinh">Lộ trình của em</Link>
-            {subjects.map((o) => (
-              <Link key={o.subject.id} to={`/hoc/${o.subject.id}`}>
-                {o.subject.title}
-              </Link>
-            ))}
+            {/* Ba nhóm liên kết: Học (lộ trình, chuyên đề), Luyện, Về trang (văn bản). */}
+            <div className="layout-footer-group layout-footer-group-learn">
+              <p className="layout-footer-heading" id="chan-trang-hoc">
+                Học
+              </p>
+              <ul aria-labelledby="chan-trang-hoc">
+                <li>
+                  <button type="button" className="layout-footer-btn" onClick={goToRoadmap}>
+                    Lộ trình
+                  </button>
+                </li>
+                <li>
+                  <Link to="/lo-trinh">Lộ trình của em</Link>
+                </li>
+                {subjects.map((o) => (
+                  <li key={o.subject.id}>
+                    <Link to={`/hoc/${o.subject.id}`}>{o.subject.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="layout-footer-group">
+              <p className="layout-footer-heading" id="chan-trang-luyen">
+                Luyện
+              </p>
+              <ul aria-labelledby="chan-trang-luyen">
+                <li>
+                  <Link to="/on-tap">Ôn tập</Link>
+                </li>
+                <li>
+                  <Link to="/de-thi">Kho đề</Link>
+                </li>
+                <li>
+                  <Link to="/so-tay">Sổ tay ăn điểm</Link>
+                </li>
+                <li>
+                  <Link to="/tien-do">Tiến độ của tôi</Link>
+                </li>
+              </ul>
+            </div>
+            {/* Ba trang văn bản (chính sách dữ liệu, điều khoản, phụ huynh) còn là bản nháp
+                chưa rà pháp lý: route vẫn có nhưng chưa đặt liên kết ở đây. */}
           </nav>
         </div>
       </footer>

@@ -1,0 +1,175 @@
+/* Dùng chung cho trang đăng nhập và trang hồ sơ (ProfilePage nạp lại file này). */
+.auth-page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.auth-page h1 {
+  margin: 0 0 0.75rem;
+}
+
+/* Ghi chú "Bản thử": gọn để biểu mẫu không bị đẩy xuống ở màn hẹp. */
+.auth-note {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.auth-card p {
+  margin: 0;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.auth-field > label,
+.auth-field > span {
+  font-weight: 600;
+}
+
+.auth-field-hint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.auth-field-hint code {
+  font-size: 0.95em;
+}
+
+.auth-field input[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.auth-field input,
+.auth-field select {
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.auth-field select option {
+  color: initial;
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Cùng kiểu với nút ở /tien-do (.pp-btn): nút thường viền, nút chính màu đặc. */
+.auth-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.auth-button:hover {
+  background: var(--surface-2);
+}
+
+.auth-button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.auth-button--primary {
+  border-color: var(--btn-primary);
+  background: var(--btn-primary);
+  color: var(--accent-on);
+}
+
+.auth-button--primary:hover {
+  border-color: var(--btn-primary-hover);
+  background: var(--btn-primary-hover);
+}
+
+.auth-button--link {
+  padding-inline: var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.auth-button--link:hover {
+  background: var(--accent-soft);
+}
+
+/* Đăng xuất tách hẳn khỏi nút lưu: nằm dưới đường kẻ, kiểu liên kết. */
+.auth-signout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.auth-error {
+  color: var(--danger);
+}
+
+/* Chữ dùng màu chữ chính để đạt tương phản ở cả hai chế độ; màu xanh chỉ ở viền. */
+.auth-ok {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+  color: var(--text);
+}
+
+.auth-hint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Thông báo kèm nút (ví dụ sau khi đăng xuất): chữ trước, nút xuống dòng khi hẹp. */
+.auth-ok--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

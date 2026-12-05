@@ -299,3 +299,36 @@ describe('buildSchedule: dữ liệu thật', () => {
     expect(used).toBeGreaterThan(0);
   });
 });
+
+describe('buildSchedule: giờ dư khi còn chủ đề Phải nắm bị bỏ', () => {
+  it('không nhận lại chủ đề Nên học vào giờ dư khi chủ đề Phải nắm chưa vừa', () => {
+    // Bỏ "b" (4 giờ) để vừa 7 giờ, còn dư 1 giờ: "c" (Nên học, 1 giờ) vừa chỗ
+    // nhưng phải để trống vì "b" (Phải nắm) chưa được xếp.
+    const s = buildSchedule(
+      input([topic('a', 6, 'high'), topic('b', 4, 'high'), topic('c', 1, 'medium')], 1, 7),
+    );
+    checkInvariants(s);
+    expect(sequence(s)).toEqual(['s/a']);
+    expect(s.weeks[0].hours).toBe(6);
+    expect(s.dropped.map((d) => d.topicId).sort()).toEqual(['b', 'c']);
+  });
+
+  it('vẫn nhận lại chủ đề mức thấp khi mọi chủ đề Phải nắm đã xếp', () => {
+    const s = buildSchedule(
+      input([topic('a', 3, 'high'), topic('b', 5, 'medium'), topic('c', 2, 'medium')], 1, 6),
+    );
+    checkInvariants(s);
+    expect(sequence(s)).toContain('s/a');
+    expect(sequence(s)).toContain('s/c');
+  });
+
+  it('dữ liệu thật: HSG 9, 1 tuần × 21 giờ chỉ xếp chủ đề Phải nắm', async () => {
+    const topics = await loadScheduleTopics('hsg9');
+    const s = buildSchedule({ exam: 'hsg9', weeks: 1, hoursPerWeek: 21, known: [], topics });
+    checkInvariants(s);
+    const items = s.weeks.flatMap((w) => w.items);
+    expect(s.dropped.some((d) => d.priority === 'high')).toBe(true);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.filter((it) => it.priority !== 'high')).toEqual([]);
+  });
+});

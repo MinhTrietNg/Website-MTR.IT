@@ -27,7 +27,10 @@ const input: VizInputSpec = {
       minLength: 1,
       maxLength: 8,
       lengthWhy: 'vì mỗi số là một cột của bảng, nhiều hơn thì không vừa màn hình',
-      hint: '1 đến 8 số từ -99 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+      // Dòng `cin >> n` trong code tự lấy n là số lượng số, nên ô chỉ nhận dãy.
+      hint:
+        'Chỉ gõ dãy số, không gõ n: n là số lượng số em gõ. ' +
+        '1 đến 8 số từ -99 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
     },
   ],
 };
@@ -267,7 +270,7 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
         `\`i = ${i}\`, \`a = ${a}\`, \`mn = ${oldMn}\`. Sau dòng ` +
           '`if (i == 0 || a < mn) mn = a;` thì `mn` bằng mấy?',
         String(mn),
-        [String(a)],
+        [String(a), String(Math.abs(oldMn)), String(a + oldMn)],
         0,
         `i == 0 sai và ${a} < ${oldMn} cũng sai, nên lệnh mn = a không chạy. ` +
           `mn giữ nguyên ${oldMn}.`,

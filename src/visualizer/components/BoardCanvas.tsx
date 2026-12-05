@@ -144,6 +144,8 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
     }
     // Độ dài nhãn hàng và giá trị ô dài nhất (để đặt bề rộng nhãn và cỡ chữ ô).
     let labelChars = 0;
+    let labelWords = 0;
+    let labelWordChars = 0;
     let valueChars = 1;
     // Giá trị dài nhất của từng cột; số ký tự con trỏ khi gộp vào nhãn hàng.
     const colChars: number[] = [];
@@ -157,6 +159,9 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
       });
       b?.rows.forEach((r, ri) => {
         labelChars = Math.max(labelChars, [...(r.label ?? '')].length);
+        const words = (r.label ?? '').split(/\s+/).filter(Boolean);
+        labelWords = Math.max(labelWords, words.length);
+        for (const w of words) labelWordChars = Math.max(labelWordChars, [...w].length);
         if (r.display !== 'bars') {
           r.cells.forEach((c, ci) => {
             const len = [...c.value].length;
@@ -180,6 +185,8 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
       barsMax,
       isBars,
       labelChars,
+      labelWords,
+      labelWordChars,
       valueChars,
       colChars,
       colLabelChars,
@@ -194,7 +201,7 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
   const labelChars = shape.labelChars + (inlinePtrs ? shape.ptrChars : 0);
   // Nhãn hàng rộng theo nhãn dài nhất (mono 12px ≈ 7.3px/ký tự), trong khoảng 56–150px;
   // dài hơn thì nhãn xuống hai dòng (CSS), không cắt giữa chữ.
-  const labelW =
+  const fullLabelW =
     shape.hasLabel || inlinePtrs
       ? Math.min(BOARD.labelWMax, Math.max(LABEL_W, Math.ceil(labelChars * LABEL_CH) + 16))
       : 0;
@@ -205,9 +212,46 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
       ? COL_LABEL_H2
       : COL_LABEL_H;
   const n = Math.max(1, shape.cols);
-  const avail = Math.max(0, size.width - 2 * PAD - labelW);
   const cellMax = compact ? BOARD.cellMaxCompact : CELL_MAX;
-  const cellW = Math.floor((avail + GAP) / n) - GAP;
+  // Cột có nhãn cột dài được nới sẵn tới bề ngang nhãn (không phụ thuộc cỡ ô).
+  const colMin = Array.from({ length: n }, (_, ci) =>
+    Math.min(COL_LABEL_W_MAX, labelWidth(shape.colLabelChars[ci] ?? 0)),
+  );
+  // Cột nhãn hàng cách cột ô đầu một GAP: tính cả khoảng này, kẻo cột cuối lẹm mép.
+  const availFor = (lw: number): number =>
+    Math.max(0, size.width - 2 * PAD - (lw > 0 ? lw + GAP : 0));
+  // Cỡ ô lớn nhất để mọi cột, kể cả cột đã nới theo nhãn cột, vừa bề ngang `av`.
+  const fitW = (av: number): number => {
+    let c = Math.floor((av + GAP) / n) - GAP;
+    for (let k = 0; k < 3; k++) {
+      let fixed = 0;
+      let free = 0;
+      for (const m of colMin) {
+        if (m > c) fixed += m;
+        else free++;
+      }
+      if (free === 0) break;
+      const next = Math.floor((av - fixed - (n - 1) * GAP) / free);
+      if (next >= c) break;
+      c = next;
+    }
+    return c;
+  };
+  // Khung hẹp: nhãn hàng hai chữ (ví dụ "giá trị") chiếm chỗ của ô, đẩy bảng cuộn ngang
+  // và ô đầu lẹm dưới nhãn dính. Nếu cho nhãn xuống hai dòng giúp cả bảng vừa bề ngang
+  // với ô từ CELL_MIN_W trở lên thì dùng nhãn hẹp; không thì giữ nhãn một dòng như cũ.
+  let labelW = fullLabelW;
+  if (
+    fullLabelW > 0 &&
+    !inlinePtrs &&
+    shape.labelWords <= 2 &&
+    size.width > 0 &&
+    fitW(availFor(fullLabelW)) < CELL_MIN
+  ) {
+    const tight = Math.min(fullLabelW, Math.ceil(shape.labelWordChars * LABEL_CH) + 16);
+    if (fitW(availFor(tight)) >= CELL_MIN_W) labelW = tight;
+  }
+  const cellW = fitW(availFor(labelW));
 
   // Số tầng con trỏ lớn nhất của mỗi hàng qua mọi bước (giữ chiều cao làn ổn định).
   // Tính với cỡ ô theo bề ngang; chênh lệch nhỏ khi ô co theo chiều cao là chấp nhận được.

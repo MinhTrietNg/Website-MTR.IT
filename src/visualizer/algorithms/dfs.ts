@@ -129,19 +129,46 @@ function buildTrace(input?: VizInputValues) {
     const skip = visited[v];
     const kind = skip ? 'skip' : 'call';
     if (decisions === 1 || kind === lastKind || askedOf[kind] >= 2) return;
+    const nth = askedOf[kind];
     const skipText = `Bỏ qua ${v} (\`continue\`)`;
     const callText = `Gọi \`dfs(${v})\``;
     const backText = `Quay lui khỏi \`dfs(${u})\``;
-    attachPredict(
-      rec.steps,
-      `\`dfs(${u})\` đang xét đỉnh kề ${v}. Bước kế tiếp là gì?`,
-      skip ? skipText : callText,
-      [skip ? callText : skipText, backText],
-      asked % 3,
-      skip
-        ? `visited[${v}] đã bằng 1 từ trước, nên lệnh \`continue\` bỏ qua ${v} và xét đỉnh kề kế.`
-        : `visited[${v}] = 0 nên DFS đi sâu ngay xuống ${v}, chưa xét các đỉnh kề còn lại của ${u}.`,
-    );
+    if (nth === 1 && skip) {
+      // Cùng bước bỏ qua, hỏi khía cạnh khác: cạnh này có vào cây DFS không.
+      attachPredict(
+        rec.steps,
+        `visited[${v}] đã bằng 1 khi \`dfs(${u})\` xét cạnh (${u}, ${v}). Cạnh này có trở thành cạnh cây DFS không?`,
+        `Không: ${v} đã thăm nên cạnh bị bỏ qua, không là cạnh cây`,
+        [
+          `Có: mọi cạnh đã xét đều thành cạnh cây DFS`,
+          `Có: cạnh nối tới đỉnh đã thăm được thêm vào cây`,
+        ],
+        asked % 3,
+        `Cạnh cây chỉ sinh ra khi gọi \`dfs(${v})\` cho đỉnh chưa thăm. Ở đây \`continue\` chạy nên không có lời gọi nào, cạnh (${u}, ${v}) không vào cây.`,
+      );
+    } else if (nth === 1) {
+      // Cùng bước gọi đệ quy, hỏi khía cạnh khác: cả call stack sau lời gọi.
+      const show = (xs: string[]) => xs.map((x) => `dfs(${x})`).join(', ');
+      attachPredict(
+        rec.steps,
+        `\`dfs(${u})\` sắp gọi \`dfs(${v})\`. Ngay sau lời gọi, call stack (từ đáy lên đỉnh) gồm những lời gọi nào?`,
+        show([...stack, v]),
+        [show([...stack.slice(0, -1), v]), show([u, v]), show([v])],
+        asked % 3,
+        `Chưa lời gọi nào trước đó kết thúc, nên ${show(stack)} vẫn nằm trong call stack; \`dfs(${v})\` được đẩy lên đỉnh, \`dfs(${u})\` ngay dưới và chờ nó kết thúc.`,
+      );
+    } else {
+      attachPredict(
+        rec.steps,
+        `\`dfs(${u})\` đang xét đỉnh kề ${v}. Bước kế tiếp là gì?`,
+        skip ? skipText : callText,
+        [skip ? callText : skipText, backText],
+        asked % 3,
+        skip
+          ? `visited[${v}] đã bằng 1 từ trước, nên lệnh \`continue\` bỏ qua ${v} và xét đỉnh kề kế.`
+          : `visited[${v}] = 0 nên DFS đi sâu ngay xuống ${v}, chưa xét các đỉnh kề còn lại của ${u}.`,
+      );
+    }
     if (rec.steps[rec.steps.length - 1].predict) {
       asked++;
       askedOf[kind]++;

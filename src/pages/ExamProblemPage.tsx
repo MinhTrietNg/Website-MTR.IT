@@ -5,6 +5,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import InlineText from '@/components/topic/InlineText';
 import TheoryRenderer from '@/components/topic/TheoryRenderer';
 import { hasExam, subtaskSim, useExam } from '@/content/exams';
+import { hasPlaybookPattern, loadPlaybookPattern } from '@/content/playbook';
 import type {
   ExamKind,
   ExamLicense,
@@ -23,6 +24,7 @@ import {
   type ExamSheet,
 } from '@/lib/examSheet';
 import { diffStats, lineDiff } from '@/lib/lineDiff';
+import { patternLabels, playbookIdsIn } from '@/lib/patternLinks';
 import NotFoundPage from './NotFoundPage';
 import './ExamProblemPage.css';
 
@@ -271,16 +273,80 @@ function SolutionCode({ st, base }: { st: ExamSubtask; base?: ExamSubtask }) {
   );
 }
 
+/**
+ * Tên các mẫu Sổ tay theo id, nạp lười; mẫu chưa nạp xong hoặc nạp lỗi thì
+ * không có trong map (nhãn tạm hiện id).
+ */
+function usePatternTitles(ids: readonly string[]): ReadonlyMap<string, string> {
+  const key = ids.join('|');
+  const [titles, setTitles] = useState<ReadonlyMap<string, string>>(
+    () => new Map(),
+  );
+  useEffect(() => {
+    if (!key) return;
+    let alive = true;
+    void Promise.all(key.split('|').map(loadPlaybookPattern)).then((list) => {
+      if (!alive) return;
+      const entries = list.flatMap((p) => (p ? [[p.id, p.title] as const] : []));
+      setTitles(new Map(entries));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+  return titles;
+}
+
+/** Nhãn mẫu của subtask: id Sổ tay thành link tên mẫu, nhãn khác giữ chữ thường. */
+function PatternTags({
+  patterns,
+  titles,
+}: {
+  patterns: readonly string[];
+  titles: ReadonlyMap<string, string>;
+}) {
+  const labels = patternLabels(patterns, hasPlaybookPattern, titles);
+  if (labels.length === 0) return null;
+  return (
+    <div className="xp-patterns">
+      <p className="xp-patterns__label">Mẫu ăn điểm</p>
+      <ul className="xp-patterns__list">
+        {labels.map((l) => (
+          <li key={l.label}>
+            {l.href ? (
+              <Link to={l.href} className="xp-pattern is-link">
+                <span className="visually-hidden">Sổ tay: </span>
+                {l.text}
+                <span aria-hidden="true"> →</span>
+              </Link>
+            ) : (
+              <span className="xp-pattern">{l.text}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 interface LadderProps {
   st: ExamSubtask;
   base?: ExamSubtask;
+  patternTitles: ReadonlyMap<string, string>;
   locked: boolean;
   solved: boolean;
   onSolved: () => void;
 }
 
 /** Bậc thang một subtask: accordion, mở từng bước theo thứ tự. */
-function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
+function SubtaskLadder({
+  st,
+  base,
+  patternTitles,
+  locked,
+  solved,
+  onSolved,
+}: LadderProps) {
   const steps = useMemo(() => ladderSteps(st), [st]);
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(0);
@@ -314,6 +380,7 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
             <InlineText text={st.ladder.keyIdea} />
           </p>
           {simId && <IdeaSim simId={simId} subtask={subtaskNo(st.id)} />}
+          <PatternTags patterns={st.patterns ?? []} titles={patternTitles} />
         </>
       );
     if (step === 'pitfalls')
@@ -344,7 +411,12 @@ function SubtaskLadder({ st, base, locked, solved, onSolved }: LadderProps) {
           </p>
         )}
         <label className="xp-check">
-          <input type="checkbox" checked={solved} onChange={onSolved} />
+          <input
+            type="checkbox"
+            checked={solved}
+            onChange={onSolved}
+            aria-label={`Em đã tự làm được subtask này (Subtask ${subtaskNo(st.id)})`}
+          />
           <span>Em đã tự làm được subtask này</span>
         </label>
       </>
@@ -420,6 +492,12 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
       document.title = prev;
     };
   }, [exam.title]);
+
+  const playbookIds = useMemo(
+    () => playbookIdsIn(exam.subtasks, hasPlaybookPattern),
+    [exam.subtasks],
+  );
+  const patternTitles = usePatternTitles(playbookIds);
 
   const total = examTotal(exam.subtasks, exam.totalPoints);
   const estimate = sumPoints(exam.subtasks, sheet.estimate);
@@ -526,6 +604,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
               <input
                 type="checkbox"
                 checked={sheet.estimate.includes(st.id)}
+                aria-label={`Subtask ${subtaskNo(st.id)} (${st.points} điểm)`}
                 onChange={() =>
                   setSheet((s) => ({ ...s, estimate: toggleId(s.estimate, st.id) }))
                 }
@@ -576,6 +655,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
               key={st.id}
               st={st}
               base={st.solution.diffFrom ? byId.get(st.solution.diffFrom) : undefined}
+              patternTitles={patternTitles}
               locked={!sheet.locked}
               solved={sheet.solved.includes(st.id)}
               onSolved={() =>

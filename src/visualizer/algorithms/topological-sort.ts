@@ -152,7 +152,19 @@ function buildTrace(input?: VizInputValues) {
     rec.nodes[u] = 'active';
     rec.snap(L('int u = q.front(); q.pop();'), `Lấy đỉnh ${u} ra khỏi queue.`, view(undefined, { 0: 'removed' }), { u });
     pops++;
-    if (pops === 2 || pops === 4) {
+    const outs = (adj.get(u) ?? []).map((e) => e.to);
+    if (pops === 2 && outs.length > 0) {
+      // Cùng bước lấy ra, hỏi khía cạnh khác: những đỉnh nào bị giảm indeg.
+      const lowered = `indeg của ${outs.join(', ')} giảm 1`;
+      attachPredict(
+        rec.steps,
+        `Vừa lấy đỉnh ${u} ra khỏi \`queue\` và xếp vào order. Vòng \`for\` kế tiếp làm gì với các cung đi ra từ ${u}?`,
+        lowered,
+        [`indeg[${u}] giảm 1`, `indeg của mọi đỉnh còn lại giảm 1`, `indeg của ${outs.join(', ')} tăng 1`],
+        1,
+        `Bỏ đỉnh ${u} nghĩa là bỏ mọi cung ${u} → v: chỉ indeg của các đỉnh kề ${outs.join(', ')} giảm 1.`,
+      );
+    } else if (pops === 2 || pops === 4) {
       const byLabel = [...q].sort((a, b) => Number(a) - Number(b))[0];
       const notQueued = ids.find((id) => !q.includes(id) && !order.includes(id));
       attachPredict(

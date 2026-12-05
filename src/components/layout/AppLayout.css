@@ -139,16 +139,18 @@
   border-radius: var(--radius-sm);
 }
 
-/* Nút "Học tiếp": pill 32px, không làm header cao thêm */
+/* Nút "Học tiếp": pill 40px (vùng bấm tối thiểu), không làm header cao thêm */
 .layout-resume {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  /* Co được khi header chật (máy tính bảng): tên bài bị cắt bằng dấu ba chấm. */
+  /* Co được khi header chật (máy tính bảng): tên bài bị cắt bằng dấu ba chấm.
+     Màn rộng đủ chỗ cho tên bài dài (khoảng 50 ký tự) trước khi phải cắt;
+     tên đầy đủ vẫn có ở `title` và nhãn truy cập. */
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 320px;
-  height: 32px;
+  max-width: 28rem;
+  height: 40px;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
@@ -208,18 +210,20 @@
 }
 
 .layout-footer {
-  margin-top: var(--section-gap);
+  /* Trang tự có lề dưới; chỉ thêm một khoảng nhỏ thay vì cả --section-gap. */
+  margin-top: var(--space-6);
   border-top: 1px solid var(--border);
   background: var(--bg);
 }
 
-/* Chân trang gọn: thương hiệu bên trái, một hàng liên kết bên phải */
+/* Chân trang dạng lưới: thương hiệu, rồi ba nhóm liên kết Học / Luyện / Về trang.
+   Hẹp: nhóm Học chiếm cả hàng (hai cột liên kết), Luyện và Về trang chia đôi hàng sau.
+   Từ 768px: ba nhóm cùng một hàng. Từ 1024px: thương hiệu nằm cột trái. */
 .layout-footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5) var(--space-6);
   padding-top: var(--space-6);
   padding-bottom: var(--space-6);
   font-size: var(--fs-sm);
@@ -248,11 +252,48 @@
 }
 
 .layout-footer-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 var(--space-5);
-  max-width: 640px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+}
+
+.layout-footer-group-learn {
+  grid-column: 1 / -1;
+}
+
+.layout-footer-heading {
+  margin: 0 0 var(--space-1);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.layout-footer-group ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layout-footer-group-learn ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .layout-footer-nav {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5) var(--space-6);
+  }
+
+  .layout-footer-group-learn {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout-footer-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
 }
 
 .layout-footer-nav a,
@@ -276,6 +317,51 @@
 .layout-footer-btn:hover {
   color: var(--text);
   text-decoration-color: currentColor;
+}
+
+/* Mục tài khoản (chỉ có khi bật cờ tài khoản): cạnh nút sáng/tối. */
+.layout-account {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 12rem;
+  min-height: var(--hit-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.layout-account:hover {
+  background: var(--surface-2);
+}
+
+.layout-account:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.layout-account.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.layout-account-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dưới 1024px header đã chật (ở 360px mục này đẩy nút "Học tiếp" ra ngoài
+   màn hình): mục tài khoản chuyển vào menu chuyên đề (SubjectMenu). */
+@media (max-width: 1023px) {
+  .layout-header-inner > .layout-account {
+    display: none;
+  }
 }
 
 /* Dưới 900px header không đủ chỗ cho mục thứ tư (nút "Học tiếp" bị ép còn một

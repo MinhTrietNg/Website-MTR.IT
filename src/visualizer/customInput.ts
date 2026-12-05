@@ -85,25 +85,81 @@ function digitsText(allowNegative: boolean): string {
   return allowNegative ? 'chữ số, có thể có dấu trừ ở đầu' : 'chữ số';
 }
 
+/** Số nguyên có chữ số 0 thừa ở đầu, ví dụ `047` hay `-00`. */
+const LEADING_ZERO_RE = /^[+-]?0\d+$/;
+/** Số thực viết bằng dấu chấm hoặc dấu phẩy thập phân, ví dụ `8.5`, `8,5`, `.5`. */
+const DECIMAL_RE = /^[+-]?(\d+[.,]\d*|[.,]\d+)$/;
+/** Số có dấu ngăn nghìn, ví dụ `1.000` hay `10.000.000` (một loại dấu xuyên suốt). */
+const THOUSANDS_RE = /^[+-]?[1-9]\d{0,2}(?:(\.)\d{3}(?:\1\d{3})*|(,)\d{3}(?:\2\d{3})*)$/;
+
 /**
  * Đọc một số nguyên trong chuỗi đã cắt khoảng trắng.
  *
  * Returns
  * -------
  * number | null
- *     null khi không phải số nguyên hợp lệ (kể cả quá lớn để biểu diễn chính xác).
+ *     null khi không phải số nguyên hợp lệ (kể cả quá lớn để biểu diễn chính xác,
+ *     và số có chữ số 0 thừa ở đầu như `047`).
  */
 export function parseIntToken(token: string): number | null {
   const t = token.trim().replace(/^\+/, '');
-  if (!INT_RE.test(t)) return null;
+  if (!INT_RE.test(t) || LEADING_ZERO_RE.test(t)) return null;
   const v = Number(t);
   return Number.isSafeInteger(v) ? v : null;
+}
+
+/**
+ * Lý do một chuỗi trông như số nhưng không được nhận làm số nguyên.
+ *
+ * Returns
+ * -------
+ * string | null
+ *     Phần lời báo đặt ngay sau chuỗi trong ngoặc kép (có chữ số 0 ở đầu, hoặc là
+ *     số thực); null khi chuỗi không thuộc hai dạng đó.
+ */
+function intFormIssue(token: string): string | null {
+  const t = token.trim();
+  if (LEADING_ZERO_RE.test(t)) {
+    const plain = String(Number(t.replace(/^\+/, '')) || 0);
+    return (
+      'có chữ số 0 ở đầu. Số nguyên không viết số 0 ở đầu, vì trong code C++ số ' +
+      `bắt đầu bằng 0 được đọc theo hệ tám; em viết ${plain}.`
+    );
+  }
+  if (THOUSANDS_RE.test(t)) {
+    // "1.000" có thể là 1000 viết kiểu có dấu ngăn nghìn, cũng có thể là số thực:
+    // không đoán, nêu cả hai cách hiểu và không gợi ý số đã cắt phần sau dấu.
+    const joined = String(Number(t.replace(/^\+/, '').replace(/[.,]/g, '')));
+    return (
+      'có dấu ngăn giữa các chữ số. Nếu em muốn nhập ' +
+      `${joined} thì viết liền, không dùng dấu ngăn nghìn; ô này chỉ nhận số ` +
+      'nguyên nên cũng không nhận phần thập phân.'
+    );
+  }
+  if (DECIMAL_RE.test(t)) {
+    const v = Number(t.replace(',', '.'));
+    const lo = Math.floor(v);
+    const hi = Math.ceil(v);
+    const example = lo === hi ? `${lo}` : `${lo} hoặc ${hi}`;
+    return (
+      'là số thực (có phần thập phân), nhưng ô này chỉ nhận số nguyên vì mô phỏng ' +
+      `chỉ làm việc với kiểu int; em nhập một số nguyên, ví dụ ${example}.`
+    );
+  }
+  return null;
 }
 
 function parseInt1(field: VizIntField, text: string): FieldResult {
   const digits = digitsText(field.min < 0);
   if (text === '') {
     return { ok: false, error: `Ô này đang trống. Nhập một số nguyên ${rangeText(field)}.` };
+  }
+  const issue = intFormIssue(text);
+  if (issue !== null) {
+    return {
+      ok: false,
+      error: `"${text}" ${issue} Ô cần một số nguyên ${rangeText(field)}.`,
+    };
   }
   const v = parseIntToken(text);
   if (v === null && /^-?\d+$/.test(text)) {
@@ -142,6 +198,10 @@ function parseList(field: VizIntListField, text: string): FieldResult {
   const values: number[] = [];
   for (let k = 0; k < tokens.length; k++) {
     const v = parseIntToken(tokens[k]);
+    const issue = v === null ? intFormIssue(tokens[k]) : null;
+    if (issue !== null) {
+      return { ok: false, error: `"${tokens[k]}" (số ${nth(k + 1)}) ${issue}` };
+    }
     if (v === null) {
       return {
         ok: false,
@@ -231,15 +291,32 @@ function parseText(field: VizTextField, text: string): FieldResult {
   return { ok: true, value: folded };
 }
 
+/**
+ * Một vị trí trong bộ số của ô `int-tuples`, thêm cận dưới hợp lệ thật.
+ *
+ * `validMin` dùng khi ô vẫn đọc được số từ `min` chỉ để `spec.check` báo lỗi
+ * riêng kèm lý do của thuật toán (ví dụ Dijkstra đọc được cạnh âm để chỉ sang
+ * Bellman-Ford). Khi đó lời báo "nằm ngoài khoảng" ghi khoảng từ `validMin`, đúng
+ * khoảng mô phỏng nhận, thay vì khoảng đọc được.
+ */
+export type VizTuplePart = NonNullable<VizIntTuplesField['parts']>[number] & {
+  validMin?: number;
+};
+
 function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
   const k = field.size;
   const noun = field.noun ?? 'bộ';
-  const parts = field.parts ?? [];
+  const parts: readonly VizTuplePart[] = field.parts ?? [];
   const partRange = (p: number): { min: number; max: number; why?: string } => ({
     min: parts[p]?.min ?? field.min,
     max: parts[p]?.max ?? field.max,
     why: parts[p]?.rangeWhy ?? field.rangeWhy,
   });
+  /** Khoảng ghi trong lời báo: cận dưới là `validMin` nếu vị trí có khai. */
+  const shownRange = (p: number): { min: number; max: number } => {
+    const r = partRange(p);
+    return { min: Math.max(r.min, parts[p]?.validMin ?? r.min), max: r.max };
+  };
   const names = parts.map((p) => p.name ?? '');
   const shape =
     names.length === k && names.every((x) => x !== '') ? ` (${names.join(' ')})` : '';
@@ -270,6 +347,8 @@ function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
       const v = parseIntToken(token);
       if (v === null) {
         const where = explicit ? `ở ${noun} ${nth(g + 1)}` : `số ${nth(seen)}`;
+        const issue = intFormIssue(token);
+        if (issue !== null) return { ok: false, error: `"${token}" (${where}) ${issue}` };
         return {
           ok: false,
           error:
@@ -320,7 +399,8 @@ function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
         return {
           ok: false,
           error: withWhy(
-            `${cap(noun)} ${nth(g + 1)}: ${what} nằm ngoài khoảng cho phép ${rangeText(r)}.`,
+            `${cap(noun)} ${nth(g + 1)}: ${what} nằm ngoài khoảng cho phép ` +
+              `${rangeText(shownRange(p))}.`,
             r.why,
           ),
         };

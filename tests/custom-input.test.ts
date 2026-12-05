@@ -18,6 +18,7 @@ import {
   toTuples,
   toWords,
   validateInput,
+  type VizTuplePart,
 } from '@/visualizer/customInput';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
 import type {
@@ -191,6 +192,51 @@ describe('phân tích ô nhập', () => {
     expect(parseIntToken('1e3')).toBeNull();
     expect(parseIntToken('')).toBeNull();
     expect(parseIntToken('99999999999999999999')).toBeNull();
+  });
+
+  it('chặn số có chữ số 0 ở đầu, kèm lời giải thích và cách viết đúng', () => {
+    expect(parseIntToken('047')).toBeNull();
+    expect(parseIntToken('-00')).toBeNull();
+    expect(parseIntToken('0')).toBe(0);
+    expect(errorOf(intField, '07')).toBe(
+      '"07" có chữ số 0 ở đầu. Số nguyên không viết số 0 ở đầu, vì trong code C++ số ' +
+        'bắt đầu bằng 0 được đọc theo hệ tám; em viết 7. Ô cần một số nguyên từ 1 đến 9.',
+    );
+    expect(errorOf(listField, '1 -05 3')).toMatch(
+      /^"-05" \(số thứ 2\) có chữ số 0 ở đầu\..*em viết -5\.$/,
+    );
+    expect(errorOf(edgeField, '1 2 7\n2 3 047')).toMatch(
+      /^"047" \(ở cạnh thứ 2\) có chữ số 0 ở đầu\..*em viết 47\.$/,
+    );
+  });
+
+  it('chặn số thực ở ô số nguyên, nêu lý do và gợi ý số nguyên gần nhất', () => {
+    expect(errorOf(intField, '8.5')).toBe(
+      '"8.5" là số thực (có phần thập phân), nhưng ô này chỉ nhận số nguyên vì mô phỏng ' +
+        'chỉ làm việc với kiểu int; em nhập một số nguyên, ví dụ 8 hoặc 9. ' +
+        'Ô cần một số nguyên từ 1 đến 9.',
+    );
+    expect(errorOf(intField, '3,0')).toMatch(/^"3,0" là số thực .*ví dụ 3\. /);
+    expect(errorOf(listField, '1 2.5')).toMatch(
+      /^"2\.5" \(số thứ 2\) là số thực .*ví dụ 2 hoặc 3\.$/,
+    );
+    expect(errorOf(edgeField, '1 2 7.5')).toMatch(/^"7\.5" \(số thứ 3\) là số thực/);
+    // Dấu ngăn nghìn: nêu số viết liền, không gợi ý số đã bị cắt phần sau dấu.
+    const wide = { ...intField, max: 100000 } as VizInputField;
+    expect(errorOf(wide, '1.000')).toBe(
+      '"1.000" có dấu ngăn giữa các chữ số. Nếu em muốn nhập 1000 thì viết liền, ' +
+        'không dùng dấu ngăn nghìn; ô này chỉ nhận số nguyên nên cũng không nhận phần ' +
+        'thập phân. Ô cần một số nguyên từ 1 đến 100000.',
+    );
+    expect(errorOf(wide, '10.000')).toMatch(/^"10\.000" có dấu ngăn .*nhập 10000 thì viết liền/);
+    expect(errorOf(wide, '10.000')).not.toMatch(/ví dụ 10\b/);
+    expect(errorOf(listField, '1 2.000')).toMatch(
+      /^"2\.000" \(số thứ 2\) có dấu ngăn .*nhập 2000 thì viết liền/,
+    );
+    // Không phải nhóm ba chữ số thì vẫn là số thực.
+    expect(errorOf(wide, '1.50')).toMatch(/là số thực .*ví dụ 1 hoặc 2/);
+    // Chuỗi không giống số vẫn nhận lời báo sai dạng như cũ.
+    expect(errorOf(intField, '1e3')).toMatch(/không phải một số nguyên/);
   });
 
   it('số nguyên quá lớn được báo là quá lớn, không báo sai dạng', () => {
@@ -491,6 +537,20 @@ describe('ô nhập nhiều bộ số', () => {
     expect(errorOf(gridField, '1 x')).toMatch(/dấu trừ/);
   });
 
+  it('vị trí có validMin: lời báo ghi khoảng hợp lệ thật, không ghi khoảng đọc được', () => {
+    const parts: VizTuplePart[] = [
+      { name: 'u' },
+      { name: 'v' },
+      { name: 'w', min: -99, max: 99, validMin: 0, rangeWhy: 'vì nhãn cạnh vừa hai chữ số' },
+    ];
+    const soft = { ...edgeField, parts } as VizInputField;
+    expect(errorOf(soft, '1 2 100')).toBe(
+      'Cạnh đầu tiên: w = 100 nằm ngoài khoảng cho phép từ 0 đến 99. Vì nhãn cạnh vừa hai chữ số.',
+    );
+    // Số âm trong khoảng đọc được vẫn qua ô để check báo lý do riêng.
+    expect(parseField(soft, '1 2 -5')).toEqual({ ok: true, value: [1, 2, -5] });
+  });
+
   it('báo giá trị ngoài khoảng theo từng vị trí trong bộ, kèm lý do', () => {
     expect(errorOf(edgeField, '1 2 7\n6 3 4')).toBe(
       'Cạnh thứ 2: u = 6 nằm ngoài khoảng cho phép từ 1 đến 5. Vì đồ thị có 5 đỉnh.',
@@ -771,7 +831,7 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'lcs-edit-distance': {
     steps: 52,
-    hash: 'd735d993',
+    hash: '98d0c49f',
     answers: ['1', '2', 'Lên ô trên (i--)', "Chéo lên, thêm 'A' vào res"],
   },
   'heap': {
@@ -796,13 +856,13 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'bfs': {
     steps: 34,
-    hash: 'b215a7ae',
-    answers: ['2', '2', '3', '3'],
+    hash: '81f5e4e9',
+    answers: ['2', '2', '[4, 5]', '5'],
   },
   'dfs': {
     steps: 68,
-    hash: '294d9b68',
-    answers: ['Bỏ qua 1 (`continue`)', 'Gọi `dfs(4)`', 'Bỏ qua 2 (`continue`)', 'Gọi `dfs(6)`'],
+    hash: 'f60d58ae',
+    answers: ['Bỏ qua 1 (`continue`)', 'Gọi `dfs(4)`', 'Không: 2 đã thăm nên cạnh bị bỏ qua, không là cạnh cây', 'dfs(1), dfs(2), dfs(4), dfs(6)'],
   },
   'dijkstra': {
     steps: 48,
@@ -816,13 +876,13 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'topological-sort': {
     steps: 43,
-    hash: 'b678e13e',
-    answers: ['2', 'Đẩy 3 vào `queue`', '6 chưa vào `queue`, còn phải chờ', '4'],
+    hash: 'dbc685b7',
+    answers: ['indeg của 3, 4 giảm 1', 'Đẩy 3 vào `queue`', '6 chưa vào `queue`, còn phải chờ', '4'],
   },
   'scc': {
     steps: 46,
-    hash: '02106cdc',
-    answers: ['1', '5', '8 là gốc SCC: bắt đầu lấy khỏi stack', '7 không là gốc: để lại trong stack', '7'],
+    hash: 'bcba18a5',
+    answers: ['1', '5', 'Lấy 1 đỉnh: 8 (dừng khi gặp gốc 8)', '7 không là gốc: để lại trong stack', '7'],
   },
   'bridges-articulation': {
     steps: 31,
@@ -831,13 +891,13 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'mst-kruskal': {
     steps: 32,
-    hash: '0bd14a7c',
-    answers: ['Nhận cạnh (1, 2)', 'Loại cạnh (2, 4)', 'Nhận cạnh (6, 7)'],
+    hash: 'eec2c2f5',
+    answers: ['total = 8 + 4 = 12', 'Loại cạnh (2, 4)', 'Nhận cạnh (6, 7)'],
   },
   'dsu': {
     steps: 80,
-    hash: '9c8867cd',
-    answers: ['Gốc 1 làm cha của 3', '1', '1', 'Trả về false, không gộp gì'],
+    hash: 'c2ce4b70',
+    answers: ['Gốc 1 làm cha của 3', '1', 'Không: nén đường chỉ đổi `par`, không đụng `sz`', 'Trả về false, không gộp gì'],
   },
   'monotonic-queue': {
     steps: 56,
@@ -1294,10 +1354,15 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     // Trọng số quá lớn: lý do là nhãn trên hình, không nhắc tới cạnh âm.
     const big = errs('dijkstra', { n: '3', edges: '1 2 100\n2 3 1', s: '1' }).edges;
     expect(big).toBe(
-      'Cạnh đầu tiên: w = 100 nằm ngoài khoảng cho phép từ -99 đến 99. Vì nhãn trọng số trên hình chỉ vừa hai chữ số.',
+      'Cạnh đầu tiên: w = 100 nằm ngoài khoảng cho phép từ 0 đến 99. Vì nhãn trọng số trên hình chỉ vừa hai chữ số.',
     );
-    expect(big).not.toMatch(/âm|Bellman/);
-    expect(errs('dijkstra', { n: '3', edges: '1 2 -100', s: '1' }).edges).not.toMatch(/Bellman/);
+    expect(big).not.toMatch(/âm|Bellman|-99/);
+    const tooLow = errs('dijkstra', { n: '3', edges: '1 2 -100', s: '1' }).edges;
+    expect(tooLow).not.toMatch(/Bellman|-99/);
+    expect(tooLow).toMatch(/w = -100 nằm ngoài khoảng cho phép từ 0 đến 99\./);
+    // Khoảng ghi trong lời báo khớp với lời gợi ý của ô.
+    const hint = spec('dijkstra').fields.find((f) => f.id === 'edges')?.hint;
+    expect(hint).toMatch(/trọng số w từ 0 đến 99/);
     // Trọng số 0: Dijkstra vẫn đúng nên được nhận.
     expect(errs('dijkstra', { n: '3', edges: '1 2 0\n2 3 5', s: '1' })).toEqual({});
     // Lời gợi ý của ô ghi khoảng thật sự được nhận (0 đến 99), không ghi khoảng đọc số.

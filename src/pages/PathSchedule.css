@@ -180,6 +180,25 @@
   outline-offset: 2px;
 }
 
+/* Dòng "Vì sao" của mỗi tuần: chữ phụ, ngắt được ở màn 360px. */
+/* Dòng tóm tắt lý do trong nút mở tuần: chiếm trọn một hàng dưới tiêu đề. */
+.ps-week__brief {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  font-weight: 400;
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
+.ps-why {
+  margin: var(--space-2) var(--space-3) 0;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  line-height: var(--lh-body);
+  overflow-wrap: anywhere;
+}
+
 /* Dòng chỉ có trên giấy (kỳ thi, ngày bắt đầu). */
 .ps-print-only {
   display: none;
