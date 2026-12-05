@@ -72,20 +72,32 @@ function ExamLinks({ list }: { list: readonly ExamRef[] }) {
   ));
 }
 
+/** Kỳ thi gần nhất để gợi ý bài thử khi kho đề chưa có bài của kỳ thi đang chọn. */
+const NEXT_EXAM: Partial<Record<LearnerProfile['exam'], LearnerProfile['exam']>> = {
+  hsg9: 'hsg12',
+};
+
+interface ExamRefs {
+  /** Bài của kỳ thi đang chọn; `null` khi chưa nạp xong. */
+  own: ExamRef[] | null;
+  /** Bài của kỳ thi `NEXT_EXAM` (rỗng nếu không có). */
+  next: ExamRef[];
+}
+
 /** Nạp các bài kho đề của kỳ thi (để báo tuần nào làm được bài nào). */
-function useExamRefs(exam: LearnerProfile['exam']): ExamRef[] {
-  const [refs, setRefs] = useState<ExamRef[]>([]);
+function useExamRefs(exam: LearnerProfile['exam']): ExamRefs {
+  const [refs, setRefs] = useState<ExamRefs>({ own: null, next: [] });
   useEffect(() => {
     let alive = true;
-    setRefs([]);
+    setRefs({ own: null, next: [] });
     Promise.all(listExamIds().map(loadExam)).then(
       (list) => {
         if (!alive) return;
-        setRefs(
+        const of = (kind: LearnerProfile['exam'] | undefined): ExamRef[] =>
           list
-            .filter((e): e is ExamProblem => e !== null && e.contest.kind === exam)
-            .map((e) => ({ id: e.id, title: e.title, prerequisites: e.prerequisites ?? [] })),
-        );
+            .filter((e): e is ExamProblem => e !== null && e.contest.kind === kind)
+            .map((e) => ({ id: e.id, title: e.title, prerequisites: e.prerequisites ?? [] }));
+        setRefs({ own: of(exam), next: NEXT_EXAM[exam] ? of(NEXT_EXAM[exam]) : [] });
       },
       // Không nạp được kho đề thì lịch vẫn dùng được, chỉ thiếu dòng bài kho đề.
       () => undefined,
@@ -319,7 +331,21 @@ export default function PathSchedule({
   const whyOpts = { title: topicTitle, examLabel: EXAM_LABEL[profile.exam] };
   const why = weekReasons(schedule, whyOpts);
   const brief = weekSummaries(schedule, whyOpts);
-  const unlocks = examUnlocks(schedule, examRefs);
+  const unlocks = examUnlocks(schedule, examRefs.own ?? []);
+  // Kho đề chưa có bài của kỳ thi này: nói thẳng, và gợi ý bài của kỳ thi kế tiếp
+  // nếu mọi kiến thức tiên quyết của bài đã biết hoặc nằm trong lịch.
+  const noOwnExam = examRefs.own !== null && examRefs.own.length === 0;
+  const nextUnlocks = noOwnExam ? examUnlocks(schedule, examRefs.next) : null;
+  const nextWeek = nextUnlocks
+    ? Math.min(...[...nextUnlocks.byWeek.keys()].filter((k) => k > 0), Infinity)
+    : Infinity;
+  const tryNext: { list: ExamRef[]; week?: number } | null = !nextUnlocks
+    ? null
+    : nextUnlocks.now.length
+      ? { list: nextUnlocks.now.slice(0, 2) }
+      : Number.isFinite(nextWeek)
+        ? { list: (nextUnlocks.byWeek.get(nextWeek) ?? []).slice(0, 2), week: nextWeek }
+        : null;
   const startDate = profile.savedAt
     ? new Date(profile.savedAt).toLocaleDateString('vi-VN')
     : '';
@@ -396,6 +422,18 @@ export default function PathSchedule({
       {unlocks.now.length > 0 && (
         <p className="ps-why ps-exams">
           Bài kho đề em làm được ngay: <ExamLinks list={unlocks.now} />.
+        </p>
+      )}
+      {noOwnExam && (
+        <p className="ps-why ps-exams">
+          Kho đề chưa có bài {EXAM_LABEL[profile.exam]}.
+          {tryNext && (
+            <>
+              {' '}
+              Em có thể thử bài <ExamLinks list={tryNext.list} />
+              {tryNext.week === undefined ? ' ngay' : ` sau tuần ${tryNext.week}`}.
+            </>
+          )}
         </p>
       )}
       {unlocks.later.length > 0 && (
