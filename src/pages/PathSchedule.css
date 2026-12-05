@@ -166,15 +166,6 @@
   }
 }
 
-/* Bản in luôn hiện đủ các tuần, kể cả tuần chưa cuộn tới. */
-@media print {
-  .u-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
 .ps-week[open] {
   border-color: var(--border-strong);
 }

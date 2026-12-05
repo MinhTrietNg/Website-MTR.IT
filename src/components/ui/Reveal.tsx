@@ -1,5 +1,5 @@
-import { createElement, useEffect, useRef } from 'react'
-import type { HTMLAttributes, ReactNode } from 'react'
+import { createElement, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 type RevealProps = HTMLAttributes<HTMLElement> & {
   as?: keyof HTMLElementTagNameMap
@@ -8,6 +8,10 @@ type RevealProps = HTMLAttributes<HTMLElement> & {
   children?: ReactNode
 }
 
+/** Bước trễ giữa các mức delay, tính bằng mili giây. */
+const DELAY_STEP_MS = 80
+
+const callbacks = new WeakMap<Element, () => void>()
 let sharedObserver: IntersectionObserver | null = null
 
 function getObserver(): IntersectionObserver {
@@ -16,8 +20,9 @@ function getObserver(): IntersectionObserver {
       (entries, obs) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-in')
             obs.unobserve(entry.target)
+            callbacks.get(entry.target)?.()
+            callbacks.delete(entry.target)
           }
         }
       },
@@ -33,30 +38,49 @@ function shouldShowImmediately(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
+/**
+ * Hiện dần phần tử khi cuộn tới. Trạng thái đã hiện do React giữ, nên đổi
+ * `delay` hay `className` sau đó không làm phần tử ẩn lại.
+ */
 export function Reveal({
   as = 'div',
   delay = 0,
   className,
+  style,
   children,
   ...rest
 }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null)
+  const [shown, setShown] = useState(false)
 
   useEffect(() => {
+    if (shown) return
     const el = ref.current
     if (!el) return
     if (shouldShowImmediately()) {
-      el.classList.add('is-in')
+      setShown(true)
       return
     }
     const obs = getObserver()
+    callbacks.set(el, () => setShown(true))
     obs.observe(el)
-    return () => obs.unobserve(el)
-  }, [])
+    return () => {
+      obs.unobserve(el)
+      callbacks.delete(el)
+    }
+  }, [shown])
 
-  const cls = ['u-reveal', delay > 0 ? `u-reveal--d${delay}` : '', className ?? '']
+  const cls = ['u-reveal', shown ? 'is-in' : '', className ?? '']
     .filter(Boolean)
     .join(' ')
+  const mergedStyle = {
+    ...style,
+    '--u-reveal-delay': `${delay * DELAY_STEP_MS}ms`,
+  } as CSSProperties
 
-  return createElement(as, { ...rest, ref, className: cls }, children)
+  return createElement(
+    as,
+    { ...rest, ref, className: cls, style: mergedStyle },
+    children,
+  )
 }

@@ -72,3 +72,19 @@ for (const EXAM of EXAMS) {
   expect(errors, 'không được có lỗi console').toEqual([]);
   });
 }
+
+// Đổi bộ lọc làm các thẻ đã hiện đổi `delay`; thẻ phải giữ trạng thái đã hiện
+// (opacity 1), không được ẩn lại. Playwright `toBeVisible` không xét opacity.
+test('kho đề: bấm chip lọc, thẻ đầu vẫn hiện (opacity 1)', async ({ page }) => {
+  await page.goto('/#/de-thi', { waitUntil: 'load' });
+  const chips = page.locator('.xl-chips .xl-chip[aria-pressed="false"]');
+  await expect(chips.first()).toBeVisible();
+  await chips.first().click();
+  const first = page.locator('.xl-card').first();
+  await expect(first).toBeVisible();
+  const item = first.locator('xpath=ancestor::li[contains(@class, "u-reveal")][1]');
+  await expect(item).toHaveClass(/\bis-in\b/);
+  await expect
+    .poll(() => item.evaluate((el) => getComputedStyle(el).opacity))
+    .toBe('1');
+});

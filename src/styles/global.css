@@ -216,19 +216,19 @@ canvas {
   transition:
     opacity 500ms ease-out,
     transform 500ms ease-out;
+  transition-delay: var(--u-reveal-delay, 0ms);
 }
 .u-reveal.is-in {
   opacity: 1;
   transform: none;
 }
-.u-reveal--d1 {
-  transition-delay: 80ms;
-}
-.u-reveal--d2 {
-  transition-delay: 160ms;
-}
-.u-reveal--d3 {
-  transition-delay: 240ms;
+/* Bản in luôn hiện đủ nội dung, kể cả khối chưa cuộn tới. */
+@media print {
+  .u-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Thanh tiến độ cuộn trang (ScrollProgress.tsx) */
