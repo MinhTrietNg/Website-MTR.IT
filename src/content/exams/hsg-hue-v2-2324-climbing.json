@@ -1,0 +1,292 @@
+{
+  "id": "hsg-hue-v2-2324-climbing",
+  "title": "Leo núi",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Huế",
+    "year": 2024
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_climbing",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Một dãy núi có $n$ ngọn, đánh số từ 1 đến $n$ theo thứ tự từ trái sang phải; ngọn thứ $i$ cao $h_i$. Một người leo núi muốn chọn vài ngọn rồi leo lần lượt từ trái sang phải. Hành trình phải lên xuống xen kẽ nhau. Bắt đầu ở một ngọn thấp, leo lên ngọn cao hơn, rồi xuống ngọn thấp hơn, rồi lại lên cao hơn, cứ thế mãi. Ngọn cuối cùng phải thấp hơn ngọn đứng ngay trước nó."
+    },
+    {
+      "type": "p",
+      "text": "Nói chính xác, một cách chọn hợp lệ là một dãy chỉ số $a_1 < a_2 < \\ldots < a_k$ với $k$ **lẻ** sao cho $h_{a_1} < h_{a_2} > h_{a_3} < \\ldots > h_{a_k}$. Chọn đúng một ngọn ($k = 1$) cũng hợp lệ, nên mọi câu hỏi đều có đáp án ít nhất là 1."
+    },
+    {
+      "type": "p",
+      "text": "Thời tiết thất thường nên người leo núi đặt ra $q$ giả định độc lập. Mỗi giả định cho hai số $l$ và $r$, nghĩa là chỉ những ngọn có chỉ số từ $l$ đến $r$ là leo được. Với mỗi giả định, hãy in ra số ngọn nhiều nhất của một cách chọn hợp lệ chỉ dùng những ngọn đó."
+    },
+    {
+      "type": "p",
+      "text": "Trang đề gốc chỉ ghi $1 \\le l, r \\le n$ mà không nói $l \\le r$. Bài này coi mọi giả định đều có $l \\le r$, vì khi đó đoạn $[l, r]$ mới có ngọn để leo."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc đọc dữ liệu từ file `CLIMBING.INP` và ghi ra `CLIMBING.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn. Bài chưa nộp thử nên chưa biết trang chấm ở link nộp có nhận cách đọc từ bàn phím hay không. Nếu nộp code mẫu mà sai ngay từ test đầu, hãy thêm hai dòng `freopen(\"CLIMBING.INP\", \"r\", stdin);` và `freopen(\"CLIMBING.OUT\", \"w\", stdout);` vào đầu hàm `main` rồi nộp lại."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa hai số nguyên $n$ và $q$. Dòng thứ hai chứa $n$ số nguyên $h_1, h_2, \\ldots, h_n$. Mỗi dòng trong $q$ dòng sau chứa hai số nguyên $l$ và $r$.",
+        "**Output:** $q$ dòng, dòng thứ $i$ là đáp án của giả định thứ $i$.",
+        "**Ràng buộc:** $1 \\le n, q \\le 2 \\cdot 10^5$; $1 \\le h_i \\le 10^9$; $1 \\le l \\le r \\le n$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ:** với $n = 9$, $q = 7$, độ cao `5 3 8 8 6 6 2 7 4` và bảy đoạn `1 9`, `2 5`, `3 7`, `6 6`, `5 9`, `1 3`, `2 4`, bảy dòng cần in là `5`, `3`, `1`, `1`, `3`, `1`, `1`."
+    },
+    {
+      "type": "p",
+      "text": "Với đoạn `1 9`, chọn các ngọn 2, 3, 5, 8, 9 có độ cao $3, 8, 6, 7, 4$: $3 < 8 > 6 < 7 > 4$, năm ngọn. Với đoạn `2 5`, chọn các ngọn 2, 3, 5 có độ cao $3, 8, 6$, ba ngọn. Với đoạn `3 7`, các độ cao `8 8 6 6 2` không bao giờ đi lên nên không có bước leo lên nào, chỉ leo được một ngọn. Với đoạn `2 4`, các độ cao `3 8 8`: leo từ 3 lên 8 xong không còn ngọn nào thấp hơn 8 để xuống, nên cũng chỉ được một ngọn."
+    }
+  ],
+  "limits": {
+    "timeMs": 1000,
+    "memoryMb": 256
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_climbing"
+    }
+  ],
+  "verification": "chua-kiem",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "dp-intro",
+    "greedy",
+    "prefix-sums"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 30,
+      "constraints": "$n, q \\le 100$; $1 \\le h_i \\le 2$",
+      "targetComplexity": "O(n \\cdot q)",
+      "ladder": {
+        "hints": [
+          "Chỉ có hai độ cao nên dãy phải chọn có hình dạng cố định. Hãy viết ra dạng đó: ngọn đầu cao bao nhiêu, ngọn cuối cao bao nhiêu, và hai độ cao xen kẽ thế nào?",
+          "Giả sử đã chọn xong vài ngọn và đang cần ngọn tiếp theo có độ cao 1 hoặc 2. Gặp ngay ngọn đúng loại đang cần thì lấy luôn, có thiệt gì không?",
+          "Duyệt hết đoạn rồi, dãy thu được đã thỏa điều kiện ngọn cuối phải thấp hơn ngọn trước nó chưa? Nếu chưa thì sửa thế nào? Còn nếu trong đoạn không có ngọn nào cao 1 thì sao?"
+        ],
+        "predict": {
+          "prompt": "Độ cao là `1 2 2 1 1 2` và giả định lấy cả dãy. Đáp án là bao nhiêu?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 0,
+          "explain": "Chọn tham lam được $1, 2, 1, 2$, gồm bốn ngọn, nhưng ngọn cuối cao 2 cao hơn ngọn trước nó nên dãy này không hợp lệ. Bỏ ngọn cuối thì còn $1, 2, 1$, ba ngọn. Không có cách lấy năm ngọn vì sau ngọn cao 2 ở vị trí 6 không còn ngọn cao 1 nào. Đáp án 4 quên rằng ngọn cuối phải thấp hơn ngọn đứng ngay trước."
+        },
+        "keyIdea": "Dãy hợp lệ chỉ có thể là $1, 2, 1, 2, \\ldots, 1$: ngọn đầu phải thấp hơn ngọn sau nên cao 1, ngọn cuối thấp hơn ngọn trước nên cũng cao 1, ở giữa luôn xen kẽ. Vì vậy ta chọn tham lam trong một lần duyệt. Biến `want` là độ cao cần lấy tiếp, ban đầu bằng 1. Gặp ngọn có độ cao `want` thì lấy ngay và đổi `want` sang giá trị còn lại. Lấy sớm nhất có thể là đúng, vì ngọn lấy sớm hơn chỉ để lại nhiều ngọn hơn cho phần sau. Gọi `cnt` là số ngọn đã lấy. Nếu `cnt` chẵn thì ngọn vừa lấy cuối cùng cao 2 và dãy kết thúc bằng một bước lên, không hợp lệ, nên bỏ ngọn đó. Vậy đáp án là `cnt` nếu lẻ và `cnt - 1` nếu chẵn. Riêng khi trong đoạn không có ngọn cao 1 nào thì `cnt = 0` và công thức cho $-1$, trong khi vẫn leo được đúng một ngọn, nên đáp án phải lấy ít nhất 1. Mỗi giả định tốn $O(r - l + 1)$ phép, cả bài tốn $O(n \\cdot q)$, tức khoảng $10^4$ phép khi $n = q = 100$.",
+        "pitfalls": [
+          "Quên bỏ ngọn cao 2 nằm cuối. Với độ cao `1 2 2 1 2 2 1 2` và giả định lấy cả dãy, `cnt` bằng 6 vì dãy chọn được là $1, 2, 1, 2, 1, 2$. Đáp án đúng là 5; bản không bỏ ngọn cuối in 6.",
+          "Quên `max(ans, 1)`. Với đoạn chỉ gồm các ngọn cao 2, `cnt` bằng 0, chẵn nên công thức cho $-1$, trong khi đáp án đúng là 1.",
+          "Code này chỉ đúng khi mọi độ cao là 1 hoặc 2: nó so sánh `h[i] == want` thay cho so sánh lớn hơn nhỏ hơn. Từ subtask 2 trở đi phải so sánh độ cao thật."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu có h[i] chỉ bằng 1 hoặc 2; mỗi câu hỏi duyệt một lần\n// qua đoạn nên chạy O(n) cho mỗi câu, đủ cho n, q <= 100.\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        l--, r--;\n        // Dãy cần chọn có dạng 1, 2, 1, 2, ..., 1. Chọn tham lam: gặp giá trị\n        // đang cần thì lấy ngay, rồi đổi sang cần giá trị còn lại.\n        int want = 1, cnt = 0;\n        for (int i = l; i <= r; i++) {\n            if (h[i] == want) {\n                cnt++;\n                want = 3 - want;\n            }\n        }\n        // Dãy phải kết thúc ở núi thấp: nếu vừa lấy một núi 2 ở cuối thì bỏ nó.\n        // Không có núi 1 nào (cnt = 0) thì vẫn leo được đúng một ngọn núi.\n        int ans = (cnt % 2 == 0) ? cnt - 1 : cnt;\n        cout << max(ans, 1) << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(n \\cdot q)"
+      },
+      "patterns": [
+        "tham lam",
+        "gia-tri-nho-mang-dem",
+        "n-nho-vet-can"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 20,
+      "constraints": "$n, q \\le 100$",
+      "targetComplexity": "O(q \\cdot n^2)",
+      "ladder": {
+        "hints": [
+          "Không còn giá trị đặc biệt nào để dựa vào. Hãy nghĩ như bài dãy con tăng dài nhất: gọi $f_i$ là độ dài lớn nhất của dãy hợp lệ dở dang kết thúc ở ngọn $i$. Dãy này chưa chắc kết thúc đúng điều kiện của đề.",
+          "Hai ngọn kề nhau trong dãy chọn lúc lên lúc xuống, luân phiên. Nếu ngọn $i$ đứng ở vị trí lẻ trong dãy thì ngọn đứng ngay trước nó phải cao hơn hay thấp hơn? Còn nếu đứng ở vị trí chẵn? Vậy mỗi ngọn cần giữ mấy giá trị?",
+          "Mỗi giả định có thể chạy quy hoạch động riêng trên đoạn $[l, r]$. Mỗi lần tốn bao nhiêu phép? Với $n, q \\le 100$ có kịp không?"
+        ],
+        "predict": {
+          "prompt": "Độ cao là `3 1 4 1 5` và giả định lấy cả dãy. Đáp án là bao nhiêu?",
+          "choices": [
+            "1",
+            "3",
+            "4",
+            "5"
+          ],
+          "answer": 1,
+          "explain": "Ba ngọn 2, 3, 4 có độ cao $1, 4, 1$: $1 < 4 > 1$, hợp lệ. Dãy $1, 4, 1, 5$ dài hơn nhưng kết thúc bằng một bước lên nên không hợp lệ. Năm ngọn thì cần $3 < 1$, sai ngay ở bước đầu. Đáp án 4 đếm cả dãy $1, 4, 1, 5$ dù nó kết thúc ở ngọn cao hơn ngọn trước."
+        },
+        "keyIdea": "Với mỗi giả định, chạy quy hoạch động trên các ngọn của đoạn từ trái sang phải. Gọi `low[i]` là độ dài lớn nhất của dãy dở dang kết thúc ở ngọn $i$, khi $i$ đứng ở vị trí lẻ, tức vị trí $1, 3, 5, \\ldots$ trong dãy. Gọi `high[i]` là độ dài lớn nhất khi $i$ đứng ở vị trí chẵn, và `high[i] = 0` là chưa có dãy nào. Chọn $i$ làm ngọn đầu thì `low[i] = 1`. Xét mỗi ngọn $j$ đứng trước $i$ trong đoạn. Nếu $h_j < h_i$ thì $i$ nối được sau dãy ở vị trí lẻ tại $j$, nên `high[i] = max(high[i], low[j] + 1)`. Nếu $h_j > h_i$ và `high[j] > 0` thì $i$ nối được sau dãy ở vị trí chẵn tại $j$, nên `low[i] = max(low[i], high[j] + 1)`. Đáp án là giá trị lớn nhất của `low` trên đoạn. Chỉ `low` mới có độ dài lẻ và kết thúc bằng một bước xuống, hoặc chỉ gồm một ngọn. Mỗi giả định tốn khoảng $(r - l + 1)^2 / 2$ phép, cả bài tốn $O(q \\cdot n^2)$, cỡ $5 \\cdot 10^5$ phép khi $n = q = 100$. Đây là bản đúng với mọi dữ liệu, nên hãy giữ nó làm bản đối chiếu cho các subtask sau. Số đo ở một máy thử, không phải máy chấm: $n = q = 100$ với mọi giả định lấy cả dãy chạy dưới 0,3 giây tính cả khởi động chương trình.",
+        "pitfalls": [
+          "So sánh không chặt. Nếu dùng `h[j] <= h[i]` và `h[j] >= h[i]` thì hai ngọn cùng độ cao nối được với nhau, trong khi đề đòi lên hoặc xuống thật sự. Với ví dụ của đề, bản này in 7 thay vì 5 ở giả định `1 9`.",
+          "Lấy đáp án là giá trị lớn nhất của cả `low` và `high`. Dãy kết thúc ở vị trí chẵn có độ dài chẵn và kết thúc bằng một bước lên, không hợp lệ. Với giả định `1 3` của ví dụ (độ cao `5 3 8`), bản này in 2 thay vì 1.",
+          "Chạy quy hoạch động trên cả dãy một lần rồi lấy giá trị lớn nhất, bỏ qua $l$ và $r$. Bản này in 5 cho mọi giả định của ví dụ, sai ở giả định `2 5` (đáp án 3)."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu nhưng mỗi câu hỏi tốn O(len^2): chỉ kịp khi n, q <= 100.\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        l--, r--;\n        // low[i]: số núi nhiều nhất của một dãy hợp lệ dở dang kết thúc ở núi i,\n        //         với i đứng ở vị trí lẻ (thứ 1, 3, 5, ...) trong dãy.\n        // high[i]: như trên nhưng i đứng ở vị trí chẵn; 0 nghĩa là không có.\n        vector<int> low(n, 1), high(n, 0);\n        int ans = 1;\n        for (int i = l; i <= r; i++) {\n            for (int j = l; j < i; j++) {\n                if (h[j] < h[i]) high[i] = max(high[i], low[j] + 1);\n                if (h[j] > h[i] && high[j] > 0)\n                    low[i] = max(low[i], high[j] + 1);\n            }\n            ans = max(ans, low[i]);\n        }\n        cout << ans << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(q \\cdot n^2)"
+      },
+      "patterns": [
+        "quy hoạch động",
+        "viet-trau-doi-chieu",
+        "n-nho-vet-can"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 20,
+      "constraints": "$n, q \\le 2000$",
+      "targetComplexity": "O(n \\cdot q)",
+      "ladder": {
+        "hints": [
+          "Bản trước tốn thêm một vòng lặp lồng nhau để xét mọi ngọn $j$ đứng trước $i$. Hãy nhìn các ngọn bị bỏ qua giữa hai ngọn chọn liên tiếp: có thể thay ngọn chọn bằng một ngọn gần hơn mà dãy không ngắn đi không?",
+          "Nếu độ cao chỉ đi lên liên tục qua nhiều ngọn thì dãy chọn dùng được tối đa bao nhiêu ngọn trong đó? Hãy nghĩ tới ngọn đầu và ngọn cuối của đoạn đi lên đó.",
+          "Nếu chỉ cần so mỗi ngọn với ngọn liền trước nó thì cần giữ bao nhiêu giá trị, và cập nhật chúng trong $O(1)$ cho mỗi ngọn được không?"
+        ],
+        "predict": {
+          "prompt": "Độ cao là `3 8 8 6` và giả định lấy cả dãy. Đáp án là bao nhiêu?",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "answer": 2,
+          "explain": "Chọn ngọn 1, một trong hai ngọn cao 8, rồi ngọn 4: $3 < 8 > 6$, ba ngọn. Hai ngọn cao 8 liền nhau chỉ dùng được một, vì giữa hai ngọn chọn liên tiếp độ cao phải thật sự lên hoặc xuống. Đáp án 4 dùng cả hai ngọn 8."
+        },
+        "keyIdea": "Ngọn nào bằng ngọn liền trước thì không thêm được gì. Một đoạn đi lên (hoặc đi xuống) liên tục chỉ cần giữ ngọn ở điểm cuối của nó. Vì vậy dãy chọn tối ưu chỉ cần các điểm đổi chiều của dãy độ cao, và chỉ cần so $h_i$ với $h_{i-1}$. Giữ hai số `low` và `high`. Số `low` là độ dài lớn nhất của dãy dở dang đang ở vị trí lẻ, cần đi lên tiếp. Số `high` là độ dài lớn nhất đang ở vị trí chẵn, cần đi xuống tiếp, và `high = 0` là chưa có. Ban đầu `low = 1` (chọn ngọn $l$ làm ngọn đầu) và `high = 0`. Duyệt $i$ từ $l + 1$ đến $r$. Nếu $h_i > h_{i-1}$ thì ngọn $i$ nối được sau dãy ở vị trí lẻ, nên `high = max(high, low + 1)`. Nếu $h_i < h_{i-1}$ và `high > 0` thì ngọn $i$ nối được sau dãy ở vị trí chẵn, nên `low = max(low, high + 1)`. Nếu hai ngọn bằng nhau thì không làm gì. Đáp án là `low`. Mỗi giả định tốn $O(r - l + 1)$ phép, cả bài tốn $O(n \\cdot q)$, cỡ $4 \\cdot 10^6$ phép khi $n = q = 2000$. Cách này đúng với mọi dữ liệu nhưng không kịp khi $n = q = 2 \\cdot 10^5$. Nếu mọi giả định lấy cả dãy thì cần cỡ $4 \\cdot 10^{10}$ phép. Số đo ở một máy thử, không phải máy chấm: $n = q = 2000$ với mọi giả định lấy cả dãy chạy dưới 0,3 giây tính cả khởi động chương trình.",
+        "pitfalls": [
+          "Coi hai ngọn bằng nhau là một bước xuống (viết `h[i] <= h[i - 1]`). Với giả định `2 4` của ví dụ (độ cao `3 8 8`), bản này in 3 thay vì 1, vì ngọn 8 thứ hai bị tính như một bước xuống từ ngọn 8 thứ nhất.",
+          "Bắt đầu vòng lặp ở $i = l$ thì so ngọn $l$ với ngọn $l - 1$ nằm ngoài đoạn, và khi $l = 1$ còn đọc ra ngoài mảng. Vòng lặp phải bắt đầu từ $l + 1$.",
+          "Chỉ cập nhật `low` khi `high > 0`. Bỏ điều kiện này thì `low = max(low, 0 + 1)` vô hại, nhưng nếu khởi tạo `high` bằng 1 thay cho 0 thì một đoạn đi xuống như `5 3` sẽ cho đáp án 2."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu; mỗi câu hỏi tốn O(len), tổng O(n * q): kịp khi\n// n, q <= 2000 nhưng chưa kịp khi n, q lên tới 200000.\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        l--, r--;\n        // low: dãy hợp lệ dở dang dài nhất đang ở vị trí lẻ (cần đi lên tiếp).\n        // high: dài nhất đang ở vị trí chẵn (cần đi xuống tiếp); 0 là chưa có.\n        int low = 1, high = 0;\n        for (int i = l + 1; i <= r; i++) {\n            // Chỉ cần so núi i với núi liền trước: một đoạn đi lên liên tục\n            // có thể thay bằng điểm cuối của nó mà không mất gì.\n            if (h[i] > h[i - 1]) high = max(high, low + 1);\n            if (h[i] < h[i - 1] && high > 0) low = max(low, high + 1);\n        }\n        cout << low << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(n \\cdot q)"
+      },
+      "patterns": [
+        "quy hoạch động",
+        "tham lam",
+        "điểm đổi chiều"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 20,
+      "constraints": "$1 \\le h_i \\le 2$",
+      "targetComplexity": "O(n + q)",
+      "ladder": {
+        "hints": [
+          "Có hai độ cao, nên hãy gộp mỗi nhóm ngọn liền nhau cùng độ cao thành một khối. Dãy các khối sau khi gộp trông thế nào?",
+          "Trong đoạn đã gộp thành khối, dãy chọn tối ưu của subtask trước dùng những khối nào? Thử với các khối `1 2 1 2 1 2`.",
+          "Mỗi khối cao 2 nằm giữa hai khối cao 1 góp thêm mấy ngọn vào đáp án? Đếm số khối cao 2 trong một đoạn khối bằng tổng tiền tố được không?"
+        ],
+        "predict": {
+          "prompt": "Sau khi gộp, các khối của đoạn đang xét là `2 1 2 1 2 1` (từ trái sang phải). Đáp án là bao nhiêu?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 2,
+          "explain": "Khối cao 2 ở đầu không dùng được vì phía trước nó không có ngọn thấp để làm ngọn đầu. Năm khối còn lại cho dãy $1, 2, 1, 2, 1$, năm ngọn. Đáp án 6 đếm cả khối cao 2 ở đầu, nhưng dãy đó bắt đầu bằng một bước xuống, không hợp lệ."
+        },
+        "keyIdea": "Gộp các ngọn liền nhau cùng độ cao thành một khối. Hai khối kề nhau luôn khác độ cao nên các khối xen kẽ $1, 2, 1, 2, \\ldots$. Một ngọn ở vị trí chẵn của dãy chọn phải cao hơn hai ngọn chọn kề nó, nên phải cao 2. Mỗi khối cao 2 dùng được tối đa một ngọn, vì hai ngọn bằng nhau không thể cùng đứng ở vị trí chẵn mà không có ngọn thấp hơn xen giữa. Một khối cao 2 chỉ dùng được khi trong đoạn có khối cao 1 ở cả hai phía. Tức là khối đó nằm hẳn bên trong đoạn khối, không phải khối ở rìa trái hay rìa phải. Gọi $P$ là số khối cao 2 nằm hẳn bên trong. Chọn mọi khối cao 2 đó làm vị trí chẵn, và khối cao 1 xen giữa làm vị trí lẻ. Ta được $P$ ngọn chẵn và $P + 1$ ngọn lẻ, tức $2P + 1$ ngọn, và không thể nhiều hơn. Khi $P = 0$ đáp án là 1. Tính $P$ bằng tổng tiền tố. Số `twos[b]` là số khối cao 2 trong các khối $0, \\ldots, b - 1$. Nếu khối đầu của giả định là `bl` và khối cuối là `br` thì $P$ bằng `twos[br] - twos[bl + 1]` khi `br - bl >= 2`, ngược lại $P = 0$. Mỗi giả định tốn $O(1)$, cả bài tốn $O(n + q)$. Số đo ở một máy thử, không phải máy chấm: $n = q = 2 \\cdot 10^5$ với độ cao 1 hoặc 2 chạy khoảng 0,4 giây tính cả khởi động chương trình. Riêng khởi động đã mất khoảng 0,25 giây.",
+        "pitfalls": [
+          "Không gộp khối mà đếm từng ngọn cao 2 nằm trong đoạn. Với độ cao `1 2 2 1 2 2 1 2` và giả định lấy cả dãy, bản này in 9 thay vì 5, vì hai ngọn cao 2 liền nhau bị đếm thành hai đỉnh.",
+          "Tính tổng tiền tố cả hai khối ở rìa (`twos[br + 1] - twos[bl]`). Khối cao 2 ở rìa không có khối cao 1 ở một phía, nhưng vẫn bị đếm. Với độ cao như trên và giả định lấy cả dãy, bản này in 7 thay vì 5.",
+          "Đếm $P$ là số khối trong đoạn rồi nhân đôi, quên cộng 1. Số ngọn lẻ luôn nhiều hơn số ngọn chẵn đúng một."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng khi h[i] chỉ bằng 1 hoặc 2 (subtask 4); mỗi câu hỏi tốn O(1).\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    // Gộp các núi liền nhau cùng độ cao thành một \"khối\". Hai khối kề nhau\n    // luôn khác giá trị nên xen kẽ 1, 2, 1, 2, ...\n    vector<int> blockOf(n), value;  // value[b]: độ cao của khối b\n    for (int i = 0; i < n; i++) {\n        if (i == 0 || h[i] != h[i - 1]) value.push_back(h[i]);\n        blockOf[i] = (int)value.size() - 1;\n    }\n    int m = value.size();\n    // twos[b]: số khối có độ cao 2 trong các khối 0 .. b - 1\n    vector<int> twos(m + 1, 0);\n    for (int b = 0; b < m; b++) twos[b + 1] = twos[b] + (value[b] == 2);\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        l--, r--;\n        int bl = blockOf[l], br = blockOf[r];\n        // Mỗi khối 2 nằm hẳn giữa hai khối 1 trong đoạn cho đúng một đỉnh.\n        int peaks = (br - bl >= 2) ? twos[br] - twos[bl + 1] : 0;\n        cout << 2 * peaks + 1 << '\\n';\n    }\n    return 0;\n}\n",
+        "complexity": "O(n + q)"
+      },
+      "patterns": [
+        "gộp khối",
+        "tiền tố",
+        "khong-co-cap-nhat",
+        "gia-tri-nho-mang-dem"
+      ]
+    },
+    {
+      "id": "st5",
+      "points": 10,
+      "constraints": "Không có ràng buộc thêm: $n, q \\le 2 \\cdot 10^5$; $h_i \\le 10^9$",
+      "targetComplexity": "O(n + q)",
+      "ladder": {
+        "hints": [
+          "Bản trước dựa vào việc chỉ có hai độ cao. Khi độ cao tùy ý, khối nào thì góp được một ngọn ở vị trí chẵn?",
+          "Một ngọn đứng ở vị trí chẵn phải cao hơn hai ngọn chọn kề nó. Có cần khối đó cao hơn mọi khối xung quanh không, hay chỉ cần cao hơn hai khối kề ngay bên cạnh?",
+          "Số khối thỏa điều kiện đó trong một đoạn đếm được bằng tổng tiền tố. Nhưng hai khối ở rìa của đoạn có hàng xóm bị cắt mất thì xử lý thế nào?"
+        ],
+        "predict": {
+          "prompt": "Sau khi gộp, các khối của đoạn đang xét là `3 7 5 6 2 8` (từ trái sang phải). Đáp án là bao nhiêu?",
+          "choices": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "answer": 2,
+          "explain": "Trong các khối nằm hẳn bên trong đoạn, khối 7 cao hơn cả 3 và 5, khối 6 cao hơn cả 5 và 2, còn khối 5 và khối 2 không cao hơn hàng xóm. Vậy có hai đỉnh, đáp án là $2 \\cdot 2 + 1 = 5$, ứng với dãy $3, 7, 5, 6, 2$. Khối 8 ở rìa phải không dùng được vì sau nó không còn ngọn nào thấp hơn."
+        },
+        "keyIdea": "Giữ nguyên ý của subtask trước: gộp các ngọn liền nhau cùng độ cao thành khối, và đáp án là $2P + 1$. Ở đây $P$ là số đỉnh nằm hẳn bên trong đoạn khối. Chỉ khác ở định nghĩa đỉnh. Với độ cao tùy ý, một khối là **đỉnh** nếu cao hơn cả khối ngay trước và khối ngay sau nó. Khối ở hai đầu của cả dãy không bao giờ là đỉnh. Mỗi đỉnh mở được đúng một ngọn chẵn. Giữa hai đỉnh liên tiếp luôn có một khối thấp hơn cả hai, đó là khối thấp nhất giữa chúng, dùng làm ngọn lẻ. Chọn mọi đỉnh, các khối thấp ở giữa, và hai khối thấp ở hai đầu, ta được $2P + 1$ ngọn. Ngược lại, mỗi ngọn chẵn phải cao hơn hai ngọn chọn kề nó, nên số ngọn chẵn không vượt quá số đỉnh. Hai tính chất này đã được kiểm bằng vét cạn trên nhiều đoạn ngắn, chứ không dừng ở chứng minh trên giấy. Với giả định $[l, r]$, gọi `bl` và `br` là khối của ngọn $l$ và ngọn $r$. Hàng xóm của mọi khối từ `bl + 1` đến `br - 1` đều nằm trong đoạn. Với các khối này, là đỉnh của cả dãy trùng với là đỉnh của đoạn. Hai khối rìa thì không dùng được. Vậy $P$ bằng `peaks[br] - peaks[bl + 1]` khi `br - bl >= 2`, ngược lại $P = 0$. Ở đây `peaks[b]` là số đỉnh trong các khối $0, \\ldots, b - 1$. Mỗi giả định tốn $O(1)$, cả bài tốn $O(n + q)$. Số đo ở một máy thử, không phải máy chấm: $n = q = 2 \\cdot 10^5$ với độ cao ngẫu nhiên tới $10^9$ chạy khoảng 0,5 giây tính cả khởi động chương trình. Riêng khởi động đã mất khoảng 0,25 giây, và bài chưa được kiểm trên máy chấm.",
+        "pitfalls": [
+          "Không gộp khối, chỉ xét `h[i - 1] < h[i] && h[i] > h[i + 1]` trên dãy gốc. Khi có hai ngọn đỉnh bằng nhau liền nhau, như hai ngọn cao 8 trong ví dụ, đỉnh bị bỏ sót. Với ví dụ của đề, bản này in 3 thay vì 5 ở giả định `1 9`.",
+          "Tính cả hai khối ở rìa đoạn là đỉnh, dùng hàng xóm nằm ngoài đoạn. Với giả định `3 7` của ví dụ (độ cao `8 8 6 6 2`), ngọn 8 ở rìa trái có hàng xóm ngoài đoạn thấp hơn, và bản này in 3 thay vì 1. Chỉ các khối từ `bl + 1` đến `br - 1` mới được đếm.",
+          "Quên cộng 1 ở cuối, in $2P$. Với giả định `1 9` của ví dụ, bản này in 4 thay vì 5; với đoạn không có đỉnh nào thì in 0 trong khi phải in 1.",
+          "Đọc hơn 600 nghìn số và in 200 nghìn số bằng `cin`, `cout` mặc định có thể chậm. Code mẫu đã gọi `ios::sync_with_stdio(false)` và `cin.tie(nullptr)`; nếu viết lại bằng `scanf` và `printf` cũng được."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<int> h(n);\n    for (int &x : h) cin >> x;\n    // Gộp các núi liền nhau cùng độ cao thành một khối, như subtask 4.\n    vector<int> blockOf(n), value;\n    for (int i = 0; i < n; i++) {\n        if (i == 0 || h[i] != h[i - 1]) value.push_back(h[i]);\n        blockOf[i] = (int)value.size() - 1;\n    }\n    int m = value.size();\n    // peaks[b]: số đỉnh trong các khối 0 .. b - 1. Khối b là đỉnh nếu cao hơn\n    // cả hai khối kề nó; khối đầu và khối cuối của cả dãy không bao giờ là đỉnh.\n    vector<int> peaks(m + 1, 0);\n    for (int b = 0; b < m; b++) {\n        bool top = b > 0 && b + 1 < m && value[b - 1] < value[b] &&\n                   value[b] > value[b + 1];\n        peaks[b + 1] = peaks[b] + top;\n    }\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        l--, r--;\n        int bl = blockOf[l], br = blockOf[r];\n        // Chỉ tính các khối nằm hẳn bên trong đoạn: bl + 1 .. br - 1. Hai khối\n        // ở rìa có hàng xóm bị cắt mất nên không dùng làm đỉnh được.\n        int cnt = (br - bl >= 2) ? peaks[br] - peaks[bl + 1] : 0;\n        cout << 2 * cnt + 1 << '\\n';\n    }\n    return 0;\n}\n",
+        "diffFrom": "st4",
+        "complexity": "O(n + q)"
+      },
+      "patterns": [
+        "gộp khối",
+        "tiền tố",
+        "khong-co-cap-nhat",
+        "điểm đổi chiều"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 10
+      },
+      {
+        "subtask": "st2",
+        "minutes": 20
+      },
+      {
+        "subtask": "st3",
+        "minutes": 15
+      },
+      {
+        "subtask": "st4",
+        "minutes": 20
+      }
+    ],
+    "expectedPoints": 90,
+    "note": "Làm st1 và st2 trước. Bài st1 là một lần duyệt tham lam. Bài st2 là quy hoạch động quen thuộc và đúng với mọi dữ liệu, nên giữ lại làm bản đối chiếu; 50 điểm đầu khá chắc tay. Chú ý hai chi tiết của đề. Chọn đúng một ngọn vẫn hợp lệ nên đáp án luôn từ 1 trở lên. Ngọn cuối phải thấp hơn ngọn trước nó nên chỉ dãy có độ dài lẻ mới hợp lệ. Bước đột phá là st3: chỉ cần so mỗi ngọn với ngọn liền trước, và hai ngọn bằng nhau thì bỏ qua. Từ đó st4 chỉ là gộp các ngọn bằng nhau thành khối rồi đếm bằng tổng tiền tố. Còn st5 chỉ đổi điều kiện đếm từ khối cao 2 sang khối cao hơn cả hai khối kề, thêm 10 điểm cho vài dòng sửa. Nên so st3 và st4 với st2 trên nhiều dãy ngẫu nhiên nhỏ có độ cao từ 1 đến 3. Trường hợp nhiều ngọn bằng nhau là nơi sai nhiều nhất."
+  }
+}
