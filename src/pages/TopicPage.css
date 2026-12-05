@@ -292,8 +292,9 @@ a.topic-bar-nav__btn:hover {
 
 /*
  * Cột phụ cao bằng cột nội dung (stretch) để phần dính bên trong có chỗ trượt.
- * Mô hình 3D / hướng dẫn cuộn đi theo trang; chỉ tiến độ và mục lục dính, tổng
- * chiều cao vừa khung nhìn 800px nên không còn cuộn lồng bên trong cột phụ.
+ * Mô hình 3D, hướng dẫn và thẻ tiến độ cuộn đi theo trang; chỉ mục lục dính.
+ * Mục lục với các dòng cao 40px vẫn vừa khung nhìn 1366×800 và 1024×768 nên
+ * không còn cuộn lồng bên trong cột phụ.
  */
 .topic-overview__aside {
   align-self: stretch;
