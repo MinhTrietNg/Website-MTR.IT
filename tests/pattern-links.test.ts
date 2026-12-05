@@ -115,6 +115,19 @@ describe('dữ liệu thật', () => {
     ),
   );
 
+  it('mọi nhãn có dạng id (chữ thường nối gạch ngang) đều có trong Sổ tay', () => {
+    // Id gõ sai vẫn hiện được (nhãn thường), nhưng mất link: bắt ở đây.
+    const slug = /^[a-z0-9]+(?:-[a-z0-9]+)+$/;
+    const missing = exams.flatMap((e) =>
+      e.subtasks.flatMap((s) =>
+        s.patterns
+          .filter((p) => slug.test(p.trim()) && !playbook.has(p.trim()))
+          .map((p) => `${e.id}/${s.id}: ${p}`),
+      ),
+    );
+    expect(missing).toEqual([]);
+  });
+
   it('mỗi id Sổ tay dùng trong kho đề đều tra ngược ra ít nhất một bài', () => {
     const used = new Set(
       exams.flatMap((e) => playbookIdsIn(e.subtasks, (id) => playbook.has(id))),
