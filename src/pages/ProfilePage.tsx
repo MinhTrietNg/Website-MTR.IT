@@ -134,7 +134,14 @@ export default function ProfilePage() {
           <button
             type="button"
             className="auth-button auth-button--ghost"
-            onClick={() => void getAuthProvider().signOut()}
+            onClick={() => {
+              setError(null);
+              getAuthProvider()
+                .signOut()
+                .catch((err: unknown) =>
+                  setError(err instanceof AuthError ? err.message : 'Không đăng xuất được.'),
+                );
+            }}
           >
             Đăng xuất
           </button>

@@ -3,6 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ACCOUNT_PATHS, AuthError, getAuthProvider, useAuthSession } from '@/lib/auth';
 import './LoginPage.css';
 
+function messageOf(err: unknown): string {
+  return err instanceof AuthError ? err.message : 'Không thực hiện được, thử lại sau.';
+}
+
 /**
  * Trang đăng nhập bản thử, chỉ có khi bật cờ `VITE_FEATURE_ACCOUNTS`.
  *
@@ -23,7 +27,7 @@ export default function LoginPage() {
       await getAuthProvider().signIn({ username });
       navigate(ACCOUNT_PATHS.profile);
     } catch (err) {
-      setError(err instanceof AuthError ? err.message : 'Không đăng nhập được, thử lại sau.');
+      setError(messageOf(err));
     } finally {
       setBusy(false);
     }
@@ -48,11 +52,21 @@ export default function LoginPage() {
             <button
               type="button"
               className="auth-button auth-button--ghost"
-              onClick={() => void getAuthProvider().signOut()}
+              onClick={() => {
+                setError(null);
+                getAuthProvider()
+                  .signOut()
+                  .catch((err: unknown) => setError(messageOf(err)));
+              }}
             >
               Đăng xuất
             </button>
           </div>
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
       ) : (
         <form className="auth-card" onSubmit={(e) => void onSubmit(e)} noValidate>

@@ -175,20 +175,55 @@ describe('createMockAuthProvider', () => {
     expect(await auth.getSession()).toBeNull();
   });
 
-  it('bộ lưu trữ ném lỗi khi ghi: không ném ra ngoài', async () => {
+  it('tên trùng thuộc tính của Object vẫn là tài khoản bình thường', async () => {
+    for (const name of ['constructor', '__proto__', 'tostring', 'hasownproperty']) {
+      const auth = makeProvider();
+      const session = await auth.signIn({ username: name });
+      expect(session).toMatchObject({ userId: `mock-${name}`, username: name });
+      expect(await auth.getSession()).toEqual(session);
+      await auth.updateProfile({ nickname: `Bạn ${name}` });
+      const reloaded = makeProvider();
+      expect((await reloaded.getSession())?.username).toBe(name);
+      expect((await reloaded.getProfile())?.nickname).toBe(`Bạn ${name}`);
+    }
+  });
+
+  it('không ghi được khi đăng nhập: báo storage-failed, không phát sự kiện', async () => {
     const broken: KeyValueStorage = {
       getItem: () => null,
       setItem: () => {
         throw new Error('QuotaExceededError');
       },
-      removeItem: () => {
-        throw new Error('SecurityError');
-      },
+      removeItem: () => undefined,
     };
     const auth = createMockAuthProvider({ storage: broken, now });
-    const session = await auth.signIn({ username: 'hanh' });
-    expect(session.username).toBe('hanh');
-    await expect(auth.signOut()).resolves.toBeUndefined();
+    const seen: unknown[] = [];
+    auth.onChange((s) => seen.push(s));
+    await expectAuthError(auth.signIn({ username: 'hanh' }), 'storage-failed');
+    expect(seen).toEqual([]);
+  });
+
+  it('không ghi được khi sửa hồ sơ hay đăng xuất: báo storage-failed', async () => {
+    let failing = false;
+    const flaky: KeyValueStorage = {
+      getItem: (k) => storage.getItem(k),
+      setItem: (k, v) => {
+        if (failing) throw new Error('QuotaExceededError');
+        storage.setItem(k, v);
+      },
+      removeItem: (k) => {
+        if (failing) throw new Error('SecurityError');
+        storage.removeItem(k);
+      },
+    };
+    const auth = createMockAuthProvider({ storage: flaky, now });
+    await auth.signIn({ username: 'hanh' });
+    const before = await auth.getProfile();
+    failing = true;
+    await expectAuthError(auth.updateProfile({ nickname: 'Hạnh' }), 'storage-failed');
+    expect(await auth.getProfile()).toEqual(before);
+    await expectAuthError(auth.signOut(), 'storage-failed');
+    expect((await auth.getSession())?.username).toBe('hanh');
   });
 
   it('không cần localStorage: tự dùng bộ nhớ trong', async () => {

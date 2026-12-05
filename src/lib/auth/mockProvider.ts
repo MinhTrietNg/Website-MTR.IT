@@ -79,13 +79,34 @@ function readJson(storage: KeyValueStorage, key: string): unknown {
   }
 }
 
+/**
+ * Ghi JSON và ném `AuthError` khi bộ lưu trữ từ chối.
+ *
+ * Báo lỗi thay vì nuốt để giao diện không hiện "đã đăng nhập" hay "đã lưu"
+ * trong khi dữ liệu sẽ mất ở lần tải lại.
+ */
 function writeJson(storage: KeyValueStorage, key: string, value: unknown): void {
   try {
     storage.setItem(key, JSON.stringify(value));
   } catch {
-    // Hết dung lượng hoặc chế độ riêng tư: bỏ qua, không làm hỏng giao diện.
-    // Lần đọc sau sẽ không thấy giá trị này (bản thử chấp nhận giới hạn đó).
+    throw storageFailed();
   }
+}
+
+function storageFailed(): AuthError {
+  return new AuthError(
+    'storage-failed',
+    'Trình duyệt không cho lưu dữ liệu (chế độ riêng tư hoặc hết dung lượng).',
+  );
+}
+
+/** Bảng tài khoản không có prototype, để tên như `constructor` là khóa thường. */
+function emptyAccounts(): AccountMap {
+  return Object.create(null) as AccountMap;
+}
+
+function findAccount(accounts: AccountMap, username: string): StoredAccount | undefined {
+  return Object.hasOwn(accounts, username) ? accounts[username] : undefined;
 }
 
 function isRecord(x: unknown): x is Record<string, unknown> {
@@ -105,7 +126,7 @@ function parseProfile(x: unknown): AccountProfile | null {
 }
 
 function parseAccounts(x: unknown): AccountMap {
-  const out: AccountMap = {};
+  const out = emptyAccounts();
   if (!isRecord(x)) return out;
   for (const [key, value] of Object.entries(x)) {
     if (!isRecord(value)) continue;
@@ -211,7 +232,7 @@ export function createMockAuthProvider(options: MockAuthOptions = {}): AuthProvi
   const loadSession = (): AuthSession | null => {
     const session = parseSession(readJson(storage, MOCK_SESSION_KEY));
     // Phiên trỏ tới tài khoản không còn tồn tại thì coi như đã đăng xuất.
-    return session && loadAccounts()[session.username] ? session : null;
+    return session && findAccount(loadAccounts(), session.username) ? session : null;
   };
   const emit = (session: AuthSession | null): void => {
     listeners.forEach((l) => l(session));
@@ -219,7 +240,7 @@ export function createMockAuthProvider(options: MockAuthOptions = {}): AuthProvi
   const requireAccount = (): { accounts: AccountMap; account: StoredAccount } => {
     const session = loadSession();
     const accounts = loadAccounts();
-    const account = session ? accounts[session.username] : undefined;
+    const account = session ? findAccount(accounts, session.username) : undefined;
     if (!account) {
       throw new AuthError('not-signed-in', 'Bạn cần đăng nhập trước.');
     }
@@ -231,7 +252,7 @@ export function createMockAuthProvider(options: MockAuthOptions = {}): AuthProvi
       const username = normalizeUsername(input.username);
       const stamp = now().toISOString();
       const accounts = loadAccounts();
-      let account = accounts[username];
+      let account = findAccount(accounts, username);
       if (!account) {
         account = {
           userId: `mock-${username}`,
@@ -258,7 +279,8 @@ export function createMockAuthProvider(options: MockAuthOptions = {}): AuthProvi
       try {
         storage.removeItem(MOCK_SESSION_KEY);
       } catch {
-        // Không xóa được thì vẫn báo đăng xuất cho giao diện.
+        // Phiên vẫn nằm trong bộ lưu trữ: không được báo là đã đăng xuất.
+        throw storageFailed();
       }
       if (had) emit(null);
     },
@@ -277,7 +299,7 @@ export function createMockAuthProvider(options: MockAuthOptions = {}): AuthProvi
     async getProfile(): Promise<AccountProfile | null> {
       const session = loadSession();
       if (!session) return null;
-      const account = loadAccounts()[session.username];
+      const account = findAccount(loadAccounts(), session.username);
       return account ? { ...account.profile } : null;
     },
 

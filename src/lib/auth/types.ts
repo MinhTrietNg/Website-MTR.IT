@@ -70,7 +70,8 @@ export type AuthErrorCode =
   | 'invalid-username'
   | 'invalid-nickname'
   | 'invalid-age-group'
-  | 'not-signed-in';
+  | 'not-signed-in'
+  | 'storage-failed';
 
 /** Lỗi nghiệp vụ của lớp xác thực, kèm thông báo tiếng Việt cho người học. */
 export class AuthError extends Error {
