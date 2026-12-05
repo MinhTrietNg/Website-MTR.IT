@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button';
+import { Link } from 'react-router-dom';
 import type { ExamKind } from '@/content/practice-types';
 import { useTopicsForExam } from '@/content/topicExtras';
 import './ExamPaths.css';
@@ -38,21 +38,22 @@ function ExamPathItem({ exam, no }: { exam: ExamInfo; no: number }) {
   const topics = useTopicsForExam(exam.id);
   return (
     <li className="exam-path">
-      <span className="exam-path__no" aria-hidden="true">
-        {no}
-      </span>
-      <div className="exam-path__text">
+      <Link to={`/ky-thi/${exam.id}`} className="exam-path__card">
+        <span className="exam-path__no" aria-hidden="true">
+          {String(no).padStart(2, '0')}
+        </span>
         <h3 className="exam-path__name">{exam.name}</h3>
         <p className="exam-path__desc">
           {exam.desc}{' '}
           {topics && topics.length > 0 && <span>{topics.length} chủ đề.</span>}
         </p>
-      </div>
-      <Button to={`/ky-thi/${exam.id}`} variant="secondary" className="exam-path__go">
-        <span className="exam-path__go-label">
-          Xem lộ trình<span className="visually-hidden"> {exam.name}</span>
+        <span className="exam-path__go">
+          Xem lộ trình
+          <span className="exam-path__arrow" aria-hidden="true">
+            →
+          </span>
         </span>
-      </Button>
+      </Link>
     </li>
   );
 }

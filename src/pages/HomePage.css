@@ -1,7 +1,8 @@
 /* ---------- Chung ---------- */
 .home-h2 {
   margin: 0 0 var(--space-2);
-  font-size: var(--fs-xl);
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
   font-weight: 700;
   line-height: var(--lh-tight);
 }
@@ -35,17 +36,72 @@
 }
 
 /* ---------- Hero ---------- */
+.home .container {
+  max-width: 1248px;
+}
+
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
   gap: var(--space-7);
   padding-top: var(--space-8);
   padding-bottom: var(--space-7);
+  text-align: center;
 }
 
 .home-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
+  max-width: 900px;
+}
+
+.home-hero-figure {
+  width: 100%;
+  max-width: 960px;
+}
+
+/* Xuất hiện trượt lên một lần; chỉ transform và opacity. */
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home-hero-copy > *,
+.home-hero-figure {
+  animation: home-rise var(--dur-slow) var(--ease-out) both;
+}
+
+.home-hero-copy > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.home-hero-copy > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.home-hero-copy > :nth-child(n + 4) {
+  animation-delay: 180ms;
+}
+
+.home-hero-figure {
+  animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-copy > *,
+  .home-hero-figure {
+    animation: none;
+  }
 }
 
 .home-eyebrow {
@@ -61,10 +117,11 @@
 
 .home-title {
   margin: 0 0 var(--space-4);
-  font-size: var(--fs-display);
+  font-family: var(--font-display);
+  font-size: clamp(var(--fs-2xl), 6vw, 72px);
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -83,11 +140,12 @@
 .home-cta {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-3);
 }
 
 .home-cta-btn {
-  min-height: var(--hit-min);
+  min-height: var(--btn-h-hero);
   max-width: 100%;
 }
 
@@ -104,15 +162,19 @@
 
 /* Dải số liệu đếm từ nội dung: số ở trên, nhãn ở dưới */
 .home-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5) var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-5);
+  width: 100%;
   margin: var(--space-6) 0 0;
 }
 
 .home-stats > div {
   display: flex;
   flex-direction: column-reverse;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
 }
 
 .home-stats dt {
@@ -124,9 +186,11 @@
   min-width: 2ch;
   margin: 0;
   color: var(--text);
-  font-size: var(--fs-xl);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
   font-weight: 700;
-  line-height: var(--lh-tight);
+  line-height: 1;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -211,10 +275,7 @@
 
 /* ---------- Lộ trình theo kỳ thi ---------- */
 .home-road {
-  padding: var(--space-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-1);
+  padding: 0;
 }
 
 /* ---------- Tablet ---------- */
@@ -236,9 +297,6 @@
     height: min(280px, calc((100vw - 2 * var(--container-pad)) * 3 / 4));
   }
 
-  .home-road {
-    padding: var(--space-5);
-  }
 }
 
 /* ---------- Mobile ---------- */
@@ -263,7 +321,4 @@
     font-size: var(--fs-lg);
   }
 
-  .home-road {
-    padding: var(--space-4);
-  }
 }
