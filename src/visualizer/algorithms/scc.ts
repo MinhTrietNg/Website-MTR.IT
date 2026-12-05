@@ -289,15 +289,20 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
         `Lấy các đỉnh khỏi stack cho tới khi gặp ${u}.`,
     );
     if (++rootCount === 1) {
-      const [yes, no] = rootChoices(u);
+      // Gốc đầu tiên quá hiển nhiên: hỏi số đỉnh vòng do-while sẽ lấy khỏi stack.
+      const upto = st.slice(st.lastIndexOf(u)).reverse();
       attachPredict(
         steps,
-        `\`dfs(${u})\` đã xét hết cạnh ra. Bước kế tiếp với đỉnh ${u} là gì?`,
-        yes,
-        [no],
+        `Vừa xác định ${u} là gốc SCC, stack đang là [${st.join(', ')}] (đỉnh ở cuối). ` +
+          'Vòng do-while lấy những đỉnh nào khỏi stack?',
+        `Lấy ${upto.length} đỉnh: ${upto.join(', ')} (dừng khi gặp gốc ${u})`,
+        [
+          `Không lấy đỉnh nào: gốc ${u} vẫn ở lại stack`,
+          `Lấy ${upto.length + 1} đỉnh, thừa ra một đỉnh dưới gốc ${u}`,
+        ],
         1,
-        `low[${u}] = num[${u}] = ${num[u]}: không có đường từ ${u} về đỉnh nào thăm sớm hơn ` +
-          `còn trong stack, nên ${u} là gốc SCC.`,
+        `Vòng do-while pop từ đỉnh stack và dừng ngay khi pop được ${u}, nên lấy đúng ` +
+          `${upto.length} đỉnh: ${upto.join(', ')}.`,
       );
     }
     const members: number[] = [];

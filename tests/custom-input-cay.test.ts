@@ -38,11 +38,11 @@ const RUNS = 120;
  * bước, băm FNV-1a của toàn bộ trace và đáp án các câu "đoán bước kế".
  */
 const SAMPLE_TRACE: Record<Id, { steps: number; hash: string; answers: string[] }> = {
-  'fenwick-tree': { steps: 37, hash: '252d42aa', answers: ['8', '13', '0', '39'] },
+  'fenwick-tree': { steps: 37, hash: '6a2ca1ca', answers: ['8', '13', '46', '39'] },
   'segment-tree': {
     steps: 43,
-    hash: '1d8f9e74',
-    answers: ['Lấy luôn t[5] = 5', 'Chia đôi, hỏi cả hai con', 'Trả về 0 (nằm ngoài)', 'Nút 6', '23'],
+    hash: '8b85eee2',
+    answers: ['5', 'Chia đôi, hỏi cả hai con', 'Trả về 0 (nằm ngoài)', 'Nút 6', '23'],
   },
   'segment-tree-lazy': {
     steps: 48,
@@ -51,8 +51,8 @@ const SAMPLE_TRACE: Record<Id, { steps: number; hash: string; answers: string[] 
   },
   'merge-sort-tree': {
     steps: 37,
-    hash: '8de1c3c6',
-    answers: ['[1, 2, 5, 6]', 'Cắt dở: gọi xuống hai con', 'Ngoài đoạn: trả về 0', '2'],
+    hash: '568e14c4',
+    answers: ['5, lấy từ con trái t[4]', 'Cắt dở: gọi xuống hai con', 'Ngoài đoạn: trả về 0', '2'],
   },
   'lca': {
     steps: 41,
@@ -61,8 +61,8 @@ const SAMPLE_TRACE: Record<Id, { steps: number; hash: string; answers: string[] 
   },
   'heavy-light-decomposition': {
     steps: 38,
-    hash: 'fddcef4a',
-    answers: ['7', '4', '8/4', '6', '[7, 8]'],
+    hash: 'a5f48532',
+    answers: ['7', '4', '8/4', '3', '[7, 8]'],
   },
   'trie': {
     steps: 46,

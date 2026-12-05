@@ -245,8 +245,9 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
       const left = dp[i][j - 1];
       const diag = dp[i - 1][j - 1];
       const prompt =
-        `Ô kế tiếp (i = ${i}, j = ${j}): a[${i - 1}] = '${ca}', b[${j - 1}] = '${cb}'. ` +
-        `\`dp[${i}][${j}]\` bằng mấy?`;
+        `Ô kế tiếp là \`dp[${i}][${j}]\`: xét ký tự thứ ${i} của a và ký tự thứ ${j} của b ` +
+        `(đếm từ 1, trong code là \`a[${i - 1}]\` và \`b[${j - 1}]\`). Hai ký tự là ` +
+        `'${ca}' và '${cb}'. \`dp[${i}][${j}]\` bằng mấy?`;
       // Ô khớp mà ô trên/trái đã bằng ô chéo + 1: dễ nhầm cộng 1 vào max.
       if (ca === cb && !askedMatch && Math.max(up, left) > diag) {
         askedMatch = attachPredict(
@@ -343,7 +344,7 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
         dirChoices[2],
         [dirChoices[0], dirChoices[1], `Chéo lên, không thêm ký tự`],
         1,
-        `a[${fromI - 1}] = b[${fromJ - 1}] = '${ca}' nên ký tự này thuộc LCS: thêm vào res rồi đi chéo.`,
+        `Ký tự thứ ${fromI} của a và ký tự thứ ${fromJ} của b đều là '${ca}' nên ký tự này thuộc LCS: thêm vào res rồi đi chéo.`,
       );
     }
     if (ca !== cb) {

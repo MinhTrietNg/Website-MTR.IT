@@ -347,6 +347,22 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
     const take = `Lấy luôn t[${id}] = ${t[id]}`;
     const half = 'Chia đôi, hỏi cả hai con';
     const kind = v < l || r < u ? out : u <= l && r <= v ? take : half;
+    if (kind === take && 2 * id + 1 in t) {
+      // Cùng bước lấy trọn, hỏi khía cạnh khác: giá trị `get` trả về cho nút cha.
+      const wrong = [String(t[2 * id]), String(t[2 * id + 1]), '0'].filter(
+        (w) => w !== String(t[id]),
+      );
+      askNext(
+        steps[steps.length - 1],
+        `Nút ${id} ${segText(id)} nằm trọn trong [${u}, ${v}]. ` +
+          'Lời gọi `get` này trả về giá trị nào cho lời gọi cha?',
+        String(t[id]),
+        [...new Set(wrong)],
+        getCalls,
+        `Nằm trọn nên \`get\` trả về đúng t[${id}] = ${t[id]}, không cộng thêm gì và không xuống hai con.`,
+      );
+      return;
+    }
     askNext(
       steps[steps.length - 1],
       `Bước kế thăm nút ${id} ${segText(id)}, đoạn truy vấn là [${u}, ${v}]. ` +
