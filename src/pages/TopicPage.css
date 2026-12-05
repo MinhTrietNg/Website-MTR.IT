@@ -17,9 +17,15 @@
   max-width: calc(var(--topic-cluster-w) + 2 * var(--container-pad));
 }
 
+/*
+ * Một cột (≤ 960px): cột chữ không còn bị cột phụ giới hạn, nên chặn ở khoảng 70 ký tự
+ * mỗi dòng. Bảng và code vẫn rộng hết cột chính.
+ */
 @media (max-width: 960px) {
   .topic-page {
     --topic-prose-fs: var(--fs-base);
+    --topic-prose-w: 70ch;
+    --topic-prose-w-sm: 70ch;
   }
 }
 
@@ -195,6 +201,12 @@ a.topic-bar-nav__btn:hover {
 
 .topic-summary__list li::marker {
   color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .topic-summary__list {
+    font-size: var(--fs-base);
+  }
 }
 
 /* Danh sách tự kiểm tra thu gọn */

@@ -136,6 +136,15 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   const wide = useMediaQuery('(min-width: 961px)');
   const narrow = useMediaQuery('(max-width: 767px)');
 
+  // Tiêu đề tab trình duyệt theo bài; rời trang thì trả lại tiêu đề gốc (index.html).
+  useEffect(() => {
+    const original = document.title;
+    document.title = `${meta.title} · MTR.IT`;
+    return () => {
+      document.title = original;
+    };
+  }, [meta.title]);
+
   /* ---------- Dữ liệu ---------- */
   const [load, setLoad] = useState<LoadState>({ key: topicId, status: 'loading' });
   useEffect(() => {
@@ -352,7 +361,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
   }
   if (sections.length) toc.push({ id: 'ly-thuyet', label: 'Lý thuyết' });
   if (time || space) toc.push({ id: 'do-phuc-tap', label: 'Độ phức tạp' });
-  if (pitfalls.length) toc.push({ id: 'tu-kiem-tra', label: 'Tự kiểm tra' });
+  if (pitfalls.length) toc.push({ id: 'tu-kiem-tra', label: 'Lỗi hay gặp' });
   if (quizQuestions?.length) toc.push({ id: 'cau-hoi', label: 'Câu hỏi cuối bài' });
   if (references.length) toc.push({ id: 'tham-khao', label: 'Tham khảo' });
   const tocKey = toc.map((t) => t.id).join('|');
@@ -382,7 +391,7 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
     <TopicModel3D
       topicId={topicId}
       height={modelH}
-      caption="Đồ thị mà mô phỏng của bài dùng"
+      caption="Đồ thị dùng trong mô phỏng"
     />
   );
   const inlineModel = !wide && viz && <div className="topic-model-inline">{model}</div>;
@@ -490,8 +499,8 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
           <section id="tu-kiem-tra" tabIndex={-1} className="topic-section">
             <details className="topic-check">
               <summary className="topic-check__summary">
-                <span className="topic-section__title">Tự kiểm tra trước khi nộp</span>
-                <span className="topic-check__count">{pitfalls.length} điểm</span>
+                <span className="topic-section__title">Lỗi hay gặp trước khi nộp</span>
+                <span className="topic-check__count">{pitfalls.length} mục</span>
               </summary>
               <ul className="topic-pitfalls">
                 {pitfalls.map((p, i) => (

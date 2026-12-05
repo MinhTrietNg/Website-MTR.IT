@@ -16,12 +16,19 @@
 }
 
 .topic-theory__heading {
-  /* Tiêu đề cách khối đầu 12px, các khối cách nhau 16px. */
-  margin: 0 0 calc(var(--space-3) - var(--space-4));
+  /*
+   * Tiêu đề cách khối đầu 12px, các khối cách nhau 16px. Khoảng trên lớn hơn khoảng
+   * dưới để tiêu đề gắn với phần của nó (trừ tiêu đề đầu tiên).
+   */
+  margin: var(--space-5) 0 calc(var(--space-3) - var(--space-4));
   font-size: var(--fs-md);
-  font-weight: 600;
+  font-weight: 700;
   line-height: var(--lh-tight);
   color: var(--text);
+}
+
+.topic-theory__section:first-child > .topic-theory__heading {
+  margin-top: 0;
 }
 
 .topic-theory__p,
@@ -176,7 +183,7 @@
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
-  transition: background-color 0.12s ease;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 .topic-table__table th {
@@ -208,9 +215,10 @@
 
 /*
  * Bảng chữ ở màn hẹp (342px): cột nhiều chữ nhất (lớp `is-prose`, chọn lúc dựng
- * theo tổng độ dài ô) giữ tối thiểu khoảng 147px để mỗi ô không quá 4 dòng; các
- * cột khác, thường là tên hay ghi chú ngắn, được hẹp tới 70px. Code ngắn trong ô
- * ngắt sau dấu so sánh (InlineText.css), không gãy giữa một mảnh.
+ * theo tổng độ dài ô) giữ tối thiểu khoảng 224px để ô dài không vỡ thành nhiều dòng
+ * hẹp; thiếu chỗ thì bảng cuộn ngang trong khung (có dải báo cuộn ở mép). Các cột
+ * khác, thường là tên hay ghi chú ngắn, được hẹp tới 70px. Code ngắn trong ô ngắt
+ * sau dấu so sánh (InlineText.css), không gãy giữa một mảnh.
  */
 @media (max-width: 480px) {
   .topic-table:not(.topic-table--run) .topic-table__table th,
@@ -229,7 +237,7 @@
   }
 
   .topic-table:not(.topic-table--run) .topic-table__table td.is-prose {
-    min-width: 10.5em;
+    min-width: 16em;
   }
 }
 

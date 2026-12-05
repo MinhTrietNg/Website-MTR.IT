@@ -78,6 +78,8 @@ function QuizRunner({ subjectId, topicId, questions }: RunnerProps) {
   const [state, setState] = useState(() => initialQuizState(questions.length));
   const [last, setLast] = useState(() => readQuizResult(getStore(), subjectId, topicId));
   const [summary, setSummary] = useState(false);
+  // Câu sai vừa ghi được vào sổ lỗi (nguồn của trang Ôn tập); `null` nếu không có.
+  const [queued, setQueued] = useState<number | null>(null);
   const legendRef = useRef<HTMLLegendElement>(null);
   const summaryRef = useRef<HTMLParagraphElement>(null);
   const moved = useRef(false);
@@ -101,7 +103,10 @@ function QuizRunner({ subjectId, topicId, questions }: RunnerProps) {
     setState(next);
     if (next !== state && next.selected[i] !== q.answer) {
       // Trả lời sai: ghi vào sổ lỗi; lỗi lưu trữ bị nuốt trong hàm, không vỡ giao diện.
-      recordQuizMistake(getStore(), { subjectId, topicId, question: q }, Date.now());
+      // Sổ lỗi là nguồn của bộ thẻ Ôn tập, nên chỉ báo "sẽ quay lại" khi ghi được.
+      const info = { subjectId, topicId, question: q };
+      const id = recordQuizMistake(getStore(), info, Date.now());
+      setQueued(id ? i : null);
     }
     if (isFinished(next) && !isFinished(state)) {
       const { correct, total } = quizScore(questions, next);
@@ -121,6 +126,7 @@ function QuizRunner({ subjectId, topicId, questions }: RunnerProps) {
     setLast(readQuizResult(getStore(), subjectId, topicId));
     setState(initialQuizState(questions.length));
     setSummary(false);
+    setQueued(null);
   };
 
   if (summary) {
@@ -198,6 +204,9 @@ function QuizRunner({ subjectId, topicId, questions }: RunnerProps) {
             <p className="topic-quiz__explain">
               <InlineText text={q.explain} />
             </p>
+            {!right && queued === i && (
+              <p className="topic-quiz__explain">Câu này sẽ quay lại trong Ôn tập.</p>
+            )}
           </div>
         )}
       </div>
@@ -257,7 +266,7 @@ export default function TopicQuiz({ subjectId, topicId }: TopicQuizProps) {
       aria-labelledby={`${SECTION_ID}-h`}
     >
       <h2 id={`${SECTION_ID}-h`} className="topic-section__title">
-        Tự kiểm tra nhanh
+        Câu hỏi cuối bài
       </h2>
       <p className="topic-quiz__intro">
         {questions.length} câu trắc nghiệm ngắn để xem em đã nắm ý chính của bài chưa.
