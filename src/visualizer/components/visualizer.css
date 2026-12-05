@@ -14,7 +14,8 @@
   --viz-step-h: var(--sim-step-h, 76px);
   --viz-dock-h: var(--sim-dock-h, 56px);
   --viz-strip-h: var(--sim-strip-h, 132px);
-  --viz-tabs-h: 36px;
+  /* Thanh tab "Dữ liệu | Code": nút 40px (vùng bấm tối thiểu) + đệm 2px + viền 1px. */
+  --viz-tabs-h: 46px;
   --viz-btn: 36px;
   --viz-min-h: 520px;
   --viz-step-fs: var(--fs-sm);
@@ -1482,7 +1483,8 @@
   --pct: 0%;
   flex: 1 1 120px;
   min-width: 80px;
-  height: 28px;
+  /* Hộp cao 40px là vùng bấm; rãnh và nút kéo vẽ mảnh ở giữa như cũ. */
+  height: 40px;
   margin: 0;
   background: transparent;
   cursor: pointer;
@@ -1736,12 +1738,6 @@
   }
   .viz-tab {
     flex: 0 0 72px;
-    position: relative;
-  }
-  .viz-tab::before {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
   }
   .viz-runline {
     display: block;
