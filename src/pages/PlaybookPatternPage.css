@@ -249,6 +249,46 @@
   font-size: var(--fs-sm);
 }
 
+/* ---------- Bài kho đề dùng mẫu này ---------- */
+.pbd-exams {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pbd .pbd-exam {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--hit-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.pbd-exam:hover {
+  border-color: var(--accent);
+}
+
+.pbd-exam__title {
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pbd-exam__meta {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Mẫu trước / Mẫu sau ---------- */
 .pbd-nav {
   display: grid;
