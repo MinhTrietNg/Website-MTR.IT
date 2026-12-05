@@ -95,3 +95,40 @@
   font-weight: 700;
   line-height: 1;
 }
+
+/* Cột đọc 58ch (khoảng 60–75 ký tự mỗi dòng với chữ tiếng Việt), căn giữa. */
+.legal-page > * {
+  max-width: 58ch;
+  margin-inline: auto;
+}
+
+.legal-toc {
+  margin: var(--space-5) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+
+.legal-toc-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.legal-prose .legal-toc ol {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.legal-prose .legal-toc li + li {
+  margin-top: 0;
+}
+
+.legal-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  line-height: var(--lh-tight);
+}
