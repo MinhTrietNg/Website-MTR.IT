@@ -85,25 +85,69 @@ function digitsText(allowNegative: boolean): string {
   return allowNegative ? 'chữ số, có thể có dấu trừ ở đầu' : 'chữ số';
 }
 
+/** Số nguyên có chữ số 0 thừa ở đầu, ví dụ `047` hay `-00`. */
+const LEADING_ZERO_RE = /^[+-]?0\d+$/;
+/** Số thực viết bằng dấu chấm hoặc dấu phẩy thập phân, ví dụ `8.5`, `8,5`, `.5`. */
+const DECIMAL_RE = /^[+-]?(\d+[.,]\d*|[.,]\d+)$/;
+
 /**
  * Đọc một số nguyên trong chuỗi đã cắt khoảng trắng.
  *
  * Returns
  * -------
  * number | null
- *     null khi không phải số nguyên hợp lệ (kể cả quá lớn để biểu diễn chính xác).
+ *     null khi không phải số nguyên hợp lệ (kể cả quá lớn để biểu diễn chính xác,
+ *     và số có chữ số 0 thừa ở đầu như `047`).
  */
 export function parseIntToken(token: string): number | null {
   const t = token.trim().replace(/^\+/, '');
-  if (!INT_RE.test(t)) return null;
+  if (!INT_RE.test(t) || LEADING_ZERO_RE.test(t)) return null;
   const v = Number(t);
   return Number.isSafeInteger(v) ? v : null;
+}
+
+/**
+ * Lý do một chuỗi trông như số nhưng không được nhận làm số nguyên.
+ *
+ * Returns
+ * -------
+ * string | null
+ *     Phần lời báo đặt ngay sau chuỗi trong ngoặc kép (có chữ số 0 ở đầu, hoặc là
+ *     số thực); null khi chuỗi không thuộc hai dạng đó.
+ */
+function intFormIssue(token: string): string | null {
+  const t = token.trim();
+  if (LEADING_ZERO_RE.test(t)) {
+    const plain = String(Number(t.replace(/^\+/, '')) || 0);
+    return (
+      'có chữ số 0 ở đầu. Số nguyên không viết số 0 ở đầu, vì trong code C++ số ' +
+      `bắt đầu bằng 0 được đọc theo hệ tám; em viết ${plain}.`
+    );
+  }
+  if (DECIMAL_RE.test(t)) {
+    const v = Number(t.replace(',', '.'));
+    const lo = Math.floor(v);
+    const hi = Math.ceil(v);
+    const example = lo === hi ? `${lo}` : `${lo} hoặc ${hi}`;
+    return (
+      'là số thực (có phần thập phân), nhưng ô này chỉ nhận số nguyên vì mô phỏng ' +
+      `chỉ làm việc với kiểu int; em nhập một số nguyên, ví dụ ${example}.`
+    );
+  }
+  return null;
 }
 
 function parseInt1(field: VizIntField, text: string): FieldResult {
   const digits = digitsText(field.min < 0);
   if (text === '') {
     return { ok: false, error: `Ô này đang trống. Nhập một số nguyên ${rangeText(field)}.` };
+  }
+  const issue = intFormIssue(text);
+  if (issue !== null) {
+    return {
+      ok: false,
+      error: `"${text}" ${issue} Ô cần một số nguyên ${rangeText(field)}.`,
+    };
   }
   const v = parseIntToken(text);
   if (v === null && /^-?\d+$/.test(text)) {
@@ -142,6 +186,10 @@ function parseList(field: VizIntListField, text: string): FieldResult {
   const values: number[] = [];
   for (let k = 0; k < tokens.length; k++) {
     const v = parseIntToken(tokens[k]);
+    const issue = v === null ? intFormIssue(tokens[k]) : null;
+    if (issue !== null) {
+      return { ok: false, error: `"${tokens[k]}" (số ${nth(k + 1)}) ${issue}` };
+    }
     if (v === null) {
       return {
         ok: false,
@@ -270,6 +318,8 @@ function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
       const v = parseIntToken(token);
       if (v === null) {
         const where = explicit ? `ở ${noun} ${nth(g + 1)}` : `số ${nth(seen)}`;
+        const issue = intFormIssue(token);
+        if (issue !== null) return { ok: false, error: `"${token}" (${where}) ${issue}` };
         return {
           ok: false,
           error:

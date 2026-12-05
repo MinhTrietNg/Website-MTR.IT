@@ -193,6 +193,37 @@ describe('phân tích ô nhập', () => {
     expect(parseIntToken('99999999999999999999')).toBeNull();
   });
 
+  it('chặn số có chữ số 0 ở đầu, kèm lời giải thích và cách viết đúng', () => {
+    expect(parseIntToken('047')).toBeNull();
+    expect(parseIntToken('-00')).toBeNull();
+    expect(parseIntToken('0')).toBe(0);
+    expect(errorOf(intField, '07')).toBe(
+      '"07" có chữ số 0 ở đầu. Số nguyên không viết số 0 ở đầu, vì trong code C++ số ' +
+        'bắt đầu bằng 0 được đọc theo hệ tám; em viết 7. Ô cần một số nguyên từ 1 đến 9.',
+    );
+    expect(errorOf(listField, '1 -05 3')).toMatch(
+      /^"-05" \(số thứ 2\) có chữ số 0 ở đầu\..*em viết -5\.$/,
+    );
+    expect(errorOf(edgeField, '1 2 7\n2 3 047')).toMatch(
+      /^"047" \(ở cạnh thứ 2\) có chữ số 0 ở đầu\..*em viết 47\.$/,
+    );
+  });
+
+  it('chặn số thực ở ô số nguyên, nêu lý do và gợi ý số nguyên gần nhất', () => {
+    expect(errorOf(intField, '8.5')).toBe(
+      '"8.5" là số thực (có phần thập phân), nhưng ô này chỉ nhận số nguyên vì mô phỏng ' +
+        'chỉ làm việc với kiểu int; em nhập một số nguyên, ví dụ 8 hoặc 9. ' +
+        'Ô cần một số nguyên từ 1 đến 9.',
+    );
+    expect(errorOf(intField, '3,0')).toMatch(/^"3,0" là số thực .*ví dụ 3\. /);
+    expect(errorOf(listField, '1 2.5')).toMatch(
+      /^"2\.5" \(số thứ 2\) là số thực .*ví dụ 2 hoặc 3\.$/,
+    );
+    expect(errorOf(edgeField, '1 2 7.5')).toMatch(/^"7\.5" \(số thứ 3\) là số thực/);
+    // Chuỗi không giống số vẫn nhận lời báo sai dạng như cũ.
+    expect(errorOf(intField, '1e3')).toMatch(/không phải một số nguyên/);
+  });
+
   it('số nguyên quá lớn được báo là quá lớn, không báo sai dạng', () => {
     expect(errorOf(intField, '99999999999999999999')).toContain('quá lớn');
     expect(errorOf(intField, 'abc')).toContain('không phải một số nguyên');
