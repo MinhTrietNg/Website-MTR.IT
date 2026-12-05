@@ -16,7 +16,7 @@
     },
     {
       "type": "p",
-      "text": "Trung tâm điều khiển có hai lệnh làm đổi mức hấp thụ của các ô, cả bảng đổi cùng lúc và đều dựa trên giá trị ngay trước lệnh. Lệnh $R$: mỗi ô nhận giá trị của ô bên phải nó trong cùng hàng, còn ô cuối hàng nhận giá trị của ô đầu hàng. Lệnh $D$: mỗi ô nhận giá trị của ô bên dưới nó trong cùng cột, còn ô cuối cột nhận giá trị của ô đầu cột. Nói cách khác, $R$ đẩy cả bảng sang trái một cột và $D$ đẩy cả bảng lên trên một hàng, phần tràn ra mép được nối vòng về phía đối diện."
+      "text": "Trung tâm điều khiển có hai lệnh làm đổi mức hấp thụ của các ô, cả bảng đổi cùng lúc và đều dựa trên giá trị ngay trước lệnh. Lệnh $R$: mỗi ô nhận giá trị của ô bên phải nó trong cùng hàng, còn ô cuối hàng nhận giá trị của ô đầu hàng. Lệnh $D$: mỗi ô nhận giá trị của ô bên dưới nó trong cùng cột, còn ô cuối cột nhận giá trị của ô đầu cột. Nói cách khác, $R$ đẩy cả bảng sang trái một cột và $D$ đẩy cả bảng lên trên một hàng, phần tràn ra mép được nối vòng về phía đối diện. Chú ý hướng: lệnh $R$ lấy giá trị của ô bên phải nên nội dung bảng dịch sang trái, lệnh $D$ lấy ô bên dưới nên nội dung dịch lên trên."
     },
     {
       "type": "p",
@@ -32,7 +32,74 @@
     },
     {
       "type": "p",
-      "text": "**Ví dụ:** với bảng $3 \\times 4$ gồm các hàng `1 2 3 4`, `5 6 7 8`, `9 1 2 3` và $q = 7$ thao tác `1 2 2 3 4`, `0 1 1`, `1 1 1 3 4`, `1 2 3 3 4`, `0 5 2`, `1 1 3 2 4`, `1 3 1 3 2`, năm dòng cần in là `27`, `51`, `17`, `14`, `5`."
+      "text": "**Ví dụ:** bảng $3 \\times 4$ và $q = 7$ thao tác. Input gồm dòng kích thước `3 4`, ba dòng của bảng, dòng $q$, rồi bảy dòng thao tác. Output có năm dòng, mỗi dòng là đáp án của một câu hỏi."
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Input"
+      ],
+      "rows": [
+        [
+          "`3 4`"
+        ],
+        [
+          "`1 2 3 4`"
+        ],
+        [
+          "`5 6 7 8`"
+        ],
+        [
+          "`9 1 2 3`"
+        ],
+        [
+          "`7`"
+        ],
+        [
+          "`1 2 2 3 4`"
+        ],
+        [
+          "`0 1 1`"
+        ],
+        [
+          "`1 1 1 3 4`"
+        ],
+        [
+          "`1 2 3 3 4`"
+        ],
+        [
+          "`0 5 2`"
+        ],
+        [
+          "`1 1 3 2 4`"
+        ],
+        [
+          "`1 3 1 3 2`"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Output"
+      ],
+      "rows": [
+        [
+          "`27`"
+        ],
+        [
+          "`51`"
+        ],
+        [
+          "`17`"
+        ],
+        [
+          "`14`"
+        ],
+        [
+          "`5`"
+        ]
+      ]
     },
     {
       "type": "p",
@@ -80,7 +147,7 @@
             "$10^{10}$"
           ],
           "answer": 1,
-          "explain": "Mỗi câu hỏi cộng $100 \\cdot 100 = 10^4$ ô, nhân với $1000$ câu hỏi là $10^7$ lần cộng, máy chạy trong một phần nhỏ của giây. $10^9$ là cỡ của bản trâu khi $q$ lên tới $10^5$, và $10^{10}$ chỉ xuất hiện khi bảng cỡ $500$ cùng $q = 5 \\cdot 10^4$ mà vẫn cộng từng ô."
+          "explain": "Mỗi câu hỏi cộng $100 \\cdot 100 = 10^4$ ô, nhân với $1000$ câu hỏi là $10^7$ lần cộng, máy chạy trong một phần nhỏ của giây. $10^9$ gần với số phép $5 \\cdot 10^8$ khi $q$ lên tới giới hạn $5 \\cdot 10^4$ trên bảng $100 \\times 100$, và $10^{10}$ chỉ xuất hiện khi bảng cỡ $500$ cùng $q = 5 \\cdot 10^4$ mà vẫn cộng từng ô."
         },
         "keyIdea": "Vì chỉ có câu hỏi nên bảng không bao giờ đổi. Với mỗi câu hỏi, cộng $a_{i,j}$ cho $i$ từ $u$ đến $s$ và $j$ từ $v$ đến $t$. Một câu hỏi tốn không quá $m \\cdot n = 10^4$ phép, cả bài khoảng $10^7$ phép. Số đo ở một máy thử, không phải máy chấm: bộ dữ liệu lớn nhất của subtask này, mọi câu hỏi đều phủ cả bảng, chạy khoảng 0,03 giây. Vẫn phải đọc số $p$ ở đầu mỗi dòng dù nó luôn bằng 1. Subtask này chưa cần động tới lệnh $R$ và $D$, nhưng đừng bỏ phần mô phỏng đó đi hẳn. Bản làm đúng theo đề, thực hiện từng lệnh $R$, $D$ rồi cộng từng ô, là bản trâu để đối chiếu mọi lời giải nhanh hơn trên bảng nhỏ.",
         "pitfalls": [
@@ -110,7 +177,7 @@
           "Thay vì xoay dữ liệu, hãy chỉ nhớ bảng hiện tại đang lệch so với bảng gốc bao nhiêu hàng và bao nhiêu cột. Khi trả lời câu hỏi, đổi tọa độ từ bảng hiện tại sang bảng gốc rồi mới đọc giá trị."
         ],
         "predict": {
-          "prompt": "Bảng gốc có $m = 3$ hàng, $n = 4$ cột, chưa bị đẩy lần nào. Sau tín hiệu `0 5 2`, ô $(1, 1)$ của bảng hiện tại là ô nào của bảng gốc?",
+          "prompt": "Bảng gốc có $m = 3$ hàng, $n = 4$ cột, chưa bị đẩy lần nào. Sau tín hiệu `0 5 2`, ô $(1, 1)$ của bảng hiện tại là ô nào của bảng gốc (đánh số từ 1 như đề)?",
           "choices": [
             "$(1, 2)$",
             "$(2, 4)$",
@@ -120,7 +187,7 @@
           "answer": 2,
           "explain": "5 lệnh $R$ trên 4 cột có tác dụng như 1 lệnh $R$, và 2 lệnh $D$ trên 3 hàng giữ nguyên là 2 lệnh $D$. Bảng hiện tại bị đẩy lên 2 hàng, sang trái 1 cột, nên ô $(1, 1)$ hiện tại là ô $(1 + 2, 1 + 1) = (3, 2)$ của bảng gốc. Đáp án $(2, 4)$ có được khi đẩy nhầm hướng (xuống, sang phải), còn $(2, 3)$ có được khi đảo vai trò $x$ và $y$."
         },
-        "keyIdea": "Lệnh $R$ chỉ đẩy các cột, lệnh $D$ chỉ đẩy các hàng, nên hai việc này độc lập. Gọi $r$ là số hàng và $c$ là số cột mà bảng hiện tại đã bị đẩy so với bảng gốc, đều tính theo phần dư. Mỗi tín hiệu $(x, y)$ chỉ cần đổi $c \\leftarrow (c + x) \\bmod n$ và $r \\leftarrow (r + y) \\bmod m$, tốn $O(1)$. Lệnh $R$ cho ô nhận giá trị của ô bên phải, nên sau mọi tín hiệu, ô $(i, j)$ của bảng hiện tại chính là ô $((i + r) \\bmod m, (j + c) \\bmod n)$ của bảng gốc (chỉ số tính từ 0). Khi có câu hỏi, cộng $a_{i,j}$ theo công thức đổi tọa độ đó cho mọi ô của hình chữ nhật. Mỗi câu hỏi tốn không quá $m \\cdot n$ phép, cả bài khoảng $10^7$ phép. Số đo ở một máy thử, không phải máy chấm, với $m = n = 100$ và $q = 1000$ (một nửa là tín hiệu, một nửa là câu hỏi phủ cả bảng): khoảng 0,1 giây, tính cả thời gian khởi động chương trình. Cách này chưa đủ cho subtask sau, nơi $m, n \\le 500$ và có tới $5 \\cdot 10^4$ câu hỏi. Đo trên cùng máy thử với $m = n = 500$: chỉ 1000 câu hỏi phủ cả bảng đã tốn khoảng 0,7 giây. Suy theo tỉ lệ (không chạy thật), $5 \\cdot 10^4$ câu hỏi lớn như vậy sẽ tốn cỡ 35 giây.",
+        "keyIdea": "Lệnh $R$ chỉ đẩy các cột, lệnh $D$ chỉ đẩy các hàng, nên hai việc này độc lập. Gọi $r$ là số hàng và $c$ là số cột mà bảng hiện tại đã bị đẩy so với bảng gốc, đều tính theo phần dư. Mỗi tín hiệu $(x, y)$ chỉ cần đổi $c \\leftarrow (c + x) \\bmod n$ và $r \\leftarrow (r + y) \\bmod m$, tốn $O(1)$. Từ đây đổi cách đánh số: đề đánh số từ 1, còn công thức dưới đây dùng chỉ số từ 0 như mảng C++, tức ô $(i, j)$ ở đây là hàng thứ $i + 1$, cột thứ $j + 1$ theo đề. Lệnh $R$ cho ô nhận giá trị của ô bên phải, nên sau mọi tín hiệu, ô $(i, j)$ của bảng hiện tại chính là ô $((i + r) \\bmod m, (j + c) \\bmod n)$ của bảng gốc. Khi có câu hỏi, cộng $a_{i,j}$ theo công thức đổi tọa độ đó cho mọi ô của hình chữ nhật. Mỗi câu hỏi tốn không quá $m \\cdot n$ phép, cả bài khoảng $10^7$ phép, tức cỡ 0,1 giây trên máy thử (không phải máy chấm). Cách này chưa đủ cho subtask sau, nơi $m, n \\le 500$ và có tới $5 \\cdot 10^4$ câu hỏi. Trên cùng máy thử, 1000 câu hỏi phủ cả bảng $500 \\times 500$ đã tốn khoảng 0,7 giây, nên $5 \\cdot 10^4$ câu như vậy sẽ cỡ 35 giây (ước theo tỉ lệ, không chạy thật).",
         "pitfalls": [
           "Đảo vai trò của $x$ và $y$: $x$ lệnh $R$ đẩy theo chiều ngang, tức đổi cột. Nếu gán $x$ cho hàng và $y$ cho cột thì ví dụ của bài in `27 51 17 18 12` thay vì `27 51 17 14 5`.",
           "Đổi tọa độ sai hướng, dùng $(i - r) \\bmod m$ và $(j - c) \\bmod n$. Với ví dụ của bài, kết quả của câu hỏi thứ ba bị lệch: in 18 thay vì 17.",
@@ -146,10 +213,10 @@
         "hints": [
           "Một câu hỏi có thể phủ tới $250\\,000$ ô và có $5 \\cdot 10^4$ câu hỏi, cộng từng ô là cỡ $10^{10}$ phép. Bảng gốc thì không đổi. Công cụ nào trả lời tổng một hình chữ nhật của bảng cố định trong $O(1)$?",
           "Tổng tiền tố hai chiều dùng ngay được nếu hình chữ nhật hiện tại cũng là một hình chữ nhật của bảng gốc. Khi nào thì không phải? Khi đó nó tách thành nhiều nhất bao nhiêu hình chữ nhật của bảng gốc?",
-          "Thay vì chia bốn trường hợp, hãy dựng bảng $2m \\times 2n$ gồm $2 \\times 2$ bản sao của bảng gốc đặt cạnh nhau. Một hình chữ nhật bị bọc vòng trở thành gì trong bảng đó?"
+          "Thay vì chia bốn trường hợp, hãy dựng **bảng lát đôi**: bảng $2m \\times 2n$ gồm $2 \\times 2$ bản sao của bảng gốc đặt cạnh nhau. Một hình chữ nhật bị bọc vòng trở thành gì trong bảng lát đôi?"
         ],
         "predict": {
-          "prompt": "Với $m = 3$, $n = 4$, bảng đã bị đẩy $r = 2$ hàng và $c = 1$ cột. Câu hỏi $(u, v, s, t) = (2, 3, 3, 4)$ cho cột cuối $c_2 = c_1 + (t - v)$ trong bảng gốc nhân đôi (chỉ số từ 0), với $c_1 = (v - 1 + c) \\bmod n$, bằng bao nhiêu?",
+          "prompt": "Với $m = 3$, $n = 4$, bảng đã bị đẩy $r = 2$ hàng và $c = 1$ cột. Câu hỏi $(u, v, s, t) = (2, 3, 3, 4)$ cho cột cuối $c_2 = c_1 + (t - v)$ trong bảng lát đôi (chỉ số từ 0), với $c_1 = (v - 1 + c) \\bmod n$, bằng bao nhiêu?",
           "choices": [
             "0",
             "3",
@@ -193,6 +260,6 @@
       }
     ],
     "expectedPoints": 100,
-    "note": "Bài không có ý tưởng khó, điểm nằm ở việc nhận ra lệnh $R$ và $D$ chỉ là đẩy vòng theo từng chiều, nên mọi tín hiệu gộp lại thành hai số dư $c$ và $r$. Viết st1 trước, chỉ mất vài phút và đem về 40 điểm chắc tay. Trong phòng thi, hãy viết thêm bản trâu mô phỏng đúng từng lệnh $R$, $D$ trên bảng nhỏ để so với bản nhanh. Rủi ro lớn nhất là nhầm chiều đẩy hoặc nhầm vai trò của $x$ và $y$, chỗ mà đọc đề lướt qua rất dễ sai. Từ st1 sang st2 chỉ cần thêm hai biến $r$, $c$ và đổi tọa độ khi cộng. Sang st3, xây bảng tiền tố trên bảng lát đôi để không phải chia trường hợp bọc vòng. Mọi lời giải trong bài đều đúng với mọi dữ liệu, chỉ khác tốc độ, nên chỉ cần nộp bản mạnh nhất đã viết xong."
+    "note": "Cả bài xoay quanh việc nhận ra lệnh $R$ và $D$ chỉ là đẩy vòng theo từng chiều, nên mọi tín hiệu gộp lại thành hai số dư $c$ và $r$. Viết st1 trước, chỉ mất vài phút và đem về 40 điểm chắc tay. Trong phòng thi, hãy viết thêm bản trâu mô phỏng đúng từng lệnh $R$, $D$ trên bảng nhỏ để so với bản nhanh. Rủi ro lớn nhất là nhầm chiều đẩy hoặc nhầm vai trò của $x$ và $y$, chỗ mà đọc đề lướt qua rất dễ sai. Từ st1 sang st2 chỉ cần thêm hai biến $r$, $c$ và đổi tọa độ khi cộng. Sang st3, xây bảng tiền tố trên bảng lát đôi để không phải chia trường hợp bọc vòng. Mọi lời giải trong bài đều đúng với mọi dữ liệu, chỉ khác tốc độ, nên chỉ cần nộp bản mạnh nhất đã viết xong."
   }
 }
