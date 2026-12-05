@@ -65,3 +65,33 @@
 .legal-prose a:hover {
   color: var(--accent-hover);
 }
+
+/* Dải cảnh báo bản nháp ở đầu mỗi văn bản: chữ màu cảnh báo trên nền cảnh báo
+   (sáng 5,6:1, tối 7,7:1), thêm biểu tượng để không chỉ dựa vào màu. */
+.legal-draft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warning);
+  font-weight: 600;
+  line-height: var(--lh-body);
+}
+
+.legal-draft-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1;
+}

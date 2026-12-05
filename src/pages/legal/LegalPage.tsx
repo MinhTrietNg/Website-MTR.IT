@@ -69,6 +69,10 @@ export default function LegalPage({ doc }: { doc: LegalDocId }) {
 
   return (
     <div className="container legal-page">
+      <p className="legal-draft" role="note">
+        <span className="legal-draft-icon" aria-hidden="true">!</span>
+        Bản nháp, chưa rà pháp lý. Chưa có hiệu lực.
+      </p>
       <article className="legal-prose">{blocks.map(renderBlock)}</article>
     </div>
   );
