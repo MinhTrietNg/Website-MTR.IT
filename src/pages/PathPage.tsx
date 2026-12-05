@@ -196,6 +196,7 @@ function StageDetails({
             <input
               type="checkbox"
               checked={known.includes(t.key)}
+              aria-label={t.title}
               onChange={(e) => onChange([t.key], e.target.checked)}
             />
             <span>{t.title}</span>
@@ -677,6 +678,7 @@ function ResultStep({
                           <input
                             type="checkbox"
                             checked={known.includes(k)}
+                            aria-label={topicTitle(k)}
                             onChange={(e) => onToggle(k, e.target.checked)}
                           />
                           <span>{topicTitle(k)}</span>
