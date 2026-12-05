@@ -45,7 +45,10 @@ export function emptyAccountData<M = unknown, R = unknown>(): AccountData<M, R> 
  */
 export function newerRecord<T>(a: StoredRecord<T>, b: StoredRecord<T>): StoredRecord<T> {
   if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt ? a : b;
-  if (a.clientId !== b.clientId) return a.clientId > b.clientId ? a : b;
+  // Bản ghi lưu hỏng có thể thiếu clientId: chuẩn hóa để phép so vẫn giao hoán.
+  const ca = String(a.clientId ?? '');
+  const cb = String(b.clientId ?? '');
+  if (ca !== cb) return ca > cb ? a : b;
   return JSON.stringify(a) >= JSON.stringify(b) ? a : b;
 }
 
@@ -106,7 +109,7 @@ export function mergeProgress(
   local: AccountData['progress'],
   account: AccountData['progress'],
 ): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
+  const out = Object.create(null) as Record<string, string[]>;
   const subjects = new Set([...Object.keys(local), ...Object.keys(account)]);
   for (const subject of [...subjects].sort()) {
     const done = new Set([

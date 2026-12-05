@@ -162,3 +162,21 @@ describe('mergeAccountData', () => {
     }
   });
 });
+
+describe('dữ liệu bất thường', () => {
+  it('tiến độ có môn mang mã __proto__ vẫn được giữ', () => {
+    const local = JSON.parse('{"__proto__":["t1"]}') as Record<string, string[]>;
+    const merged = mergeProgress(local, { s: ['t2'] });
+    expect(Object.keys(merged).sort()).toEqual(['__proto__', 's']);
+    expect(Object.hasOwn(merged, '__proto__')).toBe(true);
+    expect(merged['__proto__']).toEqual(['t1']);
+  });
+
+  it('bản ghi thiếu clientId: vẫn giao hoán', () => {
+    const a = { id: 'm1', updatedAt: 1, deleted: false, data: { text: 'a' } };
+    const b = live('m1', 1, 'b', 'x');
+    const ab = mergeAccountData(data({}, coll(a as never)), data({}, coll(b))).data;
+    const ba = mergeAccountData(data({}, coll(b)), data({}, coll(a as never))).data;
+    expect(ab).toEqual(ba);
+  });
+});
