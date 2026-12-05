@@ -44,7 +44,7 @@ export default function PlaybookPage() {
         <p className="pb-lead">
           Đề thi chia điểm theo subtask, và mỗi subtask có ràng buộc riêng. Sổ tay này
           gom những dấu hiệu hay gặp trong ràng buộc và cách giải vừa đủ để lấy điểm
-          phần đó, kể cả khi em chưa nghĩ ra lời giải trọn vẹn.
+          phần đó, kể cả khi chưa nghĩ ra lời giải trọn vẹn.
         </p>
         <ol className="pb-steps" aria-label="Dùng sổ tay trong phòng thi">
           <li>
