@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getRoadmap, loadProblems } from '@/content';
-import { hasVisualization } from '@/visualizer/registry';
+import { loadProblems } from '@/content';
 import Button from '@/components/ui/Button';
 import SubjectGrid from '@/components/home/SubjectGrid';
 import ExamPaths from '@/components/home/ExamPaths';
+import { heroCounts } from '@/components/home/heroCounts';
 import HeroScene from '@/three/HeroScene';
 import { ROADMAP_ANCHOR, scrollToId, useGoToRoadmap, type ScrollState } from '@/lib/navigation';
 import { useResumeTarget } from '@/lib/resume';
@@ -43,17 +43,7 @@ export default function HomePage() {
   const resume = useResumeTarget();
 
   // Số liệu đếm từ nội dung: chuyên đề đang mở, chủ đề, chủ đề có mô phỏng.
-  const counts = useMemo(() => {
-    const open = orderedSubjects().filter((o) => o.open);
-    let topics = 0;
-    let sims = 0;
-    for (const o of open) {
-      const list = getRoadmap(o.subject.id).topics;
-      topics += list.length;
-      sims += list.filter((t) => hasVisualization(t.id)).length;
-    }
-    return { ids: open.map((o) => o.subject.id), subjects: open.length, topics, sims };
-  }, []);
+  const counts = useMemo(heroCounts, []);
   const problems = useProblemCount(counts.ids);
 
   const stats = [
