@@ -389,10 +389,10 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
             `\`bad(L${l1.j}, L${l2.j}, L${i})\`: giao L${l1.j}–L${i} tại x ≈ ` +
               `${frac(p13, q13).split(' ').pop()}, giao L${l1.j}–L${l2.j} tại x ≈ ` +
               `${frac(p12, q12).split(' ').pop()}. Kết quả?`,
-            `bad = false: giữ L${l2.j}, dừng bỏ cuối`,
+            `\`bad\` trả về false, nên giữ L${l2.j} và dừng vòng bỏ cuối`,
             [
-              `bad = true: bỏ L${l2.j}`,
-              `bad = true: bỏ L${l1.j}`,
+              `\`bad\` trả về true, nên bỏ L${l2.j} khỏi cuối deque`,
+              `\`bad\` trả về true, nên bỏ L${l1.j} khỏi deque`,
             ],
             2,
             `bad chỉ đúng khi giao (L${l1.j}, L${i}) ≤ giao (L${l1.j}, L${l2.j}). Ở đây giao với ` +
