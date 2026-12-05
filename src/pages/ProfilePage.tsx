@@ -5,6 +5,7 @@ import {
   AGE_GROUPS,
   AuthError,
   getAuthProvider,
+  notifyProfileChanged,
   useAuthSession,
   type AgeGroup,
 } from '@/lib/auth';
@@ -50,6 +51,7 @@ export default function ProfilePage() {
       });
       setNickname(profile.nickname);
       setSaved(true);
+      notifyProfileChanged();
     } catch (err) {
       setError(err instanceof AuthError ? err.message : 'Không lưu được, thử lại sau.');
     } finally {

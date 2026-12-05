@@ -278,6 +278,57 @@
   text-decoration-color: currentColor;
 }
 
+/* Mục tài khoản (chỉ có khi bật cờ tài khoản): cạnh nút sáng/tối. */
+.layout-account {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 12rem;
+  min-height: var(--hit-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.layout-account:hover {
+  background: var(--surface-2);
+}
+
+.layout-account:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.layout-account.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.layout-account-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Header hẹp: chỉ còn biểu tượng, nhãn truy cập vẫn ghi đủ chữ. */
+@media (max-width: 767px) {
+  .layout-account {
+    justify-content: center;
+    width: var(--hit-min);
+    height: var(--hit-min);
+    padding: 0;
+  }
+
+  .layout-account-text {
+    display: none;
+  }
+}
+
 /* Dưới 900px header không đủ chỗ cho mục thứ tư (nút "Học tiếp" bị ép còn một
    chữ): ẩn "Ôn tập", mục này vẫn có ở chân trang và trên trang tiến độ. */
 @media (max-width: 899px) {
