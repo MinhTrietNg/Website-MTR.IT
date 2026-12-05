@@ -320,6 +320,12 @@ export interface UnscheduledNoticeInput {
   /** Tên các chủ đề Phải nắm chưa xếp được. */
   highTitles: readonly string[];
   /**
+   * Dữ liệu ưu tiên của các chủ đề Phải nắm chưa xếp: tên và các kỳ thi (nhãn,
+   * kỳ thi đang chọn đứng đầu) mà chủ đề được gán mức Phải nắm. Bỏ trống thì
+   * không thêm câu lý do.
+   */
+  highExams?: readonly { title: string; exams: readonly string[] }[];
+  /**
    * Giờ mỗi tuần đủ xếp mọi chủ đề Phải nắm (`hoursToFitHigh`); `null` khi vượt
    * `maxHours`; `undefined` khi không tính (ví dụ đang giảm giờ).
    */
@@ -332,6 +338,23 @@ export interface UnscheduledNotice {
   title: string;
   /** Các câu giải thích, mỗi phần tử một câu. */
   lines: string[];
+}
+
+/** Nối nhãn: "A", "A và B", "A, B và C". */
+const joinLabels = (xs: readonly string[]): string =>
+  xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} và ${xs[xs.length - 1]}`;
+
+/**
+ * Câu lý do lấy từ dữ liệu ưu tiên của chủ đề (kỳ thi nào gán mức Phải nắm),
+ * tối đa 3 chủ đề; có dấu cách ở đầu để nối sau câu trước. Không có dữ liệu thì
+ * trả chuỗi rỗng.
+ */
+function highReason(list: readonly { title: string; exams: readonly string[] }[]): string {
+  const shown = list.filter((t) => t.exams.length > 0).slice(0, 3);
+  if (!shown.length) return '';
+  const parts = shown.map((t) => `“${t.title}” ở mức Phải nắm với ${joinLabels(t.exams)}`);
+  const more = list.length > shown.length ? ' (và các chủ đề còn lại)' : '';
+  return ` Theo dữ liệu ưu tiên của từng chủ đề, ${parts.join('; ')}${more}.`;
 }
 
 /**
@@ -353,7 +376,8 @@ export function unscheduledNotice(i: UnscheduledNoticeInput): UnscheduledNotice 
   lines.push(
     `Trong đó có ${n} chủ đề mức Phải nắm: ${joinTitles(i.highTitles)}. ` +
       `“Phải nắm” là mức ưu tiên cao nhất mà lộ trình gán cho chủ đề với kỳ thi ` +
-      `${i.examLabel}.`,
+      `${i.examLabel}.` +
+      highReason(i.highExams ?? []),
   );
   if (i.needHours === null) {
     lines.push(
@@ -436,6 +460,70 @@ export function weekReasons(s: Schedule, opts: WhyOptions): Map<number, string> 
     }
     for (const [why, names] of plain) clauses.push(`${joinTitles(names, 3)} ${why}`);
     if (clauses.length) out.set(w.index, `Vì sao: ${clauses.join('; ')}.`);
+  }
+  return out;
+}
+
+/** Ba cách nói "tuần này là nền cho chủ đề ở tuần sau", dùng lần lượt. */
+const LEADS_TO: readonly ((name: string, week: number) => string)[] = [
+  (name, week) => `Nền cho “${name}” ở tuần ${week}.`,
+  (name, week) => `Cần xong trước khi sang “${name}” (tuần ${week}).`,
+  (name, week) => `Chuẩn bị cho “${name}”, học ở tuần ${week}.`,
+];
+
+/**
+ * Một dòng tóm tắt lý do cho mỗi tuần có chủ đề, luôn hiện kể cả khi tuần đang
+ * đóng; lời đầy đủ nằm ở `weekReasons`. Ưu tiên nói tuần này mở đường cho chủ đề
+ * nào ở tuần sau (đổi cách nói giữa các tuần để không lặp cùng một câu), rồi tới
+ * học tiếp chủ đề dở, rồi tới mức ưu tiên. Khóa là `ScheduleWeek.index`.
+ */
+export function weekSummaries(s: Schedule, opts: WhyOptions): Map<number, string> {
+  const prereqOf = resolvePrereqKeys(s.input.topics);
+  const firstWeek = new Map<string, number>();
+  for (const w of s.weeks) {
+    for (const it of w.items) {
+      const key = topicKey(it.subjectId, it.topicId);
+      if (!firstWeek.has(key)) firstWeek.set(key, w.index);
+    }
+  }
+  const out = new Map<number, string>();
+  let lead = 0;
+  for (const w of s.weeks) {
+    if (!w.items.length) continue;
+    const here = new Set(w.items.map((it) => topicKey(it.subjectId, it.topicId)));
+    // Chủ đề đầu tiên ở tuần sau cần một chủ đề của tuần này.
+    let next: { key: string; week: number } | undefined;
+    for (const [key, week] of firstWeek) {
+      if (week <= w.index || next) continue;
+      if ((prereqOf.get(key) ?? []).some((p) => here.has(p))) next = { key, week };
+    }
+    if (next) {
+      const i = next.key.indexOf('/');
+      const name = opts.title(next.key.slice(0, i), next.key.slice(i + 1));
+      out.set(w.index, LEADS_TO[lead % LEADS_TO.length](name, next.week));
+      lead++;
+      continue;
+    }
+    const first = w.items[0];
+    if (w.items.every((it) => it.partOf && it.partOf.part > 1)) {
+      out.set(w.index, `Học tiếp “${opts.title(first.subjectId, first.topicId)}”.`);
+      continue;
+    }
+    const count = { high: 0, medium: 0, low: 0, pulled: 0 };
+    for (const key of here) {
+      const it = w.items.find((x) => topicKey(x.subjectId, x.topicId) === key);
+      if (it) count[it.pulled ? 'pulled' : it.priority]++;
+    }
+    const parts = (['high', 'medium', 'low'] as const)
+      .filter((p) => count[p] > 0)
+      .map((p) => `${count[p]} chủ đề ${PRIORITY_LABEL[p]}`);
+    if (count.pulled) parts.push(`${count.pulled} tiên quyết kéo theo`);
+    out.set(
+      w.index,
+      parts.length === 1 && count.high > 0
+        ? `Phần Phải nắm của kỳ thi ${opts.examLabel}.`
+        : `Gồm ${parts.join(', ')}.`,
+    );
   }
   return out;
 }
