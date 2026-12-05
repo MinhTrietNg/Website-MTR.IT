@@ -75,9 +75,9 @@
   flex-direction: column;
   gap: var(--space-3);
   margin: 0;
-  padding: var(--space-5);
+  padding: var(--card-pad);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 
@@ -182,10 +182,10 @@ fieldset.lp-card > legend.lp-q + * {
 
 .lp-input {
   width: 100%;
-  min-height: var(--hit-min);
+  min-height: var(--btn-h);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -380,7 +380,7 @@ summary.lp-group__title {
 .lp-stage__topics {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 0 var(--space-4);
+  gap: 0 var(--space-5);
 }
 
 .lp-stage__topics .lp-check {
@@ -554,10 +554,10 @@ summary.lp-group__title {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--hit-min);
+  min-height: var(--btn-h);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
