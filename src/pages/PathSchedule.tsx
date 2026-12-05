@@ -225,7 +225,6 @@ export default function PathSchedule({
   const [failed, setFailed] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState('');
-  const [copyMsg, setCopyMsg] = useState('');
   const rootRef = useRef<HTMLElement>(null);
   const confirmRef = useRef<HTMLParagraphElement>(null);
   const getDone = useAllProgress();
@@ -391,9 +390,9 @@ export default function PathSchedule({
     });
     try {
       await navigator.clipboard.writeText(text);
-      setCopyMsg('Đã sao chép lịch.');
+      setNotice('Đã sao chép lịch.');
     } catch {
-      setCopyMsg('Trình duyệt không cho sao chép.');
+      setNotice('Trình duyệt không cho sao chép.');
     }
   };
 
@@ -549,7 +548,7 @@ export default function PathSchedule({
         </div>
       )}
       <p className="lp-hint ps-actions" aria-live="polite">
-        {notice} {copyMsg}
+        {notice}
       </p>
 
       <ol className="ps-weeks" aria-label="Các tuần">

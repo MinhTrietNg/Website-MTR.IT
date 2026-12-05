@@ -191,6 +191,13 @@ describe('doneTopicKeys và scheduleToText', () => {
     expect(lines[0]).toBe('Lịch');
     expect(lines[1]).toBe('3 tuần · 8 giờ · 2 chủ đề');
     expect(text).toContain('Tuần 1 · 3 giờ · 1 chủ đề');
+    // Mỗi tuần cách tuần trước một dòng trống khi dán ra chỗ khác.
+    expect(text).toMatch(/
+
+Tuần 2 · /);
+    expect(text).toMatch(/
+
+Tuần 3 · /);
     expect(text).toContain('- s-a: 3 giờ [Phải nắm, buổi 1/2 của chủ đề này] ✓ đã học');
     expect(text).toContain('- s-b: 2 giờ [Phải nắm, buổi 1/2 của chủ đề này]');
     expect(text).toContain('Chưa xếp được (2):');
