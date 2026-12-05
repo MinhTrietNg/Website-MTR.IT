@@ -439,3 +439,63 @@ export function weekReasons(s: Schedule, opts: WhyOptions): Map<number, string> 
   }
   return out;
 }
+
+// ---------- Bài kho đề làm được ----------
+
+/** Phần của một bài kho đề cần để xếp vào lịch. */
+export interface ExamRef {
+  id: string;
+  title: string;
+  /** Id chủ đề trong roadmap (hoặc khóa "subjectId/topicId"). */
+  prerequisites: readonly string[];
+}
+
+export interface ExamUnlocks {
+  /** Làm được ngay: mọi tiên quyết đã biết. */
+  now: ExamRef[];
+  /** `ScheduleWeek.index` → bài làm được sau khi xong tuần đó. */
+  byWeek: Map<number, ExamRef[]>;
+  /** Hết lịch vẫn thiếu tiên quyết (chủ đề bị bỏ hoặc học dở). */
+  later: ExamRef[];
+}
+
+/**
+ * Tuần đầu tiên làm được mỗi bài kho đề: tuần mà mọi chủ đề tiên quyết của bài
+ * đã biết sẵn hoặc đã học đủ giờ trong lịch. Tiên quyết không có trong danh sách
+ * chủ đề thì bỏ qua, giống `resolvePrereqKeys`.
+ */
+export function examUnlocks(s: Schedule, exams: readonly ExamRef[]): ExamUnlocks {
+  const known = new Set(s.input.known);
+  const hoursOf = new Map<string, number>();
+  const byId = new Map<string, string>();
+  for (const t of s.input.topics) {
+    const key = topicKey(t.subjectId, t.topicId);
+    if (!hoursOf.has(key)) hoursOf.set(key, Math.max(0, t.hours));
+    if (!byId.has(t.topicId)) byId.set(t.topicId, key);
+  }
+  // Tuần học xong mỗi chủ đề: tuần của buổi cuối, khi đã đủ giờ.
+  const learnt = new Map<string, number>();
+  const doneAt = new Map<string, number>();
+  for (const w of s.weeks) {
+    for (const it of w.items) {
+      const key = topicKey(it.subjectId, it.topicId);
+      const h = (learnt.get(key) ?? 0) + it.hours;
+      learnt.set(key, h);
+      if (h >= (hoursOf.get(key) ?? 0) - 1e-6) doneAt.set(key, w.index);
+    }
+  }
+
+  const out: ExamUnlocks = { now: [], byWeek: new Map(), later: [] };
+  for (const e of exams) {
+    let week = 0;
+    for (const p of e.prerequisites) {
+      const key = p.includes('/') ? (hoursOf.has(p) ? p : undefined) : byId.get(p);
+      if (key === undefined || known.has(key)) continue;
+      week = Math.max(week, doneAt.get(key) ?? Number.POSITIVE_INFINITY);
+    }
+    if (week === 0) out.now.push(e);
+    else if (!Number.isFinite(week)) out.later.push(e);
+    else out.byWeek.set(week, [...(out.byWeek.get(week) ?? []), e]);
+  }
+  return out;
+}

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { listExamIds, loadExam } from '@/content/exams';
+import type { ExamProblem } from '@/content/practice-types';
 import {
   EXAM_LABEL,
   HOURS_MAX,
@@ -23,6 +25,7 @@ import {
   appliedHours,
   currentWeek,
   droppedHigh,
+  examUnlocks,
   formatHours,
   hoursToFitHigh,
   partLabel,
@@ -35,6 +38,7 @@ import {
   unscheduledNotice,
   weekHoursLabel,
   weekReasons,
+  type ExamRef,
 } from '@/lib/scheduleView';
 import './PathSchedule.css';
 
@@ -56,13 +60,51 @@ function openAllForPrint(root: HTMLElement | null): () => void {
   return () => list.forEach((d, i) => (d.open = prev[i]));
 }
 
+/** Danh sách bài kho đề dạng liên kết, cách nhau bằng dấu phẩy. */
+function ExamLinks({ list }: { list: readonly ExamRef[] }) {
+  return list.map((e, i) => (
+    <span key={e.id}>
+      {i > 0 && ', '}
+      <Link to={`/de-thi/${e.id}`}>“{e.title}”</Link>
+    </span>
+  ));
+}
+
+/** Nạp các bài kho đề của kỳ thi (để báo tuần nào làm được bài nào). */
+function useExamRefs(exam: LearnerProfile['exam']): ExamRef[] {
+  const [refs, setRefs] = useState<ExamRef[]>([]);
+  useEffect(() => {
+    let alive = true;
+    setRefs([]);
+    Promise.all(listExamIds().map(loadExam)).then(
+      (list) => {
+        if (!alive) return;
+        setRefs(
+          list
+            .filter((e): e is ExamProblem => e !== null && e.contest.kind === exam)
+            .map((e) => ({ id: e.id, title: e.title, prerequisites: e.prerequisites ?? [] })),
+        );
+      },
+      // Không nạp được kho đề thì lịch vẫn dùng được, chỉ thiếu dòng bài kho đề.
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [exam]);
+  return refs;
+}
+
 /** Một tuần dạng `<details>`; tuần hiện tại mở sẵn và có nhãn "Tuần này". */
 function WeekDetails({
   week,
   isNow,
   isDone,
   why,
+  exams = [],
 }: {
+  /** Bài kho đề làm được sau khi xong tuần này (`examUnlocks`). */
+  exams?: readonly ExamRef[];
   week: ScheduleWeek;
   isNow: boolean;
   isDone: (s: string, t: string) => boolean;
@@ -78,6 +120,11 @@ function WeekDetails({
         {isNow && <span className="ps-tag ps-tag--now">Tuần này</span>}
       </summary>
       {why && <p className="ps-why">{why}</p>}
+      {exams.length > 0 && (
+        <p className="ps-why ps-exams">
+          Xong tuần này, em làm được bài kho đề: <ExamLinks list={exams} />.
+        </p>
+      )}
       {week.items.length === 0 ? (
         <p className="lp-muted ps-empty">Tuần trống, dùng để ôn lại.</p>
       ) : (
@@ -132,6 +179,7 @@ export default function PathSchedule({
   const rootRef = useRef<HTMLElement>(null);
   const confirmRef = useRef<HTMLParagraphElement>(null);
   const getDone = useAllProgress();
+  const examRefs = useExamRefs(profile.exam);
 
   // Bản lưu cũ chưa có ngày bắt đầu: lấy ngày chẩn đoán, không có thì hôm nay.
   useEffect(() => {
@@ -225,6 +273,7 @@ export default function PathSchedule({
     title: topicTitle,
     examLabel: EXAM_LABEL[profile.exam],
   });
+  const unlocks = examUnlocks(schedule, examRefs);
   const startDate = profile.savedAt
     ? new Date(profile.savedAt).toLocaleDateString('vi-VN')
     : '';
@@ -298,12 +347,29 @@ export default function PathSchedule({
           {sum.weeks} tuần · {formatHours(sum.hoursPlanned)} giờ · {sum.topicCount} chủ đề
         </strong>
       </p>
+      {unlocks.now.length > 0 && (
+        <p className="ps-why ps-exams">
+          Bài kho đề em làm được ngay: <ExamLinks list={unlocks.now} />.
+        </p>
+      )}
+      {unlocks.later.length > 0 && (
+        <p className="ps-why ps-exams">
+          {unlocks.later.length} bài kho đề còn cần chủ đề nằm ngoài lịch này, em làm sau
+          khi học thêm.
+        </p>
+      )}
       {now.status === 'sau' && (
         <p className="lp-hint">Đã qua tuần cuối của lịch. Em có thể làm lại hồ sơ.</p>
       )}
 
       {nowWeek && (
-        <WeekDetails week={nowWeek} isNow isDone={isDone} why={why.get(nowWeek.index)} />
+        <WeekDetails
+          week={nowWeek}
+          isNow
+          isDone={isDone}
+          why={why.get(nowWeek.index)}
+          exams={unlocks.byWeek.get(nowWeek.index)}
+        />
       )}
 
       {sum.dropped > 0 && (
@@ -406,7 +472,13 @@ export default function PathSchedule({
           .filter((w) => w !== nowWeek)
           .map((w) => (
             <li key={w.index}>
-              <WeekDetails week={w} isNow={false} isDone={isDone} why={why.get(w.index)} />
+              <WeekDetails
+                week={w}
+                isNow={false}
+                isDone={isDone}
+                why={why.get(w.index)}
+                exams={unlocks.byWeek.get(w.index)}
+              />
             </li>
           ))}
       </ol>

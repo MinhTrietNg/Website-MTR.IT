@@ -22,6 +22,7 @@ import {
   summarizeSchedule,
   unscheduledNotice,
   weekHoursLabel,
+  examUnlocks,
   weekReasons,
 } from '@/lib/scheduleView';
 
@@ -358,4 +359,48 @@ describe('weekReasons', () => {
   });
 
   const why = (s: ReturnType<typeof buildSchedule>) => weekReasons(s, opts).get(1);
+});
+
+describe('examUnlocks', () => {
+  const ex = (id: string, prerequisites: string[]) => ({ id, title: id, prerequisites });
+
+  it('bài làm được ở tuần học xong tiên quyết cuối cùng', () => {
+    const topics = [
+      topic('a', 2, 'high'),
+      topic('b', 3, 'high', ['a']),
+      topic('c', 4, 'low'),
+      topic('k', 1, 'high'),
+    ];
+    const s = buildSchedule({ exam: 'hsg9', weeks: 3, hoursPerWeek: 2, known: ['s/k'], topics });
+    // a ở tuần 1, b chia qua tuần 2 và 3, c bị bỏ.
+    expect(s.dropped.map((d) => d.topicId)).toEqual(['c']);
+    const r = examUnlocks(s, [
+      ex('e1', ['k']),
+      ex('e2', ['a']),
+      ex('e3', ['a', 'b']),
+      ex('e4', ['c']),
+      ex('e5', ['khong-co']),
+      ex('e6', []),
+      ex('e7', ['s/b']),
+    ]);
+    expect(r.now.map((e) => e.id)).toEqual(['e1', 'e5', 'e6']);
+    expect([...r.byWeek].map(([w, l]) => [w, l.map((e) => e.id)])).toEqual([
+      [1, ['e2']],
+      [3, ['e3', 'e7']],
+    ]);
+    expect(r.later.map((e) => e.id)).toEqual(['e4']);
+  });
+
+  it('chủ đề học dở bị cắt phần còn lại thì bài chưa làm được', () => {
+    const s = buildSchedule({
+      exam: 'hsg9',
+      weeks: 2,
+      hoursPerWeek: 2,
+      known: [],
+      topics: [topic('x', 4, 'high')],
+    });
+    expect(examUnlocks(s, [ex('e', ['x'])]).byWeek.get(2)?.map((e) => e.id)).toEqual(['e']);
+    const slowed = slowDown(s, 2).schedule;
+    expect(examUnlocks(slowed, [ex('e', ['x'])]).later.map((e) => e.id)).toEqual(['e']);
+  });
 });
