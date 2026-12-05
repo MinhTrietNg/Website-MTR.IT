@@ -225,12 +225,17 @@
   display: flex;
   min-width: 0;
   min-height: 0;
-  /* Hiện trọn tối đa số dòng này (mỗi dòng 16px, cách nhau 2px). Nhiều hơn thì ló
-     10px của dòng kế, mờ dần, báo còn mục và cuộn được trong khung. */
-  max-height: calc(var(--viz-legend-lines, 5) * var(--viz-legend-lh, 18px) + 8px);
+  /* Hiện trọn tối đa số dòng này (mỗi dòng cao lh - 2px, cách nhau 2px); dòng kế ẩn
+     trọn, không ló nửa dòng. Còn mục thì mép đáy mờ (data-more) và cuộn được; cuộn
+     dừng đúng đầu dòng nên cũng không để lại nửa dòng. */
+  max-height: calc(var(--viz-legend-lines, 5) * var(--viz-legend-lh, 18px) - 2px);
   overflow-y: auto;
+  scroll-snap-type: y mandatory;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+.viz-player__legend .viz-legend__item {
+  scroll-snap-align: start;
 }
 .viz-player__legend::-webkit-scrollbar {
   display: none;
