@@ -537,8 +537,9 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
         String(head[u]),
         [String(u), String(head[old]), String(par[u])],
         0,
-        `head[${old}] = ${head[old]}, cha của ${head[old]} là ${u}; ` +
-          'nhảy qua cạnh nhẹ lên chuỗi phía trên.',
+        `head[${old}] = ${head[old]}, cha của ${head[old]} là ${u}, nên u = ${u}. ` +
+          `Đỉnh ${u} thuộc chuỗi có đầu head[${u}] = ${head[u]}, nên vòng kế lấy ` +
+          `đoạn chuỗi bắt đầu từ ${head[u]}.`,
       );
     }
   }
