@@ -155,31 +155,50 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0 var(--space-3);
   max-width: calc(100% - 2 * var(--space-3));
   padding: 4px 10px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface-1);
   color: var(--text-muted);
   font-size: var(--fs-xs);
   line-height: 18px;
 }
 
+/* Mỗi mục chú giải: chấm màu kèm tên màu, để đối chiếu được cả khi khó phân biệt màu. */
+.home-hero-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 .home-chip-dot {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
 }
 
-/* Cùng màu với đỉnh trong cảnh: đỉnh nguồn lúc sáng lên, các lớp sau khi đã thăm */
+/* Cùng màu với đỉnh trong cảnh: lớp vừa được sóng BFS chạm tới, đã thăm, chưa tới */
 .home-chip-dot.is-active {
   background: var(--hero-node-active);
 }
 
 .home-chip-dot.is-visited {
-  margin-left: var(--space-2);
   background: var(--hero-node-visited);
+}
+
+.home-chip-dot.is-idle {
+  background: var(--border-strong);
+}
+
+/* Cảnh đứng yên thì không có lớp nào đang sáng lên: bỏ mục "vàng". */
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-key--pulse {
+    display: none;
+  }
 }
 
 .home-roadmap {

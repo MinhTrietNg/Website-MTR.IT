@@ -123,10 +123,18 @@ export default function HomePage() {
             <HeroScene />
           </div>
           <figcaption className="home-hero-caption">
-            <span className="home-chip-dot is-active" aria-hidden="true" />
-            đỉnh nguồn
-            <span className="home-chip-dot is-visited" aria-hidden="true" />
-            BFS lan dần theo từng lớp
+            <span className="home-hero-key home-hero-key--pulse">
+              <span className="home-chip-dot is-active" aria-hidden="true" />
+              vàng: lớp BFS vừa tới
+            </span>
+            <span className="home-hero-key">
+              <span className="home-chip-dot is-visited" aria-hidden="true" />
+              xanh: đã thăm
+            </span>
+            <span className="home-hero-key">
+              <span className="home-chip-dot is-idle" aria-hidden="true" />
+              xám: chưa tới
+            </span>
           </figcaption>
         </figure>
       </section>
