@@ -18,8 +18,12 @@ import {
   scheduleToText,
   slowDownChange,
   sortDropped,
+  joinTitles,
   summarizeSchedule,
+  unscheduledNotice,
   weekHoursLabel,
+  examUnlocks,
+  weekReasons,
 } from '@/lib/scheduleView';
 
 /** Chủ đề nhỏ tự dựng trong chuyên đề "s". */
@@ -259,5 +263,144 @@ describe('trường tùy chọn của hồ sơ', () => {
       JSON.stringify({ version: 1, profile: { ...PROFILE, savedAt: 'hôm qua' } }),
     );
     expect(bad?.savedAt).toBeUndefined();
+  });
+});
+
+describe('unscheduledNotice', () => {
+  const base = {
+    weeks: 12,
+    hoursPerWeek: 6,
+    dropped: 47,
+    highTitles: ['Quy hoạch động', 'Đồ thị'],
+    maxHours: 40,
+    examLabel: 'HSG lớp 9',
+  };
+
+  it('nói rõ là phần ngoài số tuần đã chọn, không phải sẽ trượt', () => {
+    const n = unscheduledNotice({ ...base, highTitles: [] });
+    expect(n.title).toBe('Với 6 giờ/tuần trong 12 tuần, 47 chủ đề nằm ngoài lịch em đã chọn.');
+    expect(n.lines).toHaveLength(1);
+    expect(n.lines[0]).toContain('không có nghĩa là em sẽ trượt');
+  });
+
+  it('nêu tên chủ đề Phải nắm và số giờ cần thêm mỗi tuần', () => {
+    const n = unscheduledNotice({ ...base, needHours: 8 });
+    expect(n.lines[1]).toContain('2 chủ đề mức Phải nắm: “Quy hoạch động” và “Đồ thị”');
+    expect(n.lines[1]).toContain('kỳ thi HSG lớp 9');
+    expect(n.lines[2]).toBe(
+      'Để xếp đủ 2 chủ đề này, em cần 8 giờ mỗi tuần, tức thêm 2 giờ mỗi tuần.',
+    );
+  });
+
+  it('vượt trần giờ thì khuyên thêm tuần; không tính giờ thì không nói giờ', () => {
+    expect(unscheduledNotice({ ...base, needHours: null }).lines[2]).toBe(
+      'Kể cả 40 giờ/tuần cũng chưa xếp đủ chúng; em cần thêm tuần học.',
+    );
+    expect(unscheduledNotice({ ...base, needHours: undefined }).lines).toHaveLength(2);
+    expect(unscheduledNotice({ ...base, needHours: 6 }).lines).toHaveLength(2);
+  });
+
+  it('joinTitles nối tên và cắt bớt khi quá dài', () => {
+    expect(joinTitles([])).toBe('');
+    expect(joinTitles(['A'])).toBe('“A”');
+    expect(joinTitles(['A', 'B', 'C'])).toBe('“A”, “B” và “C”');
+    expect(joinTitles(['A', 'B', 'C', 'D'], 2)).toBe('“A”, “B” và 2 chủ đề khác');
+  });
+});
+
+describe('weekReasons', () => {
+  // c không thuộc kỳ thi, được kéo vào vì d cần nó.
+  const pulled: ScheduleTopic = {
+    subjectId: 's',
+    topicId: 'c',
+    hours: 2,
+    prerequisites: [],
+    subjectOrder: 0,
+    order: 99,
+  };
+  const topics = [
+    topic('a', 2, 'high'),
+    topic('b', 2, 'high', ['a']),
+    pulled,
+    topic('d', 2, 'medium', ['c']),
+  ];
+  const opts = { title: (_s: string, t: string) => t, examLabel: 'HSG lớp 9' };
+
+  it('mỗi tuần một dòng: tiên quyết của chủ đề nào, thuộc mức nào của kỳ thi', () => {
+    const s = buildSchedule({ exam: 'hsg9', weeks: 5, hoursPerWeek: 2, known: [], topics });
+    expect(s.weeks.map((w) => w.items.map((it) => it.topicId))).toEqual([
+      ['a'],
+      ['b'],
+      ['c'],
+      ['d'],
+      [],
+    ]);
+    const why = weekReasons(s, opts);
+    expect(why.get(1)).toBe(
+      'Vì sao: “a” thuộc phần Phải nắm của kỳ thi HSG lớp 9, là tiên quyết của “b”.',
+    );
+    expect(why.get(2)).toBe('Vì sao: “b” thuộc phần Phải nắm của kỳ thi HSG lớp 9.');
+    expect(why.get(3)).toBe('Vì sao: “c” là tiên quyết của “d”.');
+    expect(why.get(4)).toBe('Vì sao: “d” thuộc phần Nên học của kỳ thi HSG lớp 9.');
+    // Tuần trống không có dòng nào.
+    expect(why.has(5)).toBe(false);
+  });
+
+  it('gom chủ đề cùng lý do trong một tuần, bỏ qua chủ đề cần đã bị bỏ', () => {
+    const s = buildSchedule({ exam: 'hsg9', weeks: 1, hoursPerWeek: 4, known: [], topics });
+    // Chỉ đủ giờ cho a và b; c, d bị bỏ nên không nhắc tới.
+    expect(why(s)).toBe(
+      'Vì sao: “a” thuộc phần Phải nắm của kỳ thi HSG lớp 9, là tiên quyết của “b”; ' +
+        '“b” thuộc phần Phải nắm của kỳ thi HSG lớp 9.',
+    );
+    const t2 = [topic('x', 1, 'high'), topic('y', 1, 'high')];
+    const s2 = buildSchedule({ exam: 'hsg9', weeks: 1, hoursPerWeek: 2, known: [], topics: t2 });
+    expect(why(s2)).toBe('Vì sao: “x” và “y” thuộc phần Phải nắm của kỳ thi HSG lớp 9.');
+  });
+
+  const why = (s: ReturnType<typeof buildSchedule>) => weekReasons(s, opts).get(1);
+});
+
+describe('examUnlocks', () => {
+  const ex = (id: string, prerequisites: string[]) => ({ id, title: id, prerequisites });
+
+  it('bài làm được ở tuần học xong tiên quyết cuối cùng', () => {
+    const topics = [
+      topic('a', 2, 'high'),
+      topic('b', 3, 'high', ['a']),
+      topic('c', 4, 'low'),
+      topic('k', 1, 'high'),
+    ];
+    const s = buildSchedule({ exam: 'hsg9', weeks: 3, hoursPerWeek: 2, known: ['s/k'], topics });
+    // a ở tuần 1, b chia qua tuần 2 và 3, c bị bỏ.
+    expect(s.dropped.map((d) => d.topicId)).toEqual(['c']);
+    const r = examUnlocks(s, [
+      ex('e1', ['k']),
+      ex('e2', ['a']),
+      ex('e3', ['a', 'b']),
+      ex('e4', ['c']),
+      ex('e5', ['khong-co']),
+      ex('e6', []),
+      ex('e7', ['s/b']),
+    ]);
+    expect(r.now.map((e) => e.id)).toEqual(['e1', 'e5', 'e6']);
+    expect([...r.byWeek].map(([w, l]) => [w, l.map((e) => e.id)])).toEqual([
+      [1, ['e2']],
+      [3, ['e3', 'e7']],
+    ]);
+    expect(r.later.map((e) => e.id)).toEqual(['e4']);
+  });
+
+  it('chủ đề học dở bị cắt phần còn lại thì bài chưa làm được', () => {
+    const s = buildSchedule({
+      exam: 'hsg9',
+      weeks: 2,
+      hoursPerWeek: 2,
+      known: [],
+      topics: [topic('x', 4, 'high')],
+    });
+    expect(examUnlocks(s, [ex('e', ['x'])]).byWeek.get(2)?.map((e) => e.id)).toEqual(['e']);
+    const slowed = slowDown(s, 2).schedule;
+    expect(examUnlocks(slowed, [ex('e', ['x'])]).later.map((e) => e.id)).toEqual(['e']);
   });
 });

@@ -89,11 +89,9 @@ test('bản in của lịch: đủ 12 tuần, có tên kỳ thi, không nút, kh
   await expect(exam).toBeHidden();
 
   await print(page);
-  // Nút "In lịch" mở hết các tuần trước khi in; ở đây làm thay bằng tay.
+  // Mở các tuần bằng đúng sự kiện mà trình duyệt phát ra trước khi in (Ctrl+P).
   await page.evaluate(() => {
-    document.querySelectorAll<HTMLDetailsElement>('.ps details').forEach((d) => {
-      d.open = true;
-    });
+    window.dispatchEvent(new Event('beforeprint'));
   });
 
   await expect(schedule).toBeVisible();
@@ -163,4 +161,40 @@ test('lịch đã qua tuần cuối: cảnh báo ghi số giờ đã giảm', as
   );
   await expect(page.getByText('Đã qua tuần cuối của lịch.')).toBeVisible();
   await expect(page.locator('.ps-warn__title')).toContainText('Với 4,5 giờ/tuần');
+});
+
+test('In lịch: sự kiện beforeprint thật mở đủ các tuần, afterprint trả lại', async ({
+  page,
+}) => {
+  await openSchedule(page, profile());
+  const weeks = page.locator('.ps details.ps-week');
+  const opened = page.locator('.ps details.ps-week[open]');
+  const total = await weeks.count();
+  expect(total).toBeGreaterThan(12);
+  const openBefore = await opened.count();
+  expect(openBefore).toBe(1);
+
+  // Hộp thoại in thật không chạy được trong test: thay `window.print` bằng hàm phát
+  // đúng hai sự kiện của trình duyệt và đếm số tuần đang mở giữa hai sự kiện đó.
+  await page.evaluate(() => {
+    const w = window as unknown as { openDuringPrint: number[] };
+    w.openDuringPrint = [];
+    window.print = () => {
+      window.dispatchEvent(new Event('beforeprint'));
+      w.openDuringPrint.push(document.querySelectorAll('.ps details.ps-week[open]').length);
+      window.dispatchEvent(new Event('afterprint'));
+    };
+  });
+  await page.getByRole('button', { name: 'In lịch' }).click();
+  const during = await page.evaluate(
+    () => (window as unknown as { openDuringPrint: number[] }).openDuringPrint,
+  );
+  expect(during).toEqual([total]);
+  await expect(opened).toHaveCount(openBefore);
+
+  // Ctrl+P không qua nút: chỉ có sự kiện của trình duyệt.
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(opened).toHaveCount(total);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(opened).toHaveCount(openBefore);
 });

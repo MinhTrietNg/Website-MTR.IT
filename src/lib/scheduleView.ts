@@ -3,6 +3,7 @@ import {
   DROP_REASON_LABEL,
   PULLED_LABEL,
   buildSchedule,
+  resolvePrereqKeys,
   slowDown,
   topicKey,
   type DroppedTopic,
@@ -293,4 +294,208 @@ export function scheduleToText(s: Schedule, opts: TextOptions = {}): string {
     }
   }
   return lines.join('\n');
+}
+
+// ---------- Cảnh báo chưa xếp được ----------
+
+/**
+ * Nối tên chủ đề trong ngoặc kép: “A”, “B” và “C”. Quá `max` tên thì cắt bớt
+ * và ghi "và N chủ đề khác".
+ */
+export function joinTitles(titles: readonly string[], max = 5): string {
+  const q = titles.map((t) => `“${t}”`);
+  if (q.length > max) {
+    return `${q.slice(0, max).join(', ')} và ${q.length - max} chủ đề khác`;
+  }
+  if (q.length <= 1) return q.join('');
+  return `${q.slice(0, -1).join(', ')} và ${q[q.length - 1]}`;
+}
+
+export interface UnscheduledNoticeInput {
+  weeks: number;
+  /** Số giờ mỗi tuần đang áp dụng. */
+  hoursPerWeek: number;
+  /** Số chủ đề chưa xếp được. */
+  dropped: number;
+  /** Tên các chủ đề Phải nắm chưa xếp được. */
+  highTitles: readonly string[];
+  /**
+   * Giờ mỗi tuần đủ xếp mọi chủ đề Phải nắm (`hoursToFitHigh`); `null` khi vượt
+   * `maxHours`; `undefined` khi không tính (ví dụ đang giảm giờ).
+   */
+  needHours?: number | null;
+  maxHours: number;
+  examLabel: string;
+}
+
+export interface UnscheduledNotice {
+  title: string;
+  /** Các câu giải thích, mỗi phần tử một câu. */
+  lines: string[];
+}
+
+/**
+ * Lời cảnh báo khi lịch không chứa hết chủ đề. Nói rõ đây là phần nằm ngoài số
+ * tuần đã chọn (không phải dự đoán kết quả thi), nêu tên chủ đề Phải nắm bị thiếu
+ * và số giờ mỗi tuần cần thêm để xếp đủ chúng.
+ */
+export function unscheduledNotice(i: UnscheduledNoticeInput): UnscheduledNotice {
+  const h = formatHours(i.hoursPerWeek);
+  const title =
+    `Với ${h} giờ/tuần trong ${i.weeks} tuần, ` +
+    `${i.dropped} chủ đề nằm ngoài lịch em đã chọn.`;
+  const lines = [
+    'Đây chỉ là phần chưa có chỗ trong số tuần em chọn, không có nghĩa là em sẽ ' +
+      'trượt. Em vẫn học được các chủ đề này khi có thêm thời gian.',
+  ];
+  const n = i.highTitles.length;
+  if (n === 0) return { title, lines };
+  lines.push(
+    `Trong đó có ${n} chủ đề mức Phải nắm: ${joinTitles(i.highTitles)}. ` +
+      `“Phải nắm” là mức ưu tiên cao nhất mà lộ trình gán cho chủ đề với kỳ thi ` +
+      `${i.examLabel}.`,
+  );
+  if (i.needHours === null) {
+    lines.push(
+      `Kể cả ${formatHours(i.maxHours)} giờ/tuần cũng chưa xếp đủ chúng; ` +
+        'em cần thêm tuần học.',
+    );
+  } else if (i.needHours !== undefined && i.needHours > i.hoursPerWeek + 1e-9) {
+    lines.push(
+      `Để xếp đủ ${n} chủ đề này, em cần ${formatHours(i.needHours)} giờ mỗi tuần, ` +
+        `tức thêm ${formatHours(i.needHours - i.hoursPerWeek)} giờ mỗi tuần.`,
+    );
+  }
+  return { title, lines };
+}
+
+// ---------- Vì sao học tuần này ----------
+
+export interface WhyOptions {
+  title: (subjectId: string, topicId: string) => string;
+  examLabel: string;
+}
+
+const PART_OF_EXAM: Record<ExamPriority, string> = {
+  high: 'thuộc phần Phải nắm của kỳ thi',
+  medium: 'thuộc phần Nên học của kỳ thi',
+  low: 'là phần học thêm cho kỳ thi',
+};
+
+/**
+ * Một dòng ngắn cho mỗi tuần có chủ đề, nói vì sao học các chủ đề đó: là tiên
+ * quyết của chủ đề nào trong lịch, hoặc thuộc mức ưu tiên nào của kỳ thi. Sinh từ
+ * tiên quyết và mức ưu tiên đã có, không cần viết tay. Khóa là `ScheduleWeek.index`.
+ */
+export function weekReasons(s: Schedule, opts: WhyOptions): Map<number, string> {
+  const prereqOf = resolvePrereqKeys(s.input.topics);
+  // Chủ đề cần `p`, theo thứ tự xuất hiện đầu tiên trong lịch.
+  const needs = new Map<string, string[]>();
+  const seen = new Set<string>();
+  const order: { key: string; subjectId: string; topicId: string }[] = [];
+  for (const w of s.weeks) {
+    for (const it of w.items) {
+      const key = topicKey(it.subjectId, it.topicId);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      order.push({ key, subjectId: it.subjectId, topicId: it.topicId });
+    }
+  }
+  for (const t of order) {
+    for (const p of prereqOf.get(t.key) ?? []) {
+      if (!seen.has(p)) continue;
+      const list = needs.get(p) ?? [];
+      list.push(t.key);
+      needs.set(p, list);
+    }
+  }
+  const nameOf = (key: string): string => {
+    const i = key.indexOf('/');
+    return opts.title(key.slice(0, i), key.slice(i + 1));
+  };
+
+  const out = new Map<number, string>();
+  for (const w of s.weeks) {
+    const clauses: string[] = [];
+    const plain = new Map<string, string[]>();
+    const done = new Set<string>();
+    for (const it of w.items) {
+      const key = topicKey(it.subjectId, it.topicId);
+      if (done.has(key)) continue;
+      done.add(key);
+      const name = opts.title(it.subjectId, it.topicId);
+      const dependents = needs.get(key) ?? [];
+      const exam = it.pulled ? '' : `${PART_OF_EXAM[it.priority]} ${opts.examLabel}`;
+      if (dependents.length) {
+        const of = joinTitles(dependents.map(nameOf), 2);
+        clauses.push(`“${name}” ${exam ? `${exam}, ` : ''}là tiên quyết của ${of}`);
+      } else {
+        const why = exam || 'được thêm vào vì là tiên quyết trong lộ trình';
+        plain.set(why, [...(plain.get(why) ?? []), name]);
+      }
+    }
+    for (const [why, names] of plain) clauses.push(`${joinTitles(names, 3)} ${why}`);
+    if (clauses.length) out.set(w.index, `Vì sao: ${clauses.join('; ')}.`);
+  }
+  return out;
+}
+
+// ---------- Bài kho đề làm được ----------
+
+/** Phần của một bài kho đề cần để xếp vào lịch. */
+export interface ExamRef {
+  id: string;
+  title: string;
+  /** Id chủ đề trong roadmap (hoặc khóa "subjectId/topicId"). */
+  prerequisites: readonly string[];
+}
+
+export interface ExamUnlocks {
+  /** Làm được ngay: mọi tiên quyết đã biết. */
+  now: ExamRef[];
+  /** `ScheduleWeek.index` → bài làm được sau khi xong tuần đó. */
+  byWeek: Map<number, ExamRef[]>;
+  /** Hết lịch vẫn thiếu tiên quyết (chủ đề bị bỏ hoặc học dở). */
+  later: ExamRef[];
+}
+
+/**
+ * Tuần đầu tiên làm được mỗi bài kho đề: tuần mà mọi chủ đề tiên quyết của bài
+ * đã biết sẵn hoặc đã học đủ giờ trong lịch. Tiên quyết không có trong danh sách
+ * chủ đề thì bỏ qua, giống `resolvePrereqKeys`.
+ */
+export function examUnlocks(s: Schedule, exams: readonly ExamRef[]): ExamUnlocks {
+  const known = new Set(s.input.known);
+  const hoursOf = new Map<string, number>();
+  const byId = new Map<string, string>();
+  for (const t of s.input.topics) {
+    const key = topicKey(t.subjectId, t.topicId);
+    if (!hoursOf.has(key)) hoursOf.set(key, Math.max(0, t.hours));
+    if (!byId.has(t.topicId)) byId.set(t.topicId, key);
+  }
+  // Tuần học xong mỗi chủ đề: tuần của buổi cuối, khi đã đủ giờ.
+  const learnt = new Map<string, number>();
+  const doneAt = new Map<string, number>();
+  for (const w of s.weeks) {
+    for (const it of w.items) {
+      const key = topicKey(it.subjectId, it.topicId);
+      const h = (learnt.get(key) ?? 0) + it.hours;
+      learnt.set(key, h);
+      if (h >= (hoursOf.get(key) ?? 0) - 1e-6) doneAt.set(key, w.index);
+    }
+  }
+
+  const out: ExamUnlocks = { now: [], byWeek: new Map(), later: [] };
+  for (const e of exams) {
+    let week = 0;
+    for (const p of e.prerequisites) {
+      const key = p.includes('/') ? (hoursOf.has(p) ? p : undefined) : byId.get(p);
+      if (key === undefined || known.has(key)) continue;
+      week = Math.max(week, doneAt.get(key) ?? Number.POSITIVE_INFINITY);
+    }
+    if (week === 0) out.now.push(e);
+    else if (!Number.isFinite(week)) out.later.push(e);
+    else out.byWeek.set(week, [...(out.byWeek.get(week) ?? []), e]);
+  }
+  return out;
 }
