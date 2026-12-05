@@ -221,6 +221,20 @@ describe('phân tích ô nhập', () => {
       /^"2\.5" \(số thứ 2\) là số thực .*ví dụ 2 hoặc 3\.$/,
     );
     expect(errorOf(edgeField, '1 2 7.5')).toMatch(/^"7\.5" \(số thứ 3\) là số thực/);
+    // Dấu ngăn nghìn: nêu số viết liền, không gợi ý số đã bị cắt phần sau dấu.
+    const wide = { ...intField, max: 100000 } as VizInputField;
+    expect(errorOf(wide, '1.000')).toBe(
+      '"1.000" có dấu ngăn giữa các chữ số. Nếu em muốn nhập 1000 thì viết liền, ' +
+        'không dùng dấu ngăn nghìn; ô này chỉ nhận số nguyên nên cũng không nhận phần ' +
+        'thập phân. Ô cần một số nguyên từ 1 đến 100000.',
+    );
+    expect(errorOf(wide, '10.000')).toMatch(/^"10\.000" có dấu ngăn .*nhập 10000 thì viết liền/);
+    expect(errorOf(wide, '10.000')).not.toMatch(/ví dụ 10\b/);
+    expect(errorOf(listField, '1 2.000')).toMatch(
+      /^"2\.000" \(số thứ 2\) có dấu ngăn .*nhập 2000 thì viết liền/,
+    );
+    // Không phải nhóm ba chữ số thì vẫn là số thực.
+    expect(errorOf(wide, '1.50')).toMatch(/là số thực .*ví dụ 1 hoặc 2/);
     // Chuỗi không giống số vẫn nhận lời báo sai dạng như cũ.
     expect(errorOf(intField, '1e3')).toMatch(/không phải một số nguyên/);
   });

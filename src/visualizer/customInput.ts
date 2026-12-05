@@ -89,6 +89,8 @@ function digitsText(allowNegative: boolean): string {
 const LEADING_ZERO_RE = /^[+-]?0\d+$/;
 /** Số thực viết bằng dấu chấm hoặc dấu phẩy thập phân, ví dụ `8.5`, `8,5`, `.5`. */
 const DECIMAL_RE = /^[+-]?(\d+[.,]\d*|[.,]\d+)$/;
+/** Số có dấu ngăn nghìn, ví dụ `1.000` hay `10.000.000` (một loại dấu xuyên suốt). */
+const THOUSANDS_RE = /^[+-]?[1-9]\d{0,2}(?:(\.)\d{3}(?:\1\d{3})*|(,)\d{3}(?:\2\d{3})*)$/;
 
 /**
  * Đọc một số nguyên trong chuỗi đã cắt khoảng trắng.
@@ -122,6 +124,16 @@ function intFormIssue(token: string): string | null {
     return (
       'có chữ số 0 ở đầu. Số nguyên không viết số 0 ở đầu, vì trong code C++ số ' +
       `bắt đầu bằng 0 được đọc theo hệ tám; em viết ${plain}.`
+    );
+  }
+  if (THOUSANDS_RE.test(t)) {
+    // "1.000" có thể là 1000 viết kiểu có dấu ngăn nghìn, cũng có thể là số thực:
+    // không đoán, nêu cả hai cách hiểu và không gợi ý số đã cắt phần sau dấu.
+    const joined = String(Number(t.replace(/^\+/, '').replace(/[.,]/g, '')));
+    return (
+      'có dấu ngăn giữa các chữ số. Nếu em muốn nhập ' +
+      `${joined} thì viết liền, không dùng dấu ngăn nghìn; ô này chỉ nhận số ` +
+      'nguyên nên cũng không nhận phần thập phân.'
     );
   }
   if (DECIMAL_RE.test(t)) {
