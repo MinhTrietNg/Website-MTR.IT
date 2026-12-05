@@ -35,7 +35,8 @@ import './components/visualizer.css';
 const { stripMin: STRIP_MIN, stripMax: STRIP_MAX } = PLAYER;
 
 /** Các khung tự cuộn trong player; mép còn nội dung khuất sẽ được làm mờ. */
-const SCROLLERS = '.viz-player__legend, .viz-board__scroll, .viz-player__rail, .viz-struct';
+const SCROLLERS =
+  '.viz-player__legend, .viz-board__scroll, .viz-player__rail, .viz-struct, .viz-predict__result';
 
 export interface CodeTracePlayerProps {
   /** Topic id; phải có file tương ứng trong `algorithms/`. */

@@ -1794,6 +1794,21 @@
   .viz-player__desc--ask > .viz-player__desc-body {
     display: none;
   }
+  /* Ô Dữ liệu/Code và thanh tab bị ép còn vài px khi đang hỏi: ẩn hẳn, bỏ cả hai hàng
+     khỏi lưới; trả lời xong (hết lớp --ask) thì hiện lại như cũ. */
+  .viz-player .viz-player__grid:has(> .viz-player__desc--ask) {
+    grid-template-rows:
+      minmax(var(--viz-legend-h), auto) var(--viz-stage-row) auto
+      var(--viz-dock-row);
+    grid-template-areas: 'legend' 'stage' 'desc' 'dock';
+  }
+  .viz-player--nolegend .viz-player__grid:has(> .viz-player__desc--ask) {
+    grid-template-rows: 0 var(--viz-stage-row) auto var(--viz-dock-row);
+  }
+  .viz-player__grid:has(> .viz-player__desc--ask)
+    > :is(.viz-player__tabs, .viz-player__code, .viz-player__rail) {
+    display: none !important;
+  }
 }
 .viz-predict {
   /* Vùng kết quả giữ chỗ 3 dòng (kết luận + 2 dòng giải thích) ngay từ lúc hỏi. */
@@ -1932,10 +1947,23 @@
 .viz-predict__val {
   font-weight: 600;
 }
-/* Màn cảm ứng không có bàn phím: chip phím tắt vô nghĩa, ẩn đi (vẫn giữ chỗ). */
+/* Vạch ngăn giữa chip phím và giá trị để "1 | 3" không đọc thành "13". Vạch luôn
+   chiếm chỗ (trong suốt sau khi trả lời) để nút không đổi bề ngang. */
+.viz-predict__mark + .viz-predict__val {
+  padding-left: var(--space-2);
+  border-left: 1px solid transparent;
+}
+.viz-predict__key + .viz-predict__val {
+  border-left-color: var(--border-strong);
+}
+/* Màn cảm ứng không có bàn phím: chip phím tắt vô nghĩa, bỏ hẳn (không giữ chỗ). */
 @media (hover: none) and (pointer: coarse) {
   .viz-predict__key {
-    visibility: hidden;
+    display: none;
+  }
+  .viz-predict__key + .viz-predict__val {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 /* Viền dày bằng bóng trong để không đổi kích thước nút. */
