@@ -524,7 +524,8 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
 
       {hasAside && (
         <aside className="topic-overview__aside" aria-label="Tiến độ, mô hình và mục lục">
-          {progressCard}
+          {/* Mô hình và hướng dẫn cuộn đi theo trang; tiến độ và mục lục dính ở dưới,
+              vừa khung nhìn nên cột phụ không phải cuộn bên trong. */}
           {model}
           {!viz && (
             // Bài không có mô hình 3D: cột phải hướng dẫn thứ tự học thay vì để trống.
@@ -557,7 +558,10 @@ function TopicWorkspace({ subjectId, subjectTitle, meta }: WorkspaceProps) {
               </ol>
             </div>
           )}
-          <TopicToc key={tocKey} items={toc} />
+          <div className="topic-overview__pin">
+            {progressCard}
+            <TopicToc key={tocKey} items={toc} />
+          </div>
         </aside>
       )}
     </div>

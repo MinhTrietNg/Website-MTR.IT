@@ -80,7 +80,8 @@ interface ProblemCardProps {
   ready: boolean;
 }
 
-function ProblemCard({ p, hints, ready }: ProblemCardProps) {
+/** Thẻ một bài tập; xuất riêng để test việc chọn gợi ý ba tầng hay `hintVi`. */
+export function ProblemCard({ p, hints, ready }: ProblemCardProps) {
   const [open, setOpen] = useState(false);
   const hintId = `topic-hint-${p.id}`;
   const tiers = hints?.tiers.filter((t) => t && typeof t.text === 'string') ?? [];

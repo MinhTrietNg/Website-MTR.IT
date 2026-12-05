@@ -34,6 +34,10 @@
     {
       "type": "p",
       "text": "**Ví dụ 2:** với $n = 2$ và dãy `1 2`, đáp án là `1`: giảm $a_2$ xuống 1 rồi cắt tại $p = 1$."
+    },
+    {
+      "type": "p",
+      "text": "**Hai từ em sẽ gặp ngay bên dưới.** \"Trâu\" (brute force) là cách làm thử hết mọi khả năng, chưa cần khéo. Cách này thường chậm nhưng dễ viết và dễ đúng. Vì vậy người ta dùng nó để đối chiếu với lời giải nhanh, đó là nghĩa của nhãn \"Đối chiếu với lời giải trâu\" ở đầu trang. Ký hiệu $O(\\ldots)$, cũng là thứ ghi ở cột \"Cần đạt\", cho biết số phép tính cỡ bao nhiêu khi dữ liệu lớn dần. Nó bỏ qua hệ số nhỏ: $O(n)$ là cỡ $n$ phép, $O(n^2)$ là cỡ $n^2$ phép."
     }
   ],
   "limits": {
@@ -74,7 +78,7 @@
           "answer": 0,
           "explain": "Tăng bên trái làm $L$ lớn lên, tiến gần $R$. Hai lựa chọn giữa đều làm hai tổng lệch xa hơn; lựa chọn cuối sai vì tổng cả dãy thay đổi sau mỗi thao tác."
         },
-        "keyIdea": "Đây là lời giải \"trâu\" (brute force): thử hết mọi khả năng, chưa cần khéo. Thử mọi vị trí cắt $p$ từ 1 đến $n-1$. Với mỗi $p$, tính tổng trái $L$ và tổng phải $R$ trong $O(n)$. Ký hiệu $O(\\ldots)$, cũng là thứ ghi ở cột \"Cần đạt\", cho biết số phép tính cỡ bao nhiêu khi dữ liệu lớn dần và bỏ qua hệ số nhỏ: $O(n)$ là cỡ $n$ phép, $O(n^2)$ là cỡ $n^2$ phép. Rồi mô phỏng từng thao tác kéo hai tổng lại gần nhau: nếu $L < R$ thì tăng $L$ thêm 1, ngược lại tăng $R$ thêm 1. Đếm số bước đến khi $L = R$. Mỗi bước làm $|L - R|$ giảm đúng 1, mà lúc đầu $|L - R| \\le S$ (với $S$ là tổng cả dãy, vì $L$ và $R$ không âm và cộng lại bằng $S$), nên vòng này chạy không quá $S$ lần. Lấy số bước nhỏ nhất trên mọi $p$. Chạy thử trên `1 2 3 4 5`, ghi số bước ở từng $p$ cạnh $|L - R|$ và xem có quy luật gì. Code mẫu dùng vài cú pháp C++ em có thể chưa gặp. `vector<int> a(n)` là mảng $n$ phần tử, dùng như mảng thường (`a[i]`). `for (int &x : a)` duyệt lần lượt từng phần tử của `a`, nên `scanf(\"%d\", &x)` đọc thẳng vào phần tử đó. `INT_MAX` là số `int` lớn nhất, khoảng $2{,}1 \\times 10^9$. Ta đặt nó làm giá trị ban đầu của `best` để lần lấy nhỏ nhất đầu tiên luôn thắng.",
+        "keyIdea": "Đây là lời giải trâu, đã giải thích ở cuối phần đề bài: thử hết mọi khả năng. Thử mọi vị trí cắt $p$ từ 1 đến $n-1$. Với mỗi $p$, tính tổng trái $L$ và tổng phải $R$ trong $O(n)$, tức cỡ $n$ phép. Rồi mô phỏng từng thao tác kéo hai tổng lại gần nhau: nếu $L < R$ thì tăng $L$ thêm 1, ngược lại tăng $R$ thêm 1. Đếm số bước đến khi $L = R$. Mỗi bước làm $|L - R|$ giảm đúng 1, mà lúc đầu $|L - R| \\le S$ (với $S$ là tổng cả dãy, vì $L$ và $R$ không âm và cộng lại bằng $S$), nên vòng này chạy không quá $S$ lần. Lấy số bước nhỏ nhất trên mọi $p$. Chạy thử trên `1 2 3 4 5`, ghi số bước ở từng $p$ cạnh $|L - R|$ và xem có quy luật gì. Code mẫu dùng vài cú pháp C++ em có thể chưa gặp. `vector<int> a(n)` là mảng $n$ phần tử, dùng như mảng thường (`a[i]`). `for (int &x : a)` duyệt lần lượt từng phần tử của `a`, nên `scanf(\"%d\", &x)` đọc thẳng vào phần tử đó. `INT_MAX` là số `int` lớn nhất, khoảng $2{,}1 \\times 10^9$. Ta đặt nó làm giá trị ban đầu của `best` để lần lấy nhỏ nhất đầu tiên luôn thắng.",
         "pitfalls": [
           "Vị trí cắt chạy từ 1 đến $n-1$; cắt ở 0 hoặc $n$ làm một đoạn rỗng, đề không cho.",
           "Thao tác giảm chỉ hợp lệ khi phần tử đang lớn hơn 1, còn tăng thì luôn hợp lệ. Mô phỏng nào có dùng giảm phải kiểm điều kiện này.",
@@ -111,7 +115,7 @@
           "answer": 1,
           "explain": "Không cần giảm bên phải: tăng bên trái 5 lần là đủ. Không thể ít hơn 5 vì mỗi thao tác chỉ đổi hiệu $L - R$ đúng 1. Vậy điều kiện $a_i > 1$ không làm đáp án lớn hơn."
         },
-        "keyIdea": "Bảng chạy thử ở subtask trước cho thấy: tại mỗi $p$, số bước ít nhất đúng bằng $|L_p - R_p|$. Không thể ít hơn: mỗi thao tác đổi đúng một phần tử đi 1, nên hiệu $L - R$ đổi đúng 1, vì vậy cần ít nhất $|L_p - R_p|$ thao tác. Và chừng đó là đủ: tăng một phần tử bên tổng nhỏ hơn luôn hợp lệ, nên $|L_p - R_p|$ thao tác làm hai tổng bằng nhau. Thao tác giảm không bao giờ cần, nên điều kiện $a_i > 1$ không ảnh hưởng. Đáp án là $\\min_p |L_p - R_p|$. Tính hai tổng bằng hai vòng lặp cho mỗi $p$ thì tổng thời gian là $O(n^2)$, đủ cho $n \\le 1000$.",
+        "keyIdea": "Bảng chạy thử ở subtask trước cho thấy: tại mỗi $p$, số bước ít nhất đúng bằng $|L_p - R_p|$. Không thể ít hơn: mỗi thao tác đổi đúng một phần tử đi 1, nên hiệu $L - R$ đổi đúng 1, vì vậy cần ít nhất $|L_p - R_p|$ thao tác. Và chừng đó là đủ: tăng một phần tử bên tổng nhỏ hơn luôn hợp lệ, nên $|L_p - R_p|$ thao tác làm hai tổng bằng nhau. Thao tác giảm không bao giờ cần, nên điều kiện $a_i > 1$ không ảnh hưởng. Đáp án là $\\min_p |L_p - R_p|$. Tính hai tổng bằng hai vòng lặp cho mỗi $p$ thì tổng thời gian là $O(n^2)$, đủ cho $n \\le 1000$. Trong code mẫu, `LLONG_MAX` là số `long long` lớn nhất, khoảng $9{,}2 \\times 10^{18}$. Ta đặt nó làm giá trị ban đầu của `best` để lần lấy nhỏ nhất đầu tiên luôn thắng, giống vai trò của `INT_MAX` ở subtask 1 nhưng cho kiểu `long long`.",
         "pitfalls": [
           "Tổng có thể tới khoảng $2 \\times 10^{10}$ khi $n = 1000$, vượt `int`: dùng `long long` cho $L$, $R$ và đáp án.",
           "Giá trị tuyệt đối của số `long long` phải lấy bằng `llabs` (bản của `abs` dành cho `long long`; `std::abs` với kiểu đúng cũng được), nếu không giá trị bị cắt về `int`.",
@@ -187,7 +191,7 @@
           "answer": 2,
           "explain": "$2 \\times 10^5 \\times 2 \\times 10^7 = 4 \\times 10^{12}$, vượt xa cả `int` lẫn `unsigned int` (khoảng $4{,}29 \\times 10^9$)."
         },
-        "keyIdea": "Thuật toán giữ nguyên như subtask 3; phần mới chỉ là kiểm test lớn nhất. Subtask này có 40 điểm riêng vì đây là nhóm test không còn đảm bảo đáp án không quá 2: lối chẵn lẻ của subtask 3 không qua được, chỉ công thức tổng quát qua được. Giữ tổng cả dãy $S$ (biến `total`) và tổng chạy $L$ thay cho mảng tiền tố (cách này chỉ gọn hơn, giữ mảng `pre` cũng đúng). Ở mỗi vị trí cắt tính $|L - (S - L)|$ và lấy nhỏ nhất. Tổng tới $2 \\cdot 10^5 \\times 20242024 \\approx 4 \\cdot 10^{12}$, vượt xa `int`, nên `total`, $L$ và hiệu đều là `long long`. Đọc $2 \\times 10^5$ số bằng `scanf` là đủ nhanh; nếu dùng `cin` thì thêm `ios::sync_with_stdio(false)`.",
+        "keyIdea": "Thuật toán giữ nguyên như subtask 3; phần mới chỉ là kiểm test lớn nhất. Subtask này có 40 điểm riêng vì đây là nhóm test không còn đảm bảo đáp án không quá 2: lối chẵn lẻ của subtask 3 không qua được, chỉ công thức tổng quát qua được. Giữ tổng cả dãy $S$ (biến `total`) và tổng chạy $L$ thay cho mảng tiền tố (cách này chỉ gọn hơn, giữ mảng `pre` cũng đúng). Ở mỗi vị trí cắt tính $|L - (S - L)|$ và lấy nhỏ nhất. Tổng tới $2 \\cdot 10^5 \\times 20242024 \\approx 4 \\cdot 10^{12}$, vượt xa `int`, nên `total`, $L$ và hiệu đều là `long long`. Đọc $2 \\times 10^5$ số bằng `scanf` là đủ nhanh; nếu dùng `cin` thì thêm dòng `ios::sync_with_stdio(false);` ở đầu hàm `main`. Dòng này tắt việc `cin` phải đồng bộ với `scanf` và `printf`, nhờ đó `cin` đọc nhanh hơn nhiều. Đổi lại, đã tắt thì không được trộn `cin` với `scanf` trong cùng một chương trình.",
         "pitfalls": [
           "Bản thân đáp án không vượt quá $\\max a_i$ (vừa `int`), nhưng $L$, `total` và hiệu $L - (S - L)$ tới $4 \\times 10^{12}$: chỉ một biến trung gian kiểu `int` là tràn.",
           "Phải đọc xong cả dãy để biết `total` trước khi duyệt vị trí cắt (hoặc dùng trực tiếp công thức $|2L - S|$ với $S$ là `total`).",

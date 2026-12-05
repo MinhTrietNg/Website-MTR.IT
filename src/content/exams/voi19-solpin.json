@@ -12,6 +12,10 @@
   "statement": [
     {
       "type": "p",
+      "text": "**Cần biết trước:** *tổng tiền tố hai chiều* và *phép chia lấy dư* (mod, viết `%` trong C++). Tổng tiền tố hai chiều là bảng tính sẵn để lấy tổng một hình chữ nhật trong $O(1)$. Phép mod dùng để nối vòng phần bị đẩy ra mép bảng. Nếu chưa quen, em nên ôn hai kỹ thuật này trước khi làm bài."
+    },
+    {
+      "type": "p",
       "text": "Robot thám hiểm gắn một tấm pin mặt trời chia thành bảng $m$ hàng, $n$ cột; các hàng đánh số từ trên xuống dưới (1 đến $m$), các cột từ trái sang phải (1 đến $n$). Ô $(i, j)$ lúc đầu có mức hấp thụ là số nguyên dương $a_{i,j} \\le 1000$. Mức hấp thụ của một hình chữ nhật gồm các ô liên tiếp bằng tổng mức hấp thụ của mọi ô trong nó."
     },
     {
@@ -32,7 +36,7 @@
     },
     {
       "type": "p",
-      "text": "**Ví dụ:** bảng $3 \\times 4$ và $q = 7$ thao tác. Input gồm dòng kích thước `3 4`, ba dòng của bảng, dòng $q$, rồi bảy dòng thao tác. Output có năm dòng, mỗi dòng là đáp án của một câu hỏi."
+      "text": "**Ví dụ:** bảng $3 \\times 4$ và $q = 7$ thao tác. Input gồm dòng kích thước `3 4`, ba dòng của bảng, dòng $q$, rồi bảy dòng thao tác. Output có năm dòng, mỗi dòng là đáp án của một câu hỏi. Dòng `1 2 2 3 4` ứng với $p, u, v, s, t$: $p = 1$ là câu hỏi, góc trên trái $(u, v) = (2, 2)$ và góc dưới phải $(s, t) = (3, 4)$, tức hàng 2 đến 3, cột 2 đến 4. Dòng bắt đầu bằng $p = 0$ chỉ có thêm hai số $x, y$, như `0 1 1`."
     },
     {
       "type": "table",
@@ -149,7 +153,7 @@
           "answer": 1,
           "explain": "Mỗi câu hỏi cộng $100 \\cdot 100 = 10^4$ ô, nhân với $1000$ câu hỏi là $10^7$ lần cộng, máy chạy trong một phần nhỏ của giây. $10^9$ gần với số phép $5 \\cdot 10^8$ khi $q$ lên tới giới hạn $5 \\cdot 10^4$ trên bảng $100 \\times 100$, và $10^{10}$ chỉ xuất hiện khi bảng cỡ $500$ cùng $q = 5 \\cdot 10^4$ mà vẫn cộng từng ô."
         },
-        "keyIdea": "Vì chỉ có câu hỏi nên bảng không bao giờ đổi. Với mỗi câu hỏi, cộng $a_{i,j}$ cho $i$ từ $u$ đến $s$ và $j$ từ $v$ đến $t$. Một câu hỏi tốn không quá $m \\cdot n = 10^4$ phép, cả bài khoảng $10^7$ phép. Số đo ở một máy thử, không phải máy chấm: bộ dữ liệu lớn nhất của subtask này, mọi câu hỏi đều phủ cả bảng, chạy khoảng 0,03 giây. Vẫn phải đọc số $p$ ở đầu mỗi dòng dù nó luôn bằng 1. Subtask này chưa cần động tới lệnh $R$ và $D$, nhưng đừng bỏ phần mô phỏng đó đi hẳn. Bản làm đúng theo đề, thực hiện từng lệnh $R$, $D$ rồi cộng từng ô, là bản trâu để đối chiếu mọi lời giải nhanh hơn trên bảng nhỏ.",
+        "keyIdea": "Vì chỉ có câu hỏi nên bảng không bao giờ đổi. Với mỗi câu hỏi, cộng $a_{i,j}$ cho $i$ từ $u$ đến $s$ và $j$ từ $v$ đến $t$. Đề đánh số từ 1 còn mảng C++ từ 0, nên hàng $u$ đến $s$ ứng với chỉ số $u - 1$ đến $s - 1$. Vòng lặp vì thế chạy `i` từ $u - 1$ đến `i < s`, và cột làm tương tự với $v - 1$ và `j < t`. Một câu hỏi tốn không quá $m \\cdot n = 10^4$ phép, cả bài khoảng $10^7$ phép. Số đo ở một máy thử, không phải máy chấm: bộ dữ liệu lớn nhất của subtask này, mọi câu hỏi đều phủ cả bảng, chạy khoảng 0,03 giây. Vẫn phải đọc số $p$ ở đầu mỗi dòng dù nó luôn bằng 1. Subtask này chưa cần động tới lệnh $R$ và $D$, nhưng đừng bỏ phần mô phỏng đó đi hẳn. Bản làm đúng theo đề, thực hiện từng lệnh $R$, $D$ rồi cộng từng ô, là bản trâu để đối chiếu mọi lời giải nhanh hơn trên bảng nhỏ.",
         "pitfalls": [
           "Mỗi dòng câu hỏi vẫn bắt đầu bằng số $p$. Nếu bỏ qua việc đọc nó thì các số sau bị lệch một vị trí và mọi đáp án sai.",
           "Đề đánh số hàng, cột từ 1 còn mảng C++ từ 0. Hàng $u$ đến $s$ ứng với chỉ số $u - 1$ đến $s - 1$, nên cận trên của vòng lặp là `i < s`. Viết `i < s - 1` làm mất hàng cuối của hình chữ nhật, tương tự với cột.",

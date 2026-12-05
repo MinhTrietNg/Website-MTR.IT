@@ -235,9 +235,13 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
         askedElse = true;
         askNext(
           steps[steps.length - 1],
-          `Với \`d = ${d}\`, cả ba điều kiện đều sai. Nhánh nào chạy?`,
-          'Nhánh `else`: in "Yeu"',
-          ['Không nhánh nào chạy', `Nhánh \`${CONDS[2]}\`: in "${OUTS[2]}"`],
+          `Với \`d = ${d}\`, cả ba điều kiện \`if\` và \`else if\` đều sai. ` +
+            'Bước kế tiếp máy làm gì?',
+          'In "Yeu" ngay, không kiểm thêm điều kiện nào',
+          [
+            `Kiểm \`d < ${LIMITS[2]}\` rồi mới in "Yeu"`,
+            'Không in gì vì không có điều kiện nào đúng',
+          ],
           1,
           'Nhánh else không có điều kiện, nó nhận mọi trường hợp mà các điều ' +
             'kiện phía trên đều sai.',

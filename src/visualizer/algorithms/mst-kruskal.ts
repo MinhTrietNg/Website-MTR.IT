@@ -208,7 +208,18 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
     );
     // Câu hỏi nhận hay loại cạnh ở i = 3, 5, 6 (i = 5 là cạnh bị loại). Câu hỏi
     // gốc cũ chỉ hỏi tại đỉnh tự là gốc nên quá hiển nhiên, đã tắt.
-    if (i === 3 || i === 5 || i === 6) {
+    if (i === 3 && a !== b) {
+      // Cạnh đầu tiên được nhận quá hiển nhiên: hỏi `total` sau khi nhận.
+      attachPredict(
+        steps,
+        `\`find(${u})\` = ${a}, \`find(${v})\` = ${b}. Nếu nhận cạnh (${u}, ${v}) w = ${w}, ` +
+          '`total` sau bước nhận bằng mấy?',
+        `total = ${total} + ${w} = ${total + w}`,
+        [`total = ${total}, không đổi`, `total = ${w}`, `total = ${total} + ${2 * w} = ${total + 2 * w}`],
+        0,
+        `Khác gốc nên cạnh được nhận và cộng trọng số vào total: ${total} + ${w} = ${total + w}.`,
+      );
+    } else if (i === 3 || i === 5 || i === 6) {
       const keep = `Nhận cạnh (${u}, ${v})`;
       const drop = `Loại cạnh (${u}, ${v})`;
       attachPredict(

@@ -831,7 +831,7 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'lcs-edit-distance': {
     steps: 52,
-    hash: 'd735d993',
+    hash: '98d0c49f',
     answers: ['1', '2', 'Lên ô trên (i--)', "Chéo lên, thêm 'A' vào res"],
   },
   'heap': {
@@ -856,13 +856,13 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'bfs': {
     steps: 34,
-    hash: 'b215a7ae',
-    answers: ['2', '2', '3', '3'],
+    hash: '81f5e4e9',
+    answers: ['2', '2', '[4, 5]', '5'],
   },
   'dfs': {
     steps: 68,
-    hash: '294d9b68',
-    answers: ['Bỏ qua 1 (`continue`)', 'Gọi `dfs(4)`', 'Bỏ qua 2 (`continue`)', 'Gọi `dfs(6)`'],
+    hash: 'f60d58ae',
+    answers: ['Bỏ qua 1 (`continue`)', 'Gọi `dfs(4)`', 'Không: 2 đã thăm nên cạnh bị bỏ qua, không là cạnh cây', 'dfs(1), dfs(2), dfs(4), dfs(6)'],
   },
   'dijkstra': {
     steps: 48,
@@ -876,13 +876,13 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'topological-sort': {
     steps: 43,
-    hash: 'b678e13e',
-    answers: ['2', 'Đẩy 3 vào `queue`', '6 chưa vào `queue`, còn phải chờ', '4'],
+    hash: 'dbc685b7',
+    answers: ['indeg của 3, 4 giảm 1', 'Đẩy 3 vào `queue`', '6 chưa vào `queue`, còn phải chờ', '4'],
   },
   'scc': {
     steps: 46,
-    hash: '02106cdc',
-    answers: ['1', '5', '8 là gốc SCC: bắt đầu lấy khỏi stack', '7 không là gốc: để lại trong stack', '7'],
+    hash: 'bcba18a5',
+    answers: ['1', '5', 'Lấy 1 đỉnh: 8 (dừng khi gặp gốc 8)', '7 không là gốc: để lại trong stack', '7'],
   },
   'bridges-articulation': {
     steps: 31,
@@ -891,13 +891,13 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'mst-kruskal': {
     steps: 32,
-    hash: '0bd14a7c',
-    answers: ['Nhận cạnh (1, 2)', 'Loại cạnh (2, 4)', 'Nhận cạnh (6, 7)'],
+    hash: 'eec2c2f5',
+    answers: ['total = 8 + 4 = 12', 'Loại cạnh (2, 4)', 'Nhận cạnh (6, 7)'],
   },
   'dsu': {
     steps: 80,
-    hash: '9c8867cd',
-    answers: ['Gốc 1 làm cha của 3', '1', '1', 'Trả về false, không gộp gì'],
+    hash: 'c2ce4b70',
+    answers: ['Gốc 1 làm cha của 3', '1', 'Không: nén đường chỉ đổi `par`, không đụng `sz`', 'Trả về false, không gộp gì'],
   },
   'monotonic-queue': {
     steps: 56,
