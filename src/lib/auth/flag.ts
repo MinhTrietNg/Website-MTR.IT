@@ -3,7 +3,8 @@
  *
  * Bật bằng biến môi trường lúc build `VITE_FEATURE_ACCOUNTS=true` (hoặc `1`).
  * Mặc định tắt: khi đó không có route, nút hay chữ nào về tài khoản. Vite thay
- * biến này bằng hằng số lúc build, nên nhánh tắt bị loại khỏi bản phát hành.
+ * biến bằng hằng số lúc build, nhưng chunk nạp lười của hai trang tài khoản
+ * vẫn có thể được tạo ra; chúng không bao giờ được tải khi cờ tắt.
  */
 
 /** Tên biến môi trường điều khiển cờ. */
@@ -63,7 +64,12 @@ export function accountRoutes(
   }));
 }
 
-/** Trạng thái cờ của bản build hiện tại. */
-export const ACCOUNTS_ENABLED: boolean = isAccountsEnabled(
-  import.meta.env as Record<string, unknown>,
-);
+/**
+ * Trạng thái cờ của bản build hiện tại.
+ *
+ * Đọc thẳng `import.meta.env.VITE_FEATURE_ACCOUNTS` (không truyền cả object)
+ * để Vite thay được biến bằng hằng số lúc build.
+ */
+export const ACCOUNTS_ENABLED: boolean = isAccountsEnabled({
+  [ACCOUNTS_FLAG_ENV]: import.meta.env.VITE_FEATURE_ACCOUNTS as unknown,
+});
