@@ -293,6 +293,21 @@ describe('unscheduledNotice', () => {
     );
   });
 
+  it('thêm câu lý do từ dữ liệu ưu tiên: kỳ thi nào gán mức Phải nắm', () => {
+    const n = unscheduledNotice({
+      ...base,
+      highExams: [
+        { title: 'Quy hoạch động', exams: ['HSG lớp 9', 'HSG THPT', 'VOI'] },
+        { title: 'Đồ thị', exams: ['HSG lớp 9'] },
+      ],
+    });
+    expect(n.lines[1]).toContain(
+      ' Theo dữ liệu ưu tiên của từng chủ đề, “Quy hoạch động” ở mức Phải nắm với ' +
+        'HSG lớp 9, HSG THPT và VOI; “Đồ thị” ở mức Phải nắm với HSG lớp 9.',
+    );
+    expect(unscheduledNotice(base).lines[1]).not.toContain('Theo dữ liệu');
+  });
+
   it('vượt trần giờ thì khuyên thêm tuần; không tính giờ thì không nói giờ', () => {
     expect(unscheduledNotice({ ...base, needHours: null }).lines[2]).toBe(
       'Kể cả 40 giờ/tuần cũng chưa xếp đủ chúng; em cần thêm tuần học.',

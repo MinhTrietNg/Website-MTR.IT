@@ -320,6 +320,12 @@ export interface UnscheduledNoticeInput {
   /** Tên các chủ đề Phải nắm chưa xếp được. */
   highTitles: readonly string[];
   /**
+   * Dữ liệu ưu tiên của các chủ đề Phải nắm chưa xếp: tên và các kỳ thi (nhãn,
+   * kỳ thi đang chọn đứng đầu) mà chủ đề được gán mức Phải nắm. Bỏ trống thì
+   * không thêm câu lý do.
+   */
+  highExams?: readonly { title: string; exams: readonly string[] }[];
+  /**
    * Giờ mỗi tuần đủ xếp mọi chủ đề Phải nắm (`hoursToFitHigh`); `null` khi vượt
    * `maxHours`; `undefined` khi không tính (ví dụ đang giảm giờ).
    */
@@ -332,6 +338,23 @@ export interface UnscheduledNotice {
   title: string;
   /** Các câu giải thích, mỗi phần tử một câu. */
   lines: string[];
+}
+
+/** Nối nhãn: "A", "A và B", "A, B và C". */
+const joinLabels = (xs: readonly string[]): string =>
+  xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} và ${xs[xs.length - 1]}`;
+
+/**
+ * Câu lý do lấy từ dữ liệu ưu tiên của chủ đề (kỳ thi nào gán mức Phải nắm),
+ * tối đa 3 chủ đề; có dấu cách ở đầu để nối sau câu trước. Không có dữ liệu thì
+ * trả chuỗi rỗng.
+ */
+function highReason(list: readonly { title: string; exams: readonly string[] }[]): string {
+  const shown = list.filter((t) => t.exams.length > 0).slice(0, 3);
+  if (!shown.length) return '';
+  const parts = shown.map((t) => `“${t.title}” ở mức Phải nắm với ${joinLabels(t.exams)}`);
+  const more = list.length > shown.length ? ' (và các chủ đề còn lại)' : '';
+  return ` Theo dữ liệu ưu tiên của từng chủ đề, ${parts.join('; ')}${more}.`;
 }
 
 /**
@@ -353,7 +376,8 @@ export function unscheduledNotice(i: UnscheduledNoticeInput): UnscheduledNotice 
   lines.push(
     `Trong đó có ${n} chủ đề mức Phải nắm: ${joinTitles(i.highTitles)}. ` +
       `“Phải nắm” là mức ưu tiên cao nhất mà lộ trình gán cho chủ đề với kỳ thi ` +
-      `${i.examLabel}.`,
+      `${i.examLabel}.` +
+      highReason(i.highExams ?? []),
   );
   if (i.needHours === null) {
     lines.push(

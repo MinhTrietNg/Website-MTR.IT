@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listExamIds, loadExam } from '@/content/exams';
 import type { ExamProblem } from '@/content/practice-types';
+import { loadTopicsForExam } from '@/content/topicExtras';
 import {
   EXAM_LABEL,
   HOURS_MAX,
@@ -96,6 +97,38 @@ function useExamRefs(exam: LearnerProfile['exam']): ExamRef[] {
   return refs;
 }
 
+/**
+ * Kỳ thi gán mức Phải nắm cho từng chủ đề (khóa "subjectId/topicId"), theo thứ
+ * tự của `EXAM_LABEL`. Dùng cho câu lý do của cảnh báo chủ đề chưa xếp.
+ */
+function useHighExams(): Map<string, LearnerProfile['exam'][]> {
+  const [map, setMap] = useState(() => new Map<string, LearnerProfile['exam'][]>());
+  useEffect(() => {
+    let alive = true;
+    const exams = Object.keys(EXAM_LABEL) as LearnerProfile['exam'][];
+    Promise.all(exams.map(loadTopicsForExam)).then(
+      (lists) => {
+        if (!alive) return;
+        const next = new Map<string, LearnerProfile['exam'][]>();
+        lists.forEach((list, i) => {
+          for (const t of list) {
+            if (t.priority !== 'high') continue;
+            const key = topicKey(t.subjectId, t.topicId);
+            next.set(key, [...(next.get(key) ?? []), exams[i]]);
+          }
+        });
+        setMap(next);
+      },
+      // Không nạp được thì cảnh báo chỉ thiếu câu lý do.
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return map;
+}
+
 /** Một tuần dạng `<details>`; tuần hiện tại mở sẵn và có nhãn "Tuần này". */
 function WeekDetails({
   week,
@@ -185,6 +218,7 @@ export default function PathSchedule({
   const confirmRef = useRef<HTMLParagraphElement>(null);
   const getDone = useAllProgress();
   const examRefs = useExamRefs(profile.exam);
+  const highExams = useHighExams();
 
   // Bản lưu cũ chưa có ngày bắt đầu: lấy ngày chẩn đoán, không có thì hôm nay.
   useEffect(() => {
@@ -269,6 +303,14 @@ export default function PathSchedule({
           hoursPerWeek: activeHours,
           dropped: sum.dropped,
           highTitles: high.map((d) => topicTitle(d.subjectId, d.topicId)),
+          highExams: high.map((d) => {
+            const list = highExams.get(topicKey(d.subjectId, d.topicId)) ?? [];
+            const exams = [profile.exam, ...list.filter((e) => e !== profile.exam)];
+            return {
+              title: topicTitle(d.subjectId, d.topicId),
+              exams: exams.map((e) => EXAM_LABEL[e]),
+            };
+          }),
           needHours: slowed ? undefined : needHours,
           maxHours: HOURS_MAX,
           examLabel: EXAM_LABEL[profile.exam],
