@@ -1601,10 +1601,6 @@
     display: none;
   }
 }
-/* Điện thoại hẹp: thanh có tới sáu nút (lùi, chạy, tới, dữ liệu của em, đoán trước,
-   tập trung). Sáu nút rộng 44 cùng khe 8 và thanh tua tối thiểu 80 cần khoảng 410px,
-   nhiều hơn bề ngang player nên các nút cuối bị cắt ở mép phải. Thu khe, cho nút hẹp
-   lại (vẫn cao 44 để dễ chạm) và cho thanh tua co thêm để mọi nút nằm trọn trong thanh. */
 /* Màn vừa (768px): sáu nút vuông 40px cùng hai nút có chữ đẩy nút cuối ra ngoài thanh.
    Thu khe và cho thanh tua co tới 48px để mọi nút nằm trọn trong thanh. */
 @container viz (max-width: 760px) {
@@ -1616,6 +1612,10 @@
     min-width: 48px;
   }
 }
+/* Điện thoại hẹp: thanh có tới sáu nút (lùi, chạy, tới, dữ liệu của em, đoán trước,
+   tập trung). Sáu nút rộng 44 cùng khe 8 và thanh tua tối thiểu 80 cần khoảng 410px,
+   nhiều hơn bề ngang player nên các nút cuối bị cắt ở mép phải. Thu khe, cho nút hẹp
+   lại (vẫn cao 44 để dễ chạm) và cho thanh tua co thêm để mọi nút nằm trọn trong thanh. */
 @container viz (max-width: 440px) {
   .viz-controls {
     gap: var(--space-1);
@@ -1640,7 +1640,7 @@
   }
 }
 /* Hẹp hơn nữa (màn 320–360px): thanh tua ở dạng gọn, co tới 24px (vẫn kéo được và
-   vẫn cao 40px để chạm); nút hẹp thêm một nấc. */
+   vẫn cao 40px để chạm); nút giữ bề rộng tối thiểu 40px. */
 @container viz (max-width: 300px) {
   .viz-controls {
     gap: 2px;
@@ -1662,6 +1662,16 @@
   }
   .viz-controls__tools {
     margin-left: auto;
+  }
+}
+/* Màn 320px (dưới khung chuẩn 360px, player rộng khoảng 273px): sáu nút rộng 40px
+   cùng thanh tua không còn vừa thanh, nên riêng ở đây nút hẹp còn 36px (vẫn cao 44px). */
+@container viz (max-width: 280px) {
+  .viz-controls .viz-btn {
+    min-width: 36px;
+  }
+  .viz-controls .viz-btn--icon {
+    width: 36px;
   }
 }
 
