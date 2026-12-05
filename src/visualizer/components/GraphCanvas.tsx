@@ -196,17 +196,24 @@ export function canvasLayout(graph: VizGraph, allBadges: Record<string, number>,
       [n.x - w / 2, n.y + d], // dưới
       [n.x + d * 0.55, n.y + d * 0.35], // dưới-phải
       [n.x - d * 0.55 - w, n.y + d * 0.35], // dưới-trái
+      // Dưới, hàng thứ hai: nhãn của các lá kề nhau rộng hơn khoảng cách lá thì xếp
+      // so le hai hàng thay vì đè lên nhau (cây phân đoạn ở màn hẹp).
+      [n.x - w / 2, n.y + d + h + 0.6],
     ];
+    const STAGGER = cands.length - 1;
     let best: Box | null = null;
     let bestScore = Infinity;
     cands.forEach(([x, y], k) => {
+      // Hàng so le chỉ dùng khi mọi chỗ khác đều đè nhãn hoặc đỉnh.
+      if (k === STAGGER && bestScore < 5) return;
       const box = { x, y, w, h };
       let score = k * 0.05;
       score += nodeHit(box) * 5;
       for (const p of placed) score += overlap(box, p) * 8;
       for (const p of badgeBoxes.values()) score += overlap(box, p) * 8;
       score += edgeHits(box, geoms) * 0.6;
-      if (x < minX || x + w > maxX || y < minY || y + h > maxY) score += 50;
+      const yMax = k === STAGGER ? maxY + 2 * h : maxY;
+      if (x < minX || x + w > maxX || y < minY || y + h > yMax) score += 50;
       if (score < bestScore) {
         bestScore = score;
         best = box;
