@@ -1,0 +1,67 @@
+/* Trang văn bản (chính sách dữ liệu, điều khoản, dành cho phụ huynh). */
+.legal-page {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-7);
+}
+
+.legal-prose {
+  color: var(--text);
+  font-size: var(--fs-base);
+  line-height: var(--lh-prose);
+  overflow-wrap: anywhere;
+}
+
+.legal-prose h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.legal-prose h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+}
+
+.legal-prose h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--fs-base);
+  line-height: var(--lh-tight);
+}
+
+.legal-prose :is(h1, h2, h3) {
+  scroll-margin-top: calc(var(--hit-min) + var(--space-6));
+  outline: none;
+}
+
+.legal-prose p,
+.legal-prose ul,
+.legal-prose ol {
+  margin: 0 0 var(--space-4);
+}
+
+.legal-prose ul,
+.legal-prose ol {
+  padding-left: var(--space-5);
+}
+
+.legal-prose li + li {
+  margin-top: var(--space-2);
+}
+
+.legal-prose code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.legal-prose a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.legal-prose a:hover {
+  color: var(--accent-hover);
+}

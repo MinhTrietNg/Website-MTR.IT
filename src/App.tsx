@@ -14,6 +14,7 @@ const ExamProblemPage = lazy(() => import('./pages/ExamProblemPage'));
 const PlaybookPage = lazy(() => import('./pages/PlaybookPage'));
 const PlaybookPatternPage = lazy(() => import('./pages/PlaybookPatternPage'));
 const PathPage = lazy(() => import('./pages/PathPage'));
+const LegalPage = lazy(() => import('./pages/legal/LegalPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Trang tài khoản chỉ được đăng ký khi bật cờ `VITE_FEATURE_ACCOUNTS`.
@@ -39,6 +40,9 @@ export default function App() {
           <Route path="/so-tay" element={<PlaybookPage />} />
           <Route path="/so-tay/:patternId" element={<PlaybookPatternPage />} />
           <Route path="/lo-trinh" element={<PathPage />} />
+          <Route path="/chinh-sach-du-lieu" element={<LegalPage doc="chinh-sach-du-lieu" />} />
+          <Route path="/dieu-khoan" element={<LegalPage doc="dieu-khoan" />} />
+          <Route path="/phu-huynh" element={<LegalPage doc="phu-huynh" />} />
           {ACCOUNT_ROUTES.map(({ path, page }) => {
             const Page = ACCOUNT_PAGES[page];
             return <Route key={path} path={path} element={<Page />} />;
