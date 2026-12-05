@@ -58,7 +58,7 @@
       "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_exchange"
     }
   ],
-  "verification": "chua-kiem",
+  "verification": "doi-chieu-trau",
   "prerequisites": [
     "complexity",
     "brute-force",
