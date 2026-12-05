@@ -4,6 +4,9 @@ import { loadProblems } from '@/content';
 import Button from '@/components/ui/Button';
 import SubjectGrid from '@/components/home/SubjectGrid';
 import ExamPaths from '@/components/home/ExamPaths';
+import CountUp from '@/components/home/CountUp';
+import { useHeroDrift } from '@/components/home/useHeroDrift';
+import { Reveal } from '@/components/ui/Reveal';
 import { heroCounts } from '@/components/home/heroCounts';
 import HeroScene from '@/three/HeroScene';
 import { ROADMAP_ANCHOR, scrollToId, useGoToRoadmap, type ScrollState } from '@/lib/navigation';
@@ -45,6 +48,7 @@ export default function HomePage() {
   // Số liệu đếm từ nội dung: chuyên đề đang mở, chủ đề, chủ đề có mô phỏng.
   const counts = useMemo(heroCounts, []);
   const problems = useProblemCount(counts.ids);
+  const driftRef = useHeroDrift<HTMLDivElement>();
 
   const stats = [
     { value: counts.subjects, label: 'chuyên đề' },
@@ -108,18 +112,20 @@ export default function HomePage() {
               Bài gần nhất: <span>{resume.title}</span>
             </p>
           )}
-          <dl className="home-stats">
+          <Reveal as="dl" className="home-stats">
             {stats.map((s) => (
-              <div key={s.label}>
+              <div key={s.label} className={s.label === 'mô phỏng' ? 'is-key' : undefined}>
                 <dt>{s.label}</dt>
-                <dd>{s.value ?? '–'}</dd>
+                <dd>
+                  <CountUp value={s.value} />
+                </dd>
               </div>
             ))}
-          </dl>
+          </Reveal>
         </div>
 
-        <figure className="home-hero-figure">
-          <div className="home-hero-visual">
+        <Reveal as="figure" delay={1} className="home-hero-figure">
+          <div className="home-hero-visual" ref={driftRef}>
             <HeroScene />
           </div>
           <figcaption className="home-hero-caption">
@@ -136,7 +142,7 @@ export default function HomePage() {
               xám: chưa tới
             </span>
           </figcaption>
-        </figure>
+        </Reveal>
       </section>
 
       <section
@@ -145,24 +151,30 @@ export default function HomePage() {
         aria-labelledby="home-subjects-title"
         tabIndex={-1}
       >
-        <h2 id="home-subjects-title" className="home-h2">
-          Chuyên đề
-        </h2>
-        <p className="home-sub">
-          Đi từ nền tảng tới nâng cao; mỗi chuyên đề có lý thuyết, mô phỏng và bài tập.
-        </p>
+        <Reveal>
+          <p className="home-kicker">Học theo chuyên đề</p>
+          <h2 id="home-subjects-title" className="home-h2">
+            Chuyên đề
+          </h2>
+          <p className="home-sub">
+            Đi từ nền tảng tới nâng cao; mỗi chuyên đề có lý thuyết, mô phỏng và bài tập.
+          </p>
+        </Reveal>
         <SubjectGrid />
       </section>
 
       <section className="container home-block" aria-labelledby="home-exam-title">
         <div className="home-road">
-          <h2 id="home-exam-title" className="home-h2">
-            Lộ trình theo kỳ thi
-          </h2>
-          <p className="home-sub home-sub--tight">
-            Mỗi lộ trình xếp sẵn thứ tự chuyên đề cho kỳ thi đã chọn. Tiến độ được lưu
-            ngay trên máy.
-          </p>
+          <Reveal className="home-road-head">
+            <p className="home-kicker">Theo kỳ thi</p>
+            <h2 id="home-exam-title" className="home-h2">
+              Lộ trình theo kỳ thi
+            </h2>
+            <p className="home-sub home-sub--tight">
+              Mỗi lộ trình xếp sẵn thứ tự chuyên đề cho kỳ thi đã chọn. Tiến độ được lưu
+              ngay trên máy.
+            </p>
+          </Reveal>
           <ExamPaths />
         </div>
       </section>

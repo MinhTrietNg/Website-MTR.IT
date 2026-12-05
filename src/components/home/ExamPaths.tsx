@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { ExamKind } from '@/content/practice-types';
 import { useTopicsForExam } from '@/content/topicExtras';
+import { Reveal } from '@/components/ui/Reveal';
 import './ExamPaths.css';
 
 export interface ExamInfo {
@@ -37,8 +38,12 @@ export function findExam(id: string | undefined): ExamInfo | undefined {
 function ExamPathItem({ exam, no }: { exam: ExamInfo; no: number }) {
   const topics = useTopicsForExam(exam.id);
   return (
-    <li className="exam-path">
-      <Link to={`/ky-thi/${exam.id}`} className="exam-path__card">
+    <Reveal as="li" className="exam-path" delay={((no - 1) % 4) as 0 | 1 | 2 | 3}>
+      <Link
+        to={`/ky-thi/${exam.id}`}
+        className="exam-path__card"
+        aria-label={`Xem lộ trình ${exam.name}`}
+      >
         <span className="exam-path__no" aria-hidden="true">
           {String(no).padStart(2, '0')}
         </span>
@@ -47,14 +52,11 @@ function ExamPathItem({ exam, no }: { exam: ExamInfo; no: number }) {
           {exam.desc}{' '}
           {topics && topics.length > 0 && <span>{topics.length} chủ đề.</span>}
         </p>
-        <span className="exam-path__go">
-          Xem lộ trình
-          <span className="exam-path__arrow" aria-hidden="true">
-            →
-          </span>
+        <span className="exam-path__arrow" aria-hidden="true">
+          ↗
         </span>
       </Link>
-    </li>
+    </Reveal>
   );
 }
 

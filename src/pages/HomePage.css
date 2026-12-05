@@ -322,3 +322,59 @@
   }
 
 }
+
+/* Số đếm lên: chữ số cùng bề rộng để hàng số liệu không rung khi đếm. */
+.home-stats .count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Khung đồ thị trôi theo cuộn: báo trước cho trình duyệt chỉ đổi transform. */
+.home-hero-visual {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-visual {
+    will-change: auto;
+    transform: none !important;
+  }
+}
+
+/* Vòng hai: tiêu đề hero lớn hơn, co giãn theo bề ngang. */
+.home-title {
+  font-size: clamp(3rem, 6vw, 4.5rem);
+}
+
+.home-stats > div {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.home-stats > div.is-key {
+  border-top: 2px solid var(--accent);
+}
+
+/* Nhãn nhỏ màu nhấn phía trên mỗi H2, giống trang Kho đề. */
+.home-kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Khối lộ trình: tiêu đề bên trái, ba hàng gọn bên phải. */
+.home-road {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .home-road {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
