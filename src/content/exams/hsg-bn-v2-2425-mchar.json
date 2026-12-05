@@ -166,7 +166,7 @@
       "targetComplexity": "O(N \\cdot H)",
       "ladder": {
         "hints": [
-          "Với $N = 50000$, lời giải trước tốn cỡ $2{,}5 \\cdot 10^9$ phép nên không kịp. Nhưng độ cao chỉ nhận tối đa 1000 giá trị. Điều đó nói gì về các cây đã xét mà cùng độ cao?",
+          "Với $N = 50000$, lời giải trước phải xét cỡ $1{,}25 \\cdot 10^9$ cặp nên không kịp. Nhưng độ cao chỉ nhận tối đa 1000 giá trị. Điều đó nói gì về các cây đã xét mà cùng độ cao?",
           "Với mọi cây đứng sau, hai cây cùng độ cao và cùng trạng thái chỉ khác nhau ở độ dài dãy kết thúc tại chúng. Em chỉ cần lưu gì cho mỗi độ cao và mỗi trạng thái? Khi xét cây mới thì cần duyệt những gì?",
           "Nhìn lại công thức của st2: `D1[i]` lấy max của `A[j]` (khi `A[j] >= 2`) và `D1[j]` với cùng một điều kiện $h_j > h_i$. Hai trạng thái luôn được hỏi cùng nhau như vậy thì nên lưu riêng hay gộp vào một mảng? Làm tương tự cho `U2[i]` và `D2[i]`."
         ],
