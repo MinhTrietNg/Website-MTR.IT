@@ -290,7 +290,25 @@ a.topic-bar-nav__btn:hover {
   max-width: var(--topic-prose-w);
 }
 
+/*
+ * Cột phụ cao bằng cột nội dung (stretch) để phần dính bên trong có chỗ trượt.
+ * Mô hình 3D / hướng dẫn cuộn đi theo trang; chỉ tiến độ và mục lục dính, tổng
+ * chiều cao vừa khung nhìn 800px nên không còn cuộn lồng bên trong cột phụ.
+ */
 .topic-overview__aside {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.topic-overview__aside > *,
+.topic-overview__pin > * {
+  flex: none;
+}
+
+.topic-overview__pin {
   position: sticky;
   top: calc(var(--header-h) + var(--topic-bar-h) + var(--space-4));
   display: flex;
@@ -300,18 +318,15 @@ a.topic-bar-nav__btn:hover {
   /* Khung nhìn trừ header, thanh tab, khe trên (đã tính trong top) và khe dưới */
   max-height: calc(100vh - var(--header-h) - var(--topic-bar-h) - 2 * var(--space-4));
   max-height: calc(100svh - var(--header-h) - var(--topic-bar-h) - 2 * var(--space-4));
-  /* Cột phụ không cao quá khung nhìn; thiếu chỗ thì cả cột cuộn một lần, không cuộn lồng */
+  /* Chỉ khi khung nhìn rất thấp mới cần cuộn, và cuộn một lần cho cả khối */
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
 
-.topic-overview__aside > * {
+.topic-overview__pin .topic-toc {
   flex: none;
-}
-
-.topic-overview__aside .topic-toc {
-  flex: none;
+  max-height: none;
   overflow: visible;
 }
 
@@ -323,9 +338,13 @@ a.topic-bar-nav__btn:hover {
 
   /* 3D lên đầu tab, không dính */
   .topic-overview__aside {
-    position: static;
     order: -1;
+  }
+
+  .topic-overview__pin {
+    position: static;
     max-height: none;
+    overflow: visible;
   }
 }
 
@@ -475,6 +494,15 @@ a.topic-bar-nav__btn:hover {
 
 .topic-refs li::marker {
   color: var(--text-faint);
+}
+
+/*
+ * Liên kết nằm trong dòng chữ (cao ~19px): đệm dọc trên phần tử inline nới vùng bấm
+ * lên >= 40px mà không đổi chiều cao dòng, nên bố cục không xô lệch.
+ */
+.topic-refs a,
+.topic-complexity-note a {
+  padding-block: 11px;
 }
 
 .topic-refs a {
@@ -727,14 +755,3 @@ a.topic-bar-nav__btn:hover {
   color: var(--text-muted);
 }
 
-/*
- * Cột phụ thấp hơn nội dung của nó trên màn hình 800px: đưa mục lục lên ngay sau
- * thẻ tiến độ để luôn thấy, mô hình minh họa xuống cuối (phần cuộn tới mới thấy).
- */
-.topic-overview__aside > .topic-toc {
-  order: 1;
-}
-
-.topic-overview__aside > :not(.topic-progress):not(.topic-toc) {
-  order: 2;
-}
