@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /**
  * Sau khi build: ghi BUILD_ID (hash danh sách file) và danh sách asset cần
@@ -50,6 +50,45 @@ function katexWoff2Only(): Plugin {
   };
 }
 
+/** Mã module thay cho trang tài khoản khi cờ tắt. */
+const ACCOUNT_PAGE_OFF_ID = '\0mtr-account-page-off';
+
+/** Đường dẫn file của hai trang chỉ dùng khi bật cờ tài khoản. */
+const ACCOUNT_PAGE_FILE = /[\\/]src[\\/]pages[\\/](LoginPage|ProfilePage)\.tsx$/;
+
+/**
+ * Đọc cờ `VITE_FEATURE_ACCOUNTS` giống `isAccountsEnabled` trong
+ * `src/lib/auth/flag.ts` (file đó dùng `import.meta.env` nên không nạp được ở đây).
+ */
+function accountsFlagOn(mode: string): boolean {
+  const raw = loadEnv(mode, process.cwd(), 'VITE_').VITE_FEATURE_ACCOUNTS ?? '';
+  const value = raw.trim().toLowerCase();
+  return value === 'true' || value === '1';
+}
+
+/**
+ * Khi cờ tài khoản tắt, thay `LoginPage` và `ProfilePage` bằng một module rỗng
+ * để bản build không sinh chunk của hai trang (và service worker không nạp
+ * trước chúng). `App` vẫn giữ lời gọi `import()` nhưng không bao giờ gọi tới.
+ */
+function accountPagesOff(enabled: boolean): Plugin {
+  return {
+    name: 'mtr-account-pages-off',
+    apply: 'build',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (enabled || !/(LoginPage|ProfilePage)(\.tsx)?$/.test(source)) return null;
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+      if (!resolved || !ACCOUNT_PAGE_FILE.test(resolved.id)) return null;
+      return ACCOUNT_PAGE_OFF_ID;
+    },
+    load(id) {
+      if (id !== ACCOUNT_PAGE_OFF_ID) return null;
+      return 'export default function AccountPageOff() { return null; }';
+    },
+  };
+}
+
 /** Gom thư viện lớn thành chunk riêng để cache lâu dài giữa các lần phát hành. */
 function vendorChunk(id: string): string | undefined {
   if (!id.includes('node_modules')) return undefined;
@@ -65,9 +104,14 @@ function vendorChunk(id: string): string | undefined {
 
 // base './' + HashRouter: bản build chạy được ở mọi đường dẫn con
 // (GitHub Pages, Cloudflare Pages, mở từ server offline) mà không cần rewrite.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [katexWoff2Only(), react(), serviceWorkerManifest()],
+  plugins: [
+    accountPagesOff(accountsFlagOn(mode)),
+    katexWoff2Only(),
+    react(),
+    serviceWorkerManifest(),
+  ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -85,4 +129,4 @@ export default defineConfig({
     },
   },
   preview: { host: '127.0.0.1', port: 4173 },
-});
+}));
