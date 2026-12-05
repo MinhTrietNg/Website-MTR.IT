@@ -58,7 +58,7 @@
       "url": "https://oj.vnoi.info/problem/hsg_hue_v2_2324_climbing"
     }
   ],
-  "verification": "chua-kiem",
+  "verification": "doi-chieu-trau",
   "prerequisites": [
     "complexity",
     "brute-force",
