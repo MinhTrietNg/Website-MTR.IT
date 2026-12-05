@@ -52,16 +52,16 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; code: string }
   'hello-cpp': { steps: 12, hash: '25d4e536', code: '84948a8d' },
   'variables-io': { steps: 17, hash: 'bfa2cc0e', code: '8436e724' },
   'operators-expressions': { steps: 18, hash: 'fd3a1312', code: 'ed3cdeef' },
-  'conditionals': { steps: 18, hash: 'ff219927', code: 'da480415' },
+  'conditionals': { steps: 18, hash: '9e8ffbde', code: 'da480415' },
   'loops': { steps: 28, hash: '494bc5b8', code: '3f175c09' },
-  'loop-patterns': { steps: 24, hash: 'cea844a7', code: '15d6d573' },
+  'loop-patterns': { steps: 24, hash: 'ebf5e9b9', code: '15d6d573' },
   'functions': { steps: 25, hash: '15e1797f', code: '6b82380f' },
   'recursion': { steps: 48, hash: '4e7a8b77', code: 'd4325159' },
   'backtracking': { steps: 66, hash: '0dfe8155', code: '2bfa000c' },
   'strings-basic': { steps: 24, hash: '4dfdd469', code: 'ad4c66d2' },
   'suffix-array': { steps: 36, hash: 'dd68f325', code: '4e061e71' },
   'convex-hull': { steps: 43, hash: '19700c6f', code: '89da878e' },
-  'convex-hull-trick': { steps: 42, hash: '5f7124e6', code: '65644021' },
+  'convex-hull-trick': { steps: 42, hash: '2a4aabc8', code: '65644021' },
 };
 
 /** Bộ sinh số giả ngẫu nhiên có seed (mulberry32). */
