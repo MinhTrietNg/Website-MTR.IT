@@ -2,7 +2,7 @@
 
 *Bản nháp, chưa rà pháp lý*
 
-Trang này viết cho bố mẹ và người giám hộ của các bạn học sinh dùng MTR.IT. Mục đích là giúp bạn biết con đang dùng gì, dữ liệu của con nằm ở đâu và bạn có thể làm gì. Học sinh lớp 8 đến 12 cũng có thể đọc cùng. Trang chia hai phần: hiện trạng và dự kiến khi có tài khoản.
+Trang này viết cho bố mẹ và người giám hộ của các bạn học sinh dùng MTR.IT. Mục đích là giúp bạn biết dữ liệu của con nằm ở đâu và bạn có thể làm gì. Học sinh lớp 8 đến 12 cũng có thể đọc cùng. Trang chia hai phần: hiện trạng và dự kiến khi có tài khoản.
 
 ## MTR.IT là gì?
 
@@ -12,29 +12,37 @@ MTR.IT là trang web học lập trình thi đấu cho học sinh THCS và THPT.
 
 ### Con bạn không phải tạo tài khoản
 
-Hiện nay trang không yêu cầu đăng nhập. Trang không hỏi họ tên, email, số điện thoại, trường lớp hay ngày sinh.
+Hiện nay trang không yêu cầu đăng nhập. Trang không hỏi họ tên, email, số điện thoại hay ngày sinh. Trang chỉ hỏi con đang học lớp mấy (lớp 6 đến lớp 12) để gợi ý lộ trình học.
 
 ### Dữ liệu nào được lưu và ở đâu?
 
-Trang ghi nhớ tiến độ học, sổ lỗi (những câu con làm sai), lịch ôn và handle Codeforces nếu con tự nhập. Tất cả được lưu trong trình duyệt trên thiết bị con đang dùng. Dữ liệu này không được gửi về máy chủ riêng của dự án.
+Trang ghi nhớ:
+
+- Tiến độ học, kết quả các bài kiểm và bài đã giải.
+- Sổ lỗi (những câu con làm sai) và lịch ôn.
+- Hồ sơ lộ trình: kỳ thi mục tiêu, lớp đang học, số tuần và số giờ học mỗi tuần, tốc độ học, chủ đề đã vững, và kết quả bài chẩn đoán nếu con làm.
+- Phiếu ước lượng khi con làm đề trong kho đề.
+- Handle Codeforces, nếu con tự nhập.
+- Hai thiết lập giao diện: chế độ sáng hoặc tối, bật hoặc tắt chế độ đoán trước.
+
+Tất cả được lưu trong trình duyệt trên thiết bị con đang dùng. Dữ liệu này không được gửi về máy chủ riêng của dự án.
 
 Vì vậy:
 
 - Dự án không xem được tiến độ của con bạn.
-- Người dùng chung thiết bị và chung trình duyệt có thể xem được. Nếu máy dùng chung cả nhà, tiến độ của các con có thể lẫn vào nhau.
+- Người dùng chung thiết bị và chung trình duyệt có thể xem được.
 - Đổi máy hoặc xóa dữ liệu trình duyệt thì tiến độ mất.
 
 ### Codeforces
 
-Nếu con nhập handle Codeforces, trình duyệt sẽ hỏi thẳng dịch vụ công khai của Codeforces để lấy thông tin. Codeforces là bên độc lập. Bạn có thể xem chính sách của họ nếu muốn biết thêm.
+Nếu con nhập handle Codeforces, trình duyệt sẽ hỏi thẳng dịch vụ công khai của Codeforces để lấy thông tin. Codeforces là bên độc lập.
 
 ### Bạn xem, xuất, xóa dữ liệu của con thế nào?
 
 - Xem: mở trang trên thiết bị của con, tiến độ hiện ngay trong trang.
-- Xuất: [chủ dự án xác nhận cách xuất hiện có].
+- Xuất: trên thiết bị của con, vào trang "Tiến độ của tôi" (đường dẫn `/tien-do`), kéo xuống mục "Sao lưu" và bấm "Tải bản sao lưu". Bạn nhận một tệp .json. Để nạp lại, bấm "Khôi phục từ tệp"; dữ liệu được gộp với dữ liệu đang có.
+- Tệp sao lưu hiện gồm tiến độ chủ đề, kết quả bài kiểm, sổ lỗi, lịch ôn và bài đã giải. Tệp chưa gồm hồ sơ lộ trình, handle Codeforces, phiếu làm đề và hai thiết lập giao diện.
 - Xóa: vào cài đặt trình duyệt, xóa dữ liệu của trang web này. Xóa xong tiến độ về trống và không khôi phục được, trừ khi con đã xuất bản sao trước đó.
-
-Chi tiết hơn nằm ở văn bản "Chính sách dữ liệu".
 
 ## Dự kiến khi có tài khoản
 
@@ -63,9 +71,7 @@ Cách chứng minh bạn là phụ huynh khi gửi đề nghị, thời gian x�
 ## Gợi ý khi con dùng trang
 
 - Nếu dùng máy chung, hãy cho mỗi người một hồ sơ trình duyệt riêng.
-- Nhắc con không nhập thông tin cá nhân vào những chỗ nhập tự do.
 - Khi có tài khoản, nhắc con chọn biệt danh không lộ tên thật, trường hay lớp.
-- Cần xóa dữ liệu thì xuất bản sao trước.
 
 ## Liên hệ
 
@@ -74,9 +80,8 @@ Cách chứng minh bạn là phụ huynh khi gửi đề nghị, thời gian x�
 ## Câu hỏi cần chủ dự án quyết
 
 1. Trang có thật sự không có quảng cáo, nhắn tin và nội dung do người dùng đăng không? Câu ở đầu văn bản viết theo đó.
-2. Cách xuất dữ liệu hiện có là gì?
+2. Tệp sao lưu hiện chưa gồm hồ sơ lộ trình, handle Codeforces, phiếu làm đề và hai thiết lập giao diện. Có bổ sung vào tệp không, hay giữ nguyên và ghi rõ như trên?
 3. Mốc tuổi cần phụ huynh đồng ý là 16 hay khác? Xác nhận bằng cách nào (email, mã, hình thức khác)?
 4. Phụ huynh có cần một tài khoản riêng, hay chỉ gửi yêu cầu qua kênh liên hệ?
 5. Bao lâu thì dự án trả lời một yêu cầu xuất hoặc xóa dữ liệu?
-6. Có cho nhóm tuổi hiển thị công khai trong hồ sơ không, hay chỉ dùng nội bộ?
-7. Kênh liên hệ dành cho phụ huynh là gì?
+6. Kênh liên hệ dành cho phụ huynh là gì?

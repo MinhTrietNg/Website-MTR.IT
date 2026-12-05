@@ -37,7 +37,7 @@ Trang có gọi API công khai của Codeforces khi bạn dùng tính năng hand
 
 ## 5. Dữ liệu của bạn
 
-Hiện nay tiến độ, sổ lỗi, lịch ôn và handle được lưu trong trình duyệt của bạn. Xem chi tiết ở văn bản "Chính sách dữ liệu". Vì dữ liệu nằm trên máy bạn, hãy tự xuất và giữ bản dự phòng nếu bạn thấy quan trọng. Xóa dữ liệu trình duyệt sẽ làm mất tiến độ.
+Hiện nay tiến độ, sổ lỗi, lịch ôn, hồ sơ lộ trình (có lớp đang học và kết quả bài chẩn đoán), handle và thiết lập giao diện được lưu trong trình duyệt của bạn. Xem chi tiết ở văn bản "Chính sách dữ liệu". Vì dữ liệu nằm trên máy bạn, hãy tự xuất và giữ bản dự phòng nếu bạn thấy quan trọng: vào trang "Tiến độ của tôi" (`/tien-do`), mục "Sao lưu", bấm "Tải bản sao lưu". Tệp sao lưu chưa gồm hồ sơ lộ trình, handle, phiếu làm đề và thiết lập giao diện. Xóa dữ liệu trình duyệt sẽ làm mất tiến độ.
 
 ## 6. Giới hạn trách nhiệm
 
@@ -45,7 +45,7 @@ Trang được cung cấp miễn phí, theo tình trạng hiện có. Dự án k
 
 ## 7. Thay đổi và chấm dứt
 
-Dự án có thể sửa điều khoản hoặc đổi tính năng. Thay đổi quan trọng sẽ được báo trên trang. Cách báo và thời gian báo trước: [cần rà pháp lý]. Nếu bạn không đồng ý với điều khoản mới, bạn có thể ngừng dùng trang bất cứ lúc nào.
+Dự án có thể sửa điều khoản hoặc đổi tính năng. Thay đổi quan trọng sẽ được báo trên trang. Cách báo và thời gian báo trước: [cần rà pháp lý].
 
 ## 8. Dự kiến khi có tài khoản
 
