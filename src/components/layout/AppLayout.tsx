@@ -1,5 +1,6 @@
-import { useMemo, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { ACCOUNTS_ENABLED } from '@/lib/auth/flag';
 import { useGoToRoadmap } from '@/lib/navigation';
 import { useResumeTarget } from '@/lib/resume';
 import { useScrollManager } from '@/lib/scroll';
@@ -7,6 +8,10 @@ import { orderedSubjects } from '@/lib/taxonomy';
 import SubjectMenu from './SubjectMenu';
 import ThemeToggle from './ThemeToggle';
 import './AppLayout.css';
+
+// Nạp lười và chỉ khi bật cờ: bản build tắt cờ không hiện cũng không tải mã
+// tài khoản.
+const AccountLink = ACCOUNTS_ENABLED ? lazy(() => import('@/lib/auth/AccountLink')) : null;
 
 function PlayIcon() {
   return (
@@ -80,6 +85,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </nav>
 
           <ThemeToggle />
+
+          {AccountLink && (
+            <Suspense fallback={null}>
+              <AccountLink />
+            </Suspense>
+          )}
 
           {resume && (
             <Link

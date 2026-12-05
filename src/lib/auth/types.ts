@@ -10,10 +10,10 @@ export type AgeGroup = 'duoi-12' | '12-15' | '16-18' | 'tren-18';
 
 /** Thứ tự hiển thị và nhãn tiếng Việt của từng nhóm tuổi. */
 export const AGE_GROUPS: readonly { id: AgeGroup; label: string }[] = [
-  { id: 'duoi-12', label: 'Dưới 12 tuổi' },
-  { id: '12-15', label: 'Từ 12 đến 15 tuổi' },
-  { id: '16-18', label: 'Từ 16 đến 18 tuổi' },
-  { id: 'tren-18', label: 'Trên 18 tuổi' },
+  { id: 'duoi-12', label: 'Dưới 12 tuổi (tiểu học)' },
+  { id: '12-15', label: 'Từ 12 đến 15 tuổi (lớp 6 đến lớp 9)' },
+  { id: '16-18', label: 'Từ 16 đến 18 tuổi (lớp 10 đến lớp 12)' },
+  { id: 'tren-18', label: 'Trên 18 tuổi (đã học xong lớp 12)' },
 ];
 
 /** Phiên đăng nhập hiện tại. */
