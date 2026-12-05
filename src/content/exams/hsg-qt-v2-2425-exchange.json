@@ -1,0 +1,244 @@
+{
+  "id": "hsg-qt-v2-2425-exchange",
+  "title": "Đổi tem",
+  "contest": {
+    "kind": "hsg12",
+    "region": "Quảng Trị",
+    "year": 2025
+  },
+  "source": {
+    "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_exchange",
+    "license": "viet-lai"
+  },
+  "statement": [
+    {
+      "type": "p",
+      "text": "Lan sưu tầm tem. Bộ sưu tập có $N$ con tem, con thứ $i$ có giá trị $C_i$ là một số nguyên không âm. Hai con tem cùng giá trị thì thuộc cùng một **loại**. Một người chơi tem chịu nhượng lại con tem quý mà Lan đang thèm, nhưng chỉ nhận đổi bằng tem của Lan, miễn là tổng giá trị các con tem Lan đưa ra không nhỏ hơn $P$."
+    },
+    {
+      "type": "p",
+      "text": "Lan không muốn bộ sưu tập nghèo đi, nên chọn cách đổi theo hai tiêu chí, lần lượt. Tiêu chí (1): sau khi đổi, số loại tem mà Lan còn giữ ít nhất một con phải **nhiều nhất** có thể. Tiêu chí (2): trong các cách đạt (1), tổng giá trị $S$ của các con tem đưa ra phải nhỏ nhất. Tem giá trị 0 vẫn là một loại, và tính vào số loại nếu Lan còn giữ con nào."
+    },
+    {
+      "type": "p",
+      "text": "Hãy chỉ ra một cách đổi như vậy. Có thể có nhiều cách tối ưu; đề gốc nêu một ví dụ có hai cách và cho biết cả hai đều được, nên code mẫu in một cách bất kỳ. Nếu chỉ đúng số loại $D$ thì test đó được 20% số điểm."
+    },
+    {
+      "type": "p",
+      "text": "Đề gốc đọc dữ liệu từ file `EXCHANGE.INP` và ghi ra `EXCHANGE.OUT`; các code mẫu trong bài đọc từ bàn phím và in ra màn hình cho gọn. Bài chưa nộp thử nên chưa biết trang chấm ở link nộp có nhận cách đọc từ bàn phím hay không. Nếu nộp code mẫu mà sai ngay từ test đầu, hãy thêm hai dòng `freopen(\"EXCHANGE.INP\", \"r\", stdin);` và `freopen(\"EXCHANGE.OUT\", \"w\", stdout);` vào đầu hàm `main` rồi nộp lại."
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Input:** dòng đầu chứa hai số nguyên $N$ và $P$. Dòng thứ hai chứa $N$ số nguyên không âm $C_1, \\ldots, C_N$.",
+        "**Output:** dòng đầu chứa hai số $D$ và $S$: số loại tem còn lại và tổng giá trị các tem đưa ra. Dòng thứ hai liệt kê giá trị của các tem đưa ra, theo thứ tự không giảm.",
+        "**Ràng buộc:** $1 \\le N, P \\le 6 \\cdot 10^4$; $P \\le C_1 + \\ldots + C_N \\le 2P$."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 1:** với $N = 6$, $P = 14$ và các tem $3, 3, 6, 1, 0, 8$, in `3 14` rồi dòng `3 3 8`. Tổng toàn bộ là 21, nên phần giữ lại có tổng không quá $21 - 14 = 7$. Tem 0 giữ lại không tốn gì. Ba loại khác 0 nhỏ nhất là 1, 3, 6 đã có tổng 10, vượt 7, nên chỉ giữ được hai loại khác 0. Giữ ba con $3, 3, 1$ và con 0 thì còn các loại $0, 1, 3$, tức $D = 3$, và đưa đi $6 + 8 = 14$. Cách giữ $6, 1, 0$ rồi đưa đi $3, 3, 8$ cũng tối ưu."
+    },
+    {
+      "type": "p",
+      "text": "**Ví dụ 2:** với $N = 6$, $P = 13$ và các tem $7, 7, 3, 2, 1, 5$, in `4 14` rồi dòng `7 7`. Phần giữ lại có tổng không quá $25 - 13 = 12$. Giữ $1, 2, 3, 5$ (tổng 11) thì còn bốn loại, nhưng không thêm được con nào mà tổng vẫn không quá 12, nên phải đưa đi hai con 7, tổng 14, lớn hơn $P$ một chút. Tổng đưa đi không nhất thiết đúng bằng $P$."
+    },
+    {
+      "type": "p",
+      "text": "Nếu cách duy nhất là đưa đi hết các loại (chẳng hạn chỉ có một con tem và $P$ đúng bằng giá trị của nó) thì $D = 0$. Đề gốc ghi $D$ là số dương, nhưng ràng buộc không loại trừ trường hợp này; code mẫu in 0."
+    }
+  ],
+  "limits": {
+    "timeMs": 500,
+    "memoryMb": 512
+  },
+  "submit": [
+    {
+      "oj": "VNOJ",
+      "url": "https://oj.vnoi.info/problem/hsg_qt_v2_2425_exchange"
+    }
+  ],
+  "verification": "chua-kiem",
+  "prerequisites": [
+    "complexity",
+    "brute-force",
+    "dp-intro",
+    "knapsack"
+  ],
+  "subtasks": [
+    {
+      "id": "st1",
+      "points": 20,
+      "constraints": "$N \\le 20$",
+      "targetComplexity": "O(2^N \\cdot N)",
+      "ladder": {
+        "hints": [
+          "Có $2^N$ cách chọn tập tem đưa đi; với $N \\le 20$ đó chỉ khoảng một triệu. Hãy duyệt hết bằng bitmask.",
+          "Với mỗi tập cần biết hai thứ: tổng đưa đi, và số loại tem còn lại. Làm sao đếm số loại còn lại mà không so từng cặp tem?",
+          "Hai tiêu chí của đề không ngang hàng. Hãy viết điều kiện cập nhật cách tốt nhất sao cho $D$ được xét trước, còn $S$ chỉ xét khi $D$ bằng nhau."
+        ],
+        "predict": {
+          "prompt": "Với các tem $1, 2, 2, 5$ và $P = 5$, có hai cách đưa đi tổng đúng 5: đưa con 5, hoặc đưa ba con $1, 2, 2$. Cách nào được chọn?",
+          "choices": [
+            "Đưa con 5, vì còn lại hai loại $\\{1, 2\\}$",
+            "Đưa $1, 2, 2$, vì còn lại con 5",
+            "Hai cách như nhau vì cùng $S = 5$",
+            "Không cách nào, vì tổng đưa đi phải lớn hơn $P$"
+          ],
+          "answer": 0,
+          "explain": "Tiêu chí (1) là số loại còn lại. Đưa con 5 thì còn $1, 2$ và con 2 thứ hai: hai loại. Đưa $1, 2, 2$ thì chỉ còn con 5: một loại. $S$ bằng nhau nên không phân xử được; $D$ lớn hơn thắng. Đáp án thứ ba bỏ qua thứ tự ưu tiên của hai tiêu chí; đáp án cuối sai vì đề chỉ đòi tổng không nhỏ hơn $P$."
+        },
+        "keyIdea": "Duyệt mọi tập con của các con tem để đưa đi, ghi bằng một số nguyên `mask` có $N$ bit. Với mỗi `mask`, cộng giá trị các tem đưa đi thành $S$; bỏ nếu $S < P$. Số loại còn lại: đánh số mỗi giá trị khác nhau từ 0, rồi với mỗi tem không bị đưa đi, bật bit số hiệu loại của nó trong một bitmask thứ hai. Số bit bật là $D$, đếm bằng `__builtin_popcount`. Giữ lại $(D, S)$ tốt nhất theo thứ tự: $D$ lớn hơn, rồi $S$ nhỏ hơn. Việc đưa đi một con trong hai con cùng giá trị không làm mất loại, nên đếm loại bằng bitmask cho kết quả đúng. Tem giá trị 0 không cần xử lý riêng: đưa nó đi không làm $S$ đổi, nên không bao giờ làm kết quả tốt hơn. Tốn $O(N)$ cho mỗi tập, tổng $O(2^N \\cdot N)$, khoảng $2 \\cdot 10^7$ phép khi $N = 20$. Số đo ở một máy thử, không phải máy chấm, gồm cả khoảng 0,1 giây khởi động tiến trình: $N = 20$ chạy khoảng 0,17 giây, dưới giới hạn 0,5 giây. Bản này đúng với mọi dữ liệu nên cũng là bản trâu để đối chiếu các bản sau.",
+        "pitfalls": [
+          "Đảo thứ tự hai tiêu chí: chọn $S$ nhỏ nhất trước rồi mới xét $D$. Với tem $1, 2, 2, 5$ và $P = 5$, bản đó có thể chọn cách đưa $1, 2, 2$ (còn đúng một loại) thay cho cách đưa con 5 (còn hai loại), vì cả hai cùng $S = 5$.",
+          "Đếm số tem còn lại thay cho số loại còn lại. Hai con tem cùng giá trị chỉ là một loại: đếm loại bằng bitmask số hiệu loại, không đếm bằng số bit của `mask`.",
+          "Đề chỉ đòi $S \\ge P$, không đòi $S = P$. Trong Ví dụ 2 của đề ($P = 13$) cách tối ưu có $S = 14$; bản chỉ nhận $S = P$ sẽ bỏ sót nó."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi N nhưng chỉ chạy kịp khi N <= 20 (subtask 1): duyệt 2^N cách\n// chọn tập tem đưa đi. Cũng là bản trâu để đối chiếu các bản sau.\n\nint main() {\n    int n, p;\n    cin >> n >> p;\n    vector<int> c(n);\n    for (int &x : c) cin >> x;\n\n    // Đánh số loại theo giá trị để biểu diễn tập loại còn lại bằng một bitmask\n    vector<int> vals = c;\n    sort(vals.begin(), vals.end());\n    vals.erase(unique(vals.begin(), vals.end()), vals.end());\n    vector<int> type(n);\n    for (int i = 0; i < n; i++)\n        type[i] = lower_bound(vals.begin(), vals.end(), c[i]) - vals.begin();\n\n    int bestD = -1, bestS = 0, bestMask = 0;\n    for (int mask = 0; mask < (1 << n); mask++) {  // bit i bật: đưa tem i đi\n        int s = 0, kept = 0;\n        for (int i = 0; i < n; i++) {\n            if (mask >> i & 1) s += c[i];\n            else kept |= 1 << type[i];             // còn giữ ít nhất một tem loại này\n        }\n        if (s < p) continue;                        // chưa đủ để đổi\n        int d = __builtin_popcount(kept);\n        // Ưu tiên nhiều loại còn lại, rồi mới tới tổng đưa đi nhỏ\n        if (d > bestD || (d == bestD && s < bestS)) {\n            bestD = d;\n            bestS = s;\n            bestMask = mask;\n        }\n    }\n\n    vector<int> given;\n    for (int i = 0; i < n; i++)\n        if (bestMask >> i & 1) given.push_back(c[i]);\n    sort(given.begin(), given.end());\n    cout << bestD << ' ' << bestS << '\\n';\n    for (size_t i = 0; i < given.size(); i++)\n        cout << given[i] << (i + 1 < given.size() ? ' ' : '\\n');\n    return 0;\n}\n",
+        "complexity": "O(2^N \\cdot N)"
+      },
+      "patterns": [
+        "n-nho-vet-can",
+        "viet-trau-doi-chieu"
+      ]
+    },
+    {
+      "id": "st2",
+      "points": 25,
+      "constraints": "Các giá trị $C_i$ đôi một khác nhau",
+      "targetComplexity": "O(N \\cdot P)",
+      "ladder": {
+        "hints": [
+          "Hai tiêu chí của đề đều nói về phần đưa đi. Thử nói lại cả bài qua phần giữ lại: điều kiện $S \\ge P$ trở thành điều kiện gì về tổng các tem giữ lại?",
+          "Khi mọi giá trị đôi một khác nhau, mỗi tem giữ lại là một loại riêng. Vậy $D$ bằng đại lượng nào của phần giữ lại?",
+          "Bài thành cái túi với sức chứa $T - P$, trong đó $T$ là tổng mọi tem. Còn $N$ lớn tới đâu khi các giá trị khác nhau mà tổng không quá $2P$?"
+        ],
+        "predict": {
+          "prompt": "Với các tem $1, 2, 3, 4, 10$ và $P = 11$, cặp $(D, S)$ tối ưu có $S$ bằng bao nhiêu?",
+          "choices": [
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "answer": 0,
+          "explain": "Tổng là 20, nên phần giữ lại có tổng không quá $20 - 11 = 9$. Giữ nhiều nhất được ba tem, vì bốn tem nhỏ nhất đã có tổng 10. Trong các cách giữ ba tem, lấy tổng lớn nhất không vượt 9 là $2 + 3 + 4 = 9$. Khi đó đưa đi $1 + 10 = 11$. Đáp án 14 là cách giữ ba tem nhỏ nhất $1, 2, 3$ (tổng 6) rồi đưa đi mọi tem còn lại: đúng $D$ nhưng $S$ chưa nhỏ nhất."
+        },
+        "keyIdea": "Đổi góc nhìn từ phần đưa đi sang phần giữ lại. Đặt $T = C_1 + \\ldots + C_N$ và $Q = T - P$. Tổng đưa đi $S \\ge P$ tương đương tổng giữ lại $T - S \\le Q$; và $S$ càng nhỏ thì tổng giữ lại $T - S$ càng lớn. Bài thành: chọn các tem giữ lại có tổng không quá $Q$, ưu tiên nhiều tem nhất, rồi tổng lớn nhất. Vì các giá trị đôi một khác nhau, mỗi tem giữ lại là một loại riêng, nên $D$ chính là số tem giữ lại. Gọi `dp[s]` là số tem nhiều nhất giữ lại sao cho tổng đúng bằng $s$, hoặc $-1$ nếu không đạt được; ban đầu `dp[0] = 0`. Với mỗi tem giá trị $c$, duyệt $s$ từ $Q$ **giảm dần** về $c$ và cập nhật `dp[s]` từ `dp[s - c] + 1`: duyệt giảm dần thì `dp[s - c]` chưa tính tem này, nên mỗi tem dùng không quá một lần. Đáp án $D$ là giá trị lớn nhất trong `dp`, và $s^*$ là tổng lớn nhất đạt $D$; khi đó $S = T - s^*$. Bảng `take[i][s]` ghi lại ô nào được cập nhật nhờ tem $i$, dùng để truy vết các tem giữ lại; tem còn lại là các tem đưa đi. Ràng buộc $T \\le 2P$ cho $Q = T - P \\le P \\le 6 \\cdot 10^4$. Các giá trị khác nhau và không âm có tổng ít nhất $0 + 1 + \\ldots + (N - 1)$, nên $N(N - 1) / 2 \\le 2P \\le 1{,}2 \\cdot 10^5$, suy ra $N \\le 490$ dù đề cho $N$ tới $6 \\cdot 10^4$. Vậy chỉ khoảng $490 \\cdot 6 \\cdot 10^4 \\approx 3 \\cdot 10^7$ phép và bảng `take` cỡ 29 MB. Số đo ở một máy thử, không phải máy chấm, gồm cả khoảng 0,1 giây khởi động tiến trình: các giá trị $0, 1, \\ldots, 489$ với $P = 59903$ chạy khoảng 0,15 giây.",
+        "pitfalls": [
+          "Chọn tem giữ lại theo kiểu tham lam, lấy các tem nhỏ nhất tới khi hết chỗ. Với $1, 2, 3, 4, 10$ và $P = 11$ cách đó giữ $1, 2, 3$ và đưa đi tổng 14, trong khi tối ưu là 11: đúng $D$ (chỉ 20% điểm test) nhưng sai $S$. Phải lấy $s^*$ lớn nhất trong các ô đạt $D$.",
+          "Duyệt $s$ **tăng dần** trong vòng trong biến cái túi 0/1 thành cái túi không giới hạn: một tem được dùng nhiều lần. Với $1, 2, 3, 4, 10$ và $P = 11$, tem 1 được giữ chín lần và bản đó in $D = 9$ thay vì 3.",
+          "Tem giá trị 0 vẫn là một loại tem. Code xử lý nó như mọi tem khác (món trọng lượng 0, cộng 1 vào mọi ô đạt được) và vòng `for (int s = q; s >= c[i]; s--)` có dấu `>=` nên vẫn chạy tới $s = 0$. Ví dụ 1 của đề có tem 0 và $D$ đã tính nó."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng khi các giá trị đôi một khác nhau (subtask 2). Vì tổng không quá 2P nên\n// khi đó N chỉ cỡ vài trăm, bảng take bên dưới nhỏ.\n\nint main() {\n    int n, p;\n    cin >> n >> p;\n    vector<int> c(n);\n    int total = 0;\n    for (int &x : c) {\n        cin >> x;\n        total += x;\n    }\n    // Đưa đi tổng >= p tương đương giữ lại tổng <= q\n    int q = total - p;\n\n    // dp[s]: nhiều nhất bao nhiêu tem giữ lại có tổng đúng s; -1: không đạt được\n    vector<int> dp(q + 1, -1);\n    dp[0] = 0;\n    // take[i][s] = 1 nếu dp[s] sau khi xét tem i có dùng tem i\n    vector<vector<char>> take(n, vector<char>(q + 1, 0));\n    for (int i = 0; i < n; i++) {\n        for (int s = q; s >= c[i]; s--) {  // duyệt giảm dần: mỗi tem dùng một lần\n            if (dp[s - c[i]] >= 0 && dp[s - c[i]] + 1 > dp[s]) {\n                dp[s] = dp[s - c[i]] + 1;\n                take[i][s] = 1;\n            }\n        }\n    }\n\n    int d = *max_element(dp.begin(), dp.end());\n    int best = q;\n    while (dp[best] != d) best--;  // giữ lại tổng lớn nhất trong các cách đạt d\n\n    // Truy vết: tem không được giữ lại thì đưa đi\n    vector<int> given;\n    int s = best;\n    for (int i = n - 1; i >= 0; i--) {\n        if (take[i][s]) s -= c[i];\n        else given.push_back(c[i]);\n    }\n    sort(given.begin(), given.end());\n    cout << d << ' ' << total - best << '\\n';\n    for (size_t i = 0; i < given.size(); i++)\n        cout << given[i] << (i + 1 < given.size() ? ' ' : '\\n');\n    return 0;\n}\n",
+        "diffFrom": "st1",
+        "complexity": "O(N \\cdot P)"
+      },
+      "patterns": [
+        "tong-nho-qhd-theo-tong",
+        "bang-n-do-phuc-tap"
+      ]
+    },
+    {
+      "id": "st3",
+      "points": 20,
+      "constraints": "$N, P \\le 5000$",
+      "targetComplexity": "O(N \\cdot P)",
+      "ladder": {
+        "hints": [
+          "Bản st2 coi mỗi tem là một loại. Với dữ liệu có tem trùng giá trị, giữ thêm một con cùng giá trị có làm $D$ tăng không?",
+          "Tách các tem của một loại thành con đại diện (con đầu tiên) và các con thừa. Con nào được cộng vào $D$, con nào chỉ làm tổng tăng?",
+          "Cho con đại diện giá trị 1 và con thừa giá trị 0, rồi chạy cái túi 0/1. Chuyện gì xảy ra nếu bảng chọn một con thừa mà không chọn con đại diện của loại đó?"
+        ],
+        "predict": {
+          "prompt": "Với các tem $2, 2, 2, 3$ và $P = 5$ (ba con tem 2 thuộc một loại), cặp $(D, S)$ tối ưu là gì?",
+          "choices": [
+            "$D = 1$, $S = 5$",
+            "$D = 2$, $S = 5$",
+            "$D = 1$, $S = 6$",
+            "$D = 2$, $S = 7$"
+          ],
+          "answer": 0,
+          "explain": "Tổng là 9 nên phần giữ lại có tổng không quá 4. Giữ cả hai loại cần $2 + 3 = 5 > 4$, không đủ chỗ, nên $D = 1$. Giữ hai con 2 (tổng 4) rồi đưa đi $2 + 3 = 5$, đó là $S$ nhỏ nhất. Giữ riêng con 3 cũng cho $D = 1$ nhưng đưa đi tổng 6, lớn hơn. $D = 2$ là cách đếm hai con 2 thành hai loại, đúng cái bẫy của bản st2."
+        },
+        "keyIdea": "Với tem trùng giá trị, giữ thêm một con cùng loại chỉ làm tổng tăng chứ không làm $D$ tăng. Vì vậy chia tem thành hai kiểu món. Mỗi giá trị khác nhau có đúng một con **đại diện**, có giá trị món là 1 (thêm một loại). Các con còn lại của loại đó là con thừa, giá trị món 0 (chỉ góp vào tổng). Giữ $t \\ge 1$ con của một loại tương ứng với chọn đại diện cùng $t - 1$ con thừa. Sắp xếp tem tăng dần để các tem cùng giá trị đứng liền nhau; con đầu mỗi nhóm là đại diện. Rồi chạy đúng cái túi 0/1 của st2 với $Q = T - P$, chỉ khác là cộng `gain` bằng 1 hoặc 0 thay cho cộng 1. Có một chỗ cần cẩn thận: bảng chưa buộc con thừa chỉ được chọn khi đại diện đã chọn. Nếu một cách chọn lấy con thừa của loại $j$ mà không lấy đại diện, thì loại $j$ vẫn còn trong tay, nên số loại thật chỉ lớn hơn số bảng đếm, không bao giờ nhỏ hơn. Mà số bảng đếm đã đạt tối đa $D$ ở ô được chọn, còn số loại thật không thể vượt tối ưu, nên hai số bằng nhau và đáp án vẫn đúng. Truy vết bằng bảng `take` như st2: tem được giữ lại là tem có `take` bật, các tem còn lại đưa đi, và vì mảng đã sắp tăng dần nên danh sách đưa đi cũng tăng dần. Mỗi tem một lần quét $q + 1$ ô nên tốn $N \\cdot q$ phép, tới $2{,}5 \\cdot 10^7$ khi $N = P = 5000$, cùng khoảng 25 MB cho bảng `take`. Số đo ở một máy thử, không phải máy chấm, gồm cả khoảng 0,1 giây khởi động tiến trình: 3000 tem giá trị 1 cùng 2000 tem giá trị 3 chạy khoảng 0,15 giây. Bản này không đủ cho subtask sau: với $N = 6 \\cdot 10^4$, $P = 3 \\cdot 10^4$ và mọi tem giá trị 1 thì cần $1{,}8 \\cdot 10^9$ phép và khoảng 1,8 GB cho bảng `take`.",
+        "pitfalls": [
+          "Dùng nguyên bản st2 cho dữ liệu có tem trùng: nó coi mỗi con tem là một loại. Với $2, 2, 2, 3$ và $P = 5$ bản đó in $D = 2$ thay vì 1.",
+          "Quên sắp xếp trước khi gán `gain`. Nếu các tem cùng giá trị không đứng liền nhau, phép so `c[i] != c[i - 1]` coi nhiều con của cùng một loại đều là đại diện và $D$ bị đếm thừa.",
+          "Quên rằng tem giá trị 0 cũng là một loại. Con đại diện của loại 0 là món trọng lượng 0 và `gain` 1; vòng `for` chạy tới $s = c[i] = 0$ nên cộng được vào mọi ô đạt được."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu nhưng tốn N * q phép và N * q byte bảng take, nên chỉ\n// kịp khi N, P cỡ 5000 (subtask 3).\n\nint main() {\n    int n, p;\n    cin >> n >> p;\n    vector<int> c(n);\n    int total = 0;\n    for (int &x : c) {\n        cin >> x;\n        total += x;\n    }\n    sort(c.begin(), c.end());\n    int q = total - p;  // tổng các tem giữ lại không được vượt q\n\n    // dp[s]: nhiều nhất bao nhiêu loại khi giữ lại các tem có tổng đúng s\n    vector<int> dp(q + 1, -1);\n    dp[0] = 0;\n    vector<vector<char>> take(n, vector<char>(q + 1, 0));\n    for (int i = 0; i < n; i++) {\n        // Con đầu tiên của mỗi loại là con đại diện, được tính thêm một loại.\n        // Các con còn lại chỉ góp vào tổng.\n        int gain = (i == 0 || c[i] != c[i - 1]) ? 1 : 0;\n        for (int s = q; s >= c[i]; s--) {\n            if (dp[s - c[i]] >= 0 && dp[s - c[i]] + gain > dp[s]) {\n                dp[s] = dp[s - c[i]] + gain;\n                take[i][s] = 1;\n            }\n        }\n    }\n\n    int d = *max_element(dp.begin(), dp.end());\n    int best = q;\n    while (dp[best] != d) best--;\n\n    // Tem không được giữ lại thì đưa đi; c đã sắp tăng dần nên given cũng tăng dần\n    vector<int> given;\n    int s = best;\n    for (int i = n - 1; i >= 0; i--) {\n        if (take[i][s]) s -= c[i];\n        else given.push_back(c[i]);\n    }\n    reverse(given.begin(), given.end());\n    cout << d << ' ' << total - best << '\\n';\n    for (size_t i = 0; i < given.size(); i++)\n        cout << given[i] << (i + 1 < given.size() ? ' ' : '\\n');\n    return 0;\n}\n",
+        "diffFrom": "st2",
+        "complexity": "O(N \\cdot P)"
+      },
+      "patterns": [
+        "tong-nho-qhd-theo-tong",
+        "n-vua-binh-phuong"
+      ]
+    },
+    {
+      "id": "st4",
+      "points": 35,
+      "constraints": "Không có ràng buộc thêm: $N, P \\le 6 \\cdot 10^4$",
+      "targetComplexity": "O\\left(P \\sqrt{P} \\log P\\right)",
+      "ladder": {
+        "hints": [
+          "Tính xem bản st3 tốn bao nhiêu với $N = 6 \\cdot 10^4$, $P = 3 \\cdot 10^4$ và mọi tem giá trị 1. Nhiều con thừa cùng giá trị có cần là các món riêng không?",
+          "Các con thừa cùng giá trị chỉ khác nhau ở số lượng. Làm sao biểu diễn mọi số lượng từ 0 đến $k$ bằng $O(\\log k)$ món 0/1?",
+          "Khi tổng không quá $2P$, có tối đa bao nhiêu loại tem khác nhau? Từ đó tổng số món là cỡ nào?"
+        ],
+        "predict": {
+          "prompt": "Một loại có 12 con tem, tức 11 con thừa. Gộp con thừa theo $1, 2, 4, \\ldots$ rồi phần dư. Phần dư là bao nhiêu và có tất cả bao nhiêu món con thừa?",
+          "choices": [
+            "Phần dư 4, tổng cộng 4 món",
+            "Phần dư 8, tổng cộng 4 món",
+            "Phần dư 4, tổng cộng 3 món",
+            "Phần dư 11, tổng cộng 1 món"
+          ],
+          "answer": 0,
+          "explain": "$1 + 2 + 4 = 7$ nên còn dư $11 - 7 = 4$: các món gộp là $1, 2, 4, 4$, bốn món. Bốn món này ghép được mọi số từ 0 đến 11. Nếu thay phần dư bằng món 8 thì tổng tối đa là 15, nhiều hơn 11 con thừa thật; nếu bỏ phần dư thì không đạt 8 đến 11 con."
+        },
+        "keyIdea": "St3 chậm vì mỗi con thừa là một món riêng, trong khi các con thừa cùng giá trị chỉ khác nhau ở số lượng. Với loại giá trị $v$ có $k$ con thừa, cần mọi số lượng từ 0 đến $k$. Tách $k$ thành các phần $1, 2, 4, \\ldots$ cho tới khi phần kế tiếp vượt phần còn lại, rồi thêm phần dư. Ví dụ $k = 11$ cho $1, 2, 4, 4$. Mỗi tập con của các phần này ra một số lượng từ 0 đến $k$, và mọi số lượng trong đoạn đó đều đạt được. Mỗi phần là một món 0/1 trọng lượng $v \\cdot m$ (với $m$ là số con trong phần), `gain` 0, nên một loại chỉ còn $1 + O(\\log k)$ món thay cho $k + 1$ món. Phần còn lại giống hệt st3, chỉ thay vòng theo tem bằng vòng theo món. Khi truy vết, món được chọn góp thêm $m$ con vào số con giữ lại của loại đó; các con còn lại của từng loại đưa đi. Số loại không quá 490 vì $T \\le 2P \\le 1{,}2 \\cdot 10^5$ và các giá trị khác nhau, như ở st2. Vì vậy số món chỉ vài trăm: trong các test lớn tự dựng, từ 17 món (60 000 tem giá trị 1) tới 750 món (150 loại, mỗi loại 10 con). Mỗi món quét $q + 1$ ô nên tổng cỡ $P \\sqrt{P} \\log P$ phép. Số đo ở một máy thử, không phải máy chấm, gồm cả khoảng 0,1 giây khởi động tiến trình: các test lớn tự dựng chạy khoảng 0,09 đến 0,17 giây, dưới giới hạn 0,5 giây. Bảng `take` có một hàng cho mỗi món, cỡ vài chục MB, dưới giới hạn 512 MB.",
+        "pitfalls": [
+          "Tách nhị phân phải kết thúc bằng phần dư. Với 11 con thừa, các món $1, 2, 4, 8$ cho phép giữ tới 15 con thừa, nhiều hơn số tem có thật, nên danh sách đưa đi in ra không còn khớp với $S$. Ngược lại nếu bỏ phần dư (chỉ $1, 2, 4$) thì không bao giờ giữ được từ 8 đến 11 con thừa.",
+          "Tách $k = $ số con $- 1$, không phải số con. Con đại diện là món riêng; nếu tách theo số con thì cộng cả con đại diện, loại đó giữ được tới số con $+ 1$, nhiều hơn số tem có thật.",
+          "Khi truy vết phải cộng số con `cnt` của món, không phải 1; nếu cộng 1 thì danh sách đưa đi thừa tem và tổng không còn bằng $S$.",
+          "Giữ bảng `take` theo từng tem như st3 thì với $N = 6 \\cdot 10^4$ hết bộ nhớ. Bảng chỉ có một hàng cho mỗi món, không phải mỗi tem."
+        ]
+      },
+      "solution": {
+        "code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Đúng với mọi dữ liệu của đề. Số món chỉ cỡ vài trăm đến một nghìn vì tổng\n// các tem không quá 2P, nên mỗi câu tốn khoảng (số món) * q phép.\n\nstruct Item {\n    int w;      // tổng giá trị các tem gộp trong món\n    int gain;   // 1 nếu là con đại diện của loại, 0 nếu là các con thừa\n    int group;  // chỉ số loại\n    int cnt;    // số tem gộp trong món\n};\n\nint main() {\n    int n, p;\n    cin >> n >> p;\n    vector<int> c(n);\n    int total = 0;\n    for (int &x : c) {\n        cin >> x;\n        total += x;\n    }\n    sort(c.begin(), c.end());\n    int q = total - p;  // tổng các tem giữ lại không được vượt q\n\n    // Gom tem cùng giá trị thành loại\n    vector<int> val, num;\n    for (int i = 0; i < n;) {\n        int j = i;\n        while (j < n && c[j] == c[i]) j++;\n        val.push_back(c[i]);\n        num.push_back(j - i);\n        i = j;\n    }\n\n    // Mỗi loại: một con đại diện, còn num - 1 con thừa được gộp theo 1, 2, 4, ...\n    // và phần dư cuối, để tổ hợp các món cho ra mọi số con thừa từ 0 đến num - 1.\n    vector<Item> items;\n    for (int g = 0; g < (int)val.size(); g++) {\n        items.push_back({val[g], 1, g, 1});\n        int rest = num[g] - 1;\n        for (int piece = 1; rest > 0; piece *= 2) {\n            int k = min(piece, rest);\n            items.push_back({val[g] * k, 0, g, k});\n            rest -= k;\n        }\n    }\n\n    vector<int> dp(q + 1, -1);\n    dp[0] = 0;\n    vector<vector<char>> take(items.size(), vector<char>(q + 1, 0));\n    for (int k = 0; k < (int)items.size(); k++) {\n        int w = items[k].w, gain = items[k].gain;\n        for (int s = q; s >= w; s--) {\n            if (dp[s - w] >= 0 && dp[s - w] + gain > dp[s]) {\n                dp[s] = dp[s - w] + gain;\n                take[k][s] = 1;\n            }\n        }\n    }\n\n    int d = *max_element(dp.begin(), dp.end());\n    int best = q;\n    while (dp[best] != d) best--;\n\n    // Truy vết số tem giữ lại của từng loại, phần còn lại đưa đi\n    vector<int> kept(val.size(), 0);\n    int s = best;\n    for (int k = (int)items.size() - 1; k >= 0; k--) {\n        if (take[k][s]) {\n            kept[items[k].group] += items[k].cnt;\n            s -= items[k].w;\n        }\n    }\n    vector<int> given;\n    for (int g = 0; g < (int)val.size(); g++)\n        for (int t = 0; t < num[g] - kept[g]; t++) given.push_back(val[g]);\n\n    cout << d << ' ' << total - best << '\\n';\n    for (size_t i = 0; i < given.size(); i++)\n        cout << given[i] << (i + 1 < given.size() ? ' ' : '\\n');\n    return 0;\n}\n",
+        "diffFrom": "st3",
+        "complexity": "O\\left(P \\sqrt{P} \\log P\\right)"
+      },
+      "patterns": [
+        "tong-nho-qhd-theo-tong",
+        "gia-tri-nho-mang-dem"
+      ]
+    }
+  ],
+  "strategy": {
+    "steps": [
+      {
+        "subtask": "st1",
+        "minutes": 15
+      },
+      {
+        "subtask": "st2",
+        "minutes": 35
+      },
+      {
+        "subtask": "st3",
+        "minutes": 25
+      }
+    ],
+    "expectedPoints": 65,
+    "note": "Viết st1 trước và giữ lại làm bản trâu: nó duyệt mọi cách đưa tem nên đúng với mọi dữ liệu, dùng để so các bản sau trên dữ liệu nhỏ. Bước khó nhất là st2: nhận ra phải nhìn phần giữ lại thay cho phần đưa đi. Khi đó điều kiện $S \\ge P$ thành tổng giữ lại không quá $T - P$ và bài là cái túi 0/1 với giá trị mỗi món là 1. Cũng nên để ý ràng buộc $T \\le 2P$: nó cho $T - P \\le P$ và khi giá trị khác nhau còn chặn $N \\le 490$. Chắc tay 65 điểm đầu: st3 chỉ thay giá trị món của con thừa bằng 0. Nếu còn thời gian, st4 thêm đúng một ý quen thuộc là gộp các con thừa cùng giá trị theo cỡ 1, 2, 4, ... để đem về 35 điểm còn lại. Mọi lời giải trong bài đều đúng với mọi dữ liệu, chỉ khác tốc độ, nên chỉ nộp bản mạnh nhất đã viết xong. Rủi ro mất điểm lớn nhất là in sai danh sách tem đưa đi (không sắp tăng dần, hoặc không khớp $S$), vì khi đó chỉ còn 20% điểm test nếu $D$ đúng. Rủi ro thứ hai là đảo thứ tự hai tiêu chí: $D$ lớn nhất trước, $S$ nhỏ nhất sau."
+  }
+}
