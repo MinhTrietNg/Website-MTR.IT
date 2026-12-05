@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 
 // Kiểm bản build thật trong `dist` (Playwright build rồi phục vụ thư mục này):
 // khi cờ `VITE_FEATURE_ACCOUNTS` tắt, không có chunk nào của hai trang tài khoản
-// và service worker không nạp trước chúng. Danh sách precache trong `sw.js` gồm
-// mọi file bundle sinh ra (trừ `index.html` và source map), nên duyệt nó là
-// duyệt toàn bộ chunk của `dist`.
+// hay của mục `AccountLink` trên header, và service worker không nạp trước
+// chúng. Danh sách precache trong `sw.js` gồm mọi file bundle sinh ra (trừ
+// `index.html` và source map), nên duyệt nó là duyệt toàn bộ chunk của `dist`.
 
-const ACCOUNT_PAGE = /LoginPage|ProfilePage/;
+const ACCOUNT_PAGE = /LoginPage|ProfilePage|AccountLink/;
 
 /** Cờ tài khoản của bản build đang kiểm, đọc giống `isAccountsEnabled`. */
 function accountsFlagOn(): boolean {
@@ -22,7 +22,7 @@ test.describe('bản build khi cờ tài khoản tắt', () => {
     test.skip(info.project.name !== 'desktop', 'chỉ kiểm file, chạy một lần');
   });
 
-  test('precache và các chunk không chứa LoginPage, ProfilePage', async ({ request }) => {
+  test('precache và các chunk không chứa LoginPage, ProfilePage, AccountLink', async ({ request }) => {
     const sw = await (await request.get('/sw.js')).text();
     const match = /const PRECACHE = (\[[^\]]*\]);/.exec(sw);
     expect(match, 'sw.js phải có danh sách PRECACHE đã điền').not.toBeNull();
