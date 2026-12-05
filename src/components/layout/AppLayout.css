@@ -139,7 +139,7 @@
   border-radius: var(--radius-sm);
 }
 
-/* Nút "Học tiếp": pill 32px, không làm header cao thêm */
+/* Nút "Học tiếp": pill 40px (vùng bấm tối thiểu), không làm header cao thêm */
 .layout-resume {
   display: inline-flex;
   align-items: center;
@@ -150,7 +150,7 @@
   flex: 0 1 auto;
   min-width: 0;
   max-width: 28rem;
-  height: 32px;
+  height: 40px;
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);

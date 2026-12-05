@@ -43,6 +43,16 @@ export function plainText(nodes: Inline[]): string {
 
 const INLINE_RE = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\*([^*\s][^*]*?)\*/g;
 
+/**
+ * Liên kết được phép: `http:`, `https:`, `mailto:`, neo `#` và đường dẫn tương đối.
+ * Đường dẫn bắt đầu bằng `//` trỏ sang máy khác nên không tính là tương đối.
+ */
+export function isSafeHref(href: string): boolean {
+  if (href.startsWith('//')) return false;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+  return !scheme || ['http', 'https', 'mailto'].includes(scheme[1].toLowerCase());
+}
+
 /** Tách một dòng văn bản thành các phần inline. Ngoặc vuông không kèm (url) giữ nguyên. */
 export function parseInline(src: string): Inline[] {
   const out: Inline[] = [];
@@ -59,7 +69,15 @@ export function parseInline(src: string): Inline[] {
     if (m[1] !== undefined) out.push({ kind: 'strong', children: parseInline(m[1]) });
     else if (m[2] !== undefined) out.push({ kind: 'code', text: m[2] });
     else if (m[3] !== undefined) {
-      out.push({ kind: 'link', href: m[4], children: parseInline(m[3]) });
+      const children = parseInline(m[3]);
+      if (isSafeHref(m[4])) out.push({ kind: 'link', href: m[4], children });
+      else {
+        // Giao thức khác (javascript:, data:, …): chỉ giữ chữ, không tạo liên kết.
+        for (const c of children) {
+          if (c.kind === 'text') push(c.text);
+          else out.push(c);
+        }
+      }
     } else out.push({ kind: 'em', children: parseInline(m[5]) });
     last = at + m[0].length;
   }

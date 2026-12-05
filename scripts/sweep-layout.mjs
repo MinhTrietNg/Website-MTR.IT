@@ -198,6 +198,36 @@ async function openExamSim(page, vp, { subtask }) {
   await tap(toggle);
 }
 
+/** Trang không có mô phỏng nhưng vẫn quét tràn ngang ở mọi khung. */
+const PAGES = ['/on-tap'];
+
+/**
+ * Đo tràn ngang của cả trang: độ rộng cuộn thừa và các phần tử trong `main`
+ * vượt mép khung nhìn mà không nằm trong một khung tự cuộn hay bị cắt.
+ */
+function measurePage() {
+  const vw = document.documentElement.clientWidth;
+  const overflowX = Math.max(0, document.documentElement.scrollWidth - vw);
+  const clipped = (el) => {
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      if (getComputedStyle(a).overflowX !== 'visible') return true;
+    }
+    return false;
+  };
+  const outside = [];
+  for (const el of document.querySelectorAll('main *')) {
+    if (outside.length >= 5) break;
+    if (el.closest('.visually-hidden')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if ((r.right > vw + 1 || r.left < -1) && !clipped(el)) {
+      const cls = typeof el.className === 'string' ? el.className.split(' ')[0] : '';
+      outside.push(`${el.tagName.toLowerCase()}${cls ? `.${cls}` : ''} ${Math.round(r.left)}..${Math.round(r.right)}`);
+    }
+  }
+  return { overflowX, outside };
+}
+
 async function sweepViewport(browser, vp, base, sims, subjectOf, examOf) {
   const ctx = await browser.newContext({
     viewport: { width: vp.width, height: vp.height },
@@ -252,6 +282,24 @@ async function sweepViewport(browser, vp, base, sims, subjectOf, examOf) {
     issues.push(...errs);
     rows.push({ vp: vp.key, id, total, playerH: m?.playerH, stageH: m?.stageH, issues: [...new Set(issues)] });
   }
+  for (const route of PAGES) {
+    errs = [];
+    const issues = [];
+    await page.goto(`${base}/#${route}`, { waitUntil: 'load' });
+    const found = await page
+      .waitForSelector('main h1', { timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!found) issues.push('không thấy tiêu đề trang');
+    else {
+      await sleep(400);
+      const p = await page.evaluate(measurePage);
+      if (p.overflowX > 0) issues.push(`trang tràn ngang ${p.overflowX}px`);
+      issues.push(...p.outside.map((x) => `tràn khỏi khung: ${x}`));
+    }
+    issues.push(...errs);
+    rows.push({ vp: vp.key, id: `trang ${route}`, page: true, total: 0, issues: [...new Set(issues)] });
+  }
   await ctx.close();
   return rows;
 }
@@ -285,7 +333,8 @@ const summary = VIEWPORTS.map((vp) => {
   const sizes = rs.map((r) => r.stageH).filter((x) => x !== undefined);
   return {
     khung: `${vp.key} ${vp.width}x${vp.height}`,
-    'mô phỏng': rs.length,
+    'mô phỏng': rs.filter((r) => !r.page).length,
+    trang: rs.filter((r) => r.page).length,
     'có lỗi': rs.filter((r) => r.issues.length).length,
     'stage nhỏ nhất (px)': sizes.length ? Math.min(...sizes) : '-',
   };
@@ -294,5 +343,5 @@ console.table(summary);
 
 const bad = report.filter((r) => r.issues.length);
 for (const r of bad) console.log(`${r.vp} ${r.id}: ${r.issues.join(' | ')}`);
-console.log(`Tổng: ${report.length} lượt quét (${sims.length} mô phỏng x ${VIEWPORTS.length} khung), ${bad.length} lượt có lỗi.`);
+console.log(`Tổng: ${report.length} lượt quét ((${sims.length} mô phỏng + ${PAGES.length} trang) x ${VIEWPORTS.length} khung), ${bad.length} lượt có lỗi.`);
 process.exit(bad.length ? 1 : 0);
