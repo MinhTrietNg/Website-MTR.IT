@@ -60,12 +60,14 @@ export default function LoginPage() {
             Bạn đang đăng nhập với tên <strong>{session.username}</strong>.
           </p>
           <div className="auth-actions">
-            <Link className="auth-button" to={ACCOUNT_PATHS.profile}>
+            <Link className="auth-button auth-button--primary" to={ACCOUNT_PATHS.profile}>
               Xem hồ sơ
             </Link>
+          </div>
+          <div className="auth-signout">
             <button
               type="button"
-              className="auth-button auth-button--ghost"
+              className="auth-button auth-button--link"
               onClick={() => {
                 setError(null);
                 getAuthProvider()
@@ -128,7 +130,7 @@ export default function LoginPage() {
           <p className="auth-hint">
             Lần đầu dùng một tên sẽ tạo tài khoản thử với tên đó trên máy này.
           </p>
-          <button type="submit" className="auth-button" disabled={busy}>
+          <button type="submit" className="auth-button auth-button--primary" disabled={busy}>
             {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
           </button>
         </form>

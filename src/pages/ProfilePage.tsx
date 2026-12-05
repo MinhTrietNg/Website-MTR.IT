@@ -68,7 +68,7 @@ export default function ProfilePage() {
         <div className="auth-card">
           <p>Bạn chưa đăng nhập.</p>
           <div className="auth-actions">
-            <Link className="auth-button" to={ACCOUNT_PATHS.login}>
+            <Link className="auth-button auth-button--primary" to={ACCOUNT_PATHS.login}>
               Đăng nhập
             </Link>
           </div>
@@ -130,12 +130,14 @@ export default function ProfilePage() {
           </p>
         )}
         <div className="auth-actions">
-          <button type="submit" className="auth-button" disabled={busy}>
+          <button type="submit" className="auth-button auth-button--primary" disabled={busy}>
             {busy ? 'Đang lưu…' : 'Lưu hồ sơ'}
           </button>
+        </div>
+        <div className="auth-signout">
           <button
             type="button"
-            className="auth-button auth-button--ghost"
+            className="auth-button auth-button--link"
             onClick={() => {
               setError(null);
               getAuthProvider()
