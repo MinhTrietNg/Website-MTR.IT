@@ -238,7 +238,22 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
         `i = ${i}: bật ${t}`,
         { ...vars(), popped: String(t) },
       );
-      if (askHere) askWhile(i, t, slotHere);
+      if (askHere && slotHere === 2) {
+        // Cùng bước bật, hỏi khía cạnh khác: phần tử nào ra đỉnh stack sau khi bật.
+        const nt = st.length > 0 ? st[st.length - 1] : -1;
+        const newTop = nt >= 0 ? `Chỉ số ${nt} (a = ${A[nt]})` : 'Stack rỗng, vòng while dừng';
+        askNext(
+          steps[steps.length - 1],
+          `Vừa bật ${t} khỏi stack khi \`i = ${i}\` (a = ${A[i]}). ` +
+            'Vòng while kiểm tiếp phần tử nào ở đỉnh stack?',
+          newTop,
+          [`Chỉ số ${t} (vừa bật)`, `Chỉ số ${i} (đang xét)`, 'Stack rỗng, vòng while dừng'],
+          1,
+          nt >= 0
+            ? `Bật ${t} thì phần tử ngay dưới nó là ${nt} (a = ${A[nt]}) lên đỉnh; vòng while so a[${nt}] với a[${i}] = ${A[i]}.`
+            : `Stack hết phần tử nên vòng while dừng, rồi đẩy ${i} vào.`,
+        );
+      } else if (askHere) askWhile(i, t, slotHere);
     }
     if (st.length === 0) {
       snap(

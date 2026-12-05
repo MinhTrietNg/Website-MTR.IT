@@ -336,7 +336,17 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
       );
       // Câu hỏi ở lần nén đường thứ 1 và 3.
       compressions++;
-      if (compressions === 1 || compressions === 3) {
+      if (compressions === 3) {
+        // Cùng bước nén đường, hỏi khía cạnh khác: sz có đổi không.
+        attachPredict(
+          steps,
+          `Dòng \`par[${x}] = ${r}\` vừa nén đường. Lệnh này có làm đổi \`sz[${r}]\` không?`,
+          `Không: nén đường chỉ đổi \`par\`, không đụng \`sz\``,
+          [`Có: \`sz[${r}]\` tăng 1 vì ${x} nay trỏ thẳng vào gốc`, `Có: \`sz[${r}]\` giảm 1 vì ${x} rời khỏi cha cũ ${old}`],
+          0,
+          `Nén đường chỉ nối ${x} thẳng tới gốc, tập hợp không đổi nên \`sz\` giữ nguyên; \`sz\` chỉ đổi khi \`unite\` gộp hai tập.`,
+        );
+      } else if (compressions === 1) {
         attachPredict(
           steps,
           `\`find(${old})\` vừa trả về gốc. Dòng \`return par[x] = find(par[x])\` gán \`par[${x}]\` bằng bao nhiêu?`,
