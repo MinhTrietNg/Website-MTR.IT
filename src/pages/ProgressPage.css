@@ -93,9 +93,30 @@
 
 .pp-subject {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-1) var(--space-3);
+}
+
+.pp-subject__num {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-subject__pct {
+  justify-self: end;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-subject .pp-subject__count {
+  grid-column: 2 / -1;
+}
+
+.pp-subject .pp-subject__link {
+  color: var(--text);
 }
 
 .pp-subject__link,
@@ -609,6 +630,11 @@ select.pp-input {
   font-variant-numeric: tabular-nums;
 }
 
+.pp-kpi--lead {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
 .pp-kpi__of {
   color: var(--text-muted);
   font-size: var(--fs-lg);
@@ -628,10 +654,6 @@ select.pp-input {
 .pp-bar {
   height: 8px;
   border: 0;
-}
-
-.pp-card > .pp-h2 {
-  font-family: var(--font-display);
 }
 
 .pp-h2 {
@@ -665,8 +687,9 @@ select.pp-input {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pp-bar__fill.bar {
-    animation: none;
+/* Chế độ tương phản cao: nền bị thay bằng Canvas nên cần nét viền cho rãnh. */
+@media (forced-colors: active) {
+  .pp-bar {
+    border: 1px solid CanvasText;
   }
 }

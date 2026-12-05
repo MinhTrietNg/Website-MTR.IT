@@ -16,6 +16,7 @@ import { getLocalStore } from '@/lib/quiz';
 import { dueItems } from '@/lib/review';
 import type { LiveRecord, LocalStore, MistakeEntry, QuizResult } from '@/lib/store';
 import { useReviewDeck } from '@/lib/useReviewDeck';
+import { Reveal } from '@/components/ui/Reveal';
 import './ProgressPage.css';
 
 /** Đọc một bộ sưu tập; lỗi đọc trả mảng rỗng thay vì làm vỡ trang. */
@@ -134,7 +135,7 @@ export default function ProgressPage() {
       </header>
 
       <dl className="pp-kpis" aria-label="Số liệu tổng">
-        <div className="pp-kpi">
+        <div className="pp-kpi pp-kpi--lead">
           <dt>Chủ đề đã học</dt>
           <dd>
             {progress.done}
@@ -148,10 +149,6 @@ export default function ProgressPage() {
         <div className="pp-kpi">
           <dt>Câu hỏi cuối bài đã làm</dt>
           <dd>{quiz.attempted}</dd>
-        </div>
-        <div className="pp-kpi">
-          <dt>Thẻ đến hạn hôm nay</dt>
-          <dd>{dueCount ?? '–'}</dd>
         </div>
       </dl>
 
@@ -183,7 +180,7 @@ export default function ProgressPage() {
         </div>
       )}
 
-      <section className="pp-section" aria-labelledby="pp-overview">
+      <Reveal as="section" delay={0} className="pp-section" aria-labelledby="pp-overview">
         <h2 id="pp-overview" className="pp-h2">
           Theo chuyên đề
         </h2>
@@ -192,21 +189,25 @@ export default function ProgressPage() {
           {progress.percent}%).
         </p>
         <ul className="pp-subjects">
-          {progress.rows.map((r) => (
+          {progress.rows.map((r, i) => (
             <li key={r.subjectId} className="pp-subject">
+              <span className="pp-subject__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <Link to={`/hoc/${r.subjectId}`} className="pp-subject__link">
                 {r.title}
               </Link>
+              <span className="pp-subject__pct">{r.percent}%</span>
               <span className="pp-subject__count">
-                {r.done}/{r.total} chủ đề · {r.percent}%
+                {r.done}/{r.total} chủ đề
               </span>
               <Bar percent={r.percent} />
             </li>
           ))}
         </ul>
-      </section>
+      </Reveal>
 
-      <section className="pp-section pp-card" aria-labelledby="pp-quiz">
+      <Reveal as="section" delay={1} className="pp-section pp-card" aria-labelledby="pp-quiz">
         <h2 id="pp-quiz" className="pp-h2">
           Câu hỏi cuối bài
         </h2>
@@ -258,28 +259,28 @@ export default function ProgressPage() {
             )}
           </>
         )}
-      </section>
+      </Reveal>
 
-      <section className="pp-section pp-card" aria-labelledby="pp-cf">
+      <Reveal as="section" delay={2} className="pp-section pp-card" aria-labelledby="pp-cf">
         <h2 id="pp-cf" className="pp-h2">
           Bài luyện trên Codeforces
         </h2>
         <CodeforcesSync store={store} index={index} version={version} onChange={refresh} />
-      </section>
+      </Reveal>
 
-      <section className="pp-section pp-card" aria-labelledby="pp-log">
+      <Reveal as="section" delay={0} className="pp-section pp-card" aria-labelledby="pp-log">
         <h2 id="pp-log" className="pp-h2">
           Sổ lỗi
         </h2>
         <MistakeLog store={store} items={mistakes} index={index} onChange={refresh} />
-      </section>
+      </Reveal>
 
-      <section className="pp-section pp-card" aria-labelledby="pp-backup">
+      <Reveal as="section" delay={1} className="pp-section pp-card" aria-labelledby="pp-backup">
         <h2 id="pp-backup" className="pp-h2">
           Sao lưu
         </h2>
         <BackupPanel store={store} doneOf={doneOf} onChange={refresh} />
-      </section>
+      </Reveal>
     </div>
   );
 }
