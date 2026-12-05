@@ -205,7 +205,8 @@ export default function BoardCanvas({ boards, index, reducedMotion, compact = fa
       ? COL_LABEL_H2
       : COL_LABEL_H;
   const n = Math.max(1, shape.cols);
-  const avail = Math.max(0, size.width - 2 * PAD - labelW);
+  // Cột nhãn hàng cách cột ô đầu một GAP: tính cả khoảng này, kẻo cột cuối lẹm mép.
+  const avail = Math.max(0, size.width - 2 * PAD - (labelW > 0 ? labelW + GAP : 0));
   const cellMax = compact ? BOARD.cellMaxCompact : CELL_MAX;
   const cellW = Math.floor((avail + GAP) / n) - GAP;
 
