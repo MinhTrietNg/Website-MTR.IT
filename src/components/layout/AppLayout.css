@@ -388,6 +388,24 @@
   }
 }
 
+/* 768–899px: bốn mục điều hướng vừa khít với Segoe UI nhưng tràn khoảng 25px
+   khi máy dùng phông rộng hơn (Linux, Android). Thu lề trong của từng mục và
+   cho nút học tiếp co lại (chữ cắt bằng dấu ba chấm) thay vì đẩy trang tràn. */
+@media (min-width: 768px) and (max-width: 899px) {
+  .layout-header-inner {
+    gap: var(--space-3);
+  }
+
+  .layout-nav-link {
+    padding: 0 var(--space-2);
+  }
+
+  .layout-resume {
+    flex: 0 1 auto;
+    padding: 0 var(--space-2);
+  }
+}
+
 @media (max-width: 767px) {
   /* backdrop-filter tạo khối chứa cho phần tử fixed: bỏ để tấm phủ menu phủ đúng màn hình */
   .layout-header {
