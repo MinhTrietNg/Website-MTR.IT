@@ -15,8 +15,8 @@
 // Lời giải của từng subtask lấy từ `subtasks[k].solution.code`.
 //
 // Với subtask k (từ 1): sinh N test bằng gen(k, seed + i), i = 0..N-1; chạy brute,
-// lời giải subtask k và mọi lời giải của subtask sau nó (lời giải mạnh hơn phải
-// đúng trên miền yếu hơn); so output sau khi bỏ khoảng trắng cuối dòng, hoặc gọi
+// lời giải subtask k và lời giải đầy đủ (subtask cuối); không chạy lời giải các
+// subtask ở giữa vì miền subtask không nhất thiết lồng nhau; so output sau khi bỏ khoảng trắng cuối dòng, hoặc gọi
 // checker. Gặp sai thì in phản ví dụ có chỉ số nhỏ nhất (gen nên sinh test nhỏ để
 // phản ví dụ dễ đọc).
 //
@@ -166,10 +166,22 @@ async function judge(prep, caseTag, input, expected, got, auxMs) {
 }
 
 /**
+ * Lời giải được chạy trên test của subtask k (từ 0): lời giải của chính subtask
+ * đó và lời giải đầy đủ (subtask cuối). Không chạy các subtask ở giữa vì miền
+ * subtask không nhất thiết lồng nhau: lời giải subtask 3 có thể dựa vào tính chất
+ * riêng của subtask 3 và sai đúng cách trên test subtask 2.
+ */
+function solutionsFor(prep, k) {
+  const own = prep.sols[k];
+  const full = prep.sols.at(-1);
+  return own === full ? [own] : [own, full];
+}
+
+/**
  * Kiểm subtask k (từ 0) trên N test. Trả về phản ví dụ đầu tiên hoặc undefined.
  */
 async function stressSubtask(prep, k, opts, solMs, auxMs) {
-  const sols = prep.sols.slice(k);
+  const sols = solutionsFor(prep, k);
   // Chạy song song thì thời gian thực bị phồng (tạo tiến trình trên Windows tốn
   // 50+ ms và tranh CPU), nên khi song song chỉ giết ở mức nới rộng; test nào
   // vượt solMs bị coi là "nghi quá thời gian" và được chạy lại một mình bên dưới.
@@ -315,7 +327,7 @@ async function main(argv) {
         const ts = performance.now();
         const fail = await stressSubtask(prep, k, opts, solMs, auxMs);
         const sec = ((performance.now() - ts) / 1000).toFixed(1);
-        const checked = prep.sols.slice(k).map((s) => s.id).join(', ');
+        const checked = solutionsFor(prep, k).map((s) => s.id).join(', ');
         if (fail) {
           failed = true;
           printCounterexample(id, st, k, fail);
