@@ -12,7 +12,7 @@ const content: TopicContent = {
         },
         {
           type: 'p',
-          text: 'Thuật toán chọn đỉnh theo kiểu tham lam: trong các đỉnh chưa chốt, đỉnh $u$ có $\\mathit{dist}[u]$ nhỏ nhất chắc chắn đã có khoảng cách đúng. Mọi đường khác tới $u$ phải rời tập đỉnh đã chốt qua một đỉnh chưa chốt $v$ đầu tiên. Đỉnh liền trước $v$ trên đường ấy đã chốt và đã nới $v$, nên đoạn đường tới $v$ dài ít nhất $\\mathit{dist}[v]$. Mà $\\mathit{dist}[v] \\ge \\mathit{dist}[u]$ vì $u$ có $\\mathit{dist}$ nhỏ nhất. Trọng số không âm nên phần còn lại không làm đường ngắn đi, vậy đường đó không ngắn hơn $\\mathit{dist}[u]$. Ta chốt đỉnh đó rồi dùng nó để nới (relax) các đỉnh kề. Hàng đợi ưu tiên (priority queue) giúp lấy nhanh đỉnh có khoảng cách nhỏ nhất.',
+          text: 'Thuật toán chọn đỉnh theo kiểu tham lam: trong các đỉnh chưa chốt, đỉnh $u$ có $\\mathit{dist}[u]$ nhỏ nhất chắc chắn đã có khoảng cách đúng. Mọi đường khác tới $u$ phải rời tập đỉnh đã chốt qua một đỉnh chưa chốt $v$ đầu tiên. Đỉnh liền trước $v$ trên đường ấy đã chốt và đã nới $v$, nên đoạn đường tới $v$ dài ít nhất $\\mathit{dist}[v] \\ge \\mathit{dist}[u]$, vì $u$ có $\\mathit{dist}$ nhỏ nhất. Trọng số không âm nên phần còn lại không làm đường ngắn đi, vậy đường đó không ngắn hơn $\\mathit{dist}[u]$. Ta chốt đỉnh đó rồi dùng nó để nới (relax) các đỉnh kề. Hàng đợi ưu tiên (priority queue) giúp lấy nhanh đỉnh có khoảng cách nhỏ nhất.',
         },
       ],
     },
@@ -56,7 +56,7 @@ const content: TopicContent = {
           type: 'callout',
           tone: 'warn',
           title: 'Bẫy hay gặp',
-          text: 'Tổng trọng số dễ vượt $2^{31}$, nên dùng `long long` cho `dist` và đặt `INF` khoảng `1e18`. Có cạnh âm thì một đỉnh đã lấy ra vẫn có thể bị giảm `dist`, và code mẫu sẽ đẩy lại đỉnh ấy. Nếu không có chu trình âm, kết quả vẫn đúng nhưng số lần lấy ra có thể tăng theo hàm mũ; có chu trình âm tới được từ nguồn thì vòng lặp không dừng. Đỉnh không tới được vẫn giữ `INF` và phải in theo yêu cầu của đề, thường là `-1`.',
+          text: 'Tổng trọng số dễ vượt $2^{31}$, nên dùng `long long` cho `dist` và đặt `INF` khoảng `1e18`. Có cạnh âm thì một đỉnh đã lấy ra vẫn có thể bị giảm `dist`, và code mẫu sẽ đẩy lại đỉnh ấy. Nếu không có chu trình âm, kết quả vẫn đúng nhưng số lần lấy ra có thể tăng theo hàm mũ. Nếu có chu trình âm tới được từ nguồn thì vòng lặp không dừng. Đỉnh không tới được vẫn giữ `INF` và phải in theo yêu cầu của đề, thường là `-1`.',
         },
       ],
     },
