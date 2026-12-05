@@ -440,6 +440,70 @@ export function weekReasons(s: Schedule, opts: WhyOptions): Map<number, string> 
   return out;
 }
 
+/** Ba cách nói "tuần này là nền cho chủ đề ở tuần sau", dùng lần lượt. */
+const LEADS_TO: readonly ((name: string, week: number) => string)[] = [
+  (name, week) => `Nền cho “${name}” ở tuần ${week}.`,
+  (name, week) => `Cần xong trước khi sang “${name}” (tuần ${week}).`,
+  (name, week) => `Chuẩn bị cho “${name}”, học ở tuần ${week}.`,
+];
+
+/**
+ * Một dòng tóm tắt lý do cho mỗi tuần có chủ đề, luôn hiện kể cả khi tuần đang
+ * đóng; lời đầy đủ nằm ở `weekReasons`. Ưu tiên nói tuần này mở đường cho chủ đề
+ * nào ở tuần sau (đổi cách nói giữa các tuần để không lặp cùng một câu), rồi tới
+ * học tiếp chủ đề dở, rồi tới mức ưu tiên. Khóa là `ScheduleWeek.index`.
+ */
+export function weekSummaries(s: Schedule, opts: WhyOptions): Map<number, string> {
+  const prereqOf = resolvePrereqKeys(s.input.topics);
+  const firstWeek = new Map<string, number>();
+  for (const w of s.weeks) {
+    for (const it of w.items) {
+      const key = topicKey(it.subjectId, it.topicId);
+      if (!firstWeek.has(key)) firstWeek.set(key, w.index);
+    }
+  }
+  const out = new Map<number, string>();
+  let lead = 0;
+  for (const w of s.weeks) {
+    if (!w.items.length) continue;
+    const here = new Set(w.items.map((it) => topicKey(it.subjectId, it.topicId)));
+    // Chủ đề đầu tiên ở tuần sau cần một chủ đề của tuần này.
+    let next: { key: string; week: number } | undefined;
+    for (const [key, week] of firstWeek) {
+      if (week <= w.index || next) continue;
+      if ((prereqOf.get(key) ?? []).some((p) => here.has(p))) next = { key, week };
+    }
+    if (next) {
+      const i = next.key.indexOf('/');
+      const name = opts.title(next.key.slice(0, i), next.key.slice(i + 1));
+      out.set(w.index, LEADS_TO[lead % LEADS_TO.length](name, next.week));
+      lead++;
+      continue;
+    }
+    const first = w.items[0];
+    if (w.items.every((it) => it.partOf && it.partOf.part > 1)) {
+      out.set(w.index, `Học tiếp “${opts.title(first.subjectId, first.topicId)}”.`);
+      continue;
+    }
+    const count = { high: 0, medium: 0, low: 0, pulled: 0 };
+    for (const key of here) {
+      const it = w.items.find((x) => topicKey(x.subjectId, x.topicId) === key);
+      if (it) count[it.pulled ? 'pulled' : it.priority]++;
+    }
+    const parts = (['high', 'medium', 'low'] as const)
+      .filter((p) => count[p] > 0)
+      .map((p) => `${count[p]} chủ đề ${PRIORITY_LABEL[p]}`);
+    if (count.pulled) parts.push(`${count.pulled} tiên quyết kéo theo`);
+    out.set(
+      w.index,
+      parts.length === 1 && count.high > 0
+        ? `Phần Phải nắm của kỳ thi ${opts.examLabel}.`
+        : `Gồm ${parts.join(', ')}.`,
+    );
+  }
+  return out;
+}
+
 // ---------- Bài kho đề làm được ----------
 
 /** Phần của một bài kho đề cần để xếp vào lịch. */

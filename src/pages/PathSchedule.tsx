@@ -38,6 +38,7 @@ import {
   unscheduledNotice,
   weekHoursLabel,
   weekReasons,
+  weekSummaries,
   type ExamRef,
 } from '@/lib/scheduleView';
 import './PathSchedule.css';
@@ -100,6 +101,7 @@ function WeekDetails({
   week,
   isNow,
   isDone,
+  brief,
   why,
   exams = [],
 }: {
@@ -108,7 +110,9 @@ function WeekDetails({
   week: ScheduleWeek;
   isNow: boolean;
   isDone: (s: string, t: string) => boolean;
-  /** Một dòng nói vì sao học các chủ đề của tuần (`weekReasons`). */
+  /** Một dòng tóm tắt lý do, hiện cả khi tuần đang đóng (`weekSummaries`). */
+  brief?: string;
+  /** Lời đầy đủ vì sao học các chủ đề của tuần (`weekReasons`), sau nút mở. */
   why?: string;
 }) {
   return (
@@ -118,6 +122,7 @@ function WeekDetails({
           Tuần {week.index} · {weekHoursLabel(week)} · {week.items.length} chủ đề
         </span>
         {isNow && <span className="ps-tag ps-tag--now">Tuần này</span>}
+        {brief && <span className="ps-week__brief">{brief}</span>}
       </summary>
       {why && <p className="ps-why">{why}</p>}
       {exams.length > 0 && (
@@ -269,10 +274,9 @@ export default function PathSchedule({
           examLabel: EXAM_LABEL[profile.exam],
         })
       : null;
-  const why = weekReasons(schedule, {
-    title: topicTitle,
-    examLabel: EXAM_LABEL[profile.exam],
-  });
+  const whyOpts = { title: topicTitle, examLabel: EXAM_LABEL[profile.exam] };
+  const why = weekReasons(schedule, whyOpts);
+  const brief = weekSummaries(schedule, whyOpts);
   const unlocks = examUnlocks(schedule, examRefs);
   const startDate = profile.savedAt
     ? new Date(profile.savedAt).toLocaleDateString('vi-VN')
@@ -367,6 +371,7 @@ export default function PathSchedule({
           week={nowWeek}
           isNow
           isDone={isDone}
+          brief={brief.get(nowWeek.index)}
           why={why.get(nowWeek.index)}
           exams={unlocks.byWeek.get(nowWeek.index)}
         />
@@ -476,6 +481,7 @@ export default function PathSchedule({
                 week={w}
                 isNow={false}
                 isDone={isDone}
+                brief={brief.get(w.index)}
                 why={why.get(w.index)}
                 exams={unlocks.byWeek.get(w.index)}
               />

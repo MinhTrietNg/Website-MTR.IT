@@ -24,6 +24,7 @@ import {
   weekHoursLabel,
   examUnlocks,
   weekReasons,
+  weekSummaries,
 } from '@/lib/scheduleView';
 
 /** Chủ đề nhỏ tự dựng trong chuyên đề "s". */
@@ -402,5 +403,40 @@ describe('examUnlocks', () => {
     expect(examUnlocks(s, [ex('e', ['x'])]).byWeek.get(2)?.map((e) => e.id)).toEqual(['e']);
     const slowed = slowDown(s, 2).schedule;
     expect(examUnlocks(slowed, [ex('e', ['x'])]).later.map((e) => e.id)).toEqual(['e']);
+  });
+});
+
+describe('weekSummaries', () => {
+  const opts = { title: (_s: string, t: string) => t, examLabel: 'HSG lớp 9' };
+
+  it('mỗi tuần có chủ đề một dòng, không hai tuần liền nhau cùng một câu', () => {
+    const topics = [
+      topic('a', 2, 'high'),
+      topic('b', 2, 'high', ['a']),
+      topic('c', 2, 'high', ['b']),
+      topic('d', 2, 'high', ['c']),
+      topic('e', 2, 'medium'),
+    ];
+    const s = buildSchedule({ exam: 'hsg9', weeks: 6, hoursPerWeek: 2, known: [], topics });
+    const brief = weekSummaries(s, opts);
+    expect([...brief.keys()]).toEqual([1, 2, 3, 4, 5]);
+    expect(brief.get(1)).toBe('Nền cho “b” ở tuần 2.');
+    expect(brief.get(2)).toBe('Cần xong trước khi sang “c” (tuần 3).');
+    expect(brief.get(3)).toBe('Chuẩn bị cho “d”, học ở tuần 4.');
+    expect(brief.get(4)).toBe('Phần Phải nắm của kỳ thi HSG lớp 9.');
+    expect(brief.get(5)).toBe('Gồm 1 chủ đề Nên học.');
+    const lines = [...brief.values()];
+    lines.slice(1).forEach((l, i) => expect(l).not.toBe(lines[i]));
+  });
+
+  it('tuần chỉ học tiếp phần sau của chủ đề dở thì nói học tiếp', () => {
+    const s = buildSchedule({
+      exam: 'hsg9',
+      weeks: 2,
+      hoursPerWeek: 2,
+      known: [],
+      topics: [topic('a', 4, 'high')],
+    });
+    expect(weekSummaries(s, opts).get(2)).toBe('Học tiếp “a”.');
   });
 });
