@@ -44,6 +44,13 @@
   border-radius: var(--radius-sm);
 }
 
+/* Điện thoại: mỗi mục cao 44px (dòng 20 + đệm 2 × 12) cho dễ chạm. */
+@media (max-width: 767px) {
+  .topic-toc__link {
+    padding-block: var(--space-3);
+  }
+}
+
 .topic-toc__link.is-current {
   color: var(--accent);
   border-left-color: var(--accent);
