@@ -37,7 +37,7 @@ const content: TopicContent = {
           type: 'table',
           headers: ['Tiêu chí', 'Segment tree', 'Fenwick tree (BIT)'],
           rows: [
-            ['Phép toán hỗ trợ', 'Mọi phép có tính kết hợp: tổng, min, max, ƯCLN', 'Chủ yếu tổng, XOR (cần phép ngược); max/min tiền tố nếu giá trị chỉ tăng'],
+            ['Phép toán hỗ trợ', 'Mọi phép có tính kết hợp: tổng, min, max, ƯCLN', 'Chủ yếu tổng, XOR (cần phép ngược); max tiền tố nếu giá trị chỉ tăng, min tiền tố nếu giá trị chỉ giảm'],
             ['Min, max trên đoạn bất kỳ', 'Có', 'Không trực tiếp'],
             ['Bộ nhớ', '$4n$', '$n + 1$'],
             ['Độ dài code, hằng số', 'Dài hơn, chậm hơn chút', 'Ngắn, nhanh'],
