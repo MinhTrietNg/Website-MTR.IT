@@ -121,6 +121,12 @@ export default function LoginPage() {
                 setUsername(e.target.value);
                 if (fieldError) setFieldError(usernameProblem(e.target.value));
               }}
+              // Rời ô là báo lỗi ngay (viền đổi màu), không đợi bấm "Đăng nhập".
+              // Ô còn trống thì chưa báo, để em không bị nhắc khi chỉ lướt qua.
+              onBlur={(e) => {
+                const value = e.currentTarget.value;
+                if (value.trim() !== '') setFieldError(usernameProblem(value));
+              }}
               aria-invalid={fieldError ? true : undefined}
               aria-describedby={
                 fieldError ? 'login-username-hint login-field-error' : 'login-username-hint'
