@@ -1,10 +1,14 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { ACCOUNTS_ENABLED } from '@/lib/auth/flag';
 import { useAllProgress } from '@/lib/progress';
 import { useMediaQuery } from '@/lib/media';
 import { useGoToRoadmap } from '@/lib/navigation';
 import { groupByTrack, orderedSubjects, padNo } from '@/lib/taxonomy';
 import './SubjectMenu.css';
+
+// Giống AppLayout: chỉ nạp khi bật cờ, bản build tắt cờ không có mục này.
+const AccountLink = ACCOUNTS_ENABLED ? lazy(() => import('@/lib/auth/AccountLink')) : null;
 
 function Chevron() {
   return (
@@ -142,6 +146,14 @@ export default function SubjectMenu() {
           Lộ trình của em
           <span aria-hidden="true">→</span>
         </Link>
+        {/* Dưới 1024px header không còn chỗ cho mục tài khoản, đặt ở đây. */}
+        {AccountLink && (
+          <div className="subject-menu__account" onClick={() => setOpen(false)}>
+            <Suspense fallback={null}>
+              <AccountLink />
+            </Suspense>
+          </div>
+        )}
         <div className="subject-menu__groups">
           {groups.map(({ track, items }) => (
             <section key={track.id} className="subject-menu__group" aria-labelledby={`${panelId}-${track.id}`}>

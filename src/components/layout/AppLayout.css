@@ -315,17 +315,10 @@
   white-space: nowrap;
 }
 
-/* Dưới 1024px header đã chật (dưới 900px còn phải ẩn "Ôn tập"): chỉ còn
-   biểu tượng, nhãn truy cập và tiêu đề vẫn ghi đủ chữ. */
+/* Dưới 1024px header đã chật (ở 360px mục này đẩy nút "Học tiếp" ra ngoài
+   màn hình): mục tài khoản chuyển vào menu chuyên đề (SubjectMenu). */
 @media (max-width: 1023px) {
-  .layout-account {
-    justify-content: center;
-    width: var(--hit-min);
-    height: var(--hit-min);
-    padding: 0;
-  }
-
-  .layout-account-text {
+  .layout-header-inner > .layout-account {
     display: none;
   }
 }
