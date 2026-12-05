@@ -5,6 +5,7 @@ import { hasVisualization } from '@/visualizer/registry';
 import { useMediaQuery } from '@/lib/media';
 import { inferLevel, LEVEL_LABEL, type LevelId } from '@/lib/taxonomy';
 import DifficultyDots from './DifficultyDots';
+import StarIcon from './StarIcon';
 import StatusIcon from './StatusIcon';
 import { groupByStage, indexTopics, STATUS_LABEL, statusOf, validPrereqs } from './model';
 import './RoadmapStages.css';
@@ -15,7 +16,7 @@ interface RoadmapStagesProps {
   done: Set<string>;
   /** Mức đang lọc; null = tất cả. Thẻ ngoài mức đổi màu nhạt, không biến mất. */
   level: LevelId | null;
-  /** Chủ đề duy nhất được đánh dấu ★ Học tiếp. */
+  /** Chủ đề duy nhất được đánh dấu "Học tiếp" (kèm ngôi sao). */
   nextId?: string;
 }
 
@@ -203,7 +204,11 @@ export default function RoadmapStages({
                             </span>
                           )}
                         </span>
-                        {mark && <span className="rm-card__mark">★ Học tiếp</span>}
+                        {mark && (
+                          <span className="rm-card__mark">
+                            <StarIcon /> Học tiếp
+                          </span>
+                        )}
                         {!mark && status !== 'done' && needNames.length > 0 && (
                           <span className="rm-card__need">
                             Cần: {needNames[0]}
