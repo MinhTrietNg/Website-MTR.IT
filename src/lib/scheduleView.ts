@@ -3,6 +3,7 @@ import {
   DROP_REASON_LABEL,
   PULLED_LABEL,
   buildSchedule,
+  resolvePrereqKeys,
   slowDown,
   topicKey,
   type DroppedTopic,
@@ -366,4 +367,75 @@ export function unscheduledNotice(i: UnscheduledNoticeInput): UnscheduledNotice 
     );
   }
   return { title, lines };
+}
+
+// ---------- Vì sao học tuần này ----------
+
+export interface WhyOptions {
+  title: (subjectId: string, topicId: string) => string;
+  examLabel: string;
+}
+
+const PART_OF_EXAM: Record<ExamPriority, string> = {
+  high: 'thuộc phần Phải nắm của kỳ thi',
+  medium: 'thuộc phần Nên học của kỳ thi',
+  low: 'là phần học thêm cho kỳ thi',
+};
+
+/**
+ * Một dòng ngắn cho mỗi tuần có chủ đề, nói vì sao học các chủ đề đó: là tiên
+ * quyết của chủ đề nào trong lịch, hoặc thuộc mức ưu tiên nào của kỳ thi. Sinh từ
+ * tiên quyết và mức ưu tiên đã có, không cần viết tay. Khóa là `ScheduleWeek.index`.
+ */
+export function weekReasons(s: Schedule, opts: WhyOptions): Map<number, string> {
+  const prereqOf = resolvePrereqKeys(s.input.topics);
+  // Chủ đề cần `p`, theo thứ tự xuất hiện đầu tiên trong lịch.
+  const needs = new Map<string, string[]>();
+  const seen = new Set<string>();
+  const order: { key: string; subjectId: string; topicId: string }[] = [];
+  for (const w of s.weeks) {
+    for (const it of w.items) {
+      const key = topicKey(it.subjectId, it.topicId);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      order.push({ key, subjectId: it.subjectId, topicId: it.topicId });
+    }
+  }
+  for (const t of order) {
+    for (const p of prereqOf.get(t.key) ?? []) {
+      if (!seen.has(p)) continue;
+      const list = needs.get(p) ?? [];
+      list.push(t.key);
+      needs.set(p, list);
+    }
+  }
+  const nameOf = (key: string): string => {
+    const i = key.indexOf('/');
+    return opts.title(key.slice(0, i), key.slice(i + 1));
+  };
+
+  const out = new Map<number, string>();
+  for (const w of s.weeks) {
+    const clauses: string[] = [];
+    const plain = new Map<string, string[]>();
+    const done = new Set<string>();
+    for (const it of w.items) {
+      const key = topicKey(it.subjectId, it.topicId);
+      if (done.has(key)) continue;
+      done.add(key);
+      const name = opts.title(it.subjectId, it.topicId);
+      const dependents = needs.get(key) ?? [];
+      const exam = it.pulled ? '' : `${PART_OF_EXAM[it.priority]} ${opts.examLabel}`;
+      if (dependents.length) {
+        const of = joinTitles(dependents.map(nameOf), 2);
+        clauses.push(`“${name}” ${exam ? `${exam}, ` : ''}là tiên quyết của ${of}`);
+      } else {
+        const why = exam || 'được thêm vào vì là tiên quyết trong lộ trình';
+        plain.set(why, [...(plain.get(why) ?? []), name]);
+      }
+    }
+    for (const [why, names] of plain) clauses.push(`${joinTitles(names, 3)} ${why}`);
+    if (clauses.length) out.set(w.index, `Vì sao: ${clauses.join('; ')}.`);
+  }
+  return out;
 }

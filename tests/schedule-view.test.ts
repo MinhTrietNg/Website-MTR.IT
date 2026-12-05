@@ -22,6 +22,7 @@ import {
   summarizeSchedule,
   unscheduledNotice,
   weekHoursLabel,
+  weekReasons,
 } from '@/lib/scheduleView';
 
 /** Chủ đề nhỏ tự dựng trong chuyên đề "s". */
@@ -304,4 +305,57 @@ describe('unscheduledNotice', () => {
     expect(joinTitles(['A', 'B', 'C'])).toBe('“A”, “B” và “C”');
     expect(joinTitles(['A', 'B', 'C', 'D'], 2)).toBe('“A”, “B” và 2 chủ đề khác');
   });
+});
+
+describe('weekReasons', () => {
+  // c không thuộc kỳ thi, được kéo vào vì d cần nó.
+  const pulled: ScheduleTopic = {
+    subjectId: 's',
+    topicId: 'c',
+    hours: 2,
+    prerequisites: [],
+    subjectOrder: 0,
+    order: 99,
+  };
+  const topics = [
+    topic('a', 2, 'high'),
+    topic('b', 2, 'high', ['a']),
+    pulled,
+    topic('d', 2, 'medium', ['c']),
+  ];
+  const opts = { title: (_s: string, t: string) => t, examLabel: 'HSG lớp 9' };
+
+  it('mỗi tuần một dòng: tiên quyết của chủ đề nào, thuộc mức nào của kỳ thi', () => {
+    const s = buildSchedule({ exam: 'hsg9', weeks: 5, hoursPerWeek: 2, known: [], topics });
+    expect(s.weeks.map((w) => w.items.map((it) => it.topicId))).toEqual([
+      ['a'],
+      ['b'],
+      ['c'],
+      ['d'],
+      [],
+    ]);
+    const why = weekReasons(s, opts);
+    expect(why.get(1)).toBe(
+      'Vì sao: “a” thuộc phần Phải nắm của kỳ thi HSG lớp 9, là tiên quyết của “b”.',
+    );
+    expect(why.get(2)).toBe('Vì sao: “b” thuộc phần Phải nắm của kỳ thi HSG lớp 9.');
+    expect(why.get(3)).toBe('Vì sao: “c” là tiên quyết của “d”.');
+    expect(why.get(4)).toBe('Vì sao: “d” thuộc phần Nên học của kỳ thi HSG lớp 9.');
+    // Tuần trống không có dòng nào.
+    expect(why.has(5)).toBe(false);
+  });
+
+  it('gom chủ đề cùng lý do trong một tuần, bỏ qua chủ đề cần đã bị bỏ', () => {
+    const s = buildSchedule({ exam: 'hsg9', weeks: 1, hoursPerWeek: 4, known: [], topics });
+    // Chỉ đủ giờ cho a và b; c, d bị bỏ nên không nhắc tới.
+    expect(why(s)).toBe(
+      'Vì sao: “a” thuộc phần Phải nắm của kỳ thi HSG lớp 9, là tiên quyết của “b”; ' +
+        '“b” thuộc phần Phải nắm của kỳ thi HSG lớp 9.',
+    );
+    const t2 = [topic('x', 1, 'high'), topic('y', 1, 'high')];
+    const s2 = buildSchedule({ exam: 'hsg9', weeks: 1, hoursPerWeek: 2, known: [], topics: t2 });
+    expect(why(s2)).toBe('Vì sao: “x” và “y” thuộc phần Phải nắm của kỳ thi HSG lớp 9.');
+  });
+
+  const why = (s: ReturnType<typeof buildSchedule>) => weekReasons(s, opts).get(1);
 });

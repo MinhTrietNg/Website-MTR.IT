@@ -34,6 +34,7 @@ import {
   summarizeSchedule,
   unscheduledNotice,
   weekHoursLabel,
+  weekReasons,
 } from '@/lib/scheduleView';
 import './PathSchedule.css';
 
@@ -60,10 +61,13 @@ function WeekDetails({
   week,
   isNow,
   isDone,
+  why,
 }: {
   week: ScheduleWeek;
   isNow: boolean;
   isDone: (s: string, t: string) => boolean;
+  /** Một dòng nói vì sao học các chủ đề của tuần (`weekReasons`). */
+  why?: string;
 }) {
   return (
     <details className="ps-week" open={isNow}>
@@ -73,6 +77,7 @@ function WeekDetails({
         </span>
         {isNow && <span className="ps-tag ps-tag--now">Tuần này</span>}
       </summary>
+      {why && <p className="ps-why">{why}</p>}
       {week.items.length === 0 ? (
         <p className="lp-muted ps-empty">Tuần trống, dùng để ôn lại.</p>
       ) : (
@@ -216,6 +221,10 @@ export default function PathSchedule({
           examLabel: EXAM_LABEL[profile.exam],
         })
       : null;
+  const why = weekReasons(schedule, {
+    title: topicTitle,
+    examLabel: EXAM_LABEL[profile.exam],
+  });
   const startDate = profile.savedAt
     ? new Date(profile.savedAt).toLocaleDateString('vi-VN')
     : '';
@@ -293,7 +302,9 @@ export default function PathSchedule({
         <p className="lp-hint">Đã qua tuần cuối của lịch. Em có thể làm lại hồ sơ.</p>
       )}
 
-      {nowWeek && <WeekDetails week={nowWeek} isNow isDone={isDone} />}
+      {nowWeek && (
+        <WeekDetails week={nowWeek} isNow isDone={isDone} why={why.get(nowWeek.index)} />
+      )}
 
       {sum.dropped > 0 && (
         <div className="ps-warn" role="note">
@@ -395,7 +406,7 @@ export default function PathSchedule({
           .filter((w) => w !== nowWeek)
           .map((w) => (
             <li key={w.index}>
-              <WeekDetails week={w} isNow={false} isDone={isDone} />
+              <WeekDetails week={w} isNow={false} isDone={isDone} why={why.get(w.index)} />
             </li>
           ))}
       </ol>
