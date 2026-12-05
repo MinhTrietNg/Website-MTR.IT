@@ -18,7 +18,9 @@ import {
   scheduleToText,
   slowDownChange,
   sortDropped,
+  joinTitles,
   summarizeSchedule,
+  unscheduledNotice,
   weekHoursLabel,
 } from '@/lib/scheduleView';
 
@@ -259,5 +261,47 @@ describe('trường tùy chọn của hồ sơ', () => {
       JSON.stringify({ version: 1, profile: { ...PROFILE, savedAt: 'hôm qua' } }),
     );
     expect(bad?.savedAt).toBeUndefined();
+  });
+});
+
+describe('unscheduledNotice', () => {
+  const base = {
+    weeks: 12,
+    hoursPerWeek: 6,
+    dropped: 47,
+    highTitles: ['Quy hoạch động', 'Đồ thị'],
+    maxHours: 40,
+    examLabel: 'HSG lớp 9',
+  };
+
+  it('nói rõ là phần ngoài số tuần đã chọn, không phải sẽ trượt', () => {
+    const n = unscheduledNotice({ ...base, highTitles: [] });
+    expect(n.title).toBe('Với 6 giờ/tuần trong 12 tuần, 47 chủ đề nằm ngoài lịch em đã chọn.');
+    expect(n.lines).toHaveLength(1);
+    expect(n.lines[0]).toContain('không có nghĩa là em sẽ trượt');
+  });
+
+  it('nêu tên chủ đề Phải nắm và số giờ cần thêm mỗi tuần', () => {
+    const n = unscheduledNotice({ ...base, needHours: 8 });
+    expect(n.lines[1]).toContain('2 chủ đề mức Phải nắm: “Quy hoạch động” và “Đồ thị”');
+    expect(n.lines[1]).toContain('kỳ thi HSG lớp 9');
+    expect(n.lines[2]).toBe(
+      'Để xếp đủ 2 chủ đề này, em cần 8 giờ mỗi tuần, tức thêm 2 giờ mỗi tuần.',
+    );
+  });
+
+  it('vượt trần giờ thì khuyên thêm tuần; không tính giờ thì không nói giờ', () => {
+    expect(unscheduledNotice({ ...base, needHours: null }).lines[2]).toBe(
+      'Kể cả 40 giờ/tuần cũng chưa xếp đủ chúng; em cần thêm tuần học.',
+    );
+    expect(unscheduledNotice({ ...base, needHours: undefined }).lines).toHaveLength(2);
+    expect(unscheduledNotice({ ...base, needHours: 6 }).lines).toHaveLength(2);
+  });
+
+  it('joinTitles nối tên và cắt bớt khi quá dài', () => {
+    expect(joinTitles([])).toBe('');
+    expect(joinTitles(['A'])).toBe('“A”');
+    expect(joinTitles(['A', 'B', 'C'])).toBe('“A”, “B” và “C”');
+    expect(joinTitles(['A', 'B', 'C', 'D'], 2)).toBe('“A”, “B” và 2 chủ đề khác');
   });
 });

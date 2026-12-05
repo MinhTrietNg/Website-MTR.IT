@@ -32,6 +32,7 @@ import {
   slowDownChange,
   sortDropped,
   summarizeSchedule,
+  unscheduledNotice,
   weekHoursLabel,
 } from '@/lib/scheduleView';
 import './PathSchedule.css';
@@ -203,6 +204,18 @@ export default function PathSchedule({
   const canSlow = now.status !== 'sau';
   const nowWeek = now.status !== 'sau' ? schedule.weeks[now.index - 1] : undefined;
   const activeHours = appliedHours(schedule, now, profile.hoursPerWeek);
+  const warn =
+    sum.dropped > 0
+      ? unscheduledNotice({
+          weeks: schedule.weeks.length,
+          hoursPerWeek: activeHours,
+          dropped: sum.dropped,
+          highTitles: high.map((d) => topicTitle(d.subjectId, d.topicId)),
+          needHours: slowed ? undefined : needHours,
+          maxHours: HOURS_MAX,
+          examLabel: EXAM_LABEL[profile.exam],
+        })
+      : null;
   const startDate = profile.savedAt
     ? new Date(profile.savedAt).toLocaleDateString('vi-VN')
     : '';
@@ -290,10 +303,12 @@ export default function PathSchedule({
             </span>
             <span>
               <span className="visually-hidden">Cảnh báo: </span>
-              Với {formatHours(activeHours)} giờ/tuần, {sum.dropped} chủ đề chưa xếp được,
-              trong đó {high.length} mức Phải nắm.
+              {warn?.title}
             </span>
           </p>
+          <ul className="ps-warn__tips">
+            {warn?.lines.map((line) => <li key={line}>{line}</li>)}
+          </ul>
           {slowed ? (
             <div className="lp-row ps-actions">
               <button type="button" className="lp-btn lp-btn--ghost" onClick={restoreHours}>
@@ -303,7 +318,7 @@ export default function PathSchedule({
           ) : (
             high.length > 0 && (
               <>
-                {needHours !== null && needHours !== profile.hoursPerWeek ? (
+                {needHours !== null && needHours !== profile.hoursPerWeek && (
                   <div className="lp-row ps-actions">
                     <button
                       type="button"
@@ -313,12 +328,6 @@ export default function PathSchedule({
                       Đổi sang {formatHours(needHours)} giờ/tuần
                     </button>
                   </div>
-                ) : (
-                  needHours === null && (
-                    <p className="lp-hint">
-                      Kể cả {HOURS_MAX} giờ/tuần cũng chưa đủ; em cần thêm tuần học.
-                    </p>
-                  )
                 )}
                 <details className="ps-more">
                   <summary className="ps-week__sum">

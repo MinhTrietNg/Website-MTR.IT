@@ -294,3 +294,76 @@ export function scheduleToText(s: Schedule, opts: TextOptions = {}): string {
   }
   return lines.join('\n');
 }
+
+// ---------- Cảnh báo chưa xếp được ----------
+
+/**
+ * Nối tên chủ đề trong ngoặc kép: “A”, “B” và “C”. Quá `max` tên thì cắt bớt
+ * và ghi "và N chủ đề khác".
+ */
+export function joinTitles(titles: readonly string[], max = 5): string {
+  const q = titles.map((t) => `“${t}”`);
+  if (q.length > max) {
+    return `${q.slice(0, max).join(', ')} và ${q.length - max} chủ đề khác`;
+  }
+  if (q.length <= 1) return q.join('');
+  return `${q.slice(0, -1).join(', ')} và ${q[q.length - 1]}`;
+}
+
+export interface UnscheduledNoticeInput {
+  weeks: number;
+  /** Số giờ mỗi tuần đang áp dụng. */
+  hoursPerWeek: number;
+  /** Số chủ đề chưa xếp được. */
+  dropped: number;
+  /** Tên các chủ đề Phải nắm chưa xếp được. */
+  highTitles: readonly string[];
+  /**
+   * Giờ mỗi tuần đủ xếp mọi chủ đề Phải nắm (`hoursToFitHigh`); `null` khi vượt
+   * `maxHours`; `undefined` khi không tính (ví dụ đang giảm giờ).
+   */
+  needHours?: number | null;
+  maxHours: number;
+  examLabel: string;
+}
+
+export interface UnscheduledNotice {
+  title: string;
+  /** Các câu giải thích, mỗi phần tử một câu. */
+  lines: string[];
+}
+
+/**
+ * Lời cảnh báo khi lịch không chứa hết chủ đề. Nói rõ đây là phần nằm ngoài số
+ * tuần đã chọn (không phải dự đoán kết quả thi), nêu tên chủ đề Phải nắm bị thiếu
+ * và số giờ mỗi tuần cần thêm để xếp đủ chúng.
+ */
+export function unscheduledNotice(i: UnscheduledNoticeInput): UnscheduledNotice {
+  const h = formatHours(i.hoursPerWeek);
+  const title =
+    `Với ${h} giờ/tuần trong ${i.weeks} tuần, ` +
+    `${i.dropped} chủ đề nằm ngoài lịch em đã chọn.`;
+  const lines = [
+    'Đây chỉ là phần chưa có chỗ trong số tuần em chọn, không có nghĩa là em sẽ ' +
+      'trượt. Em vẫn học được các chủ đề này khi có thêm thời gian.',
+  ];
+  const n = i.highTitles.length;
+  if (n === 0) return { title, lines };
+  lines.push(
+    `Trong đó có ${n} chủ đề mức Phải nắm: ${joinTitles(i.highTitles)}. ` +
+      `“Phải nắm” là mức ưu tiên cao nhất mà lộ trình gán cho chủ đề với kỳ thi ` +
+      `${i.examLabel}.`,
+  );
+  if (i.needHours === null) {
+    lines.push(
+      `Kể cả ${formatHours(i.maxHours)} giờ/tuần cũng chưa xếp đủ chúng; ` +
+        'em cần thêm tuần học.',
+    );
+  } else if (i.needHours !== undefined && i.needHours > i.hoursPerWeek + 1e-9) {
+    lines.push(
+      `Để xếp đủ ${n} chủ đề này, em cần ${formatHours(i.needHours)} giờ mỗi tuần, ` +
+        `tức thêm ${formatHours(i.needHours - i.hoursPerWeek)} giờ mỗi tuần.`,
+    );
+  }
+  return { title, lines };
+}
