@@ -203,11 +203,11 @@ function buildTrace(input?: VizInputValues) {
                 asked + 2,
               )
             : buildPrediction(
-                `Xét cạnh (${u}, ${v}), đỉnh ${v} chưa thăm nên được đẩy vào \`queue\`. Đỉnh nào đang đứng cuối hàng đợi sau bước này?`,
-                v,
-                [u, q[0] ?? u, ids.find((id) => id !== v && id !== u && q.indexOf(id) < 0) ?? u],
+                `Xét cạnh (${u}, ${v}), đỉnh ${v} chưa thăm nên được đẩy vào \`queue\`. Sau bước này, \`q.front()\` lần kế tiếp lấy ra đỉnh nào?`,
+                q[0],
+                [v, u, ids.find((id) => id !== v && id !== u && q.indexOf(id) < 0) ?? u],
                 asked + 2,
-                `\`q.push(v)\` thêm ${v} vào cuối hàng đợi, nên ${v} phải chờ mọi đỉnh đã có trong hàng đợi.`,
+                `\`q.push(v)\` thêm ${v} vào cuối hàng đợi; \`q.front()\` luôn lấy đỉnh đứng đầu, là ${q[0]}, đỉnh đã vào hàng đợi sớm nhất.`,
               ),
         );
       }

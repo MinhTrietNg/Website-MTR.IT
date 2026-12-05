@@ -147,15 +147,15 @@ function buildTrace(input?: VizInputValues) {
         `Cạnh cây chỉ sinh ra khi gọi \`dfs(${v})\` cho đỉnh chưa thăm. Ở đây \`continue\` chạy nên không có lời gọi nào, cạnh (${u}, ${v}) không vào cây.`,
       );
     } else if (nth === 1) {
-      // Cùng bước gọi đệ quy, hỏi khía cạnh khác: đỉnh call stack sau lời gọi.
-      const below = stack.length >= 2 ? `dfs(${stack[stack.length - 2]})` : 'call stack rỗng';
+      // Cùng bước gọi đệ quy, hỏi khía cạnh khác: cả call stack sau lời gọi.
+      const show = (xs: string[]) => xs.map((x) => `dfs(${x})`).join(', ');
       attachPredict(
         rec.steps,
-        `\`dfs(${u})\` sắp gọi \`dfs(${v})\`. Ngay sau lời gọi, đỉnh của call stack là lời gọi nào?`,
-        `dfs(${v})`,
-        [`dfs(${u})`, below],
+        `\`dfs(${u})\` sắp gọi \`dfs(${v})\`. Ngay sau lời gọi, call stack (từ đáy lên đỉnh) gồm những lời gọi nào?`,
+        show([...stack, v]),
+        [show([...stack.slice(0, -1), v]), show([u, v]), show([v])],
         asked % 3,
-        `Mỗi lời gọi mới được đẩy lên đỉnh call stack; \`dfs(${u})\` nằm ngay dưới và chờ \`dfs(${v})\` kết thúc.`,
+        `Chưa lời gọi nào trước đó kết thúc, nên ${show(stack)} vẫn nằm trong call stack; \`dfs(${v})\` được đẩy lên đỉnh, \`dfs(${u})\` ngay dưới và chờ nó kết thúc.`,
       );
     } else {
       attachPredict(
