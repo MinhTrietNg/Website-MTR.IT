@@ -147,6 +147,31 @@ html.is-menu-open {
   border: 0;
 }
 
+/*
+ * In ấn: giấy luôn trắng, chữ đen, kể cả khi màn hình đang ở chế độ tối.
+ * Dùng màu hệ thống Canvas / CanvasText của bảng sáng thay cho token màn hình.
+ * Lịch học `.ps` có bảng màu in riêng (PathSchedule.css); hình SVG giữ màu tô.
+ */
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light !important;
+  }
+
+  html,
+  body {
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
+
+  body :not(.ps, .ps *, svg, svg *) {
+    color: CanvasText !important;
+    background-color: transparent !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
