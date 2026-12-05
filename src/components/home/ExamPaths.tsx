@@ -18,12 +18,12 @@ export const EXAMS: readonly ExamInfo[] = [
   },
   {
     id: 'hsg12',
-    name: 'HSG lớp 12',
+    name: 'HSG THPT',
     desc: 'Cấu trúc dữ liệu, đồ thị và quy hoạch động.',
   },
   {
     id: 'voi',
-    name: 'Học sinh giỏi Quốc gia',
+    name: 'HSG Quốc gia (VOI)',
     desc: 'Các chủ đề khó cho vòng thi Quốc gia.',
   },
 ];

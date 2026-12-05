@@ -442,7 +442,7 @@ function SubtaskLadder({
             {locked ? (
               <>
                 <LockIcon />
-                Chốt phiếu để mở
+                Chốt phiếu để mở gợi ý
               </>
             ) : (
               `${shown}/${steps.length} bước`

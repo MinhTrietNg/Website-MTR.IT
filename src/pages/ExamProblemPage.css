@@ -8,8 +8,8 @@
   --xp-step-border: 3px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  max-width: calc(52rem + 2 * var(--container-pad));
+  gap: var(--block-gap);
+  max-width: calc(var(--page-narrow) + 2 * var(--container-pad));
   padding-top: var(--space-7);
   padding-bottom: var(--space-8);
 }
@@ -144,8 +144,14 @@
     white-space: nowrap;
   }
 
+  /* Mỗi subtask hai dòng: "Subtask 1 · 20 điểm · cần O(n)" rồi ràng buộc ở dòng
+     dưới, thay vì bốn cặp nhãn/giá trị chồng nhau. */
   .xp-table tbody tr {
-    padding: var(--space-2) 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-bottom: 1px solid var(--border);
   }
 
@@ -153,20 +159,37 @@
     border-bottom: 0;
   }
 
-  /* Nhãn nằm trên giá trị (không cùng hàng) để ràng buộc dài xuống dòng trong
-     đúng ô của nó, không lấn sang cột nhãn. */
   .xp-table tbody tr > * {
-    padding: var(--space-1) var(--space-3);
+    padding: 0;
     border-bottom: 0;
     overflow-wrap: anywhere;
   }
 
-  .xp-table tbody tr > [data-label]::before {
-    content: attr(data-label);
-    display: block;
+  .xp-table tbody tr > th::before {
+    content: attr(data-label) ' ';
+  }
+
+  .xp-table tbody tr > td[data-label='Điểm']::before {
+    content: '· ';
     color: var(--text-muted);
-    font-size: var(--fs-sm);
-    font-weight: 400;
+  }
+
+  .xp-table tbody tr > td[data-label='Điểm']::after {
+    content: ' điểm';
+  }
+
+  .xp-table tbody tr > td[data-label='Cần đạt'] {
+    order: 1;
+  }
+
+  .xp-table tbody tr > td[data-label='Cần đạt']::before {
+    content: '· cần ';
+    color: var(--text-muted);
+  }
+
+  .xp-table tbody tr > td[data-label='Ràng buộc'] {
+    flex: 1 1 100%;
+    order: 2;
   }
 }
 
@@ -255,7 +278,7 @@
 
 .xp-btn:disabled {
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: var(--disabled-opacity);
 }
 
 /* Subtask chưa mở: không làm mờ cả nút (chữ trạng thái tụt dưới 4,5:1),
@@ -714,7 +737,6 @@
 
 @media (max-width: 767px) {
   .xp {
-    gap: var(--space-5);
     padding-top: var(--space-5);
   }
 

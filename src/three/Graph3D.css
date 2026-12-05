@@ -97,8 +97,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -197,6 +198,23 @@
 @container g3d (max-width: 640px) {
   .g3d-hint {
     display: none;
+  }
+}
+
+/* Cột phụ hẹp: nút giữ đủ 40px, dòng trạng thái xuống hàng riêng thay vì ép nút co lại
+   hoặc gãy chữ từng từ. */
+@container g3d (max-width: 360px) {
+  .g3d-bar {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+  .g3d-bar > .g3d-controls:first-child {
+    display: contents;
+  }
+  .g3d-status {
+    order: 1;
+    flex: 1 1 100%;
+    margin-left: 0;
   }
 }
 

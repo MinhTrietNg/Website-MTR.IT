@@ -43,7 +43,7 @@
   margin-bottom: var(--space-3);
   padding: 0;
   color: var(--text);
-  font-weight: 550;
+  font-weight: 600;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -239,7 +239,7 @@
 
 .topic-quiz__score {
   font-size: var(--fs-lg);
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text);
 }
 
@@ -275,7 +275,7 @@
   .topic-quiz__choice,
   .topic-quiz__btn {
     transition:
-      background-color var(--dur, 150ms) ease,
-      border-color var(--dur, 150ms) ease;
+      background-color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease);
   }
 }

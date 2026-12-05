@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getOrderedTopics, getRoadmap } from '@/content';
 import { getSubject } from '@/content/subjects';
@@ -6,6 +6,7 @@ import type { Subject } from '@/content/types';
 import { useProgress } from '@/lib/progress';
 import { inferLevel, LEVEL_LABEL, LEVEL_TITLE, type LevelId } from '@/lib/taxonomy';
 import RoadmapStages from '@/components/roadmap/RoadmapStages';
+import StarIcon from '@/components/roadmap/StarIcon';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import './SubjectPage.css';
 
@@ -50,6 +51,17 @@ export default function SubjectPage() {
     () => getOrderedTopics(subjectId).find((t) => !done.has(t.id)),
     [subjectId, done],
   );
+
+  // Tiêu đề tab theo chuyên đề; rời trang thì trả lại tiêu đề gốc.
+  const subjectTitle = subject?.title;
+  useEffect(() => {
+    if (!subjectTitle) return;
+    const prev = document.title;
+    document.title = `${subjectTitle} · MTR.IT`;
+    return () => {
+      document.title = prev;
+    };
+  }, [subjectTitle]);
 
   const counts = useMemo(() => {
     const c: Record<LevelId, number> = { thcs: 0, thpt: 0, voi: 0 };
@@ -147,7 +159,7 @@ export default function SubjectPage() {
           {next && (
             <Link to={`/hoc/${subjectId}/${next.id}`} className="roadmap-page__cta">
               <span className="roadmap-page__cta-label">
-                ★ {doneCount === 0 ? 'Bắt đầu' : 'Học tiếp'}
+                <StarIcon /> {doneCount === 0 ? 'Bắt đầu' : 'Học tiếp'}
               </span>
               <span className="roadmap-page__cta-topic">{next.title}</span>
             </Link>
@@ -191,7 +203,10 @@ export default function SubjectPage() {
           <span className="roadmap-legend__done" aria-hidden="true">✓</span> Đã học
         </li>
         <li>
-          <span className="roadmap-legend__mark" aria-hidden="true">★</span> Học tiếp
+          <span className="roadmap-legend__mark" aria-hidden="true">
+            <StarIcon />
+          </span>{' '}
+          Học tiếp
         </li>
         <li>
           <span className="roadmap-legend__todo" aria-hidden="true" /> Chưa học

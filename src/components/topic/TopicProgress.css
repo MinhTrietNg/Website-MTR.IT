@@ -89,7 +89,7 @@
 }
 
 .topic-progress__item.is-done .topic-progress__mark {
-  color: var(--accent);
+  color: var(--success);
 }
 
 .topic-progress__name {

@@ -2,8 +2,8 @@
 .ep {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  max-width: calc(52rem + 2 * var(--container-pad));
+  gap: var(--block-gap);
+  max-width: calc(var(--page-narrow) + 2 * var(--container-pad));
   padding-top: var(--space-7);
   padding-bottom: var(--space-8);
 }
@@ -150,6 +150,16 @@
   font-weight: 500;
 }
 
+/* Màn rộng: một hàng 832px để tên và số giờ cách nhau quá xa, trang rất dài.
+   Xếp các chủ đề của mỗi nhóm thành lưới để số giờ nằm gần tên. */
+@media (min-width: 1024px) {
+  .ep-topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+    column-gap: var(--space-5);
+  }
+}
+
 .ep-topic__meta {
   display: inline-flex;
   flex-wrap: wrap;
@@ -181,7 +191,6 @@
 
 @media (max-width: 767px) {
   .ep {
-    gap: var(--space-5);
     padding-top: var(--space-5);
   }
 

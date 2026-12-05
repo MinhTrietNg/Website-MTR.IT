@@ -1,8 +1,5 @@
-/* Trang "Ôn tập": dùng khung và nút của trang tiến độ (ProgressPage.css). */
-.rv {
-  gap: var(--space-5);
-}
-
+/* Trang "Ôn tập": dùng khung, nhịp dọc (--block-gap) và nút của trang tiến độ
+   (ProgressPage.css). */
 .rv-panel,
 .rv-session {
   display: flex;
@@ -31,8 +28,8 @@
   text-decoration: underline;
 }
 
+/* Rộng bằng khung trang; từng dòng chữ trong danh sách vẫn ngắn. */
 .rv-how {
-  max-width: 65ch;
   color: var(--text-muted);
 }
 
@@ -41,6 +38,14 @@
   color: var(--accent);
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Tóm tắt vốn đã màu nhấn: hover thêm gạch chân để vẫn thấy phản hồi. */
+@media (hover: hover) {
+  .rv-how__summary:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
 }
 
 .rv-how__summary:focus-visible {

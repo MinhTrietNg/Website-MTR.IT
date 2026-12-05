@@ -136,7 +136,7 @@ export default function Board3D({ topicId, height = 320 }: Board3DProps) {
   const count = load.status === 'ready' ? load.frames.length : 0;
   const status =
     load.status === 'ready'
-      ? `Mô hình cột của mô phỏng · trạng thái ${Math.min(frame + 1, count)}/${count}`
+      ? `Mô hình cột · bước ${Math.min(frame + 1, count)}/${count}`
       : load.status === 'loading'
         ? 'Đang tải dữ liệu…'
         : 'Chủ đề này chưa có dữ liệu mảng để dựng 3D.';

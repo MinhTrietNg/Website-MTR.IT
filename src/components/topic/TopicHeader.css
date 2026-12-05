@@ -145,18 +145,20 @@
   transform: scale(0.97);
 }
 
+/* "Đã xong" dùng màu thành công, tách khỏi màu nhấn của liên kết và nút chính. */
 .topic-head__done.is-done {
-  border-color: var(--accent-strong);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .topic-head__done.is-done svg {
-  color: var(--accent);
+  color: var(--success);
 }
 
 .topic-head__summary {
-  max-width: var(--topic-prose-w-sm);
+  /* Khoảng 65 ký tự mỗi dòng cho dễ đọc, kể cả khi cột nội dung rộng. */
+  max-width: 65ch;
   font-size: var(--fs-sm);
   line-height: var(--lh-body);
   color: var(--text-muted);
@@ -168,7 +170,11 @@
   }
 
   .topic-head__title {
-    font-size: var(--fs-lg);
+    font-size: var(--fs-xl);
+  }
+
+  .topic-head__summary {
+    font-size: var(--fs-base);
   }
 
   .topic-head__title-row {

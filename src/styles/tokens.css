@@ -32,7 +32,7 @@
 
   /* Typography */
   --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --font-mono: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --fs-xs: 12px;
   --fs-sm: 14px;
   --fs-base: 16px;
@@ -45,9 +45,12 @@
   --fs-2xs: 11px;
   --fs-code: 14px;
   --lh-tight: 1.2;
+  /* Nhãn, nút và chữ giao diện nhiều dòng */
+  --lh-snug: 1.4;
   --lh-body: 1.6;
 
   /* Bo góc */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius: 10px;
   --radius-lg: 16px;
@@ -65,6 +68,12 @@
   --space-9: 96px;
 
   --container: 1200px;
+  /* Trang một cột hẹp: lộ trình, tiến độ, ôn tập, kho đề, sổ tay, kỳ thi */
+  --page-narrow: 52rem;
+  /* Khoảng cách dọc giữa các khối lớn của một trang */
+  --block-gap: var(--space-6);
+  /* Độ mờ chung của nút và ô nhập bị tắt */
+  --disabled-opacity: 0.5;
   --container-pad: 32px;
   --section-gap: 96px;
   --container-wide: 1680px;
@@ -162,6 +171,8 @@
 
   /* Trạng thái mô phỏng: --viz-X là màu tô, --viz-X-line là viền nút / ô / cạnh */
   --viz-default: #7f899a;
+  /* Cạnh và mũi tên của đồ thị: tách khỏi thân nút để đạt 3:1 ở chế độ tối */
+  --viz-edge: #7f899a;
   --viz-muted: #c9cfd8;
   --viz-active: #b97c2b;
   --viz-active-line: #7a4c12;
@@ -227,6 +238,7 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
 
   --viz-default: #566070;
+  --viz-edge: #646f7c;
   --viz-muted: #2e3644;
   --viz-active: #ebbc7a;
   --viz-active-line: #ebbc7a;
@@ -291,6 +303,7 @@
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
 
     --viz-default: #566070;
+    --viz-edge: #646f7c;
     --viz-muted: #2e3644;
     --viz-active: #ebbc7a;
     --viz-active-line: #ebbc7a;
@@ -337,6 +350,7 @@
 @media (max-width: 767px) {
   :root {
     --container-pad: 16px;
+    --block-gap: var(--space-5);
     --section-gap: 48px;
     --header-h: 56px;
     --topic-bar-h: 44px;
