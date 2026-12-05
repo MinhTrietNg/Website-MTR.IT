@@ -27,7 +27,10 @@ const input: VizInputSpec = {
       minLength: 1,
       maxLength: 8,
       lengthWhy: 'vì mỗi số là một cột của bảng, nhiều hơn thì không vừa màn hình',
-      hint: '1 đến 8 số từ -99 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
+      // Dòng `cin >> n` trong code tự lấy n là số lượng số, nên ô chỉ nhận dãy.
+      hint:
+        'Chỉ gõ dãy số, không gõ n: n là số lượng số em gõ. ' +
+        '1 đến 8 số từ -99 đến 99, cách nhau bằng dấu cách hoặc dấu phẩy.',
     },
   ],
 };

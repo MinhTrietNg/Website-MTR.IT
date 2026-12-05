@@ -120,13 +120,15 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
   // nhìn, nên có thể rơi ra sau tiêu đề hoặc hàng nút dính của tấm nhập (màn thấp).
   // Mỗi khi một lời báo xuất hiện, cuộn tấm vừa đủ để lời báo của ô đang focus (không
   // có thì lời báo đầu tiên) nằm trọn giữa tiêu đề và hàng nút.
+  // Lời báo cũng có thể đã có sẵn từ lúc gõ (ô vừa gõ được kiểm ngay): khi focus quay
+  // lại một ô đang lỗi, ví dụ sau khi bấm chạy, thì cuộn lại cho lời báo của ô đó.
   const watchInputErrors = useCallback((layer: HTMLDivElement | null) => {
     if (!layer || typeof MutationObserver === 'undefined') return;
-    const reveal = () => {
+    const reveal = (focusedOnly = false) => {
       const focused = document.activeElement?.closest('.viz-input__field');
       const err =
         focused?.querySelector<HTMLElement>('.viz-input__error') ??
-        layer.querySelector<HTMLElement>('.viz-input__error');
+        (focusedOnly ? null : layer.querySelector<HTMLElement>('.viz-input__error'));
       const form = err?.closest<HTMLElement>('form.viz-input');
       if (!err || !form) return;
       const box = form.getBoundingClientRect();
@@ -152,7 +154,18 @@ function Player({ viz }: { viz: AlgorithmVisualization }) {
       if (added) reveal();
     });
     observer.observe(layer, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    // Chờ trình duyệt cuộn ô vừa focus vào vùng nhìn xong rồi mới chỉnh cho lời báo.
+    let frame = 0;
+    const onFocus = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => reveal(true));
+    };
+    layer.addEventListener('focusin', onFocus);
+    return () => {
+      observer.disconnect();
+      layer.removeEventListener('focusin', onFocus);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   const trace = useMemo<TraceStep[] | Error>(() => {
     try {
