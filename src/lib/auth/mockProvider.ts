@@ -242,7 +242,7 @@ export function createMockAuthProvider(options: MockAuthOptions = {}): AuthProvi
     const accounts = loadAccounts();
     const account = session ? findAccount(accounts, session.username) : undefined;
     if (!account) {
-      throw new AuthError('not-signed-in', 'Bạn cần đăng nhập trước.');
+      throw new AuthError('not-signed-in', 'Em cần đăng nhập trước.');
     }
     return { accounts, account };
   };

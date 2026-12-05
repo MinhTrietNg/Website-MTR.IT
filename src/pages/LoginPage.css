@@ -162,3 +162,12 @@
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+
+/* Thông báo kèm nút (ví dụ sau khi đăng xuất): chữ trước, nút xuống dòng khi hẹp. */
+.auth-ok--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

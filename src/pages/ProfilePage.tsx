@@ -9,6 +9,7 @@ import {
   useAuthSession,
   type AgeGroup,
 } from '@/lib/auth';
+import BackToLearning from '@/lib/auth/BackToLearning';
 import './LoginPage.css';
 import './ProfilePage.css';
 
@@ -45,8 +46,9 @@ export default function ProfilePage() {
     setError(null);
     setSaved(false);
     try {
+      // Biệt danh không bắt buộc: để trống thì dùng lại tên đăng nhập.
       const profile = await getAuthProvider().updateProfile({
-        nickname,
+        nickname: nickname.trim() === '' && session ? session.username : nickname,
         ageGroup: ageGroup === '' ? null : ageGroup,
       });
       setNickname(profile.nickname);
@@ -66,11 +68,12 @@ export default function ProfilePage() {
       <div className="auth-page">
         <h1>Hồ sơ</h1>
         <div className="auth-card">
-          <p>Bạn chưa đăng nhập.</p>
+          <p>Em chưa đăng nhập. Tiến độ học trên máy này vẫn còn nguyên.</p>
           <div className="auth-actions">
             <Link className="auth-button auth-button--primary" to={ACCOUNT_PATHS.login}>
               Đăng nhập
             </Link>
+            <BackToLearning />
           </div>
         </div>
       </div>
@@ -81,15 +84,22 @@ export default function ProfilePage() {
     <div className="auth-page">
       <h1>Hồ sơ</h1>
       <p className="auth-note" role="note">
-        Bản thử: hồ sơ chỉ lưu trên trình duyệt này, chưa nối máy chủ.
+        Bản thử: hồ sơ chỉ lưu trên trình duyệt này, chưa nối máy chủ. Đăng nhập
+        không có mật khẩu, nên đừng dùng trên máy dùng chung.
       </p>
       <form className="auth-card" onSubmit={(e) => void onSubmit(e)} noValidate>
         <p className="profile-username">
-          Tên đăng nhập: <strong>{session.username}</strong>
+          Em đang đăng nhập với tên <strong>{session.username}</strong> (tên này
+          không đổi được).
         </p>
-        <label className="auth-field">
-          <span>Biệt danh</span>
+        <div className="auth-field">
+          <label htmlFor="profile-nickname">Biệt danh</label>
+          <p id="profile-nickname-hint" className="auth-field-hint">
+            Hiện ở góc trên trang thay cho tên đăng nhập. Không bắt buộc: để trống
+            thì dùng tên đăng nhập. Từ 2 đến 30 ký tự.
+          </p>
           <input
+            id="profile-nickname"
             name="nickname"
             value={nickname}
             maxLength={30}
@@ -98,12 +108,19 @@ export default function ProfilePage() {
               setSaved(false);
             }}
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? 'profile-error' : undefined}
+            aria-describedby={
+              error ? 'profile-nickname-hint profile-error' : 'profile-nickname-hint'
+            }
           />
-        </label>
-        <label className="auth-field">
-          <span>Nhóm tuổi</span>
+        </div>
+        <div className="auth-field">
+          <label htmlFor="profile-age">Nhóm tuổi</label>
+          <p id="profile-age-hint" className="auth-field-hint">
+            Không bắt buộc. Chỉ lưu trên máy này, không hiện cho người khác.
+          </p>
           <select
+            id="profile-age"
+            aria-describedby="profile-age-hint"
             name="ageGroup"
             value={ageGroup}
             onChange={(e) => {
@@ -118,7 +135,7 @@ export default function ProfilePage() {
               </option>
             ))}
           </select>
-        </label>
+        </div>
         {error && (
           <p id="profile-error" className="auth-error" role="alert">
             {error}
@@ -133,6 +150,7 @@ export default function ProfilePage() {
           <button type="submit" className="auth-button auth-button--primary" disabled={busy}>
             {busy ? 'Đang lưu…' : 'Lưu hồ sơ'}
           </button>
+          <BackToLearning />
         </div>
         <div className="auth-signout">
           <button
