@@ -25,7 +25,7 @@ describe('số chủ đề theo kỳ thi: trang chủ và trang /ky-thi/:examId'
     expect(examPathsSource).not.toMatch(/getRoadmap|getOrderedTopics|subjects/);
   });
 
-  it('mỗi kỳ thi có danh sách riêng, khác cách đếm cũ theo chuyên đề', async () => {
+  it('danh sách mỗi kỳ thi khác rỗng, gồm chủ đề có thật và không trùng', async () => {
     const counts = await Promise.all(EXAMS.map((e) => loadTopicsForExam(e.id)));
     for (const [i, list] of counts.entries()) {
       expect(list.length, EXAMS[i].id).toBeGreaterThan(0);
