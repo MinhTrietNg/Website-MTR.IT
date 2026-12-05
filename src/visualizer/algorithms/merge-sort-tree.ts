@@ -364,14 +364,27 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
         { [2 * v]: 'visited', [2 * v + 1]: 'visited' },
       );
       if (!askedMerge && left.length >= 2 && right.length >= 2) {
-        const show = (xs: number[]) => `[${xs.join(', ')}]`;
+        // Mô phỏng phép trộn để biết phần tử thứ 3 của t[v] đến từ con nào.
+        const from: string[] = [];
+        for (let x = 0, y = 0; x < left.length || y < right.length; ) {
+          const takeLeft = y >= right.length || (x < left.length && left[x] <= right[y]);
+          from.push(takeLeft ? 'trái' : 'phải');
+          if (takeLeft) x++;
+          else y++;
+        }
+        const third = merged[2];
+        const side = from[2];
+        const other = side === 'trái' ? 'phải' : 'trái';
+        const at = (s: string) => `${third}, lấy từ con ${s} t[${s === 'trái' ? 2 * v : 2 * v + 1}]`;
         askedMerge = attachPredict(
           steps,
-          `Nút ${v} (đoạn ${lo}-${hi}) trộn hai con t[${2 * v}] và t[${2 * v + 1}]. Sau bước này t[${v}] là gì?`,
-          show(merged),
-          [show([...left, ...right]), show([...right, ...left]), show([...merged].reverse())],
+          `Nút ${v} (đoạn ${lo}-${hi}) trộn [${left.join(', ')}] với [${right.join(', ')}]. ` +
+            `Phần tử thứ 3 của t[${v}] (đếm từ 1) là số nào, lấy từ con nào?`,
+          at(side),
+          [at(other), `${merged[1]}, lấy từ con ${side} t[${side === 'trái' ? 2 * v : 2 * v + 1}]`, `${merged[3]}, lấy từ con ${other} t[${other === 'trái' ? 2 * v : 2 * v + 1}]`],
           1,
-          'merge lần lượt lấy phần tử nhỏ hơn ở đầu hai dãy đã sắp, nên kết quả cũng tăng dần.',
+          'merge so hai phần tử đầu của hai dãy đã sắp rồi lấy số nhỏ hơn, lặp lại; ' +
+            `lần lấy thứ 3 cho ${third}, nằm ở con ${side}.`,
         );
       }
     }

@@ -533,9 +533,9 @@ function buildTrace(input?: VizInputValues): TraceStep[] {
     if (segCount === 2) {
       attachPredict(
         steps,
-        `Đã lấy đoạn chuỗi của ${old}. Sau lệnh \`u = par[head[u]]\`, u bằng mấy?`,
-        String(u),
-        [String(head[u]), String(par[old]), String(par[u]), String(old)],
+        `Đã lấy đoạn chuỗi của ${old} rồi chạy \`u = par[head[u]]\`. Vòng lặp kế tiếp lấy đoạn chuỗi bắt đầu từ \`head[u]\` mới, bằng mấy?`,
+        String(head[u]),
+        [String(u), String(head[old]), String(par[u])],
         0,
         `head[${old}] = ${head[old]}, cha của ${head[old]} là ${u}; ` +
           'nhảy qua cạnh nhẹ lên chuỗi phía trên.',

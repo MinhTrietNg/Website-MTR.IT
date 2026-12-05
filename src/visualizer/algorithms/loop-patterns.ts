@@ -267,7 +267,7 @@ function buildTrace(data?: VizInputValues): TraceStep[] {
         `\`i = ${i}\`, \`a = ${a}\`, \`mn = ${oldMn}\`. Sau dòng ` +
           '`if (i == 0 || a < mn) mn = a;` thì `mn` bằng mấy?',
         String(mn),
-        [String(a)],
+        [String(a), String(Math.abs(oldMn)), String(a + oldMn)],
         0,
         `i == 0 sai và ${a} < ${oldMn} cũng sai, nên lệnh mn = a không chạy. ` +
           `mn giữ nguyên ${oldMn}.`,
