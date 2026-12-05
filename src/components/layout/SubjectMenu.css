@@ -194,6 +194,25 @@ a.subject-menu__item:hover {
   }
 }
 
+/* Mục tài khoản (chỉ khi bật cờ): header từ 1024px trở lên đã có, nên ẩn. */
+.subject-menu__account {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .subject-menu__account {
+    display: block;
+    margin-bottom: var(--space-4);
+  }
+
+  .subject-menu__account .layout-account {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    min-height: var(--menu-item-h, var(--hit-min));
+  }
+}
+
 /* Mobile: nút ☰ và tấm phủ toàn màn hình dưới header */
 @media (max-width: 767px) {
   .subject-menu__label,
