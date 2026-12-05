@@ -18,6 +18,7 @@ import {
   toTuples,
   toWords,
   validateInput,
+  type VizTuplePart,
 } from '@/visualizer/customInput';
 import { listVisualizationIds, loadVisualization } from '@/visualizer/registry';
 import type {
@@ -520,6 +521,20 @@ describe('ô nhập nhiều bộ số', () => {
     expect(errorOf(edgeField, '1 2 7 2 x 4')).toMatch(/"x" \(số thứ 5\) không phải số nguyên/);
     expect(errorOf(edgeField, '1 2 7\n2 x 4')).not.toMatch(/dấu trừ/);
     expect(errorOf(gridField, '1 x')).toMatch(/dấu trừ/);
+  });
+
+  it('vị trí có validMin: lời báo ghi khoảng hợp lệ thật, không ghi khoảng đọc được', () => {
+    const parts: VizTuplePart[] = [
+      { name: 'u' },
+      { name: 'v' },
+      { name: 'w', min: -99, max: 99, validMin: 0, rangeWhy: 'vì nhãn cạnh vừa hai chữ số' },
+    ];
+    const soft = { ...edgeField, parts } as VizInputField;
+    expect(errorOf(soft, '1 2 100')).toBe(
+      'Cạnh đầu tiên: w = 100 nằm ngoài khoảng cho phép từ 0 đến 99. Vì nhãn cạnh vừa hai chữ số.',
+    );
+    // Số âm trong khoảng đọc được vẫn qua ô để check báo lý do riêng.
+    expect(parseField(soft, '1 2 -5')).toEqual({ ok: true, value: [1, 2, -5] });
   });
 
   it('báo giá trị ngoài khoảng theo từng vị trí trong bộ, kèm lý do', () => {
@@ -1325,10 +1340,15 @@ describe('mô phỏng có "Dữ liệu của em"', () => {
     // Trọng số quá lớn: lý do là nhãn trên hình, không nhắc tới cạnh âm.
     const big = errs('dijkstra', { n: '3', edges: '1 2 100\n2 3 1', s: '1' }).edges;
     expect(big).toBe(
-      'Cạnh đầu tiên: w = 100 nằm ngoài khoảng cho phép từ -99 đến 99. Vì nhãn trọng số trên hình chỉ vừa hai chữ số.',
+      'Cạnh đầu tiên: w = 100 nằm ngoài khoảng cho phép từ 0 đến 99. Vì nhãn trọng số trên hình chỉ vừa hai chữ số.',
     );
-    expect(big).not.toMatch(/âm|Bellman/);
-    expect(errs('dijkstra', { n: '3', edges: '1 2 -100', s: '1' }).edges).not.toMatch(/Bellman/);
+    expect(big).not.toMatch(/âm|Bellman|-99/);
+    const tooLow = errs('dijkstra', { n: '3', edges: '1 2 -100', s: '1' }).edges;
+    expect(tooLow).not.toMatch(/Bellman|-99/);
+    expect(tooLow).toMatch(/w = -100 nằm ngoài khoảng cho phép từ 0 đến 99\./);
+    // Khoảng ghi trong lời báo khớp với lời gợi ý của ô.
+    const hint = spec('dijkstra').fields.find((f) => f.id === 'edges')?.hint;
+    expect(hint).toMatch(/trọng số w từ 0 đến 99/);
     // Trọng số 0: Dijkstra vẫn đúng nên được nhận.
     expect(errs('dijkstra', { n: '3', edges: '1 2 0\n2 3 5', s: '1' })).toEqual({});
     // Lời gợi ý của ô ghi khoảng thật sự được nhận (0 đến 99), không ghi khoảng đọc số.

@@ -279,15 +279,32 @@ function parseText(field: VizTextField, text: string): FieldResult {
   return { ok: true, value: folded };
 }
 
+/**
+ * Một vị trí trong bộ số của ô `int-tuples`, thêm cận dưới hợp lệ thật.
+ *
+ * `validMin` dùng khi ô vẫn đọc được số từ `min` chỉ để `spec.check` báo lỗi
+ * riêng kèm lý do của thuật toán (ví dụ Dijkstra đọc được cạnh âm để chỉ sang
+ * Bellman-Ford). Khi đó lời báo "nằm ngoài khoảng" ghi khoảng từ `validMin`, đúng
+ * khoảng mô phỏng nhận, thay vì khoảng đọc được.
+ */
+export type VizTuplePart = NonNullable<VizIntTuplesField['parts']>[number] & {
+  validMin?: number;
+};
+
 function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
   const k = field.size;
   const noun = field.noun ?? 'bộ';
-  const parts = field.parts ?? [];
+  const parts: readonly VizTuplePart[] = field.parts ?? [];
   const partRange = (p: number): { min: number; max: number; why?: string } => ({
     min: parts[p]?.min ?? field.min,
     max: parts[p]?.max ?? field.max,
     why: parts[p]?.rangeWhy ?? field.rangeWhy,
   });
+  /** Khoảng ghi trong lời báo: cận dưới là `validMin` nếu vị trí có khai. */
+  const shownRange = (p: number): { min: number; max: number } => {
+    const r = partRange(p);
+    return { min: Math.max(r.min, parts[p]?.validMin ?? r.min), max: r.max };
+  };
   const names = parts.map((p) => p.name ?? '');
   const shape =
     names.length === k && names.every((x) => x !== '') ? ` (${names.join(' ')})` : '';
@@ -370,7 +387,8 @@ function parseTuples(field: VizIntTuplesField, text: string): FieldResult {
         return {
           ok: false,
           error: withWhy(
-            `${cap(noun)} ${nth(g + 1)}: ${what} nằm ngoài khoảng cho phép ${rangeText(r)}.`,
+            `${cap(noun)} ${nth(g + 1)}: ${what} nằm ngoài khoảng cho phép ` +
+              `${rangeText(shownRange(p))}.`,
             r.why,
           ),
         };

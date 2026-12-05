@@ -4,7 +4,9 @@ import type {
   TraceStep,
   VizGraph,
   VizInputValues,
+  VizIntTuplesField,
 } from '../types';
+import type { VizTuplePart } from '../customInput';
 import {
   edgeListField,
   graphIssues,
@@ -285,6 +287,30 @@ function buildTrace(input?: VizInputValues) {
   return rec.steps;
 }
 
+/** Trọng số nhỏ nhất Dijkstra nhận: cạnh âm làm thuật toán sai. */
+const MIN_WEIGHT = 0;
+
+/**
+ * Ô danh sách cạnh. Ô đọc được cả số âm để lỗi cạnh âm được báo bằng lý do của
+ * Dijkstra (trong check), còn lỗi "nằm ngoài khoảng" chỉ mang lý do về nhãn trên
+ * hình và ghi đúng khoảng mô phỏng nhận (`validMin`), không ghi khoảng đọc được.
+ */
+const edgeField = ((): VizIntTuplesField => {
+  const f = edgeListField({
+    sample: SAMPLE.edges,
+    weight: {
+      min: -99,
+      max: 99,
+      atLeast: MIN_WEIGHT,
+      why: 'vì nhãn trọng số trên hình chỉ vừa hai chữ số',
+    },
+  });
+  const parts: VizTuplePart[] = (f.parts ?? []).map((p) =>
+    p.name === 'w' ? { ...p, validMin: MIN_WEIGHT } : p,
+  );
+  return { ...f, parts };
+})();
+
 const dijkstra: AlgorithmVisualization = {
   id: 'dijkstra',
   title: 'Dijkstra: đường đi ngắn nhất, trọng số dương',
@@ -294,17 +320,7 @@ const dijkstra: AlgorithmVisualization = {
   input: {
     fields: [
       nodeCountField(SAMPLE.n, true),
-      edgeListField({
-        sample: SAMPLE.edges,
-        // Ô đọc được cả số âm để lỗi cạnh âm được báo bằng lý do của Dijkstra (trong
-        // check), còn lỗi "nằm ngoài khoảng" chỉ mang lý do về nhãn trên hình.
-        weight: {
-          min: -99,
-          max: 99,
-          atLeast: 0,
-          why: 'vì nhãn trọng số trên hình chỉ vừa hai chữ số',
-        },
-      }),
+      edgeField,
       sourceField(SAMPLE.s, 'Đỉnh nguồn s'),
     ],
     check: (v) =>
@@ -312,7 +328,7 @@ const dijkstra: AlgorithmVisualization = {
         directed: false,
         weighted: true,
         minWeight: {
-          value: 0,
+          value: MIN_WEIGHT,
           why:
             'Dijkstra chốt dist của một đỉnh ngay khi lấy nó khỏi hàng đợi; có cạnh âm thì một đường đi ' +
             'qua đỉnh chốt sau vẫn có thể ngắn hơn và kết quả sai. Đồ thị có cạnh âm thì dùng Bellman-Ford',
