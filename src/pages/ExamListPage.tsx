@@ -6,6 +6,7 @@ import type { ExamProblem } from '@/content/practice-types';
 import { examTotal } from '@/lib/examSheet';
 import { KIND_LABEL, VERIFY_LABEL } from './ExamProblemPage';
 import './ExamProblemPage.css';
+import { usePageTitle } from './usePageTitle';
 
 /** Tên hiển thị tạm từ id file, dùng khi bài chưa nạp xong hoặc nạp lỗi. */
 const prettyId = (id: string): string => id.replace(/-/g, ' ');
@@ -53,6 +54,7 @@ function ExamItem({ id }: { id: string }) {
 
 /** Trang danh sách kho đề: `/de-thi`. */
 export default function ExamListPage() {
+  usePageTitle('Kho đề · MTR.IT');
   const ids = listExamIds();
   return (
     <div className="xp container">

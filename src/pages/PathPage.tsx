@@ -299,68 +299,71 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
         {err('exam')}
       </fieldset>
 
-      <div className={card('grade')}>
-        <label htmlFor={id('grade')} className="lp-q">
-          2. Em đang học lớp mấy?
-        </label>
-        <select
-          id={id('grade')}
-          className="lp-input lp-input--short"
-          value={form.grade}
-          aria-invalid={errors.grade ? true : undefined}
-          aria-describedby={describedBy('grade')}
-          onChange={(e) => onChange({ grade: e.target.value })}
-        >
-          <option value="">Chọn lớp</option>
-          {GRADES.map((g) => (
-            <option key={g} value={String(g)}>
-              Lớp {g}
-            </option>
-          ))}
-        </select>
-        {err('grade')}
-      </div>
+      {/* Ba câu ngắn (2–4) chung một lưới ở màn rộng; thứ tự DOM giữ nguyên. */}
+      <div className="lp-short-qs">
+        <div className={card('grade')}>
+          <label htmlFor={id('grade')} className="lp-q">
+            2. Em đang học lớp mấy?
+          </label>
+          <select
+            id={id('grade')}
+            className="lp-input lp-input--short"
+            value={form.grade}
+            aria-invalid={errors.grade ? true : undefined}
+            aria-describedby={describedBy('grade')}
+            onChange={(e) => onChange({ grade: e.target.value })}
+          >
+            <option value="">Chọn lớp</option>
+            {GRADES.map((g) => (
+              <option key={g} value={String(g)}>
+                Lớp {g}
+              </option>
+            ))}
+          </select>
+          {err('grade')}
+        </div>
 
-      <div className={card('weeks')}>
-        <label htmlFor={id('weeks')} className="lp-q">
-          3. Còn bao nhiêu tuần nữa tới kỳ thi?
-        </label>
-        <p id={id('weeks-hint')} className="lp-hint">
-          Ước chừng cũng được, ví dụ còn 3 tháng thì nhập 12.
-        </p>
-        <input
-          id={id('weeks')}
-          className="lp-input lp-input--short"
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          value={form.weeks}
-          aria-invalid={errors.weeks ? true : undefined}
-          aria-describedby={describedBy('weeks', id('weeks-hint'))}
-          onChange={(e) => onChange({ weeks: e.target.value })}
-        />
-        {err('weeks')}
-      </div>
+        <div className={card('weeks')}>
+          <label htmlFor={id('weeks')} className="lp-q">
+            3. Còn bao nhiêu tuần nữa tới kỳ thi?
+          </label>
+          <p id={id('weeks-hint')} className="lp-hint">
+            Ước chừng cũng được, ví dụ còn 3 tháng thì nhập 12.
+          </p>
+          <input
+            id={id('weeks')}
+            className="lp-input lp-input--short"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={form.weeks}
+            aria-invalid={errors.weeks ? true : undefined}
+            aria-describedby={describedBy('weeks', id('weeks-hint'))}
+            onChange={(e) => onChange({ weeks: e.target.value })}
+          />
+          {err('weeks')}
+        </div>
 
-      <div className={card('hoursPerWeek')}>
-        <label htmlFor={id('hoursPerWeek')} className="lp-q">
-          4. Mỗi tuần em dành được bao nhiêu giờ để học?
-        </label>
-        <p id={id('hours-hint')} className="lp-hint">
-          Tính cả giờ đọc bài và giờ làm bài tập, ví dụ 6.
-        </p>
-        <input
-          id={id('hoursPerWeek')}
-          className="lp-input lp-input--short"
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          value={form.hoursPerWeek}
-          aria-invalid={errors.hoursPerWeek ? true : undefined}
-          aria-describedby={describedBy('hoursPerWeek', id('hours-hint'))}
-          onChange={(e) => onChange({ hoursPerWeek: e.target.value })}
-        />
-        {err('hoursPerWeek')}
+        <div className={card('hoursPerWeek')}>
+          <label htmlFor={id('hoursPerWeek')} className="lp-q">
+            4. Mỗi tuần em dành được bao nhiêu giờ để học?
+          </label>
+          <p id={id('hours-hint')} className="lp-hint">
+            Tính cả giờ đọc bài và giờ làm bài tập, ví dụ 6.
+          </p>
+          <input
+            id={id('hoursPerWeek')}
+            className="lp-input lp-input--short"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            value={form.hoursPerWeek}
+            aria-invalid={errors.hoursPerWeek ? true : undefined}
+            aria-describedby={describedBy('hoursPerWeek', id('hours-hint'))}
+            onChange={(e) => onChange({ hoursPerWeek: e.target.value })}
+          />
+          {err('hoursPerWeek')}
+        </div>
       </div>
 
       <fieldset className={card('pace')}>
@@ -386,7 +389,7 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
       </fieldset>
 
       <fieldset
-        className={card('known')}
+        className={`${card('known')} lp-known-card`}
         aria-describedby={describedBy('known', id('known-hint'))}
       >
         <legend className="lp-q">6. Em đã học những phần nào?</legend>

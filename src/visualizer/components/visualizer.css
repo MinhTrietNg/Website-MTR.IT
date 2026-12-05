@@ -60,10 +60,14 @@
     --sim-step-h-wide: 82px;
     --viz-dock-h: 48px;
     --viz-strip-h: 112px;
-    --viz-btn: 32px;
+    /* Nút vẫn đủ 40px: thanh dock 48px (trong 46px) chứa vừa, bù chiều ngang bằng gap nhỏ. */
+    --viz-btn: 40px;
     --viz-min-h: 440px;
     --viz-step-fs: 13px;
     --viz-step-lh: 18px;
+  }
+  .viz-player .viz-controls {
+    gap: var(--space-2);
   }
 }
 
@@ -641,7 +645,7 @@
 }
 .viz-edge {
   fill: none;
-  stroke: var(--viz-default);
+  stroke: var(--viz-edge);
   stroke-width: 0.7;
   stroke-linecap: round;
   transition:
@@ -672,7 +676,7 @@
   opacity: 0.45;
 }
 .viz-arrow {
-  fill: var(--viz-default);
+  fill: var(--viz-edge);
 }
 .viz-arrow--active {
   fill: var(--viz-active-line, var(--viz-active));
@@ -1485,7 +1489,7 @@
   outline-offset: 2px;
 }
 .viz-btn:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 .viz-btn[aria-pressed='true'] {
@@ -1553,7 +1557,7 @@
   flex: none;
   min-width: 7ch;
   text-align: right;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1567,6 +1571,7 @@
   border-radius: var(--radius-sm);
 }
 .viz-chip {
+  position: relative;
   height: 26px;
   min-width: 38px;
   padding: 0 var(--space-1);
@@ -1575,13 +1580,28 @@
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   cursor: pointer;
+}
+/* Chip vẽ cao 26px cho gọn; lớp phủ trong suốt nới vùng bấm lên 40px theo chiều cao. */
+.viz-chip::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
 }
 .viz-chip--on {
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 700;
+}
+@media (hover: hover) {
+  .viz-chip:not(.viz-chip--on):hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .viz-tab:not(.viz-tab--on):hover {
+    color: var(--text);
+  }
 }
 @container viz (max-width: 760px) {
   .viz-controls__speed {

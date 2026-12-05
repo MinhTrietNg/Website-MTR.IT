@@ -104,6 +104,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 {resumeLabel}
                 <span className="layout-resume-name">: {resume.title}</span>
               </span>
+              {/* Màn rất hẹp: chỉ còn chữ ngắn "Học" cạnh biểu tượng. */}
+              <span className="layout-resume-short" aria-hidden="true">
+                Học
+              </span>
             </Link>
           )}
         </div>
@@ -126,7 +130,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </div>
 
           <nav className="layout-footer-nav" aria-label="Chân trang">
-            {/* Ba nhóm liên kết: Học (lộ trình, chuyên đề), Luyện, Về trang (văn bản). */}
+            {/* Hai nhóm liên kết: Học (lộ trình, chuyên đề) và Luyện. */}
             <div className="layout-footer-group layout-footer-group-learn">
               <p className="layout-footer-heading" id="chan-trang-hoc">
                 Học
@@ -147,7 +151,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 ))}
               </ul>
             </div>
-            <div className="layout-footer-group">
+            <div className="layout-footer-group layout-footer-group-practice">
               <p className="layout-footer-heading" id="chan-trang-luyen">
                 Luyện
               </p>
@@ -162,7 +166,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                   <Link to="/so-tay">Sổ tay ăn điểm</Link>
                 </li>
                 <li>
-                  <Link to="/tien-do">Tiến độ của tôi</Link>
+                  <Link to="/tien-do">Tiến độ của em</Link>
                 </li>
               </ul>
             </div>

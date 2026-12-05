@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useNextStudy } from '@/components/layout/nextStudy';
 import BackupPanel from '@/components/progress/BackupPanel';
 import CodeforcesSync from '@/components/progress/CodeforcesSync';
 import MistakeLog from '@/components/progress/MistakeLog';
@@ -46,7 +47,7 @@ function Bar({ percent }: { percent: number }) {
 }
 
 /**
- * Trang "Tiến độ của tôi": tiến độ theo chuyên đề, kết quả câu hỏi cuối bài,
+ * Trang "Tiến độ của em": tiến độ theo chuyên đề, kết quả câu hỏi cuối bài,
  * bài luyện đã qua (nối handle Codeforces), sổ lỗi cá nhân và sao lưu. Mọi dữ
  * liệu nằm trên máy người học.
  */
@@ -54,6 +55,7 @@ export default function ProgressPage() {
   const store = useMemo(() => getLocalStore(), []);
   const index = useMemo(() => getTopicIndex(), []);
   const doneOf = useAllProgress();
+  const next = useNextStudy();
   const [version, setVersion] = useState(0);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   const review = useReviewDeck(store, version);
@@ -63,7 +65,7 @@ export default function ProgressPage() {
   useEffect(() => {
     // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.
     const prev = document.title;
-    document.title = 'Tiến độ của tôi · MTR.IT';
+    document.title = 'Tiến độ của em · MTR.IT';
     return () => {
       document.title = prev;
     };
@@ -118,7 +120,7 @@ export default function ProgressPage() {
   return (
     <div className="container pp">
       <header className="pp-head">
-        <h1 className="pp-title">Tiến độ của tôi</h1>
+        <h1 className="pp-title">Tiến độ của em</h1>
         <p className="pp-lead">
           Chủ đề đã học, kết quả câu hỏi cuối bài và sổ lỗi của em. Chưa cần tài khoản:
           mọi thứ được lưu ngay trên máy này.
@@ -141,6 +143,21 @@ export default function ProgressPage() {
           )}
         </p>
       </header>
+
+      {progress.done === 0 && (
+        <div className="pp-start">
+          <p className="pp-start__text">Em chưa học chủ đề nào.</p>
+          {next ? (
+            <Link to={next.href} className="pp-btn pp-btn--primary">
+              {next.kind === 'resume' ? 'Học tiếp' : 'Bắt đầu'}: {next.title}
+            </Link>
+          ) : (
+            <Link to="/" className="pp-btn pp-btn--primary">
+              Về trang chủ
+            </Link>
+          )}
+        </div>
+      )}
 
       <section className="pp-section" aria-labelledby="pp-overview">
         <h2 id="pp-overview" className="pp-h2">

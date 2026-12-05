@@ -26,14 +26,22 @@
   text-decoration: none;
   transition:
     border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
     transform var(--dur) var(--ease);
 }
 
 a.subject-card:hover {
-  border-color: var(--accent);
   color: var(--text);
   text-decoration: none;
-  transform: translateY(-2px);
+}
+
+/* Cùng công thức hover với thẻ chủ đề ở trang chuyên đề; transform không xô bố cục. */
+@media (hover: hover) {
+  a.subject-card:hover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    transform: translateY(-2px);
+  }
 }
 
 .subject-card.is-soon {
@@ -109,9 +117,61 @@ a.subject-card:hover {
   color: var(--text-muted);
 }
 
-/* Chín chuyên đề: ba cột trên màn hình rộng cho đủ ba hàng, không lẻ một thẻ ở hàng cuối. */
-@media (min-width: 1024px) {
+/*
+ * Chín chuyên đề: ba cột từ tablet trở lên cho đủ ba hàng, không lẻ một thẻ ở hàng
+ * cuối. Ở 768px mỗi thẻ còn khoảng 229px.
+ */
+@media (min-width: 768px) {
   .subject-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/*
+ * Điện thoại: thẻ thành hàng gọn (biểu tượng trái, tên và dòng meta phải), ẩn mô tả
+ * để chín thẻ không chiếm cả nghìn pixel. Cả thẻ vẫn là vùng bấm; tên truy cập lấy từ
+ * tên chuyên đề và dòng meta.
+ */
+@media (max-width: 559px) {
+  .subject-grid {
+    gap: var(--space-2);
+  }
+
+  .subject-card {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-content: center;
+    gap: 2px var(--space-3);
+    min-height: 72px;
+    padding: var(--space-4);
+  }
+
+  .subject-card__glyph {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .subject-card__name,
+  .subject-card__meta,
+  .subject-card__progress {
+    grid-column: 2;
+  }
+
+  .subject-card__name {
+    margin: 0;
+    font-size: var(--fs-base);
+  }
+
+  .subject-card__desc {
+    display: none;
+  }
+
+  .subject-card__meta {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .subject-card__progress {
+    margin-top: var(--space-1);
   }
 }

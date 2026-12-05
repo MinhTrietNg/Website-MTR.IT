@@ -56,8 +56,8 @@
     visibility 0s;
 }
 
-/* Hàng "Lộ trình học" chỉ hiện trong menu mobile */
-.subject-menu__roadmap {
+/* Các mục điều hướng chính (Lộ trình học, Tiến độ, Ôn tập...) chỉ hiện trong menu mobile */
+.subject-menu__quick {
   display: none;
 }
 
@@ -254,12 +254,17 @@ a.subject-menu__item:hover {
     gap: var(--space-5);
   }
 
+  .subject-menu__quick {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+
   .subject-menu__roadmap {
     display: flex;
     align-items: center;
     justify-content: space-between;
     min-height: var(--menu-item-h);
-    margin-bottom: var(--space-4);
     padding: 0 var(--space-3);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius);
