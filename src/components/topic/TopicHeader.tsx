@@ -90,7 +90,8 @@ export default function TopicHeader({
           onClick={onToggleDone}
         >
           <StatusIcon status={done ? 'done' : 'open'} size={16} />
-          <span className="topic-head__done-text">{done ? 'Đã học' : 'Đánh dấu đã học'}</span>        </button>
+          <span className="topic-head__done-text">{done ? 'Đã học' : 'Đánh dấu đã học'}</span>
+        </button>
       </div>
 
       {meta.summary && (
