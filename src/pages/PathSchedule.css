@@ -81,8 +81,67 @@
 
 .ps-week {
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--surface-1);
+  transition: border-color var(--dur) var(--ease);
+}
+
+@media (hover: hover) {
+  .ps-week:hover {
+    border-color: var(--border-strong);
+  }
+}
+
+/* Dòng thời gian dọc trên màn hình: số tuần lớn bên trái, trục nối các tuần. */
+@media screen {
+  .ps-weeks {
+    gap: var(--space-3);
+    counter-reset: ps-week;
+  }
+
+  .ps-weeks > li {
+    position: relative;
+    padding-left: calc(var(--btn-h) + var(--space-3));
+    counter-increment: ps-week;
+  }
+
+  .ps-weeks > li::before {
+    content: counter(ps-week, decimal-leading-zero);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: var(--btn-h);
+    height: var(--btn-h);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ps-weeks > li::after {
+    content: '';
+    position: absolute;
+    top: var(--btn-h);
+    bottom: calc(-1 * var(--space-3));
+    left: calc(var(--btn-h) / 2);
+    width: 1px;
+    background: var(--border);
+  }
+
+  .ps-weeks > li:last-child::after {
+    display: none;
+  }
+
+  .ps-weeks > li:has(.ps-week[open])::before {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 .ps-week[open] {
