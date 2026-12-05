@@ -53,8 +53,12 @@ function katexWoff2Only(): Plugin {
 /** Mã module thay cho trang tài khoản khi cờ tắt. */
 const ACCOUNT_PAGE_OFF_ID = '\0mtr-account-page-off';
 
-/** Đường dẫn file của hai trang chỉ dùng khi bật cờ tài khoản. */
-const ACCOUNT_PAGE_FILE = /[\\/]src[\\/]pages[\\/](LoginPage|ProfilePage)\.tsx$/;
+/**
+ * Đường dẫn file của hai trang và mục `AccountLink` trên header, chỉ dùng khi
+ * bật cờ tài khoản.
+ */
+const ACCOUNT_PAGE_FILE =
+  /[\\/]src[\\/](pages[\\/](LoginPage|ProfilePage)|lib[\\/]auth[\\/]AccountLink)\.tsx$/;
 
 /**
  * Đọc cờ `VITE_FEATURE_ACCOUNTS` giống `isAccountsEnabled` trong
@@ -67,9 +71,10 @@ function accountsFlagOn(mode: string): boolean {
 }
 
 /**
- * Khi cờ tài khoản tắt, thay `LoginPage` và `ProfilePage` bằng một module rỗng
- * để bản build không sinh chunk của hai trang (và service worker không nạp
- * trước chúng). `App` vẫn giữ lời gọi `import()` nhưng không bao giờ gọi tới.
+ * Khi cờ tài khoản tắt, thay `LoginPage`, `ProfilePage` và `AccountLink` bằng
+ * một module rỗng để bản build không sinh chunk của chúng (và service worker
+ * không nạp trước chúng). `App`, `AppLayout` và `SubjectMenu` vẫn giữ lời gọi
+ * `import()` nhưng không bao giờ gọi tới.
  */
 function accountPagesOff(enabled: boolean): Plugin {
   return {
@@ -77,7 +82,7 @@ function accountPagesOff(enabled: boolean): Plugin {
     apply: 'build',
     enforce: 'pre',
     async resolveId(source, importer, options) {
-      if (enabled || !/(LoginPage|ProfilePage)(\.tsx)?$/.test(source)) return null;
+      if (enabled || !/(LoginPage|ProfilePage|AccountLink)(\.tsx)?$/.test(source)) return null;
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
       if (!resolved || !ACCOUNT_PAGE_FILE.test(resolved.id)) return null;
       return ACCOUNT_PAGE_OFF_ID;
