@@ -21,6 +21,21 @@ export function notifyProfileChanged(): void {
   for (const listener of profileListeners) listener();
 }
 
+/**
+ * Nghe sự kiện hồ sơ vừa được lưu.
+ *
+ * Returns
+ * -------
+ * () => void
+ *     Hàm hủy đăng ký.
+ */
+export function onProfileChanged(listener: () => void): () => void {
+  profileListeners.add(listener);
+  return () => {
+    profileListeners.delete(listener);
+  };
+}
+
 /** Bộ chuyển đổi dùng chung cho cả ứng dụng, tạo ở lần gọi đầu. */
 export function getAuthProvider(): AuthProvider {
   provider ??= createMockAuthProvider();
@@ -63,11 +78,12 @@ export function useAuthSession(): { session: AuthSession | null; loading: boolea
  *
  * Returns
  * -------
- * AccountEntry
- *     Xem `accountEntry`; trong lúc chưa đọc xong phiên thì là "Đăng nhập".
+ * AccountEntry | null
+ *     Xem `accountEntry`; `null` trong lúc chưa đọc xong phiên, để người đã
+ *     đăng nhập không thấy tạm chữ "Đăng nhập".
  */
-export function useAccountEntry(): AccountEntry {
-  const { session } = useAuthSession();
+export function useAccountEntry(): AccountEntry | null {
+  const { session, loading } = useAuthSession();
   const [profile, setProfile] = useState<AccountProfile | null>(null);
   useEffect(() => {
     setProfile(null);
@@ -84,11 +100,11 @@ export function useAccountEntry(): AccountEntry {
         });
     };
     load();
-    profileListeners.add(load);
+    const off = onProfileChanged(load);
     return () => {
       alive = false;
-      profileListeners.delete(load);
+      off();
     };
   }, [session]);
-  return accountEntry(session, profile);
+  return loading ? null : accountEntry(session, profile);
 }

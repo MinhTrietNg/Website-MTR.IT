@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import type { AccountEntry } from './entry';
 import { useAccountEntry } from './index';
 
 function UserIcon() {
@@ -24,6 +25,11 @@ function UserIcon() {
  */
 export default function AccountLink() {
   const entry = useAccountEntry();
+  return entry ? <AccountLinkView entry={entry} /> : null;
+}
+
+/** Phần hiển thị của mục tài khoản, tách riêng để test bằng render tĩnh. */
+export function AccountLinkView({ entry }: { entry: AccountEntry }) {
   const name = entry.signedIn ? `Hồ sơ của ${entry.label}` : entry.label;
   return (
     <NavLink

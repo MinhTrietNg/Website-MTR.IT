@@ -315,8 +315,9 @@
   white-space: nowrap;
 }
 
-/* Header hẹp: chỉ còn biểu tượng, nhãn truy cập vẫn ghi đủ chữ. */
-@media (max-width: 767px) {
+/* Dưới 1024px header đã chật (dưới 900px còn phải ẩn "Ôn tập"): chỉ còn
+   biểu tượng, nhãn truy cập và tiêu đề vẫn ghi đủ chữ. */
+@media (max-width: 1023px) {
   .layout-account {
     justify-content: center;
     width: var(--hit-min);

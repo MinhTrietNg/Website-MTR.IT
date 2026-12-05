@@ -1,12 +1,20 @@
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import layoutSource from '@/components/layout/AppLayout.tsx?raw';
 import AppLayout from '@/components/layout/AppLayout';
-import AccountLink from '@/lib/auth/AccountLink';
+import AccountLink, { AccountLinkView } from '@/lib/auth/AccountLink';
 import { accountEntry } from '@/lib/auth/entry';
-import { ACCOUNTS_ENABLED, ACCOUNT_PATHS } from '@/lib/auth/flag';
+import { ACCOUNT_PATHS } from '@/lib/auth/flag';
+import { notifyProfileChanged, onProfileChanged } from '@/lib/auth';
+
+// Ép cờ tắt để kết quả không phụ thuộc biến môi trường trên máy chạy test
+// (ví dụ VITE_FEATURE_ACCOUNTS=true trong .env.local).
+vi.mock('@/lib/auth/flag', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/flag')>()),
+  ACCOUNTS_ENABLED: false,
+}));
 import type { AccountProfile, AuthSession } from '@/lib/auth/types';
 
 const session: AuthSession = {
@@ -48,10 +56,6 @@ describe('accountEntry', () => {
 });
 
 describe('lối vào tài khoản khi cờ tắt', () => {
-  it('cờ mặc định tắt trong môi trường test', () => {
-    expect(ACCOUNTS_ENABLED).toBe(false);
-  });
-
   it('header, menu và footer không có liên kết hay chữ nào về tài khoản', () => {
     const html = render(createElement(AppLayout, null, 'x'));
     for (const needle of [
@@ -76,9 +80,32 @@ describe('lối vào tài khoản khi cờ tắt', () => {
 });
 
 describe('AccountLink', () => {
-  it('trước khi biết phiên thì hiện "Đăng nhập", trỏ tới trang đăng nhập', () => {
-    const html = render(createElement(AccountLink));
+  it('chưa đọc xong phiên thì chưa hiện gì, tránh nháy chữ "Đăng nhập"', () => {
+    expect(render(createElement(AccountLink))).toBe('');
+  });
+
+  it('chưa đăng nhập: liên kết "Đăng nhập" tới trang đăng nhập', () => {
+    const html = render(createElement(AccountLinkView, { entry: accountEntry(null, null) }));
     expect(html).toContain(`href="${ACCOUNT_PATHS.login}"`);
-    expect(html).toContain('Đăng nhập');
+    expect(html).toContain('>Đăng nhập<');
+  });
+
+  it('đã đăng nhập: hiện biệt danh và trỏ tới hồ sơ', () => {
+    const entry = accountEntry(session, profile('Minh Triết'));
+    const html = render(createElement(AccountLinkView, { entry }));
+    expect(html).toContain(`href="${ACCOUNT_PATHS.profile}"`);
+    expect(html).toContain('>Minh Triết<');
+    expect(html).toContain('aria-label="Hồ sơ của Minh Triết"');
+  });
+});
+
+describe('notifyProfileChanged', () => {
+  it('báo cho nơi đang nghe, thôi báo sau khi hủy đăng ký', () => {
+    const calls: number[] = [];
+    const off = onProfileChanged(() => calls.push(1));
+    notifyProfileChanged();
+    off();
+    notifyProfileChanged();
+    expect(calls).toHaveLength(1);
   });
 });
