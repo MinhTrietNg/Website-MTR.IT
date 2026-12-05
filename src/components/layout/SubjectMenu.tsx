@@ -96,56 +96,78 @@ export default function SubjectMenu() {
         <Chevron />
         <span className="subject-menu__burger">
           <BurgerIcon open={open} />
-          <span className="visually-hidden">Mở menu chuyên đề</span>
+          <span className="visually-hidden">Mở menu</span>
         </span>
       </button>
 
       <div id={panelId} className="subject-menu__panel" data-open={open}>
-        {/* Mobile: header không còn chỗ cho "Lộ trình học" nên đặt ở đầu menu */}
-        <Link
-          to="/"
-          className="subject-menu__roadmap"
-          onClick={(e) => {
-            e.preventDefault();
-            setOpen(false);
-            goToRoadmap();
-          }}
-        >
-          Lộ trình học
-          <span aria-hidden="true">→</span>
-        </Link>
-        {/* Mobile: "Tiến độ" cũng bị ẩn khỏi header, đặt cạnh "Lộ trình học". */}
-        <Link
-          to="/tien-do"
-          className="subject-menu__roadmap"
-          aria-current={pathname === '/tien-do' ? 'page' : undefined}
-          onClick={() => setOpen(false)}
-        >
-          Tiến độ của tôi
-          <span aria-hidden="true">→</span>
-        </Link>
-        {/* Mobile: Sổ tay ăn điểm chỉ có ở chân trang trên desktop, đặt thêm ở đây. */}
-        <Link
-          to="/so-tay"
-          className="subject-menu__roadmap"
-          aria-current={
-            pathname === '/so-tay' || pathname.startsWith('/so-tay/') ? 'page' : undefined
-          }
-          onClick={() => setOpen(false)}
-        >
-          Sổ tay ăn điểm
-          <span aria-hidden="true">→</span>
-        </Link>
-        {/* Mobile: "Lộ trình của em" cũng chỉ có ở chân trang trên desktop. */}
-        <Link
-          to="/lo-trinh"
-          className="subject-menu__roadmap"
-          aria-current={pathname === '/lo-trinh' ? 'page' : undefined}
-          onClick={() => setOpen(false)}
-        >
-          Lộ trình của em
-          <span aria-hidden="true">→</span>
-        </Link>
+        {/* Mobile: header chỉ còn nút ☰, các mục điều hướng chính đặt ở đầu menu. */}
+        <div className="subject-menu__quick">
+          <Link
+            to="/"
+            className="subject-menu__roadmap"
+            onClick={(e) => {
+              e.preventDefault();
+              setOpen(false);
+              goToRoadmap();
+            }}
+          >
+            Lộ trình học
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            to="/tien-do"
+            className="subject-menu__roadmap"
+            aria-current={pathname === '/tien-do' ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            Tiến độ của em
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            to="/on-tap"
+            className="subject-menu__roadmap"
+            aria-current={
+              pathname === '/on-tap' || pathname.startsWith('/on-tap/') ? 'page' : undefined
+            }
+            onClick={() => setOpen(false)}
+          >
+            Ôn tập
+            <span aria-hidden="true">→</span>
+          </Link>
+          {/* "Kho đề" và "Sổ tay ăn điểm" trên desktop chỉ có ở chân trang. */}
+          <Link
+            to="/de-thi"
+            className="subject-menu__roadmap"
+            aria-current={
+              pathname === '/de-thi' || pathname.startsWith('/de-thi/') ? 'page' : undefined
+            }
+            onClick={() => setOpen(false)}
+          >
+            Kho đề
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            to="/so-tay"
+            className="subject-menu__roadmap"
+            aria-current={
+              pathname === '/so-tay' || pathname.startsWith('/so-tay/') ? 'page' : undefined
+            }
+            onClick={() => setOpen(false)}
+          >
+            Sổ tay ăn điểm
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            to="/lo-trinh"
+            className="subject-menu__roadmap"
+            aria-current={pathname === '/lo-trinh' ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            Lộ trình của em
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
         {/* Dưới 1024px header không còn chỗ cho mục tài khoản, đặt ở đây. */}
         {AccountLink && (
           <div className="subject-menu__account" onClick={() => setOpen(false)}>

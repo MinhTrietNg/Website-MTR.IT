@@ -216,9 +216,10 @@
   background: var(--bg);
 }
 
-/* Chân trang dạng lưới: thương hiệu, rồi ba nhóm liên kết Học / Luyện / Về trang.
-   Hẹp: nhóm Học chiếm cả hàng (hai cột liên kết), Luyện và Về trang chia đôi hàng sau.
-   Từ 768px: ba nhóm cùng một hàng. Từ 1024px: thương hiệu nằm cột trái. */
+/* Chân trang dạng lưới: thương hiệu, rồi hai nhóm liên kết Học / Luyện.
+   Hẹp: mỗi nhóm chiếm cả hàng, liên kết chia hai cột cho chân trang thấp.
+   Từ 768px: hai nhóm cùng một hàng theo tỉ lệ 2:1 (nhóm Học nhiều liên kết hơn).
+   Từ 1024px: thương hiệu nằm cột trái, liên kết nhóm Học chia ba cột. */
 .layout-footer-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -253,12 +254,8 @@
 
 .layout-footer-nav {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4) var(--space-5);
-}
-
-.layout-footer-group-learn {
-  grid-column: 1 / -1;
 }
 
 .layout-footer-heading {
@@ -274,25 +271,30 @@
   list-style: none;
 }
 
-.layout-footer-group-learn ul {
+.layout-footer-group-learn ul,
+.layout-footer-group-practice ul {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--space-5);
 }
 
 @media (min-width: 768px) {
   .layout-footer-nav {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: var(--space-5) var(--space-6);
   }
 
-  .layout-footer-group-learn {
-    grid-column: auto;
+  .layout-footer-group-practice ul {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (min-width: 1024px) {
   .layout-footer-inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+
+  .layout-footer-group-learn ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -364,10 +366,24 @@
   }
 }
 
-/* Dưới 900px header không đủ chỗ cho mục thứ tư (nút "Học tiếp" bị ép còn một
-   chữ): ẩn "Ôn tập", mục này vẫn có ở chân trang và trên trang tiến độ. */
-@media (max-width: 899px) {
-  .layout-nav-review {
+/* Chữ ngắn "Học" chỉ dùng ở màn rất hẹp (xem cuối file). */
+.layout-resume-short {
+  display: none;
+}
+
+/* Máy tính bảng (768–1023px): giữ đủ bốn mục điều hướng; nút học tiếp chỉ còn
+   nhãn ngắn "Học tiếp"/"Bắt đầu" (tên bài nằm ở `title` và nhãn truy cập) và
+   khoảng cách giữa các khối hẹp lại để header không tràn. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .layout-header-inner {
+    gap: var(--space-4);
+  }
+
+  .layout-resume {
+    flex: none;
+  }
+
+  .layout-resume-name {
     display: none;
   }
 }
@@ -393,9 +409,10 @@
     margin-right: 0;
   }
 
-  /* Header hẹp: hai liên kết này nằm ở chân trang và trang chủ. */
+  /* Header hẹp: ba liên kết này nằm trong menu (nút ☰) và ở chân trang. */
   .layout-nav-roadmap,
-  .layout-nav-progress {
+  .layout-nav-progress,
+  .layout-nav-review {
     display: none;
   }
 
@@ -414,14 +431,36 @@
   }
 }
 
-/* Màn hẹp: nút học tiếp chỉ còn biểu tượng, vẫn có nhãn truy cập và tiêu đề */
+/* Màn hẹp: nút học tiếp còn biểu tượng và chữ ngắn "Học" (nhãn truy cập và
+   tiêu đề vẫn đầy đủ). Khoảng cách giữa các khối header hẹp lại để đủ chỗ ở
+   360px cạnh nhóm ba nút sáng/tối. */
 @media (max-width: 419px) {
+  .layout-header-inner {
+    gap: var(--space-1);
+  }
+
+  .layout-resume {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+  }
+
+  .layout-resume-text {
+    display: none;
+  }
+
+  .layout-resume-short {
+    display: inline;
+  }
+}
+
+/* Dưới 360px không còn chỗ cho chữ: chỉ còn biểu tượng. */
+@media (max-width: 359px) {
   .layout-resume {
     width: var(--hit-min);
     padding: 0;
   }
 
-  .layout-resume-text {
+  .layout-resume-short {
     display: none;
   }
 }

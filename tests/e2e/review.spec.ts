@@ -242,14 +242,14 @@ test('không ghi được lịch xuống máy thì hiện cảnh báo', async ({
   await expect(page.locator('.rv-card')).toContainText('Thẻ 2/');
 });
 
-test('header ở 900px có mục Ôn tập, ở 768px thì ẩn và không ép nút học tiếp', async ({ page }) => {
-  const link = page.locator('.layout-nav a[href="#/on-tap"]');
+test('header ở 900px và 768px có mục Ôn tập và không ép nút học tiếp', async ({ page }) => {
+  const link = page.locator('.layout-nav a.layout-nav-review[href="#/on-tap"]');
   await page.setViewportSize({ width: 900, height: 700 });
   await page.goto('/#/on-tap', { waitUntil: 'load' });
   await expect(link).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await page.setViewportSize({ width: 768, height: 700 });
-  await expect(link).toBeHidden();
+  await expect(link).toBeVisible();
   await expect(page.locator('.layout-footer a[href="#/on-tap"]')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
