@@ -856,13 +856,13 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; answers: strin
   },
   'bfs': {
     steps: 34,
-    hash: 'd17a5baf',
-    answers: ['2', '2', '[4, 5]', '6'],
+    hash: '81f5e4e9',
+    answers: ['2', '2', '[4, 5]', '5'],
   },
   'dfs': {
     steps: 68,
-    hash: '05a47324',
-    answers: ['Bỏ qua 1 (`continue`)', 'Gọi `dfs(4)`', 'Không: 2 đã thăm nên cạnh bị bỏ qua, không là cạnh cây', 'dfs(6)'],
+    hash: 'f60d58ae',
+    answers: ['Bỏ qua 1 (`continue`)', 'Gọi `dfs(4)`', 'Không: 2 đã thăm nên cạnh bị bỏ qua, không là cạnh cây', 'dfs(1), dfs(2), dfs(4), dfs(6)'],
   },
   'dijkstra': {
     steps: 48,

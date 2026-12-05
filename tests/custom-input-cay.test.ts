@@ -61,7 +61,7 @@ const SAMPLE_TRACE: Record<Id, { steps: number; hash: string; answers: string[] 
   },
   'heavy-light-decomposition': {
     steps: 38,
-    hash: '463a000e',
+    hash: 'a5f48532',
     answers: ['7', '4', '8/4', '3', '[7, 8]'],
   },
   'trie': {

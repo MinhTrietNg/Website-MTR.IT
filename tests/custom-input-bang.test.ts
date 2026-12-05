@@ -52,7 +52,7 @@ const SAMPLE_TRACE: Record<string, { steps: number; hash: string; code: string }
   'hello-cpp': { steps: 12, hash: '25d4e536', code: '84948a8d' },
   'variables-io': { steps: 17, hash: 'bfa2cc0e', code: '8436e724' },
   'operators-expressions': { steps: 18, hash: 'fd3a1312', code: 'ed3cdeef' },
-  'conditionals': { steps: 18, hash: '9e8ffbde', code: 'da480415' },
+  'conditionals': { steps: 18, hash: '99d671fa', code: 'da480415' },
   'loops': { steps: 28, hash: '494bc5b8', code: '3f175c09' },
   'loop-patterns': { steps: 24, hash: 'ebf5e9b9', code: '15d6d573' },
   'functions': { steps: 25, hash: '15e1797f', code: '6b82380f' },
