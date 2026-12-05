@@ -514,3 +514,76 @@
     font-size: var(--fs-base);
   }
 }
+
+/* Đã cuộn: viên nổi đậm nền hơn và có bóng rõ hơn; chỉ chuyển nền và bóng. */
+.layout-header-inner {
+  transition:
+    background-color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+.layout-header.is-scrolled .layout-header-inner {
+  background: color-mix(in srgb, var(--surface-1) 97%, transparent);
+  box-shadow: var(--shadow), 0 8px 24px color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+/* Điện thoại: viên nổi cao 52px (header 56px trừ lề trên 4px) để nút 44px
+   cùng viền 1px nằm gọn trong viên. */
+@media (max-width: 767px) {
+  .layout-header {
+    padding-top: var(--space-1);
+  }
+
+  .layout-header-inner {
+    height: calc(var(--header-h) - var(--space-1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-header-inner {
+    transition: none;
+  }
+}
+
+/* Vòng hai: viên nổi co theo nội dung, căn giữa, không vượt bề ngang khung. */
+.layout-header-inner {
+  width: fit-content;
+  max-width: min(1200px, calc(100% - 2 * var(--container-pad)));
+  margin-inline: auto;
+}
+
+.layout-nav {
+  min-width: 0;
+}
+
+/* Logo: chữ display đậm, chấm tròn màu nhấn phía trước. */
+.layout-logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.layout-logo-mark {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.layout-logo-mark::before,
+.layout-logo-mark span {
+  display: none;
+}
+
+/* Chân trang: không gạch chân, chỉ gạch khi hover hoặc focus. */
+.layout-footer-nav a,
+.layout-footer-btn {
+  text-decoration: none;
+}
+
+.layout-footer-nav a:hover,
+.layout-footer-nav a:focus-visible,
+.layout-footer-btn:hover,
+.layout-footer-btn:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
