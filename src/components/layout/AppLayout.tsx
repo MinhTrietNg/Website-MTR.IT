@@ -2,9 +2,9 @@ import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ACCOUNTS_ENABLED } from '@/lib/auth/flag';
 import { useGoToRoadmap } from '@/lib/navigation';
-import { useResumeTarget } from '@/lib/resume';
 import { useScrollManager } from '@/lib/scroll';
 import { orderedSubjects } from '@/lib/taxonomy';
+import { useNextStudy } from './nextStudy';
 import SubjectMenu from './SubjectMenu';
 import ThemeToggle from './ThemeToggle';
 import './AppLayout.css';
@@ -25,7 +25,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const year = new Date().getFullYear();
   useScrollManager();
   const goToRoadmap = useGoToRoadmap();
-  const resume = useResumeTarget();
+  const resume = useNextStudy();
   const resumeLabel = resume?.kind === 'resume' ? 'Học tiếp' : 'Bắt đầu';
   const subjects = useMemo(() => orderedSubjects().filter((o) => o.open), []);
 
