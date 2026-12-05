@@ -53,9 +53,8 @@ export default function LoginPage() {
     <div className="auth-page">
       <h1>{session ? 'Tài khoản' : 'Đăng nhập'}</h1>
       <p className="auth-note" role="note">
-        Bản thử: chỉ cần tên, không có mật khẩu, tài khoản lưu trên trình duyệt
-        này. Ai dùng máy này cũng mở được, nên đừng đăng nhập trên máy dùng chung.
-        Tiến độ học của em vẫn giữ nguyên dù có đăng nhập hay không.
+        Bản thử: chỉ cần tên, không có mật khẩu, nên đừng đăng nhập trên
+        máy dùng chung. Tiến độ học của em vẫn giữ nguyên.
       </p>
       {loading ? null : session ? (
         <div className="auth-card">
@@ -120,6 +119,12 @@ export default function LoginPage() {
               onChange={(e) => {
                 setUsername(e.target.value);
                 if (fieldError) setFieldError(usernameProblem(e.target.value));
+              }}
+              // Rời ô là báo lỗi ngay (viền đổi màu), không đợi bấm "Đăng nhập".
+              // Ô còn trống thì chưa báo, để em không bị nhắc khi chỉ lướt qua.
+              onBlur={(e) => {
+                const value = e.currentTarget.value;
+                if (value.trim() !== '') setFieldError(usernameProblem(value));
               }}
               aria-invalid={fieldError ? true : undefined}
               aria-describedby={
