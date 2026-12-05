@@ -69,10 +69,19 @@ export default function InputPanel({ spec, applied, onApply, onReset, onClose }:
     };
   }, []);
 
+  // Ô vừa gõ được kiểm ngay (viền lỗi, aria-invalid, lời báo) để em thấy lỗi trước khi
+  // bấm chạy; các ô chưa đụng tới chỉ được kiểm khi bấm chạy.
   const change = (id: string, value: string) => {
     const next = { ...raw, [id]: value };
     setRaw(next);
-    if (tried) setErrors(validateInput(spec, next).errors);
+    const all = validateInput(spec, next).errors;
+    if (tried) {
+      setErrors(all);
+      return;
+    }
+    const rest = { ...errors };
+    delete rest[id];
+    setErrors(all[id] ? { ...rest, [id]: all[id] } : rest);
   };
 
   const submit = (e: FormEvent) => {
@@ -170,7 +179,7 @@ export default function InputPanel({ spec, applied, onApply, onReset, onClose }:
               )}
               {err && (
                 <p id={`${id}-err`} className="viz-input__error">
-                  {err}
+                  {err} Em sửa lại ô này rồi bấm chạy nhé.
                 </p>
               )}
             </div>
