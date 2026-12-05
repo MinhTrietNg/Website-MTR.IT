@@ -276,6 +276,23 @@
 .viz-player__desc {
   position: relative;
 }
+/* Hàng lời dẫn cao theo câu dài nhất (cảnh không nhảy khi đổi bước); hộp lời dẫn cao
+   theo câu đang hiện, tối thiểu một dòng, nằm sát cảnh (trên cảnh ở màn rộng). */
+.viz-player__desc {
+  align-self: end;
+  min-height: calc(var(--viz-step-lh) + 2 * var(--space-2) + 2px);
+  max-height: 100%;
+}
+.viz-player__desc.viz-player__desc--ask {
+  align-self: stretch;
+  min-height: 0;
+  max-height: none;
+}
+@container viz (max-width: 639px) {
+  .viz-player__desc {
+    align-self: start;
+  }
+}
 /* Bản sao ẩn để đo chiều cao câu mô tả dài nhất (cao 0 để không tạo vùng cuộn
    trong ô mô tả; số đo lấy từ scrollHeight). */
 .viz-desc-measure {
