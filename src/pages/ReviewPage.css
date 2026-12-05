@@ -81,3 +81,25 @@
     flex: 1 1 auto;
   }
 }
+
+/* ---------- Bố cục v1: một cột đọc ~640px, thẻ ở giữa ---------- */
+.pp.rv {
+  max-width: calc(40rem + 2 * var(--container-pad));
+}
+
+.rv .pp-head {
+  text-align: center;
+  align-items: center;
+}
+
+.rv .pp-title {
+  font-size: var(--fs-2xl);
+}
+
+.rv-panel.pp-card {
+  align-items: stretch;
+}
+
+.rv-panel .rv-status {
+  font-family: var(--font-display);
+}

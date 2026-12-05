@@ -39,8 +39,8 @@ function CrossIcon() {
 }
 
 const CHOICE_NOTE = {
-  correct: 'em chọn, đúng',
-  wrong: 'em chọn, sai',
+  correct: 'đã chọn, đúng',
+  wrong: 'đã chọn, sai',
   answer: 'đáp án đúng',
 } as const;
 type NoteKey = keyof typeof CHOICE_NOTE;
@@ -86,17 +86,17 @@ function GradeBar({ item, now, answeredWrong = false, onGrade }: GradeBarProps) 
   return (
     <div className="rv-grade" role="group" aria-labelledby={`${uid}-q`}>
       <p id={`${uid}-q`} ref={headRef} tabIndex={-1} className="rv-grade__q">
-        Em nhớ thẻ này đến đâu?
+        Nhớ thẻ này đến đâu?
       </p>
       {answeredWrong && (
         <p className="rv-grade__hint">
-          Em vừa trả lời sai nên chưa chọn được “{GRADE_LABELS.good}”.
+          Vừa trả lời sai nên chưa chọn được “{GRADE_LABELS.good}”.
         </p>
       )}
       {sameDue && grades.length > 1 && (
         <p className="rv-grade__hint">
           Lần này mức nào cũng hẹn {describeDue(gradeCard(item.card, grades[0], now).dueAt, now)};
-          lựa chọn của em quyết định lần sau nữa.
+          lựa chọn bây giờ quyết định lần sau nữa.
         </p>
       )}
       <div className="rv-grade__btns" data-count={grades.length}>
@@ -197,7 +197,7 @@ function QuestionFace({ item, step, topic, now, onGrade }: FaceProps<QuestionIte
             </p>
             {item.note && (
               <p className="topic-quiz__explain rv-card__note">
-                <strong>Ghi chú của em: </strong>
+                <strong>Ghi chú: </strong>
                 <InlineText text={item.note} />
               </p>
             )}
@@ -266,7 +266,7 @@ function MistakeFace({ item, step, topic, now, onGrade }: FaceProps<MistakeItem>
       <div>
         <h2 ref={headRef} tabIndex={-1} className="topic-quiz__prompt rv-card__prompt">
           <span className="topic-quiz__step">{step}</span>
-          Em từng ghi một lỗi loại “{MISTAKE_KIND_LABELS[entry.kind]}”
+          Đã ghi một lỗi loại “{MISTAKE_KIND_LABELS[entry.kind]}”
           {topic ? ` ở chủ đề ${topic.title}` : ''}. Thử nhớ lại: lỗi đó là gì, vì sao
           mắc và sửa thế nào?
         </h2>
@@ -279,7 +279,7 @@ function MistakeFace({ item, step, topic, now, onGrade }: FaceProps<MistakeItem>
       {shown ? (
         <>
           <div className="rv-card__answer">
-            <p className="rv-card__answer-title">Ghi chú của em</p>
+            <p className="rv-card__answer-title">Ghi chú đã ghi</p>
             <p className="pp-mistake__note">
               <InlineText text={entry.note} />
             </p>

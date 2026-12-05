@@ -554,3 +554,119 @@ select.pp-input {
     flex: 1 1 100%;
   }
 }
+
+/* ---------- Bố cục v1: đầu trang, thẻ số liệu, lưới chuyên đề, thẻ khối ---------- */
+.pp {
+  max-width: calc(var(--container) + 2 * var(--container-pad));
+}
+
+.pp-eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pp-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  letter-spacing: -0.02em;
+}
+
+.pp-lead {
+  font-size: var(--fs-md);
+}
+
+.pp-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.pp-kpi,
+.pp-card,
+.pp-subject {
+  padding: var(--card-pad);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.pp-kpi dt {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.pp-kpi dd {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-kpi__of {
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.pp-subjects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.pp-subject {
+  align-content: start;
+}
+
+.pp-bar {
+  height: 8px;
+  border: 0;
+}
+
+.pp-card > .pp-h2 {
+  font-family: var(--font-display);
+}
+
+.pp-h2 {
+  font-family: var(--font-display);
+}
+
+@media (max-width: 1023px) {
+  .pp-subjects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .pp-subjects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .pp-kpi,
+  .pp-card,
+  .pp-subject {
+    padding: var(--space-4);
+  }
+
+  .pp-kpi dd {
+    font-size: var(--fs-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-bar__fill.bar {
+    animation: none;
+  }
+}

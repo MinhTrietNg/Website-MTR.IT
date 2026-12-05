@@ -193,7 +193,7 @@ function Predict({
                 </span>
                 <InlineText text={c} />
                 {state === 'is-correct' && <span className="visually-hidden"> (đáp án)</span>}
-                {state === 'is-wrong' && <span className="visually-hidden"> (em chọn, sai)</span>}
+                {state === 'is-wrong' && <span className="visually-hidden"> (đã chọn, sai)</span>}
               </button>
             </li>
           );
@@ -415,9 +415,9 @@ function SubtaskLadder({
             type="checkbox"
             checked={solved}
             onChange={onSolved}
-            aria-label={`Em đã tự làm được subtask này (Subtask ${subtaskNo(st.id)})`}
+            aria-label={`Đã tự làm được subtask này (Subtask ${subtaskNo(st.id)})`}
           />
-          <span>Em đã tự làm được subtask này</span>
+          <span>Đã tự làm được subtask này</span>
         </label>
       </>
     );
@@ -507,7 +507,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
   const showStatement = source.license !== 'chi-dan-link' && exam.statement?.length;
 
   return (
-    <article className="xp container">
+    <article className="xp xp--exam container">
       <Breadcrumb
         items={[
           { label: 'Trang chủ', to: '/' },
@@ -538,6 +538,8 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
         </p>
       </header>
 
+      <div className="xp-layout">
+      <div className="xp-layout__main">
       <section className="xp-section" aria-labelledby="xp-statement">
         <h2 id="xp-statement" className="xp-h2">
           Đề bài
@@ -589,16 +591,18 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
           </table>
         </div>
       </section>
+      </div>
 
+      <aside className="xp-layout__side" aria-label="Phiếu ước lượng điểm và gợi ý">
       <section className="xp-section xp-card" aria-labelledby="xp-sheet">
         <h2 id="xp-sheet" className="xp-h2">
-          Phiếu ước lượng
+          Phiếu ước lượng điểm
         </h2>
         <p className="xp-muted">
-          Trước khi xem gợi ý, tích các subtask em nghĩ mình làm được trong phòng thi.
+          Tích các subtask tự tin làm được trong phòng thi, rồi chốt phiếu để mở gợi ý.
         </p>
         <fieldset className="xp-sheet" disabled={sheet.locked}>
-          <legend className="visually-hidden">Subtask em dự kiến làm được</legend>
+          <legend className="visually-hidden">Subtask dự kiến làm được</legend>
           {exam.subtasks.map((st) => (
             <label key={st.id} className="xp-check">
               <input
@@ -620,7 +624,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
         </p>
         {sheet.locked ? (
           <p className="xp-muted">
-            {sheet.skipped ? 'Em đã bỏ qua phiếu.' : 'Đã chốt ước lượng.'} Các bậc thang
+            {sheet.skipped ? 'Đã bỏ qua phiếu.' : 'Đã chốt phiếu.'} Các bậc thang
             đã mở.
           </p>
         ) : (
@@ -630,7 +634,7 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
               className="xp-btn"
               onClick={() => setSheet((s) => ({ ...s, locked: true, skipped: false }))}
             >
-              Chốt ước lượng
+              Chốt phiếu
             </button>
             <button
               type="button"
@@ -665,7 +669,9 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
           ))}
         </ul>
       </section>
+      </aside>
 
+      <div className="xp-layout__rest">
       <section className="xp-section xp-card" aria-labelledby="xp-strategy">
         <h2 id="xp-strategy" className="xp-h2">
           Chiến thuật phòng thi
@@ -740,6 +746,8 @@ function ExamBody({ exam }: { exam: ExamProblem }) {
           · Thực tế: {cmp.actual} điểm
         </p>
       )}
+      </div>
+      </div>
     </article>
   );
 }

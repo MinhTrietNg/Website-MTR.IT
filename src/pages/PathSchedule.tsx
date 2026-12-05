@@ -172,7 +172,7 @@ function WeekDetails({
       {why && <p className="ps-why">{why}</p>}
       {exams.length > 0 && (
         <p className="ps-why ps-exams">
-          Xong tuần này, em làm được bài kho đề: <ExamLinks list={exams} />.
+          Xong tuần này sẽ làm được bài kho đề: <ExamLinks list={exams} />.
         </p>
       )}
       {week.items.length === 0 ? (
@@ -420,7 +420,7 @@ export default function PathSchedule({
       </p>
       {unlocks.now.length > 0 && (
         <p className="ps-why ps-exams">
-          Bài kho đề em làm được ngay: <ExamLinks list={unlocks.now} />.
+          Bài kho đề làm được ngay: <ExamLinks list={unlocks.now} />.
         </p>
       )}
       {noOwnExam && (
@@ -429,7 +429,7 @@ export default function PathSchedule({
           {tryNext && (
             <>
               {' '}
-              Em có thể thử bài <ExamLinks list={tryNext.list} />
+              Có thể thử bài <ExamLinks list={tryNext.list} />
               {tryNext.week === undefined ? ' ngay' : ` sau tuần ${tryNext.week}`}.
             </>
           )}
@@ -437,12 +437,12 @@ export default function PathSchedule({
       )}
       {unlocks.later.length > 0 && (
         <p className="ps-why ps-exams">
-          {unlocks.later.length} bài kho đề còn cần chủ đề nằm ngoài lịch này, em làm sau
+          {unlocks.later.length} bài kho đề còn cần chủ đề nằm ngoài lịch này, để làm sau
           khi học thêm.
         </p>
       )}
       {now.status === 'sau' && (
-        <p className="lp-hint">Đã qua tuần cuối của lịch. Em có thể làm lại hồ sơ.</p>
+        <p className="lp-hint">Đã qua tuần cuối của lịch. Có thể làm lại hồ sơ.</p>
       )}
 
       {nowWeek && (
@@ -518,7 +518,7 @@ export default function PathSchedule({
           disabled={!canSlow}
           onClick={() => setConfirming(true)}
         >
-          Em theo không kịp: giảm giờ
+          Theo không kịp: giảm giờ
         </button>
         <button type="button" className="lp-btn lp-btn--ghost" onClick={copy}>
           Sao chép lịch
@@ -531,7 +531,7 @@ export default function PathSchedule({
         <div className="lp-confirm ps-actions" role="group" aria-label="Xác nhận giảm giờ">
           <p ref={confirmRef} tabIndex={-1}>
             Từ tuần {now.index}, mỗi tuần chỉ còn {SLOW_DOWN_RATIO * 100}% số giờ. Chủ đề ưu
-            tiên thấp có thể bị bỏ. Em chắc chưa?
+            tiên thấp có thể bị bỏ. Chắc chắn chứ?
           </p>
           <div className="lp-row">
             <button type="button" className="lp-btn" onClick={doSlow}>

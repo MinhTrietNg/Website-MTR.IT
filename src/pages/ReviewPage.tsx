@@ -89,7 +89,7 @@ function ReviewSession({ items, store, index, onEnd }: SessionProps) {
     <div className="rv-session">
       {unsaved > 0 && (
         <p className="pp-warn" role="alert">
-          {UNSAVED_WARNING} Em vẫn ôn tiếp được, nhưng {unsaved} thẻ vừa chấm sẽ đến hạn
+          {UNSAVED_WARNING} Vẫn ôn tiếp được, nhưng {unsaved} thẻ vừa chấm sẽ đến hạn
           lại sau khi đóng trang.
         </p>
       )}
@@ -118,7 +118,7 @@ function HowItWorks() {
       <summary className="rv-how__summary">Lịch ôn hoạt động thế nào?</summary>
       <ul className="rv-how__list">
         <li>
-          Thẻ lấy từ <strong>sổ lỗi</strong> và <strong>câu hỏi cuối bài</strong> em đã
+          Thẻ lấy từ <strong>sổ lỗi</strong> và <strong>câu hỏi cuối bài</strong> đã
           làm. Câu từng sai và mục sổ lỗi đến hạn ngay; câu làm đúng thì{' '}
           {CORRECT_FIRST_DELAY_DAYS} ngày sau mới hỏi lại.
         </li>
@@ -131,11 +131,11 @@ function HowItWorks() {
         </li>
         <li>
           Lần ôn đầu của một mục sổ lỗi hay một câu từng sai, mức nào cũng hẹn ngày
-          mai; lựa chọn của em quyết định các lần sau: {GRADE_LABELS.good} thì lần kế
+          mai; lựa chọn ở lần đó quyết định các lần sau: {GRADE_LABELS.good} thì lần kế
           giãn ra 3 ngày, hai mức kia thì vẫn 1 ngày.
         </li>
         <li>
-          Câu em làm đúng đứng sẵn ở bậc {CORRECT_FIRST_DELAY_DAYS} ngày, nên{' '}
+          Câu làm đúng đứng sẵn ở bậc {CORRECT_FIRST_DELAY_DAYS} ngày, nên{' '}
           {GRADE_LABELS.good} ở lần ôn đầu sẽ giãn tiếp lên 7 ngày. Vừa trả lời sai một
           câu thì chỉ chọn được {GRADE_LABELS.forgot} hoặc {GRADE_LABELS.hazy}.
         </li>
@@ -246,13 +246,13 @@ export default function ReviewPage() {
     );
   } else if (state.status === 'error') {
     body = (
-      <section className="rv-panel" aria-labelledby="rv-error">
+      <section className="rv-panel pp-card" aria-labelledby="rv-error">
         <h2 id="rv-error" className="pp-h2">
           Chưa tải được câu hỏi
         </h2>
         <p className="pp-lead">
           Thẻ ôn cần nội dung câu hỏi cuối bài nhưng tải không thành công (có thể do
-          mất mạng). Lịch ôn của em vẫn nguyên.
+          mất mạng). Lịch ôn vẫn nguyên.
         </p>
         <div className="rv-links">
           <button type="button" className="pp-btn pp-btn--primary" onClick={state.retry}>
@@ -269,13 +269,13 @@ export default function ReviewPage() {
     );
   } else if (deck.length === 0) {
     body = (
-      <section className="rv-panel" aria-labelledby="rv-empty">
+      <section className="rv-panel pp-card" aria-labelledby="rv-empty">
         <h2 id="rv-empty" className="pp-h2">
           Chưa có thẻ nào để ôn
         </h2>
         <p className="pp-lead">
           Thẻ ôn tự sinh từ hai nơi: câu hỏi “Tự kiểm tra nhanh” ở cuối mỗi trang chủ đề
-          (làm xong là có thẻ, câu sai được ôn trước) và các mục em ghi trong sổ lỗi.
+          (làm xong là có thẻ, câu sai được ôn trước) và các mục đã ghi trong sổ lỗi.
         </p>
         <div className="rv-links">
           <Button to="/">Chọn một chủ đề để học</Button>
@@ -288,7 +288,7 @@ export default function ReviewPage() {
   } else {
     const total = result ? REVIEW_GRADES.reduce((n, g) => n + result[g], 0) : 0;
     body = (
-      <section className="rv-panel" aria-labelledby="rv-status">
+      <section className="rv-panel pp-card" aria-labelledby="rv-status">
         <h2 id="rv-status" ref={statusRef} tabIndex={-1} className="pp-h2 rv-status">
           {result
             ? `Xong buổi ôn: ${total} thẻ`
@@ -321,7 +321,7 @@ export default function ReviewPage() {
           <>
             {!result && due.length > planned && (
               <p className="pp-lead">
-                Mỗi buổi tối đa {SESSION_LIMIT} thẻ; phần còn lại em ôn ở buổi sau.
+                Mỗi buổi tối đa {SESSION_LIMIT} thẻ; phần còn lại để buổi sau.
               </p>
             )}
             <div className="rv-links">
@@ -353,10 +353,11 @@ export default function ReviewPage() {
   return (
     <div className="container pp rv">
       <header className="pp-head">
+        <p className="pp-eyebrow">Ôn tập</p>
         <h1 className="pp-title">Ôn tập</h1>
         <p className="pp-lead">
-          Ôn lại đúng lúc sắp quên: các lỗi em đã ghi và câu hỏi cuối bài em đã làm sẽ
-          quay lại theo khoảng cách tăng dần. Lịch ôn lưu ngay trên máy này.
+          Ôn lại đúng lúc sắp quên: lỗi đã ghi và câu hỏi cuối bài đã làm quay lại theo
+          khoảng cách tăng dần. Lịch ôn được lưu trên máy này.
         </p>
         {store?.mode === 'memory' && (
           <p className="pp-warn" role="note">

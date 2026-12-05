@@ -42,8 +42,8 @@ function CrossIcon() {
 }
 
 const CHOICE_NOTE = {
-  correct: 'em chọn, đúng',
-  wrong: 'em chọn, sai',
+  correct: 'đã chọn, đúng',
+  wrong: 'đã chọn, sai',
   answer: 'đáp án đúng',
 } as const;
 type NoteKey = keyof typeof CHOICE_NOTE;
@@ -134,7 +134,7 @@ function QuizRunner({ subjectId, topicId, questions }: RunnerProps) {
     return (
       <div className="topic-quiz__summary">
         <p ref={summaryRef} tabIndex={-1} className="topic-quiz__score">
-          Em đúng {correct}/{total} câu
+          Đúng {correct}/{total} câu
         </p>
         <ol className="topic-quiz__recap">
           {questions.map((qq, k) => {
@@ -269,7 +269,7 @@ export default function TopicQuiz({ subjectId, topicId }: TopicQuizProps) {
         Câu hỏi cuối bài
       </h2>
       <p className="topic-quiz__intro">
-        {questions.length} câu trắc nghiệm ngắn để xem em đã nắm ý chính của bài chưa.
+        {questions.length} câu trắc nghiệm ngắn để xem đã nắm ý chính của bài chưa.
       </p>
       <QuizRunner
         key={`${subjectId}/${topicId}`}

@@ -278,10 +278,10 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
       )}
 
       <fieldset className={card('exam')}>
-        <legend className="lp-q">1. Em nhắm tới kỳ thi nào?</legend>
-        <div className="lp-options">
+        <legend className="lp-q">1. Kỳ thi sẽ dự là kỳ nào?</legend>
+        <div className="lp-seg" role="presentation">
           {EXAMS.map((ex, i) => (
-            <label key={ex} className="lp-option">
+            <label key={ex} className="lp-seg__opt">
               <input
                 id={i === 0 ? id('exam') : undefined}
                 type="radio"
@@ -292,7 +292,7 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
                 aria-describedby={describedBy('exam')}
                 onChange={() => onChange({ exam: ex })}
               />
-              <span>{EXAM_LABEL[ex]}</span>
+              <span>{SEG_LABEL[ex]}</span>
             </label>
           ))}
         </div>
@@ -303,7 +303,7 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
       <div className="lp-short-qs">
         <div className={card('grade')}>
           <label htmlFor={id('grade')} className="lp-q">
-            2. Em đang học lớp mấy?
+            2. Đang học lớp mấy?
           </label>
           <select
             id={id('grade')}
@@ -346,7 +346,7 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
 
         <div className={card('hoursPerWeek')}>
           <label htmlFor={id('hoursPerWeek')} className="lp-q">
-            4. Mỗi tuần em dành được bao nhiêu giờ để học?
+            4. Mỗi tuần dành được bao nhiêu giờ để học?
           </label>
           <p id={id('hours-hint')} className="lp-hint">
             Tính cả giờ đọc bài và giờ làm bài tập, ví dụ 6.
@@ -367,7 +367,7 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
       </div>
 
       <fieldset className={card('pace')}>
-        <legend className="lp-q">5. Em thấy mình học bài mới nhanh hay chậm?</legend>
+        <legend className="lp-q">5. Học bài mới nhanh hay chậm?</legend>
         <div className="lp-options">
           {PACES.map((p, i) => (
             <label key={p} className="lp-option">
@@ -392,9 +392,9 @@ function FormStep({ form, errors, onChange, onSubmit }: FormStepProps) {
         className={`${card('known')} lp-known-card`}
         aria-describedby={describedBy('known', id('known-hint'))}
       >
-        <legend className="lp-q">6. Em đã học những phần nào?</legend>
+        <legend className="lp-q">6. Đã học những phần nào?</legend>
         <p id={id('known-hint')} className="lp-hint">
-          Mở từng nhóm và chỉ tích bài em đã học, tự làm được bài tập. Mới bắt đầu thì
+          Mở từng nhóm và chỉ tích bài đã học, tự làm được bài tập. Mới bắt đầu thì
           để trống.
         </p>
         {groups.map(({ subject, stages }, gi) => (
@@ -452,8 +452,8 @@ function DiagStep({ answers, index, onAnswer, onMove, onFinish, onSkip }: DiagSt
   return (
     <div className="lp-diag">
       <p className="lp-hint">
-        Mười câu từ dễ tới khó. Đáp án chỉ hiện sau khi em làm xong cả bài. Chưa học tới
-        phần nào thì bấm “Em chưa học phần này”, không cần đoán.
+        Mười câu từ dễ tới khó. Đáp án chỉ hiện sau khi làm xong cả bài. Chưa học tới
+        phần nào thì bấm “Chưa học phần này”, không cần đoán.
       </p>
       {/* legend chỉ chứa số câu; đề (có thể có khối code) nối vào qua aria-describedby. */}
       <fieldset className="lp-card lp-question" aria-describedby={promptId}>
@@ -504,7 +504,7 @@ function DiagStep({ answers, index, onAnswer, onMove, onFinish, onSkip }: DiagSt
             else onMove(index + 1);
           }}
         >
-          Em chưa học phần này
+          Chưa học phần này
         </button>
         {index > 0 && (
           <button
@@ -522,7 +522,7 @@ function DiagStep({ answers, index, onAnswer, onMove, onFinish, onSkip }: DiagSt
           Bỏ qua cả bài chẩn đoán
         </button>
         <span className="lp-hint">
-          Khi đó lộ trình chỉ dựa vào những bài em đã tích ở bước 1.
+          Khi đó lộ trình chỉ dựa vào những bài đã tích ở bước 1.
         </span>
       </div>
     </div>
@@ -558,10 +558,10 @@ function DiagnosticReview({ diagnostic }: { diagnostic: DiagnosticResult }) {
               {!right && (
                 <p className="lp-review__line">
                   {a == null ? (
-                    'Em chưa học phần này.'
+                    'Chưa học phần này.'
                   ) : (
                     <>
-                      Em chọn: <InlineText text={q.choices[a] ?? ''} />
+                      Đã chọn: <InlineText text={q.choices[a] ?? ''} />
                     </>
                   )}
                 </p>
@@ -625,17 +625,17 @@ function ResultStep({
             </p>
             <p className="lp-score__label">{LEVEL_LABEL[diagnostic.level]}.</p>
             <p className="lp-hint">
-              Mức là mức cao nhất mà ở mọi mức từ 1 tới đó em đúng ít nhất hai phần ba số
+              Mức là mức cao nhất mà ở mọi mức từ 1 tới đó đều đúng ít nhất hai phần ba số
               câu.
             </p>
           </>
         ) : (
           <p className="lp-muted">
-            Danh sách bên dưới lấy từ những bài em tích ở bước 1.
+            Danh sách bên dưới lấy từ những bài đã tích ở bước 1.
           </p>
         )}
 
-        <h3 className="lp-h3 lp-known-h">Những phần em đã vững</h3>
+        <h3 className="lp-h3 lp-known-h">Những phần đã vững</h3>
         {candidates.length === 0 ? (
           <p className="lp-muted">
             Chưa có phần nào. Lộ trình sẽ bắt đầu từ bài đầu tiên của Lập trình C++ cơ
@@ -644,7 +644,7 @@ function ResultStep({
         ) : (
           <>
             {known.length === 0 ? (
-              <p className="lp-muted">Em đã bỏ tích hết.</p>
+              <p className="lp-muted">Đã bỏ tích hết.</p>
             ) : (
               <ul className="lp-known-sum">
                 {keptBySubject.map((g) => (
@@ -669,7 +669,7 @@ function ResultStep({
             {editing && (
               <div id={editId} className="lp-edit">
                 <p className="lp-hint">
-                  Bỏ tích phần nào em thấy chưa chắc. Muốn thêm bài nền tảng thì quay lại
+                  Bỏ tích phần nào còn chưa chắc. Muốn thêm bài nền tảng thì quay lại
                   bước 1.
                 </p>
                 {groupBySubject(candidates).map((g) => (
@@ -740,11 +740,11 @@ function SavedProfile({
   return (
     <section className="lp-section" aria-labelledby="lp-saved-h">
       <h2 id="lp-saved-h" className="lp-h2" tabIndex={-1}>
-        Hồ sơ học của em
+        Hồ sơ học
       </h2>
       {!stored && (
         <p className="lp-error" role="status">
-          Trình duyệt không cho lưu, hồ sơ này sẽ mất khi em đóng trang.
+          Trình duyệt không cho lưu, hồ sơ này sẽ mất khi đóng trang.
         </p>
       )}
       <div className="lp-row">
@@ -754,7 +754,7 @@ function SavedProfile({
           </Link>
         ) : (
           <Link to="/de-thi" className="lp-btn">
-            Em đã vững hết, sang Kho đề
+            Đã vững hết, sang Kho đề
           </Link>
         )}
         <button
@@ -769,7 +769,7 @@ function SavedProfile({
       {confirming && (
         <div className="lp-confirm" role="group" aria-label="Xác nhận làm lại">
           <p ref={confirmRef} tabIndex={-1}>
-            Làm lại sẽ xóa hồ sơ đang lưu, kể cả kết quả chẩn đoán. Em chắc chưa?
+            Làm lại sẽ xóa hồ sơ đang lưu, kể cả kết quả chẩn đoán. Chắc chắn chứ?
           </p>
           <div className="lp-row">
             <button type="button" className="lp-btn lp-btn--danger" onClick={onRedo}>
@@ -785,7 +785,9 @@ function SavedProfile({
           </div>
         </div>
       )}
-      {children}
+      <div className="lp-saved">
+      <div className="lp-saved__main">{children}</div>
+      <aside className="lp-saved__aside" aria-label="Tóm tắt tiến độ">
       <dl className="lp-card lp-summary">
         <div>
           <dt>Kỳ thi</dt>
@@ -837,20 +839,29 @@ function SavedProfile({
           ))
         )}
       </section>
+      </aside>
+      </div>
     </section>
   );
 }
 
+/** Nhãn ngắn trên bộ chọn kỳ thi dạng phân đoạn. */
+const SEG_LABEL: Record<(typeof EXAMS)[number], string> = {
+  hsg9: 'HSG lớp 9',
+  hsg12: 'HSG THPT',
+  voi: 'HSG Quốc gia (VOI)',
+};
+
 // ---------- Trang ----------
 
 const STEP_TITLE: Record<Step, string> = {
-  form: 'Bước 1: Thông tin của em',
+  form: 'Bước 1: Thông tin học',
   diag: 'Bước 2: Bài chẩn đoán',
   result: 'Bước 3: Kết quả',
 };
 
 /**
- * Trang "Lộ trình của em" (`/lo-trinh`): biểu mẫu 6 câu, bài chẩn đoán 10 câu và
+ * Trang "Lộ trình học" (`/lo-trinh`): biểu mẫu 6 câu, bài chẩn đoán 10 câu và
  * kết quả, lưu thành hồ sơ học cục bộ. Đã có hồ sơ thì hiện hồ sơ và bài học tiếp.
  */
 export default function PathPage() {
@@ -873,7 +884,7 @@ export default function PathPage() {
   useEffect(() => {
     // Trả lại tiêu đề cũ khi rời trang, vì các trang khác không tự đặt tiêu đề.
     const prev = document.title;
-    document.title = 'Lộ trình của em · MTR.IT';
+    document.title = 'Lộ trình học · MTR.IT';
     return () => {
       document.title = prev;
     };
@@ -952,13 +963,15 @@ export default function PathPage() {
   };
 
   return (
-    <div className="container lp">
+    <div className={flow ? 'container lp' : 'container lp lp--wide'}>
       <header className="lp-head">
-        <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Lộ trình của em' }]} />
-        <h1 className="lp-title">Lộ trình của em</h1>
-        <p className="lp-lead">
-          Trả lời sáu câu về kỳ thi và quỹ thời gian, rồi làm bài chẩn đoán mười câu để
-          trang biết em đang ở đâu. Hồ sơ chỉ lưu trong trình duyệt của em.
+        <Breadcrumb items={[{ label: 'Trang chủ', to: '/' }, { label: 'Lộ trình học' }]} />
+        <span className="lp-eyebrow rise">Lộ trình theo kỳ thi</span>
+        <h1 className="lp-title rise d1">Lộ trình học</h1>
+        <p className="lp-lead rise d2">
+          Chọn kỳ thi sẽ dự, trả lời vài câu về quỹ thời gian rồi làm bài chẩn đoán mười
+          câu để xếp thứ tự chuyên đề và lịch học từng tuần. Hồ sơ chỉ lưu trong trình
+          duyệt này.
         </p>
       </header>
 

@@ -74,7 +74,7 @@ test('biểu mẫu chưa có lịch vẫn in ra nội dung', async ({ page }) =>
   await expect(form).toBeVisible();
   await print(page);
   await expect(form).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Lộ trình của em' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Lộ trình học' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Tiếp: làm bài chẩn đoán/ })).toBeVisible();
 });
 
@@ -114,7 +114,7 @@ test('bản in của lịch: đủ 12 tuần, có tên kỳ thi, không nút, kh
   );
   expect(shownButtons, 'bản in không được có nút').toBe(0);
   await expect(page.locator('header').first()).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Hồ sơ học của em' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Hồ sơ học' })).toBeHidden();
 
   // Chữ đen trên nền trắng, không phụ thuộc chế độ sáng/tối.
   const colors = await schedule.evaluate((el) => {
