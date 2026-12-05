@@ -332,3 +332,25 @@
     min-height: 0;
   }
 }
+
+/* Thẻ chặng: số chặng lớn, tên, mô tả, danh sách chủ đề trong một khối bo góc. */
+.rm-stage__head {
+  align-self: start;
+  padding: var(--space-4);
+  margin-left: calc(var(--stage-dot) + var(--space-3));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.rm-stage__no {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.rm-stage__title {
+  font-size: var(--fs-md);
+}

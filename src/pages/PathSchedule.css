@@ -144,6 +144,37 @@
   }
 }
 
+/* Trục dọc tô dần theo vị trí cuộn; trình duyệt chưa hỗ trợ thì giữ trục tĩnh. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .ps-weeks > li::after {
+      background: var(--accent);
+      transform-origin: top;
+      animation: ps-axis-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 60%;
+    }
+  }
+}
+
+@keyframes ps-axis-fill {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Bản in luôn hiện đủ các tuần, kể cả tuần chưa cuộn tới. */
+@media print {
+  .u-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 .ps-week[open] {
   border-color: var(--border-strong);
 }

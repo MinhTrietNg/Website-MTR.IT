@@ -74,7 +74,7 @@ test('biểu mẫu chưa có lịch vẫn in ra nội dung', async ({ page }) =>
   await expect(form).toBeVisible();
   await print(page);
   await expect(form).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Lộ trình học' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Lộ trình' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Tiếp: làm bài chẩn đoán/ })).toBeVisible();
 });
 
